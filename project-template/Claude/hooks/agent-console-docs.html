@@ -147,8 +147,13 @@ main{padding:26px 34px 40px;max-width:1180px;margin:0 auto;}
 .rmbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:var(--dim);font-size:11.5px;}
 .rmbar button,.rmpg button{background:transparent;border:1px solid var(--line,#3a3050);color:var(--blue);border-radius:6px;padding:2px 10px;cursor:pointer;font-size:11.5px;}
 .rmpg button:disabled{color:var(--dim);cursor:default;}
-.rmslider{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;}
-.rmcard{flex:0 0 min(460px,88%);scroll-snap-align:start;border:1px solid var(--line,#3a3050);border-radius:10px;padding:10px 12px;font-size:11.5px;box-sizing:border-box;}
+.rmslider{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none;-ms-overflow-style:none;}
+.rmslider::-webkit-scrollbar{display:none;height:0;}
+.rmnav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px;}
+.rmnav button{background:var(--blue,#7aa7ff);color:#0c0820;border:0;border-radius:999px;width:64px;height:34px;font-size:20px;font-weight:700;cursor:pointer;line-height:1;}
+.rmnav button:hover{filter:brightness(1.15);}
+.rmnav span{color:var(--text,#e8e2ff);font-size:12px;min-width:90px;text-align:center;}
+.rmcard{flex:0 0 440px;width:440px;min-width:0;overflow-wrap:anywhere;scroll-snap-align:start;border:1px solid var(--line,#3a3050);border-radius:10px;padding:10px 12px;font-size:11.5px;box-sizing:border-box;}
 .rmcard.cur{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset;}
 .rmcard.fin{opacity:.65;}
 .rmcard h4{margin:0 0 2px;font-size:13px;}
@@ -2247,7 +2252,8 @@ function rmBody(k){
     (pages > 1 ? '<div class="rmpg">' + btn('&larr; Previous', -1, pg <= 0) + '<span>Page ' + (pg + 1) + ' of ' + pages + ' &middot; ' + (from + 1) + '-' + (from + shown.length) + ' of ' + rs.length + '</span>' + btn('Next &rarr;', 1, pg >= pages - 1) + '</div>' : "");
 }
 function rmGo(k, d){ RMP[k] = Math.max(0, (RMP[k] || 0) + d); const el = document.querySelector('[data-rmb="' + k + '"]'); if (el) el.innerHTML = rmBody(k); }
-function rmScroll(d){ const el = document.querySelector(".rmslider"); if (el) el.scrollBy({left: d * 470, behavior: "smooth"}); }
+function rmScroll(d){ const el = document.querySelector(".rmslider"); if (el) { el.scrollBy({left: d * 452, behavior: "smooth"}); setTimeout(rmPos, 400); } }
+function rmPos(){ const el = document.querySelector(".rmslider"), t = document.getElementById("rmPos"); if (!el || !t) return; const n = el.children.length; t.textContent = "release " + Math.min(n, Math.round(el.scrollLeft / 452) + 1) + " of " + n; }
 function jRoadmap(st){
   const rows = (st.rowsAll || st.tasks || []).filter(t => statusBucket(t.status) !== "outOfScope");
   if (!rows.length) return '<div class="card"><div style="color:var(--dim);">No tasks yet. The roadmap fills in when <code>/task-list</code> runs.</div></div>';
@@ -2263,7 +2269,7 @@ function jRoadmap(st){
       (later ? "" : '<div class="rmbarp"><i style="width:' + pct + '%"></i></div>') + '<div data-rmb="' + k + '">' + rmBody(k) + '</div></div>';
   }).join("");
   const ph = st.phaseNote ? '<div style="font-size:11.5px;color:var(--dim);margin-bottom:8px;">' + escH(st.phaseNote) + '</div>' : "";
-  return '<div class="card"><div class="rmbar"><span>Roadmap &mdash; baselines side by side: the release in progress first, then queued, backlog, finished</span><span><button type="button" onclick="rmScroll(-1)">&larr;</button> <button type="button" onclick="rmScroll(1)">&rarr;</button></span></div>' + ph + '<div class="rmslider">' + cards + '</div></div>';
+  return '<div class="card"><div class="rmbar"><span>Roadmap &mdash; baselines side by side: the release in progress first, then queued, backlog, finished</span></div>' + ph + '<div class="rmslider" onscroll="rmPos()">' + cards + '</div><div class="rmnav"><button type="button" title="Previous release" onclick="rmScroll(-1)">&larr;</button><span id="rmPos"></span><button type="button" title="Next release" onclick="rmScroll(1)">&rarr;</button></div></div>';
 }
 function esc2(x){ return String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 // Fab product (1.123): the arrows are the 8 stations of the Fab checklist (data of /fab-data, the same as the Checklist page); the loop bar is the verdict.
@@ -2323,7 +2329,7 @@ async function renderJourney(){
     lastNow = ss.now;
     lastSt = st; paintIdea(); document.getElementById("pSpec").innerHTML = jSpec(st); document.getElementById("pPlan").innerHTML = jPlan(st);
     document.getElementById("pEnv").innerHTML = jEnv(st); document.getElementById("pBuild").innerHTML = jBuild(st) + jAlong(st); { const py = document.getElementById("pYou"); if (py){ py.innerHTML = jYou(st); osBind(py); } }
-    document.getElementById("pAudit").innerHTML = jAudit(st); { const pa = document.getElementById("pAuditTab"); if (pa) pa.innerHTML = kindTable(st, "audit") + jAudit(st); const pr = document.getElementById("pRoadmap"); if (pr) pr.innerHTML = jRoadmap(st); const bt = document.getElementById("bugTasks"); if (bt) bt.innerHTML = kindTable(st, "bug"); const pp = document.getElementById("pPerf"); if (pp) pp.innerHTML = kindTable(st, "perf") + jPerf(st); } document.getElementById("pDelivery").innerHTML = jDelivery(st); document.getElementById("pOwner").innerHTML = jOwner(st); gateBind(document.getElementById("pOwner")); osBind(document.getElementById("pOwner")); bindCopy(document.getElementById("pOwner"));
+    document.getElementById("pAudit").innerHTML = jAudit(st); { const pa = document.getElementById("pAuditTab"); if (pa) pa.innerHTML = kindTable(st, "audit") + jAudit(st); const pr = document.getElementById("pRoadmap"); if (pr) { pr.innerHTML = jRoadmap(st); setTimeout(rmPos, 0); } const bt = document.getElementById("bugTasks"); if (bt) bt.innerHTML = kindTable(st, "bug"); const pp = document.getElementById("pPerf"); if (pp) pp.innerHTML = kindTable(st, "perf") + jPerf(st); } document.getElementById("pDelivery").innerHTML = jDelivery(st); document.getElementById("pOwner").innerHTML = jOwner(st); gateBind(document.getElementById("pOwner")); osBind(document.getElementById("pOwner")); bindCopy(document.getElementById("pOwner"));
     document.getElementById("pGenre").innerHTML = jGenre(st); genreBind(document.getElementById("pGenre"), st); document.getElementById("pLearn").innerHTML = jLearn(st); learnBind(document.getElementById("pLearn"));
     const rh = document.getElementById("roadHint"); if (rh) rh.innerHTML = st.tasks.length ? "" : '<div class="ghost"><div class="gh-hint">No tasks yet. <code>/task-list</code> breaks the approved plan into tasks with a check for each one: the timeline and the list below fill in by themselves.</div></div>';
     const s0 = document.getElementById("statusT0"), sm = document.getElementById("statusMain"), dc = document.getElementById("deliveryCard");
