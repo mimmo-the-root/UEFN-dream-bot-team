@@ -24,8 +24,17 @@
 - **Rischio principale:** licenza assente e origine derivata da materiale audio/video di terzi. Non è possibile importare il testo, i reference, i numeri dei video o gli esempi.
 - **Se ricreata:** deve essere una skill originale in inglese, con nome diverso da `sakurai`, senza attribuzione all'autore, senza numeri di episodi, senza esempi tratti dal repo e senza citare la pagina YouTube; solo principi generali riscritti e adattati a UEFN/Fortnite/Verse. Deve richiamare esplicitamente le skill del kit già esistenti invece di duplicarle.
 
-## Decisione
+## Decisione ed esito
 
-Nessuna skill creata in questa fase. Proposta: valutare una sola skill nuova, `game-design-review`, come checklist originale di review trasversale; il contenuto sorgente resta fuori dal kit.
-- **Sì** → scrivo `game-design-review` da zero in inglese, adattata a UEFN/Fortnite, con frontmatter solo `name`/`description`, indice, validazione e commit dedicato.
-- **No** → chiudo qui il catalogo e non tocco nulla.
+L'utente ha scelto **Sì** per la sola proposta `game-design-review`. La skill è stata scritta da zero in inglese, adattata a UEFN/Fortnite/Verse, senza copiare testo, numeri di episodio, esempi o struttura dal repo sorgente; non cita l'autore né il canale YouTube.
+
+- Skill: `user-level-skills/game-design-review/SKILL.md`, commit `b864ffd`.
+- Indice aggiornato in `docs/manual/skill-catalog.md`; manuale, stats e wiki kit ricostruiti (skills 68).
+- `validate_skills`: 80 skill, 0 errori; un warning per `SKILL.md is 4665 chars (soft cap 3000)`, accettato perché il testo è originale e il contenuto è una checklist trasversale.
+- `privacy_scan`: clean.
+
+## Growth / token budget
+
+`skill entry points 248667 chars (~62166 tokens), baseline 195729`: limite +10% = 215302, quindi `token_budget` resta OVER anche dopo questa skill. Baseline NON aggiornata, come da regola del proprietario; la crescita è deliberata e registrata qui. Un eventuale assorbimento richiede un cambio dedicato con `--update` e motivazione nel CHANGELOG.
+
+Suite finale: `python tests/run_all.py` → `188/189 steps passed`, solo `token_budget` FAIL come previsto; log `AppData/Local/Temp/opencode/run_all_sakurai.log`. File toccati dai test `plan/telemetry/t-023-pinning.json` e `project-template/Claude/logs/token-ledger.json` ripristinati. Nessun push.

@@ -103,6 +103,7 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `islandsettings` | Session core setup: MaxPlayers, starting class, teams and spawn rules, with one Player Spawn Pad per slot and a full-lobby check. |
 | `metahuman` | MetaHuman pipeline for UEFN: Creator, Mesh to MetaHuman, UEFN Export, NPC Spawner wiring, face/body animation and groom budget. |
 | `tester` | Repeatable UEFN tests: device-graph simulation, Verse harness asserts and session probes with cleanup and recorded verdicts. |
+| `game-design-review` | Cross-discipline design triage: turn flat, sluggish or unfair feedback into three prioritized fixes with owner skills and evidence. |
 
 ## Where they live
 
