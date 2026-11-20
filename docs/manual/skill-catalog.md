@@ -92,6 +92,7 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `blender` | Blender via MCP: inspect scene, run bpy edits, clean UVs, materials and collision, export with explicit axes and scale for UEFN. |
 | `asset-optimization` | Pre-import budget gate: triangles, one material, simple collision, texture size, centimetre scale, LODs and an editor verdict. |
 | `unreal-export` | Blender to UEFN export: UCX collision naming, applied transforms, stable sockets and bones, LODs, material slots and post-import checks. |
+| `islandsettings` | Session core setup: MaxPlayers, starting class, teams and spawn rules, with one Player Spawn Pad per slot and a full-lobby check. |
 
 ## Where they live
 
