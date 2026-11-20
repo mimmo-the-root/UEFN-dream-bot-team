@@ -93,6 +93,7 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `asset-optimization` | Pre-import budget gate: triangles, one material, simple collision, texture size, centimetre scale, LODs and an editor verdict. |
 | `unreal-export` | Blender to UEFN export: UCX collision naming, applied transforms, stable sockets and bones, LODs, material slots and post-import checks. |
 | `islandsettings` | Session core setup: MaxPlayers, starting class, teams and spawn rules, with one Player Spawn Pad per slot and a full-lobby check. |
+| `metahuman` | MetaHuman pipeline for UEFN: Creator, Mesh to MetaHuman, UEFN Export, NPC Spawner wiring, face/body animation and groom budget. |
 
 ## Where they live
 
