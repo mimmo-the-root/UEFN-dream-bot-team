@@ -83,6 +83,7 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `uefn-materials` | Materials and material instances: create, parameters, parent, usage flags. |
 | `uefn-vfx-niagara` | Niagara systems and emitters: create, add and set modules, read and restore. |
 | `uefn-physics-mesh` | Static and skeletal meshes, physics assets and textures through the MCP, with the tools known to be refused or crash-prone. |
+| `scenegraph` | Scene Graph entities, components and Entity Prefabs from Verse: spawn, query, inventory grants, cameras and read-back under server authority. |
 
 ## Where they live
 
