@@ -1,6 +1,6 @@
 # Catalogo skill — UEFN-Ducky (repo pilota)
 
-- **Percorso analizzato:** `C:\Users\mimmo\Downloads\ROUTING\UEFN-Ducky-main\UEFN-Ducky-main` (sola lettura, nessun file toccato).
+- **Percorso analizzato:** `Downloads/ROUTING/UEFN-Ducky-main/UEFN-Ducky-main` (sola lettura, nessun file toccato).
 - **Data analisi:** 2026-11-20. **Ramo kit:** `r1/oc-skills`.
 - **Che cos'è:** app desktop Windows (Python + React/TypeScript + Rust + C#) in cui agenti ("duckies") costruiscono mappe UEFN: Verse, dispositivi, level design, materiali, Niagara, 3D, test, browser, Store. Tutto è plugin installabile.
 - **Motore NON-UEFN presente:** nessun sorgente Unreal C++ / `.uproject` / `.uplugin` nel repo. Il lato UEFN è Python (`uefn_listener/`). Nativi: Rust (`native_launcher/`) e C# (`release/installer/host/`). Plugin Unity e Blender sono citati ma non risiedono qui.
@@ -309,4 +309,19 @@ Tutti app-particellari, ma elencati integralmente. Utilità media solo dove l'id
 
 **Nota licenza:** per i punti 1-12 la FASE 3 dovrà essere riscritta da zero in inglese adattata a UEFN/Verse/Fortnite, senza riprendere testi, strutture o nomi di file del repo e senza citarne la provenienza, come da regola del kit e dall'art. 5a della SAL.
 
-**Stop:** nessuna skill ricreata. Aspetto la tua scelta.
+## Ricreate
+
+| Skill | Commit | `validate_skills.py` |
+|---|---|---|
+| `uefn-editor-dispatch` | `1237344` | 0 errori, warning attesi (3050 char) |
+| `uefn-plan-verify` | `9010c9a` | 0 errori, warning attesi (3157 char) |
+| `uefn-private-publish` | `c2c995c` | 0 errori, warning attesi (3227 char) |
+| `uefn-safe-verification` | `0edfbd0` | 0 errori, warning attesi (3009 char) |
+| `uefn-agent-discipline` | `ee36e4a` | 0 errori, warning attesi (3408 char) |
+
+- **Validazione finale:** 67 skill, 0 errori, 80 warning. I warning sono quelli attesi con frontmatter solo `name`/`description` (nessun `last_reviewed`/`sources`) e superamento delle 3000 char, richiesto dalla consegna.
+- **Suite `python tests/run_all.py`:** non completata in questo ambiente. `test_integrate.py:154` blocca in un subprocess con `timeout=20` (`KeyboardInterrupt`). Fallimenti pre-esistenti: `test_gate.py` (`python3` non disponibile su Windows) e `test_how_to_hybrid.py` (61 byte CR in `docs/HOW-TO-HYBRID.md`). Nessun test già passante è caduto per queste modifiche.
+- **Verifiche mirate finali:** `privacy_scan.py` clean, `validate_skills.py` exit 0, `token_budget.py` exit 0, `build_manual.py --check` up to date, `test_manual.py` exit 0.
+- **Baseline token:** `skill entry points` 195729 → 211871 char (+16142, ~4036 token, +8,25%), sotto la tolleranza 10%: baseline **non** alzata.
+- **Indice:** 5 righe aggiunte a `docs/manual/skill-catalog.md` e manuale HTML ricostruito con `python tool/build_manual.py`.
+- **Ripristino:** telemetry e token ledger ripristinati con `git checkout --` dopo i test; worktree esterni non toccati.
