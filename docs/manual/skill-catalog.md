@@ -90,6 +90,7 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `playtester` | Short observed playtests with step scripts, per-step evidence and concurrent testers to judge what players actually see and do. |
 | `forge` | Ducky Forge authoring route: model, sculpt, UV, PBR, rig and QA an asset, then check it against the UEFN budget and export. |
 | `blender` | Blender via MCP: inspect scene, run bpy edits, clean UVs, materials and collision, export with explicit axes and scale for UEFN. |
+| `asset-optimization` | Pre-import budget gate: triangles, one material, simple collision, texture size, centimetre scale, LODs and an editor verdict. |
 
 ## Where they live
 
