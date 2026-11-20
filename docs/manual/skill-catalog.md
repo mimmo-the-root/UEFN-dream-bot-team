@@ -86,6 +86,7 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `scenegraph` | Scene Graph entities, components and Entity Prefabs from Verse: spawn, query, inventory grants, cameras and read-back under server authority. |
 | `virtualpointer` | Cross-platform pointer input: TouchMapping, PointerSelect/PointerZoom, tap and swipe gestures, screen deprojection and world traces. |
 | `localization` | Project localization, PO export, reviewed auto and manual translation, L10N assets and localizable Verse or UMG copy. |
+| `animation` | Import, retarget, bake and play skeletal animation: Mixamo/FBX, IK Rig, AnimSequence, Animated Mesh device and player animation controller. |
 
 ## Where they live
 
