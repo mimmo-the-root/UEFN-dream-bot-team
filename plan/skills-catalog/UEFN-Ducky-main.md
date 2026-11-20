@@ -320,7 +320,7 @@ Tutti app-particellari, ma elencati integralmente. Utilità media solo dove l'id
 | `uefn-agent-discipline` | `ee36e4a` | 0 errori, warning attesi (3408 char) |
 
 - **Validazione finale:** 67 skill, 0 errori, 80 warning. I warning sono quelli attesi con frontmatter solo `name`/`description` (nessun `last_reviewed`/`sources`) e superamento delle 3000 char, richiesto dalla consegna.
-- **Suite `python tests/run_all.py`:** completata: 186/189 passi. Dopo le fix Windows sotto, l'unico fallimento residuo era `test_how_to_hybrid.py` → `FAIL LF endings` (61 byte CR in `docs/HOW-TO-HYBRID.md`, checkout con CRLF); corretto accettando CRLF nel test. Esito atteso: 189/189.
+- **Suite `python tests/run_all.py`:** completata con successo: **189/189** passi (fix Windows in `5ac8507`). Prima delle fix fallivano `test_gate.py`, `test_integrate.py` e `test_how_to_hybrid.py`; ora tutti passano.
 - **Fix Windows applicate:** `tools/gate.py` accetta il percorso assoluto di `sys.executable` tramite basename; `tests/test_gate.py` usa `sys.executable` invece di `python3`; `tools/integrate.py::pid_alive` non usa più `os.kill(pid, 0)` su Windows (terminava il processo invece di controllarlo); `tests/test_integrate.py` gestisce timeout/KeyboardInterrupt e la terminazione hard di Windows; `tests/test_how_to_hybrid.py` accetta CRLF.
 - **Verifiche mirate finali:** `privacy_scan.py` clean, `validate_skills.py` exit 0, `token_budget.py` exit 0, `build_manual.py --check` up to date, `test_manual.py` exit 0.
 - **Baseline token:** `skill entry points` 195729 → 211871 char (+16142, ~4036 token, +8,25%), sotto la tolleranza 10%: baseline **non** alzata.
