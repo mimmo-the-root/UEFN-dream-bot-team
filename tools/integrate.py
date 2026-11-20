@@ -107,14 +107,23 @@ def kill_group(proc):
 
 
 def pid_alive(pid):
+    """Is this process running? Never use os.kill(pid, 0) on Windows: it ends the process."""
     if pid <= 0:
         return False
+    if os.name == "nt":
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ok = k.GetExitCodeProcess(h, ctypes.byref(code))
+        k.CloseHandle(h)
+        return bool(ok) and code.value == 259  # STILL_ACTIVE
     try:
         os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
     except OSError:
-        return True
+        return False
     return True
 
 
