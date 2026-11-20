@@ -88,4 +88,31 @@ Tutte in `uefn_plugins/blender/skills/<nome>/`, target Blender 5.1+ via MCP, lic
 | 14 | `ponytail` | Disciplina YAGNI più forte di `token-aware-coding`, con eccezioni esplicite. |
 | 15 | `tester` | Harness Verse e device-graph simulation da integrare nel collaudo. |
 
-**Stop:** nessuna skill ricreata. Aspetto la tua scelta.
+## Decisione dell'utente e ricreazione
+
+Sì per 12 skill, No per 3. Le 12 skill sono state riscritte da zero in inglese, adattate a UEFN/Verse/Fortnite, con frontmatter solo `name`/`description`, sezioni Result / When to use / When not to use / Workflow / Errors / See also e un commit ciascuna.
+
+| Skill creata | Cartella | Commit | Validazione |
+|---|---|---|---|
+| `scenegraph` | `user-level-skills/scenegraph/SKILL.md` | `bb2370f` | 0 errori |
+| `virtualpointer` | `user-level-skills/virtualpointer/SKILL.md` | `47ac729` | 0 errori |
+| `localization` | `user-level-skills/localization/SKILL.md` | `c66e562` | 0 errori |
+| `animation` | `user-level-skills/animation/SKILL.md` | `afafc48` | 0 errori |
+| `playtester` | `user-level-skills/playtester/SKILL.md` | `5d1b60d` | 0 errori |
+| `forge` | `user-level-skills/forge/SKILL.md` | `ce81206` | 0 errori |
+| `blender` | `user-level-skills/blender/SKILL.md` | `ed88bdd` | 0 errori |
+| `asset-optimization` | `user-level-skills/asset-optimization/SKILL.md` | `9fb3d5f` | 0 errori |
+| `unreal-export` | `user-level-skills/unreal-export/SKILL.md` | `78fa78f` | 0 errori |
+| `islandsettings` | `user-level-skills/islandsettings/SKILL.md` | `e588251` | 0 errori |
+| `metahuman` | `user-level-skills/metahuman/SKILL.md` | `e668624` | 0 errori |
+| `tester` | `user-level-skills/tester/SKILL.md` | `b2bdf46` | 0 errori |
+
+Non ricreate su richiesta: `browser`, `typesafe`, `ponytail`. I duplicati già presenti nel kit non sono stati riscritti. `validate_skills`: 79 skill, 0 errori. `privacy_scan`: clean. `build_manual`: 23 capitoli up to date; stats e wiki kit ricostruiti (skills 67).
+
+Suite finale: `python tests/run_all.py` → `188/189 steps passed`, solo `token_budget` FAIL come previsto; log `AppData/Local/Temp/opencode/run_all_installed.log`. File toccati dai test `plan/telemetry/t-023-pinning.json` e `project-template/Claude/logs/token-ledger.json` ripristinati. Nessun push.
+
+## Growth / token budget
+
+Il budget non rientra nella tolleranza: `skill entry points 244002 chars (~61000 tokens), baseline 195729`, limite +/-10% = 215302. Con le 5 skill della tornata precedente l'occupazione era 211871; le 12 nuove skill aggiungono 32131 char. Baseline NON aggiornata, come richiesto: il fallimento di `token_budget.py` è atteso e va registrato qui come crescita deliberata del kit, non risolto alzando il numero. Se il proprietario vorrà assorbirlo andrà fatto in un cambio dedicato con `--update` e motivazione nel CHANGELOG.
+
+**Stop:** lavorazione delle 12 skill selezionate completata; nessuna delle 3 skill rifiutate è stata creata.

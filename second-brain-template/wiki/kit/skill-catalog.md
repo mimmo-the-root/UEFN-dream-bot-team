@@ -91,6 +91,18 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `uefn-materials` | Materials and material instances: create, parameters, parent, usage flags. |
 | `uefn-vfx-niagara` | Niagara systems and emitters: create, add and set modules, read and restore. |
 | `uefn-physics-mesh` | Static and skeletal meshes, physics assets and textures through the MCP, with the tools known to be refused or crash-prone. |
+| `scenegraph` | Scene Graph entities, components and Entity Prefabs from Verse: spawn, query, inventory grants, cameras and read-back under server authority. |
+| `virtualpointer` | Cross-platform pointer input: TouchMapping, PointerSelect/PointerZoom, tap and swipe gestures, screen deprojection and world traces. |
+| `localization` | Project localization, PO export, reviewed auto and manual translation, L10N assets and localizable Verse or UMG copy. |
+| `animation` | Import, retarget, bake and play skeletal animation: Mixamo/FBX, IK Rig, AnimSequence, Animated Mesh device and player animation controller. |
+| `playtester` | Short observed playtests with step scripts, per-step evidence and concurrent testers to judge what players actually see and do. |
+| `forge` | Ducky Forge authoring route: model, sculpt, UV, PBR, rig and QA an asset, then check it against the UEFN budget and export. |
+| `blender` | Blender via MCP: inspect scene, run bpy edits, clean UVs, materials and collision, export with explicit axes and scale for UEFN. |
+| `asset-optimization` | Pre-import budget gate: triangles, one material, simple collision, texture size, centimetre scale, LODs and an editor verdict. |
+| `unreal-export` | Blender to UEFN export: UCX collision naming, applied transforms, stable sockets and bones, LODs, material slots and post-import checks. |
+| `islandsettings` | Session core setup: MaxPlayers, starting class, teams and spawn rules, with one Player Spawn Pad per slot and a full-lobby check. |
+| `metahuman` | MetaHuman pipeline for UEFN: Creator, Mesh to MetaHuman, UEFN Export, NPC Spawner wiring, face/body animation and groom budget. |
+| `tester` | Repeatable UEFN tests: device-graph simulation, Verse harness asserts and session probes with cleanup and recorded verdicts. |
 
 ## Where they live
 
