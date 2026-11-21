@@ -1,7 +1,7 @@
 {
   "agents": 35,
   "mcp_subagents": 5,
-  "skills": 82,
+  "skills": 83,
   "lessons": 432,
   "mcp_tools": 807,
   "recipes_proven": 387,
