@@ -106,6 +106,7 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `vertical-slice` | Smallest complete playable island: one loop, one area, one encounter, one reward and a clear proceed/fix/stop verdict. |
 | `review-all-gdds` | Cross-document conflict matrix: opposing rules, dominant strategies, dependency gaps and pillar drift with owner decisions. |
 | `prototype` | Cheapest throwaway test of one design hypothesis with a pre-written signal and a PROCEED / PIVOT / KILL verdict. |
+| `uefn-toolbelt-guide` | Safe map of installed UEFN Toolbelt capabilities: bulk edits, level health, arenas, Verse bridge and quirks, with mandatory credit. |
 
 ## Where they live
 
