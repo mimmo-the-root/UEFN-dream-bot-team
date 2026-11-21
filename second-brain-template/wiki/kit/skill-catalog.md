@@ -104,6 +104,17 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `metahuman` | MetaHuman pipeline for UEFN: Creator, Mesh to MetaHuman, UEFN Export, NPC Spawner wiring, face/body animation and groom budget. |
 | `tester` | Repeatable UEFN tests: device-graph simulation, Verse harness asserts and session probes with cleanup and recorded verdicts. |
 | `game-design-review` | Cross-discipline design triage: turn flat, sluggish or unfair feedback into three prioritized fixes with owner skills and evidence. |
+| `balance-check` | Finds overpowered options, broken progressions and dominant strategies, then returns one-knob fixes with repeatable checks. |
+| `art-bible` | One-page visual contract for an island: gameplay read, shape language, palette, surfaces, UI tone and acceptance criteria. |
+| `asset-audit` | Project-wide asset inventory: naming drift, duplicates, orphans, missing references and a ranked, reviewable cleanup plan. |
+| `content-audit` | Design-to-island gap table: promised features vs delivered, partial, placeholder or undocumented, ranked by player impact. |
+| `playtest-report` | Structured playtest evidence: per-step result, severity, system, one fix and one proof step for the next run. |
+| `soak-test` | Long-session UEFN protocol for leaks, FPS decay, repeated-spawn bugs, late joiners and loop fatigue. |
+| `security-audit` | Abuse-path review for rewards, inventories and hidden state: client trust, repeat triggers, authority and validation fixes. |
+| `vertical-slice` | Smallest complete playable island: one loop, one area, one encounter, one reward and a clear proceed/fix/stop verdict. |
+| `review-all-gdds` | Cross-document conflict matrix: opposing rules, dominant strategies, dependency gaps and pillar drift with owner decisions. |
+| `prototype` | Cheapest throwaway test of one design hypothesis with a pre-written signal and a PROCEED / PIVOT / KILL verdict. |
+| `uefn-toolbelt-guide` | Safe map of installed UEFN Toolbelt capabilities: bulk edits, level health, arenas, Verse bridge and quirks, with mandatory credit. |
 
 ## Where they live
 

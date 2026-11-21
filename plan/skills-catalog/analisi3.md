@@ -50,8 +50,37 @@
 | 7 | `security-audit` | Studiogame (MIT) | Controlla cheats, manipolazione salvataggi, exploit di rete ed esposizione dati in multiplayer. |
 | 8 | `vertical-slice` | Studiogame (MIT) | Validazione end-to-end del loop completo prima di espandere la produzione. |
 | 9 | `review-all-gdds` | Studiogame (MIT) | Trova contraddizioni tra documenti, strategie dominanti e derive dai pilastri di design. |
-| 10 | `prototype` | Studiogame (MIT) | Prototipo gettabile con esito PROCEED / PIVOT / KILL, utile prima di costruire nel lab. |
+| 10 | `prototype` | Studiogame (MIT) | Prototipo usa e getta con esito PROCEED / PIVOT / KILL, utile prima di costruire nel lab. |
 | 11 | `mechanic-lookup` | Dataset (CC0/MIT) | Insegna a cercare meccaniche per ID, dipendenze, conflitti, parametri, edge case e pattern server-authority, traducendoli in UEFN. |
 | 12 | `uefn-toolbelt-guide` | Toolbelt (AGPL) | Mappa le capacità Toolbelt utili (level health, arena, Verse bridge, quirks) senza importarne codice; credito obbligatorio. |
 
-**Stop:** nessuna skill creata. Chiedere Sì/No una per una con spiegazione; poi riscrivere da zero in inglese, adattare a UEFN/Fortnite/Verse, rispettare le licenze e committare una skill alla volta.
+**Decisioni:** Sì a 11 candidati; No a `mechanic-lookup` (il dataset resta materiale di consultazione, non skill importata nel kit).
+
+## Skill create
+
+Tutte riscritte da zero in inglese, con frontmatter solo `name`/`description`, sezioni obbligatorie, adattamento UEFN/Fortnite/Verse, riga in `docs/manual/skill-catalog.md` e commit dedicato:
+
+| Skill | Commit |
+|---|---|
+| `balance-check` | `c8a8ebf` |
+| `art-bible` | `ae33289` |
+| `asset-audit` | `f4cd135` |
+| `content-audit` | `ed1ef3d` |
+| `playtest-report` | `8c40341` |
+| `soak-test` | `a65d68b` |
+| `security-audit` | `1dac832` |
+| `vertical-slice` | `8537a96` |
+| `review-all-gdds` | `d14ea0b` |
+| `prototype` | `3a372f9` |
+| `uefn-toolbelt-guide` | `1238b57` |
+
+`uefn-toolbelt-guide` dichiara il credito obbligatorio a Ocean Bennett e non copia codice/docs AGPL. Le fonti esterne non sono state modificate.
+
+## Esiti finali
+
+- `python tool/validate_skills.py`: 91 skill, 0 errori; warning solo `last_reviewed`, `sources` e soft cap su alcune skill.
+- `python tool/privacy_scan.py`: clean.
+- Rigenerati manuale, `docs/kit-stats.json`, community stats e wiki kit: 23 capitoli, 22 pagine, `skills: 79`.
+- `python tool/token_budget.py`: `skill entry points 281172 chars (~70293 tokens), baseline 195729` → OVER atteso; baseline non alzata.
+- `python tests/run_all.py`: `188/189 steps passed`; unico FAIL `token_budget`.
+- Telemetry/ledger ripristinati dopo la suite; nessun push.
