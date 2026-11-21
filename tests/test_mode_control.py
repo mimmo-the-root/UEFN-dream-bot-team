@@ -4,7 +4,7 @@ import glob, json, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOOKS = os.path.join(ROOT, "project-template", "Claude", "hooks")
-NOTE = "Remote Control needs the paid plan (--plan); Mixed/Safe still run the work on free models."
+NOTE = "Remote Control needs a plan login (Auto/Safe/Paid keep it; Free does not); --plan bypasses the router."
 node = shutil.which("node")
 if not node:
     print("test_mode_control: skipped (node not found)")
