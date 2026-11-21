@@ -99,6 +99,7 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `balance-check` | Finds overpowered options, broken progressions and dominant strategies, then returns one-knob fixes with repeatable checks. |
 | `art-bible` | One-page visual contract for an island: gameplay read, shape language, palette, surfaces, UI tone and acceptance criteria. |
 | `asset-audit` | Project-wide asset inventory: naming drift, duplicates, orphans, missing references and a ranked, reviewable cleanup plan. |
+| `content-audit` | Design-to-island gap table: promised features vs delivered, partial, placeholder or undocumented, ranked by player impact. |
 
 ## Where they live
 
