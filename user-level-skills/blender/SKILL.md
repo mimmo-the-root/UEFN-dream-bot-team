@@ -15,7 +15,7 @@ Every Blender action is scoped, reversible and aimed at one export. The scene st
 - An FBX or glTF file must be prepared for UEFN import with correct axes and scale.
 - One of the 90+ Blender artistic skills needs a starting scene and a verified export path.
 
-**When not to use:** building a material directly in UEFN (use `uefn-materials`), placing the imported actor (use `uefn-level-devices`), or full character authoring inside Ducky Forge (use `forge`). License note: upstream Blender skills are MIT; this skill is an original workflow description, not a copy of their text or files.
+**When not to use:** building a material directly in UEFN (use `uefn-materials`), placing the imported actor (use `uefn-level-devices`), or full character authoring in an integrated 3D tool (use `asset-authoring`). This skill is an original workflow description, not a copy of upstream text or files.
 
 ## Workflow
 
@@ -38,4 +38,4 @@ Every Blender action is scoped, reversible and aimed at one export. The scene st
 
 ## See also
 
-`forge`, `asset-optimization`, `unreal-export`, `uefn-materials`, `uefn-mcp-lab-guard`
+`asset-authoring`, `asset-optimization`, `unreal-export`, `uefn-materials`, `uefn-mcp-lab-guard`

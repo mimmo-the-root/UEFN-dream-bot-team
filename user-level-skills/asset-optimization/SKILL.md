@@ -11,7 +11,7 @@ No asset reaches the island on looks alone. It passes a short written budget fir
 
 ## When to use
 
-- A mesh came from Rodin, Tripo, Meshy, Forge, Blender or a marketplace pack.
+- A mesh came from an AI generator, an external modeller, Blender or a marketplace pack.
 - Someone asks whether a triangle count, texture size or material count is acceptable.
 - A map is over budget and the team must decide which props to keep.
 
@@ -38,4 +38,4 @@ No asset reaches the island on looks alone. It passes a short written budget fir
 
 ## See also
 
-`forge`, `blender`, `unreal-export`, `uefn-profiling`, `uefn-asset-budget`
+`asset-authoring`, `blender`, `unreal-export`, `uefn-profiling`, `uefn-asset-budget`

@@ -88,7 +88,7 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `localization` | Project localization, PO export, reviewed auto and manual translation, L10N assets and localizable Verse or UMG copy. |
 | `animation` | Import, retarget, bake and play skeletal animation: Mixamo/FBX, IK Rig, AnimSequence, Animated Mesh device and player animation controller. |
 | `playtester` | Short observed playtests with step scripts, per-step evidence and concurrent testers to judge what players actually see and do. |
-| `forge` | Ducky Forge authoring route: model, sculpt, UV, PBR, rig and QA an asset, then check it against the UEFN budget and export. |
+| `asset-authoring` | Integrated 3D authoring route: model, sculpt, UV, PBR, rig and QA an asset, then check it against the UEFN budget and export. |
 | `blender` | Blender via MCP: inspect scene, run bpy edits, clean UVs, materials and collision, export with explicit axes and scale for UEFN. |
 | `asset-optimization` | Pre-import budget gate: triangles, one material, simple collision, texture size, centimetre scale, LODs and an editor verdict. |
 | `unreal-export` | Blender to UEFN export: UCX collision naming, applied transforms, stable sockets and bones, LODs, material slots and post-import checks. |
@@ -106,7 +106,7 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `vertical-slice` | Smallest complete playable island: one loop, one area, one encounter, one reward and a clear proceed/fix/stop verdict. |
 | `review-all-gdds` | Cross-document conflict matrix: opposing rules, dominant strategies, dependency gaps and pillar drift with owner decisions. |
 | `prototype` | Cheapest throwaway test of one design hypothesis with a pre-written signal and a PROCEED / PIVOT / KILL verdict. |
-| `uefn-toolbelt-guide` | Safe map of installed UEFN Toolbelt capabilities: bulk edits, level health, arenas, Verse bridge and quirks, with mandatory credit. |
+| `uefn-editor-automation` | Safe map of installed Python editor automation: bulk edits, level health, arenas, Verse bridge and quirks, with official MCP first. |
 
 ## Where they live
 

@@ -15,7 +15,7 @@ The exported file is already shaped for Unreal: axes and scale are explicit, col
 - UCX collision, LODs or socket names must survive the round trip.
 - An import failed with a scale, skeleton or material-slot error.
 
-**When not to use:** creating the mesh in UEFN directly (use `uefn-level-devices`), judging whether the mesh is worth importing (use `asset-optimization`), or authoring inside Ducky Forge (use `forge`).
+**When not to use:** creating the mesh in UEFN directly (use `uefn-level-devices`), judging whether the mesh is worth importing (use `asset-optimization`), or authoring in an integrated 3D tool (use `asset-authoring`).
 
 ## Workflow
 
@@ -38,4 +38,4 @@ The exported file is already shaped for Unreal: axes and scale are explicit, col
 
 ## See also
 
-`blender`, `forge`, `asset-optimization`, `animation`, `uefn-physics-mesh`
+`blender`, `asset-authoring`, `asset-optimization`, `animation`, `uefn-physics-mesh`
