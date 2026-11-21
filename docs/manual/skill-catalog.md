@@ -18,6 +18,7 @@ Skills are small folders of knowledge that Claude reads only when the task needs
 | `motion-performance` | Diagnoses janky UEFN UI motion by naming the cause, the smallest fix and the measurement that proves it on target hardware. |
 | `motion-audit-plan` | Audits UI motion across a UEFN project and writes prioritized, self-contained fix plans without touching source files. |
 | `ui-stress-test` | Feeds realistic worst-case data into a UEFN screen, exposes a dev-only demo/worst switch and reports what breaks before fixing it. |
+| `motion-vocabulary` | Turns a vague description of a motion effect into the precise term, close alternatives and the likely UEFN implementation surface. |
 | `verse-ui-kit` | How to build and wire screens with Epic's free Verse UI Kit: focus, gamepad, Back, shared click events, and what to do when Epic updates its guide. Still a draft. |
 | `console-ui` | How to build or change any page of the console from the kit's shared colours and pieces, so every page looks and pulses the same. `Claude/hooks/ui_lint.py` checks it. |
 | `dream-illustration` | The hand-drawn picture style of the README, manifesto and philosophy, with the script that draws them, so new pictures match the old ones. |
