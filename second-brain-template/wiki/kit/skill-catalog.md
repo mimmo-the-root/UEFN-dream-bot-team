@@ -23,6 +23,7 @@ Skills are small folders of knowledge that Claude reads only when the task needs
 | `game-ui-designer` | A style guide for in-game screens such as shops, missions or teleporters. Still a draft that grows as you add reference examples. |
 | `ui-motion-decisions` | Decides whether an in-game UI moment should animate, then fixes its purpose, frequency, properties, curve and duration before any motion is built. |
 | `motion-review` | Reviews existing UI motion and returns ranked findings, concrete fixes and a BLOCK, APPROVE WITH CHANGES or APPROVE verdict. |
+| `motion-performance` | Diagnoses janky UEFN UI motion by naming the cause, the smallest fix and the measurement that proves it on target hardware. |
 | `verse-ui-kit` | How to build and wire screens with Epic's free Verse UI Kit: focus, gamepad, Back, shared click events, and what to do when Epic updates its guide. Still a draft. |
 | `console-ui` | How to build or change any page of the console from the kit's shared colours and pieces, so every page looks and pulses the same. `Claude/hooks/ui_lint.py` checks it. |
 | `dream-illustration` | The hand-drawn picture style of the README, manifesto and philosophy, with the script that draws them, so new pictures match the old ones. |
