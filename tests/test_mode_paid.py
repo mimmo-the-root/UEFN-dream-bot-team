@@ -20,6 +20,7 @@ import dream_router as dr  # noqa: E402
 dr.check_all = lambda: []
 dr.PORT = 1
 SEEN = []
+PLAN_BODIES = []
 PLAN_CODE = [200]
 
 
@@ -29,7 +30,8 @@ class FakePlan(BaseHTTPRequestHandler):
 
     def do_POST(self):
         n = int(self.headers.get("Content-Length") or 0)
-        self.rfile.read(n)
+        body = json.loads(self.rfile.read(n) or b"{}")
+        PLAN_BODIES.append(body)
         SEEN.append(self.headers.get("Authorization"))
         out = json.dumps({"id": "m", "type": "message", "role": "assistant", "model": "claude", "stop_reason": "end_turn",
                           "content": [{"type": "text", "text": "from the plan"}], "usage": {"input_tokens": 5, "output_tokens": 3}}).encode()
@@ -48,10 +50,12 @@ threading.Thread(target=router.serve_forever, daemon=True).start()
 R = "http://127.0.0.1:%d" % router.server_port
 WORK = {"model": "claude-x", "max_tokens": 64, "messages": [{"role": "user", "content": "hello"}]}
 FREE_CALLS = []
+FREE_BODIES = []
 
 
 def fake_route(req):
     FREE_CALLS.append(req.get("model"))
+    FREE_BODIES.append(req)
     return {"id": "m", "type": "message", "role": "assistant", "model": "free", "stop_reason": "end_turn", "stop_sequence": None,
             "content": [{"type": "text", "text": "from the free model"}], "usage": {"input_tokens": 1, "output_tokens": 1}}, "fake-free", None
 
@@ -65,6 +69,8 @@ def setmode(mode):
     dr.STATE["plan_until"] = 0
     del SEEN[:]
     del FREE_CALLS[:]
+    del FREE_BODIES[:]
+    del PLAN_BODIES[:]
     PLAN_CODE[0] = 200
 
 
@@ -78,6 +84,13 @@ def post(obj, token="login-abc", path="/v1/messages"):
             return r.status, r.read().decode()
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode()
+
+
+def change_mode(mode):
+    rq = urllib.request.Request(R + "/router/settings", json.dumps({"mode": mode}).encode(),
+                                headers={"Content-Type": "application/json", "X-Router-Action": "1"})
+    with urllib.request.urlopen(rq, timeout=10) as r:
+        return r.status, json.loads(r.read().decode())
 
 
 def test_mode_and_env():
@@ -117,6 +130,27 @@ def test_auto_and_free_unchanged():
     setmode("free")
     code, body = post(WORK, token=dr.FREE_TOKEN)
     assert code == 200 and "from the free model" in body and FREE_CALLS and not SEEN, (code, body, SEEN)
+
+
+def test_mode_change_affects_next_request_without_restart():
+    setmode("auto")
+    code, body = post(WORK)
+    assert code == 200 and "from the plan" in body and not FREE_CALLS, (code, body, FREE_CALLS)
+    code, st = change_mode("free")
+    assert code == 200 and st["settings"]["mode"] == "free", (code, st)
+    del SEEN[:]
+    del FREE_CALLS[:]
+    code, body = post(WORK, token=dr.FREE_TOKEN)
+    assert code == 200 and "from the free model" in body and FREE_CALLS and not SEEN, (code, body, SEEN, FREE_CALLS)
+    assert FREE_BODIES[-1]["messages"] == WORK["messages"], "context lost on mode change"
+    code, st = change_mode("paid")
+    assert code == 200 and st["settings"]["mode"] == "paid", (code, st)
+    del SEEN[:]
+    del FREE_CALLS[:]
+    del PLAN_BODIES[:]
+    code, body = post(WORK)
+    assert code == 200 and "from the plan" in body and SEEN == ["Bearer login-abc"] and not FREE_CALLS, (code, body, SEEN, FREE_CALLS)
+    assert PLAN_BODIES[-1]["messages"] == WORK["messages"], "context lost on mode change"
 
 
 def main():
