@@ -32,9 +32,33 @@
 | 5 | `ui-stress-test` | Stress-test di una schermata con dati worst-case realistici: nomi lunghi, liste vuote, conteggi enormi, label localizzate; utile per Widget Blueprint e Canvas UI. |
 | 6 | `motion-vocabulary` | Glossario inverso che trasforma una descrizione vaga di effetto nel termine corretto, per prompt e comunicazione con designer o agenti. |
 
-**Decisione:** in attesa della scelta Sì/No dell’utente, una proposta alla volta. Nessuna skill creata finché non arriva l’approvazione.
+**Decisione:** Sì a tutti e 6 i candidati, chiesti uno per uno. Nessun candidato scartato dopo la valutazione.
+
+## Skill create
+
+Tutte riscritte da zero in inglese, con frontmatter solo `name`/`description`, sezioni obbligatorie, adattamento UEFN/Fortnite/Verse, riga nell'indice e commit dedicato:
+
+| Skill | Commit |
+|---|---|
+| `ui-motion-decisions` | `2eb1c35` |
+| `motion-review` | `66d0f5a` |
+| `motion-performance` | `576294f` |
+| `motion-audit-plan` | `563a39c` |
+| `ui-stress-test` | `9836d07` |
+| `motion-vocabulary` | `ceabe65` |
+
+Il catalogo è stato aperto con `b033852`; l'anonimizzazione del repo è stata chiusa con `fd4fe81`.
 
 ## Privacy
 
 - Nessun nome, URL, autore, prodotto o identificativo della fonte compare in questo catalogo.
-- Le eventuali skill approvate saranno originali, in inglese, senza attribuzione e senza citare la sorgente.
+- Le skill approvate sono originali, in inglese, senza attribuzione e senza citare la sorgente.
+
+## Esiti finali
+
+- `python tool/validate_skills.py`: 97 skill, 0 errori; warning solo `last_reviewed`, `sources` e soft cap sulle skill nuove e preesistenti.
+- `python tool/privacy_scan.py`: clean.
+- Rigenerati manuale, stats e wiki kit: 23 capitoli, 22 pagine, `skills: 85`.
+- `python tool/token_budget.py`: `skill entry points 309597 chars (~77399 tokens), baseline 195729` → OVER atteso; baseline non alzata.
+- `python tests/run_all.py`: `188/189 steps passed`; unico FAIL `token_budget`.
+- Telemetry/ledger ripristinati dopo la suite; nessun push.
