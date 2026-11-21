@@ -104,6 +104,7 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `soak-test` | Long-session UEFN protocol for leaks, FPS decay, repeated-spawn bugs, late joiners and loop fatigue. |
 | `security-audit` | Abuse-path review for rewards, inventories and hidden state: client trust, repeat triggers, authority and validation fixes. |
 | `vertical-slice` | Smallest complete playable island: one loop, one area, one encounter, one reward and a clear proceed/fix/stop verdict. |
+| `review-all-gdds` | Cross-document conflict matrix: opposing rules, dominant strategies, dependency gaps and pillar drift with owner decisions. |
 
 ## Where they live
 
