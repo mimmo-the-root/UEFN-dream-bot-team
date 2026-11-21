@@ -4,14 +4,21 @@ import glob, json, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOOKS = os.path.join(ROOT, "project-template", "Claude", "hooks")
+NOTE = "Remote Control needs the paid plan (--plan); Mixed/Safe still run the work on free models."
 node = shutil.which("node")
 if not node:
     print("test_mode_control: skipped (node not found)")
     sys.exit(0)
 pages = sorted(glob.glob(os.path.join(HOOKS, "agent-console*.html")))
+assert len(pages) == 9, len(pages)
 blocks = set()
 for p in pages:
     html = open(p, encoding="utf-8").read()
+    ctrl = 'id="def"' if p.endswith("agent-console-models.html") else 'id="khSeg"'
+    assert any(ctrl in line and NOTE in line for line in html.splitlines()), os.path.basename(p) + ": note is not next to the mode control"
+    if p.endswith("agent-console-models.html"):
+        assert "Applies at the next start" not in html, "misleading restart hint"
+        assert "Applies to the next request." in html, "next-request hint missing"
     m = re.search(r"/\*kh-mode:begin\*/.*?/\*kh-mode:end\*/", html, re.S)
     assert m, os.path.basename(p) + ": mode block missing"
     blocks.add(m.group(0))
