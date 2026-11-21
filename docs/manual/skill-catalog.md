@@ -98,6 +98,7 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `game-design-review` | Cross-discipline design triage: turn flat, sluggish or unfair feedback into three prioritized fixes with owner skills and evidence. |
 | `balance-check` | Finds overpowered options, broken progressions and dominant strategies, then returns one-knob fixes with repeatable checks. |
 | `art-bible` | One-page visual contract for an island: gameplay read, shape language, palette, surfaces, UI tone and acceptance criteria. |
+| `asset-audit` | Project-wide asset inventory: naming drift, duplicates, orphans, missing references and a ranked, reviewable cleanup plan. |
 
 ## Where they live
 
