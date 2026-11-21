@@ -109,8 +109,8 @@ def write_daily_history(date_str=None):
 
 
 def load_history_months(weeks=4):
-    """Load history from the last N weeks (approx 4 weeks = 1 month)."""
-    cutoff = time.time() - weeks * 7 * 86400
+    """Load history from the last N weeks (calendar days, unaffected by clock changes)."""
+    cutoff = datetime.now().date() - timedelta(days=weeks * 7)
     all_rows = []
     try:
         for fname in sorted(os.listdir(HISTORY_DIR)):
@@ -118,8 +118,8 @@ def load_history_months(weeks=4):
                 continue
             fpath = os.path.join(HISTORY_DIR, fname)
             for r in _read_jsonl(fpath):
-                ts = time.mktime(time.strptime(r["date"], "%Y-%m-%d"))
-                if ts >= cutoff:
+                day = datetime.strptime(r["date"], "%Y-%m-%d").date()
+                if day >= cutoff:
                     all_rows.append(r)
     except OSError:
         pass
@@ -173,11 +173,11 @@ def summary(weeks=4):
         providers_md.append(f"- **{p}**: {s['requests']} requests, {s['failures']} failures ({sr:.1f}% success), {len(s['models'])} models")
 
     # Models that stopped working (had requests but 0 in last week)
-    one_week_ago = time.time() - 7 * 86400
+    one_week_ago = datetime.now().date() - timedelta(days=7)
     recent_keys = set()
     for r in rows:
-        ts = time.mktime(time.strptime(r["date"], "%Y-%m-%d"))
-        if ts >= one_week_ago:
+        day = datetime.strptime(r["date"], "%Y-%m-%d").date()
+        if day >= one_week_ago:
             recent_keys.add((r["provider"], r["model"]))
     all_keys = set(by_model.keys())
     stopped = all_keys - recent_keys
