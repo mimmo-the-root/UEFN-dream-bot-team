@@ -1,6 +1,18 @@
 {
  "note": "Built by tool/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.58": {
+   "title": "Ibrido-0: router, telemetry and pipeline guardian",
+   "features": 12,
+   "fixes": 3,
+   "other": 1,
+   "headlines": [
+    "The router keeps one model per work package, reports shadow loss and can run a second model in an optional rac",
+    "Run telemetry records the real provider and model per run; a summary reports busy windows, agents in flight an",
+    "Settings live in one validated `kit-settings.json`, with source, history, undo and six debug switches shown on",
+    "The console shows task progress, problems, token totals, weighted progress and a sanitized debug export (T-093"
+   ]
+  },
   "1.124.57": {
    "title": "Free models busy: Cod waits and tries again by itself; Cohere, Cloudflare, ZenMux",
    "features": 1,
