@@ -408,6 +408,89 @@ def _read_jsonl(path):
     return entries
 
 
+def _console_runtime_settings():
+    defaults = {
+        "console": {"language": "en", "palette": "dark", "page_size": 20},
+        "skills": {"enabled": [], "learn_mode": "gated", "second_brain": False},
+    }
+    try:
+        kc = _kit_config_mod()
+        if kc is None:
+            return defaults
+        cfg, _note = kc.load(PROJECT_DIR)
+        c = cfg.get("console") if isinstance(cfg.get("console"), dict) else {}
+        s = cfg.get("skills") if isinstance(cfg.get("skills"), dict) else {}
+        lang = c.get("language") if c.get("language") in ("it", "en") else "en"
+        pal = c.get("palette") if c.get("palette") in ("dark", "light", "contrast") else "dark"
+        ps = c.get("page_size")
+        ps = ps if isinstance(ps, int) and not isinstance(ps, bool) and 5 <= ps <= 200 else 20
+        enabled = s.get("enabled")
+        if not isinstance(enabled, list) or any(not isinstance(x, str) for x in enabled):
+            enabled = []
+        enabled = [x.strip() for x in enabled if isinstance(x, str) and x.strip()]
+        lm = s.get("learn_mode") if s.get("learn_mode") in ("every-change", "gated") else "gated"
+        sb = s.get("second_brain") if isinstance(s.get("second_brain"), bool) else False
+        return {"console": {"language": lang, "palette": pal, "page_size": ps},
+                "skills": {"enabled": enabled, "learn_mode": lm, "second_brain": sb}}
+    except Exception:
+        return defaults
+
+
+def _inject_console_settings(html_bytes):
+    try:
+        h = html_bytes.decode("utf-8")
+    except Exception:
+        return html_bytes
+    cfg = _console_runtime_settings()
+    cset = cfg.get("console", {})
+    lang = str(cset.get("language", "en"))
+    pal = str(cset.get("palette", "dark"))
+    ps = str(cset.get("page_size", 20))
+    payload = json.dumps(cfg, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    snippet = (
+        "<script>window.__KIT_CONSOLE_SETTINGS=" + payload + ";"
+        "(function(){var c=window.__KIT_CONSOLE_SETTINGS||{};var k=c.console||{};var d=document.documentElement;"
+        "d.setAttribute('data-console-language',k.language||'en');"
+        "d.setAttribute('data-console-palette',k.palette||'dark');"
+        "d.setAttribute('data-console-page-size',String(k.page_size||20));"
+        "d.lang=(k.language||'en');"
+        "var pal=k.palette||'dark';var css='';"
+        "if(pal==='light'){css=':root{--bg:#f4f7fb;--panel:#ffffff;--panel2:#eef3f8;--text:#182230;--dim:#5b6b7f;--line:#c9d7e6;--cyan:#0b7285;--green:#1f8a4c;--amber:#b7791f;--red:#c53030;--blue:#2b6cb0;--violet:#6b46c1;--magenta:#b83280;}body{background:var(--bg)!important;color:var(--text)!important;}';}"
+        "if(pal==='contrast'){css=':root{--bg:#000;--panel:#000;--panel2:#111;--text:#fff;--dim:#ddd;--line:#fff;--cyan:#0ff;--green:#0f0;--amber:#ff0;--red:#f66;--blue:#7bf;--violet:#d8f;--magenta:#f8d;}body{background:#000!important;color:#fff!important;}a{color:#0ff!important;}';}"
+        "if(css){var st=document.createElement('style');st.id='kit-console-palette';st.textContent=css;document.head.appendChild(st);}"
+        "})();</script>"
+    )
+    h = re.sub(
+        r'<html\b([^>]*)>',
+        lambda m: '<html%s data-console-language="%s" data-console-palette="%s" data-console-page-size="%s">' % (
+            re.sub(r'\sdata-console-(language|palette|page-size)="[^"]*"', '', m.group(1)),
+            lang, pal, ps),
+        h, count=1, flags=re.I)
+    if "</head>" in h:
+        h = h.replace("</head>", snippet + "</head>", 1)
+    else:
+        h = snippet + h
+    return h.encode("utf-8")
+
+
+def _filter_skills_data(d):
+    cfg = _console_runtime_settings().get("skills", {})
+    enabled = cfg.get("enabled") or []
+    learn_mode = cfg.get("learn_mode", "gated")
+    second_brain = bool(cfg.get("second_brain", False))
+    d["console_settings"] = _console_runtime_settings().get("console", {})
+    d["skills_settings"] = {"enabled": enabled, "learn_mode": learn_mode, "second_brain": second_brain}
+    if isinstance(d.get("genres"), list) and enabled:
+        allow = {str(x).strip().lower() for x in enabled}
+        d["genres_all"] = len(d["genres"])
+        d["genres"] = [g for g in d["genres"] if str(g.get("slug") or g.get("name") or "").strip().lower() in allow]
+        d["genres_filtered_out"] = d["genres_all"] - len(d["genres"])
+    if not second_brain:
+        d["brain"] = {"on": False, "pages": 0, "pending": 0, "disabled_by_setting": True}
+    d["learn_mode"] = learn_mode
+    return d
+
+
 def _kit_numbers():
     """Numbers for the Console's kit strip. agents, skills, MCP tools and proven recipes come from the copy of kit-stats.json that ships with the kit
     (Claude/community/kit-stats.json, written by tool/build_kit_stats.py); lessons are counted from the lessons this machine really has
@@ -425,7 +508,11 @@ def _kit_numbers():
             n = skills_lib.summary()["totals"]["patterns"]
             if isinstance(n, int) and n > 0:
                 out["lessons"] = n
-            out["brain"] = skills_lib.second_brain_state()
+            br = skills_lib.second_brain_state()
+            cfg = _console_runtime_settings().get("skills", {})
+            if not cfg.get("second_brain", False):
+                br = {"on": False, "pages": 0, "pending": 0, "disabled_by_setting": True}
+            out["brain"] = br
     except Exception:
         pass
     return out
@@ -870,9 +957,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     d = skills_lib.summary()
                     d["current_project"] = os.path.basename(FAB_LAB) if FAB_LAB else skills_lib.project_name(PROJECT_DIR)
                     d["current_kind"] = "fab" if FAB_LAB else "map"
+                    d = _filter_skills_data(d)
                     self._send_json_bytes(json.dumps(d).encode("utf-8"))
                 except Exception as e:
                     self._send_json_bytes(json.dumps({"error": "could not read skills: %s" % e}).encode("utf-8"))
+        elif self.path.startswith("/console-settings"):
+            self._send_json_bytes(json.dumps(_console_runtime_settings()).encode("utf-8"))
         elif self.path == "/music" or self.path.startswith("/music?"):
             self._send_json_bytes(json.dumps({"tracks": [{"name": n, "url": "/music/" + quote(n)} for n in music_files()]}).encode("utf-8"))
         elif self.path.startswith("/music/"):
@@ -1338,6 +1428,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             has = re.search(rb'<a\b[^>]*href="agent-console-fab\.html"[^>]*>Checklist</a>', body)  # the Checklist page carries its own tab (with class="on")
             if m and not has:
                 body = body[:m.end()] + real + body[m.end():]
+        body = _inject_console_settings(body)
         self.send_response(200)
         if FAB_LAB:
             self.send_header("Cache-Control", "no-store")
