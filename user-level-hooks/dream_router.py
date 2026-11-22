@@ -42,6 +42,13 @@ try:  # shadow sampling (T-039): optional, a router without it still starts
     import shadow_sampling
 except Exception:
     shadow_sampling = None
+try:  # race oracle (T-037): optional, a router without it still starts
+    import race_oracle
+except Exception:
+    try:
+        from tools import race_oracle  # type: ignore
+    except Exception:
+        race_oracle = None
 try:  # router v2 error classes and backoff (T-033): optional, a router without it still starts
     import router_errors
 except Exception:
@@ -141,7 +148,7 @@ FREE_TOKEN = "dream-router-local"
 MODES = ("auto", "plan", "free", "safe", "paid")  # paid (T-059) = stays in the path, forwards ONLY to the paid plan with the session login, never free models;
 # auto = my plan, then free models at the limit (same session); plan = plan only; free = free only;
 # safe (T-083) = the work goes to free models, only the auto-mode safety check goes to the plan (while it has credit), else a local verdict
-DEFAULT_SETTINGS = {"enabled": True, "mode": "auto", "safety_check": "short", "spread": True, "pinning": True, "explore": 0.05, "free_accept_edits": False, "trim_history": True, "safety_samples": False, "bandit": False, "shadow_sampling": False, "shadow_rate": 0.10, "shadow_daily_cap": 20, "router_v2": False, "scan_dir": "",
+DEFAULT_SETTINGS = {"enabled": True, "mode": "auto", "safety_check": "short", "spread": True, "pinning": True, "explore": 0.05, "free_accept_edits": False, "trim_history": True, "safety_samples": False, "bandit": False, "shadow_sampling": False, "shadow_rate": 0.10, "shadow_daily_cap": 20, "router_v2": False, "scan_dir": "", "race_oracle": False, "race_oracle_models": 2, "race_oracle_timeout": 45,
                     "chain": ["gemini", "zai", "nvidia", "openrouter", "kilo", "llm7", "groq", "ollama", "cohere", "airforce", "orcarouter", "cloudflare", "deepseek", "zenmux"]}
 LOCK = threading.Lock()
 STATE = {"cooldown": {}, "breaker": {}, "lockout": {}, "models": {}, "bad": {}, "checked": {}, "sigs": {}, "last": None, "started": time.time(), "pinned": {}}  # pinned[package_key] = (provider, model)
@@ -1447,6 +1454,129 @@ def _shadow_note(req, out, s):
         pass
 
 
+RACE_ORACLE_JUDGE = None  # callable(req, out) -> bool; None = accept a structurally valid assistant answer
+
+
+def _default_race_oracle(req, out):
+    """Conservative oracle: answer must look like a normal assistant message."""
+    try:
+        if not isinstance(out, dict) or out.get("type") == "error":
+            return False
+        content = out.get("content")
+        if not isinstance(content, list) or not content:
+            return False
+        for block in content:
+            if not isinstance(block, dict):
+                return False
+            if block.get("type") in ("text", "tool_use", "thinking"):
+                return True
+        return False
+    except Exception:
+        return False
+
+
+def _race_oracle_note(req, s, single, raced):
+    try:
+        with LOCK:
+            st = race_oracle.load() if race_oracle else {}
+            race_oracle.record_result(st, _package_type(req), single, raced)
+            race_oracle.save(st)
+    except Exception:
+        pass
+
+
+def _race_oracle_candidate(req, name, prov, key, model):
+    win = model_context_limit(prov, model)
+    need = (len(json.dumps(req.get("messages", []))) + len(json.dumps(req.get("system", ""))) + len(json.dumps(req.get("tools", [])))) // 4
+    if win and need > win:
+        return None
+
+    ak = name + "/" + model
+
+    def call(pkg_req):
+        b, t = endpoint(prov, key)
+        t0 = time.time()
+        with LOCK:
+            act = STATE.setdefault("active", {})
+            act[ak] = act.get(ak, 0) + 1
+        TRACE.attempts = getattr(TRACE, "attempts", 0) + 1
+        try:
+            resp = _http(b + "/chat/completions", t, to_openai(pkg_req, model, prov), timeout=int(prov.get("timeout", 120)))
+        finally:
+            with LOCK:
+                STATE["active"][ak] -= 1
+                if STATE["active"][ak] <= 0:
+                    STATE["active"].pop(ak, None)
+        if resp.get("error"):
+            e = resp["error"]
+            raise ProviderError(classify(int(e.get("code") or 400) if str(e.get("code", "")).isdigit() else 400, json.dumps(e)), 400, redact(json.dumps(e))[:300])
+        note_perf(ak, True, int((time.time() - t0) * 1000))
+        out = to_anthropic(resp, pkg_req, ak)
+        record_usage(name, model, out["usage"]["input_tokens"], out["usage"]["output_tokens"])
+        return {"ok": True, "out": out, "latency": time.time() - t0, "model": ak}
+    return ak, call
+
+
+def _race_oracle_route(req, chain, provs, ks, s, errors, pin, package_key, pinned_model):
+    if not (race_oracle and s.get("race_oracle") and not pin and not pinned_model and not is_safety_check(req)):
+        return None
+    max_models = max(2, int(s.get("race_oracle_models", 2) or 2))
+    timeout = s.get("race_oracle_timeout")
+    timeout = float(timeout) if timeout not in (None, "", False) else None
+    candidates = []
+    for name in chain:
+        prov = provs.get(name)
+        key = provider_key(prov, ks) if prov else None
+        if not prov or key is None or not available(name) or name in STATE.get("bad", {}):
+            continue
+        models = provider_models(name, prov, key) or [m for m in [pick_model(name, prov, key)] if m]
+        proven = [m for m in models if perf(name + "/" + m).get("ok")]
+        ordered = proven + [m for m in models if m not in proven]
+        limit = MODEL_TRIES if name in PER_MODEL_LIMITS else max_models
+        for model in ordered[:limit]:
+            cand = _race_oracle_candidate(req, name, prov, key, model)
+            if cand and cand[0] not in [c[0] for c in candidates]:
+                candidates.append(cand)
+            if len(candidates) >= max_models:
+                break
+        if len(candidates) >= max_models:
+            break
+    if len(candidates) < 2:
+        return None
+    single_name = candidates[0][0]
+    race_models = {n: c for n, c in candidates[:max_models]}
+    judge = lambda out: bool((RACE_ORACLE_JUDGE or _default_race_oracle)(req, out))
+    race_res = race_oracle.race(req, {n: (lambda c: lambda pkg: c(pkg))(c) for n, c in race_models.items()},
+                                oracle=lambda wrapped: judge(wrapped.get("out") if isinstance(wrapped, dict) else wrapped),
+                                timeout=timeout)
+    single_r = race_res.get("results", {}).get(single_name, {})
+    single_ok = bool(single_r.get("ok"))
+    single_res = {"ok": single_ok, "latency": single_r.get("latency"), "model": single_name}
+    raced_ok = bool(race_res.get("ok"))
+    winner = race_res.get("winner")
+    winner_payload = race_res.get("output") if isinstance(race_res.get("output"), dict) else None
+    _race_oracle_note(req, s, single_res,
+                      {"ok": raced_ok, "latency": race_res.get("latency"), "model": winner, "losers": race_res.get("losers", {})})
+    if raced_ok and winner_payload and winner_payload.get("ok"):
+        out = winner_payload["out"]
+        model_name = winner_payload["model"]
+        STATE["last_ok"] = model_name.split("/", 1)[0]
+        if package_key and not pinned_model:
+            prov_name, m = model_name.split("/", 1)
+            _pin_model_for_package(package_key, prov_name, m)
+        return out, model_name, errors
+    if single_ok and winner == single_name and winner_payload and winner_payload.get("out"):
+        model_name = single_res["model"]
+        STATE["last_ok"] = model_name.split("/", 1)[0]
+        if package_key and not pinned_model:
+            prov_name, m = model_name.split("/", 1)
+            _pin_model_for_package(package_key, prov_name, m)
+        return winner_payload["out"], model_name, errors
+    # Single baseline lost or not finished; if any race result accepted, we already returned it. Fall back to normal routing.
+    errors.append("race_oracle: no accepted answer (%s)" % ", ".join(sorted(race_res.get("losers", {}).keys())))
+    return None
+
+
 def route(req):
     s = settings()
     if not s.get("enabled"):
@@ -1497,6 +1627,9 @@ def route(req):
         rest = router_errors.chain_after(chain, STATE.setdefault("v2skip", {}))
         errors.extend("%s: resting" % n for n in chain if n not in rest and n in provs and provider_key(provs[n], ks) is not None)
         chain = rest
+    raced = _race_oracle_route(req, chain, provs, ks, s, errors, pin, package_key, pinned_model)
+    if raced:
+        return raced
     for name in chain:
         prov = provs.get(name)
         key = provider_key(prov, ks) if prov else None
@@ -1950,8 +2083,12 @@ def state_view():
         shadow = shadow_sampling.report(shadow_sampling.load()) if shadow_sampling else {}
     except Exception:
         shadow = {}
+    try:  # T-037: export race-vs-single gain from race_oracle.json; never fail the state view for it
+        race = race_oracle.report(race_oracle.load()) if race_oracle else {}
+    except Exception:
+        race = {}
     plan = {"login_seen": STATE.get("plan_login_seen"), "claude_env": STATE.get("claude_env", ""), "available": plan_available(), "resume_in": max(0, int(STATE.get("plan_until", 0) - now)), "why": STATE.get("plan_why", "")}
-    return {"version": VERSION, "running": True, "settings": s, "providers": pv, "models": recent_models(), "models_month": len(rows), "active": sorted(STATE.get("active", {})), "shadow": shadow,
+    return {"version": VERSION, "running": True, "settings": s, "providers": pv, "models": recent_models(), "models_month": len(rows), "active": sorted(STATE.get("active", {})), "shadow": shadow, "race": race,
             "learned": {"tried": len(STATE.get("perf", {})), "answering": sum(1 for v in STATE.get("perf", {}).values() if v.get("ok")), "explored": STATE.get("explored", 0)}, "safety": STATE.get("safety"), "recent_hours": RECENT_HOURS, "plan": plan, "errors": errs, "sizes": size_summary(), "shape": STATE.get("shape"),
             "trim": {"requests": TRIM_STATE["requests"], "chars_before": TRIM_STATE["chars_before"], "chars_after": TRIM_STATE["chars_after"]},
             "month": u.get("month"), "last": STATE["last"], "usage_error": STATE.get("usage_error"), "uptime": int(now - STATE["started"])}
@@ -2059,6 +2196,12 @@ class Handler(BaseHTTPRequestHandler):
                 cur["safety_samples"] = body["safety_samples"]
             if body.get("safety_check") in ("short", "full"):
                 cur["safety_check"] = body["safety_check"]
+            if isinstance(body.get("race_oracle"), bool):
+                cur["race_oracle"] = body["race_oracle"]
+            if isinstance(body.get("race_oracle_models"), int) and body["race_oracle_models"] >= 2:
+                cur["race_oracle_models"] = body["race_oracle_models"]
+            if isinstance(body.get("race_oracle_timeout"), (int, float)) and body["race_oracle_timeout"] > 0:
+                cur["race_oracle_timeout"] = float(body["race_oracle_timeout"])
             if isinstance(body.get("chain"), list) and all(isinstance(x, str) for x in body["chain"]):
                 cur["chain"] = body["chain"]
             _write_json("routing.json", cur)
