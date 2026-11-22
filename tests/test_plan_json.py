@@ -35,8 +35,10 @@ with tempfile.TemporaryDirectory() as d:
         ids = [i["id"] for i in plan["items"]]
         if ids != ["T-002", "T-003"]:
             fails.append("open ids wrong: %r" % ids)
-        elif plan["items"][0]["command"] != "python3 tests/test_x.py" or plan["items"][1]["command"] != "plain acceptance":
+        elif plan["items"][0]["command"] != "python3 tests/test_x.py" or not plan["items"][1]["command"].startswith("python tools/plan_check_baseline.py --plan plan.json --task T-003"):
             fails.append("commands wrong: %r" % plan["items"])
+        elif plan["items"][1]["acceptance_text"] != "plain acceptance":
+            fails.append("acceptance text lost: %r" % plan["items"])
     if run("check", "--roadmap", road).returncode != 0:
         fails.append("check should pass on good roadmap")
     with open(road, "w", newline="") as f:

@@ -1,230 +1,1552 @@
 {
+  "version": 1,
+  "generated": "2026-11-22T08:17:22+00:00",
   "source": "docs/ROADMAP.md",
   "count": 28,
   "items": [
     {
       "id": "T-012",
       "title": "[PM] Queue and clean-up: ROADMAP, BUGS, kit backlog cleaned, gate passed (commands 083-088, 113)",
-      "command": "Cleaners A/B/C done with evidence, nothing deleted (archived with INDEX), gate 088 PASS, planner decisions D1-D6 applied",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-012",
+      "acceptance_text": "Cleaners A/B/C done with evidence, nothing deleted (archived with INDEX), gate 088 PASS, planner decisions D1-D6 applied",
       "status": "In progress - 10% - rerunning gate 088 from the fixed cleanup evidence",
       "priority": "P1",
-      "release": "P0-R5"
+      "release": "P0-R5",
+      "kind": "feature",
+      "source": "planner 2026-11-18",
+      "size": "M",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-012",
+          "Acceptance: Cleaners A/B/C done with evidence, nothing deleted (archived with INDEX), gate 088 PASS, planner decisions D1-D6 applied"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-012",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-013",
       "title": "[PM] Baseline plan.json and gate: every open item has an ID, a command and a status (089-090)",
-      "command": "plan.json exists and passes the independent gate 090; the console shows the same tasks as the queue",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-013",
+      "acceptance_text": "plan.json exists and passes the independent gate 090; the console shows the same tasks as the queue",
       "status": "In progress - 10% - generating repo plan.json and console/queue parity check",
       "priority": "P1",
-      "release": "P0-R5"
+      "release": "P0-R5",
+      "kind": "feature",
+      "source": "planner 2026-11-18",
+      "size": "M",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-013",
+          "Acceptance: plan.json exists and passes the independent gate 090; the console shows the same tasks as the queue"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-013",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-015",
       "title": "[PM] MCP map validated, console panel updates by itself (080, 081)",
-      "command": "tests.json records every result automatically; the console panel moves; the remaining tools are classified ok/failed with evidence",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-015",
+      "acceptance_text": "tests.json records every result automatically; the console panel moves; the remaining tools are classified ok/failed with evidence",
       "status": "In progress - 65% - 081 validation at 535/828 tools",
       "priority": "P1",
-      "release": "P0-R7"
+      "release": "P0-R7",
+      "kind": "feature",
+      "source": "planner 2026-11-18",
+      "size": "M",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-015",
+          "Acceptance: tests.json records every result automatically; the console panel moves; the remaining tools are classified ok/failed with evidence"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-015",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-020",
       "title": "[PM] Run data findings: what the parallel run teaches (112)",
-      "command": "SUMMARY from plan/telemetry with real provider/model per run, busy hits and agents in flight",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-020",
+      "acceptance_text": "SUMMARY from plan/telemetry with real provider/model per run, busy hits and agents in flight",
       "status": "In progress 80% - merged d2fc35a (agent r2/par-z 47e4abe): tools/run_findings.py; pkg 304 delivered and merged 3614d98 (planner, not Cod): plan/ANALYSIS-DATA-2026-11-20.md + plan/analysis-rows.json, 10 findings with real numbers from the PC (cache_read always 0, 98% errors on one OpenRouter free model, 149M tokens today); still open: DC rows built from analysis-rows.json (pkg 306)",
       "priority": "P1",
-      "release": "P0-R6"
+      "release": "P0-R6",
+      "kind": "feature",
+      "source": "planner 2026-11-18",
+      "size": "S",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-020",
+          "Acceptance: SUMMARY from plan/telemetry with real provider/model per run, busy hits and agents in flight"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-020",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "S",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-031",
       "title": "[Later][R2 1.126.0] Contracts and gate: plan.json from the roadmap, one contract per task, gate with at most 3 reworks, gate-check model from the game-skills catalogue (builds on T-013)",
-      "command": "First-pass approval rate and rework measured; plan.json and console show the same tasks",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-031",
+      "acceptance_text": "First-pass approval rate and rework measured; plan.json and console show the same tasks",
       "status": "In progress 60% - merged 4642805 (agent r2/par-al 56957a0): tools/gate.py contracts + gate (3rd failure = BLOCKED), 8 checks; left: approval-rate measure, gate-check model, console comparison",
       "priority": "P2",
-      "release": "P0-R5"
+      "release": "P0-R5",
+      "kind": "feature",
+      "source": "owner 2026-11-19",
+      "size": "M",
+      "lane": "aux",
+      "depends_on": [
+        "T-013"
+      ],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-031",
+          "Acceptance: First-pass approval rate and rework measured; plan.json and console show the same tasks"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-031",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "aux",
+        "depends_on": [
+          "T-013"
+        ],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-032",
       "title": "[Later][R3 1.127.0] Product Manager routine: reads plan.json, caps parallel work, detects loops (TokenEconomizer idea) (builds on T-014)",
-      "command": "Mean idle time per worker measured; no memory kept outside files",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-032",
+      "acceptance_text": "Mean idle time per worker measured; no memory kept outside files",
       "status": "In progress 60% - merged 4642805 (agent r2/par-am b0fa9be): tools/pm_routine.py cap 3, LOOP detection, idle time per worker, --apply moves later to inbox; left: schedule it (T-117) and real data",
       "priority": "P2",
-      "release": "P0-R6"
+      "release": "P0-R6",
+      "kind": "feature",
+      "source": "owner 2026-11-19",
+      "size": "M",
+      "lane": "aux",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-032",
+          "Acceptance: Mean idle time per worker measured; no memory kept outside files"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-032",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "aux",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-033",
       "title": "[Later][R4 1.128.0] Load and router v2: fallback chain, error classes (429, 408/409, 5xx), retry-after 1-60 s, backoff 1-30 s, trace headers, models.dev catalogue with cache and backup copy, keyless providers only as data with a test, redo 11 probes with real model IDs",
-      "command": "Top-3 share, error rate and tokens per provider reported; tests green",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-033",
+      "acceptance_text": "Top-3 share, error rate and tokens per provider reported; tests green",
       "status": "In progress 55% - merged cdbd40f (agents r2/par-ah 5a56f75, r2/par-an 8cc8ddf): router_errors + setting router_v2 (default off): retry-after, backoff, chain skip, trace headers X-Router-*; provider scan tool tools/provider_scan.py merged 3614d98 (reads keys from keys.env); real pings 2026-11-20: airforce HTTP 403 (key present, refused), orcarouter HTTP 402 (payment required, no free credit); left: models.dev catalogue, keyless, 11 probes, per-provider counts in router (pkg 310)",
       "priority": "P2",
-      "release": "P0-R7"
+      "release": "P0-R7",
+      "kind": "feature",
+      "source": "owner 2026-11-19",
+      "size": "M",
+      "lane": "aux",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-033",
+          "Acceptance: Top-3 share, error rate and tokens per provider reported; tests green"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-033",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "aux",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-034",
       "title": "[Later][R5 1.129.0] Console and Models: subagent moons, provider rating, dollar saving (API-equivalent), keyless documentation",
-      "command": "Pages used in a real session",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-034",
+      "acceptance_text": "Pages used in a real session",
       "status": "In progress - 90% - pkg-310+311 committed and accepted; pkg-307r deferred",
       "priority": "P2",
-      "release": "P0-R8"
+      "release": "P0-R8",
+      "kind": "feature",
+      "source": "owner 2026-11-19",
+      "size": "S",
+      "lane": "aux",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-034",
+          "Acceptance: Pages used in a real session"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-034",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "S",
+        "lane": "aux",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-090",
       "title": "[Pkg] Configuration page in the console: Add a new tab Configurazione to the console, same look, paging and logic as the other pages. Starts after package 241.",
-      "command": "node syntax check of each html script passes and the page lists the 6 debug switches",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-090",
+      "acceptance_text": "node syntax check of each html script passes and the page lists the 6 debug switches",
       "status": "In progress 80% - merged a7ba239 (agent r2/par-aj 364e1df): Configurazione tab in the nine repo pages (Debug card active, 6 switches, other cards read-only), node syntax + test pass; NOT yet seen in a browser, Lab copies not updated: owner look needed",
       "priority": "P1",
-      "release": "P0-R11"
+      "release": "P0-R11",
+      "kind": "feature",
+      "source": "owner request 2026-11-19, package 242",
+      "size": "M",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": true,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Owner"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-090",
+          "Acceptance: node syntax check of each html script passes and the page lists the 6 debug switches"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-090",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": true
+      },
+      "notes": "owner runtime step: node syntax check of each html script passes and the page lists the 6 debug switches"
     },
     {
       "id": "T-092",
       "title": "[Next] Debug log size cap and rotation: each debug file keeps the last N lines (setting) and rolls the older into a dated summary so logs never grow without limit.",
-      "command": "a size setting in the Configurazione page works and a test shows rotation",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-092",
+      "acceptance_text": "a size setting in the Configurazione page works and a test shows rotation",
       "status": "In progress 80% - merged 6fd1ebd (agent r2/par-p 6165c71): debug.max_lines setting + tools/debug_log_rotate.py; Configurazione page control waits for T-090",
       "priority": "P2",
-      "release": "P0-R11"
+      "release": "P0-R11",
+      "kind": "feature",
+      "source": "owner request 2026-11-19, follow-up of the settings page, not yet in packages",
+      "size": "M",
+      "lane": "aux",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-092",
+          "Acceptance: a size setting in the Configurazione page works and a test shows rotation"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-092",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "aux",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-095",
       "title": "[Next] Debug levels per function (off, errors only, full) instead of on/off, plus a global switch that turns all debug off at once.",
-      "command": "levels work in kit_config and in the page",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-095",
+      "acceptance_text": "levels work in kit_config and in the page",
       "status": "In progress 60% - merged 1fe425f (agent r2/par-q a320832): levels off/errors/full + all_off in kit_config, page control still to do",
       "priority": "P2",
-      "release": "P0-R11"
+      "release": "P0-R11",
+      "kind": "feature",
+      "source": "owner request 2026-11-19, follow-up of the settings page, not yet in packages",
+      "size": "M",
+      "lane": "aux",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-095",
+          "Acceptance: levels work in kit_config and in the page"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-095",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "aux",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-096",
       "title": "[Next] Global versus per-project settings: a project file overrides the global one and the page shows which value comes from where, with a reset to default.",
-      "command": "override test passes and the page shows the source",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-096",
+      "acceptance_text": "override test passes and the page shows the source",
       "status": "In progress 70% - merged ebc02d2 (agent r2/par-u b257f5f): project over global over default, source/reset in kit_config; page control still to do",
       "priority": "P2",
-      "release": "P0-R11"
+      "release": "P0-R11",
+      "kind": "feature",
+      "source": "owner request 2026-11-19, follow-up of the settings page, not yet in packages",
+      "size": "M",
+      "lane": "aux",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-096",
+          "Acceptance: override test passes and the page shows the source"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-096",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "aux",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-097",
       "title": "[Next] Settings history and safety: every change is in logs/config-changes.log, the page shows the last changes and an undo, and risky settings (permissions, safety check) ask for an explicit confirmation.",
-      "command": "undo restores the old value and risky keys need confirmation",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-097",
+      "acceptance_text": "undo restores the old value and risky keys need confirmation",
       "status": "In progress 70% - merged d2fc35a (agent r2/par-x 7dccc0c): config-changes.log, history/undo, risky keys need --confirm; page still to do",
       "priority": "P2",
-      "release": "P0-R11"
+      "release": "P0-R11",
+      "kind": "feature",
+      "source": "owner request 2026-11-19, follow-up of the settings page, not yet in packages",
+      "size": "M",
+      "lane": "aux",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-097",
+          "Acceptance: undo restores the old value and risky keys need confirmation"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-097",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "aux",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-099",
       "title": "[Next] Fill the Budget and Agents sections: weekly_used_pct thresholds, per-release token budget, max parallel agents (3 by default), tier per task kind, Lab permission block (T-085) on or off.",
-      "command": "each setting is read by the budget governor or the relay planner and a test proves it",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-099",
+      "acceptance_text": "each setting is read by the budget governor or the relay planner and a test proves it",
       "status": "In progress 60% - merged a9db377 (agent r2/par-aa 4a757f6): budget/agents keys in kit_config (warn 70, throttle 85, block 95, max_parallel 3, tier_by_task_kind guessed); governor/planner do not read them yet, page to do",
       "priority": "P2",
-      "release": "P0-R11"
+      "release": "P0-R11",
+      "kind": "feature",
+      "source": "owner request 2026-11-19, follow-up of the settings page, not yet in packages",
+      "size": "M",
+      "lane": "aux",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-099",
+          "Acceptance: each setting is read by the budget governor or the relay planner and a test proves it"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-099",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "aux",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-100",
       "title": "[Next] Fill the Console and Skills sections: language, palette, paging size, which skills are on, learn mode (every-change or gated), second brain on or off.",
-      "command": "settings change the console and the skill list as shown",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-100",
+      "acceptance_text": "settings change the console and the skill list as shown",
       "status": "In progress 60% - merged 41f2cd9 (agent r2/par-ad f4633d6): console.* and skills.* keys in kit_config; page to do",
       "priority": "P2",
-      "release": "P0-R11"
+      "release": "P0-R11",
+      "kind": "feature",
+      "source": "owner request 2026-11-19, follow-up of the settings page, not yet in packages",
+      "size": "M",
+      "lane": "aux",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-100",
+          "Acceptance: settings change the console and the skill list as shown"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-100",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "aux",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-027",
       "title": "[Later] Close B-002..B-005: 4 live calls (GetLogEntries, SearchSubclasses, GetReferencers, GetSchema) on the open editor, no full validation",
-      "command": "Each of the 4 calls answers ok; BUGS.md rows go to Closed with the result file",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-027",
+      "acceptance_text": "Each of the 4 calls answers ok; BUGS.md rows go to Closed with the result file",
       "status": "Blocked -  - waiting for owner: open UEFN editor with MCP bridge and run 4 live calls (GetLogEntries, SearchSubclasses, GetReferencers, GetSchema); port 8000 closed in this session",
       "priority": "P1",
-      "release": "P0-R3"
+      "release": "P0-R3",
+      "kind": "bug",
+      "source": "owner 2026-11-19",
+      "size": "M",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": true,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Owner"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-027",
+          "Acceptance: Each of the 4 calls answers ok; BUGS.md rows go to Closed with the result file"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-027",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": true
+      },
+      "notes": "owner runtime step: Each of the 4 calls answers ok; BUGS.md rows go to Closed with the result file"
     },
     {
       "id": "T-044",
       "title": "[Owner] Owner-only steps: choose the paid model and spend cap, write weekly_used_pct by hand, manual step 082 (remote-control in a clean terminal), publish.cmd, optional delete of docs/ROADMAP.md.lock",
-      "command": "Owner ticks each step; Cod never does these",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-044",
+      "acceptance_text": "Owner ticks each step; Cod never does these",
       "status": "Blocked -  - waiting for owner: choose paid model and spend cap, write weekly_used_pct by hand, run manual step 082 in clean terminal, run publish.cmd, optionally delete docs/ROADMAP.md.lock",
       "priority": "P1",
-      "release": "P0-R3"
+      "release": "P0-R3",
+      "kind": "feature",
+      "source": "owner 2026-11-19",
+      "size": "M",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": true,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Owner"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-044",
+          "Acceptance: Owner ticks each step; Cod never does these"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-044",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": true
+      },
+      "notes": "owner runtime step: Owner ticks each step; Cod never does these"
     },
     {
       "id": "T-071",
       "title": "[Pkg T-046] Version and changelog: Bump the kit version and write the changelog from the R1 tasks and the console changes. Do not publish. Starts after package 231.",
-      "command": "git diff shows only those two files",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-071",
+      "acceptance_text": "git diff shows only those two files",
       "status": "Blocked -  - waiting for owner: version bump and changelog are owner-only (package 232 withdrawn, tools/dc_auto.py and pm_queue.py list T-071); prepare command python tool\\bump_version.py X.Y.Z --title '...' and notes from docs/CHANGELOG-DRAFT-ibrido.md; Cod does not bump version or publish",
       "priority": "P1",
-      "release": "P0-R3"
+      "release": "P0-R3",
+      "kind": "feature",
+      "source": "split of T-046, package 232",
+      "size": "M",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": true,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Owner"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-071",
+          "Acceptance: git diff shows only those two files"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-071",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": true
+      },
+      "notes": "owner runtime step: git diff shows only those two files"
     },
     {
       "id": "T-104",
       "title": "[Next] Cloudflare adapter: make the router send Cloudflare Workers AI a body it accepts (message content as plain string, no null content, no array parts) and skip models whose context window is smaller than the request (qwen2.5-coder 32k). Today 18 of 20 Cloudflare models never answer (400 and 413).",
-      "command": "a test with fake Cloudflare answers: array content is flattened, a too-big request skips the small model",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-104",
+      "acceptance_text": "a test with fake Cloudflare answers: array content is flattened, a too-big request skips the small model",
       "status": "Blocked - 90% - code merged f0b81d3, live Cloudflare key test needs owner/keys; no key read allowed",
       "priority": "P1",
-      "release": "P0-R9"
+      "release": "P0-R9",
+      "kind": "feature",
+      "source": "planner analysis of provider errors 2026-11-19",
+      "size": "L",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": true,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Owner"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-104",
+          "Acceptance: a test with fake Cloudflare answers: array content is flattened, a too-big request skips the small model"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-104",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "L",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": true
+      },
+      "notes": "owner runtime step: a test with fake Cloudflare answers: array content is flattened, a too-big request skips the small model"
     },
     {
       "id": "T-117",
       "title": "[Owner] Switch the pipeline on: run tools/orchestrate.py every 10 minutes and tools/watchdog.py every 5 minutes as scheduled tasks on the PC, wire the cod_activity hook (docs/COD-ACTIVITY-HOOK.md) in the project settings, and approve the non-interactive Cod start used by the watchdog (claude -p with acceptEdits). Planner prepares the commands and the install script; the owner approves and runs it once.",
-      "command": "logs/orchestrator.log and logs/watchdog.log get a new line every run, logs/cod-activity.jsonl grows while Cod works, plan/STATUS.md is refreshed",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-117",
+      "acceptance_text": "logs/orchestrator.log and logs/watchdog.log get a new line every run, logs/cod-activity.jsonl grows while Cod works, plan/STATUS.md is refreshed",
       "status": "Blocked -  - waiting for owner: start pipeline guardian on the PC; code merged f2ac64d/2217841 but guardian has no fresh heartbeat, logs/watchdog.log and logs/cod-activity.jsonl absent",
       "priority": "P1",
-      "release": "P0-R3"
+      "release": "P0-R3",
+      "kind": "feature",
+      "source": "restored from Phases table 2026-11-21",
+      "size": "L",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": true,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Owner"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-117",
+          "Acceptance: logs/orchestrator.log and logs/watchdog.log get a new line every run, logs/cod-activity.jsonl grows while Cod works, plan/STATUS.md is refreshed"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-117",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "L",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": true
+      },
+      "notes": "owner runtime step: logs/orchestrator.log and logs/watchdog.log get a new line every run, logs/cod-activity.jsonl grows while Cod works, plan/STATUS.md is refreshed"
     },
     {
       "id": "T-011",
       "title": "[L] Test the scene-capture tools in a throwaway project, never in the real island. Technical: SceneCaptureToolset Capture and CaptureActiveEditorView; suspected cause of the editor stop in T-007",
-      "command": "DEFERRED by the owner's decision (2026-11-03): not now. Runs only in a throwaway project after the owner agrees; the editor still answers after each call; the result is written to Claude/_spike/families/capture.md; the real project is not touched",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-011",
+      "acceptance_text": "DEFERRED by the owner's decision (2026-11-03): not now. Runs only in a throwaway project after the owner agrees; the editor still answers after each call; the result is written to Claude/_spike/families/capture.md; the real project is not touched",
       "status": "Out of scope - folded into command 081 (throwaway level)",
       "priority": "Later",
-      "release": "Later"
+      "release": "Later",
+      "kind": "feature",
+      "source": "owner 2026-11-03",
+      "size": "L",
+      "lane": "aux",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": true,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Owner"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-011",
+          "Acceptance: DEFERRED by the owner's decision (2026-11-03): not now. Runs only in a throwaway project after the owner agrees; the editor still answers after each call; the result is written to Claude/_spike/families/capture.md; the real project is not touched"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-011",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "L",
+        "lane": "aux",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": true
+      },
+      "notes": "owner runtime step: DEFERRED by the owner's decision (2026-11-03): not now. Runs only in a throwaway project after the owner agrees; the editor still answers after each call; the result is written to Claude/_spike/families/capture.md; the real project is not touched"
     },
     {
       "id": "T-016",
       "title": "[PM] Routing analyses set 1: freellmapi, OmniRoute, claude-code-router, free-claude-code, RouteLLM, Ducky, sakurai + synthesis (093-100)",
-      "command": "Each repo has COVERAGE.md and intake files; synthesis 100 gives the planner one page",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-016",
+      "acceptance_text": "Each repo has COVERAGE.md and intake files; synthesis 100 gives the planner one page",
       "status": "To do - unfrozen by owner 2026-11-21: we work on free models, token burn is no longer a blocker; analyses run one repo at a time (results and plan/intake kept from before)",
       "priority": "P1",
-      "release": "Later"
+      "release": "Later",
+      "kind": "feature",
+      "source": "planner 2026-11-18",
+      "size": "M",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-016",
+          "Acceptance: Each repo has COVERAGE.md and intake files; synthesis 100 gives the planner one page"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-016",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-017",
       "title": "[PM] Token reduction and no-subscription use: TokenEconomizer, models.dev, opencode, token audit, alba (101-103, 108, 111)",
-      "command": "Each has a result with measured numbers (claim labels) and intake files; token audit tests the 15 fixes on our data",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-017",
+      "acceptance_text": "Each has a result with measured numbers (claim labels) and intake files; token audit tests the 15 fixes on our data",
       "status": "To do - unfrozen by owner 2026-11-21: we work on free models, token burn is no longer a blocker; analyses run one repo at a time (results and plan/intake kept from before)",
       "priority": "P1",
-      "release": "Later"
+      "release": "Later",
+      "kind": "feature",
+      "source": "planner 2026-11-18",
+      "size": "M",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-017",
+          "Acceptance: Each has a result with measured numbers (claim labels) and intake files; token audit tests the 15 fixes on our data"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-017",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-018",
       "title": "[PM] Game skills and harness quality: catalogue, quality repos, UEFN-TOOLBELT, CL4R1T4S, Ducky installed skills + synthesis (104-107, 109, 110)",
-      "command": "Complete scans with coverage lists, licenses respected (AGPL = ideas only), synthesis 107",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-018",
+      "acceptance_text": "Complete scans with coverage lists, licenses respected (AGPL = ideas only), synthesis 107",
       "status": "To do - unfrozen by owner 2026-11-21: we work on free models, token burn is no longer a blocker; analyses run one repo at a time (results and plan/intake kept from before)",
       "priority": "P1",
-      "release": "Later"
+      "release": "Later",
+      "kind": "feature",
+      "source": "planner 2026-11-18",
+      "size": "M",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-018",
+          "Acceptance: Complete scans with coverage lists, licenses respected (AGPL = ideas only), synthesis 107"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-018",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-021",
       "title": "[PM] Kit release 1.124.58: mcp_slots limiter, tests.json auto-recording, rule copy, console task order (in progress, blocked, to do, closed) copied from the Lab hooks/agent-console-docs.html into the kit (D17, branch release/1.124.58-mcp-slots)",
-      "command": "Tests green, version bumped without collision, no push; owner runs publish.cmd",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-021",
+      "acceptance_text": "Tests green, version bumped without collision, no push; owner runs publish.cmd",
       "status": "To do - after T-015",
       "priority": "P1",
-      "release": "Later"
+      "release": "Later",
+      "kind": "feature",
+      "source": "planner 2026-11-18",
+      "size": "M",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": true,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Owner"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-021",
+          "Acceptance: Tests green, version bumped without collision, no push; owner runs publish.cmd"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-021",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": true
+      },
+      "notes": "owner runtime step: Tests green, version bumped without collision, no push; owner runs publish.cmd"
     },
     {
       "id": "T-043",
       "title": "[Later] Source issues before using analysis results: UEFN-TOOLBELT licence (MIT vs AGPL note), impeccable and awesome-gamedev licences not quoted, free-claude-code AGPL = ideas only, CL4R1T4S unknown = schemas only, opencode scan read 16 of about 6,600 files",
-      "command": "Each source has the LICENSE quoted and a coverage line; no AGPL code copied",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-043",
+      "acceptance_text": "Each source has the LICENSE quoted and a coverage line; no AGPL code copied",
       "status": "To do",
       "priority": "P2",
-      "release": "P0-R7"
+      "release": "P0-R7",
+      "kind": "feature",
+      "source": "owner 2026-11-19",
+      "size": "M",
+      "lane": "aux",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-043",
+          "Acceptance: Each source has the LICENSE quoted and a coverage line; no AGPL code copied"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-043",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "M",
+        "lane": "aux",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     },
     {
       "id": "T-047",
       "title": "[Later] Real-use check of the hybrid model (no separate test run): the owner works normally with the router in Mixed mode and the console records blocked windows, lost-context incidents, paid share of tokens, owner interventions, first-pass acceptance",
-      "command": "A table of the days of real use against the exit numbers fixed before the run (see Project doc PIANO-modello-completo); any miss becomes a bug with an ID",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-047",
+      "acceptance_text": "A table of the days of real use against the exit numbers fixed before the run (see Project doc PIANO-modello-completo); any miss becomes a bug with an ID",
       "status": "To do",
       "priority": "P1",
-      "release": "P0-R8"
+      "release": "P0-R8",
+      "kind": "feature",
+      "source": "planner 2026-11-19",
+      "size": "L",
+      "lane": "normal",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": true,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Owner"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-047",
+          "Acceptance: A table of the days of real use against the exit numbers fixed before the run (see Project doc PIANO-modello-completo); any miss becomes a bug with an ID"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-047",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "L",
+        "lane": "normal",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": true
+      },
+      "notes": "owner runtime step: A table of the days of real use against the exit numbers fixed before the run (see Project doc PIANO-modello-completo); any miss becomes a bug with an ID"
     },
     {
       "id": "T-115",
       "title": "[Pkg] Regenerate wiki/kit at every release: tool/build_kit_wiki.py runs as a step of the release (the integrator or the orchestrator on READY) so the wiki never lags behind the manual; test_kit_wiki keeps failing if it does. Also: write the rule deny Edit on the vault raw folder when the path is set, and drop the _COMPILED rename.",
-      "command": "python tests/test_kit_wiki.py exits 0 after a release step run on a temp copy, and the deny rule is written when a vault path is set",
+      "command": "python tools/plan_check_baseline.py --plan plan.json --task T-115",
+      "acceptance_text": "python tests/test_kit_wiki.py exits 0 after a release step run on a temp copy, and the deny rule is written when a vault path is set",
       "status": "To do",
       "priority": "P2",
-      "release": "Later"
+      "release": "Later",
+      "kind": "feature",
+      "source": "restored from Phases table 2026-11-21",
+      "size": "L",
+      "lane": "aux",
+      "depends_on": [],
+      "gate": {
+        "verifier": "independent-gate-090",
+        "rounds": 0,
+        "max_rounds": 3
+      },
+      "needs_owner": false,
+      "contract": {
+        "inputs": [
+          "plan.json",
+          "docs/PLAN-PARITY.md"
+        ],
+        "allowed_paths": [
+          "tools/",
+          "tests/",
+          "docs/",
+          "plan.json"
+        ],
+        "allowed_tools": [
+          "Read",
+          "Bash",
+          "Write"
+        ],
+        "acceptance": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-115",
+          "Acceptance: python tests/test_kit_wiki.py exits 0 after a release step run on a temp copy, and the deny rule is written when a vault path is set"
+        ],
+        "proofs": [
+          "python tools/plan_check_baseline.py --plan plan.json --task T-115",
+          "python tests/test_plan_parity.py"
+        ],
+        "size": "L",
+        "lane": "aux",
+        "depends_on": [],
+        "gate": {
+          "verifier": "independent-gate-090",
+          "rounds": 0,
+          "max_rounds": 3
+        },
+        "needs_owner": false
+      },
+      "notes": ""
     }
   ]
 }
