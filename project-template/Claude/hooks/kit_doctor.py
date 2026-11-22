@@ -266,7 +266,7 @@ def five_needs(project):
         "task(s) without a check: %s. Ask Claude to add the check." % ", ".join(noacc[:4]))
     # 5 lifecycle (critical when a command died half way; recommended handoff)
     run = os.path.join(project, "Claude", "relay", "running")
-    stuck = [n for n in (os.listdir(run) if os.path.isdir(run) else []) if os.path.isfile(os.path.join(run, n)) and (_t.time() - os.path.getmtime(os.path.join(run, n))) > 3600]
+    stuck = [n for n in (os.listdir(run) if os.path.isdir(run) else []) if n.lower() != ".gitkeep" and os.path.isfile(os.path.join(run, n)) and (_t.time() - os.path.getmtime(os.path.join(run, n))) > 3600]
     add(not stuck, True, "Hand-over", "no command was left half done.",
         "a command stopped half way: %s. Ask Claude Code to finish it or write why it cannot." % ", ".join(stuck[:3]))
     hand = any(n.lower().startswith("handoff") for n in os.listdir(docs)) or os.path.isdir(os.path.join(project, "Claude", "logs", "handoff"))

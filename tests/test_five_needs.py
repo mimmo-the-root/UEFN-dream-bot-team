@@ -23,6 +23,8 @@ try:
     old = time.time() - 20 * 86400; os.utime(os.path.join(docs, "STATUS.md"), (old, old))
     ok(dict((t.split(":")[0], s) for s, t in kit_doctor.five_needs(d))["State"] == "PROBLEM", "a status page older than 14 days is critical")
     run = os.path.join(d, "Claude", "relay", "running"); os.makedirs(run)
+    open(os.path.join(run, ".gitkeep"), "w").write(""); os.utime(os.path.join(run, ".gitkeep"), (old, old))
+    ok(dict((t.split(":")[0], s) for s, t in kit_doctor.five_needs(d))["Hand-over"] == "OK", "the relay folder placeholder is not a half-done command")
     open(os.path.join(run, "007-x.md"), "w").write("id: 007"); os.utime(os.path.join(run, "007-x.md"), (old, old))
     ok(dict((t.split(":")[0], s) for s, t in kit_doctor.five_needs(d))["Hand-over"] == "PROBLEM", "a command left in running/ for over an hour is critical")
 finally:

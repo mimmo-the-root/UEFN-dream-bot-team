@@ -71,6 +71,14 @@ class EnsureBrain(unittest.TestCase):
         self.assertEqual(self.rules.read_text(encoding="utf-8"), first)
         self.assertIn("<SECOND_BRAIN_PATH>", backup.read_text(encoding="utf-8"))
 
+    def test_rule_11_path_sets_vault_without_env_or_vault_file(self):
+        self.vault.mkdir()
+        self.rules.write_text("**Second brain path**: `%s` (while it is this placeholder the feature is off: skip it).\n" % self.vault, encoding="utf-8")
+        result = self.run_ensure()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("brain_brief start printed", self.log.read_text(encoding="utf-8"))
+        self.assertNotIn("second brain off or vault missing", self.log.read_text(encoding="utf-8"))
+
     def test_missing_vault_is_silent_exit_zero(self):
         result = self.run_ensure()
         self.assertEqual(result.returncode, 0, result.stderr)

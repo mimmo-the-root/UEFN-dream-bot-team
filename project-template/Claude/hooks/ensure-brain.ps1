@@ -37,6 +37,7 @@ try {
         }
     }
 
+    $rules = Join-Path $claudeDir "CLAUDE.md"
     $vault = $env:SECOND_BRAIN
     $vaultFile = ""
     if ($ProjectDir) { $vaultFile = Join-Path $ProjectDir "Claude\brain-vault.txt" }
@@ -44,12 +45,19 @@ try {
         $vault = (Get-Content -LiteralPath $vaultFile -Raw -ErrorAction SilentlyContinue)
         if ($vault) { $vault = $vault.Trim().Trim('"') }
     }
+    if ((-not $vault) -and (Test-Path -LiteralPath $rules)) {
+        $text = [System.IO.File]::ReadAllText($rules)
+        $found = [regex]::Match($text, '(?m)^\*\*Second brain path\*\*:\s*`([^`]*)`')
+        if ($found.Success) {
+            $vault = $found.Groups[1].Value.Trim()
+            if ($vault -eq "<SECOND_BRAIN_PATH>") { $vault = "" }
+        }
+    }
     if ((-not $vault) -or $vault -eq "<SECOND_BRAIN_PATH>" -or -not (Test-Path -LiteralPath $vault -PathType Container)) {
         Log "second brain off or vault missing"
         exit 0
     }
 
-    $rules = Join-Path $claudeDir "CLAUDE.md"
     if (Test-Path -LiteralPath $rules) {
         try {
             $text = [System.IO.File]::ReadAllText($rules)

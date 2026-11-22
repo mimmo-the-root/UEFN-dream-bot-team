@@ -160,6 +160,15 @@ class Guardian(unittest.TestCase):
         self.assertEqual(pg.log_path(self.lab), os.path.join(self.lab, "logs", "pipeline-guardian.log"))
         self.assertEqual(pg.stop_path(self.lab), os.path.join(self.lab, "STOP"))
 
+    def test_profile_installer_copies_guardian_and_runtime(self):
+        path = os.path.join(ROOT, "update-my-profile.cmd")
+        with open(path, encoding="utf-8") as f:
+            script = f.read()
+        self.assertIn('copy /Y "%SRC%tools\\pipeline_guardian.py" "%DST%\\hooks\\pipeline_guardian.py"', script)
+        for name in ("kit_config.py", "orchestrate.py", "watchdog.py", "pm_routine.py", "dc_auto.py",
+                     "lab_permissions.py", "auditor.py", "dc_rows.py", "plan_json.py", "pm_queue.py", "brain_hot.py"):
+            self.assertIn(name, script)
+
     def test_brain_hot_script_uses_lab_hooks(self):
         hooks = os.path.join(self.lab, "hooks")
         os.makedirs(hooks, exist_ok=True)

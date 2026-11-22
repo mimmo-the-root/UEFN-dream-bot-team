@@ -48,6 +48,10 @@ rem Second brain: session brief, free checks and hot update (no restart needed)
 copy /Y "%SRC%project-template\Claude\hooks\brain_brief.py" "%DST%\hooks\brain_brief.py" >nul
 copy /Y "%SRC%project-template\Claude\hooks\brain_upkeep.py" "%DST%\hooks\brain_upkeep.py" >nul
 copy /Y "%SRC%tools\brain_hot.py" "%DST%\hooks\brain_hot.py" >nul
+echo Relay guardian (automatic project work)...
+if not exist "%DST%\tools" mkdir "%DST%\tools"
+copy /Y "%SRC%tools\pipeline_guardian.py" "%DST%\hooks\pipeline_guardian.py" >nul
+for %%F in (kit_config.py orchestrate.py watchdog.py pm_routine.py dc_auto.py lab_permissions.py auditor.py dc_rows.py plan_json.py pm_queue.py brain_hot.py) do copy /Y "%SRC%tools\%%F" "%DST%\tools\%%F" >nul
 rem v1.124.0: Dream Router (free models for Cod) and the cod.cmd launcher
 copy /Y "%SRC%user-level-hooks\dream_router.py" "%DST%\hooks\dream_router.py" >nul
 copy /Y "%SRC%user-level-hooks\model_history.py" "%DST%\hooks\model_history.py" >nul
