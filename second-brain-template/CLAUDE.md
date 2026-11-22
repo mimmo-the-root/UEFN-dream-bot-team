@@ -18,13 +18,12 @@ The KB is organized into three top-level folders with clean, non-overlapping res
 - Holds raw material: PDFs, articles, notes, transcripts, images, and — specific to this KB —
   exports or pasted output from the user's UEFN projects (e.g. a project's `SPEC.md`, `BUGS.md`,
   `STATUS.md`, a `project-bootstrap`/`coder`/`qa-regression` session summary, a Verse snippet).
-- The user populates this folder. You never write here.
-- The only edit you're allowed to make is renaming a file once it's compiled (append
-  `_COMPILED`).
+- The user populates this folder. You never write, rename or mark anything here: the ingest
+  registry below is the only record of what was compiled.
 - Not everything arrives as a file: the user may also paste material directly into the
   conversation and ask you to fold it into the wiki. Treat that exactly like a `raw/` file for
-  compilation purposes (classify, write/update, link, index), just without a rename step at the
-  end — say so explicitly in your summary instead ("ingested from conversation, not a file").
+  compilation purposes (classify, write/update, link, index) — say so explicitly in your summary
+  ("ingested from conversation, not a file").
 
 ### `wiki/` (your domain)
 - The structured knowledge base: markdown files.
@@ -139,7 +138,7 @@ type: device        # device | mechanic | pattern | synthesis | meta
 date_created: 2026-04-29
 date_updated: 2026-04-29
 sources:
-  - raw/island7-project-analysis_COMPILED.md
+  - raw/island7-project-analysis.md
   - conversation: 2026-04-29
 seen_on: [island-7, island-12]
 implementation_version: 3
@@ -297,13 +296,13 @@ empty.
 Three small things keep the vault cheap to read and honest. None needs an AI.
 - **`wiki/hot.md`**: a dozen lines, no frontmatter: what the owner is working on, what changed last, open questions. Rewrite it at the end of every compile and every handoff. It is the first thing read in a session; never import it or the index with `@` (imports cost as much as pasting the file).
 - **Read order** for any question: `wiki/hot.md`, then `wiki/index.md`, then the thematic `wiki-index.md`, and only then the page. Do not read the vault for general coding questions.
-- **Ingest registry**: after compiling `raw/<file>`, run `vault_check.py done raw/<file> wiki/<page>...`. `vault_check.py status` lists what is NEW, CHANGED (the source was edited after ingest, so the pages it names are stale) or DELETED. Cost follows what changed, not the size of the vault. The `_COMPILED` rename stays for people browsing `raw/`; the registry is the authority.
+- **Ingest registry**: after compiling `raw/<file>`, run `vault_check.py done raw/<file> wiki/<page>...`. `vault_check.py status` lists what is NEW, CHANGED (the source was edited after ingest, so the pages it names are stale) or DELETED. Cost follows what changed, not the size of the vault. The registry is the only record of what was ingested; nothing in `raw/` is renamed or marked as compiled.
 - **Quote lines**: a concrete claim taken from a raw file ships with `> "exact text" - raw/<file>`. `vault_check.py quotes` proves each quote is in its source, word for word. It checks that the quote exists, not that the source is right: a faithfully copied wrong source stays wrong, so contradictions go under `## Counter-evidence`.
 - **Free checks**: `names`, `links`, `stats`, `dups`, `status`, `quotes`, `hot`. A hook runs `links` and `quotes` after every page written under `wiki/`.
 
 ## Workflow: Compile
 Command: `compile`
-Processes every file in `raw/` that does NOT contain `_COMPILED` in its name. For each file:
+Starts with `vault_check.py status` and processes every source it lists as NEW or CHANGED. For each file:
 1. **Read** the full content.
 2. **Classify**: identify one or more relevant thematic wikis.
 3. **Decide**:
@@ -322,11 +321,11 @@ Processes every file in `raw/` that does NOT contain `_COMPILED` in its name. Fo
    - Any `moc-*.md` that indexes a wiki you touched, if that wiki has one — a MOC going stale
      while `wiki-index.md` stays current is the same kind of drift as a misaligned index, don't
      let it happen just because a MOC is optional.
-7. **Rename the file** in `raw/`, appending `_COMPILED` before the extension (e.g.
-   `project-analysis.md` becomes `project-analysis_COMPILED.md`).
-   Then record it with `vault_check.py done raw/<file> wiki/<page>...` and rewrite `wiki/hot.md`.
-8. **Skip** any file whose name already contains `_COMPILED`.
-9. **Synthesis side effect**: if the new material creates or reinforces a connection that isn't
+ 7. **Record** the ingest with `vault_check.py done raw/<file> wiki/<page>...` and rewrite `wiki/hot.md`.
+    Never write to `raw/`: no rename, no marker, no deletion. DELETED sources only mean the pages
+    that named them need a correction, not a file operation.
+ 8. **Synthesis side effect**: if the new material creates or reinforces a connection that isn't
+
    explicit yet (see "Emergent synthesis and evolution" above), update or create the relevant
    `## Connections and potential` section and, if it's substantial enough to matter beyond this
    one compile, add a short entry to `wiki/meta/knowledge-frontiers.md`. This is a Level 1/2

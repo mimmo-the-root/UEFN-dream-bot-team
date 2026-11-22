@@ -6,6 +6,9 @@ Usage: python tools/orchestrate.py --lab LAB [--repo REPO] [--target release/ibr
 Exit 0 normally, 1 if the roadmap is locked or does not parse. Never pushes, tags or bumps a version."""
 import argparse, datetime, os, re, shlex, shutil, subprocess, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lab_permissions
+
 KEEP = 3
 NAME_RE = re.compile(r"^(\d+)-t-(\d+)-.*\.md$", re.I)
 SKIP_RE = re.compile(r"(?<![a-z])(frozen|later|owner-stop)(?![a-z])", re.I)
@@ -140,7 +143,38 @@ def run_integrate(args, lab):
     return "integrate: ok" if r.returncode == 0 else "integrate: failed rc=%d" % r.returncode
 
 
-def section_body(p, now, integ):
+def release_step(repo, lab, log):
+    """Rebuild the kit wiki from the manual and deny edits to the vault raw folder. Returns a short status."""
+    script = os.path.join(repo, "tool", "build_kit_wiki.py")
+    if not os.path.isfile(script):
+        log("release step: kit wiki builder not installed")
+        return "kit wiki: builder missing"
+    try:
+        r = subprocess.run([sys.executable, script], cwd=repo, capture_output=True, text=True,
+                           timeout=180, encoding="utf-8", errors="replace")
+    except (OSError, subprocess.TimeoutExpired):
+        log("release step: kit wiki build failed")
+        return "kit wiki: build failed"
+    if r.returncode != 0:
+        log("release step: kit wiki build failed: %s" % ((r.stdout or r.stderr).strip())[:200])
+        return "kit wiki: build failed"
+    log("release step: " + (r.stdout or "").strip()[:200])
+    state = "kit wiki: rebuilt"
+    if lab and lab_permissions.vault_raw_rule():
+        try:
+            changed, msg = lab_permissions.ensure_vault_rule(lab)
+            good = changed or "already present" in msg
+        except (OSError, ValueError) as e:
+            msg = "vault rule failed: %s" % e
+            good = False
+        log("release step: " + msg)
+        state += "; vault raw: protected" if good else "; vault raw: failed"
+    else:
+        state += "; vault raw: none"
+    return state
+
+
+def section_body(p, now, integ, release=""):
     mv = ["%s -> %s: %s" % m for m in p["moves"]]
     lines = ["- time: %s" % now,
              "- active release: %s" % (p["active"] or "none"),
@@ -149,6 +183,8 @@ def section_body(p, now, integ):
              "- moved: %s" % ("; ".join(mv) or "nothing"),
              "- %s" % integ,
              "- problems: %s" % ("; ".join(p["problems"]) or "none")]
+    if release:
+        lines.insert(-1, "- release step: %s" % release)
     if p["ready"]:
         lines.append("RELEASE %s READY" % p["ready"])
     return "\n".join(lines) + "\n"
@@ -184,6 +220,8 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
     lab = os.path.abspath(args.lab)
+    kit = os.path.dirname(os.path.abspath(__file__))
+    repo = os.path.abspath(args.repo) if args.repo else os.path.dirname(kit)
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     log = os.path.join(lab, "logs", "orchestrator.log")
 
@@ -209,14 +247,17 @@ def main(argv=None):
     if args.dry_run:
         for s, d, f in p["moves"]:
             print("would move %s: %s -> %s" % (f, s, d))
-        print("would run integrate" if (args.integrate_cmd or (args.integrate_cmd is None and os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "integrate.py")))) else "integrate: not installed")
+        print("would run integrate" if (args.integrate_cmd or (args.integrate_cmd is None and os.path.isfile(os.path.join(kit, "integrate.py")))) else "integrate: not installed")
+        if p["ready"]:
+            print("would rebuild kit wiki and protect the vault raw folder")
         print(section_body(p, now, "integrate: (dry run)"))
         return 0
     for s, d, f in p["moves"]:
         os.makedirs(os.path.join(relay, d), exist_ok=True)
         shutil.move(os.path.join(relay, s, f), os.path.join(relay, d, f))
     integ = run_integrate(args, lab)
-    body = section_body(p, now, integ)
+    release = release_step(repo, lab, logline) if p["ready"] else ""
+    body = section_body(p, now, integ, release)
     update_status(os.path.join(lab, "plan", "STATUS.md"), body)
     if p["ready"]:
         fb = os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md")

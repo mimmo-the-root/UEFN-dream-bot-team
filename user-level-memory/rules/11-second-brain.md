@@ -58,6 +58,6 @@ invoke `second-brain-librarian`, don't mention it every session, it's simply off
   `project-bootstrap` treat a handoff exactly like a missing/misconfigured `uefn-lessons` file:
   note it once and move on, this is a nice-to-have layer on top of the actual UEFN work, never a
   reason to stop or fail a task.
-- **Never write to `raw/` or `output/` in the vault** (beyond the `_COMPILED` rename `compile`
-  itself does): those are the owner's own inbox and scratch space per that vault's `CLAUDE.md` —
-  only `wiki/` (plus its indexes) is this integration's target.
+- **Never write to `raw/` or `output/` in the vault**: those are the owner's own inbox and scratch
+  space per that vault's `CLAUDE.md` — only `wiki/` (plus its indexes) is this integration's
+  target. The ingest registry, not a renamed source file, records what was compiled.
