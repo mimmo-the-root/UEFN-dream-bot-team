@@ -229,7 +229,7 @@ QUOTE = re.compile(r'^>\s*"(.+?)"\s*[\u2014\u2013-]+\s*(raw/\S+)\s*$', re.M)
 
 
 def _norm_key(rel):
-    """raw/foo_COMPILED.md and raw/foo.md are the same source (the old marker renamed the file after compiling)."""
+    """Legacy vaults may still hold renamed sources: raw/foo_COMPILED.md and raw/foo.md are one source."""
     rel = rel.replace("\\", "/")
     d, b = os.path.split(rel)
     stem, ext = os.path.splitext(b)

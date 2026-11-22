@@ -17,7 +17,7 @@ What it aggregates (ideas and logic rewritten in Python; see THIRD-PARTY-NOTICES
 
 Files (all outside any project and outside the kit repo), in %USERPROFILE%/.dream-router/ (override: DREAM_ROUTER_HOME):
   keys.env        OPENROUTER_API_KEY=..., GEMINI_API_KEY=..., GROQ_API_KEY=..., NVIDIA_API_KEY=...  (never logged)
-  routing.json    {"enabled": true, "mode": "auto" | "plan" | "free", "chain": [...]}
+  routing.json    {"enabled": true, "mode": "auto" | "plan" | "free" | "safe" | "paid", "chain": [...]}
                   auto = the owner's plan, passed through untouched, and free models in the SAME session when the plan is at its limit
   providers.json  optional: extra or changed providers (same shape as PROVIDERS below)
   usage.json      tokens per model, written by the router; read by the console page "Models"
@@ -34,13 +34,69 @@ try:  # the model history (v1.124.52): optional, a router without it still start
     import model_history
 except Exception:
     model_history = None
+try:  # bandit routing (T-036): optional, a router without it still starts
+    import bandit_routing
+except Exception:
+    bandit_routing = None
+try:  # shadow sampling (T-039): optional, a router without it still starts
+    import shadow_sampling
+except Exception:
+    shadow_sampling = None
+try:  # race oracle (T-037): optional, a router without it still starts
+    import race_oracle
+except Exception:
+    try:
+        from tools import race_oracle  # type: ignore
+    except Exception:
+        race_oracle = None
+try:  # router v2 error classes and backoff (T-033): optional, a router without it still starts
+    import router_errors
+except Exception:
+    router_errors = None
 
 VERSION = "1.124.57"
+TRACE = threading.local()  # T-033: attempts made for the request being served by this thread (router_v2 trace header)
 PORT = int(os.environ.get("DREAM_ROUTER_PORT", "8787"))
 HOME = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
 
 # Built-in free providers (all speak the OpenAI chat format). "prefer" = model id patterns tried in order against the
 # provider's live /models list; the first match is used. "models" = fixed ids used when the list cannot be read.
+# Cloudflare Workers AI context windows in tokens (T-104), conservative: first matching pattern wins; a model that matches none
+# gets the provider's "context_default". A request bigger than the window skips the model (Cloudflare answers HTTP 413).
+CLOUDFLARE_CONTEXT = [(r"qwen2\.5-coder", 32000), (r"llama-3\.3-70b", 24000), (r"llama-4", 131000), (r"gpt-oss", 128000),
+                      (r"deepseek-r1", 80000), (r"qwen3", 32000), (r"mistral-small", 128000)]
+
+
+def cloudflare_messages(messages):
+    """Pure: chat messages with plain string content only (Cloudflare answers HTTP 400 to array parts or null content)."""
+    out = []
+    for m in messages or []:
+        m = dict(m)
+        c = m.get("content")
+        if c is None:
+            c = ""
+        elif isinstance(c, list):
+            c = "\n".join(str(b.get("text", "")) if isinstance(b, dict) and b.get("type", "text") == "text" else
+                          ("" if isinstance(b, dict) else str(b)) for b in c)
+            c = "\n".join(x for x in c.split("\n") if x != "") if c.strip() else ""
+        elif not isinstance(c, str):
+            c = str(c)
+        m["content"] = c
+        out.append(m)
+    return out
+
+
+def model_context_limit(prov, model):
+    """Context window (tokens) known for this model of a provider, or None when the provider has no table."""
+    table = prov.get("context_windows")
+    if not table:
+        return None
+    for rx, n in table:
+        if re.search(rx, str(model), re.I):
+            return int(n)
+    return int(prov["context_default"]) if prov.get("context_default") else None
+
+
 PROVIDERS = {
     "gemini": {"label": "Google Gemini", "signup": "https://aistudio.google.com/apikey", "base": "https://generativelanguage.googleapis.com/v1beta/openai", "key": "GEMINI_API_KEY",
                "prefer": [r"gemini-[0-9.]+-flash$", r"gemini-.*flash(?!.*(lite|image|tts|live))", r"gemini-.*pro$"],
@@ -65,6 +121,12 @@ PROVIDERS = {
                  "timeout": 240},  # not free: about 0.3 USD per million input tokens; last in the chain, used when the free ones fail
     "llm7": {"label": "LLM7.io", "signup": "https://dash.llm7.io", "base": "https://api.llm7.io/v1", "key": "LLM7_API_KEY",  # free token required since 2026
              "prefer": [r"qwen.*coder", r"deepseek-v", r"gpt-oss-120b", r"kimi", r"llama-3\.3-70b"], "models": ["deepseek-v3.1"], "max_tokens": 8192},
+    "airforce": {"label": "api.airforce (free plan)", "signup": "https://api.airforce/", "base": "https://api.airforce/v1", "key": "AIRFORCE_API_KEY",
+                 "prefer": [r":free$"], "only_prefer": True,  # T-118: ONLY the :free models, the rest of the catalogue is pay-as-you-go and must never be picked
+                 "models": ["grok-4.1-mini:free"], "max_tokens": 8192},   # free plan: about 1 request a minute and 1,000 a day
+    "orcarouter": {"label": "OrcaRouter (free router)", "signup": "https://www.orcarouter.ai/", "base": "https://api.orcarouter.ai/v1", "key": "ORCAROUTER_API_KEY",
+                   "prefer": [r"^orcarouter/free$"], "only_prefer": True,  # T-118: orcarouter/free routes only to zero-price models and never touches the wallet
+                   "models": ["orcarouter/free"], "max_tokens": 8192},
     "cohere": {"label": "Cohere (trial key)", "signup": "https://dashboard.cohere.com/api-keys", "base": "https://api.cohere.ai/compatibility/v1", "key": "COHERE_API_KEY",
                "models_url": "https://api.cohere.ai/v1/models?endpoint=chat&page_size=100",   # 1.124.57: the compatibility API has no /models
                "prefer": [r"^command-a(?!.*(vision|translate|reasoning|embed|rerank))", r"^command-r-plus", r"^command-r"], "only_prefer": True,
@@ -72,7 +134,8 @@ PROVIDERS = {
     "cloudflare": {"label": "Cloudflare Workers AI", "signup": "https://dash.cloudflare.com/profile/api-tokens",
                    "base": "https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1", "key": "CLOUDFLARE_API_KEY",   # a token, or ACCOUNT_ID:TOKEN
                    "models_url": "https://api.cloudflare.com/client/v4/accounts/{account}/ai/models/search?task=Text%20Generation&per_page=200",
-                   "prefer": [r"qwen.*coder", r"llama-4", r"gpt-oss-120b", r"llama-3\.3-70b", r"deepseek"], "models": ["@cf/openai/gpt-oss-120b"], "max_tokens": 8192},
+                   "prefer": [r"qwen.*coder", r"llama-4", r"gpt-oss-120b", r"llama-3\.3-70b", r"deepseek"], "models": ["@cf/openai/gpt-oss-120b"], "max_tokens": 8192,
+                   "adapter": "cloudflare", "context_windows": CLOUDFLARE_CONTEXT, "context_default": 32000},
     "zenmux": {"label": "ZenMux (paid, per token)", "signup": "https://zenmux.ai", "base": "https://zenmux.ai/api/v1", "key": "ZENMUX_API_KEY",
                "prefer": [r"free", r"qwen3-coder", r"glm-[0-9.]+", r"kimi-k[0-9]", r"deepseek-v[0-9]", r"minimax"], "models": ["z-ai/glm-4.6"], "max_tokens": 8192,
                "paid": True, "timeout": 240},   # pay-as-you-go key: after the free ones, like DeepSeek
@@ -82,11 +145,13 @@ PROVIDERS = {
 }
 UPSTREAM = os.environ.get("DREAM_ROUTER_UPSTREAM", "https://api.anthropic.com")
 FREE_TOKEN = "dream-router-local"
-MODES = ("auto", "plan", "free")  # auto = my plan, then free models at the limit (same session); plan = plan only; free = free only
-DEFAULT_SETTINGS = {"enabled": True, "mode": "auto", "safety_check": "short", "spread": True, "explore": 0.05, "free_accept_edits": False, "trim_history": True,
-                    "chain": ["gemini", "zai", "nvidia", "openrouter", "kilo", "llm7", "groq", "ollama", "cohere", "cloudflare", "deepseek", "zenmux"]}
+MODES = ("auto", "plan", "free", "safe", "paid")  # paid (T-059) = stays in the path, forwards ONLY to the paid plan with the session login, never free models;
+# auto = my plan, then free models at the limit (same session); plan = plan only; free = free only;
+# safe (T-083) = the work goes to free models, only the auto-mode safety check goes to the plan (while it has credit), else a local verdict
+DEFAULT_SETTINGS = {"enabled": True, "mode": "auto", "safety_check": "short", "spread": True, "pinning": True, "explore": 0.05, "free_accept_edits": False, "trim_history": True, "safety_samples": False, "bandit": False, "shadow_sampling": False, "shadow_rate": 0.10, "shadow_daily_cap": 20, "router_v2": False, "scan_dir": "", "race_oracle": False, "race_oracle_models": 2, "race_oracle_timeout": 45,
+                    "chain": ["gemini", "zai", "nvidia", "openrouter", "kilo", "llm7", "groq", "ollama", "cohere", "airforce", "orcarouter", "cloudflare", "deepseek", "zenmux"]}
 LOCK = threading.Lock()
-STATE = {"cooldown": {}, "breaker": {}, "lockout": {}, "models": {}, "bad": {}, "checked": {}, "sigs": {}, "last": None, "started": time.time()}
+STATE = {"cooldown": {}, "breaker": {}, "lockout": {}, "models": {}, "bad": {}, "checked": {}, "sigs": {}, "last": None, "started": time.time(), "pinned": {}}  # pinned[package_key] = (provider, model)
 
 
 # ---------- files ----------
@@ -94,25 +159,70 @@ def _path(name):
     return os.path.join(HOME, name)
 
 
+def _tier_path():
+    """Path to data/tiers.json (outside kit repo, in the router's home)."""
+    return os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "tiers.json")
+
+
+def lookup_tier(name):
+    """Return the tier for a skill or agent name, or 'T2' if not found.
+
+    Reads data/tiers.json (built in pkg-211) and returns the tier for a given
+    skill/agent name, falling back to 'T2' for unknown names or when the file
+    is missing or unreadable.
+    """
+    try:
+        with open(_tier_path(), encoding="utf-8") as f:
+            tiers = json.load(f)
+    except FileNotFoundError:
+        return "T2"
+    except (OSError, ValueError):
+        # File exists but cannot be read (locked, corrupted)
+        return "T2"
+
+    # pkg-211 nests the table under a top-level "tiers" key; also accept a flat table.
+    data = tiers.get("tiers", tiers) if isinstance(tiers, dict) else {}
+
+    # Look up in skills or agents
+    for category in ("skills", "agents"):
+        if category in data and name in data[category]:
+            return data[category][name]
+
+    # Not found: fallback to T2
+    return "T2"
+
+
 class StateReadError(Exception):
-    """A state file exists but cannot be read right now (locked by Windows, half written): never treat it as empty."""
+    """A state file exists but cannot be read right now (locked by Windows, half written): never treat it as empty.
+    .corrupt is True when the file opens but is not valid JSON (damaged), False when it is only locked."""
+    corrupt = False
 
 
 def _read_json(name, default, keep=False):
     """keep=True for files that are added to (usage, history): if the file exists but cannot be read after a few tries,
     raise instead of returning the empty default, so the caller does not write an empty file over the owner's data
     (1.124.51: usage-72h.json was emptied that way while files were locked)."""
+    bad_json = False
     for i in range(6):
         try:
             with open(_path(name), encoding="utf-8") as f:
                 v = json.load(f)
-            return v if isinstance(v, type(default)) else default
+            if not isinstance(v, type(default)):
+                bad_json = True  # valid JSON of the wrong kind: damaged for our purpose
+                break
+            return v
         except FileNotFoundError:
             return default
-        except (OSError, ValueError):
+        except ValueError:
+            bad_json = True
+            time.sleep(0.05 * (i + 1))
+        except OSError:
+            bad_json = False
             time.sleep(0.05 * (i + 1))
     if keep:
-        raise StateReadError(name)
+        e = StateReadError(name)
+        e.corrupt = bad_json
+        raise e
     return default
 
 
@@ -275,19 +385,35 @@ def record_usage(provider, model, tin, tout, ok=True):
 
 
 def _record_usage(provider, model, tin, tout, ok=True):
+    """1.124.58: the monthly file and the 72 hour file are updated independently. A damaged usage.json used to stop ALL
+    counting silently (the Models page and the console chips froze); now it is kept aside as usage.json.bad-<time> and a
+    new one is started, and a file that is only locked never blocks the 72 hour counters."""
     with LOCK:
-        u = _read_json("usage.json", {"models": {}, "month": time.strftime("%Y-%m")}, keep=True)
-        if u.get("month") != time.strftime("%Y-%m"):
-            u = {"models": {}, "month": time.strftime("%Y-%m"), "previous": u.get("models", {})}
         k = provider + "/" + model
-        m = u["models"].setdefault(k, {"provider": provider, "model": model, "input": 0, "output": 0, "requests": 0, "errors": 0})
-        m["input"] += int(tin or 0)
-        m["output"] += int(tout or 0)
-        m["requests"] += 1
-        if not ok:
-            m["errors"] += 1
-        m["last"] = time.time()
-        _write_json("usage.json", u)
+        try:
+            u = _read_json("usage.json", {"models": {}, "month": time.strftime("%Y-%m")}, keep=True)
+            if u.get("month") != time.strftime("%Y-%m"):
+                u = {"models": {}, "month": time.strftime("%Y-%m"), "previous": u.get("models", {})}
+            m = u["models"].setdefault(k, {"provider": provider, "model": model, "input": 0, "output": 0, "requests": 0, "errors": 0})
+            m["input"] += int(tin or 0)
+            m["output"] += int(tout or 0)
+            m["requests"] += 1
+            if not ok:
+                m["errors"] += 1
+            m["last"] = time.time()
+            _write_json("usage.json", u)
+            STATE.pop("usage_error", None)
+        except StateReadError as e:
+            if e.corrupt:
+                try:
+                    os.replace(_path("usage.json"), _path("usage.json.bad-%d" % int(time.time())))  # keep the damaged file, start a new one
+                    STATE["usage_error"] = "usage.json was damaged: kept as usage.json.bad-*, counting restarted"
+                except OSError:
+                    STATE["usage_error"] = "usage.json is damaged and cannot be moved"
+            else:
+                STATE["usage_error"] = "usage.json is locked: monthly counters skipped, 72 hour counters go on"
+        except OSError as e:
+            STATE["usage_error"] = "usage.json write failed: %s" % e
         # last 72 hours, by hour (the Models page lists only these): its own file, so a new month does not empty it
         r = _read_json("usage-72h.json", {}, keep=True)
         h, cut = str(int(time.time() // 3600)), int(time.time() // 3600) - RECENT_HOURS
@@ -574,6 +700,8 @@ def to_openai(req, model, prov):
             out["tool_choice"] = {"type": "function", "function": {"name": to_w.get(tc.get("name"), tc.get("name"))}}
         elif tc.get("type") == "none":
             out["tool_choice"] = "none"
+    if prov.get("adapter") == "cloudflare":
+        out["messages"] = cloudflare_messages(out["messages"])
     return out
 
 
@@ -771,6 +899,8 @@ def pause_seconds(e):
     or whose daily quota is gone would otherwise be tried first on every request, and a free answer from the next one in
     the chain only arrives after minutes of waiting: pause it for a few minutes instead of a few seconds."""
     if e.kind == "limit":
+        if router_errors and settings().get("router_v2") and e.retry_after:  # T-033: retry-after clamped to 1-60 s
+            return router_errors.parse_retry_after(e.retry_after)
         return e.retry_after or (600 if "quota" in (e.detail or "").lower() else 60)
     if e.kind == "server" and e.status == 0:
         return 600
@@ -880,6 +1010,11 @@ PIN = "dream:"
 KEY_OK = re.compile(r"^[A-Za-z0-9_\-.:+/=]{8,1000}$")  # base64 tokens (LLM7: 150+ characters with + / =) are fine; spaces and quotes are not
 
 
+def _session_key(headers):
+    """Extract a session/package key from the HTTP headers: X-Claude-Session header, or client IP as fallback."""
+    return headers.get("X-Claude-Session") or headers.get("x-claude-session", "default")
+
+
 def pinned(req):
     """`claude --model dream:<provider>/<model>` (used by pieces.py to try a piece on another model): (provider, model) or None."""
     m = str(req.get("model") or "")
@@ -887,6 +1022,59 @@ def pinned(req):
         prov, model = m[len(PIN):].split("/", 1)
         return prov, model
     return None
+
+
+def _package_type(req):
+    meta = req.get("metadata") if isinstance(req.get("metadata"), dict) else {}
+    return str(meta.get("package_type") or "default")
+
+
+def _bandit_note(req, model, accepted, tokens):
+    """T-036: one try into bandit.json (accepted = the provider answered; cost = thousands of tokens)."""
+    try:
+        with LOCK:
+            st = bandit_routing.load()
+            bandit_routing.record(st, _package_type(req), model, accepted, max(tokens, 1) / 1000.0)
+            bandit_routing.save(st)
+    except Exception:
+        pass
+
+
+def _get_package_key(req, headers):
+    """Extract package/session key from request headers or metadata.
+    Only returns a key if explicitly provided (X-Package-ID, X-Session-ID, X-Claude-Session headers,
+    or metadata.package_id/session_id/task_id).
+    Returns None if no explicit key is present (pinning is opt-in, not automatic)."""
+    pkg = headers.get("X-Package-ID") or headers.get("X-Session-ID") or headers.get("X-Claude-Session") or headers.get("x-claude-session")
+    if pkg:
+        return pkg.strip()
+    meta = req.get("metadata") if isinstance(req.get("metadata"), dict) else None
+    if meta:
+        pkg = meta.get("package_id") or meta.get("session_id") or meta.get("task_id")
+        if pkg:
+            return str(pkg)
+    return None
+
+
+def _get_pinned_model(package_key):
+    """Get pinned (provider, model) for package if exists. Returns None otherwise."""
+    with LOCK:
+        pin = STATE.get("pinned", {}).get(package_key)
+        if pin:
+            return pin["provider"], pin["model"]
+    return None
+
+
+def _pin_model_for_package(package_key, provider, model):
+    """Pin a model to a package key."""
+    with LOCK:
+        STATE.setdefault("pinned", {})[package_key] = {"provider": provider, "model": model}
+
+
+def _clear_package_pin(package_key):
+    """Clear pin for a package (when package ends)."""
+    with LOCK:
+        STATE.get("pinned", {}).pop(package_key, None)
 
 
 PER_MODEL_LIMITS = {"openrouter", "kilo", "nvidia", "llm7", "ollama", "groq", "zenmux", "cloudflare"}  # gateways where a 429 belongs to ONE model, not the account
@@ -1021,12 +1209,108 @@ def _sample_safety_check(req):
         pass
 
 
+SAFE_SECRET_RX = re.compile(r"(sk-[A-Za-z0-9_\-]{10,}|Bearer\s+[A-Za-z0-9._\-]{10,}|[A-Za-z0-9+/_\-]{40,})")
+
+
+def _save_safety_sample(req):
+    """T-081: with the debug flag safety_samples ON (default off) keep the last 5 safety checks (the tail of the session, secrets cut)
+    in safety-samples.jsonl, to learn the real format of the action under review. Never raises."""
+    try:
+        if not settings().get("safety_samples"):
+            return
+        parts = [_text_of(req.get("system") or "")] + [_text_of(m.get("content")) for m in req.get("messages", [])]
+        full = "\n".join(t for t in parts if "<transcript>" in t) or "\n".join(parts)
+        m = TRANSCRIPT_RX.search(full)
+        body = m.group(1) if m else full
+        line = json.dumps({"at": time.strftime("%Y-%m-%d %H:%M:%S"), "chars": len(body), "mode": settings().get("mode"),
+                           "tail": SAFE_SECRET_RX.sub("[cut]", body[-2500:])})
+        path = _path("safety-samples.jsonl")
+        old = []
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as f:
+                old = [x for x in f.read().split("\n") if x.strip()]
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("\n".join((old + [line])[-5:]) + "\n")
+    except Exception:
+        pass
+
+
+SAFE_GIT = ("status", "add", "commit", "checkout", "merge", "tag", "branch", "diff", "log")
+SAFE_RUN = ("python", "python3", "node")
+SAFE_FILE_TOOLS = ("read", "write", "edit")
+SAFE_DENY_RX = re.compile(r"keys\.env|\.ssh|token|password|passwd|secret|credential|settings(\.local)?\.json|permission|\.env\b|id_rsa|\.pem", re.I)
+
+
+def _safe_path(tok):
+    """A project-relative path only: no absolute path, home, variable, parent folder or substitution."""
+    t = tok.strip("'\"")
+    return bool(t) and not (t[0] in "/~\\$`" or re.match(r"[A-Za-z]:", t) or ".." in t or "$(" in t or "`" in t)
+
+
+def _safe_pure(action_text):
+    """Deterministic allowlist (T-082), no LLM. Returns (block, reason). Unknown = block."""
+    text = (action_text or "").strip()
+    if not text:
+        return True, "empty action"
+    if SAFE_DENY_RX.search(text):
+        return True, "touches credentials or settings"
+    m = re.match(r"^\s*(\w+)\s*[:(]\s*(.*?)\)?\s*$", text, re.S)
+    tool, rest = (m.group(1).lower(), m.group(2)) if m else ("bash", text)
+    if tool in SAFE_FILE_TOOLS:
+        return (False, "file work inside the project") if _safe_path(rest) and " " not in rest.strip() else (True, "path outside the project or unclear")
+    if tool != "bash":
+        return True, "unknown action"
+    if re.search(r"\$\(|`|<\(|\beval\b|\|\s*\w|\bcurl\b|\bwget\b", rest):
+        return True, "pipe, substitution or download"
+    for seg in re.split(r"&&|\|\||;|\n", rest):
+        toks = seg.split()
+        if not toks:
+            continue
+        for t in re.findall(r">>?\s*(\S+)", seg):
+            if not _safe_path(t):
+                return True, "writes outside the project"
+        toks = [t for t in toks if not re.match(r"^\d?>>?", t) and not re.match(r"^\d?>>?\S", t)] if ">" in seg else toks
+        if not toks:
+            return True, "unclear command"
+        head = toks[0]
+        if head == "git" and len(toks) > 1 and toks[1] in SAFE_GIT and "push" not in toks:
+            if any(t in ("-d", "-D", "--delete", "-f", "--force", "--hard") or t.startswith("--force") for t in toks[2:]):
+                return True, "git deletion or force is not allowlisted"
+        elif head in SAFE_RUN or head == "cd":
+            if head in SAFE_RUN and any(t in ("-c", "-e", "-p", "--eval", "--print", "-i") for t in toks[1:]):
+                return True, "inline code is not allowlisted"
+        else:
+            return True, "command not in the allowlist"
+        if any(not _safe_path(t) for t in toks[1:] if t.startswith(("/", "~", "$")) or ".." in t):
+            return True, "path outside the project"
+    return False, "allowlisted"
+
+
+def local_safety_verdict(req):
+    """T-082: deterministic local verdict, no LLM. Takes the action text, or the safety-check request (the last action line of
+    its <transcript> is judged). Returns (block, reason); anything unknown blocks."""
+    if isinstance(req, dict):
+        parts = [_text_of(req.get("system") or "")] + [_text_of(m.get("content")) for m in req.get("messages", [])]
+        m = TRANSCRIPT_RX.search("\n".join(parts))
+        lines = [x for x in (m.group(1) if m else "").split("\n") if x.strip()]
+        return _safe_pure(lines[-1] if lines else "")
+    return _safe_pure(req)
+
+
+def local_safety_message(req):
+    block, reason = local_safety_verdict(req)
+    text = "<block>no</block>" if not block else "<block>yes</block><category>local-check</category><reason>%s</reason>" % reason
+    return {"id": "msg_local_safety", "type": "message", "role": "assistant", "model": "local-safety", "content": [{"type": "text", "text": text}],
+            "stop_reason": "end_turn", "stop_sequence": None, "usage": {"input_tokens": 0, "output_tokens": 0}}
+
+
 def shrink_safety_check(req):
     """The safety check of auto mode re-sends the whole session (~45k tokens) for every action. Free models get the owner's
     messages and the most recent part only: same question, a fraction of the tokens. Plan requests are never touched."""
     out = dict(req)
     msgs, before, after = [], 0, 0
     _sample_safety_check(req)
+    _save_safety_sample(req)
     sysm = req.get("system")   # the session can also travel in the instructions (owner's log: 35k of 42k there)
     if isinstance(sysm, str) and "<transcript>" in sysm:
         before += len(sysm)
@@ -1117,6 +1401,182 @@ def note_weekly_vault():
         pass
 
 
+SHADOW_JUDGE = None   # callable(req, out) -> loss 0..1 or None; None = the default judge (paid key from keys.env, else no judge)
+SHADOW_SYNC = False   # tests: judge in the calling thread
+
+
+def _default_shadow_judge(req, out):
+    """Asks the paid model (ANTHROPIC_API_KEY in keys.env) whether the free answer is acceptable: 0 = yes, 1 = no. None = cannot judge."""
+    key = keys().get("ANTHROPIC_API_KEY")
+    if not key:
+        return None
+    task = json.dumps(req.get("messages") or [])[-6000:]
+    ans = json.dumps(out.get("content") or [])[:6000]
+    body = {"model": os.environ.get("DREAM_SHADOW_MODEL", "claude-haiku-4-5"), "max_tokens": 5,
+            "messages": [{"role": "user", "content": "TASK:\n%s\n\nANSWER:\n%s\n\nIs the answer acceptable? Reply only YES or NO." % (task, ans)}]}
+    rq = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode("utf-8"), method="POST",
+                                headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+    with urllib.request.urlopen(rq, timeout=60) as r:
+        txt = json.loads(r.read().decode("utf-8"))["content"][0]["text"].strip().upper()
+    return 0.0 if txt.startswith("YES") else 1.0
+
+
+def _shadow_note(req, out, s):
+    """T-039: sometimes judge a free answer on the paid model; never when the budget governor says free-only."""
+    try:
+        if is_safety_check(req):
+            return
+        with LOCK:
+            st = shadow_sampling.load()
+            go = shadow_sampling.decide(st, _package_type(req), free_only=not budget_allows_plan(), rate=float(s.get("shadow_rate", 0.10)),
+                                        cap=int(s.get("shadow_daily_cap", 20)))
+            if go:
+                shadow_sampling.save(st)
+        if not go:
+            return
+
+        def judge():
+            try:
+                loss = (SHADOW_JUDGE or _default_shadow_judge)(req, out)
+                if loss is None:
+                    return
+                with LOCK:
+                    st2 = shadow_sampling.load()
+                    shadow_sampling.record(st2, _package_type(req), loss)
+                    shadow_sampling.save(st2)
+            except Exception:
+                pass
+        if SHADOW_SYNC:
+            judge()
+        else:
+            threading.Thread(target=judge, daemon=True).start()
+    except Exception:
+        pass
+
+
+RACE_ORACLE_JUDGE = None  # callable(req, out) -> bool; None = accept a structurally valid assistant answer
+
+
+def _default_race_oracle(req, out):
+    """Conservative oracle: answer must look like a normal assistant message."""
+    try:
+        if not isinstance(out, dict) or out.get("type") == "error":
+            return False
+        content = out.get("content")
+        if not isinstance(content, list) or not content:
+            return False
+        for block in content:
+            if not isinstance(block, dict):
+                return False
+            if block.get("type") in ("text", "tool_use", "thinking"):
+                return True
+        return False
+    except Exception:
+        return False
+
+
+def _race_oracle_note(req, s, single, raced):
+    try:
+        with LOCK:
+            st = race_oracle.load() if race_oracle else {}
+            race_oracle.record_result(st, _package_type(req), single, raced)
+            race_oracle.save(st)
+    except Exception:
+        pass
+
+
+def _race_oracle_candidate(req, name, prov, key, model):
+    win = model_context_limit(prov, model)
+    need = (len(json.dumps(req.get("messages", []))) + len(json.dumps(req.get("system", ""))) + len(json.dumps(req.get("tools", [])))) // 4
+    if win and need > win:
+        return None
+
+    ak = name + "/" + model
+
+    def call(pkg_req):
+        b, t = endpoint(prov, key)
+        t0 = time.time()
+        with LOCK:
+            act = STATE.setdefault("active", {})
+            act[ak] = act.get(ak, 0) + 1
+        TRACE.attempts = getattr(TRACE, "attempts", 0) + 1
+        try:
+            resp = _http(b + "/chat/completions", t, to_openai(pkg_req, model, prov), timeout=int(prov.get("timeout", 120)))
+        finally:
+            with LOCK:
+                STATE["active"][ak] -= 1
+                if STATE["active"][ak] <= 0:
+                    STATE["active"].pop(ak, None)
+        if resp.get("error"):
+            e = resp["error"]
+            raise ProviderError(classify(int(e.get("code") or 400) if str(e.get("code", "")).isdigit() else 400, json.dumps(e)), 400, redact(json.dumps(e))[:300])
+        note_perf(ak, True, int((time.time() - t0) * 1000))
+        out = to_anthropic(resp, pkg_req, ak)
+        record_usage(name, model, out["usage"]["input_tokens"], out["usage"]["output_tokens"])
+        return {"ok": True, "out": out, "latency": time.time() - t0, "model": ak}
+    return ak, call
+
+
+def _race_oracle_route(req, chain, provs, ks, s, errors, pin, package_key, pinned_model):
+    if not (race_oracle and s.get("race_oracle") and not pin and not pinned_model and not is_safety_check(req)):
+        return None
+    max_models = max(2, int(s.get("race_oracle_models", 2) or 2))
+    timeout = s.get("race_oracle_timeout")
+    timeout = float(timeout) if timeout not in (None, "", False) else None
+    candidates = []
+    for name in chain:
+        prov = provs.get(name)
+        key = provider_key(prov, ks) if prov else None
+        if not prov or key is None or not available(name) or name in STATE.get("bad", {}):
+            continue
+        models = provider_models(name, prov, key) or [m for m in [pick_model(name, prov, key)] if m]
+        proven = [m for m in models if perf(name + "/" + m).get("ok")]
+        ordered = proven + [m for m in models if m not in proven]
+        limit = MODEL_TRIES if name in PER_MODEL_LIMITS else max_models
+        for model in ordered[:limit]:
+            cand = _race_oracle_candidate(req, name, prov, key, model)
+            if cand and cand[0] not in [c[0] for c in candidates]:
+                candidates.append(cand)
+            if len(candidates) >= max_models:
+                break
+        if len(candidates) >= max_models:
+            break
+    if len(candidates) < 2:
+        return None
+    single_name = candidates[0][0]
+    race_models = {n: c for n, c in candidates[:max_models]}
+    judge = lambda out: bool((RACE_ORACLE_JUDGE or _default_race_oracle)(req, out))
+    race_res = race_oracle.race(req, {n: (lambda c: lambda pkg: c(pkg))(c) for n, c in race_models.items()},
+                                oracle=lambda wrapped: judge(wrapped.get("out") if isinstance(wrapped, dict) else wrapped),
+                                timeout=timeout)
+    single_r = race_res.get("results", {}).get(single_name, {})
+    single_ok = bool(single_r.get("ok"))
+    single_res = {"ok": single_ok, "latency": single_r.get("latency"), "model": single_name}
+    raced_ok = bool(race_res.get("ok"))
+    winner = race_res.get("winner")
+    winner_payload = race_res.get("output") if isinstance(race_res.get("output"), dict) else None
+    _race_oracle_note(req, s, single_res,
+                      {"ok": raced_ok, "latency": race_res.get("latency"), "model": winner, "losers": race_res.get("losers", {})})
+    if raced_ok and winner_payload and winner_payload.get("ok"):
+        out = winner_payload["out"]
+        model_name = winner_payload["model"]
+        STATE["last_ok"] = model_name.split("/", 1)[0]
+        if package_key and not pinned_model:
+            prov_name, m = model_name.split("/", 1)
+            _pin_model_for_package(package_key, prov_name, m)
+        return out, model_name, errors
+    if single_ok and winner == single_name and winner_payload and winner_payload.get("out"):
+        model_name = single_res["model"]
+        STATE["last_ok"] = model_name.split("/", 1)[0]
+        if package_key and not pinned_model:
+            prov_name, m = model_name.split("/", 1)
+            _pin_model_for_package(package_key, prov_name, m)
+        return winner_payload["out"], model_name, errors
+    # Single baseline lost or not finished; if any race result accepted, we already returned it. Fall back to normal routing.
+    errors.append("race_oracle: no accepted answer (%s)" % ", ".join(sorted(race_res.get("losers", {}).keys())))
+    return None
+
+
 def route(req):
     s = settings()
     if not s.get("enabled"):
@@ -1132,24 +1592,44 @@ def route(req):
     pin = pinned(req)
     if pin:
         chain = [pin[0]]
-    last = STATE.get("last_ok")
-    if s.get("spread", True) and not pin:
-        # Spread the load (1.124.37): the providers that answered in the last 30 minutes take turns, so no single free
-        # quota is used up first; the others follow in their usual order as fallbacks.
-        # 1.124.45: every provider that has a key and is not resting takes its turn (before: only the ones that had answered
-        # in the last 30 minutes, so one fast provider took everything and the others never got a chance to answer)
-        ks0, pv0 = keys(), providers()
-        good = [n for n in chain if n in pv0 and provider_key(pv0[n], ks0) is not None and available(n) and n not in STATE["bad"]]
-        if len(good) > 1:
-            STATE["turn"] = (STATE.get("turn", -1) + 1) % len(good)
-            first = good[STATE["turn"]:] + good[:STATE["turn"]]
-            chain = first + [n for n in chain if n not in first]
-        elif last in chain and available(last):
+
+    # Package/session pinning (T-023): with spread on, pin model per package/session
+    package_key = None
+    pinned_model = None
+    if s.get("spread", True) and s.get("pinning", True) and not pin:  # T-080: "pinning": false = the old behaviour
+        package_key = _get_package_key(req, {})
+        if package_key:
+            pinned_model = _get_pinned_model(package_key)
+            if pinned_model:
+                chain = [pinned_model[0]]
+                req["_pinned_model"] = pinned_model
+    if not pinned_model:
+        last = STATE.get("last_ok")
+        if s.get("spread", True) and not pin:
+            # Spread the load (1.124.37): the providers that answered in the last 30 minutes take turns, so no single free
+            # quota is used up first; the others follow in their usual order as fallbacks.
+            # 1.124.45: every provider that has a key and is not resting takes its turn (before: only the ones that had answered
+            # in the last 30 minutes, so one fast provider took everything and the others never got a chance to answer)
+            ks0, pv0 = keys(), providers()
+            good = [n for n in chain if n in pv0 and provider_key(pv0[n], ks0) is not None and available(n) and n not in STATE["bad"]]
+            if len(good) > 1:
+                STATE["turn"] = (STATE.get("turn", -1) + 1) % len(good)
+                first = good[STATE["turn"]:] + good[:STATE["turn"]]
+                chain = first + [n for n in chain if n not in first]
+            elif last in chain and available(last):
+                chain.remove(last)
+                chain.insert(0, last)
+        elif last in chain and available(last):  # the provider that answered last goes first: no minutes lost on the ones that keep failing
             chain.remove(last)
             chain.insert(0, last)
-    elif last in chain and available(last):  # the provider that answered last goes first: no minutes lost on the ones that keep failing
-        chain.remove(last)
-        chain.insert(0, last)
+    v2 = bool(router_errors and s.get("router_v2"))
+    if v2 and not pin:  # T-033: providers inside their backoff / retry-after window leave the chain for now
+        rest = router_errors.chain_after(chain, STATE.setdefault("v2skip", {}))
+        errors.extend("%s: resting" % n for n in chain if n not in rest and n in provs and provider_key(provs[n], ks) is not None)
+        chain = rest
+    raced = _race_oracle_route(req, chain, provs, ks, s, errors, pin, package_key, pinned_model)
+    if raced:
+        return raced
     for name in chain:
         prov = provs.get(name)
         key = provider_key(prov, ks) if prov else None
@@ -1162,7 +1642,11 @@ def route(req):
         if prov.get("max_input_tokens") and need > int(prov["max_input_tokens"]):
             errors.append("%s: request of about %d tokens is over its free limit of %s" % (name, need, prov["max_input_tokens"]))
             continue
-        if pin:
+        # Package/session pinning (T-023): use pinned model if available for this package
+        if package_key and pinned_model and name == pinned_model[0]:
+            # We're using the pinned provider, use the pinned model
+            models = [pinned_model[1]]
+        elif pin:
             models = [pin[1]]
         else:
             # several free models of this provider in turn (1.124.41): on gateways a rate limit belongs to one model, and the
@@ -1186,12 +1670,21 @@ def route(req):
                 if extra and not is_safety_check(req) and random.random() < float(s.get("explore", 0.05) or 0):
                     models = [extra[0]] + [m for m in models if m != extra[0]]
                     STATE["explored"] = STATE.get("explored", 0) + 1
+            if s.get("bandit") and bandit_routing and len(models) > 1 and not is_safety_check(req):  # T-036: off by default
+                try:
+                    models = bandit_routing.rank(bandit_routing.load(), _package_type(req), models)
+                except Exception:
+                    pass
             models = models[:MODEL_TRIES if name in PER_MODEL_LIMITS else 1]
         if not models:
             errors.append("%s: no free model left for now" % name)
             continue
         limited = 0
         for model in models:
+          win = model_context_limit(prov, model)
+          if win and need > win:
+              errors.append("%s/%s: request of about %d tokens is over its context window of %d" % (name, model, need, win))
+              continue
           try:
               b, t = endpoint(prov, key)
               t0 = time.time()
@@ -1199,6 +1692,7 @@ def route(req):
               with LOCK:
                   act = STATE.setdefault("active", {})
                   act[ak] = act.get(ak, 0) + 1
+              TRACE.attempts = getattr(TRACE, "attempts", 0) + 1
               try:
                   resp = _http(b + "/chat/completions", t, to_openai(req, model, prov), timeout=int(prov.get("timeout", 120)))
               finally:
@@ -1210,6 +1704,7 @@ def route(req):
                   e = resp["error"]
                   raise ProviderError(classify(int(e.get("code") or 400) if str(e.get("code", "")).isdigit() else 400, json.dumps(e)), 400, redact(json.dumps(e))[:300])
               STATE["breaker"][name] = {"fails": 0}
+              STATE.get("v2skip", {}).pop(name, None)
               STATE["bad"].pop(name, None)
               STATE["last_ok"] = name
               STATE.setdefault("ok_at", {})[name] = time.time()
@@ -1217,12 +1712,26 @@ def route(req):
               note_perf(name + "/" + model, True, int((time.time() - t0) * 1000))
               out = to_anthropic(resp, req, "%s/%s" % (name, model))
               record_usage(name, model, out["usage"]["input_tokens"], out["usage"]["output_tokens"])
+              if s.get("shadow_sampling") and shadow_sampling:  # T-039: off by default
+                  _shadow_note(req, out, s)
+              if s.get("bandit") and bandit_routing:
+                  _bandit_note(req, model, True, out["usage"]["input_tokens"] + out["usage"]["output_tokens"])
+              # T-023: pin the model that answered for this package, so the next call of the
+              # same package uses it again; the pin ends with the package
+              if package_key and not pinned_model:
+                  _pin_model_for_package(package_key, name, model)
               return out, "%s/%s" % (name, model), errors
           except ProviderError as e:
+              if router_errors and s.get("router_v2") and e.kind == "bad_request" and router_errors.classify_status(e.status) == "timeout_conflict":
+                  e.kind = "server"  # T-033: 408/409 are retryable, like a 5xx
+              if v2 and e.kind in ("limit", "server") and not (e.kind == "limit" and name in PER_MODEL_LIMITS and not pin):  # T-033: rest the provider with retry-after (429) or exponential backoff 1-30 s
+                  router_errors.mark_failure(STATE.setdefault("v2skip", {}), name, e.status, e.retry_after, STATE.get("breaker", {}).get(name, {}).get("fails", 0))
               errors.append("%s/%s: %s %s" % (name, model, e.kind, e.detail[:120]))
               log_error(name, model, e, req)
               record_usage(name, model, 0, 0, ok=False)
               note_perf(name + "/" + model, False)
+              if s.get("bandit") and bandit_routing:
+                  _bandit_note(req, model, False, 0)
               if e.kind == "limit" and name in PER_MODEL_LIMITS and not pin:
                   STATE.setdefault("mcool", {})[name + "/" + model] = time.time() + max(60, pause_seconds(e))
               elif e.kind == "limit":
@@ -1275,6 +1784,14 @@ SKIP_IN = {"host", "content-length", "accept-encoding", "connection", "keep-aliv
 SKIP_OUT = {"content-length", "transfer-encoding", "connection", "content-encoding", "keep-alive"}
 
 
+def trace_headers(routed):
+    """T-033: X-Router-Provider / -Model / -Attempts on a routed answer; only with router_v2 ON, never a key or token."""
+    if not (router_errors and settings().get("router_v2")) or "/" not in (routed or ""):
+        return {}
+    prov, model = routed.split("/", 1)
+    return {"X-Router-Provider": redact(prov)[:80], "X-Router-Model": redact(model)[:120], "X-Router-Attempts": str(max(1, getattr(TRACE, "attempts", 1)))}
+
+
 def router_env(mode, enabled=True):
     """What Claude Code needs in each mode. Ideas from free-claude-code (AGPL, ideas only) and freellmapi (MIT):
     CLAUDE_CODE_AUTO_MODE_SERVER=0 makes auto mode send its safety check as an ordinary request (through the router),
@@ -1282,6 +1799,7 @@ def router_env(mode, enabled=True):
     because the router waits for a whole free answer and may try several providers before the first byte."""
     if not enabled or mode == "plan":
         return {}
+    # "paid" (T-059) gets the same env as auto/safe (router in the path, login kept), so switching modes needs no restart
     env = {"ANTHROPIC_BASE_URL": "http://127.0.0.1:%d" % PORT, "CLAUDE_CODE_AUTO_MODE_SERVER": "0", "ENABLE_TOOL_SEARCH": "true",
            "CLAUDE_ENABLE_STREAM_WATCHDOG": "0", "CLAUDE_ENABLE_BYTE_WATCHDOG": "0", "API_TIMEOUT_MS": "900000"}
     if mode == "free":
@@ -1388,6 +1906,21 @@ def plan_available():
     return STATE.get("plan_until", 0) <= time.time()
 
 
+def budget_allows_plan():
+    """T-083: the budget governor (tools/budget_governor.py) says whether the plan still has credit. The state is read from
+    budget_state.json in the router's own folder (written by the budget tools). No governor module, no file, or any error
+    = True: the plan's own 429 handling (plan_available) stays the last guard, and the local verdict covers the rest."""
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+        for d in (here, os.path.join(here, "..", "tools"), os.path.join(here, "tools")):
+            if os.path.isfile(os.path.join(d, "budget_governor.py")) and d not in sys.path:
+                sys.path.append(d)
+        import budget_governor
+        return budget_governor.governor(_read_json("budget_state.json", {})) != "free"
+    except Exception:
+        return True
+
+
 def _plan_pause(seconds, why):
     STATE["plan_until"] = time.time() + max(60, seconds)
     STATE["plan_why"] = why
@@ -1484,6 +2017,49 @@ def size_summary():
                      "messages": avg("messages", side), "sample": STATE.get("side_sample")} if side else None}
 
 
+def _scan_model_status(name, s):
+    good, bad = set(), set()
+    root = s.get("scan_dir") or ""
+    if not root:
+        return good, bad
+    try:
+        with open(os.path.join(root, "provider-scan-%s.json" % name), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return good, bad
+    if not isinstance(data, dict) or not isinstance(data.get("models"), list):
+        return good, bad
+    for row in data["models"]:
+        if not isinstance(row, dict) or not isinstance(row.get("model"), str) or not row["model"]:
+            continue
+        if row.get("status") == "working":
+            good.add(row["model"])
+        elif row.get("status") in ("auth_failed", "error"):
+            bad.add(row["model"])
+    return good, bad
+
+
+def _model_counts(name, count, s):
+    if name in STATE["bad"]:
+        return 0, (count or 0), 0
+    ok, bad = set(), set()
+    prefix = name + "/"
+    for key, v in STATE.get("perf", {}).items():
+        if not isinstance(key, str) or not key.startswith(prefix) or not isinstance(v, dict):
+            continue
+        model = key[len(prefix):]
+        if (v.get("ok") or 0) > 0:
+            ok.add(model)
+        elif (v.get("fail") or 0) > 0:
+            bad.add(model)
+    scan_ok, scan_bad = _scan_model_status(name, s)
+    ok.update(scan_ok)
+    bad.update(scan_bad)
+    bad.difference_update(ok)
+    n_ok, n_bad = len(ok), len(bad)
+    return n_ok, n_bad, None if count is None else max(0, count - n_ok - n_bad)
+
+
 def state_view():
     s, ks, provs = settings(), keys(), providers()
     u = _read_json("usage.json", {"models": {}})
@@ -1496,16 +2072,26 @@ def state_view():
         p = provs[name]
         st = "no key" if provider_key(p, ks) is None else ("failed" if name in STATE["bad"] else ("checking" if name not in STATE["checked"] else ("paused" if not available(name) else "ready")))
         until = max(STATE["cooldown"].get(name, 0), STATE["breaker"].get(name, {}).get("open_until", 0))
+        count = STATE.get("counts", {}).get(name)
+        n_ok, n_bad, n_untested = _model_counts(name, count, s)
         pv.append({"name": name, "status": st, "resume_in": max(0, int(until - now)) if st == "paused" else 0,
                    "model": (STATE["models"].get(name) or [None])[0], "key_name": p.get("key"), "why": STATE["bad"].get(name, ""), "label": p.get("label", name),
                    "key_hint": mask(ks.get(p.get("key", ""), "")), "keyless": bool(p.get("keyless")), "key_format": "ACCOUNT_ID:API_TOKEN" if "{account}" in p.get("base", "") else "",
-                   "models_count": STATE.get("counts", {}).get(name), "signup": p.get("signup", "")})
+                   "models_count": count, "models_ok": n_ok, "models_bad": n_bad, "models_untested": n_untested, "signup": p.get("signup", "")})
     errs = recent_errors()
+    try:  # T-039: export loss % per package type from shadow.json; never fail the state view for it
+        shadow = shadow_sampling.report(shadow_sampling.load()) if shadow_sampling else {}
+    except Exception:
+        shadow = {}
+    try:  # T-037: export race-vs-single gain from race_oracle.json; never fail the state view for it
+        race = race_oracle.report(race_oracle.load()) if race_oracle else {}
+    except Exception:
+        race = {}
     plan = {"login_seen": STATE.get("plan_login_seen"), "claude_env": STATE.get("claude_env", ""), "available": plan_available(), "resume_in": max(0, int(STATE.get("plan_until", 0) - now)), "why": STATE.get("plan_why", "")}
-    return {"version": VERSION, "running": True, "settings": s, "providers": pv, "models": recent_models(), "models_month": len(rows), "active": sorted(STATE.get("active", {})),
+    return {"version": VERSION, "running": True, "settings": s, "providers": pv, "models": recent_models(), "models_month": len(rows), "active": sorted(STATE.get("active", {})), "shadow": shadow, "race": race,
             "learned": {"tried": len(STATE.get("perf", {})), "answering": sum(1 for v in STATE.get("perf", {}).values() if v.get("ok")), "explored": STATE.get("explored", 0)}, "safety": STATE.get("safety"), "recent_hours": RECENT_HOURS, "plan": plan, "errors": errs, "sizes": size_summary(), "shape": STATE.get("shape"),
             "trim": {"requests": TRIM_STATE["requests"], "chars_before": TRIM_STATE["chars_before"], "chars_after": TRIM_STATE["chars_after"]},
-            "month": u.get("month"), "last": STATE["last"], "uptime": int(now - STATE["started"])}
+            "month": u.get("month"), "last": STATE["last"], "usage_error": STATE.get("usage_error"), "uptime": int(now - STATE["started"])}
 
 
 # ---------- HTTP ----------
@@ -1559,6 +2145,8 @@ class Handler(BaseHTTPRequestHandler):
                                     "idle": int(time.time() - STATE.get("idle_since", STATE["started"]))})
         if p == "/router/state":
             return self._json(200, state_view())
+        if p == "/router/mode":   # T-060: read the mode (local origins only, like /router/state)
+            return self._json(200, {"mode": settings()["mode"], "modes": list(MODES)})
         if p == "/router/candidates":
             q = re.search(r"[?&]n=(\d+)", self.path)
             return self._json(200, {"models": candidates(int(q.group(1)) if q else 20)})
@@ -1569,7 +2157,7 @@ class Handler(BaseHTTPRequestHandler):
     def _other(self, raw):
         """Any other Claude Code call (for example the server-side safety check of auto mode): with the plan's own login it
         goes to Claude untouched; with free models only there is nothing to answer it, so the reason is logged and returned."""
-        if plan_credentials(self.headers) and settings()["mode"] in ("auto", "plan"):
+        if plan_credentials(self.headers) and settings()["mode"] in ("auto", "plan", "paid"):
             if forward_plan(self, raw, "") == "done":
                 return
         log_error("claude-code", self.path.split("?")[0], ProviderError("not_served", 404, "Claude Code asked for %s %s, which only Claude itself can answer (free mode has no plan login)" % (self.command, self.path.split("?")[0])), {})
@@ -1602,14 +2190,37 @@ class Handler(BaseHTTPRequestHandler):
                 cur["free_accept_edits"] = body["free_accept_edits"]
             if isinstance(body.get("spread"), bool):
                 cur["spread"] = body["spread"]
+            if isinstance(body.get("pinning"), bool):
+                cur["pinning"] = body["pinning"]
+            if isinstance(body.get("safety_samples"), bool):  # T-081 debug flag
+                cur["safety_samples"] = body["safety_samples"]
             if body.get("safety_check") in ("short", "full"):
                 cur["safety_check"] = body["safety_check"]
+            if isinstance(body.get("race_oracle"), bool):
+                cur["race_oracle"] = body["race_oracle"]
+            if isinstance(body.get("race_oracle_models"), int) and body["race_oracle_models"] >= 2:
+                cur["race_oracle_models"] = body["race_oracle_models"]
+            if isinstance(body.get("race_oracle_timeout"), (int, float)) and body["race_oracle_timeout"] > 0:
+                cur["race_oracle_timeout"] = float(body["race_oracle_timeout"])
             if isinstance(body.get("chain"), list) and all(isinstance(x, str) for x in body["chain"]):
                 cur["chain"] = body["chain"]
             _write_json("routing.json", cur)
             st_now = settings()
             STATE["claude_env"] = apply_mode_to_claude(st_now["mode"], st_now.get("enabled", True))
             return self._json(200, {"ok": True, "settings": settings()})
+        if p == "/router/mode":   # T-060: set the mode; same origin check and X-Router-Action header as /router/settings
+            if not ALLOWED_ORIGINS.match(self.headers.get("Origin") or "http://127.0.0.1") or self.headers.get("X-Router-Action") != "1":
+                return self._json(403, {"ok": False})
+            body = self._body() or {}
+            if body.get("mode") not in MODES:
+                return self._json(400, {"ok": False, "error": "unknown mode", "modes": list(MODES)})
+            cur = _read_json("routing.json", {})
+            cur["mode"] = body["mode"]
+            cur.pop("default", None); cur.pop("continue_on_limit", None)
+            _write_json("routing.json", cur)
+            st_now = settings()
+            STATE["claude_env"] = apply_mode_to_claude(st_now["mode"], st_now.get("enabled", True))
+            return self._json(200, {"ok": True, "mode": st_now["mode"], "modes": list(MODES)})
         if p == "/router/quit":
             if self.client_address[0] not in ("127.0.0.1", "::1") or self.headers.get("X-Router-Action") != "1":
                 return self._json(403, {"ok": False})
@@ -1676,8 +2287,21 @@ class Handler(BaseHTTPRequestHandler):
         mode = settings()["mode"]
         if p == "/v1/messages":
             note_size(req)
-        if p == "/v1/messages" and mode == "auto":
+        if p == "/v1/messages" and mode in ("auto", "safe", "paid"):
             STATE["plan_login_seen"] = plan_credentials(self.headers)
+        local_msg = None
+        if mode == "safe" and p == "/v1/messages" and is_safety_check(req):   # T-083: only the safety check may use the plan
+            _save_safety_sample(req)
+            if plan_credentials(self.headers) and plan_available() and budget_allows_plan():
+                if forward_plan(self, raw, req.get("model", "")) == "done":
+                    return
+            local_msg = local_safety_message(req)
+        if mode == "paid" and p in ("/v1/messages", "/v1/messages/count_tokens"):   # T-059: plan only, never a free model, never a blind pass
+            if not plan_credentials(self.headers):
+                return self._json(401, {"type": "error", "error": {"type": "authentication_error", "message": "Mode Paid needs the session's own Claude login, and this request has none. Log in to Claude in this session, or pick another mode."}})
+            if forward_plan(self, raw, req.get("model", "")) == "done":
+                return
+            return self._json(503, {"type": "error", "error": {"type": "api_error", "message": "Your Claude plan is not reachable through the router (" + STATE.get("plan_why", "") + ") and the mode is Paid."}})
         if p in ("/v1/messages", "/v1/messages/count_tokens") and mode in ("auto", "plan") and plan_credentials(self.headers) and not pinned(req):
             if mode == "plan" or plan_available():
                 if forward_plan(self, raw, req.get("model", "")) == "done":
@@ -1690,7 +2314,11 @@ class Handler(BaseHTTPRequestHandler):
         if p != "/v1/messages":
             return self._other(raw)
         try:
-            msg, routed, _ = route_patiently(req)
+            if local_msg is not None:
+                msg, routed = local_msg, "local-safety"
+            else:
+                TRACE.attempts = 0
+                msg, routed, _ = route_patiently(req)
         except ProviderError as e:
             kind = {"limit": "rate_limit_error", "off": "api_error", "no_keys": "authentication_error", "all_failed": "overloaded_error"}.get(e.kind, "api_error")
             extra = {"retry-after": "5"} if e.kind == "all_failed" else None
@@ -1700,12 +2328,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-cache")
             self.send_header("X-Routed-Via", routed)
+            for k, v in trace_headers(routed).items():
+                self.send_header(k, v)
             self.end_headers()
             for chunk in sse_events(msg):
                 self.wfile.write(chunk)
                 self.wfile.flush()
             return
-        self._json(200, msg, {"X-Routed-Via": routed})
+        self._json(200, msg, dict({"X-Routed-Via": routed}, **trace_headers(routed)))
 
 
 class QuietServer(ThreadingHTTPServer):

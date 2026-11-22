@@ -14,13 +14,13 @@ try:
     open(os.path.join(home, "CLAUDE.md"), "w").write("**Second brain path**: `%s`\n" % vault)
     ok(skills_lib.second_brain_state()["on"] is False, "a folder without wiki/ is off")
     w("wiki/index.md", "# i"); w("wiki/hot.md", "# h"); w("wiki/kit/wiki-index.md", "# k"); w("wiki/kit/a.md", "a"); w("wiki/mechanics/b.md", "b")
-    w("raw/s1.md", "one"); w("raw/s2_COMPILED.md", "two")
+    w("raw/s1.md", "one"); w("raw/s2.md", "two")
     st = skills_lib.second_brain_state()
     ok(st["on"] and st["pages"] == 2 and st["pending"] == 2, "counts pages (not index, hot or log) and sources never ingested: %r" % st)
     import hashlib, json
     sha = lambda t: hashlib.sha256(t.encode()).hexdigest()[:16]
     os.makedirs(os.path.join(vault, ".brain")); json.dump({"raw/s1.md": {"sha": sha("one"), "pages": []}, "raw/s2.md": {"sha": sha("two"), "pages": []}}, open(os.path.join(vault, ".brain", "manifest.json"), "w"))
-    ok(skills_lib.second_brain_state()["pending"] == 0, "ingested sources (a _COMPILED name is the same source) wait for nothing")
+    ok(skills_lib.second_brain_state()["pending"] == 0, "the ingest registry, not a file name, decides what waits")
     w("raw/s1.md", "one, edited")
     ok(skills_lib.second_brain_state()["pending"] == 1, "a source edited after ingest waits again")
 finally:

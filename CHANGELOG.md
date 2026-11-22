@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.124.58 — Ibrido-0: router, telemetry and pipeline guardian
+
+- [feature] The router keeps one model per work package, reports shadow loss and can run a second model in an optional race to compare acceptance and latency (T-023, T-037, T-039, T-077..T-080).
+- [feature] Run telemetry records the real provider and model per run; a summary reports busy windows, agents in flight and model gaps (T-020..T-022, T-072..T-076).
+- [feature] Settings live in one validated `kit-settings.json`, with source, history, undo and six debug switches shown on the Configurazione page (T-086..T-089, T-091, T-095..T-097, T-100).
+- [feature] The console shows task progress, problems, token totals, weighted progress and a sanitized debug export (T-093, T-094, T-098, T-101, T-103, T-105, T-106, T-109).
+- [feature] A baseline `plan.json` and parity check keep roadmap, console and queue aligned; gate statistics report first-pass rate and rework (T-013, T-031).
+- [feature] A guardian keeps the relay pipeline alive and reports mean idle time per worker from files, without a Windows scheduler (T-117, T-032).
+- [feature] The PM routine caps parallel work and detects loops; the phone digest builds Telegram-ready reports from local data (T-032, T-041).
+- [fix] UEFN 43.00 argument names are verified live for log entries, subclass search, referencers and data-table schema; the four related bugs are closed (T-027).
+- [fix] The 2x2 bench keeps pure runs separate, pre-registers the keep/kill rule and appends history outside branches (T-042).
+- [other] Cleanup evidence and archive indexes replace deletions; local tags ibrido-0.7 to ibrido-0.9 mark the closed slices. Nothing was pushed or published.
+
+## ibrido-0 (local slices, not released: no version bump)
+
+- [feature] **ibrido-0.1-misura** - runs.jsonl records the real provider and model on every run; `check_runs.py` fails on a new row that says unknown (T-022, T-075).
+- [feature] **ibrido-0.2-pin** - spread picks a model once per work package and keeps it until the package ends; `pinning` flag in routing.json, default on (T-023, T-080).
+- [feature] **ibrido-0.3-livelli** - one tier table (T1 small free, T2 best free, T3 paid) covers all 86 skills and agents, the router reads it (T-024, T-051, T-052, T-053).
+- [feature] **ibrido-0.4-budget** - `budget_governor.flip()` writes plan or free into routing.json from LIMIT.json and the weekly percent, back to plan at the reset (T-025, T-054, T-055).
+- [feature] **ibrido-0.5-pacchetti** - work-package template, validator and NOFIT parser (T-026, T-056, T-057, T-058).
+- [fix] A damaged or locked usage.json no longer freezes the token counters; mode safe keeps the plan login and uses a deterministic local verdict when the plan has no credit (T-081..T-083).
+
 ## v1.124.57 — Free models busy: Cod waits and tries again by itself; Cohere, Cloudflare, ZenMux
 
 - [fix] **Cod stopped when every free model was busy at once** (all the quotas used for a while) and waited for the owner. Now:

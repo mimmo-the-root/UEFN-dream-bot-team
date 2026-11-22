@@ -1,9 +1,9 @@
 {
   "agents": 35,
   "mcp_subagents": 5,
-  "skills": 50,
+  "skills": 55,
   "lessons": 432,
   "mcp_tools": 807,
   "recipes_proven": 387,
-  "version": "1.124.57"
+  "version": "1.124.58"
 }

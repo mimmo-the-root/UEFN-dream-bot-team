@@ -161,6 +161,9 @@ MCP_FILE = os.path.join(LOGS_DIR, "agent-console-mcp.jsonl")
 SESSION_FILE = os.path.join(LOGS_DIR, "agent-console-session.json")
 DOCS_DIR = os.path.join(_DATA, "docs")
 ACTIVE_TASK_FILE = os.path.join(DOCS_DIR, ".active-task")
+LEDGER_FILE = os.path.join(LOGS_DIR, "token-ledger.json")
+ROUTER_STATE_URL = "http://127.0.0.1:8787/router/state"
+LEDGER_POLL_SECONDS = 15
 # Whitelist of the real project docs the Docs & Status console (agent-console-docs.html) is
 # allowed to read via /doc?name=<key> — deliberately NOT an arbitrary-path read. Added v1.78.0:
 # that page used to show hardcoded sample markdown for every one of these regardless of what (if
@@ -386,6 +389,10 @@ def _get_island_info():
         return stale if stale else {"error": "could not reach the Fortnite API"}
 
 
+def _now_stamp():
+    """Timestamp for debug bundle filenames: YYYYMMDD-HHMMSS"""
+    return datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+
 def _read_jsonl(path):
     entries = []
     if os.path.exists(path):
@@ -399,6 +406,89 @@ def _read_jsonl(path):
                 except json.JSONDecodeError:
                     continue
     return entries
+
+
+def _console_runtime_settings():
+    defaults = {
+        "console": {"language": "en", "palette": "dark", "page_size": 20},
+        "skills": {"enabled": [], "learn_mode": "gated", "second_brain": False},
+    }
+    try:
+        kc = _kit_config_mod()
+        if kc is None:
+            return defaults
+        cfg, _note = kc.load(PROJECT_DIR)
+        c = cfg.get("console") if isinstance(cfg.get("console"), dict) else {}
+        s = cfg.get("skills") if isinstance(cfg.get("skills"), dict) else {}
+        lang = c.get("language") if c.get("language") in ("it", "en") else "en"
+        pal = c.get("palette") if c.get("palette") in ("dark", "light", "contrast") else "dark"
+        ps = c.get("page_size")
+        ps = ps if isinstance(ps, int) and not isinstance(ps, bool) and 5 <= ps <= 200 else 20
+        enabled = s.get("enabled")
+        if not isinstance(enabled, list) or any(not isinstance(x, str) for x in enabled):
+            enabled = []
+        enabled = [x.strip() for x in enabled if isinstance(x, str) and x.strip()]
+        lm = s.get("learn_mode") if s.get("learn_mode") in ("every-change", "gated") else "gated"
+        sb = s.get("second_brain") if isinstance(s.get("second_brain"), bool) else False
+        return {"console": {"language": lang, "palette": pal, "page_size": ps},
+                "skills": {"enabled": enabled, "learn_mode": lm, "second_brain": sb}}
+    except Exception:
+        return defaults
+
+
+def _inject_console_settings(html_bytes):
+    try:
+        h = html_bytes.decode("utf-8")
+    except Exception:
+        return html_bytes
+    cfg = _console_runtime_settings()
+    cset = cfg.get("console", {})
+    lang = str(cset.get("language", "en"))
+    pal = str(cset.get("palette", "dark"))
+    ps = str(cset.get("page_size", 20))
+    payload = json.dumps(cfg, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    snippet = (
+        "<script>window.__KIT_CONSOLE_SETTINGS=" + payload + ";"
+        "(function(){var c=window.__KIT_CONSOLE_SETTINGS||{};var k=c.console||{};var d=document.documentElement;"
+        "d.setAttribute('data-console-language',k.language||'en');"
+        "d.setAttribute('data-console-palette',k.palette||'dark');"
+        "d.setAttribute('data-console-page-size',String(k.page_size||20));"
+        "d.lang=(k.language||'en');"
+        "var pal=k.palette||'dark';var css='';"
+        "if(pal==='light'){css=':root{--bg:#f4f7fb;--panel:#ffffff;--panel2:#eef3f8;--text:#182230;--dim:#5b6b7f;--line:#c9d7e6;--cyan:#0b7285;--green:#1f8a4c;--amber:#b7791f;--red:#c53030;--blue:#2b6cb0;--violet:#6b46c1;--magenta:#b83280;}body{background:var(--bg)!important;color:var(--text)!important;}';}"
+        "if(pal==='contrast'){css=':root{--bg:#000;--panel:#000;--panel2:#111;--text:#fff;--dim:#ddd;--line:#fff;--cyan:#0ff;--green:#0f0;--amber:#ff0;--red:#f66;--blue:#7bf;--violet:#d8f;--magenta:#f8d;}body{background:#000!important;color:#fff!important;}a{color:#0ff!important;}';}"
+        "if(css){var st=document.createElement('style');st.id='kit-console-palette';st.textContent=css;document.head.appendChild(st);}"
+        "})();</script>"
+    )
+    h = re.sub(
+        r'<html\b([^>]*)>',
+        lambda m: '<html%s data-console-language="%s" data-console-palette="%s" data-console-page-size="%s">' % (
+            re.sub(r'\sdata-console-(language|palette|page-size)="[^"]*"', '', m.group(1)),
+            lang, pal, ps),
+        h, count=1, flags=re.I)
+    if "</head>" in h:
+        h = h.replace("</head>", snippet + "</head>", 1)
+    else:
+        h = snippet + h
+    return h.encode("utf-8")
+
+
+def _filter_skills_data(d):
+    cfg = _console_runtime_settings().get("skills", {})
+    enabled = cfg.get("enabled") or []
+    learn_mode = cfg.get("learn_mode", "gated")
+    second_brain = bool(cfg.get("second_brain", False))
+    d["console_settings"] = _console_runtime_settings().get("console", {})
+    d["skills_settings"] = {"enabled": enabled, "learn_mode": learn_mode, "second_brain": second_brain}
+    if isinstance(d.get("genres"), list) and enabled:
+        allow = {str(x).strip().lower() for x in enabled}
+        d["genres_all"] = len(d["genres"])
+        d["genres"] = [g for g in d["genres"] if str(g.get("slug") or g.get("name") or "").strip().lower() in allow]
+        d["genres_filtered_out"] = d["genres_all"] - len(d["genres"])
+    if not second_brain:
+        d["brain"] = {"on": False, "pages": 0, "pending": 0, "disabled_by_setting": True}
+    d["learn_mode"] = learn_mode
+    return d
 
 
 def _kit_numbers():
@@ -418,7 +508,11 @@ def _kit_numbers():
             n = skills_lib.summary()["totals"]["patterns"]
             if isinstance(n, int) and n > 0:
                 out["lessons"] = n
-            out["brain"] = skills_lib.second_brain_state()
+            br = skills_lib.second_brain_state()
+            cfg = _console_runtime_settings().get("skills", {})
+            if not cfg.get("second_brain", False):
+                br = {"on": False, "pages": 0, "pending": 0, "disabled_by_setting": True}
+            out["brain"] = br
     except Exception:
         pass
     return out
@@ -480,6 +574,198 @@ def ensure_router():
         pass
 
 
+# ---- T-105: server-side token ledger -------------------------------------------------------------
+# The pages measure tokens per task only while a browser tab is open. This ledger polls the router
+# every LEDGER_POLL_SECONDS and adds the positive change of each model's input+output counter to the
+# active task (paid = provider "claude-plan", free = everything else). Pure functions first (tested
+# in tests/test_token_ledger.py), the thread and the HTTP endpoint below use them.
+def ledger_totals(models):
+    """{"provider/model": input+output} for every row of the router's per-model list."""
+    out = {}
+    for m in models or []:
+        if not isinstance(m, dict):
+            continue
+        try:
+            out[str(m.get("provider", "")) + "/" + str(m.get("model", ""))] = int(m.get("input") or 0) + int(m.get("output") or 0)
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def ledger_deltas(prev, cur):
+    """Return (paid, free) added since prev. A counter that is new or went down (router restart,
+    72 h window rollover) only re-baselines: it never yields a negative number or a bogus jump."""
+    paid = free = 0
+    for key, now in cur.items():
+        if key not in prev or now < prev[key]:
+            continue
+        d = now - prev[key]
+        if key.startswith("claude-plan/"):
+            paid += d
+        else:
+            free += d
+    return paid, free
+
+
+def ledger_apply(ledger, models, task_id, now_iso=None):
+    """Fold one router sample into the ledger dict (in place) and return it."""
+    ledger.setdefault("total", {"paid": 0, "free": 0})
+    ledger.setdefault("tasks", {})
+    cur = ledger_totals(models)
+    paid, free = ledger_deltas(ledger.get("last") or {}, cur)
+    ledger["last"] = cur
+    ledger["active_task"] = task_id or ""
+    ledger["updated"] = now_iso or datetime.now(timezone.utc).isoformat()
+    ledger["total"]["paid"] += paid
+    ledger["total"]["free"] += free
+    if (paid or free) and task_id:
+        t = ledger["tasks"].setdefault(task_id, {"paid": 0, "free": 0})
+        t["paid"] += paid
+        t["free"] += free
+    return ledger
+
+
+def ledger_load(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def ledger_save(path, ledger):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(ledger, f)
+    os.replace(tmp, path)
+
+
+def _active_task_id():
+    try:
+        with open(ACTIVE_TASK_FILE, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def ledger_poll_once(path=None, fetch=None, task_id=None):
+    """One poll: fetch router state, update and save the ledger. Returns the ledger or None on error."""
+    path = path or LEDGER_FILE
+    try:
+        state = (fetch or (lambda: _http_get_json(ROUTER_STATE_URL, timeout=5)))()
+        ledger = ledger_apply(ledger_load(path), (state or {}).get("models"), _active_task_id() if task_id is None else task_id)
+        ledger_save(path, ledger)
+        return ledger
+    except Exception:
+        return None  # router down or file locked: try again at the next poll
+
+
+def _ledger_loop():
+    while True:
+        ledger_poll_once()
+        time.sleep(LEDGER_POLL_SECONDS)
+
+
+# T-089: GET/POST /config, the kit settings (tools/kit_config.py) for the Configurazione page.
+def _kit_config_mod():
+    """kit_config.py: next to this file, in the project's tools/, or in the kit repo's tools/. None when missing."""
+    for d in (ROOT, os.path.join(PROJECT_DIR, "tools"), os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(ROOT))), "tools")):
+        if os.path.isfile(os.path.join(d, "kit_config.py")):
+            if d not in sys.path:
+                sys.path.insert(0, d)
+            import kit_config
+            return kit_config
+    return None
+
+
+def _config_leaves(kc, cfg):
+    """{dotted key: description} of every setting the console may change: the defaults' leaves plus keys already set under a risky section."""
+    out = {}
+    for sec, vals in kc.defaults().items():
+        if not isinstance(vals, dict):
+            continue
+        desc = vals.get("description", "")
+        for k in vals:
+            if k != "description":
+                out["%s.%s" % (sec, k)] = desc
+
+    def walk(prefix, node, desc):
+        for k, v in node.items():
+            key = prefix + k
+            if isinstance(v, dict):
+                walk(key + ".", v, desc)
+            else:
+                out.setdefault(key, desc)
+    for r in kc.RISKY_KEYS:
+        if isinstance(cfg.get(r), dict):
+            walk(r + ".", cfg[r], "Risky setting (changing it needs confirm=true).")
+    return out
+
+
+def _config_get(kc):
+    cfg, note = kc.load(PROJECT_DIR)
+    items = []
+    for key, desc in sorted(_config_leaves(kc, cfg).items()):
+        cur = cfg
+        for part in key.split("."):
+            cur = cur.get(part) if isinstance(cur, dict) else None
+        dflt = kc.defaults()
+        for part in key.split("."):
+            dflt = dflt.get(part) if isinstance(dflt, dict) else None
+        items.append({"key": key, "value": cur, "default": dflt, "source": kc.source(key, PROJECT_DIR), "description": desc, "risky": kc.is_risky(key)})
+    return {"ok": True, "note": note, "settings": items}
+
+
+def _config_history(kc, n=20):
+    """GET /config/history?n= — returns last n changes via kit_config.history()."""
+    try:
+        n = max(1, min(int(n), 200))
+    except (ValueError, TypeError):
+        n = 20
+    return {"ok": True, "history": kc.history(n, PROJECT_DIR)}
+
+
+def _config_source(kc, key):
+    """GET /config/source?key= — returns where a key's value comes from via kit_config.source()."""
+    if not key:
+        return {"ok": False, "error": "key required"}
+    return {"ok": True, "source": kc.source(key, PROJECT_DIR)}
+
+
+def _config_set(kc, body):
+    """Returns (http code, answer). One key per call; unknown key 400, invalid value 400, risky key without confirm=true 403."""
+    key = body.get("key")
+    if not isinstance(key, str) or "value" not in body:
+        return 400, {"ok": False, "error": "body must be {\"key\": ..., \"value\": ...}"}
+    cfg, _note = kc.load(PROJECT_DIR)
+    if key not in _config_leaves(kc, cfg):
+        return 400, {"ok": False, "error": "unknown setting '%s'" % key}
+    if key == "budget.weekly_used_pct":
+        return 400, {"ok": False, "error": "budget.weekly_used_pct is owner-only data, the kit never writes it"}
+    value = body["value"]
+    dflt = kc.defaults()
+    for part in key.split("."):
+        dflt = dflt.get(part) if isinstance(dflt, dict) else None
+    if not key.startswith("debug.") and dflt is not None and type(dflt) is not type(value):
+        return 400, {"ok": False, "error": "'%s' must be of type %s" % (key, type(dflt).__name__)}
+    trial = json.loads(json.dumps(cfg))
+    cur = trial
+    parts = key.split(".")
+    for part in parts[:-1]:
+        cur = cur.setdefault(part, {})
+    cur[parts[-1]] = value
+    probs = [x for x in kc.validate(trial) if x not in kc.validate(cfg)]
+    if probs:
+        return 400, {"ok": False, "error": "; ".join(probs)}
+    if kc.is_risky(key) and body.get("confirm") is not True:
+        return 403, {"ok": False, "error": "'%s' is a risky setting: send confirm=true to change it" % key, "needs_confirm": True}
+    old = kc.get(key, PROJECT_DIR)
+    kc.set(key, value, PROJECT_DIR, confirm=body.get("confirm") is True)
+    return 200, {"ok": True, "key": key, "old": old, "value": kc.get(key, PROJECT_DIR)}
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass  # keep the terminal quiet — the browser polls this every second
@@ -493,8 +779,33 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path.split("?")[0] == "/config":
+            kc = _kit_config_mod()
+            if kc is None:
+                return self._send_json_status(503, {"ok": False, "error": "kit_config.py not found"})
+            return self._send_json_bytes(json.dumps(_config_get(kc)).encode("utf-8"))
+        if self.path.startswith("/config/history"):
+            from urllib.parse import urlparse, parse_qs
+            kc = _kit_config_mod()
+            if kc is None:
+                return self._send_json_status(503, {"ok": False, "error": "kit_config.py not found"})
+            qs = parse_qs(urlparse(self.path).query)
+            n = (qs.get("n") or [20])[0]
+            return self._send_json_bytes(json.dumps(_config_history(kc, n)).encode("utf-8"))
+        if self.path.startswith("/config/source"):
+            from urllib.parse import urlparse, parse_qs
+            kc = _kit_config_mod()
+            if kc is None:
+                return self._send_json_status(503, {"ok": False, "error": "kit_config.py not found"})
+            qs = parse_qs(urlparse(self.path).query)
+            key = (qs.get("key") or [""])[0]
+            return self._send_json_bytes(json.dumps(_config_source(kc, key)).encode("utf-8"))
+        if self.path.split("?")[0] == "/problems":
+            return self._problems_get()
         if self.path.startswith("/log"):
             self._send_json_bytes(json.dumps(_read_jsonl(LOG_FILE)).encode("utf-8"))
+        elif self.path.startswith("/api/token-ledger"):
+            self._send_json_bytes(json.dumps(ledger_load(LEDGER_FILE) or {"total": {"paid": 0, "free": 0}, "tasks": {}}).encode("utf-8"))
         elif self.path.startswith("/tokens"):
             self._send_json_bytes(_read_json_object(TOKENS_FILE, "{}").encode("utf-8"))
         elif self.path.startswith("/mcp"):
@@ -646,9 +957,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     d = skills_lib.summary()
                     d["current_project"] = os.path.basename(FAB_LAB) if FAB_LAB else skills_lib.project_name(PROJECT_DIR)
                     d["current_kind"] = "fab" if FAB_LAB else "map"
+                    d = _filter_skills_data(d)
                     self._send_json_bytes(json.dumps(d).encode("utf-8"))
                 except Exception as e:
                     self._send_json_bytes(json.dumps({"error": "could not read skills: %s" % e}).encode("utf-8"))
+        elif self.path.startswith("/console-settings"):
+            self._send_json_bytes(json.dumps(_console_runtime_settings()).encode("utf-8"))
         elif self.path == "/music" or self.path.startswith("/music?"):
             self._send_json_bytes(json.dumps({"tracks": [{"name": n, "url": "/music/" + quote(n)} for n in music_files()]}).encode("utf-8"))
         elif self.path.startswith("/music/"):
@@ -693,7 +1007,175 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _debug_bundle_post(self):
+        """T-093: POST /debug-bundle — creates a debug bundle via debug_bundle.build_bundle()."""
+        port = self.server.server_address[1]
+        if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
+            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 65536:
+            return self._send_json_status(413, {"ok": False, "error": "body too large"})
+        try:
+            body = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+        except (ValueError, TypeError):
+            return self._send_json_status(400, {"ok": False, "error": "body must be a JSON object"})
+        if not isinstance(body, dict):
+            return self._send_json_status(400, {"ok": False, "error": "body must be a JSON object"})
+        dest = body.get("dest")
+        import sys
+        tools_dir = os.path.join(os.path.dirname(__file__), "..", "..", "tools")
+        sys.path.insert(0, tools_dir)
+        try:
+            import debug_bundle
+        except ImportError:
+            return self._send_json_status(503, {"ok": False, "error": "debug_bundle not found"})
+        result = debug_bundle.build_bundle(PROJECT_DIR, dest)
+        if result.get("error"):
+            self._send_json_status(500, {"ok": False, "error": result["error"]})
+        else:
+            self._send_json_status(200, {"ok": True, "zip": result.get("path")})
+
+    def _problems_get(self):
+        """T-093: GET /problems — returns problems from plan/ as {open, closed, items: [{id, text, age_days, handled}]} via problems_summary.summarize()."""
+        import sys
+        tools_dir = os.path.join(os.path.dirname(__file__), "..", "..", "tools")
+        sys.path.insert(0, tools_dir)
+        try:
+            import problems_summary
+        except ImportError:
+            self._send_json_bytes(json.dumps({"open": 0, "closed": 0, "items": []}).encode("utf-8"))
+            return
+        plan_dir = os.path.join(PROJECT_DIR, "plan")
+        try:
+            result = problems_summary.summarize(plan_dir)
+        except (OSError, IOError):
+            result = {"open": 0, "closed": 0, "items": []}
+        # Flatten items across files to match the expected console format
+        flat_items = []
+        for file_data in result.get("files", {}).values():
+            for item in file_data.get("items", []):
+                flat_items.append(item)
+        self._send_json_bytes(json.dumps({
+            "open": result.get("open", 0),
+            "closed": result.get("closed", 0),
+            "items": flat_items
+        }).encode("utf-8"))
+
+    def _problems_handled_post(self):
+        """T-093: POST /problems/handled — marks a problem line as handled via problems_summary.mark_handled()."""
+        port = self.server.server_address[1]
+        if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
+            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 65536:
+            return self._send_json_status(413, {"ok": False, "error": "body too large"})
+        try:
+            body = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+        except (ValueError, TypeError):
+            return self._send_json_status(400, {"ok": False, "error": "body must be a JSON object"})
+        line_id = body.get("line_id")
+        if not line_id:
+            return self._send_json_status(400, {"ok": False, "error": "line_id required"})
+        import sys
+        tools_dir = os.path.join(os.path.dirname(__file__), "..", "..", "tools")
+        sys.path.insert(0, tools_dir)
+        try:
+            import problems_summary
+        except ImportError:
+            return self._send_json_status(503, {"ok": False, "error": "problems_summary not found"})
+        path = os.path.join(PROJECT_DIR, "plan", "PROBLEMS-FROM-COD.md")
+        ok = problems_summary.mark_handled(path, line_id)
+        self._send_json_status(200, {"ok": True, "marked": ok})
+
+    def _config_post(self):
+        # T-089: same-origin + X-Router-Action: 1 header, like the router POSTs; one key per call, written through kit_config (logs the change).
+        port = self.server.server_address[1]
+        if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
+            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+        kc = _kit_config_mod()
+        if kc is None:
+            return self._send_json_status(503, {"ok": False, "error": "kit_config.py not found"})
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > 65536:
+                return self._send_json_status(413, {"ok": False, "error": "body too large"})
+            body = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+            if not isinstance(body, dict):
+                raise ValueError("body must be a JSON object")
+        except (ValueError, TypeError) as e:
+            return self._send_json_status(400, {"ok": False, "error": str(e)})
+        code, res = _config_set(kc, body)
+        self._send_json_status(code, res)
+
+    def _config_guard_and_body(self):
+        """T-093: shared guard (origin + X-Router-Action) + JSON body parse for config POST endpoints."""
+        port = self.server.server_address[1]
+        if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
+            return 403, {"ok": False, "error": "forbidden origin"}, None
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 65536:
+            return 413, {"ok": False, "error": "body too large"}, None
+        try:
+            body = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+            if not isinstance(body, dict):
+                return 400, {"ok": False, "error": "body must be a JSON object"}, None
+        except (ValueError, TypeError) as e:
+            return 400, {"ok": False, "error": str(e)}, None
+        return 200, None, body
+
+    def _config_undo_post(self):
+        """T-093: POST /config/undo body {"key": ..., "confirm": true} — kit_config.undo()."""
+        code, err, body = self._config_guard_and_body()
+        if err is not None:
+            return self._send_json_status(code, err)
+        kc = _kit_config_mod()
+        if kc is None:
+            return self._send_json_status(503, {"ok": False, "error": "kit_config.py not found"})
+        key = body.get("key")
+        if not key:
+            return self._send_json_status(400, {"ok": False, "error": "key required"})
+        confirm = bool(body.get("confirm"))
+        try:
+            undone = kc.undo(key, PROJECT_DIR, confirm=confirm)
+        except PermissionError as e:
+            return self._send_json_status(409, {"ok": False, "error": str(e)})
+        except (ValueError, KeyError, TypeError, OSError) as e:
+            return self._send_json_status(400, {"ok": False, "error": str(e)})
+        self._send_json_status(200, {"ok": True, "undone": undone, "value": kc.get(key, PROJECT_DIR)})
+
+    def _config_reset_post(self):
+        """T-093: POST /config/reset body {"key": ..., "scope": "project"|"user"} — kit_config.reset(confirm=True)."""
+        code, err, body = self._config_guard_and_body()
+        if err is not None:
+            return self._send_json_status(code, err)
+        kc = _kit_config_mod()
+        if kc is None:
+            return self._send_json_status(503, {"ok": False, "error": "kit_config.py not found"})
+        key = body.get("key")
+        if not key:
+            return self._send_json_status(400, {"ok": False, "error": "key required"})
+        scope = body.get("scope") or "project"
+        if scope not in ("project", "user"):
+            return self._send_json_status(400, {"ok": False, "error": "scope must be 'project' or 'user'"})
+        try:
+            kc.reset(key, PROJECT_DIR, scope=scope, confirm=True)
+        except PermissionError as e:
+            return self._send_json_status(409, {"ok": False, "error": str(e)})
+        except (ValueError, KeyError, TypeError, OSError) as e:
+            return self._send_json_status(400, {"ok": False, "error": str(e)})
+        self._send_json_status(200, {"ok": True, "value": kc.get(key, PROJECT_DIR), "source": kc.source(key, PROJECT_DIR)})
+
     def do_POST(self):
+        if self.path.split("?")[0] == "/config":
+            return self._config_post()
+        if self.path.split("?")[0] == "/config/undo":
+            return self._config_undo_post()
+        if self.path.split("?")[0] == "/config/reset":
+            return self._config_reset_post()
+        if self.path.split("?")[0] == "/debug-bundle":
+            return self._debug_bundle_post()
+        if self.path.split("?")[0] == "/problems/handled":
+            return self._problems_handled_post()
         if self.path.startswith("/quit"):  # v1.110: lets a newer fab_lab.py replace an out-of-date console of the same product
             if self.client_address[0] not in ("127.0.0.1", "::1"):
                 return self._send_json_status(403, {"ok": False})
@@ -946,6 +1428,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             has = re.search(rb'<a\b[^>]*href="agent-console-fab\.html"[^>]*>Checklist</a>', body)  # the Checklist page carries its own tab (with class="on")
             if m and not has:
                 body = body[:m.end()] + real + body[m.end():]
+        body = _inject_console_settings(body)
         self.send_response(200)
         if FAB_LAB:
             self.send_header("Cache-Control", "no-store")
@@ -963,6 +1446,8 @@ if __name__ == "__main__":
         daemon_threads = True
 
     ensure_router()
+    import threading
+    threading.Thread(target=_ledger_loop, daemon=True).start()
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     print(f"Agent Console running at http://127.0.0.1:{PORT}/  (Ctrl+C to stop)")
     try:
