@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""T-025 / pkg-215: budget_governor.py — flip routing mode between "plan" and "free" based on budget state.
+"""T-025 / pkg-215 / T-099: budget_governor.py — flip routing mode between "plan" and "free" based on budget state.
 
 The router (dream_router.py) calls governor() to ask which mode to use for the next request.
 This keeps the budget decision in one place and makes it testable without touching the router.
+
+T-099: decision() also reads the budget.* settings (tools/kit_config.py): warn_pct, throttle_pct,
+block_pct, the owner's weekly_used_pct (state file first, settings as fallback) and
+release_token_budget. With no threshold configured the legacy 50% rule is kept.
 """
 
 import json
+import os
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,8 +20,57 @@ from pathlib import Path
 BUDGET_FILE = Path(__file__).resolve().parent.parent / "budget_state.json"
 
 # Thresholds
-WEEKLY_PCT_PLAN_MAX = 50.0  # at or above this, route free
+WEEKLY_PCT_PLAN_MAX = 50.0  # legacy value when no budget.* threshold is configured
 RESET_GRACE_SECONDS = 0  # no grace: reset time is the switch point
+_PCT_KEYS = ("warn_pct", "throttle_pct", "block_pct")
+
+
+def _kit_config():
+    """The kit settings module, next to this file in the kit repo or in an installed project."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import kit_config
+    return kit_config
+
+
+def _present(data, key):
+    """True when a dotted key is explicitly written in one settings file."""
+    cur = data
+    for part in key.split("."):
+        if not isinstance(cur, dict) or part not in cur:
+            return False
+        cur = cur[part]
+    return True
+
+
+def _number(value, fallback=None):
+    try:
+        n = float(value)
+        return n if n == n and n not in (float("inf"), float("-inf")) else fallback
+    except (TypeError, ValueError):
+        return fallback
+
+
+def settings(project=None):
+    """Effective budget settings used by the governor (missing keys keep the old behaviour)."""
+    kc = _kit_config()
+    cfg, _note = kc.load(project)  # one read of each settings file, invalid values already defaulted
+    project_data, global_data = kc._read(project)[0], kc._read_global()
+
+    def configured(key):
+        return _present(project_data, key) or _present(global_data, key)
+
+    defaults = kc.defaults()["budget"]
+    legacy = all(not configured("budget." + k) for k in _PCT_KEYS)
+    out = {}
+    for k in _PCT_KEYS:
+        fallback = WEEKLY_PCT_PLAN_MAX if legacy else defaults[k]
+        out[k] = _number(cfg["budget"][k], fallback) if configured("budget." + k) else fallback
+    for k, key, fallback in (("release_token_budget", "budget.release_token_budget", 0),
+                             ("weekly_used_pct", "budget.weekly_used_pct", None)):
+        out[k] = _number(cfg["budget"][k], fallback) if configured(key) else fallback
+    return out
 
 
 def _now_ts():
@@ -51,47 +106,61 @@ def _reset_passed(state):
         return True
 
 
-def governor(state=None):
-    """Return "free" or "plan" for the current budget state.
+def decision(state=None, project=None):
+    """Return the full budget decision as a dict.
 
-    Decision order:
-      1. limit hit -> free (no reset passed)
-      2. limit hit + reset passed -> plan
-      3. weekly_used_pct >= 50 -> free
-      4. otherwise -> plan
+    mode:   "free" or "plan" (what governor() and the router consume)
+    action: "none" | "warn" | "throttle" | "block", from the configured thresholds
+    The settings used (warn_pct, throttle_pct, block_pct, release_token_budget,
+    weekly_used_pct) are included so a caller can explain the decision.
+    Decision order: limit hit, release token budget, block_pct, throttle_pct, warn_pct.
     """
     if state is None:
         state = _load_state()
     if not isinstance(state, dict):
-        return "plan"
-
+        state = {}
+    cfg = settings(project)
     limit = state.get("limit") or {}
     budget = state.get("budget") or {}
-    limit_state = limit.get("state")
-    resets_at = limit.get("resets_at")
     passed = _reset_passed(state)
+    pct = _number(budget.get("weekly_used_pct"), None)
+    cfg["pct_source"] = "state" if pct is not None else ("settings" if cfg["weekly_used_pct"] is not None else None)
+    if pct is None:
+        pct = cfg["weekly_used_pct"]
+    cfg["weekly_used_pct"] = pct
+    used = _number(budget.get("release_tokens_used"), None)
+    cfg["release_tokens_used"] = used
 
-    # 1. limit hit before reset -> free
+    def result(mode, action, reason):
+        out = dict(cfg)
+        out.update(mode=mode, action=action, reason=reason)
+        return out
+
+    limit_state = limit.get("state")
     if limit_state == "hit" and not passed:
-        return "free"
-    # 2. limit hit after reset -> plan
+        return result("free", "block", "limit")
     if limit_state == "hit" and passed:
-        return "plan"
-    # 3. usage threshold
-    pct = budget.get("weekly_used_pct")
+        return result("plan", "none", "reset")
+    if used is not None and cfg["release_token_budget"] > 0 and used >= cfg["release_token_budget"]:
+        return result("free", "block", "release_budget")
     if pct is not None:
-        try:
-            if float(pct) >= WEEKLY_PCT_PLAN_MAX:
-                return "free"
-        except (TypeError, ValueError):
-            pass
-    # 4. default
-    return "plan"
+        if pct >= cfg["block_pct"]:
+            return result("free", "block", "block_pct")
+        if pct >= cfg["throttle_pct"]:
+            return result("free", "throttle", "throttle_pct")
+        if pct >= cfg["warn_pct"]:
+            return result("plan", "warn", "warn_pct")
+    return result("plan", "none", "ok")
 
 
-def governor_mode(state=None):
+def governor(state=None, project=None):
+    """Return "free" or "plan" for the current budget state."""
+    return decision(state, project)["mode"]
+
+
+def governor_mode(state=None, project=None):
     """Alias kept for callers that want the explicit name."""
-    return governor(state)
+    return governor(state, project)
 
 
 def flip(project_dir, routing_path, log_path=None, state=None):
@@ -108,7 +177,8 @@ def flip(project_dir, routing_path, log_path=None, state=None):
     if state is None:
         from budget_read import read_budget_and_limit
         state = read_budget_and_limit(project_dir)
-    new = governor(state)
+    verdict = decision(state, project_dir)
+    new = verdict["mode"]
     try:
         with open(routing_path, encoding="utf-8") as f:
             cfg = json.load(f)
@@ -125,12 +195,11 @@ def flip(project_dir, routing_path, log_path=None, state=None):
         json.dump(cfg, f, indent=1)
     os.replace(tmp, routing_path)
     if log_path:
-        pct = (state.get("budget") or {}).get("weekly_used_pct")
         os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
         with open(log_path, "a", encoding="utf-8") as f:
-            f.write("%s mode %s -> %s (limit=%s weekly_used_pct=%s)\n" % (
+            f.write("%s mode %s -> %s (limit=%s weekly_used_pct=%s action=%s)\n" % (
                 datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"), old, new,
-                (state.get("limit") or {}).get("state"), pct))
+                (state.get("limit") or {}).get("state"), verdict["weekly_used_pct"], verdict["action"]))
     return old, new, True
 
 

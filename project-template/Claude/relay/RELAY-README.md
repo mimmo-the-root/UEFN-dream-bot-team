@@ -23,6 +23,8 @@ report: what the result must contain (default: the 8-line reply of the step)
 approved: yes   (added by the planner only after the owner confirmed a high-risk or needs_owner command)
 parallel: no | yes   (yes = see "Parallel commands" below)
 agent: the kit agent that does it when parallel (coder, coder-prep, planner-docs, qa-regression, second-brain-librarian, mcp-level, ...); default: a general subagent
+kind: code | plan | test | docs | review | research   (optional; else taken from `agent`, else default)
+lab_permission: off   (only a command that would switch the Lab permission block off; needs the owner's approved: yes while agents.lab_permission_block is on)
 ```
 
 ## The worker starts by itself (1.121.6)
@@ -50,7 +52,7 @@ A command that must wait for others writes it in its header: `after: 062, 070`.
 
 ## Parallel commands
 A command with `parallel: yes` is not run by the worker itself. The worker moves it to `running/`, starts it in the BACKGROUND with the Agent tool (type = the `agent:` field; the prompt is the command text plus "write outbox/NNN-name.result.md, never touch the other files of the mailbox") and goes on with the next command at once. Several Agent calls that are independent are made in the same message so they really run side by side. When an agent finishes, the worker checks that its result file exists, moves the command to `done/` and updates HEARTBEAT (`state: running 023, 024`).
-- At most 5 parallel commands at a time.
+- At most `agents.max_parallel` parallel commands at a time (5 when the setting is absent). `relay_plan.py` also prints the model `tiers` chosen from `agents.tier_by_task_kind`, and holds back a command that would switch the Lab permission block off while `agents.lab_permission_block` is on.
 - **The worker decides it by itself (1.124.41)**: before taking the next command it looks at ALL commands waiting in `inbox/`. Commands that do not need the editor and write different files (read their `do:` and the task files they point to) are started together as background agents (at most 5) even without `parallel: yes`; the owner never has to ask. Steps that every command shares (the kit version, `CHANGELOG.md`, the commit, `tests/run_all.py`) are NOT done by the agents: the worker does them itself, one command after the other, when the agents are done. Commands that touch the same file, the editor or a build stay one at a time.
 - On free models more agents do not block each other: the router spreads them over the providers and over several models of each provider (1.124.41).
 - Parallel only when the commands write different files and none of them uses the editor: documentation, the second brain, reviews. (A sub-agent may not have the direct MCP tools, even for read-only calls.) Anything that writes to the open editor, or compiles (`BuildAll`), is never parallel: the editor lock allows one writer.

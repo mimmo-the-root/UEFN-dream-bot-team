@@ -1,13 +1,18 @@
-"""relay_plan.py: finished agents are closed first, parallel commands fill up to 5 slots, after: waits, one serial at a time."""
-import os, sys, tempfile
+"""relay_plan.py: finished agents are closed first, parallel commands fill the configured number of slots (5 when the setting is absent),
+after: waits, one serial at a time, and the tier / Lab permission settings change the plan."""
+import json, os, sys, tempfile
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(root, "project-template", "Claude", "hooks"))
+os.environ["KIT_GLOBAL_SETTINGS"] = os.path.join(tempfile.gettempdir(), "t099-no-global-kit-settings.json")
 import relay_plan as rp
+
 r = tempfile.mkdtemp()
 for d in ("inbox", "running", "done", "outbox"):
     os.makedirs(os.path.join(r, d))
-def cmd(folder, name, parallel="yes", after="", approved="yes"):
-    open(os.path.join(r, folder, name), "w").write("id: %s\ntitle: t\nrisk: low\nneeds_owner: no\nparallel: %s\n%sapproved: %s\ndo: x\n" % (name[:3], parallel, ("after: %s\n" % after) if after else "", approved))
+def cmd(folder, name, parallel="yes", after="", approved="yes", base=None, **extra):
+    text = "id: %s\ntitle: t\nrisk: low\nneeds_owner: no\nparallel: %s\n%sapproved: %s\n" % (name[:3], parallel, ("after: %s\n" % after) if after else "", approved)
+    text += "".join("%s: %s\n" % (k, v) for k, v in extra.items()) + "do: x\n"
+    open(os.path.join(base or r, folder, name), "w").write(text)
 cmd("done", "001-a.md")
 for i in range(2, 5):
     cmd("running", "%03d-r.md" % i)
@@ -18,8 +23,67 @@ cmd("inbox", "020-s.md", parallel="no")
 cmd("inbox", "021-w.md", after="001, 099")
 p = rp.plan(r)
 assert p["close"] == ["002-r.md"] and p["active"] == ["003-r.md", "004-r.md"], p
+assert p["max_parallel"] == 5, "no setting => old 5 slots"
 assert p["start"] == ["010-p.md", "011-p.md", "012-p.md"], "5 slots minus 2 running"
 assert p["run_now"] == "020-s.md" and any(w.startswith("021-w.md: after 099") for w in p["waiting"]), p
 open(os.path.join(r, "STOP"), "w").write("x")
 assert rp.plan(r)["start"] == [] and rp.plan(r)["run_now"] is None
+
+
+def project_with(agents):
+    """Temp project with a relay mailbox and one kit settings file holding the agents block."""
+    d = tempfile.mkdtemp(prefix="t099-relay-")
+    box = os.path.join(d, "Claude", "relay")
+    for sub in ("inbox", "running", "done", "outbox"):
+        os.makedirs(os.path.join(box, sub))
+    cfg = os.path.join(d, "Claude", "config", "kit-settings.json")
+    os.makedirs(os.path.dirname(cfg), exist_ok=True)
+    write_settings(cfg, agents)
+    return d, box, cfg
+
+
+def write_settings(path, agents):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"agents": agents}, f)
+
+
+def test_max_parallel_setting_changes_slots():
+    proj, box, cfg = project_with({"max_parallel": 2, "lab_permission_block": False})
+    for i in range(4):
+        cmd("inbox", "%03d-p.md" % (10 + i), base=box)
+    p = rp.plan(box, proj)
+    assert p["max_parallel"] == 2 and p["start"] == ["010-p.md", "011-p.md"], p
+    assert any("2 running, slots full" in w for w in p["waiting"]), p
+    write_settings(cfg, {"max_parallel": 4, "lab_permission_block": False})
+    p = rp.plan(box, proj)
+    assert p["max_parallel"] == 4 and len(p["start"]) == 4, p
+
+
+def test_tier_by_task_kind_setting_changes_tier():
+    proj, box, cfg = project_with({"max_parallel": 2, "lab_permission_block": False,
+                                   "tier_by_task_kind": {"default": "T2", "code": "T3", "test": "T1"}})
+    cmd("inbox", "010-c.md", base=box, kind="code", agent="coder")
+    cmd("inbox", "011-t.md", base=box, agent="qa-regression")
+    p = rp.plan(box, proj)
+    assert p["tiers"]["010-c.md"] == "T3" and p["tiers"]["011-t.md"] == "T1", p
+    write_settings(cfg, {"max_parallel": 2, "lab_permission_block": False,
+                         "tier_by_task_kind": {"default": "T2", "code": "T0", "test": "T3"}})
+    p = rp.plan(box, proj)
+    assert p["tiers"]["010-c.md"] == "T0" and p["tiers"]["011-t.md"] == "T3", p
+
+
+def test_lab_permission_block_setting_changes_start():
+    proj, box, cfg = project_with({"max_parallel": 2, "lab_permission_block": True})
+    cmd("inbox", "010-l.md", base=box, approved="no", lab_permission="off")
+    p = rp.plan(box, proj)
+    assert p["lab_permission_block"] is True and p["start"] == [], p
+    assert any(w.startswith("010-l.md: lab permission block is on") for w in p["waiting"]), p
+    write_settings(cfg, {"max_parallel": 2, "lab_permission_block": False})
+    p = rp.plan(box, proj)
+    assert p["lab_permission_block"] is False and p["start"] == ["010-l.md"], p
+
+
+test_max_parallel_setting_changes_slots()
+test_tier_by_task_kind_setting_changes_tier()
+test_lab_permission_block_setting_changes_start()
 print("ok relay_plan")
