@@ -2,25 +2,20 @@
 
 ## v1.124.58 — Ibrido-0: router, telemetry and pipeline guardian
 
-- [feature] The router keeps one model per work package, reports shadow loss and can run a second model in an optional race to compare acceptance and latency (T-023, T-037, T-039, T-077..T-080).
-- [feature] Run telemetry records the real provider and model per run; a summary reports busy windows, agents in flight and model gaps (T-020..T-022, T-072..T-076).
-- [feature] Settings live in one validated `kit-settings.json`, with source, history, undo and six debug switches shown on the Configurazione page (T-086..T-089, T-091, T-095..T-097, T-100).
-- [feature] The console shows task progress, problems, token totals, weighted progress and a sanitized debug export (T-093, T-094, T-098, T-101, T-103, T-105, T-106, T-109).
-- [feature] A baseline `plan.json` and parity check keep roadmap, console and queue aligned; gate statistics report first-pass rate and rework (T-013, T-031).
-- [feature] A guardian keeps the relay pipeline alive and reports mean idle time per worker from files, without a Windows scheduler (T-117, T-032).
-- [feature] The PM routine caps parallel work and detects loops; the phone digest builds Telegram-ready reports from local data (T-032, T-041).
+- [feature] One model is pinned to each work package; the router can race two models and report the loser, and one tier table covers every skill and agent (T-021, T-023, T-024, T-037, T-039, T-050..T-052, T-077..T-080).
+- [feature] Run telemetry records the real provider and model; reports show busy windows, agents in flight, provider load, failures, rating, dollar saving and model gaps (T-015, T-020..T-022, T-033, T-034, T-072..T-076).
+- [feature] Budget rules read the weekly spend limit and flip work to free models before the cap; safe mode keeps the paid login for the safety check only, and a damaged or locked usage.json no longer freezes the counters (T-025, T-053..T-055, T-081..T-083, T-099).
+- [feature] Work-package contract: template, validator and NOFIT parser tell the planner when a package cannot fit (T-026, T-056..T-058).
+- [feature] Free, paid and mixed controls on the Models page and in the header, with Remote Control limits and a cost report; Cloudflare sends the body it accepts (T-059..T-062, T-084, T-085, T-104, T-107, T-108, T-118).
+- [feature] One validated `kit-settings.json` holds defaults, project overrides, history and undo; the Configurazione page shows debug levels, six switches, sources and reset (T-086..T-089, T-091..T-097, T-100, T-101).
+- [feature] The console shows task progress, problems, token totals, weighted progress and a sanitized debug export; the pages survive kit updates (T-090, T-092..T-094, T-098, T-101..T-103, T-105, T-106, T-109).
+- [feature] A baseline `plan.json` and parity check keep roadmap, console and queue aligned; the gate stops after three failures and reports first-pass rate (T-013, T-031).
+- [feature] The PM routine caps parallel work, detects loops and reports idle time per worker; the pipeline guardian keeps the relay alive without a Windows scheduler (T-032, T-117).
+- [feature] Director's Cut turns source notes into release rows; the phone digest lists owner-only steps and the retro agent proposes up to three config changes. Zero-babysitting rules add DO FIRST, the short rules file, PASS-gated Done and the HOT cache (T-028, T-030, T-035, T-040, T-041, T-063..T-069).
+- [feature] The auto-integrator merges green branches in a temporary worktree, the watchdog starts work when Cod is idle, and closed problems add one lesson to the second brain (T-110..T-113, T-116).
+- [feature] A golden set runs nightly and a 2x2 bench uses pure runs with a pre-registered keep/kill rule; the bandit and race tools compare real acceptance and cost (T-036, T-038, T-042).
 - [fix] UEFN 43.00 argument names are verified live for log entries, subclass search, referencers and data-table schema; the four related bugs are closed (T-027).
-- [fix] The 2x2 bench keeps pure runs separate, pre-registers the keep/kill rule and appends history outside branches (T-042).
-- [other] Cleanup evidence and archive indexes replace deletions; local tags ibrido-0.7 to ibrido-0.9 mark the closed slices. Nothing was pushed or published.
-
-## ibrido-0 (local slices, not released: no version bump)
-
-- [feature] **ibrido-0.1-misura** - runs.jsonl records the real provider and model on every run; `check_runs.py` fails on a new row that says unknown (T-022, T-075).
-- [feature] **ibrido-0.2-pin** - spread picks a model once per work package and keeps it until the package ends; `pinning` flag in routing.json, default on (T-023, T-080).
-- [feature] **ibrido-0.3-livelli** - one tier table (T1 small free, T2 best free, T3 paid) covers all 86 skills and agents, the router reads it (T-024, T-051, T-052, T-053).
-- [feature] **ibrido-0.4-budget** - `budget_governor.flip()` writes plan or free into routing.json from LIMIT.json and the weekly percent, back to plan at the reset (T-025, T-054, T-055).
-- [feature] **ibrido-0.5-pacchetti** - work-package template, validator and NOFIT parser (T-026, T-056, T-057, T-058).
-- [fix] A damaged or locked usage.json no longer freezes the token counters; mode safe keeps the plan login and uses a deterministic local verdict when the plan has no credit (T-081..T-083).
+- [other] The owner guide explains the hybrid kit, source licences and reading coverage are recorded, the version and notes are prepared locally, the kit suite was run on the release branch, the handoff names the implementation SHA and the release wiki rebuild is guarded (T-043, T-048, T-070, T-071, T-114, T-115). Nothing was pushed or published.
 
 ## v1.124.57 — Free models busy: Cod waits and tries again by itself; Cohere, Cloudflare, ZenMux
 

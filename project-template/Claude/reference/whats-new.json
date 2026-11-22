@@ -4,13 +4,13 @@
   "1.124.58": {
    "title": "Ibrido-0: router, telemetry and pipeline guardian",
    "features": 12,
-   "fixes": 3,
+   "fixes": 1,
    "other": 1,
    "headlines": [
-    "The router keeps one model per work package, reports shadow loss and can run a second model in an optional rac",
-    "Run telemetry records the real provider and model per run; a summary reports busy windows, agents in flight an",
-    "Settings live in one validated `kit-settings.json`, with source, history, undo and six debug switches shown on",
-    "The console shows task progress, problems, token totals, weighted progress and a sanitized debug export (T-093"
+    "One model is pinned to each work package; the router can race two models and report the loser, and one tier ta",
+    "Run telemetry records the real provider and model; reports show busy windows, agents in flight, provider load,",
+    "Budget rules read the weekly spend limit and flip work to free models before the cap; safe mode keeps the paid",
+    "Work-package contract: template, validator and NOFIT parser tell the planner when a package cannot fit (T-026,"
    ]
   },
   "1.124.57": {
