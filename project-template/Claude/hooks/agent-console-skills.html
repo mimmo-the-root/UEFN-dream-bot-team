@@ -1039,11 +1039,17 @@ function recipeRings(rc){var ts=rc.tool_states,U=ts?{n:ts.total,u:"tools",v:{pro
 function loadMcp(){
  fetch("/uefn-mcp-map",{cache:"no-store"}).then(function(r){return r.json();}).catch(function(){return {available:false,reason:"The console server is older than this page. Restart it to see the MCP map."};}).then(function(m){
   var box=$("kMcp");if(!box)return;
+  if(window.__mcpTimer){clearTimeout(window.__mcpTimer);window.__mcpTimer=null;}
   if(!m.available){box.innerHTML='<div class="kcard"><div class="klabel">Editor tools (UEFN MCP)</div><div class="kempty">'+esc(m.reason||"No list of the UEFN tools yet.")+'</div></div>';return;}
-  var n=m.news||{},rc=m.recipes,ts=rc&&rc.tool_states,dv=m.discovery,pd=m.pending,
+  var n=m.news||{},rc=m.recipes,ts=rc&&rc.tool_states,dv=m.discovery,pd=m.pending,v=m.validation,
    ago=function(t){if(!t)return "never";var mins=Math.round((Date.now()/1000-t)/60);return mins<2?"just now":mins<90?mins+" min ago":mins<2880?Math.round(mins/60)+" h ago":Math.round(mins/1440)+" days ago";},
    h='<div class="kcard"><div class="klabel">Editor tools (UEFN MCP)<span class="r">'+esc(m.saved||"")+(m.uefn_version?" · UEFN "+esc(m.uefn_version):"")+'</span></div>'+
    '<div style="font-size:15px;line-height:1.6"><b>'+esc(m.count)+' tools</b> <span class="ksub">in '+esc(m.toolsets)+' toolsets: '+esc(m.read)+' read, '+esc(m.write)+' write'+(m.tests?' &middot; tests: '+esc(m.tests.ok)+' answered, '+esc(m.tests.failed)+' failed ('+esc(m.tests.date)+'), only read-only tools are ever called':' &middot; tests not run yet')+'</span></div>';
+  if(v&&v.available){
+   h+='<div class="ksub" style="margin-top:6px"><b>Validation</b> <span style="font-variant-numeric:tabular-nums">'+esc(v.tested)+' of '+esc(v.total)+' ('+esc(v.pct)+'%)</span> &middot; '+esc(v.ok)+' ok &middot; '+esc(v.failed)+' failed &middot; '+esc(v.remaining)+' still to check'+(v.running?' &middot; <span style="color:rgb(var(--acc,75,216,255))">running</span>':'')+'</div>'+
+     '<div role="progressbar" aria-valuenow="'+esc(v.pct)+'" aria-valuemin="0" aria-valuemax="100" style="height:8px;border-radius:4px;background:#3a4350;overflow:hidden;margin-top:4px"><i style="display:block;height:100%;width:'+esc(v.pct)+'%;background:var(--green,#3ddc84)"></i></div>';
+   if(v.failed_evidence&&v.failed_evidence.length)h+='<div class="ksub" style="margin-top:4px">Failed or not answered, with the reason: '+v.failed_evidence.map(function(x){return esc(x.tool)+' ('+esc(x.why)+')';}).join(' &middot; ')+'</div>';
+  }
   if(ts){h+='<div class="ksub" style="margin-top:2px">'+stateChips({proven:ts.proven,tool_ok:ts.answered,unverified:ts.not_tried,replay:ts.replay})+'</div>';}
   if(rc&&rc.total){h+=recipeRings(rc);
    h+='<div class="ksub" style="margin-top:8px"><b>'+esc(rc.total)+' recipes</b> &middot; '+stateChips({proven:rc.proven,tool_ok:rc.tool_ok,unverified:rc.unverified,replay:rc.replay!=null?rc.replay:rc.failed})+(rc.replay?' <span style="color:var(--red,#ff6b6b)">(their tool was changed or removed, or its argument names changed: replay them)</span>':'')+'</div>';}
@@ -1064,7 +1070,9 @@ function loadMcp(){
   if(n.date)body+='<div class="ksub" style="margin-top:8px"><b>Latest news ('+esc(n.date)+')</b>: '+(n.state==="first_snapshot"?'first list of the tools saved ('+esc(m.count)+').':esc(n.added_total)+' added, '+esc(n.removed_total)+' removed, '+esc(n.renamed_total||0)+' renamed (same tool, new name), '+esc(n.changed_total)+' changed.')+'</div>';
   h+='<details id="mcpDet" style="margin-top:12px;border:1px solid var(--line,#2a313c);border-radius:8px;padding:8px 10px"'+(window.__mcpOpen?' open':'')+'><summary style="cursor:pointer;font-size:12.5px;line-height:1.6">'+sum+'</summary>'+body+'</details>';
   h+='<div class="ksub" style="margin-top:8px">Refreshed by itself at session start when UEFN is open. Agents search it before working through UEFN. <a href="/manual/mcp-engine.html" style="color:rgb(var(--acc,75,216,255))">How it works</a></div></div>';
-  box.innerHTML=h;var dt=$("mcpDet");if(dt)dt.addEventListener("toggle",function(){window.__mcpOpen=dt.open;});bindKp(box,function(){return MCPITEMS;});});
+  box.innerHTML=h;var dt=$("mcpDet");if(dt)dt.addEventListener("toggle",function(){window.__mcpOpen=dt.open;});bindKp(box,function(){return MCPITEMS;});
+  if(v&&v.running)window.__mcpTimer=setTimeout(loadMcp,4000);
+ });
 }
 function renderThisRecipes(){
  var el=$("kThisRecipes");if(!el)return;var l=(LD&&(LD.fab_product?LD.fab_product.recipe_list:LD.recipe_list))||[];
