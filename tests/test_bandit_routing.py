@@ -41,4 +41,49 @@ open(p, "w").write("{bad")
 check("corrupt file gives empty", b.load(p) == {})
 check("rank keeps all models", sorted(b.rank({}, "x", ["m1", "m2", "m3"], random.Random(1))) == ["m1", "m2", "m3"])
 check("pick of nothing is None", b.pick({}, "x", []) is None)
+
+# --- router wiring: a fake provider with two models, seeded bandit.json, no network
+import dream_router as dr
+os.environ["DREAM_ROUTER_CLAUDE_SETTINGS"] = os.path.join(os.environ["DREAM_ROUTER_HOME"], "claude-settings.json")
+dr.DEFAULT_SETTINGS["explore"] = 0
+dr.check_all = lambda: []
+dr.providers = lambda: {"fake": {"base": "http://fake.invalid/v1", "key": "FAKE_KEY", "models": ["slow", "fast"], "prefer": []}}
+dr.keys = lambda: {"FAKE_KEY": "k" * 12}
+dr.endpoint = lambda p, k: ("http://fake.invalid/v1", k)
+dr.provider_models = lambda name, p, key, limit=20, explore=False: [] if explore else ["slow", "fast"][:limit]
+OK = {"choices": [{"message": {"content": "hi"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 3, "completion_tokens": 2}}
+used = []
+def fake_http(url, key, payload=None, timeout=180):
+    used.append((payload or {}).get("model"))
+    return OK
+dr._http = fake_http
+REQ = {"model": "x", "max_tokens": 5, "metadata": {"package_type": "build"}, "messages": [{"role": "user", "content": "hi"}]}
+
+
+def go(bandit, stats, req=None):
+    dr._write_json("routing.json", {"enabled": True, "chain": ["fake"], "spread": False, "pinning": False,
+                                    "bandit": bandit, "explore": 0})
+    for k in ("cooldown", "breaker", "bad", "mcool", "lockout", "pinned", "models", "lists", "mturn"):
+        dr.STATE[k] = {}
+    dr.STATE["last_ok"] = None
+    dr.STATE["checked"] = {"fake": 1e18}
+    del used[:]
+    b.save(stats)
+    _, via, _ = dr.route(dict(req or REQ))
+    return via, list(used)
+
+
+check("router bandit setting defaults OFF", dr.DEFAULT_SETTINGS["bandit"] is False and dr.bandit_routing is not None)
+MEASURED = {"build|slow": {"acc": 100, "rej": 0, "cost": 8.0, "n": 100},
+            "build|fast": {"acc": 60, "rej": 10, "cost": 0.5, "n": 70}}
+via, calls = go(False, MEASURED)
+check("OFF: provider order wins (slow)", via == "fake/slow" and calls == ["slow"])
+via, calls = go(True, MEASURED)
+check("ON: measured acceptance/cost ranks fast first", via == "fake/fast" and calls == ["fast"])
+COST_ONLY = {"build|slow": {"acc": 50, "rej": 50, "cost": 10.0, "n": 100},
+             "build|fast": {"acc": 50, "rej": 50, "cost": 0.5, "n": 100}}
+via, calls = go(True, COST_ONLY)
+check("ON: equal acceptance picks the cheaper model", via == "fake/fast" and calls == ["fast"])
+via, calls = go(True, MEASURED, dict(REQ, model="dream:fake/slow"))
+check("ON: a pinned model still wins", via == "fake/slow" and calls == ["slow"])
 sys.exit(1 if fails else 0)
