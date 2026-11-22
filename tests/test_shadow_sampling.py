@@ -76,6 +76,16 @@ dr.budget_allows_plan = lambda: True
 dr.SHADOW_JUDGE = lambda req, out: (_ for _ in ()).throw(RuntimeError("boom"))
 check("a failing judge never breaks the answer", go(shadow_sampling=True)["content"])
 
+# --- loss % per package type reaches router telemetry, from simulated shadow.json only (no key, no paid judge)
+sh.save({"types": {"build": {"n": 4, "loss": 1.0}, "chat": {"n": 2, "loss": 0.0}}, "days": {}})
+dr.plan_available = lambda: True
+dr.recent_models = lambda: []
+dr.recent_errors = lambda: []
+dr.size_summary = lambda: None
+check("router state exports loss % per package type", dr.state_view()["shadow"] == {"build": {"n": 4, "loss_pct": 25.0}, "chat": {"n": 2, "loss_pct": 0.0}})
+sh.save({})
+check("empty shadow.json exports no loss rows", dr.state_view()["shadow"] == {})
+
 if fails:
     sys.exit("FAILED: " + ", ".join(fails))
 print("ok shadow_sampling")

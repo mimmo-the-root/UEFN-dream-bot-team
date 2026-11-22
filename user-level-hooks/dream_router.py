@@ -1946,8 +1946,12 @@ def state_view():
                    "key_hint": mask(ks.get(p.get("key", ""), "")), "keyless": bool(p.get("keyless")), "key_format": "ACCOUNT_ID:API_TOKEN" if "{account}" in p.get("base", "") else "",
                    "models_count": count, "models_ok": n_ok, "models_bad": n_bad, "models_untested": n_untested, "signup": p.get("signup", "")})
     errs = recent_errors()
+    try:  # T-039: export loss % per package type from shadow.json; never fail the state view for it
+        shadow = shadow_sampling.report(shadow_sampling.load()) if shadow_sampling else {}
+    except Exception:
+        shadow = {}
     plan = {"login_seen": STATE.get("plan_login_seen"), "claude_env": STATE.get("claude_env", ""), "available": plan_available(), "resume_in": max(0, int(STATE.get("plan_until", 0) - now)), "why": STATE.get("plan_why", "")}
-    return {"version": VERSION, "running": True, "settings": s, "providers": pv, "models": recent_models(), "models_month": len(rows), "active": sorted(STATE.get("active", {})),
+    return {"version": VERSION, "running": True, "settings": s, "providers": pv, "models": recent_models(), "models_month": len(rows), "active": sorted(STATE.get("active", {})), "shadow": shadow,
             "learned": {"tried": len(STATE.get("perf", {})), "answering": sum(1 for v in STATE.get("perf", {}).values() if v.get("ok")), "explored": STATE.get("explored", 0)}, "safety": STATE.get("safety"), "recent_hours": RECENT_HOURS, "plan": plan, "errors": errs, "sizes": size_summary(), "shape": STATE.get("shape"),
             "trim": {"requests": TRIM_STATE["requests"], "chars_before": TRIM_STATE["chars_before"], "chars_after": TRIM_STATE["chars_after"]},
             "month": u.get("month"), "last": STATE["last"], "usage_error": STATE.get("usage_error"), "uptime": int(now - STATE["started"])}
