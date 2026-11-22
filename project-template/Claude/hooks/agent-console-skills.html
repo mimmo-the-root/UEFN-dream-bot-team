@@ -359,7 +359,7 @@ function editWording(g, id){
 /* Patterns list: filtered + paginated so it stays readable and light as it grows (v1.88.1).
    Default view "Relevant" hides official reference lessons nobody has tested yet (0 support, 0 against):
    they are the kit's starting knowledge, one click away under "Reference", not noise. */
-var PG = {page:0, filter:"relevant", q:"", size:8};
+var _KCS = (window.__KIT_CONSOLE_SETTINGS && window.__KIT_CONSOLE_SETTINGS.console) || {}; var PG = {page:0, filter:"relevant", q:"", size:Math.max(5, Math.min(200, parseInt(_KCS.page_size,10)||8))};
 var TIER_ORDER = {contested:0, proven:1, confirmed:2, hypothesis:3, reference:4};
 function ptier(p){ return p.status === "contested" ? "contested" : p.tier; }
 function untestedRef(p){ return p.tier === "reference" && !(p.support || 0) && !(p.against || 0) && p.status !== "contested"; }
@@ -422,7 +422,12 @@ function load(){
   fetch("/skills-data").then(function(r){ return r.text().then(function(t){ try { return JSON.parse(t); } catch(e){ return {error: "The console server is older than this page. Restart agent-console-server (close its window and start it again) to enable the Knowledge page."}; } }); }).then(function(d){
     if (d.error){ document.getElementById("conn").innerHTML = '<span class="bad">✗</span> ' + esc(d.error); return; }
     DATA = d;
-    document.getElementById("conn").innerHTML = '<span class="ok">✓</span> reading genre skills from the local server';
+    var ss = d.skills_settings || {};
+    var mode = ss.learn_mode || d.learn_mode || "gated";
+    var sb = ss.second_brain;
+    var filt = (typeof d.genres_filtered_out === "number" && d.genres_filtered_out > 0) ? ' - filtered by skills.enabled (' + d.genres_filtered_out + ' hidden)' : '';
+    var sbTxt = sb ? ' - second brain on' : ' - second brain off';
+    document.getElementById("conn").innerHTML = '<span class="ok">ok</span> reading genre skills from the local server - learn: ' + esc(mode) + sbTxt + filt;
     var ae = document.activeElement;
     /* the queues of the page are drawn by the tabs script below */
   }).catch(function(){
