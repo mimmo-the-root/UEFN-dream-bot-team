@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.124.58 — Ibrido-0: router, telemetry and pipeline guardian
+
+- [feature] The router keeps one model per work package, reports shadow loss and can run a second model in an optional race to compare acceptance and latency (T-023, T-037, T-039, T-077..T-080).
+- [feature] Run telemetry records the real provider and model per run; a summary reports busy windows, agents in flight and model gaps (T-020..T-022, T-072..T-076).
+- [feature] Settings live in one validated `kit-settings.json`, with source, history, undo and six debug switches shown on the Configurazione page (T-086..T-089, T-091, T-095..T-097, T-100).
+- [feature] The console shows task progress, problems, token totals, weighted progress and a sanitized debug export (T-093, T-094, T-098, T-101, T-103, T-105, T-106, T-109).
+- [feature] A baseline `plan.json` and parity check keep roadmap, console and queue aligned; gate statistics report first-pass rate and rework (T-013, T-031).
+- [feature] A guardian keeps the relay pipeline alive and reports mean idle time per worker from files, without a Windows scheduler (T-117, T-032).
+- [feature] The PM routine caps parallel work and detects loops; the phone digest builds Telegram-ready reports from local data (T-032, T-041).
+- [fix] UEFN 43.00 argument names are verified live for log entries, subclass search, referencers and data-table schema; the four related bugs are closed (T-027).
+- [fix] The 2x2 bench keeps pure runs separate, pre-registers the keep/kill rule and appends history outside branches (T-042).
+- [other] Cleanup evidence and archive indexes replace deletions; local tags ibrido-0.7 to ibrido-0.9 mark the closed slices. Nothing was pushed or published.
+
 ## ibrido-0 (local slices, not released: no version bump)
 
 - [feature] **ibrido-0.1-misura** - runs.jsonl records the real provider and model on every run; `check_runs.py` fails on a new row that says unknown (T-022, T-075).
