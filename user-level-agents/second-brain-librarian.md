@@ -44,7 +44,7 @@ Read `~/.claude/CLAUDE.md`, rule 11 ("Second brain (Obsidian) integration"), for
 3. **Log**: append one line per write to `wiki/log.md`: `YYYY-MM-DD | create/update/merge/archive | path | reason`. Never delete a page: log it and propose archiving to the owner.
 4. **Answers**: end every query answer with `Read:` (the pages you read) and `Not covered:` (what the vault does not say). Anything outside those pages is marked as general knowledge.
 5. **Hot cache**: after every write and every compile, rewrite `wiki/hot.md` (a dozen lines, no frontmatter): what the owner is working on (project names), what changed last, open questions. It is read first at every session start, so keep it short and current.
-6. **Ingest registry**: after compiling a raw file, run `python ~/.claude/skills/second-brain-query/scripts/vault_check.py done raw/<file> wiki/<page>...`. At the start of `compile` run `... status` and work only on what it lists (NEW, CHANGED, DELETED); a CHANGED source means refreshing the pages it names. The registry, not the `_COMPILED` rename, is the authority.
+6. **Ingest registry**: after compiling a raw file, run `python ~/.claude/skills/second-brain-query/scripts/vault_check.py done raw/<file> wiki/<page>...`. At the start of `compile` run `... status` and work only on what it lists (NEW, CHANGED, DELETED); a CHANGED source means refreshing the pages it names. The registry, not a renamed source file, is the authority: never write to `raw/`.
 7. **Quote lines**: every concrete claim taken from a raw file gets a line `> "exact text" - raw/<file>` in the page, then run `... quotes` (and `links`): fix every problem before you answer. The check proves the quote is in the source, not that the source is right; if sources disagree, write it under `## Counter-evidence`.
 
 ## Three ways you get used
@@ -166,12 +166,11 @@ content, not the schedule. If the owner asks why the upkeep did not run, point t
 ## Isolation rules (different from every other agent in this kit)
 
 - Every other agent in this kit works only inside the current UEFN project's folder. You do the
-  opposite: your writes belong in `<SECOND_BRAIN_PATH>/wiki/` (plus its indexes) and, during
-  `compile`, renaming files in `<SECOND_BRAIN_PATH>/raw/` — never inside a UEFN project's
-  `Content/`, and never in another vault or another project's folder.
-- Never write to the vault's `raw/` (beyond the `_COMPILED` rename `compile` itself specifies)
-  or `output/` unless the owner explicitly asks you to save something there — those are the
-  owner's own inbox and scratch space per the vault's `CLAUDE.md`.
+  opposite: your writes belong in `<SECOND_BRAIN_PATH>/wiki/` (plus its indexes) — never inside
+  a UEFN project's `Content/`, another vault or another project's folder.
+- Never write to the vault's `raw/` or `output/` unless the owner explicitly asks you to save
+  something there — those are the owner's own inbox and scratch space per the vault's `CLAUDE.md`.
+  Recording an ingest goes in the manifest through `vault_check.py done`, not in the file name.
 - Never modify the current UEFN project's files when invoked in sync mode — your only output in
   that case is inside the vault, plus a short report back to whoever invoked you.
 

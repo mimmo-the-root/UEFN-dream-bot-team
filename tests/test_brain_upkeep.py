@@ -64,12 +64,12 @@ try:
     os.makedirs(os.path.join(vault, "Clippings"), exist_ok=True)
     w("Clippings/note1.md", "some note\n")
     w("Clippings/note2.md", "another note\n")
-    w("Clippings/note3_COMPILED.md", "already compiled\n")  # should not count
+    w("Clippings/note3.txt", "not a markdown clipping\n")
     r = run_upkeep_vault("free", vault_path=vault)
     ok(r.returncode == 0, "free mode returns 0 with clippings")
     with open(today, encoding="utf-8") as f:
         content = f.read()
-    ok("Clippings to compile: 2" in content, "report shows 2 clippings to compile (excluding _COMPILED)")
+    ok("Clippings to compile: 2" in content, "report shows 2 clippings to compile (markdown only)")
 
     # Test 6: free check reports broken links
     os.makedirs(os.path.join(vault, "wiki", "test"), exist_ok=True)

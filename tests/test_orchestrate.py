@@ -27,8 +27,8 @@ def make_lab(rows, later, inbox=(), running=(), done=()):
 
 
 def run(lab, *extra):
-    return subprocess.run([sys.executable, SCRIPT, "--lab", lab, "--integrate-cmd", "", *extra],
-                          capture_output=True, text=True, cwd=ROOT)
+    return subprocess.run([sys.executable, SCRIPT, "--lab", lab, "--repo", os.path.join(lab, "fake-repo"),
+                           "--integrate-cmd", "", *extra], capture_output=True, text=True, cwd=ROOT)
 
 
 def ls(lab, sub):
@@ -99,6 +99,7 @@ class T(unittest.TestCase):
         run(lab)
         for p in ("STATUS.md", "FEEDBACK-FROM-COD.md"):
             self.assertIn("RELEASE P0-R1 READY", open(os.path.join(lab, "plan", p)).read())
+        self.assertIn("release step:", open(os.path.join(lab, "plan", "STATUS.md")).read())
         run(lab)
         self.assertEqual(open(os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md")).read().count("READY"), 1)
 

@@ -32,7 +32,7 @@ try:
     def runrc(*a):
         r = subprocess.run([sys.executable, S, *a, "--vault", d], capture_output=True, text=True); return r.returncode, r.stdout
     w("raw/memex.md", "The essential feature is the association of ideas.\nMemex is a desk.\n")
-    w("raw/other_COMPILED.md", "old source already compiled")
+    w("raw/other.md", "another raw source")
     rc, o = runrc("status")
     assert rc == 0 and "NEW raw/memex.md" in o and "NEW raw/other.md" in o and "2 pending" in o, o
     w("wiki/mechanics/memex-page.md", fm % ("created", "sources") + '## Sources\n> "association of ideas" - raw/memex.md\n')
@@ -53,6 +53,9 @@ try:
     os.remove(os.path.join(d, "raw", "memex.md"))
     rc, o = runrc("status")
     assert "DELETED raw/memex.md" in o, o
+    w("raw/legacy_COMPILED.md", "an old vault may still hold a renamed source")
+    rc, o = runrc("status")
+    assert "NEW raw/legacy.md" in o and "legacy_COMPILED" not in o, o
     w("wiki/hot.md", "# Hot\n- working on the round timer\n")
     rc, o = runrc("hot")
     assert rc == 0 and "round timer" in o, o

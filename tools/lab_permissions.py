@@ -5,14 +5,16 @@ Usage: python tools/lab_permissions.py PROJECT_DIR [--remove]
 
 Acts only when LAB-PROJECT.txt (project root or Claude/) has the line
 'lab-permissions: prudent'. Otherwise it does nothing and says so.
-The block only ADDS deny rules (git push, rm -rf, curl|sh, writes to keys.env and ~/.ssh);
-it allows nothing new. Other keys of .claude/settings.json are kept. Writes go to a temp
-file, then rename. The entries really added are remembered in .claude/lab_permissions.json
-so --remove takes out exactly those. Stdlib only; touches nothing outside the project dir.
+The block only ADDS deny rules (git push, rm -rf, curl|sh, writes to keys.env, ~/.ssh and,
+when a second brain path is set, Edit on its raw/ folder); it allows nothing new. Other keys
+of .claude/settings.json are kept. Writes go to a temp file, then rename. The entries really
+added are remembered in .claude/lab_permissions.json so --remove takes out exactly those.
+Stdlib only; touches nothing outside the project dir.
 """
-import json, os, sys, tempfile
+import json, os, re, sys, tempfile
 
 MARKER = "lab-permissions: prudent"
+VAULT_PATH = re.compile(r"\*\*Second brain path\*\*:\s*`([^`]*)`", re.I)
 DENY = [
     "Bash(git push:*)",
     "Bash(rm -rf:*)",
@@ -30,6 +32,32 @@ DENY = [
 def _paths(project_dir):
     root = os.path.realpath(project_dir)
     return root, os.path.join(root, ".claude", "settings.json"), os.path.join(root, ".claude", "lab_permissions.json")
+
+
+def vault_path(home=None):
+    """The configured second brain path, or '' when it is unset or still the placeholder."""
+    p = os.environ.get("SECOND_BRAIN", "").strip()
+    if not p:
+        base = home or os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
+        try:
+            with open(os.path.join(base, "CLAUDE.md"), encoding="utf-8", errors="replace") as f:
+                m = VAULT_PATH.search(f.read())
+            p = m.group(1).strip() if m else ""
+        except OSError:
+            p = ""
+    return "" if p == "<SECOND_BRAIN_PATH>" else p
+
+
+def vault_raw_rule(home=None):
+    """Deny rule for the vault's raw folder (the owner's inbox), or '' with no vault path."""
+    p = vault_path(home)
+    return "Edit(%s/raw/**)" % p.replace("\\", "/").rstrip("/") if p else ""
+
+
+def rules(home=None):
+    """The complete deny list for this machine: the static block plus the vault rule, if any."""
+    rule = vault_raw_rule(home)
+    return DENY + ([rule] if rule and rule not in DENY else [])
 
 
 def opted_in(project_dir):
@@ -84,14 +112,14 @@ def _deny_list(settings):
     return d if isinstance(d, list) else []
 
 
-def check_missing(project_dir):
+def check_missing(project_dir, home=None):
     """Return a warning string if LAB-PROJECT.txt says prudent but the block is missing, else ''."""
     try:
         if not opted_in(project_dir):
             return ""
         _root, sp, _st = _paths(project_dir)
         have = _deny_list(_load(sp))
-        missing = [e for e in DENY if e not in have]
+        missing = [e for e in rules(home) if e not in have]
         if missing:
             return ("LAB-PROJECT.txt asks for 'lab-permissions: prudent' but %d deny rule(s) are missing in .claude/settings.json. "
                     "Run: python tools/lab_permissions.py %s" % (len(missing), project_dir))
@@ -100,10 +128,7 @@ def check_missing(project_dir):
     return ""
 
 
-def apply(project_dir):
-    """Returns (changed, message)."""
-    if not opted_in(project_dir):
-        return False, "No 'lab-permissions: prudent' line in LAB-PROJECT.txt: nothing done."
+def _add(project_dir, wanted):
     root, sp, st = _paths(project_dir)
     if not _inside(root, sp):
         return False, "settings.json resolves outside the project: nothing done."
@@ -118,7 +143,7 @@ def apply(project_dir):
         deny = perms["deny"] = []
     if not isinstance(deny, list):
         return False, "permissions.deny is not a list: nothing done."
-    add = [e for e in DENY if e not in deny]
+    add = [e for e in wanted if e not in deny]
     if not add:
         return False, "Block already present: no change."
     deny.extend(add)
@@ -129,6 +154,21 @@ def apply(project_dir):
         prev = []
     _write(root, st, {"added": prev + [e for e in add if e not in prev]})
     return True, "Added %d deny rule(s) to .claude/settings.json." % len(add)
+
+
+def apply(project_dir, home=None):
+    """Returns (changed, message)."""
+    if not opted_in(project_dir):
+        return False, "No 'lab-permissions: prudent' line in LAB-PROJECT.txt: nothing done."
+    return _add(project_dir, rules(home))
+
+
+def ensure_vault_rule(project_dir, home=None):
+    """Release step: protect the vault's raw folder when a path is set, with or without lab opt-in."""
+    rule = vault_raw_rule(home)
+    if not rule:
+        return False, "No second brain path set: no vault rule to write."
+    return _add(project_dir, [rule])
 
 
 def remove(project_dir):
