@@ -58,10 +58,10 @@ Order: gemini, zai, nvidia, openrouter, kilo, llm7, groq, ollama, cohere, airfor
 
 These switches are shipped but default off. Turn one on only when you want the measurement it makes:
 - `bandit` ranks models from past acceptance and cost (one line per package in `bandit.json`).
-- `shadow_sampling` runs or judges about 10% of free packages on the paid model to measure the loss; the judge needs a real paid key, so leave it off.
+- `shadow_sampling` runs or judges about 10% of free packages on the paid model to measure the loss; the judge needs a real paid key, so leave it off. The loss % per package type is already exported in the router state under `shadow`, from the local `shadow.json`; simulated data can be checked with no judge and no paid key.
 - `router_v2` adds error classes, retry-after, backoff, chain skip and `X-Router-*` trace headers.
 
-The wiring is in the kit, but the measured results are not in yet. Turning them on for real work is planned.
+The wiring is in the kit. Shadow loss % per package type is in the router state now; until a paid judge is enabled, those figures come only from simulated data. Real measured results for the other switches are still planned.
 
 ## Planned (not shipped)
 
