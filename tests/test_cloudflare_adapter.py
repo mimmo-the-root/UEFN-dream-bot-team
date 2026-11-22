@@ -34,3 +34,52 @@ ok(dr.model_context_limit(dr.PROVIDERS["cloudflare"], "@cf/qwen/qwen2.5-coder-32
 need = 60000
 ok(need > dr.model_context_limit(dr.PROVIDERS["cloudflare"], "@cf/qwen/qwen2.5-coder-32b-instruct"), "a 60k request is over the small window")
 ok(need <= dr.model_context_limit(dr.PROVIDERS["cloudflare"], "@cf/openai/gpt-oss-120b"), "a 60k request fits the big window")
+
+# --- route level: fake Cloudflare answers only, no live key and no network ---
+SMALL = "@cf/qwen/qwen2.5-coder-32b-instruct"
+BIG = "@cf/openai/gpt-oss-120b"
+real = {n: getattr(dr, n) for n in ("providers", "keys", "endpoint", "provider_models", "_http",
+                                    "note_daily_history", "note_weekly_vault")}
+try:
+    dr.providers = lambda: {"cloudflare": dict(dr.PROVIDERS["cloudflare"])}
+    dr.keys = lambda: {"CLOUDFLARE_API_KEY": "acct:FAKE_TOKEN"}
+    dr.endpoint = lambda p, k: ("https://cloudflare.invalid/client/v4/accounts/acct/ai/v1", "FAKE_TOKEN")
+    dr.provider_models = lambda name, p, key, limit=20, explore=False: [SMALL, BIG][:limit]
+    dr.note_daily_history = lambda: None
+    dr.note_weekly_vault = lambda: None
+    dr._write_json("routing.json", {"enabled": True, "chain": ["cloudflare"], "spread": False, "pinning": False,
+                                    "explore": 0, "bandit": False, "trim_history": False})
+    seen = []
+    ANSWER = {"choices": [{"message": {"role": "assistant", "content": "fake cloudflare answer"},
+                           "finish_reason": "stop"}], "usage": {"prompt_tokens": 10, "completion_tokens": 2}}
+    def fake_http(url, key, payload=None, timeout=180):
+        seen.append(payload)
+        return ANSWER
+    dr._http = fake_http
+
+    def fresh():
+        for k in ("cooldown", "breaker", "lockout", "pinned", "lists", "mturn", "v2skip", "bad", "mcool"):
+            dr.STATE[k] = {}
+        dr.STATE["last_ok"] = None
+        del seen[:]
+
+    fresh()
+    flat = {"model": "x", "max_tokens": 8, "messages": [{"role": "user", "content": [
+        {"type": "text", "text": "first"},
+        {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "AAAA"}}]}]}
+    out, via, errs = dr.route(dict(flat))
+    ok(via == "cloudflare/" + SMALL, "fake Cloudflare answer comes back from the small model")
+    ok(seen[0]["messages"][0]["content"] == "first", "array parts are flattened in the body sent to Cloudflare")
+    ok(all(isinstance(m["content"], str) for m in seen[0]["messages"]), "no array content reaches Cloudflare")
+    ok(out["content"][0]["text"] == "fake cloudflare answer", "the fake answer becomes the router reply")
+
+    fresh()
+    huge = {"model": "x", "max_tokens": 8, "messages": [{"role": "user", "content": [
+        {"type": "text", "text": "header"}, {"type": "text", "text": "x" * 200000}]}]}
+    out, via, errs = dr.route(dict(huge))
+    ok(via == "cloudflare/" + BIG, "a request too big for the small model is answered by the big one")
+    ok([b["model"] for b in seen] == [BIG], "the small model is skipped: only the big model was called")
+    ok(any("over its context window" in e for e in errs), "the skip is reported in the errors")
+finally:
+    for n, value in real.items():
+        setattr(dr, n, value)
