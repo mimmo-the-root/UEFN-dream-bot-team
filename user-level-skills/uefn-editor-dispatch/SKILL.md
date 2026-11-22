@@ -26,6 +26,7 @@ One door, one order. Every call that can change the island passes through a sing
 5. Send one write at a time through the door. Record what it returned before starting the next one.
 6. Read back the changed thing. A call that returned success is not proof that the island changed.
 7. If the editor rejects a call, stop the queue. Fix the first failure, then restart from the state you actually observed.
+8. **D17 — a write is refused or blocked in the session:** check the tool contract first, then retry the same write with `python Claude/hooks/uefn_mcp.py call <tool> '<json>'`. That opens a fresh connection to UEFN's MCP with the same guards and the same work log. Do not switch to a different tool to get around the refusal.
 
 ## Errors (symptom, cause, remedy)
 
@@ -35,6 +36,7 @@ One door, one order. Every call that can change the island passes through a sing
 - **Editor is busy and every retry fails:** an earlier session is still running. Wait for the session state, do not stack new calls.
 - **Write reported success but nothing changed:** no read-back. Add a read of the actor, property or file after the call.
 - **Queue grew during a failure:** retries were added on top of pending calls. Clear the pending list and re-plan from the last confirmed state.
+- **Write refused or blocked by the session (D17):** the session's MCP connection may be stale. Check `mcp-tool-contracts` for the right tool, then use `python Claude/hooks/uefn_mcp.py call <tool> '<json>'`. If that path refuses too, report expected / seen / tried and stop; never work around the guard.
 
 ## See also
 

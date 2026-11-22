@@ -20,6 +20,7 @@ sys.path.insert(0, HERE)
 import mcp_map as m
 
 PREFIX = "mcp__unreal-mcp__"
+SLOT_TIMEOUT = 300.0
 
 
 def url():
@@ -112,6 +113,34 @@ def log(tool, args, ok, text):
         pass
 
 
+def limiter():
+    """The cross-process slot limiter, only when UEFN_MCP_SLOTS is configured; otherwise None."""
+    raw = os.environ.get("UEFN_MCP_SLOTS")
+    if raw is None or not str(raw).strip():
+        return None
+    try:
+        if int(raw) < 1:
+            return None
+    except (TypeError, ValueError):
+        return None
+    try:
+        import mcp_slots
+    except ImportError:
+        return None
+    return mcp_slots
+
+
+def _dispatch(tool, c, args):
+    """The one server call, logged exactly as the unreal-mcp tools are."""
+    try:
+        text = c.call(tool, args)
+    except m.ToolError as e:
+        log(tool, args, False, str(e))
+        return 1, "Tool error: %s" % e
+    log(tool, args, True, text)
+    return 0, text
+
+
 def call(name, args):
     if not port_up():
         return 3, "UEFN's MCP server does not answer on %s. Run: python Claude/hooks/uefn_mcp.py wait" % url()
@@ -123,13 +152,21 @@ def call(name, args):
     why = guard(tool, args)
     if why:
         return 5, "Refused by the kit's guard: " + why
+    s = limiter()
+    if s is None:
+        return _dispatch(tool, c, args)
     try:
-        text = c.call(tool, args)
-        log(tool, args, True, text)
-        return 0, text
-    except m.ToolError as e:
-        log(tool, args, False, str(e))
-        return 1, "Tool error: %s" % e
+        s.acquire_slot(tool, timeout=SLOT_TIMEOUT)
+    except TimeoutError as e:
+        return 7, "MCP slot limit reached: %s" % e
+    started = time.time()
+    try:
+        result = _dispatch(tool, c, args)
+    except BaseException:
+        s.release_slot(ok=False, took_ms=int((time.time() - started) * 1000), tool=tool)
+        raise
+    s.release_slot(ok=result[0] == 0, took_ms=int((time.time() - started) * 1000), tool=tool)
+    return result
 
 
 def main(argv):
