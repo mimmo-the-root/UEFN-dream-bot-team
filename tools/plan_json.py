@@ -8,9 +8,13 @@ Usage:
 Row format: | ID | Feature | Status | Acceptance | Priority | Release | Kind | Source |
 An item is open when its status does not start with "Done".
 Command: the first `backticked` test command in the acceptance (python/pytest/bash/node/sh),
-otherwise the acceptance text itself.
+otherwise a runnable baseline-contract check for that task.
+
+Every open item also carries the baseline contract (inputs, allowed_paths, allowed_tools,
+acceptance, proofs), a size S/M/L, a lane, depends_on, a gate and needs_owner.
 """
 import argparse
+import datetime
 import json
 import os
 import re
@@ -19,6 +23,11 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 ID_RE = re.compile(r"^T-\d+$")
 CMD_RE = re.compile(r"`((?:python3?|pytest|bash|sh|node)\b[^`]*)`")
+OWNER_IDS = frozenset(("T-011", "T-021", "T-027", "T-044", "T-047", "T-071", "T-090", "T-104", "T-117"))
+OWNER_WORDS = re.compile(r"\b(?:owner|publish\.cmd|push|delete|money|login|keys?\.env|paid|approve)\b", re.I)
+CONTRACT_CMD = "python tools/plan_check_baseline.py --plan plan.json --task %s"
+PARITY_CMD = "python tests/test_plan_parity.py"
+PATHS = ("tools/", "tests/", "docs/", "plan.json")
 
 
 def default_roadmap():
@@ -45,6 +54,7 @@ def parse_rows(text):
             "priority": tail[0] if tail else "",
             "release": tail[1] if tail else "",
             "kind": tail[2] if tail else "",
+            "source": tail[3] if tail else "",
         })
     return rows
 
@@ -53,22 +63,84 @@ def is_open(row):
     return not row["status"].lower().startswith("done")
 
 
+def size_for(text):
+    n = len(text)
+    return "S" if n < 160 else "M" if n < 360 else "L"
+
+
+def lane_for(priority):
+    return {"P0": "critical", "P1": "normal"}.get(str(priority).upper(), "aux")
+
+
+def owner_for(row):
+    return row["id"] in OWNER_IDS or bool(OWNER_WORDS.search(row["title"] + " " + row["acceptance"]))
+
+
+def depends_for(row, ids):
+    refs = re.findall(r"\bT-\d+\b", row["title"] + " " + row["acceptance"])
+    return sorted({r for r in refs if r != row["id"] and r in ids})
+
+
+def enrich(row, ids):
+    task_id = row["id"]
+    acc = row["acceptance"]
+    needs_owner = owner_for(row)
+    check = CONTRACT_CMD % task_id
+    command = CMD_RE.search(acc)
+    command = command.group(1).strip() if command else check
+    size = size_for(row["title"] + " " + acc)
+    lane = lane_for(row["priority"])
+    depends_on = depends_for(row, ids)
+    gate = {"verifier": "independent-gate-090", "rounds": 0, "max_rounds": 3}
+    contract = {
+        "inputs": ["plan.json", "docs/PLAN-PARITY.md"],
+        "allowed_paths": list(PATHS),
+        "allowed_tools": ["Read", "Bash"] + ([] if needs_owner else ["Write"]) + (["Owner"] if needs_owner else []),
+        "acceptance": [check, "Acceptance: " + acc],
+        "proofs": [check, PARITY_CMD],
+        "size": size,
+        "lane": lane,
+        "depends_on": list(depends_on),
+        "gate": dict(gate),
+        "needs_owner": needs_owner,
+    }
+    return {
+        "id": task_id,
+        "title": row["title"],
+        "command": command,
+        "acceptance_text": acc,
+        "status": row["status"],
+        "priority": row["priority"],
+        "release": row["release"],
+        "kind": row["kind"],
+        "source": row["source"],
+        "size": size,
+        "lane": lane,
+        "depends_on": depends_on,
+        "gate": gate,
+        "needs_owner": needs_owner,
+        "contract": contract,
+        "notes": ("owner runtime step: " + acc) if needs_owner else "",
+    }
+
+
 def build_plan(text):
-    items = []
-    for r in parse_rows(text):
-        if not is_open(r):
-            continue
-        m = CMD_RE.search(r["acceptance"])
-        command = m.group(1).strip() if m else r["acceptance"]
-        items.append({"id": r["id"], "title": r["title"], "command": command,
-                      "status": r["status"], "priority": r["priority"], "release": r["release"]})
-    return {"source": "docs/ROADMAP.md", "count": len(items), "items": items}
+    rows = [r for r in parse_rows(text) if is_open(r)]
+    ids = {r["id"] for r in rows}
+    items = [enrich(r, ids) for r in rows]
+    return {
+        "version": 1,
+        "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "source": "docs/ROADMAP.md",
+        "count": len(items),
+        "items": items,
+    }
 
 
 def check_plan(plan):
     errs = []
     for i, it in enumerate(plan["items"]):
-        for key in ("id", "command", "status"):
+        for key in ("id", "command", "acceptance_text", "status"):
             if not str(it.get(key, "")).strip():
                 errs.append("item %d (%s): missing %s" % (i, it.get("id") or "?", key))
     return errs
