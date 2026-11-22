@@ -1,36 +1,52 @@
 #!/usr/bin/env python3
 """mcp_slots.py - cross-process slot limiter for parallel MCP calls.
 
-Each call waits for a free slot (env UEFN_MCP_SLOTS, default 1). A slot not renewed for 120 s is stale and freed.
-Every call is logged one line in Claude/logs/mcp-slots.jsonl (time, tool, waited_ms, took_ms, ok, slots_in_use).
+Off by default: the limiter is used only when the owner sets UEFN_MCP_SLOTS to a positive
+integer. Without that setting a caller's dispatch path is unchanged (no lock file, no log).
+
+Each call waits for a free slot (env UEFN_MCP_SLOTS, default 1 once enabled). A slot not renewed for
+120 s is stale and freed. Every call is logged one line in Claude/logs/mcp-slots.jsonl
+(time, tool, waited_ms, took_ms, ok, slots_in_use).
 
 Usage from uefn_mcp.py:
     import sys, os, time
     sys.path.insert(0, os.path.dirname(__file__))
-    from mcp_slots import acquire_slot, release_slot, get_slots_in_use
+    from mcp_slots import acquire_slot, release_slot
 
-    waited_ms = acquire_slot(tool, timeout=300)
+    acquire_slot(tool, timeout=300)
+    started = time.time()
     try:
-        took_ms = time.time() - start
         code, text = call(name, args)
-        release_slot(ok=(code == 0), took_ms=took_ms)
+        release_slot(ok=(code == 0), took_ms=int((time.time() - started) * 1000), tool=tool)
         return code, text
     except Exception:
-        release_slot(ok=False, took_ms=time.time() - start)
+        release_slot(ok=False, took_ms=int((time.time() - started) * 1000), tool=tool)
         raise
 
 Slot file: Claude/logs/mcp-slots.lock (holds last_used timestamp per slot)."""
 
 import json
 import os
-import sys
+import threading
 import time
-from pathlib import Path
 
 SLOTS_FILE = os.path.join(os.path.dirname(__file__), "..", "logs", "mcp-slots.lock")
-DEFAULT_SLOTS = int(os.environ.get("UEFN_MCP_SLOTS", "1"))
-STALE_SECONDS = 120
 LOG_FILE = os.path.join(os.path.dirname(__file__), "..", "logs", "mcp-slots.jsonl")
+STALE_SECONDS = 120
+
+_lock = threading.RLock()
+_held = {}
+
+
+def _configured_slots():
+    """Number of slots from UEFN_MCP_SLOTS; invalid or missing values mean one slot."""
+    try:
+        return max(1, int(os.environ.get("UEFN_MCP_SLOTS", "1")))
+    except (TypeError, ValueError):
+        return 1
+
+
+DEFAULT_SLOTS = _configured_slots()
 
 
 def _load_slots():
@@ -66,75 +82,77 @@ def _cleanup_stale(slots):
 
 def acquire_slot(tool, timeout=300):
     """Wait for a free slot. Returns waited_ms (0 if free immediately) or raises TimeoutError."""
-    slots = _load_slots()
-    _cleanup_stale(slots)
-
-    now = time.time()
-    waited_ms = 0
-    start_wait = now
-
+    start_wait = time.time()
     while True:
-        # Find free slot
-        for i in range(DEFAULT_SLOTS):
-            sid = str(i)
-            if sid not in slots or now - slots[sid] > STALE_SECONDS:
-                # Use this slot
-                slots[sid] = now
-                _save_slots(slots)
-                waited_ms = int((now - start_wait) * 1000)
-                return waited_ms
-
-        # All slots busy: wait
+        with _lock:
+            slots = _load_slots()
+            _cleanup_stale(slots)
+            now = time.time()
+            for i in range(DEFAULT_SLOTS):
+                sid = str(i)
+                if sid not in slots or now - slots[sid] > STALE_SECONDS:
+                    slots[sid] = now
+                    _save_slots(slots)
+                    waited_ms = int((now - start_wait) * 1000)
+                    _held[threading.get_ident()] = (sid, waited_ms)
+                    return waited_ms
+        waited_ms = int((time.time() - start_wait) * 1000)
         if waited_ms >= timeout * 1000:
             raise TimeoutError(f"MCP slot limit ({DEFAULT_SLOTS}) reached, waited {waited_ms}ms")
         time.sleep(0.1)
 
 
-def release_slot(ok=True, took_ms=0):
-    """Mark the current slot as used (or freed). Takes took_ms for logging."""
-    slots = _load_slots()
-    now = time.time()
-    for i in range(DEFAULT_SLOTS):
-        sid = str(i)
-        if sid in slots and now - slots[sid] < 0.1:  # Very recent slot
-            slots[sid] = now
+def release_slot(ok=True, took_ms=0, tool="", waited_ms=0):
+    """Free this thread's slot and log the call (tool and waited_ms are for the log line)."""
+    with _lock:
+        held = _held.pop(threading.get_ident(), None)
+        sid = held[0] if held else None
+        waited_ms = held[1] if held else waited_ms
+        slots = _load_slots()
+        now = time.time()
+        if sid is None:
+            recent = [k for k, v in slots.items() if now - v < 1.0]
+            sid = recent[0] if recent else None
+        if sid is not None and sid in slots:
+            del slots[sid]
             _save_slots(slots)
-            _log_entry(tool, took_ms, ok, slots_in_use=len(slots))
-            break
+        _log_entry(tool, waited_ms, took_ms, ok, len(slots))
 
 
 def get_slots_in_use():
     """Return count of currently in-use slots."""
-    slots = _load_slots()
-    _cleanup_stale(slots)
-    return len(slots)
+    with _lock:
+        slots = _load_slots()
+        _cleanup_stale(slots)
+        return len(slots)
 
 
-def _log_entry(tool, took_ms, ok, slots_in_use):
+def _log_entry(tool, waited_ms, took_ms, ok, slots_in_use):
     """Log one slot usage line to mcp-slots.jsonl."""
     log_dir = os.path.dirname(LOG_FILE)
-    os.makedirs(log_dir, exist_ok=True)
-    with open(LOG_FILE, "a") as f:
-        f.write(json.dumps({
-            "time": time.time(),
-            "tool": tool,
-            "waited_ms": took_ms,
-            "took_ms": took_ms,
-            "ok": ok,
-            "slots_in_use": slots_in_use
-        }) + "\n")
+    try:
+        os.makedirs(log_dir, exist_ok=True)
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(json.dumps({
+                "time": time.time(),
+                "tool": str(tool),
+                "waited_ms": waited_ms,
+                "took_ms": took_ms,
+                "ok": bool(ok),
+                "slots_in_use": slots_in_use
+            }) + "\n")
+    except OSError:
+        pass
 
 
 if __name__ == "__main__":
     # Simple test: spawn 6 threads, verify never 2 at once, stale slot recovered
-    import threading
-
     def worker(thread_id):
         try:
             waited_ms = acquire_slot(f"test_tool_{thread_id}", timeout=10)
             print(f"Thread {thread_id}: acquired after {waited_ms}ms")
             time.sleep(2)  # Hold slot
-            release_slot(ok=True, took_ms=2000)
+            release_slot(ok=True, took_ms=2000, tool=f"test_tool_{thread_id}")
             print(f"Thread {thread_id}: released")
         except TimeoutError as e:
             print(f"Thread {thread_id}: {e}")

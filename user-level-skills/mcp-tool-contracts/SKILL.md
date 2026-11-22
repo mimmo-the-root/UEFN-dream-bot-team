@@ -31,6 +31,8 @@ every time this file's contents change. A single referenced file can't diverge f
 
 **Recipes on 43.00:** a recipe may carry `args43` and `tool43`: use them instead of `args` and the old tool name when the tools are named one by one (UEFN 43.00 and later). Recipes without them have not been checked against 43.00 yet: try them once and replay if the tool answers about its arguments.
 
+**A write is refused or blocked (D17):** check the contract here, then retry the same write with `python Claude/hooks/uefn_mcp.py call <tool> '<json>'`. The direct call opens a fresh MCP connection with the same guards; a refusal there is final. Full procedure in `uefn-editor-dispatch`.
+
 **UEFN 43.00 and later (measured 2026-11-03):** there is no `call_tool`. Each tool has its own name, `mcp__unreal-mcp__<Toolset>_<Tool>` (for example `mcp__unreal-mcp__VerseToolset_VerseToolset_ListFiles`, `mcp__unreal-mcp__ValkyrieFortniteToolset_DeviceToolset_PlaceDevice`), about 800 of them, loaded on demand: run ToolSearch `select:<name>` before the first call. The dotted names in this file keep meaning the same tool (`ValkyrieToolset.VerseToolset` / `ListFiles` is now `VerseToolset` / `ListFiles`); the map `mcp_map.py --find WORDS` gives the exact current name. Several steps in one go: `execute_tool_script` with `async def run():` and `await execute_tool("EditorToolset.LevelToolset.GetCurrentLevel", {...})` (a plain `def run()` is refused). Positions are shown in LUF but tools take engine XYZ.
 
 **Modes:** `live` = the UEFN MCP answers (`ValkyrieToolset.VerseToolset.ListFiles` works and matches the project identity, see above). `offline` = no MCP tools, or the check fails.
