@@ -23,10 +23,16 @@ Never a guess: no answer or an odd reply means the saved map stays as it was.
 """
 import argparse, json, os, re, socket, subprocess, sys, time
 import urllib.error, urllib.parse, urllib.request
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import toolset_diff as td  # noqa: E402
+
+try:
+    import mcp_result_writer as rw  # noqa: E402
+except ImportError:  # an older install without the writer still maps and tests
+    rw = None
 
 STRICT_READ = ("get", "list", "find", "describe", "query", "search", "count", "is", "has")
 INTERVAL_HOURS = 6.0
@@ -417,7 +423,7 @@ def deep_candidates(entries):
 def _fingerprints(d):
     import hashlib
     r = {}
-    for n in ("latest.json", "MAP.md", "tests.json", "news.json", "NEWS.md", "auto.json"):
+    for n in ("latest.json", "MAP.md", "news.json", "NEWS.md", "auto.json"):
         try:
             r[n] = hashlib.sha256(open(os.path.join(d, n), "rb").read()).hexdigest()[:12]
         except OSError:
@@ -448,8 +454,20 @@ def note_crash(d, key, why):
         pass
 
 
+def record_deep(d, key, row):
+    """Save one deep-test result in tests.json as it happens, with its evidence, so a long sweep can be watched while it runs."""
+    if rw is None:
+        return
+    status = "ok" if row["r"] == "ok" else ("err" if row["r"] == "rejected" else "no_answer")
+    try:
+        rw.write_result(key, status, error_msg=row.get("why") or row.get("peek") or "", dirpath=Path(d))
+    except (OSError, ValueError):
+        pass
+
+
 def deep_test(project=None, url=None, dirpath=None, timeout=20.0, budget=170.0, pause=0.15, heavy_too=False):
-    """Calls every read-only tool once with harmless made-up arguments. Writes ONLY deep-tests.json and DEEP-TESTS.md; the map is never touched."""
+    """Calls every read-only tool once with harmless made-up arguments. Every result goes to tests.json as it happens;
+    the summary and the detail also go to deep-tests.json and DEEP-TESTS.md. The saved map is never touched."""
     d = dirpath or td.default_dir()
     url = url or find_url(project)
     client = Client(url, timeout)
@@ -510,6 +528,9 @@ def deep_test(project=None, url=None, dirpath=None, timeout=20.0, budget=170.0, 
                 stopped = "the editor stopped right after %s: that tool is now on the avoid list, the test stops here" % key
                 note_crash(d, key, "the editor connection was reset when it was called with made-up arguments in the deep test")
                 break
+        finally:
+            if key in res:
+                record_deep(d, key, res[key])
         time.sleep(pause)
     after = _fingerprints(d)
     cnt = {k: sum(1 for v in res.values() if v["r"] == k) for k in ("ok", "rejected", "no_answer")}
@@ -743,7 +764,62 @@ def summary(dirpath=None):
             pass
     except Exception:
         out["recipes"] = None
+    out["validation"] = validation(d, tools)
     return out
+
+
+def validation(dirpath=None, tools=None, limit=8):
+    """Every tool of the saved map, called ok or failed with the evidence behind it. Reads saved files only; never raises.
+    A test result is the strongest evidence; what the lab learned and the avoid list classify the tools nobody called yet."""
+    d = dirpath or td.default_dir()
+    try:
+        tools = tools if tools is not None else json.load(open(os.path.join(d, "latest.json"), encoding="utf-8"))["tools"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"available": False, "total": 0, "tested": 0, "remaining": 0, "pct": 0, "ok": 0, "failed": 0,
+                "remaining_ok": 0, "remaining_failed": 0, "updated": 0, "running": False, "failed_evidence": []}
+    try:
+        tp = os.path.join(d, "tests.json")
+        results = json.load(open(tp, encoding="utf-8")).get("results", {})
+        updated = os.path.getmtime(tp)
+    except (OSError, ValueError, AttributeError):
+        results, updated = {}, 0
+    lab, avoid = lab_known(), avoid_list(d)
+    ok = failed = remaining_ok = remaining_failed = 0
+    evidence = []
+    for key in sorted(tools):
+        v = results.get(key)
+        tested = key in results
+        if v == "ok":
+            verdict, why, source = "ok", "answered in a test", "test"
+        elif isinstance(v, str) and v:
+            verdict, why, source = "failed", v[:120], "test"
+        elif key in avoid:
+            verdict, why, source = "failed", "on the avoid list: " + str((avoid[key] or {}).get("why", ""))[:100], "avoid"
+        else:
+            row = lab.get(key) or {}
+            s = row.get("s", "never")
+            detail = " (%s)" % row["why"] if row.get("why") else ""
+            if s in ("ok", "recipe"):
+                verdict, why, source = "ok", "the lab says %s%s" % (s, detail), "lab"
+            else:
+                verdict = "failed"
+                why = ("the lab says %s%s" % (s, detail)) if s != "never" else "no result yet: never called"
+                source = "lab" if s != "never" else "none"
+        if verdict == "ok":
+            ok += 1
+            if not tested:
+                remaining_ok += 1
+        else:
+            failed += 1
+            if not tested:
+                remaining_failed += 1
+            if len(evidence) < limit:
+                evidence.append({"tool": key, "why": why[:120], "source": source})
+    total, tested_n = len(tools), sum(1 for k in tools if k in results)
+    return {"available": True, "total": total, "tested": tested_n, "remaining": total - tested_n,
+            "pct": round(100.0 * tested_n / max(1, total)), "ok": ok, "failed": failed,
+            "remaining_ok": remaining_ok, "remaining_failed": remaining_failed,
+            "updated": updated, "running": bool(updated and time.time() - updated < 120), "failed_evidence": evidence}
 
 
 def discovery(d, tools):

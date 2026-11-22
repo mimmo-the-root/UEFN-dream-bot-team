@@ -88,9 +88,9 @@ def status_value(status: str, error_msg: str = "", refused_msg: str = "") -> str
     if status == "ok":
         return "ok"
     if status == "no_answer":
-        return "no_answer"
+        return "no_answer" + (":" + error_msg[:60] if error_msg else "")
     if status == "classifier_blocked":
-        return "classifier_blocked"
+        return "classifier_blocked" + (":" + error_msg[:60] if error_msg else "")
     if status == "refused":
         return "refused:" + (refused_msg or "guard")[:60]
     if status == "err":
