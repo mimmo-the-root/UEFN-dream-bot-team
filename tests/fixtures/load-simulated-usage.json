@@ -1,0 +1,12 @@
+{
+  "_note": "SIMULATED fixture for T-033 tests; not real router data.",
+  "month": "2026-11",
+  "models": {
+    "groq/g1": {"provider": "groq", "model": "g1", "input": 120000, "output": 30000, "requests": 40, "errors": 1},
+    "groq/g2": {"provider": "groq", "model": "g2", "input": 15000, "output": 15000, "requests": 10, "errors": 0},
+    "kilo/k1": {"provider": "kilo", "model": "k1", "input": 90000, "output": 10000, "requests": 30, "errors": 3},
+    "openrouter/o1": {"provider": "openrouter", "model": "o1", "input": 40000, "output": 4000, "requests": 10, "errors": 5},
+    "openrouter/o2": {"provider": "openrouter", "model": "o2", "input": 10000, "output": 1000, "requests": 5, "errors": 1},
+    "gemini/m1": {"provider": "gemini", "model": "m1", "input": 10000, "output": 2000, "requests": 5, "errors": 0}
+  }
+}
