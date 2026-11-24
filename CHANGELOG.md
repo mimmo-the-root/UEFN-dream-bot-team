@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.124.59 — Console, restart and release discipline
+
+- [feature] Every console page has the same header: the menu sits to the right of the title and wraps onto more lines when the buttons do not fit; tab labels are Settings and Problems.
+- [feature] The Architecture page is in English, has the Aura effects, and a click on empty space or Esc clears the selection.
+- [feature] `/riavvia-server` and `console_restart.py` restart the console with the full Python server (Settings, Problems and Architecture need it); the session start and kit-sync start the Python server first, and the restart script is pre-approved so agents are not blocked.
+- [fix] Settings no longer says kit_config.py not found: the file now ships with the hooks.
+- [feature] 29 more skills (design review, testing, art, Blender, motion, localization, MetaHuman and others): 85 in all, each listed in the Skills catalog.
+- [fix] The console strip and the Architecture page count agents and skills from the same place (what is installed), so the numbers agree.
+- [fix] The second brain finds its vault from `Claude/brain-vault.txt` in the project, in all three places that look for it.
+- [other] Release policy: one numbered branch and tag per release, protected files, and package worktrees under `.par` inside the kit; parity, gate-rule and docs checks from the overnight workers are in the suite (216 test files).
+
 ## v1.124.58 — Ibrido-0: router, telemetry and pipeline guardian
 
 - [feature] Evidence first: the gate reports EXPECTED / SAW / DEAD ENDS and blocks a repeated result, trusted run traces, a durable never-list, a flow graph with frozen passed nodes, one undo-price table, and a short root guide with pointers (T-119..T-127).

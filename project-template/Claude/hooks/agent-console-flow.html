@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- kit-console-rev: 13 -->
+<!-- kit-console-rev: 14 -->
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -351,7 +351,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
 </div>
 </div>
 
-<script>document.getElementById('flowKitVersion').textContent = 'v1.124.58';</script>
+<script>document.getElementById('flowKitVersion').textContent = 'v1.124.59';</script>
 <script id="arch-js">
 (function(){
 "use strict";
@@ -920,7 +920,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   function tag(){ var els = document.querySelectorAll("div,span,p"); for (var i=0;i<els.length;i++){ var e = els[i]; if (e.children.length) continue; var s = e.textContent || ""; if (/^\s*[\u2713]\s/.test(s) && !e.classList.contains("cu-live")) e.classList.add("cu-live"); } }
   tag(); setInterval(tag, 3000);
   /* irregular breathing: each panel gets its own period; the phase comes from the clock, so a panel redrawn by a refresh continues where it was (no jump) */
-  var P = [3.1, 4.7, 3.9, 5.3, 4.1, 6.1, 3.5, 5.7], PAN = ".card,.hc,.kh-card,.chart-panel,.rank-card,.agentcost,.upanel,.kitbar,.stat,.pc";
+  var P = [3.1, 4.7, 3.9, 5.3, 4.1, 6.1, 3.5, 5.7], PAN = ".card,.hc,.kh-card,.chart-panel,.rank-card,.agentcost,.upanel,.kitbar,.stat,.pc,.arch .a-node,.arch .a-panel,.arch .a-map,.arch .a-kpi";
   function breathe(el){ if (el.classList.contains("cu-breath") || el.classList.contains("nx") || el.classList.contains("alert")) return; try { if (getComputedStyle(el,"::after").content !== "none") return; } catch(e){ return; }
     var lb = el.querySelector(".label,.k,h2,h3,b,.t"), key = el.className + (el.id||"") + (lb ? lb.textContent.slice(0,24) : "") + (el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0), h = 0; for (var q=0;q<key.length;q++) h = (h*31 + key.charCodeAt(q)) | 0; var p = P[Math.abs(h) % P.length];
     el.style.setProperty("--bp", p + "s"); el.style.setProperty("--bd", "-" + ((Date.now()/1000) % p).toFixed(2) + "s"); el.classList.add("cu-breath"); }
@@ -1032,7 +1032,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 })();
 </script><!-- micro-life:end -->
 <!-- kit-music:begin --><script>
-/* console-ui: background music (v1.124.58). A "Music" switch next to the Aura buttons plays the files of Claude/music
+/* console-ui: background music (v1.124.59). A "Music" switch next to the Aura buttons plays the files of Claude/music
    (mp3, m4a, mp4, ogg, wav) one after the other, in a loop. On/off, track and position are remembered, so moving to another
    page continues where it was (a browser may ask for one click first: the button then says "Resume"). */
 (function(){

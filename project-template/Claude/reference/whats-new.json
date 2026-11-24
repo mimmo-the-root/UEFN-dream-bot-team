@@ -1,6 +1,18 @@
 {
  "note": "Built by tool/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.59": {
+   "title": "Console, restart and release discipline",
+   "features": 4,
+   "fixes": 3,
+   "other": 1,
+   "headlines": [
+    "Every console page has the same header: the menu sits to the right of the title and wraps onto more lines when",
+    "The Architecture page is in English, has the Aura effects, and a click on empty space or Esc clears the select",
+    "`/riavvia-server` and `console_restart.py` restart the console with the full Python server (Settings, Problems",
+    "Settings no longer says kit_config.py not found: the file now ships with the hooks"
+   ]
+  },
   "1.124.58": {
    "title": "Ibrido-0: router, telemetry and pipeline guardian",
    "features": 13,
