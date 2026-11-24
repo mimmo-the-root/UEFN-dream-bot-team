@@ -38,6 +38,16 @@ function ZipFileCount($z) {
     $zf.Dispose()
     return $n
 }
+function FileHash($p) { (Get-FileHash -Path $p -Algorithm SHA256).Hash }
+function SaveHash($p) { (FileHash $p) | Set-Content -Path ($p + ".sha256") -Encoding ASCII }
+function CheckHash($p) {
+    $manifest = $p + ".sha256"
+    if (-not (Test-Path $manifest)) { Fail ("no hash manifest " + $manifest + ". Create it with: Get-FileHash '" + $p + "' -Algorithm SHA256 | Set-Content '" + $manifest + "'") }
+    $expected = (Get-Content $manifest -Raw).Trim()
+    $actual = FileHash $p
+    if ($expected -ne $actual) { Fail ("hash mismatch for " + $p + ": nothing was changed.") }
+    Write-Host ("hash verified: " + $p)
+}
 function Robo($src, $dst, $flags) {
     & robocopy $src $dst @flags /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw ("robocopy failed with code " + $LASTEXITCODE) }
@@ -46,6 +56,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 Step "Checks"
 if (-not $Zip -or -not (Test-Path $Zip)) { Fail ("no clean zip found (looked for _spike\" + $LabName + "-clean-*.zip). Pass -Zip <path>.") }
+CheckHash $Zip
 if (-not (Test-Path $Lab)) { Fail ("Lab not found: " + $Lab) }
 if (Get-Process -Name "UnrealEditorFortnite*" -ErrorAction SilentlyContinue) { Fail "UEFN is open: close it and run again." }
 $console = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'agent-console-server' })
@@ -62,8 +73,8 @@ foreach ($p in $projects) { Write-Host ("   " + $p.FullName) }
 if ($projects.Count -gt 1) { Write-Host "More than one: the extra ones show up in UEFN as duplicates. This script keeps only the Lab; zip and remove the others (see the end)." -ForegroundColor Yellow }
 if ($DryRun) { Write-Host "`nDry run: nothing changed." -ForegroundColor Yellow; exit 0 }
 if (-not $Yes) {
-    $r = Read-Host "Cod, UEFN and every terminal or Explorer window inside the Lab are closed? (y/n)"
-    if ($r -ne "y") { Fail "close them and run again." }
+    $r = Read-Host ("Type RESET " + $LabName + " to confirm every Cod, UEFN and Lab window is closed")
+    if ($r -ne ("RESET " + $LabName)) { Fail "typed confirmation did not match: nothing was changed." }
 }
 
 Step "Stop the kit console"
@@ -93,7 +104,8 @@ if ($have -ne $inZip) {
     Remove-Item $FarmZip -Force -ErrorAction SilentlyContinue
     Fail ("the zip has " + $inZip + " files, the Lab has " + $have + ". Nothing was changed in the Lab.")
 }
-Write-Host ("farm saved: " + $FarmZip + " (" + $inZip + " files)")
+SaveHash $FarmZip
+Write-Host ("farm saved: " + $FarmZip + " (" + $inZip + " files, hash in " + $FarmZip + ".sha256)")
 
 Step "Restore the clean Lab from the zip, in place"
 $tmp = Join-Path $env:TEMP ("lab-clean-" + $Stamp)

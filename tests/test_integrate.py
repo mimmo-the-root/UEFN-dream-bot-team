@@ -118,10 +118,12 @@ try:
     git(repo, "checkout", "-q", "main")
     commit_on(repo, "r2/slow", "slow.txt", "s\n", "T-504: slow package", base="main")
 
+    logpath = os.path.join(base, "integrate1.log")
     def start(*extra):
         return subprocess.Popen([sys.executable, TOOL, "--repo", repo, "--target", "main", "--lab", lab,
-                                 "--test-cmd", slow_cmd] + list(extra), stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, text=True, env=env)
+                                 "--test-cmd", slow_cmd] + list(extra), stdout=open(logpath, "w"),
+                                 stderr=subprocess.STDOUT, text=True, env=env,
+                                 creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0)
 
     def wait_marker():
         t0 = time.time()
@@ -192,7 +194,7 @@ try:
     git(repo, "worktree", "remove", "--force", other)
     p = run(repo, lab, "--json")
     ok(p.returncode == 0 and not os.path.exists(lockf) and "another run" not in p.stdout,
-       "stale lock taken over and released: rc=%s" % p.returncode)
+       "stale lock taken over and released: rc=%s lock=%s out=%r" % (p.returncode, os.path.exists(lockf), p.stdout))
 
     p = subprocess.run([sys.executable, TOOL, "--bogus"], capture_output=True, text=True)
     ok(p.returncode == 2, "usage error exits 2")

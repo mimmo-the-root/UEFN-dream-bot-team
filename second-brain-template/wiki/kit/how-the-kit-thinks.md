@@ -110,7 +110,15 @@ The helper that writes the work never reviews it. Two others try to find what is
 
 ### You stay in charge, only where it matters
 
-The gate depends on **the price of undo**, not on how sure the helper feels. If a change can be undone in one click, it ships when the checks are green. If undoing it means cleaning up, it needs proof and a second opinion. If it cannot be undone at all (publishing, deleting), a person signs, and there is no score the helper can argue with. Reading is free. Changing is shown to you. Publishing needs your yes. Deleting never happens: things are parked in a safe folder, and you decide. You are the slowest and most valuable part of the system, so we put you only where a mistake cannot be taken back.
+The gate depends on **the price of undo**, not on how sure the helper feels. Reading is free. Changing is shown to you. Publishing needs your yes. Deleting never happens: things are parked in a safe folder, and you decide. The table is the rule:
+
+| Price of undo | Ship condition | Proof |
+|---|---|---|
+| One click | green checks are enough | acceptance PASS and read-back of the changed file |
+| Cleanup needed | green checks plus trace and a second opinion | expected / saw / dead ends, frozen artifact hash, independent reviewer PASS |
+| No undo (publish, delete, send, money) | owner decision only | explicit yes recorded in DECISIONS.md or the relay outbox |
+
+You are the slowest and most valuable part of the system, so we put you only where a mistake cannot be taken back.
 
 ### Everything is a file
 

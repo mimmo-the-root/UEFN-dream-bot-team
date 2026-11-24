@@ -388,13 +388,17 @@ def main(argv=None):
     lock = None
     if not args.dry_run:
         lock = acquire_lock(repo)
+        _LOCK_PATH[0] = lock
         if lock is None:
             print("integrate: another run is active")
             return 0
         _LOCK_PATH[0] = lock
     old_handlers = {}
     try:
-        for sg in (signal.SIGTERM, signal.SIGINT):
+        stop_signals = [signal.SIGTERM, signal.SIGINT]
+        if hasattr(signal, "SIGBREAK"):
+            stop_signals.append(signal.SIGBREAK)
+        for sg in stop_signals:
             old_handlers[sg] = signal.signal(sg, _terminate)
         if not args.dry_run:
             prune_stale(repo, log)

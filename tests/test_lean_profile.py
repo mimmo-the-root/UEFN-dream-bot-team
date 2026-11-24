@@ -21,5 +21,9 @@ for n in re.findall(r"kit-rules/(\d\d-[\w-]+\.md)", core):
 tpl = open(os.path.join(root, "project-template", "CLAUDE.md"), encoding="utf-8").read()
 missing = [n for n in re.findall(r"Claude/reference/rules/([\w-]+\.md)", tpl) if not os.path.isfile(os.path.join(root, "project-template", "Claude", "reference", "rules", n))]
 ok(not missing, "every project rule pointer has its file %s" % missing)
-ok(len(core) < 10000 and len(tpl) < 18000, "both CLAUDE.md stay short (%d, %d chars)" % (len(core), len(tpl)))
+nums = sorted(set(re.findall(r"kit-rules/(\d\d)-", core)))
+ok(nums == ["%02d" % n for n in range(1, 14)], "all 13 base rules stay reachable (%s)" % ",".join(nums))
+core_bytes = os.path.getsize(os.path.join(MEM, "CLAUDE.md"))
+ok(len(core.splitlines()) < 60 and core_bytes < 8192 and len(tpl) < 18000,
+   "root guide %d lines/%d bytes, template %d chars" % (len(core.splitlines()), core_bytes, len(tpl)))
 print("%d FAIL" % fails if fails else "ok lean profile"); sys.exit(1 if fails else 0)

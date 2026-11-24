@@ -7,7 +7,7 @@ Reads Claude/docs/GAME-SPEC.md, CONSTITUTION.md, PLAN.md and the Tasks table of 
 (at most 50). A conflict with the constitution is always CRITICAL. Exit 1 when something is CRITICAL or HIGH.
 Task rows keep the ROADMAP columns (ID | Feature | Status | Acceptance criteria | Priority | Release); the story, the order and
 the risk live in the Feature cell: [S1] the story, [P] can run in parallel, (after T-001, T-002) dependencies, [R1] reduces risk 1."""
-import datetime, os, re, sys
+import datetime, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -226,7 +226,24 @@ def check(d, stage="all", today=None):
     return F[:50]
 
 
+def post_edit_check():
+    try:
+        payload = json.load(sys.stdin)
+    except (ValueError, OSError):
+        return 0
+    tool_input = payload.get("tool_input") or {}
+    path = tool_input.get("file_path") or ""
+    if os.path.basename(path).lower() != "roadmap.md":
+        return 0
+    if not tasks(read(path)):
+        print("plan_check: ROADMAP.md has no T-NNN task row; open one before code")
+        return 2
+    return 0
+
+
 def main(argv):
+    if "--post-edit" in argv:
+        return post_edit_check()
     stage, today, args, i = "all", None, [], 0
     while i < len(argv):
         if argv[i] == "--stage": i += 1; stage = argv[i]

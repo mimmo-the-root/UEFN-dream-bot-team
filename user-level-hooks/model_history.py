@@ -86,6 +86,8 @@ def daily_history(date_str=None):
                 "failures": failures,
                 "tokens_in": tin,
                 "tokens_out": tout,
+                "cache_read": int(m.get("cache_read") or 0),
+                "cache_creation": int(m.get("cache_creation") or 0),
                 "median_ms": median_ms,
             })
     return rows

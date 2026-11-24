@@ -12,6 +12,50 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 COOLDOWN = 30 * 60   # seconds between two nudges
 MAX_SAME = 2         # nudges for the very same state of the project (if Claude could not finish it, do not insist)
+WEEK = 7 * 24 * 60 * 60
+
+
+def save_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+
+
+def never_rules(project):
+    path = os.path.join(project, "Claude", "docs", "NEVER.md")
+    try:
+        text = open(path, encoding="utf-8").read()
+    except OSError:
+        return []
+    rules = []
+    for line in text.splitlines():
+        if not line.startswith("| N-"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 4:
+            rules.append({"id": cells[0], "dead_end": cells[1], "trigger": cells[2], "instead": cells[3]})
+    return rules
+
+
+def repeated_line(project):
+    for rule in never_rules(project):
+        if rule["id"] == "N-001":
+            return "DEAD END %s: %s. %s" % (rule["id"], rule["dead_end"], rule["instead"])
+    return "DEAD END N-001: do not retry the same failed check unchanged; report once and stop."
+
+
+def weekly_due(project):
+    path = os.path.join(project, "Claude", "logs", "never-check.json")
+    try:
+        state = json.load(open(path, encoding="utf-8"))
+    except Exception:
+        state = {}
+    return time.time() - state.get("at", 0) >= WEEK
+
+
+def mark_weekly(project):
+    path = os.path.join(project, "Claude", "logs", "never-check.json")
+    save_json(path, {"at": time.time()})
 
 
 def main():
@@ -84,11 +128,13 @@ def main():
         return
     fp = verse_map.profile_fingerprint(project, mdir)
     same = st.get("n", 0) if st.get("fp") == fp else 0
-    if same >= MAX_SAME:
+    if same > MAX_SAME:
         return
-    os.makedirs(os.path.dirname(sp), exist_ok=True)
-    with open(sp, "w", encoding="utf-8") as f:
-        json.dump({"fp": fp, "at": time.time(), "n": same + 1}, f)
+    if same == MAX_SAME:
+        save_json(sp, {"fp": fp, "at": time.time(), "n": same + 1})
+        print(json.dumps({"decision": "block", "reason": repeated_line(project)}))
+        return
+    save_json(sp, {"fp": fp, "at": time.time(), "n": same + 1})
     what = []
     if pend:
         what.append("%d Verse file(s) changed or not read" % pend)
@@ -96,6 +142,9 @@ def main():
         what.append("%d project document(s) changed or not read" % pend_docs)
     if prof:
         what.append("the map blueprint is out of date")
+    if weekly_due(project):
+        what.append("weekly NEVER review (%d active dead-end rule(s))" % len(never_rules(project)))
+        mark_weekly(project)
     reason = ("LEARN (automatic, a release was just closed): " + "; ".join(what) + ". "
               "Do it now without asking and without a long preamble, then go back to the owner's work: follow `.claude/commands/learn-map.md` "
               "(code with `verse_map.py learn`, documents with `verse_map.py docs`, devices only if they changed, then the map blueprint, step 8). "

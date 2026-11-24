@@ -5,8 +5,9 @@ Looks at: LAB/relay/inbox, LAB/relay/running, LAB/logs/cod-activity.jsonl (writt
 LAB/plan/FEEDBACK-FROM-COD.md.
   - inbox empty                                  -> logs IDLE
   - something in running, or Cod active < --idle-min minutes ago -> busy, does nothing
-  - inbox has packages, running empty, no activity for --idle-min minutes -> starts ONE non-interactive run for the oldest package
-    (--run-cmd; {do} = the package "do:" text, {id} = package id, {file} = package path) and logs 'time | started pkg-N'
+  - inbox has packages, running empty, no activity for --idle-min minutes -> moves the oldest package to running/ and starts ONE
+    non-interactive run (--run-cmd; {do} = the package "do:" text, {id} = package id, {file} = package path) and logs 'started pkg-N'
+  - a real outbox/<id>.result.md for a running package -> moves that package to done/ and logs 'closed pkg-N'
 It never starts a second run within --idle-min minutes of its own last start. No answer from an owner is ever waited for.
 Also: counts classifier blocks (last hour) and idle minutes in LAB/logs/watchdog.log; after 3 blocks in one hour it appends one
 line to LAB/plan/PROBLEMS-FROM-COD.md (at most once per hour); writes LAB/plan/STATUS.md (max 15 lines).
@@ -36,6 +37,40 @@ def list_pkgs(d):
         return sorted(n for n in os.listdir(d) if os.path.isfile(os.path.join(d, n)) and n.lower().endswith(".md") and not n.startswith("."))
     except OSError:
         return []
+
+
+def result_for(lab, name):
+    outbox = os.path.join(lab, "relay", "outbox")
+    pid = os.path.splitext(name)[0]
+    try:
+        matches = sorted(n for n in os.listdir(outbox) if n.endswith(".result.md") and n.startswith(pid))
+    except OSError:
+        return ""
+    for n in matches:
+        text = read_text(os.path.join(outbox, n))
+        if text.strip():
+            return os.path.join(outbox, n)
+    return ""
+
+
+def close_finished(lab):
+    running = os.path.join(lab, "relay", "running")
+    done = os.path.join(lab, "relay", "done")
+    closed = []
+    for name in list_pkgs(running):
+        if result_for(lab, name):
+            os.makedirs(done, exist_ok=True)
+            os.replace(os.path.join(running, name), os.path.join(done, name))
+            closed.append(os.path.splitext(name)[0])
+    return closed
+
+
+def claim_package(lab, name):
+    inbox = os.path.join(lab, "relay", "inbox")
+    running = os.path.join(lab, "relay", "running")
+    path = os.path.join(running, name)
+    os.replace(os.path.join(inbox, name), path)
+    return path
 
 
 def read_text(p):
@@ -132,6 +167,7 @@ def start_run(cmd_template, pkg_path, cwd):
 
 def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None):
     now = time.time() if now is None else now
+    closed = [] if dry_run else close_finished(lab)
     inbox = list_pkgs(os.path.join(lab, "relay", "inbox"))
     running = list_pkgs(os.path.join(lab, "relay", "running"))
     act_path = os.path.join(lab, "logs", "cod-activity.jsonl")
@@ -153,28 +189,35 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None):
     if cod == "blocked" and not running and quiet_min >= idle_min:
         cod = "idle"
 
-    # idle minutes: time since the previous run counts only while Cod was idle at that run
     gap = min(max((now - float(st.get("last_run", now))) / 60.0, 0.0), idle_min) if st.get("last_run") else 0.0
     idle_total = int(st.get("idle_minutes", 0) or 0) + (int(round(gap)) if st.get("last_cod") == "idle" else 0)
 
-    action = ""
+    action = "closed " + ", ".join(closed) if closed else ""
     if not inbox:
-        action = "IDLE (inbox empty)"
+        part = "IDLE (inbox empty)"
+        action = (action + "; " if action else "") + part
     elif cod == "busy" or cod == "blocked":
-        action = "none (Cod %s)" % cod
+        part = "none (Cod %s)" % cod
+        action = (action + "; " if action else "") + part
     else:
-        pkg_path = os.path.join(lab, "relay", "inbox", inbox[0])
+        name = inbox[0]
         if dry_run:
-            action = "would start %s" % os.path.splitext(inbox[0])[0]
+            part = "would start %s" % os.path.splitext(name)[0]
+            action = (action + "; " if action else "") + part
         else:
             try:
+                pkg_path = claim_package(lab, name)
                 pid = start_run(run_cmd, pkg_path, os.path.dirname(os.path.abspath(lab)))
-                action = "started %s" % pid
+                part = "started %s" % pid
+                action = (action + "; " if action else "") + part
                 st["last_start"] = now
                 st["last_pkg"] = pid
                 cod = "busy"
+                inbox = list_pkgs(os.path.join(lab, "relay", "inbox"))
+                running = list_pkgs(os.path.join(lab, "relay", "running"))
             except Exception as e:
-                action = "START FAILED %s: %s" % (inbox[0], str(e)[:100])
+                part = "START FAILED %s: %s" % (name, str(e)[:100])
+                action = (action + "; " if action else "") + part
 
     line = "%s | %s | cod=%s inbox=%d running=%d quiet_min=%d blocks_1h=%d idle_min_total=%d" % (
         now_str(now), action, cod, len(inbox), len(running), min(int(quiet_min), 9999), blocks_1h, idle_total)

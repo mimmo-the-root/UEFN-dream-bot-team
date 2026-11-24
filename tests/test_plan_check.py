@@ -1,4 +1,4 @@
-import os, re, shutil, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 H = os.path.join(ROOT, "project-template", "Claude", "hooks")
 T = os.path.join(ROOT, "project-template", "Claude", "docs-template")
@@ -100,4 +100,47 @@ for name, words in (("game-plan", ("CONSTITUTION.md", "PLAN.md", "spec_check.py"
     for w in words:
         assert w.lower() in c.lower(), (name, w)
 assert "Sources consulted" in rd(ROOT, "user-level-commands", "game-plan.md") and "skills_lib.py patterns" in rd(ROOT, "user-level-commands", "game-plan.md")
+
+# post-edit: a ROADMAP without a task row is one line and exit 2; a real row is silent
+d = make(road="")
+road = os.path.join(d, "ROADMAP.md")
+pc_cmd = [sys.executable, os.path.join(H, "plan_check.py"), "--post-edit"]
+payload = lambda path: json.dumps({"tool_name": "Write", "tool_input": {"file_path": path}})
+p = subprocess.run(pc_cmd, input=payload(road), capture_output=True, text=True)
+assert p.returncode == 2 and len(p.stdout.strip().splitlines()) == 1 and "task row" in p.stdout, (p.returncode, p.stdout, p.stderr)
+open(road, "w", encoding="utf-8").write(rd(FX, "roadmap-chicken.md"))
+p = subprocess.run(pc_cmd, input=payload(road), capture_output=True, text=True)
+assert p.returncode == 0 and not p.stdout, (p.returncode, p.stdout, p.stderr)
+
+# the Edit/Write hook is wired in both settings files; removing either hook is detected
+def post_edit_cmds(data):
+    return [h.get("command", "") for block in data.get("hooks", {}).get("PostToolUse", [])
+            if "Edit" in block.get("matcher", "") for h in block.get("hooks", [])]
+
+
+def without(data, *needles):
+    clone = json.loads(json.dumps(data))
+    for block in clone.get("hooks", {}).get("PostToolUse", []):
+        if "Edit" in block.get("matcher", ""):
+            block["hooks"] = [h for h in block.get("hooks", []) if not any(n in h.get("command", "") for n in needles)]
+    return clone
+
+
+def has_formatter(cmds):
+    return any("format.py" in c or "docs-lint.ps1" in c for c in cmds)
+
+
+settings = (os.path.join(ROOT, "project-template", ".claude", "settings.json"),
+            os.environ.get("KIT_TEST_PROJECT_SETTINGS", r"C:\UEFN_Progetti\root_ai_lab\Content\.claude\settings.json"))
+for path in settings:
+    if not os.path.exists(path):
+        print("skip (project copy not on this machine):", path)
+        continue
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    cmds = post_edit_cmds(data)
+    assert has_formatter(cmds), ("formatter hook missing", path)
+    assert any("plan_check.py" in c for c in cmds), ("plan_check hook missing", path)
+    assert not has_formatter(post_edit_cmds(without(data, "format.py", "docs-lint.ps1")))
+    assert not any("plan_check.py" in c for c in post_edit_cmds(without(data, "plan_check.py")))
 print("ok")
