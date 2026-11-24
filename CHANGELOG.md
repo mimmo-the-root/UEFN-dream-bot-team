@@ -2,6 +2,8 @@
 
 ## v1.124.58 — Ibrido-0: router, telemetry and pipeline guardian
 
+- [feature] A release gate runs the suite before and after a cherry-pick, blocks a dropped test or a lowered baseline, checks the protected files and the release checks, and writes the baseline only with the planner flag (T-157).
+- [maintenance] Refreshed the kit wiki and the token baseline after the installed skills grew; no version change and no behaviour change (T-157).
 - [feature] Evidence first: the gate reports EXPECTED / SAW / DEAD ENDS and blocks a repeated result, trusted run traces, a durable never-list, a flow graph with frozen passed nodes, one undo-price table, and a short root guide with pointers (T-119..T-127).
 - [fix] The gate refuses inline code (python -c, node -e) and unsafe output paths on every OS; the console server and the post-update guardian install checks were repaired after the merge.
 - [feature] One model is pinned to each work package; the router can race two models and report the loser, and one tier table covers every skill and agent (T-021, T-023, T-024, T-037, T-039, T-050..T-052, T-077..T-080).

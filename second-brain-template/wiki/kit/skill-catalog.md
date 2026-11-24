@@ -92,6 +92,40 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `uefn-vfx-niagara` | Niagara systems and emitters: create, add and set modules, read and restore. |
 | `uefn-physics-mesh` | Static and skeletal meshes, physics assets and textures through the MCP, with the tools known to be refused or crash-prone. |
 
+## Design review, testing, art and motion
+
+| Skill | What it gives you |
+|---|---|
+| `art-bible` | Defines the visual rules for a UEFN or Fortnite island before asset production: silhouette, palette, shape language, surface treatment, UI tone and acceptance criteria. |
+| `asset-audit` | Audits a UEFN project's asset inventory for naming drift, duplicate or orphaned content, missing references, wrong folders and broken dependencies. |
+| `asset-authoring` | Creates and ships 3D assets with an integrated Blender-based authoring engine: hard-surface, sculpt, retopo, UV, PBR, rig, animation, QA and export to UEFN, UE, Unity, Godot, Roblox or print. |
+| `asset-optimization` | Checks a prop or material against the UEFN budget before import: triangle band, one material, simple collision, texture size, centimetre scale, LOD and an editor test. |
+| `balance-check` | Finds balance failures in a UEFN or Fortnite game — overpowered or useless options, broken progressions, dominant strategies and unfair rewards — and returns a short ranked list of fixes with a repeatable check. |
+| `blender` | Drives Blender through MCP for UEFN asset work: inspect the scene, run bpy operations, import and export FBX or glTF, set materials, UVs and collision, and route the many artistic sub-skills that depend on a clean Blender scene. |
+| `content-audit` | Compares what a game design document promises with what a UEFN project actually contains, finding announced modes, levels, characters, items or mechanics that are missing or only partially built. |
+| `game-design-review` | Runs a cross-discipline review of a UEFN or Fortnite game idea, prototype or design doc and turns vague feedback like flat, sluggish or unfair into a short, prioritized list of fixes. |
+| `islandsettings` | Sets the UEFN island session core: MaxPlayers, starting class, teams and spawn rules, with the hard pairing of one Player Spawn Pad per player slot. |
+| `localization` | Localizes UEFN islands: project settings, Export Localization PO files, auto and manual translation, L10N asset folders, and Verse or UMG text that can actually be translated. |
+| `metahuman` | Creates and assembles MetaHuman characters for UEFN: MetaHuman Creator, Mesh to MetaHuman, UEFN Export, NPC Spawner wiring, face and body animation, and groom performance. |
+| `motion-audit-plan` | Audits all UI motion in a UEFN project and writes prioritized, self-contained fix plans without changing source files. |
+| `motion-performance` | Diagnoses janky or frame-dropping UI motion in UEFN and returns the named cause, a bounded fix and the measurement that proves it. |
+| `motion-review` | Reviews existing UI motion in UEFN projects and returns ranked findings, concrete fixes and a clear verdict. |
+| `motion-vocabulary` | Turns a vague description of a motion effect into the precise term and close alternatives, then maps it to a UEFN implementation surface. |
+| `playtest-report` | Turns raw playtest notes, recordings or observations into a structured UEFN report with per-step evidence, severity, affected principle, concrete fix and a proof step for the next run. |
+| `playtester` | Runs real, observable playtests with one or more testers: a short step script, one action about every second, and recorded reactions from Fortnite, UEFN, UE or Godot builds. |
+| `prototype` | Tests a game idea with the cheapest throwaway build that can answer one design question, then returns an explicit PROCEED, PIVOT or KILL verdict. |
+| `review-all-gdds` | Cross-checks several UEFN design documents for contradictions, conflicting rules, dominant strategies, dependency gaps and drift from the island's core pillars. |
+| `scenegraph` | Creates and wires UEFN Scene Graph entities, components and Entity Prefabs from Verse, with read-back and authority checks. |
+| `security-audit` | Reviews a UEFN island for cheats, client-side trust, exploit paths, save or score manipulation and information leaks between players, with server-authority fixes. |
+| `soak-test` | Runs a longer UEFN session to find failures that a short smoke test misses: memory growth, FPS decay, repeated-spawn bugs, fatigue in the loop and late-session edge cases. |
+| `tester` | Runs the UEFN testing suite: device-graph simulation, Verse harness asserts and session probes that verify devices and logic without a manual playtest. |
+| `uefn-editor-automation` | Maps an installed Python automation package for UEFN to safe game-making tasks — level health, procedural arenas, asset organization, a Verse bridge and documented editor quirks — while keeping Epic's official MCP first. |
+| `ui-motion-decisions` | Decides whether an in-game UI moment should animate at all, then fixes its purpose, frequency, properties, curve and duration for UEFN screens. |
+| `ui-stress-test` | Stress-tests UEFN interface screens with realistic worst-case data and reports every break before fixing anything. |
+| `unreal-export` | Exports Blender assets to Unreal and UEFN with the compatibility details that matter: UCX collision naming, LODs, sockets, skeletal meshes, material slots and a post-import check. |
+| `vertical-slice` | Builds the smallest complete playable slice of a UEFN island — core loop, one area, one encounter, minimal UI and one reward — so the team can judge the real game before expanding content. |
+| `virtualpointer` | Adds cross-platform pointer input to UEFN with Verse Enhanced Input: TouchMapping, PointerSelect, PointerZoom, swipe and tap gestures, screen deprojection and world traces. |
+
 ## Where they live
 
 User-level skills are installed in `~/.claude/skills/<name>/`. The kit does not delete skills you added yourself. A project can override any agent by putting an agent with the same name in its own `.claude/agents/` folder; the project's version wins, only there.
