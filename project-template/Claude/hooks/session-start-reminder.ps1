@@ -180,9 +180,20 @@ if (Test-Path $consolePath) {
         } catch { Write-StartLog ("error while stopping the old server: " + $_.Exception.Message) }
 
         try {
-            Start-Process powershell -ArgumentList "-ExecutionPolicy Bypass -File `"$serverScript`"" -WindowStyle Hidden
+            # 2026-11-24: the full Python server comes first (it alone has /config, /architecture and every page route);
+            # the PowerShell server is only the fallback when Python or the .py is missing.
+            $serverPy = Join-Path $projectDir "Claude\hooks\agent-console-server.py"
+            $pyExe = $null; $pyPre = @()
+            if (Get-Command py -ErrorAction SilentlyContinue) { $pyExe = "py"; $pyPre = @("-3") } elseif (Get-Command python -ErrorAction SilentlyContinue) { $pyExe = "python" }
+            if ($pyExe -and (Test-Path $serverPy)) {
+                Start-Process $pyExe -ArgumentList ($pyPre + @("`"$serverPy`"")) -WorkingDirectory $projectDir -WindowStyle Hidden
+                Write-StartLog "starting the Python console server"
+            } else {
+                Start-Process powershell -ArgumentList "-ExecutionPolicy Bypass -File `"$serverScript`"" -WindowStyle Hidden
+                Write-StartLog "starting the PowerShell console server (Python not found)"
+            }
         } catch {}
-        Start-Sleep -Milliseconds 500  # give the fresh server a moment to bind before opening it
+        Start-Sleep -Milliseconds 1500  # give the fresh server a moment to bind before opening it
         try {
             $w2 = (Invoke-WebRequest -Uri "http://127.0.0.1:$port/whoami" -TimeoutSec 2 -UseBasicParsing).Content | ConvertFrom-Json
             Write-StartLog ("started new server: kit=[{0}] project=[{1}]" -f $w2.kit_version, $w2.project)
