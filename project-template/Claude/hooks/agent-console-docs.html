@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- kit-console-rev: 14 -->
+<!-- kit-console-rev: 15 -->
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1014,7 +1014,7 @@ function statusBucket(raw){
 // so directly ("MVP (bug-fixing, HIGH)"); otherwise a reference to BUGS.md or a B-\d+ id in
 // Priority/Acceptance criteria is the next-best signal. Anything else is treated as a feature.
 const KINDS = {feature: "⚙ feature", bug: "🐞 bug", audit: "🔍 audit", perf: "⏱ perf"};
-let KF = "all", KS = "cur";   // v1.124.59: KS = which releases the Tasks tab shows (the current one by default, or all)
+let KF = "all", KS = "all";   // v1.124.59: KS = which releases the Tasks tab shows (the current one by default, or all)
 function taskKind(row){
   const k = String(row.kind || "").trim().toLowerCase();
   if (KINDS[k]) return k;
@@ -1416,11 +1416,23 @@ async function renderStatusTasks(){
   if (KF !== "all") rows = rows.filter(r => taskKind(r) === KF);
   if (!allRows.length){ empty('No tasks yet. After the plan is approved, <code>/task-list</code> fills this table: one row per task with its status.'); return; }
   const trow = r => { const badge = taskBadge(r), pri = priorityPill(r.priority);
-    return '<tr data-id="' + escH((r.id || "").trim()) + '"><td style="white-space:nowrap;"><span class="sdot ' + statusBucket(r.status) + '" title="' + escH(String(r.status || "").slice(0, 160)) + '"></span><b>' + escH(r.id || "?") + '</b></td><td>' + escH((r.feature || "(untitled)").replace(/~~/g, "")) + ' <span class="tkind ' + taskKind(r) + '">' + KINDS[taskKind(r)] + '</span>' + (r.source ? ' <small style="color:var(--dim);">' + escH(r.source) + '</small>' : '') + (statusBucket(r.status) === "todo" || statusBucket(r.status) === "active" || statusBucket(r.status) === "blocked" ? ' ' + fixBtn([(r.id || "").trim()], "Fix this", false) : '') + pctBar(r) + '</td><td><span class="badge ' + badge.cls + '" title="' + escH(r.status || "") + '"><span class="dot"></span>' + escH(badge.label) + '</span></td><td><span class="pill ' + pri.cls + '">' + escH(pri.label) + '</span></td></tr>'; };
+    return '<tr data-id="' + escH((r.id || "").trim()) + '"><td style="white-space:nowrap;"><span class="sdot ' + statusBucket(r.status) + '" title="' + escH(String(r.status || "").slice(0, 160)) + '"></span><b>' + escH(r.id || "?") + '</b></td><td>' + escH((r.feature || "(untitled)").replace(/~~/g, "")) + ' <span class="tkind ' + taskKind(r) + '">' + KINDS[taskKind(r)] + '</span>' + (KS === "all" && r.release ? ' <span class="tkind" style="opacity:.75;">' + escH(r.release) + '</span>' : '') + (r.source ? ' <small style="color:var(--dim);">' + escH(r.source) + '</small>' : '') + (statusBucket(r.status) === "todo" || statusBucket(r.status) === "active" || statusBucket(r.status) === "blocked" ? ' ' + fixBtn([(r.id || "").trim()], "Fix this", false) : '') + pctBar(r) + '</td><td><span class="badge ' + badge.cls + '" title="' + escH(r.status || "") + '"><span class="dot"></span>' + escH(badge.label) + '</span></td><td><span class="pill ' + pri.cls + '">' + escH(pri.label) + '</span></td></tr>'; };
   const h2 = '<table class="datatable"><tr><th style="width:56px;">ID</th><th>Task</th><th style="width:150px;">Status</th><th style="width:70px;">Priority</th></tr>';
   const isOpenT = r => { const b = statusBucket(r.status); return b === "todo" || b === "active" || b === "blocked"; };
   const PER = 8, slides = [];
-  relOrder(groupByRelease(rows)).forEach(g => {
+  if (KS === "all"){
+    // All releases: ONE list, no release grouping. Order: in progress, blocked, to do, done (then priority, then id).
+    const RK = {active: 0, blocked: 1, todo: 2, done: 3}, relPos = {}; relOrder(groupByRelease(allRows)).forEach((g, i) => { relPos[g.name] = i; });
+    const flat = rows.slice().sort((x, y) => ((RK[statusBucket(x.status)] || 0) - (RK[statusBucket(y.status)] || 0)) || (rmRank(x) - rmRank(y)) || ((relPos[x.release] || 0) - (relPos[y.release] || 0)) || idNum(x.id) - idNum(y.id));
+    const c = {active: 0, blocked: 0, todo: 0, done: 0}; flat.forEach(r => { const bb = statusBucket(r.status); if (bb in c) c[bb]++; });
+    const P2 = 12, pg2 = Math.max(1, Math.ceil(flat.length / P2));
+    for (let k = 0; k < pg2; k++){
+      const part = flat.slice(k * P2, (k + 1) * P2), first = part.length ? statusBucket(part[0].status) : "", last = part.length ? statusBucket(part[part.length - 1].status) : "";
+      const NM = {active: "in progress", blocked: "blocked", todo: "to do", done: "done"};
+      slides.push({title: '<b>All releases</b> · ' + (first === last ? NM[first] : NM[first] + " → " + NM[last]) + ' · ' + (k * P2 + 1) + '-' + (k * P2 + part.length) + ' of ' + flat.length + (pg2 > 1 ? ' · page ' + (k + 1) + '/' + pg2 : ''), html: h2 + part.map(trow).join("") + '</table>'});
+    }
+  } else
+relOrder(groupByRelease(rows)).forEach(g => {
     const rs = g.rows.slice().sort((x, y) => (isOpenT(y) - isOpenT(x)) || (rmRank(x) - rmRank(y)) || idNum(x.id) - idNum(y.id));
     const d = rs.filter(r => statusBucket(r.status) === "done").length, open = rs.filter(isOpenT).length, pages = Math.max(1, Math.ceil(rs.length / PER));
     for (let k = 0; k < pages; k++){
@@ -1429,17 +1441,23 @@ async function renderStatusTasks(){
     }
   });
   const cur = (relOrder(groupByRelease(allRows))[0] || {rows: []}).rows;
-  const doing = cur.filter(r => statusBucket(r.status) === "active");
-  const openIds = cur.filter(r => (KF === "all" || taskKind(r) === KF) && (statusBucket(r.status) === "todo" || statusBucket(r.status) === "active" || statusBucket(r.status) === "blocked")).map(r => (r.id || "").trim()).filter(Boolean);
-  const fixAll = openIds.length ? ' ' + fixBtn(openIds, "Fix all " + openIds.length + " open" + (KF === "all" ? "" : " " + KF) + " in this release", true) : '';
+  const doing = (KS === "all" ? allRows : cur).filter(r => statusBucket(r.status) === "active");
+  const openIds = (KS === "all" ? allRows : cur).filter(r => (KF === "all" || taskKind(r) === KF) && (statusBucket(r.status) === "todo" || statusBucket(r.status) === "active" || statusBucket(r.status) === "blocked")).map(r => (r.id || "").trim()).filter(Boolean);
+  const fixAll = openIds.length ? ' ' + fixBtn(openIds, "Fix all " + openIds.length + " open" + (KF === "all" ? "" : " " + KF) + (KS === "all" ? " (all releases)" : " in this release"), true) : '';
   const waiting = allRows.filter(r => statusBucket(r.status) === "blocked" && /owner|\byou\b|your|manual|by hand|tuo|a mano/i.test(r.status || ""));
   const waitTxt = waiting.length ? ' <span style="color:var(--amber);">⏸ Waiting for you: ' + waiting.map(r => '<b>' + escH(r.id) + '</b>').join(", ") + '</span>' : '';
   const strip = '<div class="nowstrip">' + (doing.length ? '▶ In progress now: ' + doing.map(r => '<b>' + escH(r.id) + '</b> ' + escH((r.feature || "").replace(/~~/g, "").slice(0, 60))).join(" · ") : 'Nothing in progress right now.') + waitTxt + fixAll + '</div>';
   const cnt = k => (KS === "cur" ? curRows : allRows).filter(r => k === "all" || taskKind(r) === k).filter(isOpenT).length;
   const curName = (relOrder(groupByRelease(allRows))[0] || {}).name || "this release";
-  const scope = '<div class="kchips">' + [["cur", escH(curName) + " · " + curRows.filter(isOpenT).length + " open"], ["all", "All releases · " + allRows.filter(isOpenT).length + " open"]].map(x => '<button type="button" class="kchip' + (KS === x[0] ? " on" : "") + '" onclick="setKS(\'' + x[0] + '\')">' + x[1] + '</button>').join("") + '</div>';
+  const scope = '<div class="kchips">' + [["all", "All releases · " + allRows.filter(isOpenT).length + " open"], ["cur", escH(curName) + " · " + curRows.filter(isOpenT).length + " open"]].map(x => '<button type="button" class="kchip' + (KS === x[0] ? " on" : "") + '" onclick="setKS(\'' + x[0] + '\')">' + x[1] + '</button>').join("") + '</div>';
   const chips = '<div class="kchips">' + ["all"].concat(Object.keys(KINDS)).map(k => '<button type="button" class="kchip' + (KF === k ? " on" : "") + '" onclick="setKF(\'' + k + '\')">' + (k === "all" ? "All kinds" : KINDS[k]) + ' ' + cnt(k) + '</button>').join("") + '</div>';
-  el.innerHTML = strip + scope + chips + (slides.length ? slideBox("statusRel", slides) : '<div style="color:var(--dim);font-style:italic;padding:10px 0;">No ' + escH(KF) + ' tasks.</div>');
+  const bkt = {active: 0, blocked: 0, todo: 0, done: 0}; (KS === "cur" ? curRows : allRows).forEach(r => { const bb = statusBucket(r.status); if (bb in bkt) bkt[bb]++; });
+  const sumLine = '<div style="margin:6px 0;color:var(--dim);font-size:12.5px;"><b style="color:var(--text);">' + (KS === "cur" ? escH(curName) : "All releases") + '</b>: <span style="color:var(--green,#4ade80);">▶ ' + bkt.active + ' running</span> · <span style="color:var(--amber);">⏸ ' + bkt.blocked + ' blocked</span> · ○ ' + bkt.todo + ' to do · ✔ ' + bkt.done + ' done. The numbers on the type buttons below count what is still open (running + blocked + to do) in the same scope.</div>';
+  let outside = ""; try{ const L = lastSt || {}; const openT = allRows.filter(r => statusBucket(r.status) !== "done").map(r => JSON.stringify(r)).join(" ");
+    const nb = parseBugsBacklog(L.bugsRaw || "").filter(isBugOpen).filter(b => { const id = String(b.id || b[Object.keys(b)[0]] || "").trim(); return id && openT.indexOf(id) < 0; }).length;
+    const na = L.auditExists ? (L.auditOpen || 0) : 0;
+    if (nb || na) outside = '<div style="margin:2px 0 8px;color:var(--dim);font-size:12px;">Not in the roadmap (own tabs): ' + (nb ? nb + ' open bug' + (nb > 1 ? 's' : '') + ' in BUGS.md' : '') + (nb && na ? ' · ' : '') + (na ? na + ' open audit finding' + (na > 1 ? 's' : '') : '') + '. Turn them into roadmap tasks to run them.</div>'; }catch(e){}
+  el.innerHTML = strip + scope + sumLine + chips + outside + (slides.length ? slideBox("statusRel", slides) : '<div style="color:var(--dim);font-style:italic;padding:10px 0;">No ' + escH(KF) + ' tasks.</div>');
 }
 // v1.121: "Fix this" / "Fix all": two steps. Step 1 shows exactly what will be sent (the server builds it from the ids only); step 2 enqueues ONE relay command.
 function jsArr(ids){ return '[' + ids.map(i => "'" + String(i).replace(/[^A-Za-z0-9-]/g, "") + "'").join(",") + ']'; }
@@ -2331,7 +2349,7 @@ function jTabs(st, next){
   const nBugFree = (function(){ try{ const open = (st.tasks || []).filter(t => taskKind(t) === "bug" && statusBucket(t.status) !== "done" && statusBucket(t.status) !== "outOfScope").map(t => JSON.stringify(t)).join(" ");
     return parseBugsBacklog(st.bugsRaw || "").filter(isBugOpen).filter(b => { const id = String(b.id || b[Object.keys(b)[0]] || "").trim(); return !id || open.indexOf(id) < 0; }).length; }catch(e){ return 0; } })();
   const nCur = st.rel && st.rel.cur ? Math.max(0, st.rel.cur.total - st.rel.cur.done) : nRel;   // v1.124.59: the Tasks tab counts the current release, as its list does by default
-  const cnt2 = {bugs: nk("bug") + nBugFree, status: nCur, auditdoc: hasK("audit") ? nk("audit") : nAud, perf: nk("perf")};
+  const cnt2 = {bugs: nk("bug") + nBugFree, status: nRel, auditdoc: hasK("audit") ? nk("audit") : nAud, perf: nk("perf")};
   document.getElementById("pageTabs").innerHTML = SECOND.map(t => '<button class="tab' + (t[0]===curTab ? " on" : "") + '" role="tab" aria-selected="' + (t[0]===curTab) + '" data-t="' + t[0] + '">' + t[1] + (cnt2[t[0]] ? ' <span class="cnt">' + cnt2[t[0]] + '</span>' : '') + '</button>').join("");
   Array.prototype.forEach.call(document.querySelectorAll("#pageSteps .stp-b, #pageTabs .tab"), b => { b.onclick = () => { userPickAt = Date.now(); curTab = b.getAttribute("data-t"); try{ localStorage.setItem("docsTab", curTab); }catch(e){} jShow(); }; });
   document.getElementById("flowRow").classList.toggle("run", st.demoOn);
