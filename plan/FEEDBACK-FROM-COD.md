@@ -1,0 +1,1 @@
+OpenCode 2026-11-24 COMMITTED pkg-312 r1/pkg-312 68ccdb9 tests 214/214 acceptance REACHABILITY OK: 111 Done rows checked, 38 WARN without sha, all shas are ancestors of release/stable-1.124.58; pytest 4/4.
