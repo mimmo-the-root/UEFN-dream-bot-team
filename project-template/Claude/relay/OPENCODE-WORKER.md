@@ -23,3 +23,6 @@ You are the second worker of the Dream Bot Team. The planner (Claude) writes com
 - Cache: keep the beginning of every prompt identical between steps (same guide, same task text, same rules first, the new facts last) and do not rewrite earlier messages. Read big files with offsets instead of pasting them again. The console shows the cache totals; zero cache read over a whole task means this was not followed.
 - Heartbeat: write `outbox/HEARTBEAT-opencode.md` when you PICK UP a command (state: working, current: NNN) and again when you finish (state: idle). A heartbeat older than 10 minutes while a command is in running/ means you stopped without closing it.
 - Closing: a task is not finished at 80%. After the tests, run its acceptance command, write the result file, move the command to done/, and set the roadmap row with `task_status.py` (the gate step `--gate-pass` is the planner's: write `gate: pending` in the result file instead of leaving the row silent).
+
+## Release policy (added 2026-11-24)
+Never commit to the stable branch; work on your r1/pkg-NNN branch only. The path of a change, the protected files and the ratchet are in docs/RELEASE-POLICY.md (kit repo). Do not edit a protected file without the planner asking for it in the command.
