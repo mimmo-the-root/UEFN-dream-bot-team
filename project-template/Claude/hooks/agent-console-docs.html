@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- kit-console-rev: 15 -->
+<!-- kit-console-rev: 16 -->
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1455,7 +1455,7 @@ relOrder(groupByRelease(rows)).forEach(g => {
   const sumLine = '<div style="margin:6px 0;color:var(--dim);font-size:12.5px;"><b style="color:var(--text);">' + (KS === "cur" ? escH(curName) : "All releases") + '</b>: <span style="color:var(--green,#4ade80);">▶ ' + bkt.active + ' running</span> · <span style="color:var(--amber);">⏸ ' + bkt.blocked + ' blocked</span> · ○ ' + bkt.todo + ' to do · ✔ ' + bkt.done + ' done. The numbers on the type buttons below count what is still open (running + blocked + to do) in the same scope.</div>';
   let outside = ""; try{ const L = lastSt || {}; const openT = allRows.filter(r => statusBucket(r.status) !== "done").map(r => JSON.stringify(r)).join(" ");
     const nb = parseBugsBacklog(L.bugsRaw || "").filter(isBugOpen).filter(b => { const id = String(b.id || b[Object.keys(b)[0]] || "").trim(); return id && openT.indexOf(id) < 0; }).length;
-    const na = L.auditExists ? (L.auditOpen || 0) : 0;
+    const na = L.auditExists ? Math.max(0, (L.auditOpen || 0) - allRows.filter(r => taskKind(r) === "audit" && statusBucket(r.status) !== "done").length) : 0;
     if (nb || na) outside = '<div style="margin:2px 0 8px;color:var(--dim);font-size:12px;">Not in the roadmap (own tabs): ' + (nb ? nb + ' open bug' + (nb > 1 ? 's' : '') + ' in BUGS.md' : '') + (nb && na ? ' · ' : '') + (na ? na + ' open audit finding' + (na > 1 ? 's' : '') : '') + '. Turn them into roadmap tasks to run them.</div>'; }catch(e){}
   el.innerHTML = strip + scope + sumLine + chips + outside + (slides.length ? slideBox("statusRel", slides) : '<div style="color:var(--dim);font-style:italic;padding:10px 0;">No ' + escH(KF) + ' tasks.</div>');
 }
