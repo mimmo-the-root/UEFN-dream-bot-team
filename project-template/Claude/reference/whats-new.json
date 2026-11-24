@@ -5,12 +5,12 @@
    "title": "Ibrido-0: router, telemetry and pipeline guardian",
    "features": 13,
    "fixes": 2,
-   "other": 1,
+   "other": 2,
    "headlines": [
+    "[maintenance] Refreshed generated manual, kit stats and the token baseline after the installed skills grew; no",
     "Evidence first: the gate reports EXPECTED / SAW / DEAD ENDS and blocks a repeated result, trusted run traces, ",
     "The gate refuses inline code (python -c, node -e) and unsafe output paths on every OS; the console server and ",
-    "One model is pinned to each work package; the router can race two models and report the loser, and one tier ta",
-    "Run telemetry records the real provider and model; reports show busy windows, agents in flight, provider load,"
+    "One model is pinned to each work package; the router can race two models and report the loser, and one tier ta"
    ]
   },
   "1.124.57": {

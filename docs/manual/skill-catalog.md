@@ -84,6 +84,40 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `uefn-vfx-niagara` | Niagara systems and emitters: create, add and set modules, read and restore. |
 | `uefn-physics-mesh` | Static and skeletal meshes, physics assets and textures through the MCP, with the tools known to be refused or crash-prone. |
 
+## More installed skills
+
+| Skill | What it gives you |
+|---|---|
+| `art-bible` | Visual rules before asset production: silhouette, palette, shape language, surfaces and UI tone. |
+| `asset-audit` | Finds naming drift, duplicate or orphaned content and broken references before a publish. |
+| `asset-authoring` | Makes and ships 3D assets in the integrated Blender-based engine, with UEFN budget checks. |
+| `asset-optimization` | Checks triangles, materials, collision, textures, scale and LOD before an outside asset enters the map. |
+| `balance-check` | Finds overpowered or useless options, broken progressions and unfair rewards, then ranks fixes. |
+| `blender` | Drives Blender through MCP for UEFN asset work and routes the artistic sub-skills. |
+| `content-audit` | Compares the design document with what the island actually contains before a milestone review. |
+| `game-design-review` | Turns vague feedback like flat, sluggish or unfair into a short, prioritized fix list. |
+| `islandsettings` | Sets MaxPlayers, starting class, teams and spawn rules, with one spawn pad per slot. |
+| `localization` | Localizes UEFN text, PO files and UI copy that must survive republishing. |
+| `metahuman` | Creates and wires MetaHuman characters for UEFN, including animation and NPC Spawner setup. |
+| `motion-audit-plan` | Audits UI motion across a project and writes prioritized fix plans without changing source. |
+| `motion-performance` | Diagnoses stuttering UI motion and returns the named cause, a bounded fix and a proof step. |
+| `motion-review` | Reviews existing UI motion and returns ranked findings and a clear verdict. |
+| `motion-vocabulary` | Turns a vague description of an effect into a shared name and a UEFN implementation surface. |
+| `playtest-report` | Turns raw playtest notes into structured findings with evidence, severity and a proof step. |
+| `playtester` | Runs observable playtests with a step script and records what players actually see and do. |
+| `prototype` | Builds the cheapest throwaway build that answers one design question, with a PROCEED, PIVOT or KILL verdict. |
+| `review-all-gdds` | Cross-checks several design documents for contradictions, dependency gaps and drift. |
+| `scenegraph` | Creates and wires Scene Graph entities, components and prefabs from Verse with read-back checks. |
+| `security-audit` | Reviews multiplayer trust, cheats, exploit paths and score or save manipulation, with server-authority fixes. |
+| `soak-test` | Runs a longer session to find memory growth, FPS decay and late-session bugs. |
+| `tester` | Runs device-graph simulation, Verse harness asserts and session probes for fast repeatable evidence. |
+| `uefn-editor-automation` | Maps installed Python editor tooling to safe game-making tasks while keeping Epic's MCP first. |
+| `ui-motion-decisions` | Decides whether a UI moment should animate, then fixes its purpose and properties. |
+| `ui-stress-test` | Stress-tests screens with long names, empty lists, huge counts and localized labels. |
+| `unreal-export` | Exports Blender assets to Unreal and UEFN with UCX collision, LODs, sockets and a post-import check. |
+| `vertical-slice` | Builds the smallest complete playable slice so the team can judge the real game before expanding. |
+| `virtualpointer` | Adds cross-platform pointer input with TouchMapping, PointerSelect, PointerZoom and world traces. |
+
 ## Where they live
 
 User-level skills are installed in `~/.claude/skills/<name>/`. The kit does not delete skills you added yourself. A project can override any agent by putting an agent with the same name in its own `.claude/agents/` folder; the project's version wins, only there.
