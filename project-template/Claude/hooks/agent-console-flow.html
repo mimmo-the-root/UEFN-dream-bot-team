@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- kit-console-rev: 12 -->
+<!-- kit-console-rev: 13 -->
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -319,7 +319,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
 .arch .a-tr:hover,.arch .a-fl:hover{background:rgba(var(--acc,170,125,255),.10)}
 @keyframes aPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.35)}}
 .arch .a-ri .dot.on,.arch .a-ctl .live{animation:aPulse 2.2s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.arch .a-ri .dot.on,.arch .a-ctl .live,.arch .a-node{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){html:not(.motion-full) .arch .a-ri .dot.on,html:not(.motion-full) .arch .a-ctl .live,html:not(.motion-full) .arch .a-node{animation:none;transition:none}}
 </style>
 <div id="arch" class="arch">
   <div class="a-top">

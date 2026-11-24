@@ -19,7 +19,7 @@ for p in pages:
     ok(m is not None, "%s: problems-panel block present" % name)
     b = m.group(1) if m else ""
     for marker in ('"/problems"', '"/problems/handled"', '"X-Router-Action"', "line_id",
-                   "age_days", "Handled", "Problemi", "data-problems-tab", "d.open", "d.closed"):
+                   "age_days", "Handled", "Problems", "data-problems-tab", "d.open", "d.closed"):
         ok(marker in b, "%s: problems panel has %s" % (name, marker))
     cfg = re.search(r"<!-- config-tab:begin -->(.*?)<!-- config-tab:end -->", t, re.S)
     c = cfg.group(1) if cfg else ""
