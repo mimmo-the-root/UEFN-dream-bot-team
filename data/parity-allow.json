@@ -1,0 +1,7 @@
+{
+  "lab_only": [
+    "Claude/hooks/check_parity.py",
+    "Claude/hooks/tmp_check_cache.py",
+    "Claude/hooks/_tmp_router_usage_summary.py"
+  ]
+}
