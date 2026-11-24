@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- kit-console-rev: 14 -->
+<!-- kit-console-rev: 15 -->
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -446,6 +446,7 @@ function render(){
     var el=nodeEls[n.id],b=(P.nodes&&P.nodes[n.id])||{},bd=el.querySelector(".bd"),txt=b.badge||"";
     if(!txt&&ns.last[n.id])txt=ago(nowT()-ns.last[n.id])+" ago";
     bd.textContent=txt;bd.style.display=txt?"":"none";
+    var sp=el.querySelector("span"),lv=b.live||[];if(sp){sp.textContent=lv.length?lv.map(function(v){return v.provider+" · "+String(v.model).split("/").pop();}).join("  |  "):n.sub;sp.style.whiteSpace=lv.length?"normal":"";}
     el.classList.toggle("act",!!ns.act[n.id]);el.classList.toggle("dim",!!focus&&!focus[n.id]);el.classList.toggle("sel",!!sel&&sel.type==="node"&&sel.id===n.id);
     var nm=el.querySelector(".num");if(nm)nm.parentNode.removeChild(nm);
     if(nums[n.id]){var s=document.createElement("div");s.className="num";s.textContent=nums[n.id].join(",");if(nums[n.id].length>1)s.style.width="auto",s.style.padding="0 6px",s.style.borderRadius="10px";el.appendChild(s);}
@@ -475,6 +476,8 @@ function renderDetail(tracks){
   }else if(sel&&sel.type==="node"){
     var n=nodeById(sel.id);H=n?n.label:"Nodo";var b=(P.nodes&&P.nodes[sel.id])||{};
     h+='<div class="row"><div><span class="t">'+esc(n?n.sub:"")+'</span><br><b>'+esc(b.badge||"")+'</b></div></div>';
+    (b.live||[]).forEach(function(v){h+='<div class="row"><div class="t"><i class="dot on"></i></div><div><b>'+esc(v.provider)+' · '+esc(String(v.model).split("/").pop())+'</b><br><span class="mono">'+esc(v.worker)+' · command '+esc(v.cmd)+' · '+ago(v.age)+' ago'+(v.today?' · '+Math.round(v.today/1000)+'k tokens today':'')+((v.tokens_in||v.tokens_out)?' · in '+v.tokens_in+' out '+v.tokens_out+(v.tokens_cache?' cache '+v.tokens_cache:''):'')+'</span></div></div>';});
+    if((n&&(n.id==="free"||n.id==="opencode"))&&!(b.live||[]).length)h+='<div class="row"><div class="mono">No provider in use right now (no heartbeat in the last 5 minutes).</div></div>';
     var shown=0;tracks.forEach(function(t){t.events.forEach(function(e){if(e.node===sel.id)(P._ne=P._ne||[]).push(e);});});
     var ne=(P._ne||[]);P._ne=null;ne.sort(function(a,b){return b.t-a.t;});
     ne.slice(0,12).forEach(function(e){shown++;h+='<div class="row"><div class="t">'+hm(e.t)+'</div><div class="mono">'+esc(e.text)+'</div></div>';});

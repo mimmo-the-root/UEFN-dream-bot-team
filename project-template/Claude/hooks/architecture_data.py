@@ -257,6 +257,39 @@ def tracks(ev, now):
     return out[:12]
 
 
+def live_models(claude_dir, now, window=300):
+    """Providers and models really in use right now, from the worker heartbeats in plan/telemetry/events.jsonl.
+    Row: {"event":"worker_heartbeat","ts":ISO,"worker":"opencode","cmd":"330","provider":"nvidia","model":"minimax-m3.1","free":true,"tokens_in":N,"tokens_out":N,"tokens_cache":N};
+    a {"event":"worker_end","worker","cmd"} row closes that worker's command. A model is live when its newest heartbeat is at most `window` seconds old."""
+    latest = {}
+    for r in _jsonl(os.path.join(claude_dir, "plan", "telemetry", "events.jsonl"), 1500):
+        ev, t = r.get("event"), _epoch_iso(r.get("ts", ""))
+        if not t:
+            continue
+        if ev == "worker_end":
+            for k in [k for k, v in latest.items() if v["worker"] == r.get("worker") and v["cmd"] == str(r.get("cmd", ""))]:
+                del latest[k]
+        elif ev == "worker_heartbeat" and r.get("provider"):
+            latest[(r.get("worker"), r.get("provider"), r.get("model"))] = {
+                "worker": r.get("worker") or "?", "provider": r.get("provider"), "model": r.get("model") or "?", "cmd": str(r.get("cmd", "")),
+                "free": r.get("free") is not False, "t": t, "tokens_in": r.get("tokens_in") or 0, "tokens_out": r.get("tokens_out") or 0, "tokens_cache": r.get("tokens_cache") or 0}
+    out = []
+    for v in latest.values():
+        if 0 <= now - v["t"] <= window:
+            v = dict(v); v["age"] = int(now - v["t"]); out.append(v)
+    ft = {}
+    try:
+        for x in (json.loads(_read(os.path.join(claude_dir, "community", "free-tokens.json"), "{}") or "{}").get("by_provider") or []):
+            ft[(x.get("provider"), x.get("model"))] = x
+    except (ValueError, AttributeError):
+        pass
+    for v in out:
+        x = ft.get((v["provider"], v["model"]))
+        if x:
+            v["today"] = x.get("tokens_today") or ((x.get("tokens_in") or 0) + (x.get("tokens_out") or 0))
+    return sorted(out, key=lambda v: v["age"])
+
+
 def node_badges(claude_dir, reg, ev, now):
     rl = os.path.join(claude_dir, "relay")
 
@@ -290,9 +323,17 @@ def node_badges(claude_dir, reg, ev, now):
         "brain": reg["brain"]["status"][:28],
         "kit_repo": "v" + _read(os.path.join(claude_dir, "KIT-VERSION")).strip()[:12],
     }
+    lm = live_models(claude_dir, now)
+    oc = [v for v in lm if v["worker"] == "opencode"]
+    fr = [v for v in lm if v["free"]]
+    b["opencode"] = ("working %s · %s" % (oc[0]["cmd"], oc[0]["model"].split("/")[-1][:24])) if oc else ""
+    if fr:
+        b["free"] = "%d in use now" % len(fr)
     res = {}
     for k in set(b) | set(last):
         res[k] = {"badge": b.get(k, ""), "last": last.get(k, 0), "active": bool(last.get(k)) and now - last.get(k, 0) < 180}
+    res["free"]["live"] = fr
+    res["opencode"]["live"] = oc
     return res
 
 
