@@ -56,12 +56,14 @@ def _apply_update(L, tid, st, note, pct, gate_pass):
     return True, None
 
 def _reorder_rows(L):
-    """Keep T-rows ordered by status then id."""
-    idx = [i for i, l in enumerate(L) if re.match(r"\| T-\d+ \|", l)]
-    if idx and idx == list(range(idx[0], idx[-1] + 1)):
-        rows = [L[i] for i in idx]
-        rows.sort(key=lambda r: (RANK[bucket(r.split("|")[3])], int(re.search(r"T-(\d+)", r).group(1))))
-        L[idx[0]:idx[-1] + 1] = rows
+    """Keep T-rows ordered by status then id, even when other lines sit between them."""
+    idx = [i for i, l in enumerate(L) if re.match(r"\|\s*T-\d+\s*\|", l)]
+    if len(idx) < 2:
+        return
+    rows = [L[i] for i in idx]
+    rows.sort(key=lambda r: (RANK[bucket(r.split("|")[3])], int(re.search(r"T-(\d+)", r).group(1))))
+    for i, row in zip(idx, rows):
+        L[i] = row
 
 def _flag_on(flag="task_status_log"):
     """debug.<flag> in Claude/config/kit-settings.json; default on when the file or key is missing or broken."""

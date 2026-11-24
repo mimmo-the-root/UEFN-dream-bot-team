@@ -8,7 +8,7 @@ TASK_COLS = ["id", "feature", "status", "acceptance criteria", "priority", "rele
 TASK_COLS_OLD = TASK_COLS[:6]  # accepted until docs_migrate adds Kind and Source
 BUG_COLS = ["title", "severity", "status"]
 PHASE_COLS = ["id", "phase", "goal", "exit criteria", "status"]
-TASK_OK = re.compile(r"^(to do|todo|in progress|blocked|done|out of scope|da fare|in corso|bloccat\w*|fatto|fuori scope|wip|complet\w*|chiuso|closed|risolto|resolved)\b", re.I)
+TASK_OK = re.compile(r"^(to do|in progress|blocked|done|out of scope)\b", re.I)
 BUG_OK = re.compile(r"^(open|in progress|fixed|closed|done|resolved|wontfix|aperto|in corso|fatto|risolto|chiuso)\b", re.I)
 
 
@@ -29,12 +29,43 @@ def tables(text):
             i += 1
 
 
+def structural_problems(text):
+    """Catch T-rows outside the Tasks table and anything that breaks the Tasks table."""
+    out = []
+    lines = text.replace("\r\n", "\n").split("\n")
+    row = re.compile(r"^\|\s*T-\d+\s*\|")
+    idx = [i for i, l in enumerate(lines) if row.match(l)]
+    start = next((i for i, l in enumerate(lines) if re.match(r"^##\s+Tasks\s*$", l.strip(), re.I)), None)
+    if start is None:
+        for i in idx:
+            out.append("ROADMAP.md line %d: T-xxx row outside the Tasks table (no '## Tasks' section)" % (i + 1))
+        return out
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r"^##\s+", lines[i].strip())), len(lines))
+    inside = [i for i in idx if start < i < end]
+    for i in idx:
+        if i not in inside:
+            out.append("ROADMAP.md line %d: T-xxx row outside the Tasks table (move it under '## Tasks')" % (i + 1))
+    def breaks(i):
+        s = lines[i].strip()
+        return s and not s.startswith(("|", "#", "<!--"))
+    for a, b in zip(inside, inside[1:]):
+        if b > a + 1:
+            if any(breaks(j) for j in range(a + 1, b)):
+                out.append("ROADMAP.md line %d: paragraph breaks the Tasks table (non-table line between T-rows)" % (a + 2))
+            else:
+                out.append("ROADMAP.md line %d: T-rows under '## Tasks' are not contiguous; keep ONE unbroken table" % (a + 2))
+    if inside and inside[-1] + 1 < end and breaks(inside[-1] + 1):
+        out.append("ROADMAP.md line %d: paragraph breaks the Tasks table (non-table line follows the rows)" % (inside[-1] + 2))
+    return out
+
+
 def lint(project):
     out = []
     docs = os.path.join(project, "Claude", "docs")
     rp, bp = os.path.join(docs, "ROADMAP.md"), os.path.join(docs, "BUGS.md")
     if os.path.isfile(rp):
         t = open(rp, encoding="utf-8", errors="replace").read()
+        out += structural_problems(t)
         found, seen = 0, set()
         for line, head, rows in tables(t):
             if not any(re.match(r"^T-\d+", r.get("id", "")) for r in rows):
