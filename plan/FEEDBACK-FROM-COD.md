@@ -1,1 +1,2 @@
 OpenCode 2026-11-24 COMMITTED pkg-312 r1/pkg-312 68ccdb9 tests 214/214 acceptance REACHABILITY OK: 111 Done rows checked, 38 WARN without sha, all shas are ancestors of release/stable-1.124.58; pytest 4/4.
+OpenCode DECISION: a Done row passes check_done_reachable when at least one sha on the row is an ancestor of the release branch (a row can carry both a branch commit and the merge commit); a row with no reachable sha gets one FAIL line.
