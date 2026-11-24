@@ -51,3 +51,13 @@ python tests/run_all.py
 ```
 
 The tests use temp fixtures only. No real gate-result history exists yet, so every rate above is simulated data, not a measured project result. Once real state files are kept, run the same command without `--simulated`.
+
+## Gate rules wall (T-136)
+
+`tools/check_gate_rules.py` pins the gate constants to the newest dated line in `docs/DECISIONS.md` and re-checks the safety rules against `tools/gate.py`. A silent change to `MAX_FAILS` or `ALLOWED`, or any loosening of `python -c`, `node -e`, drive-letter paths or unsafe outputs, exits non-zero with a clear failure line.
+
+```
+python tools/check_gate_rules.py
+```
+
+`MAX_FAILS` is 3: a package gets up to two reworks; the third failure, or a repeated failure, blocks it and the rework history stays in the state file.
