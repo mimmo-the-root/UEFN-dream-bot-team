@@ -875,7 +875,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._send_json_status(503, {"ok": False, "error": "kit_config.py not found"})
             return self._send_json_bytes(json.dumps(_config_get(kc)).encode("utf-8"))
         if self.path.startswith("/config/history"):
-            from urllib.parse import urlparse, parse_qs
             kc = _kit_config_mod()
             if kc is None:
                 return self._send_json_status(503, {"ok": False, "error": "kit_config.py not found"})
@@ -883,7 +882,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             n = (qs.get("n") or [20])[0]
             return self._send_json_bytes(json.dumps(_config_history(kc, n)).encode("utf-8"))
         if self.path.startswith("/config/source"):
-            from urllib.parse import urlparse, parse_qs
             kc = _kit_config_mod()
             if kc is None:
                 return self._send_json_status(503, {"ok": False, "error": "kit_config.py not found"})

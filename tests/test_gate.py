@@ -36,11 +36,13 @@ with tempfile.TemporaryDirectory() as d:
     v, repeated = gate.gate(cs[1], st, cwd=d)
     check("same result twice blocks", v == "BLOCKED" and "repeated" in repeated)
     check("blocked stays blocked", gate.gate(cs[1], st, cwd=d)[0] == "BLOCKED")
-    check("counter in file", json.load(open(st))["T-2"]["fails"] == 2)
+    check("counter in file", json.load(open(st))["T-2"]["fails"] == 3)
     check("disallowed command fails", gate.gate(cs[2], st, cwd=d)[0] == "FAIL")
     check("different result first fail", gate.gate(cs[3], st, cwd=d)[0] == "FAIL")
     cs[3]["acceptance"] = "rm -rf /tmp/never"
-    check("different result escalates", gate.gate(cs[3], st, cwd=d)[0] == "BLOCKED")
+    check("different result second fail", gate.gate(cs[3], st, cwd=d)[0] == "FAIL")
+    cs[3]["acceptance"] = "rm -rf /tmp/never-again"
+    check("different result escalates at the third failure", gate.gate(cs[3], st, cwd=d)[0] == "BLOCKED")
     open(os.path.join(d, "o.txt"), "w").close()
     cs[1]["id"] = "T-9"
     cs[1]["acceptance"] = ok_cmd

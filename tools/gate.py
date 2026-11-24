@@ -20,7 +20,7 @@ import shlex
 import subprocess
 import sys
 
-MAX_FAILS = 2
+MAX_FAILS = 3
 ALLOWED = ("python", "python3", "node", "pytest")
 DEFAULT_TIER = "T2"
 
