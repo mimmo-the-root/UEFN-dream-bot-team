@@ -526,8 +526,13 @@ def restart_console(project):
                 if pid.isdigit():
                     subprocess.run(["taskkill", "/F", "/PID", pid], capture_output=True, timeout=10)
             time.sleep(0.6)
-            if os.path.isfile(server_ps1):
-                flags = 0x00000008 | 0x08000000  # DETACHED_PROCESS | CREATE_NO_WINDOW
+            flags = 0x00000008 | 0x08000000  # DETACHED_PROCESS | CREATE_NO_WINDOW
+            # 2026-11-24: the full Python server (it has /config, /architecture, every page route) comes first; the PowerShell
+            # server is only the fallback when Python is missing. Restarting the PowerShell one broke the Configuration page.
+            if os.path.isfile(server_py) and sys.executable:
+                subprocess.Popen([sys.executable, server_py], cwd=project, creationflags=flags, close_fds=True,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            elif os.path.isfile(server_ps1):
                 subprocess.Popen(["powershell", "-ExecutionPolicy", "Bypass", "-File", server_ps1],
                                  creationflags=flags, close_fds=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         else:
