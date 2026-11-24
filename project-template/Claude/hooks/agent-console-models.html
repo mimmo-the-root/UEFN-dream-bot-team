@@ -70,6 +70,7 @@ p,.hint,.desc,.sub{max-width:65ch;}
 .md-seg button.md-on{background:rgba(139,124,246,.2);color:var(--text)}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}::selection{background:var(--blue);color:#fff}
 .md-status{display:flex;align-items:center;gap:10px;margin-bottom:10px}.md-dot{width:10px;height:10px;border-radius:50%;background:var(--todo);position:relative;flex:none}
+.md-md .md-dot,.md-chip .md-dot{width:8px;height:8px;display:inline-block;vertical-align:middle;margin-right:4px;flex:none}.md-md .md-dot::after,.md-chip .md-dot::after{display:none!important}
 .md-dot.md-ok{background:var(--ok)}.md-dot.md-bad{background:var(--bad)}.md-dot.md-ok::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--ok);animation:ring 1.6s ease-out infinite}
 @keyframes ring{0%{transform:scale(.7);opacity:.8}100%{transform:scale(2.2);opacity:0}}
 .md-prov{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -88,7 +89,6 @@ p,.hint,.desc,.sub{max-width:65ch;}
 .md-wide{margin-top:14px}.md-m .md-mdot{display:inline-block;width:9px;height:9px;margin-right:8px;vertical-align:1px;background:var(--todo)}.md-m .md-mdot.md-ok{background:var(--ok)}.md-row .md-t span b{display:inline;font-weight:600;color:var(--text)}
 .md-fold{display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;color:inherit;cursor:pointer;font:inherit}.md-fold:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
 .md-caret{display:inline-block;color:var(--dim);transition:transform .2s;font-size:12px}.md-fold[aria-expanded="false"] .md-caret{transform:rotate(-90deg)}
-.md-provsum{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.md-provsum .md-chip{display:inline-flex;align-items:center;gap:6px}.md-provsum .md-dot{width:8px;height:8px}
 .md-m.md-box{padding:6px 10px;margin-top:6px;gap:2px 12px}.md-top{margin-bottom:14px}
 .md-avail{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px;margin:8px 0 6px;font-size:12px;color:var(--dim)}.md-avail b{font-size:18px;color:var(--text);font-variant-numeric:tabular-nums}
 .md-chip{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11.5px}.md-chip i{font-style:normal;color:var(--text);font-variant-numeric:tabular-nums}
@@ -119,6 +119,13 @@ p,.hint,.desc,.sub{max-width:65ch;}
   try { if (localStorage.getItem("kit-motion") === "full") document.documentElement.classList.add("motion-full"); } catch(e){}
 })();
 </script><!-- micro-life:end -->
+<style id="kit-header-unify">
+/* kit-header-unify v1: ONE header on every page: title row, then the menu row, then the page line */
+.termlines,.h,.top{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:8px!important;padding:14px 4px 12px!important;margin-bottom:12px!important}
+.termlines-side,.side{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;width:100%!important;max-width:100%!important;text-align:left!important}
+.top nav,.view-switch,.vs{display:inline-flex!important;flex-wrap:nowrap!important;max-width:100%!important}
+body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a.on,body .top nav a.on{padding:5px 12px!important;font-size:10px!important;letter-spacing:.5px!important;min-height:0!important}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -136,7 +143,7 @@ p,.hint,.desc,.sub{max-width:65ch;}
   <div class="md-row" style="flex-wrap:wrap"><div class="md-t"><b>How Cod works</b><span id="modeHelp"></span></div><div class="md-seg" id="def"><button data-v="free" title="Free models only: the plan is never used">Free</button><button data-v="paid" title="Your Claude plan only">Paid (plan)</button><button data-v="mixed" title="Plan first, then free models at the limit">Mixed (plan then free)</button><button data-v="safe" title="Work on free models, only the safety check uses your plan" style="font-size:10px;opacity:.8">Safe</button></div><span class="md-note" id="modeRemoteNote">Remote Control needs a plan login (Auto/Safe/Paid keep it; Free does not); --plan bypasses the router.</span></div>
   <div class="md-row" style="flex-wrap:wrap"><div class="md-t"><b>Safety check</b><span>Short: your messages + recent steps only.</span></div><div class="md-seg" id="safe"><button data-v="short">Short</button><button data-v="full">Full</button></div></div>
   <div class="md-msg" id="msg"></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px"><button class="md-fold" id="provFold" aria-expanded="true" aria-controls="provBody"><span class="md-caret">&#9662;</span><h2 style="margin:0">Providers and keys</h2></button><button class="md-btn md-pri" id="testKeys">Test keys</button></div><div class="md-provsum" id="provSum" hidden></div><div id="provBody"><div class="md-msg" id="testMsg"></div><div id="provs"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px"><button class="md-fold" id="provFold" aria-expanded="true" aria-controls="provBody"><span class="md-caret">&#9662;</span><h2 style="margin:0">Providers and keys</h2></button><button class="md-btn md-pri" id="testKeys">Test keys</button></div><div id="provBody"><div class="md-msg" id="testMsg"></div><div id="provs"></div>
   <p class="md-note">Keys are saved only on this PC, in <code>%USERPROFILE%\.dream-router\keys.env</code>, never in the kit or the project. The page shows only the last 4 characters.</p></div>
 </div>
 <div class="md-card card uholder"><div class="md-errhead" style="margin-top:0"><h2 style="margin:0">Models used in the last 72 hours <span id="month"></span></h2><div class="md-pager" id="mpager"></div></div><div class="md-avail" id="avail"></div><div class="md-list" id="list"><div class="md-empty">No model has worked yet.</div></div></div>
@@ -188,8 +195,7 @@ function renderProviders(p){
     post("/router/keys",{provider:b.dataset.del,key:""}).then(function(){say("Key removed for "+b.dataset.del+".");load()})}});
 }
 var MPAGE=0,MPER=8,PFOLD=false;try{PFOLD=localStorage.getItem("md-prov-fold")==="1"}catch(e){}
-function applyFold(){var b=$("provFold");b.setAttribute("aria-expanded",PFOLD?"false":"true");$("provBody").hidden=PFOLD;$("provSum").hidden=!PFOLD}
-function renderProvSum(p){$("provSum").innerHTML=p.map(function(x){var o=x.models_ok,b=x.models_bad;return '<span class="md-chip" title="'+esc(x.status)+'"><span class="md-dot md-'+(x.status==="ready"?"ok":(x.status==="paused"||x.status==="checking")?"":"bad")+'"></span>'+esc(x.label||x.name)+(typeof o==="number"?' <i><span class="md-dot md-ok"></span>'+esc(o)+' working</i>':'')+(typeof b==="number"?' <i><span class="md-dot md-bad"></span><span style="color:var(--bad)">'+esc(b)+' not working</span></i>':'')+'</span>'}).join("")}
+function applyFold(){var b=$("provFold");b.setAttribute("aria-expanded",PFOLD?"false":"true");$("provBody").hidden=PFOLD}
 function renderAvail(p){var c=p.filter(function(x){return typeof x.models_count==="number"}),tot=c.reduce(function(a,x){return a+x.models_count},0);
   $("avail").innerHTML=c.length?'<b>'+tot.toLocaleString()+'</b> models offered by '+c.length+' provider'+(c.length>1?'s':'')+' <span title="what each provider lists for your key right now; the router uses only the free ones">·</span> '+
     c.sort(function(a,b){return b.models_count-a.models_count}).map(function(x){return '<span class="md-chip">'+esc(x.label||x.name)+' <i>'+x.models_count.toLocaleString()+'</i></span>'}).join(" "):"Models offered by the providers: counted at the next key test."}
@@ -226,7 +232,7 @@ function load(){fetch(R+"/router/state").then(function(r){return r.json()}).then
       $("modeHelp").textContent=(HELP[st.settings.mode]||"")+" Applies to the next request."}
     if(st.plan&&st.plan.login_seen===false&&st.settings.mode==="auto"){$("stat").textContent="Your Claude plan login does not reach the router: in this mode the work is going to free models.";$("dot").className="md-dot md-bad"}
     else if(st.plan&&!st.plan.available&&st.settings.mode==="auto"){$("stat").textContent="Your plan is paused ("+st.plan.why+"): free models are working, Claude is tried again in "+Math.ceil(st.plan.resume_in/60)+" min."}
-    renderProviders(st.providers||[]);renderProvSum(st.providers||[]);renderAvail(st.providers||[]);var LN=st.learned;if(LN&&LN.tried&&$("avail")){$("avail").innerHTML+=' <span class="md-chip" title="free-provider models the router has tried and how many answered; about 1 request in 20 goes to a model never tried">learned: <i>'+LN.answering+'</i> answering of <i>'+LN.tried+'</i> tried (free providers only)</span>&nbsp;<a class="md-chip" href="#" id="histLink">history</a>';var HL=$("histLink");if(HL)HL.onclick=function(ev){ev.preventDefault();fetch(R+"/router/history?weeks=4",{method:"POST",headers:{"X-Router-Action":"1","Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json()}).then(function(d){if(!d||!d.text)return;var h=$("hist");if(!h){h=document.createElement("pre");h.id="hist";h.style.cssText="white-space:pre-wrap;overflow:auto;max-height:300px;margin-top:6px";$("avail").appendChild(h)}h.innerHTML=d.text}).catch(function(){})};}renderModels(st);
+    renderProviders(st.providers||[]);renderAvail(st.providers||[]);var LN=st.learned;if(LN&&LN.tried&&$("avail")){$("avail").innerHTML+=' <span class="md-chip" title="free-provider models the router has tried and how many answered; about 1 request in 20 goes to a model never tried">learned: <i>'+LN.answering+'</i> answering of <i>'+LN.tried+'</i> tried (free providers only)</span>&nbsp;<a class="md-chip" href="#" id="histLink">history</a>';var HL=$("histLink");if(HL)HL.onclick=function(ev){ev.preventDefault();fetch(R+"/router/history?weeks=4",{method:"POST",headers:{"X-Router-Action":"1","Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json()}).then(function(d){if(!d||!d.text)return;var h=$("hist");if(!h){h=document.createElement("pre");h.id="hist";h.style.cssText="white-space:pre-wrap;overflow:auto;max-height:300px;margin-top:6px";$("avail").appendChild(h)}h.innerHTML=d.text}).catch(function(){})};}renderModels(st);
     var Z=st.sizes;if(Z){var T=Z.system+Z.tools+Z.messages||1,pc=function(v){return Math.round(100*v/T)+"%"},cut=function(a,b){return "−"+Math.round(100-100*b/Math.max(1,a))+"%"};
       $("sizes").className="";var TT=(st.models||[]).reduce(function(a,m){return a+m.input+m.output},0),TR=(st.models||[]).reduce(function(a,m){return a+m.requests},0);
       var OFF=(st.providers||[]).reduce(function(a,p){return a+(p.models_count||0)},0),LN=st.learned||{};
@@ -525,8 +531,17 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
   function save(o){try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}}
   var box=document.createElement("div");box.id="khRoute";box.className="khr";
   box.innerHTML='<span class="khp" id="khPaid"><span class="d"></span>PAID <b id="khPaidN">0</b></span><span class="khp" id="khFree"><span class="d"></span>FREE <b id="khFreeN">0</b></span><span class="khm" id="khMode">router: reading&hellip;</span><span class="khs" id="khSeg"><button type="button" data-v="free" title="Free models only">Free</button><button type="button" data-v="paid" title="Your Claude plan only">Paid</button><button type="button" data-v="mixed" title="Plan first, then free">Mixed</button><button type="button" data-v="safe" title="Free work, plan safety checks" style="font-size:10px;opacity:.8">Safe</button></span><span class="khrnote" id="khRemote" style="font-size:10px;color:var(--dim)">Remote Control needs a plan login (Auto/Safe/Paid keep it; Free does not); --plan bypasses the router.</span><span id="khSince"></span><button type="button" id="khReset" title="Start the count again from now">&#8634; restart count</button>';
-  var kh=document.getElementById("kitHead");
-  if(kh&&kh.parentNode)kh.parentNode.insertBefore(box,kh.nextSibling);else{var host=document.querySelector("main,.wrap")||document.body;host.insertBefore(box,host.firstChild);}
+  /* kit-header-unify: the route strip always sits right under the island strip (kitHead), which sits right under the header.
+     It waits for kitHead (up to 10 s) instead of jumping to the top of the page when it is not built yet. */
+  var rTries=0;
+  (function placeRoute(){
+    var kh=document.getElementById("kitHead")||document.getElementById("islandTitle");
+    if(kh&&kh.parentNode){kh.parentNode.insertBefore(box,kh.nextSibling);return;}
+    if(++rTries<40){setTimeout(placeRoute,250);return;}
+    var vs=document.querySelector(".view-switch,.vs,nav"),an=vs&&vs.closest(".termlines,.hdrbar,.h,header,.top");
+    if(an&&an.parentNode){an.parentNode.insertBefore(box,an.nextSibling);return;}
+    var host=document.querySelector("main,.wrap")||document.body;host.insertBefore(box,host.firstChild);
+  })();
   var CUR=null;
   Array.prototype.forEach.call(box.querySelectorAll("#khSeg button"),function(b){b.onclick=function(){khSetMode(R,b.dataset.v,fetch).then(function(x){if(!x.ok){var m=document.getElementById("khMode");m.textContent="mode not changed: "+x.error;}poll();});};});
   /* v2: the router reports a ROLLING 72 h window, so totals can go down while new tokens come in (old hours drop out) and the old
@@ -891,7 +906,7 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
     Array.prototype.forEach.call(wrap.children,function(c){if(c===top||c===panel||c.tagName==="SCRIPT"||c.tagName==="STYLE")return;c.style.display=on?"none":"";});
     var app=document.getElementById("app");if(app&&app.parentNode!==wrap)app.style.display=on?"none":"";
     link.classList.toggle("on",on);if(on)load();}
-  function init(){var m=document.querySelector('a[href="agent-console-models.html"]');if(!m||document.querySelector("[data-config-tab]"))return;
+  function init(){var m=document.querySelector('a[href="agent-console-models.html"]');if(!m){if((init.t=(init.t||0)+1)<40)setTimeout(init,250);return;}if(document.querySelector("[data-config-tab]"))return;
     var a=document.createElement("a");a.href="#configurazione";a.setAttribute("data-config-tab","1");a.textContent="Configurazione";if(m.className&&m.className!=="on")a.className=m.className;
     a.onclick=function(e){e.preventDefault();open(!(panel&&panel.style.display==="block"));};m.parentNode.appendChild(a);if(location.hash==="#configurazione")open(true);}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,0);});else setTimeout(init,0);

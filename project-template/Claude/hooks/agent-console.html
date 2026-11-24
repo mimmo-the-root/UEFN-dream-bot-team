@@ -446,6 +446,13 @@ p,.hint,.desc,.sub{max-width:65ch;}
   try { if (localStorage.getItem("kit-motion") === "full") document.documentElement.classList.add("motion-full"); } catch(e){}
 })();
 </script><!-- micro-life:end -->
+<style id="kit-header-unify">
+/* kit-header-unify v1: ONE header on every page: title row, then the menu row, then the page line */
+.termlines,.h,.top{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:8px!important;padding:14px 4px 12px!important;margin-bottom:12px!important}
+.termlines-side,.side{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;width:100%!important;max-width:100%!important;text-align:left!important}
+.top nav,.view-switch,.vs{display:inline-flex!important;flex-wrap:nowrap!important;max-width:100%!important}
+body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a.on,body .top nav a.on{padding:5px 12px!important;font-size:10px!important;letter-spacing:.5px!important;min-height:0!important}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -2145,8 +2152,17 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
   function save(o){try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}}
   var box=document.createElement("div");box.id="khRoute";box.className="khr";
   box.innerHTML='<span class="khp" id="khPaid"><span class="d"></span>PAID <b id="khPaidN">0</b></span><span class="khp" id="khFree"><span class="d"></span>FREE <b id="khFreeN">0</b></span><span class="khm" id="khMode">router: reading&hellip;</span><span class="khs" id="khSeg"><button type="button" data-v="free" title="Free models only">Free</button><button type="button" data-v="paid" title="Your Claude plan only">Paid</button><button type="button" data-v="mixed" title="Plan first, then free">Mixed</button><button type="button" data-v="safe" title="Free work, plan safety checks" style="font-size:10px;opacity:.8">Safe</button></span><span class="khrnote" id="khRemote" style="font-size:10px;color:var(--dim)">Remote Control needs a plan login (Auto/Safe/Paid keep it; Free does not); --plan bypasses the router.</span><span id="khSince"></span><button type="button" id="khReset" title="Start the count again from now">&#8634; restart count</button>';
-  var kh=document.getElementById("kitHead");
-  if(kh&&kh.parentNode)kh.parentNode.insertBefore(box,kh.nextSibling);else{var host=document.querySelector("main,.wrap")||document.body;host.insertBefore(box,host.firstChild);}
+  /* kit-header-unify: the route strip always sits right under the island strip (kitHead), which sits right under the header.
+     It waits for kitHead (up to 10 s) instead of jumping to the top of the page when it is not built yet. */
+  var rTries=0;
+  (function placeRoute(){
+    var kh=document.getElementById("kitHead")||document.getElementById("islandTitle");
+    if(kh&&kh.parentNode){kh.parentNode.insertBefore(box,kh.nextSibling);return;}
+    if(++rTries<40){setTimeout(placeRoute,250);return;}
+    var vs=document.querySelector(".view-switch,.vs,nav"),an=vs&&vs.closest(".termlines,.hdrbar,.h,header,.top");
+    if(an&&an.parentNode){an.parentNode.insertBefore(box,an.nextSibling);return;}
+    var host=document.querySelector("main,.wrap")||document.body;host.insertBefore(box,host.firstChild);
+  })();
   var CUR=null;
   Array.prototype.forEach.call(box.querySelectorAll("#khSeg button"),function(b){b.onclick=function(){khSetMode(R,b.dataset.v,fetch).then(function(x){if(!x.ok){var m=document.getElementById("khMode");m.textContent="mode not changed: "+x.error;}poll();});};});
   /* v2: the router reports a ROLLING 72 h window, so totals can go down while new tokens come in (old hours drop out) and the old
@@ -2710,7 +2726,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     Array.prototype.forEach.call(wrap.children,function(c){if(c===top||c===panel||c.tagName==="SCRIPT"||c.tagName==="STYLE")return;c.style.display=on?"none":"";});
     var app=document.getElementById("app");if(app&&app.parentNode!==wrap)app.style.display=on?"none":"";
     link.classList.toggle("on",on);if(on)load();}
-  function init(){var m=document.querySelector('a[href="agent-console-models.html"]');if(!m||document.querySelector("[data-config-tab]"))return;
+  function init(){var m=document.querySelector('a[href="agent-console-models.html"]');if(!m){if((init.t=(init.t||0)+1)<40)setTimeout(init,250);return;}if(document.querySelector("[data-config-tab]"))return;
     var a=document.createElement("a");a.href="#configurazione";a.setAttribute("data-config-tab","1");a.textContent="Configurazione";if(m.className&&m.className!=="on")a.className=m.className;
     a.onclick=function(e){e.preventDefault();open(!(panel&&panel.style.display==="block"));};m.parentNode.appendChild(a);if(location.hash==="#configurazione")open(true);}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,0);});else setTimeout(init,0);
