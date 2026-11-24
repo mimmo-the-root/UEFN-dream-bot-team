@@ -10,7 +10,6 @@ def check(name, cond):
     print(("ok   " if cond else "FAIL ") + name)
     ok = ok and cond
 
-PY = '"%s"' % sys.executable
 with tempfile.TemporaryDirectory() as d:
     ok_script = os.path.join(d, "ok.py")
     fail_script = os.path.join(d, "fail.py")
@@ -18,8 +17,8 @@ with tempfile.TemporaryDirectory() as d:
         f.write("raise SystemExit(0)\n")
     with open(fail_script, "w", encoding="utf-8") as f:
         f.write("raise SystemExit(1)\n")
-    ok_cmd = "%s \"%s\"" % (sys.executable, ok_script)
-    fail_cmd = "%s \"%s\"" % (sys.executable, fail_script)
+    ok_cmd = "python ok.py"
+    fail_cmd = "python fail.py"
     plan = {"items": [
         {"id": "T-1", "command": ok_cmd},
         {"id": "T-2", "command": fail_cmd, "tier": "T1", "outputs": ["o.txt"]},

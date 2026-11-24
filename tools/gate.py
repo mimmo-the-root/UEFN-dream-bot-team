@@ -16,6 +16,7 @@ again: the rework history lives in the STATE json file.
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -71,6 +72,8 @@ def runnable(command):
         return None
     parts = [p[1:-1] if len(p) > 1 and p[0] == p[-1] and p[0] in ("'", '"') else p for p in parts]
     if not parts:
+        return None
+    if any(re.match(r"^[A-Za-z]:", p) or p.startswith(("/", "\\")) for p in parts):
         return None
     base = os.path.basename(parts[0]).lower()
     if base.endswith(".exe"):
