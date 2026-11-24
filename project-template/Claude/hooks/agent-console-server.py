@@ -56,7 +56,7 @@ import re
 import sys
 import time
 import urllib.request
-from urllib.parse import quote, unquote
+from urllib.parse import quote, unquote, urlparse, parse_qs
 import urllib.error
 from datetime import datetime, timezone, timedelta
 
@@ -659,6 +659,94 @@ def _config_set(kc, body):
     return 200, {"ok": True, "key": key, "old": old, "value": kc.get(key, PROJECT_DIR)}
 
 
+def _problems_data():
+    kc = _kit_config_mod()
+    if kc is None:
+        return {"ok": False, "error": "kit_config.py not found"}
+    import problems_summary
+    d = problems_summary.summarize(os.path.join(PROJECT_DIR, "plan"))
+    f = d.get("files", {}).get("PROBLEMS-FROM-COD.md", {})
+    return {"ok": True, "open": d.get("open", 0), "closed": d.get("closed", 0), "items": f.get("items", [])}
+
+
+def _problems_mark(line_id=None, line=None):
+    kc = _kit_config_mod()
+    if kc is None:
+        return 503, {"ok": False, "error": "kit_config.py not found"}
+    import problems_summary
+    target = line_id or line
+    if not target:
+        return 400, {"ok": False, "error": "line_id required"}
+    path = os.path.join(PROJECT_DIR, "plan", "PROBLEMS-FROM-COD.md")
+    return 200, {"ok": True, "marked": problems_summary.mark_handled(path, str(target))}
+
+
+def _debug_bundle_data():
+    kc = _kit_config_mod()
+    if kc is None:
+        return 503, {"ok": False, "error": "kit_config.py not found"}
+    import debug_bundle
+    out = os.path.join(PROJECT_DIR, "Claude", "logs", "debug-bundle-%s.zip" % datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
+    r = debug_bundle.build_bundle(PROJECT_DIR, out)
+    if not r.get("ok"):
+        return 500, {"ok": False, "error": r.get("error")}
+    return 200, {"ok": True, "zip": r["path"], "files": r.get("files", [])}
+
+
+def _config_history_data(qs):
+    kc = _kit_config_mod()
+    if kc is None:
+        return {"ok": False, "error": "kit_config.py not found"}
+    n = None
+    if "n" in qs:
+        try:
+            n = max(0, int(qs["n"][0]))
+        except (TypeError, ValueError):
+            n = None
+    return {"ok": True, "history": kc.history(n if n is not None else 10 ** 9, PROJECT_DIR)}
+
+
+def _config_source_data(key):
+    if not key:
+        return {"ok": False, "error": "key required"}
+    kc = _kit_config_mod()
+    if kc is None:
+        return {"ok": False, "error": "kit_config.py not found"}
+    return {"ok": True, "source": kc.source(key, PROJECT_DIR)}
+
+
+def _config_undo_data(kc, body):
+    key = body.get("key")
+    if not key:
+        return 400, {"ok": False, "error": "key required"}
+    try:
+        entry = kc.undo(key, PROJECT_DIR, confirm=body.get("confirm") is True)
+    except PermissionError as e:
+        return 409, {"ok": False, "error": str(e)}
+    if entry is None:
+        return 404, {"ok": False, "error": "no history for key"}
+    return 200, {"ok": True, "key": key, "undone": entry}
+
+
+def _config_reset_data(kc, body):
+    key = body.get("key")
+    scope = body.get("scope", "project")
+    if scope not in ("project", "global"):
+        return 400, {"ok": False, "error": "scope must be project or global"}
+    if not key:
+        return 400, {"ok": False, "error": "key required"}
+    try:
+        done = kc.reset(key, PROJECT_DIR, scope=scope, confirm=body.get("confirm") is True)
+    except PermissionError as e:
+        return 409, {"ok": False, "error": str(e)}
+    return 200, {"ok": True, "key": key, "value": kc.get(key, PROJECT_DIR), "source": kc.source(key, PROJECT_DIR), "reset": done}
+
+
+def cors_origin(origin, port):
+    allowed = ("http://127.0.0.1:%d" % port, "http://localhost:%d" % port)
+    return origin if origin in allowed else None
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass  # keep the terminal quiet — the browser polls this every second
@@ -666,7 +754,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def _send_json_bytes(self, body):
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        _cors = cors_origin(self.headers.get("Origin"), self.server.server_address[1])
+        if _cors:
+            self.send_header("Access-Control-Allow-Origin", _cors)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -677,6 +767,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if kc is None:
                 return self._send_json_status(503, {"ok": False, "error": "kit_config.py not found"})
             return self._send_json_bytes(json.dumps(_config_get(kc)).encode("utf-8"))
+        if self.path.startswith("/problems"):
+            return self._send_json_bytes(json.dumps(_problems_data()).encode("utf-8"))
+        if self.path.startswith("/config/history"):
+            return self._send_json_bytes(json.dumps(_config_history_data(parse_qs(urlparse(self.path).query))).encode("utf-8"))
+        if self.path.startswith("/config/source"):
+            key = (parse_qs(urlparse(self.path).query).get("key") or [""])[0]
+            return self._send_json_bytes(json.dumps(_config_source_data(key)).encode("utf-8"))
         if self.path.startswith("/log"):
             self._send_json_bytes(json.dumps(_read_jsonl(LOG_FILE)).encode("utf-8"))
         elif self.path.startswith("/api/token-ledger"):
@@ -695,7 +792,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body = text.encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
-            self.send_header("Access-Control-Allow-Origin", "*")
+            _cors = cors_origin(self.headers.get("Origin"), self.server.server_address[1])
+            if _cors:
+                self.send_header("Access-Control-Allow-Origin", _cors)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -707,7 +806,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             # content}, never a bare 404: a missing file is real, expected state for a fresh
             # project (no SPEC.md yet, etc.), not an error, so the response says so explicitly
             # instead of making the page's fetch() guess from an HTTP status code.
-            from urllib.parse import urlparse, parse_qs
             qs = parse_qs(urlparse(self.path).query)
             key = (qs.get("name") or [""])[0]
             filename = DOC_FILES.get(key)
@@ -737,7 +835,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body = text.encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
-            self.send_header("Access-Control-Allow-Origin", "*")
+            _cors = cors_origin(self.headers.get("Origin"), self.server.server_address[1])
+            if _cors:
+                self.send_header("Access-Control-Allow-Origin", _cors)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -814,7 +914,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self._send_json_bytes(json.dumps({"error": "%s" % e}).encode("utf-8"))
         elif self.path.startswith("/fab-file"):
             try:
-                from urllib.parse import urlparse, parse_qs
                 fc, root, lab = _fab_mod()
                 key = parse_qs(urlparse(self.path).query).get("key", [""])[0]
                 label, text = fc.read_product_file(root, key)
@@ -899,12 +998,73 @@ class Handler(http.server.BaseHTTPRequestHandler):
         code, res = _config_set(kc, body)
         self._send_json_status(code, res)
 
+    def _router_action_ok(self):
+        port = self.server.server_address[1]
+        return (self.headers.get("Origin") in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port)
+                and self.headers.get("X-Router-Action") == "1")
+
+    def _json_post_body(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > 65536:
+                return 413, None
+            body = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+            if not isinstance(body, dict):
+                raise ValueError("body must be a JSON object")
+            return None, body
+        except (ValueError, TypeError) as e:
+            return 400, {"ok": False, "error": str(e)}
+
     def do_POST(self):
-        if self.path.split("?")[0] == "/config":
+        path = self.path.split("?")[0]
+        if path == "/config":
             return self._config_post()
+        if path in ("/problems/handled", "/problems/mark"):
+            if not self._router_action_ok():
+                return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            if path == "/problems/mark":
+                line = (parse_qs(urlparse(self.path).query).get("line") or [None])[0]
+                code, res = _problems_mark(line=line)
+            else:
+                code, body = self._json_post_body()
+                if code:
+                    return self._send_json_status(code, body)
+                code, res = _problems_mark(line_id=body.get("line_id"))
+            return self._send_json_status(code, res)
+        if path == "/debug-bundle":
+            if not self._router_action_ok():
+                return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            code, res = _debug_bundle_data()
+            return self._send_json_status(code, res)
+        if path == "/config/undo":
+            if not self._router_action_ok():
+                return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            kc = _kit_config_mod()
+            if kc is None:
+                return self._send_json_status(503, {"ok": False, "error": "kit_config.py not found"})
+            code, body = self._json_post_body()
+            if code:
+                return self._send_json_status(code, body)
+            code, res = _config_undo_data(kc, body)
+            return self._send_json_status(code, res)
+        if path == "/config/reset":
+            if not self._router_action_ok():
+                return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            kc = _kit_config_mod()
+            if kc is None:
+                return self._send_json_status(503, {"ok": False, "error": "kit_config.py not found"})
+            code, body = self._json_post_body()
+            if code:
+                return self._send_json_status(code, body)
+            code, res = _config_reset_data(kc, body)
+            return self._send_json_status(code, res)
         if self.path.startswith("/quit"):  # v1.110: lets a newer fab_lab.py replace an out-of-date console of the same product
-            if self.client_address[0] not in ("127.0.0.1", "::1"):
-                return self._send_json_status(403, {"ok": False})
+            origin = self.headers.get("Origin")
+            port = self.server.server_address[1]
+            if (self.client_address[0] not in ("127.0.0.1", "::1")
+                    or origin not in ("http://127.0.0.1:%d" % port, "http://localhost:%d" % port)
+                    or self.headers.get("X-Router-Action") != "1"):
+                return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
             self._send_json_status(200, {"ok": True})
             import threading
             threading.Timer(0.3, lambda: os._exit(0)).start()

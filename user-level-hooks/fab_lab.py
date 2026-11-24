@@ -238,7 +238,8 @@ def _current_kit_version():
 def _quit_console(port):
     import urllib.request
     try:
-        urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:%d/quit" % port, data=b"{}", method="POST"), timeout=2).read()
+        headers = {"Origin": "http://127.0.0.1:%d" % port, "X-Router-Action": "1", "Content-Type": "application/json"}
+        urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:%d/quit" % port, data=b"{}", method="POST", headers=headers), timeout=2).read()
     except Exception:
         pass
 

@@ -7,7 +7,7 @@ wd = os.path.join(root, "tools", "watchdog.py")
 
 def mklab():
     lab = os.path.join(tempfile.mkdtemp(), "Claude")
-    for d in ("relay/inbox", "relay/running", "logs", "plan"):
+    for d in ("relay/inbox", "relay/running", "relay/outbox", "relay/done", "logs", "plan"):
         os.makedirs(os.path.join(lab, d))
     return lab
 
@@ -21,8 +21,13 @@ def old(p, minutes=60):
     os.utime(p, (t, t))
 
 
-def watchdog(lab, marker):
-    fake = '%s -c "import sys;open(sys.argv[1],\'w\').write(sys.argv[2])" %s {do}' % (sys.executable.replace("\\", "/"), marker.replace("\\", "/"))
+def watchdog(lab, marker, result=None):
+    py = sys.executable.replace("\\", "/")
+    if result is None:
+        fake = '%s -c "import sys;open(sys.argv[1],\'w\').write(sys.argv[2])" %s {do}' % (py, marker.replace("\\", "/"))
+    else:
+        fake = '%s -c "import sys;open(sys.argv[1],\'w\').write(sys.argv[2]);open(sys.argv[3],\'w\').write(\'done \'+sys.argv[4])" %s {do} %s {id}' % (
+            py, marker.replace("\\", "/"), result.replace("\\", "/"))
     r = subprocess.run([sys.executable, wd, "--lab", lab, "--run-cmd", fake], capture_output=True, text=True, timeout=30)
     assert r.returncode == 0, r.stderr
     return r.stdout
@@ -92,4 +97,17 @@ with open(os.path.join(lab, "logs", "cod-activity.jsonl"), "w") as f:
 watchdog(lab, m); watchdog(lab, m)
 pr = open(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md")).read()
 assert pr.count("watchdog |") == 1 and "3 classifier" in pr, pr
+
+# 6. a real result closes the running package; inbox falls to 0 and no second run starts
+lab = mklab(); m = os.path.join(lab, "marker.txt"); result = os.path.join(lab, "relay", "outbox", "300-a.result.md")
+pkg(lab, "inbox", "300-a.md", "do the job")
+watchdog(lab, m, result)
+assert wait_marker(m), "run not started for the queued package"
+assert "started 300-a" in log(lab) and "inbox=0" in log(lab), log(lab)
+assert os.path.isfile(result) and not os.listdir(os.path.join(lab, "relay", "inbox"))
+watchdog(lab, m)
+assert "closed 300-a" in log(lab), log(lab)
+assert os.path.isfile(os.path.join(lab, "relay", "done", "300-a.md"))
+assert not os.path.exists(os.path.join(lab, "relay", "running", "300-a.md"))
+assert all("inbox=0" in ln for ln in log(lab).splitlines() if "|" in ln), log(lab)
 print("test_watchdog: ok")

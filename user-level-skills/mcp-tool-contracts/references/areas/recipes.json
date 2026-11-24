@@ -1853,7 +1853,7 @@
   "ValkyrieToolset.DeviceToolset/GetBindingOptions": {
     "args": {
       "devicePath": {
-        "refPath": "{device}"
+        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.Device_Timer_V2_C_UAID_30C59915E3BAE40F03_1820704195"
       }
     },
     "needs": [
@@ -1866,7 +1866,7 @@
   "ValkyrieToolset.DeviceToolset/ListEventBindings": {
     "args": {
       "devicePath": {
-        "refPath": "{device}"
+        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.Device_Timer_V2_C_UAID_30C59915E3BAE40F03_1820704195"
       }
     },
     "needs": [
@@ -2515,7 +2515,7 @@
   "NiagaraToolsets.NiagaraToolset_System/GetSystemSummary": {
     "args": {
       "system": {
-        "refPath": "{niagara_system}"
+        "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
       }
     },
     "needs": [
@@ -2528,7 +2528,7 @@
   "NiagaraToolsets.NiagaraToolset_System/GetSystemCompileState": {
     "args": {
       "system": {
-        "refPath": "{niagara_system}"
+        "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
       }
     },
     "needs": [
@@ -2541,7 +2541,7 @@
   "NiagaraToolsets.NiagaraToolset_System/GetSystemDependencies": {
     "args": {
       "system": {
-        "refPath": "{niagara_system}"
+        "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
       }
     },
     "needs": [
@@ -2554,7 +2554,7 @@
   "NiagaraToolsets.NiagaraToolset_System/GetStackIssues": {
     "args": {
       "system": {
-        "refPath": "{niagara_system}"
+        "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
       }
     },
     "needs": [
@@ -2568,7 +2568,7 @@
     "args": {
       "emitterRef": {
         "system": {
-          "refPath": "{niagara_system}"
+          "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
         },
         "emitterName": "{emitter_name}",
         "scriptName": "",
@@ -2588,7 +2588,7 @@
     "args": {
       "emitterRef": {
         "system": {
-          "refPath": "{niagara_system}"
+          "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
         },
         "emitterName": "{emitter_name}",
         "scriptName": "",
@@ -2608,7 +2608,7 @@
     "args": {
       "moduleRef": {
         "system": {
-          "refPath": "{niagara_system}"
+          "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
         },
         "emitterName": "{emitter_name}",
         "scriptName": "EmitterUpdateScript",
@@ -2628,7 +2628,7 @@
     "args": {
       "stackInputRef": {
         "system": {
-          "refPath": "{niagara_system}"
+          "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
         },
         "emitterName": "{emitter_name}",
         "scriptName": "EmitterUpdateScript",
@@ -2650,7 +2650,7 @@
     "args": {
       "rendererRef": {
         "system": {
-          "refPath": "{niagara_system}"
+          "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
         },
         "emitterName": "{emitter_name}",
         "scriptName": "",
@@ -2855,7 +2855,7 @@
   "PhysicsToolsets.PhysicsAssetToolset/GetBodyNames": {
     "args": {
       "physicsAsset": {
-        "refPath": "{physics_asset}"
+        "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/PA_YuzuCrank_Pita.PA_YuzuCrank_Pita"
       }
     },
     "needs": [
@@ -2868,7 +2868,7 @@
   "PhysicsToolsets.PhysicsAssetToolset/GetBodyShapes": {
     "args": {
       "physicsAsset": {
-        "refPath": "{physics_asset}"
+        "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/PA_YuzuCrank_Pita.PA_YuzuCrank_Pita"
       },
       "boneName": "{bone}"
     },
@@ -2882,7 +2882,7 @@
   "PhysicsToolsets.PhysicsAssetToolset/GetConstraints": {
     "args": {
       "physicsAsset": {
-        "refPath": "{physics_asset}"
+        "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/PA_YuzuCrank_Pita.PA_YuzuCrank_Pita"
       }
     },
     "needs": [
@@ -2895,7 +2895,7 @@
   "PhysicsToolsets.PhysicsAssetToolset/GetBodyPhysicsMode": {
     "args": {
       "physicsAsset": {
-        "refPath": "{physics_asset}"
+        "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/PA_YuzuCrank_Pita.PA_YuzuCrank_Pita"
       },
       "boneName": "{bone}"
     },
@@ -2909,7 +2909,7 @@
   "PhysicsToolsets.PhysicsAssetToolset/GetBodyMassScale": {
     "args": {
       "physicsAsset": {
-        "refPath": "{physics_asset}"
+        "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/PA_YuzuCrank_Pita.PA_YuzuCrank_Pita"
       },
       "boneName": "{bone}"
     },
@@ -3677,7 +3677,7 @@
   "ValkyrieToolset.EntityToolset/ListComponentProperties": {
     "args": {
       "component": {
-        "refPath": "{entity}.transform_component_0"
+        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.LevelEntity.LevelEntity.simulation_entity_ikt4fa0kvzia_1819901392.transform_component_0"
       }
     },
     "needs": [
@@ -3731,7 +3731,7 @@
   "ValkyrieToolset.DeviceToolset/ListDeviceProperties#verse": {
     "args": {
       "device": {
-        "refPath": "{placed verse device}"
+        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.VerseDevice_C_UAID_30C59915E3BAE40F03_1794114192"
       }
     },
     "needs": [
@@ -3745,7 +3745,7 @@
   "ValkyrieToolset.DeviceToolset/GetDeviceProperties#verse": {
     "args": {
       "device": {
-        "refPath": "{placed verse device}"
+        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.VerseDevice_C_UAID_30C59915E3BAE40F03_1794114192"
       },
       "propertyNames": [
         "ProbeValue"
@@ -4437,7 +4437,7 @@
   "WidgetAnimationToolset.WidgetAnimationToolset/GetWidgetAnimationBindings": {
     "args": {
       "animation": {
-        "refPath": "{anim}"
+        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/WBP_McpTestFixture.WBP_McpTestFixture:FadeIn"
       }
     },
     "needs": [
@@ -6009,9 +6009,9 @@
     "args": {
       "emitterRef": {
         "system": {
-          "refPath": "{ns}"
+          "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
         },
-        "emitterName": "EmitA",
+        "emitterName": "OmnidirectionalBurst",
         "scriptName": "",
         "moduleName": "",
         "rendererIndex": -1,
@@ -6176,7 +6176,7 @@
   "ValkyrieToolset.EntityToolset/GetEntityTransform": {
     "args": {
       "entity": {
-        "refPath": "{entity}"
+        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.LevelEntity.LevelEntity.simulation_entity_ikt4fa0kvzia_1819901392"
       }
     },
     "needs": [
@@ -6224,10 +6224,10 @@
   },
   "GameplayTagsToolset.GameplayTagsToolset/ListTagsInSource": {
     "args": {
-      "tagSource": "/Game/Balance/GameplayTags/TrapTags"
+      "tagSource": "DefaultGameplayTags.ini"
     },
     "needs": [
-      "source name from GetTagInfo.source"
+      "ini file name accepted by GameplayTagsToolset, e.g. DefaultGameplayTags.ini; GetTagInfo.source is a content path and is not accepted"
     ],
     "writes": false,
     "cleanup": "",

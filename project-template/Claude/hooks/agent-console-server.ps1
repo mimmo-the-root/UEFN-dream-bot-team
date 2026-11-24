@@ -174,6 +174,7 @@ $State = [hashtable]::Synchronized(@{
     ServerStartedAt     = $serverStartedAt
     KitVersion          = $kitVersionAtStart
     TagsKnownFile       = $tagsKnownFile
+    Port                = $Port
     # Fortnite API in-memory caches (shared, mutable — same role as the old $script:* variables)
     MetricsMemCache     = $null
     MetricsMemCacheAt   = [datetime]::MinValue
@@ -193,7 +194,9 @@ $RequestHandler = {
 
     $request = $Context.Request
     $response = $Context.Response
-    $response.Headers.Add("Access-Control-Allow-Origin", "*")
+    $origin = $request.Headers["Origin"]
+    $allowed = @("http://127.0.0.1:$($State.Port)", "http://localhost:$($State.Port)")
+    if ($allowed -contains $origin) { $response.Headers.Add("Access-Control-Allow-Origin", $origin) }
 
     function Get-IslandCode {
         if (Test-Path $State.IslandCodeFile) {

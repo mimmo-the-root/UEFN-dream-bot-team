@@ -109,6 +109,10 @@ def kill_group(proc):
 def pid_alive(pid):
     if pid <= 0:
         return False
+    if os.name == "nt":
+        p = subprocess.run(["tasklist", "/FI", "PID eq %d" % pid, "/FO", "CSV", "/NH"],
+                           capture_output=True, text=True)
+        return str(pid) in p.stdout
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -163,8 +167,18 @@ def prune_stale(repo, log):
     git(repo, "worktree", "prune")
 
 
+_LOCK_PATH = [None]
+
+
 def _terminate(signum, frame):
-    raise SystemExit(128 + signum)
+    """Handle SIGTERM/SIGINT: stop the run and exit cleanly, releasing the lock."""
+    lockf = _LOCK_PATH[0]
+    if lockf:
+        try:
+            os.unlink(lockf)
+        except OSError:
+            pass
+    sys.exit(0)
 
 
 def run_tests(cmd, cwd, timeout):
@@ -370,12 +384,16 @@ def main(argv=None):
     lock = None
     if not args.dry_run:
         lock = acquire_lock(repo)
+        _LOCK_PATH[0] = lock
         if lock is None:
             print("integrate: another run is active")
             return 0
     old_handlers = {}
     try:
-        for sg in (signal.SIGTERM, signal.SIGINT):
+        stop_signals = [signal.SIGTERM, signal.SIGINT]
+        if hasattr(signal, "SIGBREAK"):
+            stop_signals.append(signal.SIGBREAK)
+        for sg in stop_signals:
             old_handlers[sg] = signal.signal(sg, _terminate)
         if not args.dry_run:
             prune_stale(repo, log)

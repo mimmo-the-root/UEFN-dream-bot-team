@@ -1,7 +1,7 @@
 # This folder is a seed, not live data
 
 `docs-template/` holds pristine, empty copies of `SPEC.md`, `STATUS.md`, `ROADMAP.md`, `BUGS.md`,
-`RETENTION-NOTES.md`, and `RELEASE-READINESS.md`. `Claude/SETUP-INSTRUCTIONS.md` (Phase 2, step 3)
+`RETENTION-NOTES.md`, `RELEASE-READINESS.md` and `NEVER.md`. `Claude/SETUP-INSTRUCTIONS.md` (Phase 2, step 3)
 copies these into the project's real `Claude/docs/` folder **once**, the first time a project is
 set up — and only if `Claude/docs/` doesn't already exist.
 

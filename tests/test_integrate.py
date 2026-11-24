@@ -118,10 +118,12 @@ try:
     git(repo, "checkout", "-q", "main")
     commit_on(repo, "r2/slow", "slow.txt", "s\n", "T-504: slow package", base="main")
 
+    logpath = os.path.join(base, "integrate1.log")
     def start(*extra):
         return subprocess.Popen([sys.executable, TOOL, "--repo", repo, "--target", "main", "--lab", lab,
-                                 "--test-cmd", slow_cmd] + list(extra), stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, text=True, env=env)
+                                 "--test-cmd", slow_cmd] + list(extra), stdout=open(logpath, "w"),
+                                 stderr=subprocess.STDOUT, text=True, env=env,
+                                 creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0)
 
     def wait_marker():
         t0 = time.time()
@@ -151,14 +153,23 @@ try:
     ok(open(lockf).read().strip() == str(p1.pid), "lock file holds the pid")
 
     t0 = time.time()
-    p2 = subprocess.run([sys.executable, TOOL, "--repo", repo, "--target", "main", "--lab", lab,
-                         "--test-cmd", slow_cmd], capture_output=True, text=True, env=env, timeout=20)
-    ok(p2.returncode == 0 and "integrate: another run is active" in p2.stdout and time.time() - t0 < 10,
+    sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+    import contextlib
+    import io
+    import integrate
+    p2out = io.StringIO()
+    with contextlib.redirect_stdout(p2out):
+        p2rc = integrate.main(["--repo", repo, "--target", "main", "--lab", lab,
+                               "--test-cmd", slow_cmd])
+    ok(p2rc == 0 and "integrate: another run is active" in p2out.getvalue() and time.time() - t0 < 10,
        "second concurrent run exits 0 at once")
     ok(open(lockf).read().strip() == str(p1.pid), "second run left the lock alone")
 
-    p1.send_signal(signal.SIGTERM)
-    p1.communicate(timeout=30)
+    if os.name == "nt":
+        p1.send_signal(signal.CTRL_BREAK_EVENT)
+    else:
+        p1.send_signal(signal.SIGTERM)
+    p1.wait(timeout=30)
     ok(not os.path.exists(lockf), "lock released after SIGTERM")
     ok(temp_leftovers() == [], "killed run leaves no temp dir")
     ok(git(repo, "worktree", "list").count("\n") == 1, "killed run leaves no worktree (only main and keep-wt)")
@@ -177,7 +188,7 @@ try:
     git(repo, "worktree", "remove", "--force", other)
     p = run(repo, lab, "--json")
     ok(p.returncode == 0 and not os.path.exists(lockf) and "another run" not in p.stdout,
-       "stale lock taken over and released: rc=%s" % p.returncode)
+       "stale lock taken over and released: rc=%s lock=%s out=%r" % (p.returncode, os.path.exists(lockf), p.stdout))
 
     p = subprocess.run([sys.executable, TOOL, "--bogus"], capture_output=True, text=True)
     ok(p.returncode == 2, "usage error exits 2")

@@ -363,21 +363,55 @@ def recent_models():
     for e in _read_json("usage-72h.json", {}).values():
         hs = [v for x, v in e.get("hours", {}).items() if int(x) > cut]
         if hs:
-            rows.append({"provider": e["provider"], "model": e["model"], "input": sum(v[0] for v in hs), "output": sum(v[1] for v in hs),
-                         "requests": sum(v[2] for v in hs), "errors": sum(v[3] for v in hs),
+            at = lambda i: sum((v[i] if len(v) > i else 0) for v in hs)
+            rows.append({"provider": e["provider"], "model": e["model"], "input": at(0), "output": at(1),
+                         "requests": at(2), "errors": at(3), "cache_read": at(4), "cache_creation": at(5),
                          "last": max(int(x) for x, v in e["hours"].items() if int(x) > cut) * 3600})
     return sorted(rows, key=lambda m: -(m["input"] + m["output"]))
 
 
-def record_usage(provider, model, tin, tout, ok=True):
+def _token_or_unknown(value):
+    if value is None:
+        return "unknown"
     try:
-        _record_usage(provider, model, tin, tout, ok)
+        return int(value)
+    except (TypeError, ValueError):
+        return "unknown"
+
+
+def record_run(provider, model, tin, tout, ok=True, cache_read=None, cache_creation=None):
+    try:
+        p = _path("telemetry/runs.jsonl")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        row = {
+            "ts": datetime.now().isoformat(timespec="seconds"),
+            "cmd": "router",
+            "area": "usage",
+            "models": [provider + "/" + model],
+            "model_source": "router",
+            "outcome": "done" if ok else "error",
+            "tokens_in": _token_or_unknown(tin),
+            "tokens_out": _token_or_unknown(tout),
+            "cache_read": _token_or_unknown(cache_read),
+            "cache_creation": _token_or_unknown(cache_creation),
+        }
+        with open(p, "a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(row, separators=(",", ":"), sort_keys=True) + "\n")
+    except (OSError, TypeError, ValueError):
+        pass
+
+
+def record_usage(provider, model, tin, tout, ok=True, cache_read=None, cache_creation=None):
+    try:
+        _record_usage(provider, model, tin, tout, ok, cache_read, cache_creation)
     except (StateReadError, OSError):
         pass   # better one call not counted than the owner's history overwritten
-    STATE["last"] = {"provider": provider, "model": model, "at": time.time(), "ok": ok}
+    STATE["last"] = {"provider": provider, "model": model, "at": time.time(), "ok": ok,
+                     "cache_read": cache_read, "cache_creation": cache_creation}
+    record_run(provider, model, tin, tout, ok, cache_read, cache_creation)
 
 
-def _record_usage(provider, model, tin, tout, ok=True):
+def _record_usage(provider, model, tin, tout, ok=True, cache_read=None, cache_creation=None):
     """1.124.58: the monthly file and the 72 hour file are updated independently. A damaged usage.json used to stop ALL
     counting silently (the Models page and the console chips froze); now it is kept aside as usage.json.bad-<time> and a
     new one is started, and a file that is only locked never blocks the 72 hour counters."""
@@ -387,13 +421,16 @@ def _record_usage(provider, model, tin, tout, ok=True):
             u = _read_json("usage.json", {"models": {}, "month": time.strftime("%Y-%m")}, keep=True)
             if u.get("month") != time.strftime("%Y-%m"):
                 u = {"models": {}, "month": time.strftime("%Y-%m"), "previous": u.get("models", {})}
-            m = u["models"].setdefault(k, {"provider": provider, "model": model, "input": 0, "output": 0, "requests": 0, "errors": 0})
+            m = u["models"].setdefault(k, {"provider": provider, "model": model, "input": 0, "output": 0, "requests": 0, "errors": 0,
+                                           "cache_read": 0, "cache_creation": 0})
             m["input"] += int(tin or 0)
             m["output"] += int(tout or 0)
             m["requests"] += 1
             if not ok:
                 m["errors"] += 1
             m["last"] = time.time()
+            m["cache_read"] = int(m.get("cache_read") or 0) + int(cache_read or 0)
+            m["cache_creation"] = int(m.get("cache_creation") or 0) + int(cache_creation or 0)
             _write_json("usage.json", u)
             STATE.pop("usage_error", None)
         except StateReadError as e:
@@ -412,7 +449,10 @@ def _record_usage(provider, model, tin, tout, ok=True):
         h, cut = str(int(time.time() // 3600)), int(time.time() // 3600) - RECENT_HOURS
         e = r.setdefault(k, {"provider": provider, "model": model, "hours": {}})
         b = e["hours"].setdefault(h, [0, 0, 0, 0])
+        while len(b) < 6:
+            b.append(0)
         b[0] += int(tin or 0); b[1] += int(tout or 0); b[2] += 1; b[3] += 0 if ok else 1
+        b[4] += int(cache_read or 0); b[5] += int(cache_creation or 0)
         for kk in list(r):
             r[kk]["hours"] = {x: v for x, v in r[kk]["hours"].items() if int(x) > cut}
             if not r[kk]["hours"]:
@@ -783,11 +823,17 @@ def to_anthropic(resp, req, routed):
     if stop_seq and stop == "end_turn":
         stop = "stop_sequence"
     u = resp.get("usage") or {}
+    details = u.get("prompt_tokens_details") or {}
+    cache_read = u.get("cache_read_input_tokens")
+    if cache_read is None and isinstance(details, dict):
+        cache_read = details.get("cached_tokens")
+    cache_creation = u.get("cache_creation_input_tokens")
     if not blocks:
         blocks.append({"type": "text", "text": ""})
     return {"id": "msg_" + uuid.uuid4().hex[:24], "type": "message", "role": "assistant", "model": routed,
             "content": blocks, "stop_reason": stop, "stop_sequence": stop_seq if stop == "stop_sequence" else None,
-            "usage": {"input_tokens": int(u.get("prompt_tokens") or 0), "output_tokens": int(u.get("completion_tokens") or 0)}}
+            "usage": {"input_tokens": int(u.get("prompt_tokens") or 0), "output_tokens": int(u.get("completion_tokens") or 0),
+                      "cache_read_input_tokens": int(cache_read or 0), "cache_creation_input_tokens": int(cache_creation or 0)}}
 
 
 def sse_events(msg):
@@ -1578,7 +1624,8 @@ def route(req):
               STATE.setdefault("timeouts", {}).pop(name + "/" + model, None)
               note_perf(name + "/" + model, True, int((time.time() - t0) * 1000))
               out = to_anthropic(resp, req, "%s/%s" % (name, model))
-              record_usage(name, model, out["usage"]["input_tokens"], out["usage"]["output_tokens"])
+              record_usage(name, model, out["usage"]["input_tokens"], out["usage"]["output_tokens"],
+                           cache_read=out["usage"].get("cache_read_input_tokens"), cache_creation=out["usage"].get("cache_creation_input_tokens"))
               if s.get("shadow_sampling") and shadow_sampling:  # T-039: off by default
                   _shadow_note(req, out, s)
               if s.get("bandit") and bandit_routing:
@@ -1847,7 +1894,8 @@ def forward_plan(handler, raw, model):
     finally:
         r.close()
     if handler.path.split("?")[0] == "/v1/messages":
-        record_usage("claude-plan", model or "claude", use.get(b"input_tokens", 0) + use.get(b"cache_read_input_tokens", 0) + use.get(b"cache_creation_input_tokens", 0), use.get(b"output_tokens", 0))
+        record_usage("claude-plan", model or "claude", use.get(b"input_tokens", 0), use.get(b"output_tokens", 0),
+                     cache_read=use.get(b"cache_read_input_tokens"), cache_creation=use.get(b"cache_creation_input_tokens"))
     return "done"
 
 

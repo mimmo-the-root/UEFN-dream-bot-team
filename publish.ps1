@@ -59,8 +59,22 @@ if (git tag --list $tag) {
   $tagCommit = (git rev-parse "$tag^{commit}").Trim()
   throw "Tag $tag already exists (on $($tagCommit.Substring(0,7))). If it points to an old commit: git tag -d $tag ; git push origin :refs/tags/$tag ; then run again. Otherwise raise the version."
 }
-Write-Host "[1/4] Tests passed. Staging files..."
-Run-Git add -A
+Write-Host "[1/4] Tests passed. Staging release paths only..."
+$allowed = @("CHANGELOG.md", "publish.ps1", "reset-lab.ps1", "tools", "tests", "user-level-hooks", "user-level-skills", "project-template", "second-brain-template", "docs")
+$changed = @(git diff --name-only --diff-filter=ACMR) + @(git ls-files --others --exclude-standard)
+$stage = @()
+foreach ($p in $changed) {
+  $norm = ($p -replace '\\', '/')
+  foreach ($a in $allowed) {
+    $prefix = ($a -replace '\\', '/')
+    if ($norm -eq $prefix -or $norm.StartsWith($prefix + '/', [System.StringComparison]::OrdinalIgnoreCase)) {
+      $stage += $norm
+      break
+    }
+  }
+}
+foreach ($p in ($stage | Select-Object -Unique)) { Run-Git add -- $p }
+Write-Host ("staged " + @($stage | Select-Object -Unique).Count + " release files; personal files outside release paths were left alone")
 git -c core.pager=cat diff --cached --quiet
 if ($LASTEXITCODE -ne 0) { Write-Host "[2/4] Committing..."; Run-Git commit -m ($title -replace [char]0x2014, "-") }
 Write-Host "[3/4] Pushing to GitHub (if nothing happens for a minute, look for a GitHub sign-in window behind this one)..."

@@ -76,6 +76,12 @@ every time this file's contents change. A single referenced file can't diverge f
 
 **Known "not built yet" error texts** — see `references/wire-after-build-errors.md` for the full list (exact strings from kit logs, MCP responses, uefn-lessons).
 
+## Contract: tag source for gameplay tags
+
+**Use:** `GameplayTagsToolset/ListTagsInSource` with an `.ini` source name such as `DefaultGameplayTags.ini`; a live call returns the tag list.
+**Don't use:** the content-path value from `GetTagInfo.source` (for example `/Game/Balance/GameplayTags/TrapTags`) or a bare source stem. Those answers are empty or report that the tag source does not exist.
+**Procedure:** if a tag lookup needs a source, pass the config file name. If a recipe still contains a `/Game/...` `tagSource`, treat it as a recipe defect and fix it before using it.
+
 ## Adding a new contract
 
 When a new MCP-tool gotcha gets discovered (a tool that seems right by name but doesn't do what's

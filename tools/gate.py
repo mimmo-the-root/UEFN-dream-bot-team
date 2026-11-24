@@ -8,8 +8,9 @@ Usage:
 A contract: id, inputs, outputs, acceptance (command), tier.
 check runs the acceptance command of a finished package (only if it starts with
 python/python3/node/pytest, no shell). Verdicts: PASS (exit 0), FAIL (exit 1),
-BLOCKED (exit 2). The 3rd failure of a package returns BLOCKED and a blocked
-package is never run again: the rework counter lives in the STATE json file.
+BLOCKED (exit 2). A failing contract reports EXPECTED, SAW and DEAD ENDS; the
+second identical result returns BLOCKED and a blocked package is never run
+again: the rework history lives in the STATE json file.
 --dry-run only prints the command.
 """
 import argparse
@@ -19,9 +20,34 @@ import shlex
 import subprocess
 import sys
 
-MAX_FAILS = 3
+MAX_FAILS = 2
 ALLOWED = ("python", "python3", "node", "pytest")
 DEFAULT_TIER = "T2"
+
+
+def feedback(contract, saw, dead_ends=()):
+    expected = contract["acceptance"] or "no acceptance command"
+    if contract.get("outputs"):
+        expected += "; outputs: " + ", ".join(contract["outputs"])
+    tried = "; ".join(dead_ends) if dead_ends else "none recorded"
+    return "EXPECTED: %s | SAW: %s | DEAD ENDS: %s" % (expected, saw, tried)
+
+
+def rework(state, task_id):
+    row = state.get(task_id)
+    if isinstance(row, dict):
+        return {"fails": int(row.get("fails") or 0), "seen": list(row.get("seen") or [])}
+    if isinstance(row, int):
+        return {"fails": row, "seen": []}
+    return {"fails": 0, "seen": []}
+
+
+def safe_output(path):
+    if not isinstance(path, str) or not path:
+        return False
+    if path.startswith(("/", "\\")) or os.path.isabs(path) or os.path.splitdrive(path)[0]:
+        return False
+    return ".." not in path.replace("\\", "/").split("/")
 
 
 def make_contract(item):
@@ -40,10 +66,16 @@ def build_contracts(plan):
 
 def runnable(command):
     try:
-        parts = shlex.split(command)
+        parts = shlex.split(command, posix=(os.name != "nt"))
     except ValueError:
         return None
-    if parts and parts[0] in ALLOWED:
+    parts = [p[1:-1] if len(p) > 1 and p[0] == p[-1] and p[0] in ("'", '"') else p for p in parts]
+    if not parts:
+        return None
+    base = os.path.basename(parts[0]).lower()
+    if base.endswith(".exe"):
+        base = base[:-4]
+    if base in ALLOWED and not any(p.lower() in ("-c", "-e") for p in parts[1:]):
         return parts
     return None
 
@@ -66,14 +98,17 @@ def save_state(path, state):
 def gate(contract, state_path, dry_run=False, cwd=None, timeout=120):
     """Return (verdict, detail). Updates the state file unless dry_run."""
     state = load_state(state_path)
-    fails = int(state.get(contract["id"], 0))
-    if fails >= MAX_FAILS:
-        return "BLOCKED", "already %d failures, no more reworks" % fails
+    row = rework(state, contract["id"])
+    if row["fails"] >= MAX_FAILS:
+        return "BLOCKED", feedback(contract, "already %d failures, no more reworks" % row["fails"], row["seen"])
     parts = runnable(contract["acceptance"])
     if dry_run:
         return "DRY-RUN", contract["acceptance"] + ("" if parts else "  (would NOT run: not an allowed command)")
     reason = None
-    if parts is None:
+    unsafe = [o for o in contract["outputs"] if not safe_output(o)]
+    if unsafe:
+        reason = "unsafe output paths: " + ", ".join(unsafe)
+    elif parts is None:
         reason = "acceptance not runnable (must start with python/python3/node/pytest)"
     else:
         try:
@@ -89,12 +124,17 @@ def gate(contract, state_path, dry_run=False, cwd=None, timeout=120):
             reason = "missing outputs: " + ", ".join(missing)
     if reason is None:
         return "PASS", "acceptance ok"
-    fails += 1
-    state[contract["id"]] = fails
+    same = reason in row["seen"]
+    dead = row["seen"][:]
+    row["fails"] += 1
+    row["seen"].append(reason)
+    state[contract["id"]] = row
     save_state(state_path, state)
-    if fails >= MAX_FAILS:
-        return "BLOCKED", "%s (failure %d of %d)" % (reason, fails, MAX_FAILS)
-    return "FAIL", "%s (failure %d of %d)" % (reason, fails, MAX_FAILS)
+    detail = feedback(contract, reason, dead)
+    suffix = " (failure %d of %d%s)" % (row["fails"], MAX_FAILS, ", repeated" if same else "")
+    if same or row["fails"] >= MAX_FAILS:
+        return "BLOCKED", detail + suffix
+    return "FAIL", detail + suffix
 
 
 def main(argv=None):

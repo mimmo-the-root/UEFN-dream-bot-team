@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- kit-console-rev: 7 -->
+<!-- kit-console-rev: 8 -->
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -691,6 +691,57 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
     var a=document.createElement("a");a.href="#configurazione";a.setAttribute("data-config-tab","1");a.textContent="Configurazione";if(m.className&&m.className!=="on")a.className=m.className;
     a.onclick=function(e){e.preventDefault();open(!(panel&&panel.style.display==="block"));};m.parentNode.appendChild(a);if(location.hash==="#configurazione")open(true);}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,0);});else setTimeout(init,0);
+})();
+</script>
+<script>
+(function(){
+  var panel=null;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function post(url){return fetch(url,{method:"POST",headers:{"Content-Type":"application/json","X-Router-Action":"1"},body:"{}"}).then(function(r){return r.json().catch(function(){return{ok:false,error:"HTTP "+r.status};});});}
+  function render(d){
+    var c=document.getElementById("probCounts"),box=document.getElementById("probItems");
+    if(!c||!box)return;
+    var items=d.items||[];
+    if(!items.length&&d.files)Object.keys(d.files).forEach(function(k){items=items.concat((d.files[k]||{}).items||[]);});
+    var open=d.open,closed=d.closed;
+    if(open===undefined){open=0;closed=0;items.forEach(function(it){if(it.status==="closed")closed++;else open++;});}
+    c.textContent="open: "+open+" / closed: "+closed;
+    box.textContent="";
+    items.forEach(function(it){
+      var row=document.createElement("div");row.className="cr";
+      var left=document.createElement("div"),right=document.createElement("div");
+      var age=it.age_days===null||it.age_days===undefined?"-":it.age_days+" days";
+      left.innerHTML="<b>"+esc(it.ref||it.line_id)+"</b> <span class=\"cd\">"+esc(it.status)+" · "+esc(age)+"</span><div class=\"cd\">"+esc(it.text||"")+"</div>";
+      if(it.status==="open"){
+        var b=document.createElement("button");b.className="sw";b.textContent="Handled";
+        b.onclick=function(){post("/problems/mark?line="+encodeURIComponent(it.line_id)).then(function(){load();});};
+        right.appendChild(b);
+      }
+      row.appendChild(left);row.appendChild(right);box.appendChild(row);
+    });
+  }
+  function load(){fetch("/problems").then(function(r){return r.json();}).then(render).catch(function(e){var c=document.getElementById("probCounts");if(c)c.textContent="problems unavailable: "+e;});}
+  function mount(force){
+    var p=document.getElementById("cfgPanel");
+    if(!p||p.style.display==="none")return;
+    var sec=document.getElementById("probSection");
+    if(!force&&p===panel&&sec&&sec.parentNode===p)return;
+    if(!sec||sec.parentNode!==p){
+      sec=document.createElement("div");sec.id="probSection";sec.className="cc";
+      sec.innerHTML="<h2>Problemi</h2><div class=\"cd\" id=\"probCounts\">open: - / closed: -</div><div id=\"probItems\"></div><button class=\"sw\" id=\"probBundle\">Export debug bundle</button> <span class=\"cd\" id=\"probBundleMsg\"></span>";
+      p.appendChild(sec);
+    }
+    panel=p;
+    var btn=document.getElementById("probBundle");
+    btn.onclick=function(){
+      var m=document.getElementById("probBundleMsg");m.textContent="creating...";
+      post("/debug-bundle").then(function(j){m.textContent=j&&(j.zip||j.path)?(j.zip||j.path):((j&&j.error)||"refused");}).catch(function(e){m.textContent=String(e);});
+    };
+    load();
+  }
+  document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("[data-config-tab]"))setTimeout(function(){mount(true);},0);},true);
+  if(window.MutationObserver)new MutationObserver(function(){mount(false);}).observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(function(){mount(false);},0);
 })();
 </script>
 <!-- config-tab:end -->
