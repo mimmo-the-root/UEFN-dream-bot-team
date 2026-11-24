@@ -2,6 +2,9 @@
 """relay_plan.py - what the mailbox worker does at this poll (1.124.47). No AI judgement: a fixed rule.
 
   python Claude/hooks/relay_plan.py            prints one JSON line: close / start / run_now / waiting / active
+  python Claude/hooks/relay_plan.py --worker opencode   the same plan for another worker (header `worker: opencode`;
+                                               no header = cod). One mailbox, one folder set, one plan per worker;
+                                               STOP stops all, STOP-<worker> stops one.
 
 - close:   commands in running/ whose result is already in outbox/ -> the worker does the shared steps (tests, version,
            CHANGELOG, commit when the command asks for them), moves them to done/, updates HEARTBEAT.
@@ -86,7 +89,14 @@ def num(name):
     return m.group(1) if m else None
 
 
-def plan(relay, project=None):
+def _worker(h):
+    """Which worker a command is for: header `worker: cod | opencode | ...`; no header = cod (the original worker)."""
+    return (h.get("worker") or "cod").strip().lower() or "cod"
+
+
+def plan(relay, project=None, worker="cod"):
+    """The plan of ONE worker. Commands of another worker are not listed (only counted in `other_workers`)."""
+    worker = (worker or "cod").strip().lower()
     if project is None:
         project = _project_for(relay)
     cfg = settings(project)
@@ -98,18 +108,23 @@ def plan(relay, project=None):
     outbox = os.path.join(relay, "outbox")
     results = {num(n) for n in (os.listdir(outbox) if os.path.isdir(outbox) else []) if n.endswith(".result.md")}
     done = {num(n) for n in ls("done")}
-    running = ls("running")
+    running = [n for n in ls("running") if _worker(header(os.path.join(relay, "running", n))) == worker]
     close = [n for n in running if num(n) in results]
     active = [n for n in running if num(n) not in results]
     out = {"close": close, "start": [], "run_now": None, "waiting": [], "active": active,
-           "max_parallel": max_parallel, "lab_permission_block": cfg["lab_permission_block"], "tiers": {}}
-    if os.path.isfile(os.path.join(relay, "STOP")):
-        out["waiting"].append("STOP: nothing starts")
-        return out
+           "max_parallel": max_parallel, "lab_permission_block": cfg["lab_permission_block"], "tiers": {},
+           "worker": worker, "other_workers": {}}
+    for stop in ("STOP", "STOP-" + worker):
+        if os.path.isfile(os.path.join(relay, stop)):
+            out["waiting"].append("%s: nothing starts" % stop)
+            return out
     free = max_parallel - len(active)
     serial_active = any(header(os.path.join(relay, "running", n)).get("parallel", "no") != "yes" for n in active)
     for n in ls("inbox"):
         h = header(os.path.join(relay, "inbox", n))
+        if _worker(h) != worker:
+            out["other_workers"][_worker(h)] = out["other_workers"].get(_worker(h), 0) + 1
+            continue
         out["tiers"][n] = _tier(h, project)
         need = [x for x in re.findall(r"\d{3}", h.get("after", "")) if x not in done]
         if need:
@@ -136,4 +151,10 @@ def plan(relay, project=None):
 
 
 if __name__ == "__main__":
-    print(json.dumps(plan(os.path.join(sys.argv[1] if len(sys.argv) > 1 else ROOT, "Claude", "relay"))))
+    args = sys.argv[1:]
+    who = "cod"
+    if "--worker" in args:
+        i = args.index("--worker")
+        who = args[i + 1] if i + 1 < len(args) else "cod"
+        del args[i:i + 2]
+    print(json.dumps(plan(os.path.join(args[0] if args else ROOT, "Claude", "relay"), worker=who)))

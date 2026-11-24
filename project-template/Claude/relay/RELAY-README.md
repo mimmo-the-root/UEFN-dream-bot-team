@@ -97,3 +97,10 @@ Claude Code stops at the 5-hour or the weekly limit and waits for a person. The 
 
 ## Start the worker (once per session)
 `/relay` in Claude Code, in the project. It reads this file and starts the polling loop. `/relay status` shows HEARTBEAT and the folders.
+
+## Workers: Cod and OpenCode use the same mailbox (2026-11-24)
+One mailbox, one set of folders (`inbox/`, `running/`, `done/`, `outbox/`), one number series. A command says who runs it with a header line `worker: cod | opencode` (no line = `cod`, so every old command keeps working).
+- Each worker runs `python Claude/hooks/relay_plan.py --worker <name>` at every poll (Cod: no flag) and sees only its own commands; the slots (`agents.max_parallel`) count per worker.
+- `STOP` stops every worker, `STOP-opencode` stops only OpenCode.
+- Heartbeat: Cod writes `outbox/HEARTBEAT.md`, OpenCode writes `outbox/HEARTBEAT-opencode.md` (same fields). The result of a command is `outbox/NNN-name.result.md` for both.
+- The rules of this file (one package at a time, never push, never delete, results in outbox, `after:` waits) are the same for both workers; OpenCode reads them in `Claude/relay/OPENCODE-WORKER.md`.

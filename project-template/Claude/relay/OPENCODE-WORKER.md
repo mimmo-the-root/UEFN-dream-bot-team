@@ -1,0 +1,18 @@
+# OpenCode worker - how OpenCode takes work from the mailbox
+You are the second worker of the Dream Bot Team. The planner (Claude) writes commands into `Claude/relay/inbox/`; a command with the header `worker: opencode` is yours. Read `Claude/relay/RELAY-README.md` first: its rules apply to you exactly as they do to Cod.
+
+## Your loop (every poll)
+1. If `Claude/relay/STOP` or `Claude/relay/STOP-opencode` exists: write HEARTBEAT-opencode `paused` and stop.
+2. Run `python Claude/hooks/relay_plan.py --worker opencode` and do what it prints: `close` first, then `start`, then `run_now`.
+3. Take ONE command at a time. Move it from `inbox/` to `running/`, do it in your own worktree (the command says which branch and base), write `Claude/relay/outbox/NNN-name.result.md`, move the command to `done/` only when its ACCEPTANCE is met with numbers.
+4. Rewrite `Claude/relay/outbox/HEARTBEAT-opencode.md` at every poll: state, last_poll, current, last_result, next_poll_in.
+5. Poll again after 30 s while something runs or waits, otherwise after 120 s.
+
+## Fixed rules
+- Work alone, never ask the owner; if unclear take the most reasonable reading and add one line `DECISION: ...` to `Claude/plan/FEEDBACK-FROM-COD.md` (shared feedback file, prefix the line with OpenCode).
+- Kit code lives in the kit repo `C:\UEFNDreamTeamBot`; never write in its main tree: `git worktree add C:\par-NNN -b r1/pkg-NNN release/stable-1.124.58`.
+- Never push, never publish, never bump the version, never delete (park in `_to_delete`), LF endings, small pathspec commits, tests use temporary folders only.
+- Status of the roadmap row: `python Claude/hooks/task_status.py T-NNN "In progress" "step" --pct N`; Done only with the gate (`--gate-pass`), as the command says.
+- A command that does not fit in 3 attempts: result `NOFIT: <reason> | SPLIT: <smaller packages>`, leave it in `running/` for the planner, take the next one.
+- Models: free first (tier of the command); paid only after 3 failures on the same step.
+- Report in the result: commit sha, branch, tests passed/total, the acceptance command and its output (2-4 lines).

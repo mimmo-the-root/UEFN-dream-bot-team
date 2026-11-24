@@ -87,3 +87,20 @@ test_max_parallel_setting_changes_slots()
 test_tier_by_task_kind_setting_changes_tier()
 test_lab_permission_block_setting_changes_start()
 print("ok relay_plan")
+
+
+# --- one mailbox, one plan per worker (header `worker:`; no header = cod)
+r2 = tempfile.mkdtemp(prefix="t-worker-")
+for d in ("inbox", "running", "done", "outbox"):
+    os.makedirs(os.path.join(r2, d))
+cmd("inbox", "010-a.md", base=r2)
+cmd("inbox", "011-b.md", base=r2, worker="opencode")
+cmd("inbox", "012-c.md", base=r2, worker="OpenCode")
+cmd("running", "013-r.md", base=r2, worker="opencode")
+pc = rp.plan(r2)
+po = rp.plan(r2, worker="opencode")
+assert pc["start"] == ["010-a.md"] and pc["worker"] == "cod" and pc["other_workers"] == {"opencode": 2}, pc
+assert po["start"] == ["011-b.md", "012-c.md"] and po["active"] == ["013-r.md"] and pc["active"] == [], (po, pc)
+open(os.path.join(r2, "STOP-opencode"), "w").write("x")
+assert rp.plan(r2, worker="opencode")["start"] == [] and rp.plan(r2)["start"] == ["010-a.md"], "STOP-<worker> stops one worker only"
+print("relay_plan worker ok")
