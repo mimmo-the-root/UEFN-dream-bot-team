@@ -1,0 +1,393 @@
+{
+ "version": 1,
+ "title": "Dream Bot Team — architettura",
+ "columns": [
+  {
+   "id": "actors",
+   "label": "Attori"
+  },
+  {
+   "id": "control",
+   "label": "Controllo"
+  },
+  {
+   "id": "hooks",
+   "label": "Hook e guardie"
+  },
+  {
+   "id": "orch",
+   "label": "Orchestrazione"
+  },
+  {
+   "id": "router",
+   "label": "Router e skill"
+  },
+  {
+   "id": "mcp",
+   "label": "MCP, UEFN e kit"
+  }
+ ],
+ "rows": 5,
+ "nodes": [
+  {
+   "id": "owner",
+   "label": "Owner",
+   "sub": "tu: decisioni e pubblicazione",
+   "kind": "actor",
+   "col": 0,
+   "row": 0,
+   "source": null
+  },
+  {
+   "id": "planner",
+   "label": "Planner",
+   "sub": "Claude cloud",
+   "kind": "actor",
+   "col": 0,
+   "row": 1,
+   "source": null
+  },
+  {
+   "id": "cod",
+   "label": "Cod",
+   "sub": "Claude Code su PC",
+   "kind": "actor",
+   "col": 0,
+   "row": 2,
+   "source": null
+  },
+  {
+   "id": "opencode",
+   "label": "OpenCode",
+   "sub": "worker 2",
+   "kind": "actor",
+   "col": 0,
+   "row": 3,
+   "source": null
+  },
+  {
+   "id": "console",
+   "label": "Console :8765",
+   "sub": "9 pagine",
+   "kind": "ctrl",
+   "col": 1,
+   "row": 0,
+   "source": "console"
+  },
+  {
+   "id": "relay",
+   "label": "Cartella relay",
+   "sub": "inbox · running · done",
+   "kind": "ctrl",
+   "col": 1,
+   "row": 1,
+   "source": "relay"
+  },
+  {
+   "id": "plan",
+   "label": "ROADMAP e plan/",
+   "sub": "TO-COD · NUDGE",
+   "kind": "data",
+   "col": 1,
+   "row": 2,
+   "source": "plan"
+  },
+  {
+   "id": "telemetry",
+   "label": "Telemetria",
+   "sub": "runs · events · ledger",
+   "kind": "data",
+   "col": 1,
+   "row": 3,
+   "source": "telemetry"
+  },
+  {
+   "id": "commands",
+   "label": "Comandi /",
+   "sub": "relay · audit · spec…",
+   "kind": "ctrl",
+   "col": 1,
+   "row": 4,
+   "source": "commands"
+  },
+  {
+   "id": "hook_session",
+   "label": "SessionStart",
+   "sub": "kit-sync · brain_brief",
+   "kind": "hook",
+   "col": 2,
+   "row": 0,
+   "source": "hooks:SessionStart"
+  },
+  {
+   "id": "hook_pre",
+   "label": "Guardie PreTool",
+   "sub": "heavy · lock · read",
+   "kind": "hook",
+   "col": 2,
+   "row": 1,
+   "source": "hooks:PreToolUse"
+  },
+  {
+   "id": "hook_post",
+   "label": "Controlli PostTool",
+   "sub": "lint · plan_check",
+   "kind": "hook",
+   "col": 2,
+   "row": 2,
+   "source": "hooks:PostToolUse"
+  },
+  {
+   "id": "hook_stop",
+   "label": "Hook Stop",
+   "sub": "claim_guard · bridge",
+   "kind": "hook",
+   "col": 2,
+   "row": 3,
+   "source": "hooks:Stop"
+  },
+  {
+   "id": "hook_resume",
+   "label": "Limiti e ripartenza",
+   "sub": "limit · busy · SessionEnd",
+   "kind": "hook",
+   "col": 2,
+   "row": 4,
+   "source": "hooks:StopFailure"
+  },
+  {
+   "id": "orchestrator",
+   "label": "Orchestratore",
+   "sub": "PM · Director’s Cut",
+   "kind": "orch",
+   "col": 3,
+   "row": 0,
+   "source": "orchestrator"
+  },
+  {
+   "id": "agents",
+   "label": "Agenti",
+   "sub": "coder · verse-dev · mcp-*",
+   "kind": "agent",
+   "col": 3,
+   "row": 1,
+   "source": "agents"
+  },
+  {
+   "id": "gate",
+   "label": "Gate",
+   "sub": "gate.py · max 3 giri",
+   "kind": "orch",
+   "col": 3,
+   "row": 2,
+   "source": "gate"
+  },
+  {
+   "id": "integ",
+   "label": "Integrazione",
+   "sub": "integrate.py · release",
+   "kind": "orch",
+   "col": 3,
+   "row": 3,
+   "source": "integ"
+  },
+  {
+   "id": "brain_agents",
+   "label": "Agenti second brain",
+   "sub": "librarian · scout · trainer",
+   "kind": "agent",
+   "col": 3,
+   "row": 4,
+   "source": "brain_agents"
+  },
+  {
+   "id": "skills",
+   "label": "Skill",
+   "sub": "uefn · genre · fortnite",
+   "kind": "skill",
+   "col": 4,
+   "row": 0,
+   "source": "skills"
+  },
+  {
+   "id": "router",
+   "label": "Router :8787",
+   "sub": "tier T1 · T2 · T3",
+   "kind": "router",
+   "col": 4,
+   "row": 1,
+   "source": "router"
+  },
+  {
+   "id": "free",
+   "label": "Provider gratuiti",
+   "sub": "Gemini · NVIDIA · Kilo",
+   "kind": "router",
+   "col": 4,
+   "row": 2,
+   "source": "providers"
+  },
+  {
+   "id": "paid",
+   "label": "Piano Claude",
+   "sub": "a pagamento, riserva",
+   "kind": "router",
+   "col": 4,
+   "row": 3,
+   "source": "paid"
+  },
+  {
+   "id": "brain",
+   "label": "Second brain",
+   "sub": "vault Obsidian · wiki",
+   "kind": "brain",
+   "col": 4,
+   "row": 4,
+   "source": "brain"
+  },
+  {
+   "id": "kit_repo",
+   "label": "Kit su GitHub",
+   "sub": "release · community",
+   "kind": "mcp",
+   "col": 5,
+   "row": 0,
+   "source": "kit_repo"
+  },
+  {
+   "id": "mcp",
+   "label": "unreal-mcp",
+   "sub": "server MCP",
+   "kind": "mcp",
+   "col": 5,
+   "row": 1,
+   "source": "mcp"
+  },
+  {
+   "id": "toolsets",
+   "label": "Toolset MCP",
+   "sub": "Editor · Verse · Widget",
+   "kind": "mcp",
+   "col": 5,
+   "row": 2,
+   "source": "toolsets"
+  },
+  {
+   "id": "uefn",
+   "label": "Editor UEFN",
+   "sub": "isola root_ai_lab",
+   "kind": "mcp",
+   "col": 5,
+   "row": 3,
+   "source": null
+  },
+  {
+   "id": "release_notes",
+   "label": "Note di release UEFN",
+   "sub": "sync settimanale → wiki",
+   "kind": "brain",
+   "col": 5,
+   "row": 4,
+   "source": null
+  }
+ ],
+ "flows": [
+  {
+   "id": "task",
+   "title": "Un task dalla roadmap a Done",
+   "sub": "Planner → relay → agente → gate → release",
+   "steps": [
+    "planner",
+    "relay",
+    "hook_pre",
+    "agents",
+    "gate",
+    "integ",
+    "plan"
+   ]
+  },
+  {
+   "id": "model",
+   "title": "Una chiamata a un modello",
+   "sub": "Agente → router → provider → telemetria",
+   "steps": [
+    "agents",
+    "router",
+    "free",
+    "telemetry"
+   ]
+  },
+  {
+   "id": "mcp",
+   "title": "Una chiamata MCP all’editor",
+   "sub": "Agente → guardie → unreal-mcp → toolset → UEFN",
+   "steps": [
+    "agents",
+    "hook_pre",
+    "mcp",
+    "toolsets",
+    "uefn",
+    "hook_post"
+   ]
+  },
+  {
+   "id": "skill",
+   "title": "Uso di una skill",
+   "sub": "Agente → skill → guardia di lettura → telemetria",
+   "steps": [
+    "agents",
+    "skills",
+    "hook_pre",
+    "telemetry"
+   ]
+  },
+  {
+   "id": "brain",
+   "title": "Second brain",
+   "sub": "Avvio sessione → vault → agenti brain → agente → vault",
+   "steps": [
+    "hook_session",
+    "brain",
+    "brain_agents",
+    "agents",
+    "hook_post",
+    "brain",
+    "release_notes"
+   ]
+  },
+  {
+   "id": "limit",
+   "title": "Limite di utilizzo raggiunto",
+   "sub": "Hook Stop → ripartenza → relay → agente",
+   "steps": [
+    "hook_stop",
+    "hook_resume",
+    "relay",
+    "agents"
+   ]
+  },
+  {
+   "id": "release",
+   "title": "Release stabile",
+   "sub": "Gate → integrazione → kit su GitHub → owner",
+   "steps": [
+    "gate",
+    "integ",
+    "kit_repo",
+    "owner"
+   ]
+  },
+  {
+   "id": "pipeline",
+   "title": "Ciclo dell’orchestratore",
+   "sub": "Orchestratore → relay → worker → gate",
+   "steps": [
+    "orchestrator",
+    "relay",
+    "cod",
+    "opencode",
+    "gate"
+   ]
+  }
+ ]
+}

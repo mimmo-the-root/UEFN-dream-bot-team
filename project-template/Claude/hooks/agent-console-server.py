@@ -1072,6 +1072,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._serve_html_file(STATS_HTML_PATH)
         elif self.path.startswith("/docs") or self.path.startswith("/agent-console-docs.html"):
             self._serve_html_file(DOCS_HTML_PATH)
+        elif self.path.split("?")[0] in ("/architecture", "/architecture.json"):
+            # Architecture page data: the map (architecture.json) plus the live registry and tracks.
+            try:
+                if ROOT not in sys.path:
+                    sys.path.insert(0, ROOT)
+                import architecture_data
+                _q = parse_qs(urlparse(self.path).query)
+                _w = int((_q.get("window") or ["21600"])[0])
+                self._send_json_bytes(json.dumps(architecture_data.payload(os.path.dirname(ROOT), since=max(60, min(_w, 604800))), ensure_ascii=False).encode("utf-8"))
+            except Exception as e:
+                self._send_json_bytes(json.dumps({"error": "architecture data failed: %s" % e}).encode("utf-8"))
         elif self.path.startswith("/flow") or self.path.startswith("/agent-console-flow.html"):
             self._serve_html_file(FLOW_HTML_PATH)
         elif self.path.startswith("/agent-console.html") or self.path == "/" or self.path.startswith("/?"):

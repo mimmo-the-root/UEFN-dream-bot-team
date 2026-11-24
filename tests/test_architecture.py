@@ -1,0 +1,86 @@
+"""Architecture page: the map file is consistent, the live data is rebuilt from the logs, the page and the server route exist."""
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HOOKS = os.path.join(ROOT, "project-template", "Claude", "hooks")
+sys.path.insert(0, HOOKS)
+import architecture_data as ad
+
+checks = []
+m = json.load(open(os.path.join(HOOKS, "architecture.json"), encoding="utf-8"))
+ids = [n["id"] for n in m["nodes"]]
+checks.append(("node ids are unique", len(ids) == len(set(ids))))
+checks.append(("every node sits inside the grid", all(0 <= n["col"] < len(m["columns"]) and 0 <= n["row"] < m["rows"] for n in m["nodes"])))
+checks.append(("no two nodes share a cell", len({(n["col"], n["row"]) for n in m["nodes"]}) == len(ids)))
+checks.append(("every flow step is a known node", all(s in ids for f in m["flows"] for s in f["steps"])))
+checks.append(("every flow has at least 3 steps", all(len(f["steps"]) >= 3 for f in m["flows"])))
+for need in ("brain", "brain_agents", "hook_session", "hook_pre", "agents", "skills", "router", "mcp", "toolsets", "relay", "gate", "opencode", "cod", "planner"):
+    checks.append(("map has node " + need, need in ids))
+checks.append(("a second brain flow exists", any(f["id"] == "brain" for f in m["flows"])))
+
+# live data from a synthetic project
+tmp = tempfile.mkdtemp()
+_old_home = {k: os.environ.get(k) for k in ("HOME", "USERPROFILE")}
+os.environ["HOME"] = os.environ["USERPROFILE"] = os.path.join(tmp, "home")  # the user-level folders must not leak into the test
+try:
+    cd = os.path.join(tmp, "Claude")
+    for sub in ("logs", "relay/inbox", "relay/running", "relay/done", "relay/outbox", "docs"):
+        os.makedirs(os.path.join(cd, sub))
+    os.makedirs(os.path.join(tmp, ".claude", "agents"))
+    open(os.path.join(tmp, ".claude", "agents", "coder.md"), "w").write("---\nname: coder\ndescription: writes code\n---\n")
+    open(os.path.join(tmp, ".claude", "agents", "second-brain-scout.md"), "w").write("---\ndescription: reads the vault\n---\n")
+    os.makedirs(os.path.join(tmp, ".claude", "skills", "verse-patterns"))
+    open(os.path.join(tmp, ".claude", "skills", "verse-patterns", "SKILL.md"), "w").write("---\ndescription: verse\n---\n")
+    json.dump({"hooks": {"PreToolUse": [{"matcher": "Read", "hooks": [{"command": "python \"x/read_guard.py\""}]}], "SessionStart": [{"hooks": [{"command": "python brain_brief.py start"}]}]}}, open(os.path.join(tmp, ".claude", "settings.json"), "w"))
+    now = int(time.time())
+    loc = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now - 30))
+    open(os.path.join(cd, "logs", "task-status.log"), "w").write("%s T-129 -> In progress 10%% - picked up package 313\n" % loc)
+    open(os.path.join(cd, "relay", "running", "313-t-129-lab-kit-parity.md"), "w").write("id: pkg-313\nworker: opencode\n")
+    open(os.path.join(cd, "relay", "inbox", "314-t-135-lint.md"), "w").write("id: pkg-314\nworker: cod\n")
+    iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 20))
+    open(os.path.join(cd, "logs", "agent-console.jsonl"), "w").write(json.dumps({"ts": iso, "event": "start", "agent": "coder", "desc": "x"}) + "\n")
+    p = ad.payload(cd, since=3600, now=now, map_path=os.path.join(HOOKS, "architecture.json"))
+    r = p["registry"]
+    checks.append(("registry lists the agents of the folder", [a["name"] for a in r["agents"]] == ["coder", "second-brain-scout"] or {"coder", "second-brain-scout"} <= {a["name"] for a in r["agents"]}))
+    checks.append(("registry lists the skills", any(s["name"] == "verse-patterns" for s in r["skills"])))
+    checks.append(("registry reads hooks from settings.json", {h["script"] for h in r["hooks"]} >= {"read_guard.py", "brain_brief.py"}))
+    checks.append(("second brain block lists its agent and hook", r["brain"]["agents"] == ["second-brain-scout"] and r["brain"]["hooks"] == ["brain_brief.py"]))
+    ids_t = {t["id"]: t for t in p["tracks"]}
+    checks.append(("the running command becomes an active track", "cmd-313" in ids_t and ids_t["cmd-313"]["state"] == "active"))
+    checks.append(("the track joins the roadmap task through the package number", any(e["node"] == "plan" for e in ids_t["cmd-313"]["events"])))
+    checks.append(("the worker header picks the node", "opencode" in ids_t["cmd-313"]["path"] and ids_t["cmd-313"]["executor"] == "OpenCode"))
+    checks.append(("the queued command is its own track starting at the planner", ids_t["cmd-314"]["path"][:2] == ["planner", "relay"]))
+    checks.append(("agent events make a session track on the agents node", "agents" in ids_t["session"]["path"]))
+    checks.append(("node badges count the relay folders", p["nodes"]["relay"]["badge"] == "1 in coda · 1 in corso"))
+    checks.append(("every path node exists in the map", all(n in ids for t in p["tracks"] for n in t["path"])))
+    empty = ad.payload(os.path.join(tmp, "nothing"), since=60, now=now, map_path=os.path.join(HOOKS, "architecture.json"))
+    checks.append(("a folder without logs gives an empty but valid payload", empty["tracks"] == [] and "registry" in empty))
+finally:
+    for _k, _v in _old_home.items():
+        if _v is None:
+            os.environ.pop(_k, None)
+        else:
+            os.environ[_k] = _v
+    shutil.rmtree(tmp, ignore_errors=True)
+
+page = open(os.path.join(HOOKS, "agent-console-flow.html"), encoding="utf-8").read()
+for need in ('id="arch"', 'id="aTl"', 'id="aReg"', 'id="aFlows"', 'fetch("/architecture?window="', "Second brain"):
+    checks.append(("page has " + need, need in page))
+checks.append(("page still has the shared header with the nine-page menu", page.count('href="agent-console-') >= 9 and "kit-header-unify" in page))
+checks.append(("old flow-of-flows scene is gone", 'id="uholder"' not in page and 'id="flow-station-rows"' not in page and "decisionHistory" not in page))
+server = open(os.path.join(HOOKS, "agent-console-server.py"), encoding="utf-8").read()
+checks.append(("server routes /architecture before /flow", server.index('"/architecture"') < server.index('self.path.startswith("/flow")')))
+checks.append(("the page file is still served for /flow", 'self.path.startswith("/flow")' in server))
+
+bad = [n for n, ok in checks if not ok]
+for n, ok in checks:
+    if not ok:
+        print("FAIL:", n)
+print("architecture ok (%d checks)" % len(checks) if not bad else "architecture FAILED (%d of %d)" % (len(bad), len(checks)))
+sys.exit(1 if bad else 0)

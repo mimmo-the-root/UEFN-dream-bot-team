@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Data behind the Architecture page (Claude/hooks/agent-console-flow.html).
+
+architecture.json (next to this file) says WHAT exists and how it is wired (columns, nodes, flows).
+This module adds what is true right now, read from the files the kit already writes:
+  - registry: agents, skills, hooks (from settings.json), commands, MCP toolsets, providers, second brain
+  - tracks:   what is running in parallel (relay commands, roadmap tasks, Cod session, orchestrator),
+              rebuilt from the logs; every event names the node it touched, so the page can draw
+              the line from node to node in the order it really happened.
+Nothing here writes anything. Every source is optional: a missing file just means fewer events.
+CLI: python architecture_data.py [claude_dir] [window_seconds]   (prints the payload as JSON)
+"""
+import glob
+import json
+import os
+import re
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _read(path, default=""):
+    try:
+        with open(path, "r", encoding="utf-8-sig", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return default
+
+
+def _tail_lines(path, n=3000):
+    txt = _read(path)
+    return txt.splitlines()[-n:] if txt else []
+
+
+def _jsonl(path, n=3000):
+    out = []
+    for ln in _tail_lines(path, n):
+        ln = ln.strip()
+        if ln.startswith("{"):
+            try:
+                out.append(json.loads(ln))
+            except ValueError:
+                pass
+    return out
+
+
+def _epoch_iso(s):
+    """'2026-11-24T00:09:56.16Z' -> epoch (UTC)."""
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})", s or "")
+    if not m:
+        return None
+    import calendar
+    return calendar.timegm(tuple(int(x) for x in m.groups()) + (0, 0, 0))
+
+
+def _epoch_local(s):
+    """'2026-11-24 21:45:27' -> epoch (local time, as the kit logs write it)."""
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?", s or "")
+    if not m:
+        return None
+    p = [int(x) if x else 0 for x in m.groups()]
+    try:
+        return time.mktime((p[0], p[1], p[2], p[3], p[4], p[5], 0, 0, -1))
+    except (OverflowError, ValueError):
+        return None
+
+
+def load_map(path=None):
+    return json.loads(_read(path or os.path.join(HERE, "architecture.json"), "{}") or "{}")
+
+
+def _frontmatter_desc(path):
+    txt = _read(path)
+    m = re.search(r"^description:\s*(.+)$", txt, re.M)
+    return (m.group(1).strip().strip("\"'") if m else "")[:160]
+
+
+def _dirs(claude_dir, sub):
+    proj = os.path.dirname(os.path.abspath(claude_dir))
+    home = os.path.expanduser("~")
+    return [(os.path.join(proj, ".claude", sub), "project"), (os.path.join(home, ".claude", sub), "user")]
+
+
+def _md_names(d):
+    return sorted(os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(d, "*.md")))
+
+
+def registry(claude_dir):
+    reg = {}
+    # agents: project + user folder, union by name
+    ag = {}
+    for d, where in _dirs(claude_dir, "agents"):
+        for n in _md_names(d):
+            ag.setdefault(n, {"name": n, "where": [], "desc": _frontmatter_desc(os.path.join(d, n + ".md"))})
+            ag[n]["where"].append(where)
+    reg["agents"] = sorted(ag.values(), key=lambda a: a["name"])
+    sk = {}
+    for d, where in _dirs(claude_dir, "skills"):
+        for p in glob.glob(os.path.join(d, "*", "SKILL.md")):
+            n = os.path.basename(os.path.dirname(p))
+            sk.setdefault(n, {"name": n, "where": [], "desc": _frontmatter_desc(p)})
+            sk[n]["where"].append(where)
+    reg["skills"] = sorted(sk.values(), key=lambda a: a["name"])
+    cm = {}
+    for d, where in _dirs(claude_dir, "commands"):
+        for n in _md_names(d):
+            cm[n] = {"name": n, "where": where}
+    reg["commands"] = sorted(cm.values(), key=lambda a: a["name"])
+    # hooks from settings.json
+    hooks = []
+    try:
+        st = json.loads(_read(os.path.join(os.path.dirname(os.path.abspath(claude_dir)), ".claude", "settings.json"), "{}") or "{}")
+    except ValueError:
+        st = {}
+    for ev, arr in (st.get("hooks") or {}).items():
+        for e in arr or []:
+            for h in e.get("hooks", []):
+                cmd = h.get("command", "")
+                m = re.findall(r"[\w.-]+\.(?:py|ps1|sh|cmd)", cmd)
+                hooks.append({"event": ev, "matcher": e.get("matcher", ""), "script": m[0] if m else cmd[:40]})
+    reg["hooks"] = hooks
+    # MCP toolsets: counts from the explore ledger
+    cnt, last = {}, {}
+    for r in _jsonl(os.path.join(claude_dir, "logs", "explore-ledger.jsonl"), 6000):
+        t = r.get("toolset") or "?"
+        cnt[t] = cnt.get(t, 0) + 1
+        last[t] = r.get("d", "") + " " + r.get("t", "")
+    known = []
+    try:
+        known = list((json.loads(_read(os.path.join(HERE, "mcp-known-tools.json"), "{}") or "{}").get("toolsets") or {}))
+    except (ValueError, AttributeError):
+        known = []
+    names = sorted(set(cnt) | set(known))
+    reg["toolsets"] = [{"name": n, "calls": cnt.get(n, 0), "last": last.get(n, "")} for n in names]
+    # providers
+    chain = []
+    m = re.findall(r"chain=([\w,.-]+)", _read(os.path.join(claude_dir, "logs", "start-router.log")))
+    if m:
+        chain = m[-1].split(",")
+    reg["providers"] = chain
+    # second brain
+    bl = [l for l in _tail_lines(os.path.join(claude_dir, "logs", "console-start.log"), 400) if " brain:" in l]
+    reg["brain"] = {
+        "status": (bl[-1].split("brain:", 1)[1].strip() if bl else "unknown"),
+        "agents": [a["name"] for a in reg["agents"] if a["name"].startswith("second-brain")],
+        "skills": [s["name"] for s in reg["skills"] if s["name"].startswith("second-brain")],
+        "hooks": sorted({h["script"] for h in hooks if h["script"].startswith("brain")}),
+    }
+    return reg
+
+
+def _relay_header(path):
+    h = {}
+    for ln in _tail_lines(path, 60)[:0] or _read(path).splitlines()[:14]:
+        if ":" in ln:
+            k, v = ln.split(":", 1)
+            if re.match(r"^[a-z_]+$", k.strip()):
+                h[k.strip()] = v.strip()
+    return h
+
+
+def events(claude_dir, now, since):
+    ev = []
+    t0 = now - since
+
+    def add(t, node, track, text, title="", executor=""):
+        if t is not None and t >= t0:
+            ev.append({"t": int(t), "node": node, "track": track, "text": text[:160], "title": title, "executor": executor})
+
+    logs = os.path.join(claude_dir, "logs")
+    alias = {}
+    for ln in _tail_lines(os.path.join(logs, "task-status.log"), 600):
+        m = re.match(r"(\S+ \S+) (T-\d+) -> (.*)", ln)
+        if m:
+            p = re.search(r"package (\d+)", m.group(3))
+            if p:
+                alias[p.group(1)] = m.group(2)
+    for ln in _tail_lines(os.path.join(logs, "task-status.log"), 600):
+        m = re.match(r"(\S+ \S+) (T-\d+) -> (.*)", ln)
+        if m:
+            p = re.search(r"package (\d+)", m.group(3))
+            tr = "cmd-" + p.group(1) if p else next(("cmd-" + k for k, v in alias.items() if v == m.group(2)), "task-" + m.group(2))
+            add(_epoch_local(m.group(1)), "plan", tr, m.group(2) + " " + m.group(3), executor="Roadmap")
+    # relay files
+    for state in ("inbox", "running", "done", "outbox", "later"):
+        for p in glob.glob(os.path.join(claude_dir, "relay", state, "*.md")):
+            b = os.path.basename(p)
+            m = re.match(r"(\d{3}[a-z]?)-([\w-]+?)(?:\.result|\.followup)?\.md$", b)
+            if not m or b.startswith("HEARTBEAT"):
+                continue
+            cid, slug = m.group(1), m.group(2)
+            try:
+                t = os.path.getmtime(p)
+            except OSError:
+                continue
+            w = (_relay_header(p).get("worker") or "cod") if state != "outbox" else ""
+            wn = "opencode" if w == "opencode" else "cod"
+            tr = "cmd-" + cid
+            title = slug.replace("-", " ")
+            ex = {"opencode": "OpenCode", "cod": "Cod"}[wn]
+            if state == "inbox":
+                add(t - 1, "planner", tr, "il planner scrive il comando " + cid, title, ex)
+                add(t, "relay", tr, "comando " + cid + " in coda", title, ex)
+            elif state == "running":
+                add(t, "relay", tr, "comando " + cid + " preso", title, ex)
+                add(t + 1, wn, tr, ex + " lavora su " + cid, title, ex)
+                add(now, wn, tr, "in lavorazione", title, ex)
+            elif state == "done":
+                add(t, "relay", tr, "comando " + cid + " chiuso", title, ex)
+            elif state == "outbox":
+                add(t, "relay", tr, "risultato " + cid + " scritto", title)
+    # Claude Code session (hooks log)
+    for r in _jsonl(os.path.join(logs, "agent-console.jsonl"), 800):
+        add(_epoch_iso(r.get("ts", "")), "agents", "session", "%s %s: %s" % (r.get("event", ""), r.get("agent", ""), r.get("desc", "")), "Sessione Claude Code", "Cod")
+    for r in _jsonl(os.path.join(logs, "agent-console-mcp.jsonl"), 800):
+        t = _epoch_iso(r.get("ts", ""))
+        add(t, "hook_pre", "session", "guardia MCP: " + str(r.get("label", ""))[:60], "Sessione Claude Code", "Cod")
+        add(t, "mcp", "session", "%s %s" % (r.get("event", ""), str(r.get("label", ""))[:60]), "Sessione Claude Code", "Cod")
+        add(t, "toolsets", "session", str(r.get("label", ""))[:60], "Sessione Claude Code", "Cod")
+    for r in _jsonl(os.path.join(logs, "explore-ledger.jsonl"), 800):
+        add(_epoch_local((r.get("d", "") + " " + r.get("t", "")).strip()), "toolsets", "session", "%s.%s %s" % (r.get("toolset", ""), r.get("tool", ""), r.get("r", "")), "Sessione Claude Code", "Cod")
+    # pipeline: orchestrator + guardian (collapse repeated lines)
+    for fn, node in (("orchestrator.log", "orchestrator"), ("pipeline-guardian.log", "orchestrator")):
+        prev = None
+        for ln in _tail_lines(os.path.join(logs, fn), 400):
+            m = re.match(r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?)\s*\|?\s*(.*)", ln)
+            if not m:
+                continue
+            body = re.sub(r"\d+", "#", m.group(2))[:70]
+            if body == prev:
+                continue
+            prev = body
+            add(_epoch_local(m.group(1)), node, "pipeline", m.group(2), "Ciclo dell’orchestratore", "Orchestratore")
+    ev.sort(key=lambda e: e["t"])
+    return ev
+
+
+def tracks(ev, now):
+    by = {}
+    for e in ev:
+        by.setdefault(e["track"], []).append(e)
+    out = []
+    for tid, es in by.items():
+        path = []
+        for e in es:
+            if not path or path[-1] != e["node"]:
+                path.append(e["node"])
+        last = es[-1]["t"]
+        age = now - last
+        title = next((e["title"] for e in reversed(es) if e["title"]), tid)
+        ex = next((e["executor"] for e in reversed(es) if e["executor"] and e["executor"] != "Roadmap"), "") or next((e["executor"] for e in reversed(es) if e["executor"]), "")
+        out.append({"id": tid, "title": title, "executor": ex, "first": es[0]["t"], "last": last,
+                    "state": "active" if age < 180 else ("recent" if age < 1800 else "closed"),
+                    "path": path[-14:], "events": es[-40:]})
+    out.sort(key=lambda t: -t["last"])
+    return out[:12]
+
+
+def node_badges(claude_dir, reg, ev, now):
+    rl = os.path.join(claude_dir, "relay")
+
+    def n(d):
+        return len(glob.glob(os.path.join(rl, d, "*.md")))
+    last = {}
+    for e in ev:
+        last[e["node"]] = e["t"]
+    hook_ev = {}
+    for h in reg["hooks"]:
+        hook_ev.setdefault(h["event"], 0)
+        hook_ev[h["event"]] += 1
+    rm = _read(os.path.join(claude_dir, "docs", "ROADMAP.md"))
+    inprog = len(re.findall(r"^\|\s*T-\d+\s*\|[^|]*\|\s*In progress", rm, re.M))
+    todo = len(re.findall(r"^\|\s*T-\d+\s*\|[^|]*\|\s*To do", rm, re.M))
+    b = {
+        "console": "9 pagine",
+        "relay": "%d in coda · %d in corso" % (n("inbox"), n("running")),
+        "plan": "%d in corso · %d da fare" % (inprog, todo),
+        "commands": "%d comandi" % len(reg["commands"]),
+        "hook_session": "%d hook" % hook_ev.get("SessionStart", 0),
+        "hook_pre": "%d guardie" % hook_ev.get("PreToolUse", 0),
+        "hook_post": "%d controlli" % (hook_ev.get("PostToolUse", 0) + hook_ev.get("PostToolUseFailure", 0)),
+        "hook_stop": "%d hook" % (hook_ev.get("Stop", 0) + hook_ev.get("SubagentStop", 0)),
+        "hook_resume": "%d hook" % (hook_ev.get("StopFailure", 0) + hook_ev.get("SessionEnd", 0)),
+        "agents": "%d agenti" % len([a for a in reg["agents"] if not a["name"].startswith("second-brain")]),
+        "brain_agents": "%d agenti" % len(reg["brain"]["agents"]),
+        "skills": "%d skill" % len(reg["skills"]),
+        "free": "%d provider" % len(reg["providers"]),
+        "toolsets": "%d toolset" % len(reg["toolsets"]),
+        "brain": reg["brain"]["status"][:28],
+        "kit_repo": "v" + _read(os.path.join(claude_dir, "KIT-VERSION")).strip()[:12],
+    }
+    res = {}
+    for k in set(b) | set(last):
+        res[k] = {"badge": b.get(k, ""), "last": last.get(k, 0), "active": bool(last.get(k)) and now - last.get(k, 0) < 180}
+    return res
+
+
+def payload(claude_dir, since=21600, now=None, map_path=None):
+    now = int(now or time.time())
+    reg = registry(claude_dir)
+    ev = events(claude_dir, now, since)
+    return {"map": load_map(map_path), "now": now, "window": since, "registry": reg,
+            "tracks": tracks(ev, now), "nodes": node_badges(claude_dir, reg, ev, now)}
+
+
+if __name__ == "__main__":
+    cd = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
+    w = int(sys.argv[2]) if len(sys.argv) > 2 else 21600
+    print(json.dumps(payload(cd, w), ensure_ascii=False))
