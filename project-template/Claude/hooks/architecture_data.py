@@ -200,26 +200,26 @@ def events(claude_dir, now, since):
             title = slug.replace("-", " ")
             ex = {"opencode": "OpenCode", "cod": "Cod"}[wn]
             if state == "inbox":
-                add(t - 1, "planner", tr, "il planner scrive il comando " + cid, title, ex)
-                add(t, "relay", tr, "comando " + cid + " in coda", title, ex)
+                add(t - 1, "planner", tr, "the planner writes command " + cid, title, ex)
+                add(t, "relay", tr, "command " + cid + " queued", title, ex)
             elif state == "running":
-                add(t, "relay", tr, "comando " + cid + " preso", title, ex)
-                add(t + 1, wn, tr, ex + " lavora su " + cid, title, ex)
-                add(now, wn, tr, "in lavorazione", title, ex)
+                add(t, "relay", tr, "command " + cid + " picked up", title, ex)
+                add(t + 1, wn, tr, ex + " works on " + cid, title, ex)
+                add(now, wn, tr, "working", title, ex)
             elif state == "done":
-                add(t, "relay", tr, "comando " + cid + " chiuso", title, ex)
+                add(t, "relay", tr, "command " + cid + " closed", title, ex)
             elif state == "outbox":
-                add(t, "relay", tr, "risultato " + cid + " scritto", title)
+                add(t, "relay", tr, "result " + cid + " written", title)
     # Claude Code session (hooks log)
     for r in _jsonl(os.path.join(logs, "agent-console.jsonl"), 800):
-        add(_epoch_iso(r.get("ts", "")), "agents", "session", "%s %s: %s" % (r.get("event", ""), r.get("agent", ""), r.get("desc", "")), "Sessione Claude Code", "Cod")
+        add(_epoch_iso(r.get("ts", "")), "agents", "session", "%s %s: %s" % (r.get("event", ""), r.get("agent", ""), r.get("desc", "")), "Claude Code session", "Cod")
     for r in _jsonl(os.path.join(logs, "agent-console-mcp.jsonl"), 800):
         t = _epoch_iso(r.get("ts", ""))
-        add(t, "hook_pre", "session", "guardia MCP: " + str(r.get("label", ""))[:60], "Sessione Claude Code", "Cod")
-        add(t, "mcp", "session", "%s %s" % (r.get("event", ""), str(r.get("label", ""))[:60]), "Sessione Claude Code", "Cod")
-        add(t, "toolsets", "session", str(r.get("label", ""))[:60], "Sessione Claude Code", "Cod")
+        add(t, "hook_pre", "session", "MCP guard: " + str(r.get("label", ""))[:60], "Claude Code session", "Cod")
+        add(t, "mcp", "session", "%s %s" % (r.get("event", ""), str(r.get("label", ""))[:60]), "Claude Code session", "Cod")
+        add(t, "toolsets", "session", str(r.get("label", ""))[:60], "Claude Code session", "Cod")
     for r in _jsonl(os.path.join(logs, "explore-ledger.jsonl"), 800):
-        add(_epoch_local((r.get("d", "") + " " + r.get("t", "")).strip()), "toolsets", "session", "%s.%s %s" % (r.get("toolset", ""), r.get("tool", ""), r.get("r", "")), "Sessione Claude Code", "Cod")
+        add(_epoch_local((r.get("d", "") + " " + r.get("t", "")).strip()), "toolsets", "session", "%s.%s %s" % (r.get("toolset", ""), r.get("tool", ""), r.get("r", "")), "Claude Code session", "Cod")
     # pipeline: orchestrator + guardian (collapse repeated lines)
     for fn, node in (("orchestrator.log", "orchestrator"), ("pipeline-guardian.log", "orchestrator")):
         prev = None
@@ -231,7 +231,7 @@ def events(claude_dir, now, since):
             if body == prev:
                 continue
             prev = body
-            add(_epoch_local(m.group(1)), node, "pipeline", m.group(2), "Ciclo dell’orchestratore", "Orchestratore")
+            add(_epoch_local(m.group(1)), node, "pipeline", m.group(2), "Orchestrator cycle", "Orchestrator")
     ev.sort(key=lambda e: e["t"])
     return ev
 
@@ -273,17 +273,17 @@ def node_badges(claude_dir, reg, ev, now):
     inprog = len(re.findall(r"^\|\s*T-\d+\s*\|[^|]*\|\s*In progress", rm, re.M))
     todo = len(re.findall(r"^\|\s*T-\d+\s*\|[^|]*\|\s*To do", rm, re.M))
     b = {
-        "console": "9 pagine",
-        "relay": "%d in coda · %d in corso" % (n("inbox"), n("running")),
-        "plan": "%d in corso · %d da fare" % (inprog, todo),
-        "commands": "%d comandi" % len(reg["commands"]),
+        "console": "9 pages",
+        "relay": "%d queued · %d running" % (n("inbox"), n("running")),
+        "plan": "%d in progress · %d to do" % (inprog, todo),
+        "commands": "%d commands" % len(reg["commands"]),
         "hook_session": "%d hook" % hook_ev.get("SessionStart", 0),
-        "hook_pre": "%d guardie" % hook_ev.get("PreToolUse", 0),
-        "hook_post": "%d controlli" % (hook_ev.get("PostToolUse", 0) + hook_ev.get("PostToolUseFailure", 0)),
+        "hook_pre": "%d guards" % hook_ev.get("PreToolUse", 0),
+        "hook_post": "%d checks" % (hook_ev.get("PostToolUse", 0) + hook_ev.get("PostToolUseFailure", 0)),
         "hook_stop": "%d hook" % (hook_ev.get("Stop", 0) + hook_ev.get("SubagentStop", 0)),
         "hook_resume": "%d hook" % (hook_ev.get("StopFailure", 0) + hook_ev.get("SessionEnd", 0)),
-        "agents": "%d agenti" % len([a for a in reg["agents"] if not a["name"].startswith("second-brain")]),
-        "brain_agents": "%d agenti" % len(reg["brain"]["agents"]),
+        "agents": "%d agents" % len([a for a in reg["agents"] if not a["name"].startswith("second-brain")]),
+        "brain_agents": "%d agents" % len(reg["brain"]["agents"]),
         "skills": "%d skill" % len(reg["skills"]),
         "free": "%d provider" % len(reg["providers"]),
         "toolsets": "%d toolset" % len(reg["toolsets"]),

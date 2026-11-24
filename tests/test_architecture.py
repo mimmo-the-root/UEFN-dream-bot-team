@@ -57,7 +57,7 @@ try:
     checks.append(("the worker header picks the node", "opencode" in ids_t["cmd-313"]["path"] and ids_t["cmd-313"]["executor"] == "OpenCode"))
     checks.append(("the queued command is its own track starting at the planner", ids_t["cmd-314"]["path"][:2] == ["planner", "relay"]))
     checks.append(("agent events make a session track on the agents node", "agents" in ids_t["session"]["path"]))
-    checks.append(("node badges count the relay folders", p["nodes"]["relay"]["badge"] == "1 in coda · 1 in corso"))
+    checks.append(("node badges count the relay folders", p["nodes"]["relay"]["badge"] == "1 queued · 1 running"))
     checks.append(("every path node exists in the map", all(n in ids for t in p["tracks"] for n in t["path"])))
     empty = ad.payload(os.path.join(tmp, "nothing"), since=60, now=now, map_path=os.path.join(HOOKS, "architecture.json"))
     checks.append(("a folder without logs gives an empty but valid payload", empty["tracks"] == [] and "registry" in empty))

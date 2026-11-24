@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- kit-console-rev: 13 -->
+<!-- kit-console-rev: 14 -->
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3078,7 +3078,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   }
   function render(err){
     if(!panel)return;
-    var h='<div class="cc"><h2>Configurazione</h2><div class="cd">Kit settings from the console server (GET /config).'+(data&&data.note?" "+esc(data.note):"")+"</div>";
+    var h='<div class="cc"><h2>Settings</h2><div class="cd">Kit settings from the console server (GET /config).'+(data&&data.note?" "+esc(data.note):"")+"</div>";
     if(flash)h+='<div class="'+(flashEr?"er":"ok")+'">'+esc(flash)+"</div>";
     h+="</div>";
     if(err){panel.innerHTML=h+'<div class="cc er">Cannot read /config: '+esc(err)+"</div>";return;}
@@ -3155,7 +3155,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     var app=document.getElementById("app");if(app&&app.parentNode!==wrap)app.style.display=on?"none":"";
     link.classList.toggle("on",on);if(on)load();}
   function init(){var m=document.querySelector('a[href="agent-console-models.html"]');if(!m){if((init.t=(init.t||0)+1)<40)setTimeout(init,250);return;}if(document.querySelector("[data-config-tab]"))return;
-    var a=document.createElement("a");a.href="#configurazione";a.setAttribute("data-config-tab","1");a.textContent="Configurazione";if(m.className&&m.className!=="on")a.className=m.className;
+    var a=document.createElement("a");a.href="#configurazione";a.setAttribute("data-config-tab","1");a.textContent="Settings";if(m.className&&m.className!=="on")a.className=m.className;
     a.onclick=function(e){e.preventDefault();open(!(panel&&panel.style.display==="block"));};m.parentNode.appendChild(a);if(location.hash==="#configurazione")open(true);}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,0);});else setTimeout(init,0);
 })();
@@ -3170,7 +3170,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     document.head.appendChild(s);}
   function draw(d,err){
     if(!panel)return;
-    var h='<div class="cc"><h2>Problemi</h2><div class="cd">Open and closed lines from the console server (GET /problems).</div>';
+    var h='<div class="cc"><h2>Problems</h2><div class="cd">Open and closed lines from the console server (GET /problems).</div>';
     if(err){panel.innerHTML=h+'<div class="er">'+esc(err)+'</div></div>';return;}
     h+='<div class="counts"><span>Open: <b>'+(d?d.open:0)+'</b></span><span>Closed: <b>'+(d?d.closed:0)+'</b></span></div></div>';
     var items=(d&&d.items)||[];
@@ -3203,7 +3203,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     link.classList.toggle("on",on);if(on)load();}
   function init(){if(document.querySelector("[data-problems-tab]"))return true;
     var cfg=document.querySelector("[data-config-tab]");if(!cfg)return false;
-    var a=document.createElement("a");a.href="#problemi";a.setAttribute("data-problems-tab","1");a.textContent="Problemi";
+    var a=document.createElement("a");a.href="#problemi";a.setAttribute("data-problems-tab","1");a.textContent="Problems";
     if(cfg.className&&cfg.className!=="on")a.className=cfg.className;
     cfg.parentNode.insertBefore(a,cfg);
     a.onclick=function(e){e.preventDefault();open(!(panel&&panel.style.display==="block"));};
