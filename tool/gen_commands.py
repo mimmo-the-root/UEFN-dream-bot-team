@@ -12,7 +12,7 @@ GROUPS = [
     ("Fab and jam", ["fab-check", "concept-card", "jam-check", "devlog", "text-scan", "ui-kit-check"]),
     ("Verse and the editor", ["verse-check", "verse-map", "editor-changes", "mcp-snapshot", "learn-map", "performance"]),
     ("Safety and continuity", ["restore-point", "handoff"]),
-    ("The kit itself", ["kit-update", "kit-doctor"]),
+    ("The kit itself", ["kit-update", "kit-doctor", "riavvia-server"]),
 ]
 WHEN = {"spec": "You have an idea, or none: start here.", "mechanic": "You are choosing what the game does: look a mechanic up, or check a set before building.", "game-plan": "The spec is approved.", "task-list": "The plan is approved.",
         "consistency": "Before building: do spec, plan and tasks agree?", "environment": "Before building and before the playtest.",

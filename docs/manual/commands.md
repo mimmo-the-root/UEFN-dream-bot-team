@@ -56,6 +56,7 @@ Type a command in Claude Code's chat. A command never runs by itself: you type i
 |---|---|---|
 | `/kit-update` | Update this project to the newest kit version now; with --fetch first download the latest release from GitHub |  |
 | `/kit-doctor` | Check this project's kit health and repair common problems (versions, hooks, .verse backups, second brain path) |  |
+| `/riavvia-server` | Restart the Agent Console server of this project (after a kit update, or when a page says the server has no route yet) |  |
 
 ## Other
 
