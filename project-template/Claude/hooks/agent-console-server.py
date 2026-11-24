@@ -503,6 +503,14 @@ def _kit_numbers():
                     "mcp_tools": k.get("mcp_tools"), "version": k.get("version")})
     except (OSError, ValueError, AttributeError):
         pass
+    try:  # one source of truth: agents and skills are what is really installed (the same count the Architecture page shows); kit-stats.json is only the fallback
+        import architecture_data
+        _reg = architecture_data.registry(os.path.dirname(ROOT))
+        for _k in ("agents", "skills"):
+            if _reg.get(_k):
+                out[_k] = len(_reg[_k])
+    except Exception:
+        pass
     try:
         if skills_lib is not None:
             n = skills_lib.summary()["totals"]["patterns"]
