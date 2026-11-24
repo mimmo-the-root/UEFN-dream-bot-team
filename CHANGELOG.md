@@ -2,6 +2,8 @@
 
 ## v1.124.58 — Ibrido-0: router, telemetry and pipeline guardian
 
+- [feature] Evidence first: the gate reports EXPECTED / SAW / DEAD ENDS and blocks a repeated result, trusted run traces, a durable never-list, a flow graph with frozen passed nodes, one undo-price table, and a short root guide with pointers (T-119..T-127).
+- [fix] The gate refuses inline code (python -c, node -e) and unsafe output paths on every OS; the console server and the post-update guardian install checks were repaired after the merge.
 - [feature] One model is pinned to each work package; the router can race two models and report the loser, and one tier table covers every skill and agent (T-021, T-023, T-024, T-037, T-039, T-050..T-052, T-077..T-080).
 - [feature] Run telemetry records the real provider and model; reports show busy windows, agents in flight, provider load, failures, rating, dollar saving and model gaps (T-015, T-020..T-022, T-033, T-034, T-072..T-076).
 - [feature] Budget rules read the weekly spend limit and flip work to free models before the cap; safe mode keeps the paid login for the safety check only, and a damaged or locked usage.json no longer freezes the counters (T-025, T-053..T-055, T-081..T-083, T-099).
