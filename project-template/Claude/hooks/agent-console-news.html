@@ -62,10 +62,11 @@ p,.hint,.desc,.sub{max-width:65ch;}
 })();
 </script><!-- micro-life:end -->
 <style id="kit-header-unify">
-/* kit-header-unify v1: ONE header on every page: title row, then the menu row, then the page line */
-.termlines,.h,.top{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:8px!important;padding:14px 4px 12px!important;margin-bottom:12px!important}
-.termlines-side,.side{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;width:100%!important;max-width:100%!important;text-align:left!important}
-.top nav,.view-switch,.vs{display:inline-flex!important;flex-wrap:nowrap!important;max-width:100%!important}
+/* kit-header-unify v2: ONE header on every page: the title block on the left, the menu on the RIGHT of it; when the buttons do not fit they wrap onto more rows */
+.termlines,.h,.top{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:flex-start!important;justify-content:space-between!important;gap:8px 24px!important;padding:14px 4px 12px!important;margin-bottom:12px!important}
+.termlines>:first-child,.h>:first-child,.top>:first-child{flex:0 1 auto!important;min-width:0!important}
+.termlines-side,.side{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:6px!important;flex:1 1 380px!important;min-width:0!important;max-width:100%!important;text-align:right!important}
+.top nav,.view-switch,.vs{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:2px!important;max-width:100%!important;border-radius:16px!important}
 body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a.on,body .top nav a.on{padding:5px 12px!important;font-size:10px!important;letter-spacing:.5px!important;min-height:0!important}
 </style>
 </head>
