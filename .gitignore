@@ -48,3 +48,6 @@ Claude outputs/PROMPT-*
 Claude outputs/queue-*/
 Claude outputs/*.cmd
 Claude outputs/*.py
+
+# package worktrees (deleted after the merge)
+/.par/

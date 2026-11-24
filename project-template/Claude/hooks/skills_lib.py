@@ -2406,6 +2406,11 @@ def second_brain_state():
         home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
         vault = os.environ.get("SECOND_BRAIN", "")
         if not vault:
+            try:   # the project's own Claude/brain-vault.txt (same file ensure-brain.ps1 reads)
+                vault = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "brain-vault.txt"), encoding="utf-8").read().strip().strip('"')
+            except OSError:
+                vault = ""
+        if not vault:
             m = re.search(r"\*\*Second brain path\*\*:\s*`([^`]*)`", open(os.path.join(home, "CLAUDE.md"), encoding="utf-8").read())
             vault = m.group(1) if m else ""
         if not vault or vault == "<SECOND_BRAIN_PATH>" or not os.path.isdir(os.path.join(vault, "wiki")):

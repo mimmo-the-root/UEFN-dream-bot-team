@@ -10,7 +10,7 @@ You are the second worker of the Dream Bot Team. The planner (Claude) writes com
 
 ## Fixed rules
 - Work alone, never ask the owner; if unclear take the most reasonable reading and add one line `DECISION: ...` to `Claude/plan/FEEDBACK-FROM-COD.md` (shared feedback file, prefix the line with OpenCode).
-- Kit code lives in the kit repo `C:\UEFNDreamTeamBot`; never write in its main tree: `git worktree add C:\par-NNN -b r1/pkg-NNN release/stable-1.124.58`.
+- Kit code lives in the kit repo `C:\UEFNDreamTeamBot`; never write in its main tree: `git worktree add C:\UEFNDreamTeamBot\.par\NNN -b r1/pkg-NNN release/stable-1.124.58`.
 - Never push, never publish, never bump the version, never delete (park in `_to_delete`), LF endings, small pathspec commits, tests use temporary folders only.
 - Status of the roadmap row: `python Claude/hooks/task_status.py T-NNN "In progress" "step" --pct N`; Done only with the gate (`--gate-pass`), as the command says.
 - A command that does not fit in 3 attempts: result `NOFIT: <reason> | SPLIT: <smaller packages>`, leave it in `running/` for the planner, take the next one.

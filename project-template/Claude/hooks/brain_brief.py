@@ -17,8 +17,17 @@ CHECK = os.path.join(HOME, "skills", "second-brain-query", "scripts", "vault_che
 UPKEEP = os.path.join(os.path.dirname(__file__), "brain_upkeep.py")
 
 
+def _project_vault():
+    """The vault written in this project's Claude/brain-vault.txt (one line, a folder path); "" when absent. Same file ensure-brain.ps1 reads."""
+    try:
+        t = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "brain-vault.txt"), encoding="utf-8").read().strip().strip('"')
+        return t if t and t != "<SECOND_BRAIN_PATH>" else ""
+    except OSError:
+        return ""
+
+
 def vault():
-    p = os.environ.get("SECOND_BRAIN", "")
+    p = os.environ.get("SECOND_BRAIN", "") or _project_vault()
     if not p:
         try:
             m = re.search(r"\*\*Second brain path\*\*:\s*`([^`]*)`", open(os.path.join(HOME, "CLAUDE.md"), encoding="utf-8").read())

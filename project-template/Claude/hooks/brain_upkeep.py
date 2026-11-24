@@ -36,10 +36,22 @@ import datetime
 from pathlib import Path
 
 
+def _project_vault():
+    """The vault written in this project's Claude/brain-vault.txt (one line, a folder path); "" when absent. Same file ensure-brain.ps1 reads."""
+    try:
+        t = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "brain-vault.txt"), encoding="utf-8").read().strip().strip('"')
+        return t if t and t != "<SECOND_BRAIN_PATH>" else ""
+    except OSError:
+        return ""
+
+
 def get_vault_path():
-    """Get the vault path from environment or ~/.claude/CLAUDE.md"""
+    """Get the vault path from the environment, the project's Claude/brain-vault.txt or ~/.claude/CLAUDE.md"""
     if os.environ.get("SECOND_BRAIN"):
         return os.path.abspath(os.environ["SECOND_BRAIN"])
+    pv = _project_vault()
+    if pv and os.path.isdir(pv):
+        return os.path.abspath(pv)
 
     home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
     claude_md = os.path.join(home, "CLAUDE.md")

@@ -77,7 +77,10 @@
       "Bash(python Claude/hooks/pieces.py *)",
       "Bash(python3 Claude/hooks/pieces.py *)"
     ],
-    "deny": []
+    "deny": [],
+    "additionalDirectories": [
+      "C:\\UEFNDreamTeamBot"
+    ]
   },
   "hooks": {
     "SessionStart": [
