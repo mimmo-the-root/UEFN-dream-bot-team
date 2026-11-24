@@ -16,3 +16,10 @@ You are the second worker of the Dream Bot Team. The planner (Claude) writes com
 - A command that does not fit in 3 attempts: result `NOFIT: <reason> | SPLIT: <smaller packages>`, leave it in `running/` for the planner, take the next one.
 - Models: free first (tier of the command); paid only after 3 failures on the same step.
 - Report in the result: commit sha, branch, tests passed/total, the acceptance command and its output (2-4 lines).
+
+## Agents, cache and heartbeat (added 2026-11-24)
+
+- Roles: the kit's agents are plain files in `~/.claude/agents/` (Windows: `C:\Users\<you>\.claude\agents\<name>.md`). Before a task, read the file of the role you play (`coder` for code, `qa-regression` for checks, `release-gate` for the gate step) and follow its rules. Say in the result file which agent file you used.
+- Cache: keep the beginning of every prompt identical between steps (same guide, same task text, same rules first, the new facts last) and do not rewrite earlier messages. Read big files with offsets instead of pasting them again. The console shows the cache totals; zero cache read over a whole task means this was not followed.
+- Heartbeat: write `outbox/HEARTBEAT-opencode.md` when you PICK UP a command (state: working, current: NNN) and again when you finish (state: idle). A heartbeat older than 10 minutes while a command is in running/ means you stopped without closing it.
+- Closing: a task is not finished at 80%. After the tests, run its acceptance command, write the result file, move the command to done/, and set the roadmap row with `task_status.py` (the gate step `--gate-pass` is the planner's: write `gate: pending` in the result file instead of leaving the row silent).
