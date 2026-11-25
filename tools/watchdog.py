@@ -76,6 +76,17 @@ def cod_pkgs(folder):
     return [n for n in list_pkgs(folder) if pkg_worker(os.path.join(folder, n)) == "cod"]
 
 
+def other_worker_ids(lab):
+    """Numbers of packages that belong to another worker (their outbox files are not Cod activity)."""
+    ids = set()
+    for d in ("inbox", "running", "done"):
+        folder = os.path.join(lab, "relay", d)
+        for n in list_pkgs(folder):
+            if pkg_worker(os.path.join(folder, n)) != "cod":
+                ids.add(re.match(r"\d+", n).group(0) if re.match(r"\d+", n) else n)
+    return ids
+
+
 def claim_package(lab, name):
     inbox = os.path.join(lab, "relay", "inbox")
     running = os.path.join(lab, "relay", "running")
@@ -190,8 +201,9 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     # Cod also answers in relay/outbox with NNN-feedback.md, NNN-*.blocked.md, NNN-*.analysis.md:
     # any such file (not the OpenCode heartbeat) counts as Cod activity.
     ob = os.path.join(lab, "relay", "outbox")
+    foreign = other_worker_ids(lab)
     ob_acts = [mtime(os.path.join(ob, n)) for n in (os.listdir(ob) if os.path.isdir(ob) else [])
-               if n[:1].isdigit() and not n.startswith("HEARTBEAT")]
+               if n[:1].isdigit() and not n.startswith("HEARTBEAT") and re.match(r"\d+", n).group(0) not in foreign]
     last_act = max([mtime(act_path), mtime(fb_path)] + ob_acts[-400:] + [float(r.get("ts", 0) or 0) for r in rows[-1:]])
     quiet_min = (now - last_act) / 60.0 if last_act else 9999.0
     stall_quiet = (now - max(last_act, float(st.get("last_start", 0) or 0))) / 60.0 if last_act else 0.0

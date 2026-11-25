@@ -137,4 +137,13 @@ os.remove(m)
 watchdog(lab, m); time.sleep(0.3)
 assert not os.path.exists(m), "second parallel start right after the first"
 print("test_watchdog slow: ok")
+# outbox files of an OpenCode package are not Cod activity
+lab = mklab()
+open(os.path.join(lab, "relay", "running", "317-c.md"), "w").write("id: 317\ndo: x\n")
+open(os.path.join(lab, "relay", "done", "331-oc.md"), "w").write("id: 331\nworker: opencode\ndo: y\n") if os.path.isdir(os.path.join(lab, "relay", "done")) else None
+open(os.path.join(lab, "relay", "outbox", "331-oc.result.md"), "w").write("Status: done\n")
+open(os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md"), "w").write("x"); old(os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md"), 300)
+watchdog(lab, os.path.join(lab, "m.txt"))
+import re as _re
+assert int(_re.search(r"quiet_min=(\d+)", log(lab)).group(1)) >= 250, log(lab)
 print("test_watchdog: ok")
