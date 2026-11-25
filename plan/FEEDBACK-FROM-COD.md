@@ -9,3 +9,4 @@ DECISION pkg-322: the path replacement applies to built-in component names only;
 COMMITTED pkg-322 r1/pkg-322 00c98cc tests 222/222
 DECISION pkg-324: a PostToolUse Read hook writes skill-reads.jsonl with only the skill folder name, the track key and the time; the track comes from an explicit header/environment value or the running relay command, falling back to session, and never includes the read path.
 DECISION pkg-324: the base commit already allowed four exact `git worktree` commands but the template settings test still required only status/diff/log; the test now accepts those four worktree forms and no other git write, with no change to settings.json.
+DECISION pkg-326: the five failures degrade through the existing kit helpers and write one short cause line each; the missing-hook cause keeps only the file name so no personal path reaches the log.
