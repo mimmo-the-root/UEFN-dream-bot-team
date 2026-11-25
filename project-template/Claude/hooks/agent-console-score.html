@@ -309,7 +309,7 @@ body .view-switch a:not(.on):hover,body .vs a:not(.on):hover,body .top nav a:not
     if(typeof w.project==="string"){var g=w.project.replace(/[\\/]+$/,"").split(/[\\/]/),nm=g.pop();if(/^content$/i.test(nm)&&g.length)nm=g.pop();var p=document.getElementById("khProj");if(p)p.textContent=nm;window.__kitProject=nm;paint();}
   }).catch(function(){});
   setInterval(tick,1000);
-  function tok(){fetch("/tokens",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(t){var e=document.getElementById("khTok");if(!e||!t||typeof t.total!=="number")return;e.textContent=n(t.total);document.getElementById("khTokSub").textContent="in "+n(t.input)+" · out "+n(t.output)+" · cache read "+n(t.cache_read);}).catch(function(){});}
+  function tok(){fetch("/tokens",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(t){var e=document.getElementById("khTok");if(!e||!t||typeof t.total!=="number")return;e.textContent=n(t.total);document.getElementById("khTokSub").textContent="in "+n(t.input)+" · out "+n(t.output)+" · cache read "+(t.cache_read>0?n(t.cache_read):"not reported by this provider");}).catch(function(){});}
   tok();setInterval(tok,15000);
   var isl=null,genre="";
   function paint(){var el=document.getElementById("islandStrip");if(!el)return;var h="";
