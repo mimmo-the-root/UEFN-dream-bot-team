@@ -13,6 +13,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -189,7 +190,13 @@ def timestamp(value):
         return time.time()
     if isinstance(value, (int, float)):
         return float(value)
-    text = str(value).replace("Z", "+00:00")
+    text = str(value).strip()
+    if re.fullmatch(r"[+-]?\d+(?:\.\d+)?", text):
+        try:
+            return float(text)
+        except ValueError:
+            pass
+    text = text.replace("Z", "+00:00")
     try:
         parsed = datetime.fromisoformat(text)
     except ValueError:
