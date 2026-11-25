@@ -97,6 +97,38 @@ PROJECT_DIR = FAB_LAB if FAB_LAB else os.path.dirname(os.path.dirname(ROOT))
 _DATA = os.path.join(FAB_LAB, "Claude") if FAB_LAB else os.path.dirname(ROOT)
 
 
+def plan_dir():
+    """T-239: the live plan folder sits next to hooks/ and relay/ under this project's Claude folder."""
+    claude = os.path.dirname(ROOT)
+    live = os.path.join(claude, "plan")
+    same_project = os.path.normcase(os.path.abspath(os.path.dirname(claude))) == os.path.normcase(os.path.abspath(PROJECT_DIR))
+    return live if same_project and os.path.isdir(live) else os.path.join(PROJECT_DIR, "plan")
+
+
+def _problems_result(names=None):
+    """Summarize plan/ files from both layouts, keeping each problem line once."""
+    import problems_summary
+    wanted = names or problems_summary.FILES
+    dirs = [plan_dir()]
+    legacy = os.path.join(PROJECT_DIR, "plan")
+    if os.path.normcase(os.path.abspath(legacy)) != os.path.normcase(os.path.abspath(dirs[0])):
+        dirs.append(legacy)
+    items = []
+    seen = set()
+    for index, directory in enumerate(dirs):
+        summary = problems_summary.summarize(directory)
+        for name in wanted:
+            for item in summary.get("files", {}).get(name, {}).get("items", []):
+                key = item.get("line_id") or item.get("text", "")
+                if index and key in seen:
+                    continue
+                seen.add(key)
+                items.append(item)
+    return {"open": sum(1 for item in items if item.get("status") == "open"),
+            "closed": sum(1 for item in items if item.get("status") == "closed"),
+            "items": items, "files": {"PROBLEMS-FROM-COD.md": {"items": items}}}
+
+
 def _fab_mod():
     """fab_checklist.py lives in the profile (~/.claude/hooks), never in a project. Returns (module, project root, lab) or raises."""
     if not FAB_LAB:
@@ -869,10 +901,8 @@ def _problems_data():
     kc = _kit_config_mod()
     if kc is None:
         return {"ok": False, "error": "kit_config.py not found"}
-    import problems_summary
-    d = problems_summary.summarize(os.path.join(PROJECT_DIR, "plan"))
-    f = d.get("files", {}).get("PROBLEMS-FROM-COD.md", {})
-    return {"ok": True, "open": d.get("open", 0), "closed": d.get("closed", 0), "items": f.get("items", [])}
+    d = _problems_result(("PROBLEMS-FROM-COD.md",))
+    return {"ok": True, "open": d["open"], "closed": d["closed"], "items": d["items"]}
 
 
 def _problems_mark(line_id=None, line=None):
@@ -883,7 +913,7 @@ def _problems_mark(line_id=None, line=None):
     target = line_id or line
     if not target:
         return 400, {"ok": False, "error": "line_id required"}
-    path = os.path.join(PROJECT_DIR, "plan", "PROBLEMS-FROM-COD.md")
+    path = os.path.join(plan_dir(), "PROBLEMS-FROM-COD.md")
     return 200, {"ok": True, "marked": problems_summary.mark_handled(path, str(target))}
 
 
@@ -1254,20 +1284,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except ImportError:
             self._send_json_bytes(json.dumps({"open": 0, "closed": 0, "items": []}).encode("utf-8"))
             return
-        plan_dir = os.path.join(PROJECT_DIR, "plan")
         try:
-            result = problems_summary.summarize(plan_dir)
-        except (OSError, IOError):
+            result = _problems_result()
+        except (ImportError, OSError, IOError):
             result = {"open": 0, "closed": 0, "items": []}
-        # Flatten items across files to match the expected console format
-        flat_items = []
-        for file_data in result.get("files", {}).values():
-            for item in file_data.get("items", []):
-                flat_items.append(item)
         self._send_json_bytes(json.dumps({
             "open": result.get("open", 0),
             "closed": result.get("closed", 0),
-            "items": flat_items
+            "items": result.get("items", [])
         }).encode("utf-8"))
 
     def _problems_handled_post(self):
@@ -1292,7 +1316,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             import problems_summary
         except ImportError:
             return self._send_json_status(503, {"ok": False, "error": "problems_summary not found"})
-        path = os.path.join(PROJECT_DIR, "plan", "PROBLEMS-FROM-COD.md")
+        path = os.path.join(plan_dir(), "PROBLEMS-FROM-COD.md")
         ok = problems_summary.mark_handled(path, line_id)
         self._send_json_status(200, {"ok": True, "marked": ok})
 
