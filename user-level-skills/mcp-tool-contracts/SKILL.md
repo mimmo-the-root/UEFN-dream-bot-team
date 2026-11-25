@@ -10,17 +10,15 @@ project is open, list real project content, and so on). This file is the ONE pla
 tool actually does each of those things in this kit's setup — every agent file references this
 file by name instead of restating the instruction in its own prose.
 
-**Why this file exists**: a v1.67 incident traced back to the exact same generic instruction
-("list a couple of files through the MCP tools") appearing, worded slightly differently, in three
-separate agent files (`coder.md`, `qa-regression.md`, `project-bootstrap.md`). `coder` picked
-`AssetTools.find_assets` on `/Game` — the intuitive-sounding choice — which silently returns
-nothing useful for this kit's custom project content even with the right project open, and reads
-exactly like "the wrong project is open in UEFN," sending debugging in the wrong direction. Fixing
-the wording in all three files at once worked, but it relied on remembering to touch all three
-every time this file's contents change. A single referenced file can't diverge from itself.
+**Why this file exists:** one shared wording stops agents from drifting to a tool that looks right but silently returns nothing (the v1.67 incident). History: `references/use-whole-mcp.md`.
 
 ## Contract: use the whole MCP (map first)
 **Use:** `py -3 Claude/hooks/mcp_map.py --find <keywords>` before any MCP work. See `references/use-whole-mcp.md` for full details.
+
+## Contract: finding MCP recipes (find first, never load recipes.json whole)
+**Use:** start with `python tools/mcp_recipe.py find "<question>"` (or the kit hook); then `show <name>`, then `schema <name>` for exact arguments.
+**Don't use:** never read `recipes.json` whole into context; do not grep the whole catalog or guess a name.
+**Procedure:** find -> show -> schema for one name; if nothing fits, use the MCP map's `--find`. Detail: `references/use-whole-mcp.md`.
 
 ## Contract: verifying which project UEFN has open
 **Use:** `ValkyrieToolset.VerseToolset.ListFiles` via `call_tool`. See `references/verifying-project-open.md`.
