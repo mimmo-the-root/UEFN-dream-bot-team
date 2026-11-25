@@ -14,3 +14,6 @@ DECISION OpenCode pkg-332: the command's T-167 status id was a typo; T-140 is th
 DECISION OpenCode pkg-332: kit-skills.json is defined by skills_lib.py as the shipped genre list, so the integrity test compares it with user-level-skills/genre/* folder names, not with all 97 skills.
 DECISION OpenCode pkg-332: the agreed SKILL.md size cap is validate_skills.py's HARD_SKILL of 12000 characters; the 3000-character soft cap stays a warning.
 DECISION OpenCode pkg-332: genre SKILL.md files gained name and one-line description frontmatter because the task says every SKILL.md including genre/* must have them; genre_slug remains authoritative for the genre validator.
+DECISION pkg-331: base bce500f does not contain pkg-330 yet, so the free-token reader recognizes the T-165 OpenCode row shape directly; the planner should still merge pkg-330 before pkg-331 in roadmap order.
+DECISION pkg-331: providers listed in routing.json free_tier/free_providers (or a chain entry with free: true) count as free, and T-165 OpenCode rows count as free by default unless free is false; a provider with no free evidence is excluded.
+DECISION pkg-331: missing telemetry, ledger, routing or saved free-tokens.json are skipped or computed on demand, never an error; /free-tokens returns the saved payload and /kit-numbers reads its two numbers from that file.

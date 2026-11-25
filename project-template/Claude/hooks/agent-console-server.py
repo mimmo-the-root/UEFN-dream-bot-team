@@ -495,7 +495,8 @@ def _kit_numbers():
     """Numbers for the Console's kit strip. agents, skills, MCP tools and proven recipes come from the copy of kit-stats.json that ships with the kit
     (Claude/community/kit-stats.json, written by tool/build_kit_stats.py); lessons are counted from the lessons this machine really has
     (the shipped ones plus yours), and fall back to the shipped number. Never raises: a missing number is None and the page leaves it out."""
-    out = {"agents": None, "skills": None, "lessons": None, "recipes": None, "mcp_tools": None, "version": None, "brain": None}
+    out = {"agents": None, "skills": None, "lessons": None, "recipes": None, "mcp_tools": None, "version": None, "brain": None,
+           "free_tokens_today": None, "free_tokens_total": None}
     try:
         with open(os.path.join(os.path.dirname(ROOT), "community", "kit-stats.json"), encoding="utf-8") as f:
             k = json.load(f)
@@ -522,6 +523,13 @@ def _kit_numbers():
                 br = {"on": False, "pages": 0, "pending": 0, "disabled_by_setting": True}
             out["brain"] = br
     except Exception:
+        pass
+    try:
+        with open(os.path.join(os.path.dirname(ROOT), "community", "free-tokens.json"), encoding="utf-8") as f:
+            ft = json.load(f)
+        out["free_tokens_today"] = ft.get("today")
+        out["free_tokens_total"] = ft.get("total")
+    except (OSError, ValueError, AttributeError):
         pass
     return out
 
@@ -992,6 +1000,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self._send_json_status(200, skills_lib.recipe_inbox() if skills_lib else {"pending": [], "decided": 0})
             except Exception as e:
                 self._send_json_status(200, {"pending": [], "decided": 0, "error": "%s" % e})
+        elif self.path.startswith("/free-tokens"):
+            try:
+                tools_dir = os.path.join(os.path.dirname(__file__), "..", "..", "tools")
+                if tools_dir not in sys.path:
+                    sys.path.insert(0, tools_dir)
+                import free_tokens
+                self._send_json_bytes(json.dumps(free_tokens.read_payload(PROJECT_DIR)).encode("utf-8"))
+            except Exception as e:
+                self._send_json_bytes(json.dumps({"available": False, "reason": "could not read free tokens (%s)" % e.__class__.__name__}).encode("utf-8"))
         elif self.path.startswith("/kit-numbers"):
             self._send_json_bytes(json.dumps(_kit_numbers()).encode("utf-8"))
         elif self.path.startswith("/community-state"):
