@@ -1,0 +1,9 @@
+{
+ "tool": "animation_toolset/get_current_sequence",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_current_sequence",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 20,
+ "result": "{\"returnValue\":null}",
+ "status": "ok"
+}

@@ -1,0 +1,9 @@
+{
+ "tool": "SpatialProfilerToolset/ListClients",
+ "live_name": "SpatialProfilerToolset.ProfilerToolset.ListClients",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 18,
+ "result": "{\"returnValue\":[]}",
+ "status": "ok"
+}

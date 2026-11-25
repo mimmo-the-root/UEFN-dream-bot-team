@@ -1,0 +1,9 @@
+{
+ "tool": "SpatialProfilerToolset/GetSamplingStatus",
+ "live_name": "SpatialProfilerToolset.ProfilerToolset.GetSamplingStatus",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 117,
+ "result": "{\"returnValue\":{\"bHasRemoteSession\":false,\"bIsSampling\":false,\"samplingInitiator\":\"\",\"numSessions\":1,\"numSources\":1}}",
+ "status": "ok"
+}

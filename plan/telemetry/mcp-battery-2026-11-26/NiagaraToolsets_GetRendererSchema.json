@@ -1,0 +1,7 @@
+{
+ "tool": "NiagaraToolsets/GetRendererSchema",
+ "live_name": "NiagaraToolsets.NiagaraToolset_System.GetRendererSchema",
+ "class": "read",
+ "result": "skipped: heavy or state-changing name",
+ "status": "skipped"
+}

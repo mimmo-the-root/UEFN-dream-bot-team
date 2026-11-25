@@ -1,0 +1,10 @@
+{
+ "tool": "animation_toolset/find_marked_frame_by_label",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.find_marked_frame_by_label",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 212,
+ "result": "Tool error: Function \"find_marked_frame_by_label\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"propertie",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

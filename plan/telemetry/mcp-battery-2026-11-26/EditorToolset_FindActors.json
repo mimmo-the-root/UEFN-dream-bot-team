@@ -1,0 +1,9 @@
+{
+ "tool": "EditorToolset/FindActors",
+ "live_name": "EditorToolset.LevelToolset.FindActors",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 93453,
+ "result": "{\"returnValue\":[{\"guid\":\"C0C3E371-40CA-C83F-9D1E-E194C0683B79\",\"nativeClass\":{\"refPath\":\"/Script/FortniteGame.FortWorldSettings\"},\"class\":{\"refPath\":\"/Script/FortniteGame.FortWorldSettings\"},\"name\":\"FortWorldSettings\",\"label\":\"FortWorldSettings-1\",\"bounds\":{\"min\":{\"x\":0,\"y\":0,\"z\":0},\"max\":{\"x\":0,\"y\":0,\"z\":0},\"isValid\":true},\"runtimeGrid\":\"None\",\"bIsSpatiallyLoaded\":false,\"bActorIsEditorOnly\":false,\"actorPackage\":\"None\",\"actorPath\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.FortWorldSettings\",\"folderPath\":\"None\",\"dataLayerAssets\":[]},{\"guid\":\"F23A7164-4175-5EC6-860F-56B8EE4D6E9D\",\"nativeClass\":{\"refPath\":\"/Script/Engine.Brush\"},\"class\":{\"refPath\":\"/Script/Engine.Brush\"},\"name\":\"Brush_0\",\"label\":\"Brush\",\"bounds\":{\"min\":{\"x\":-128,\"y\":-128,\"z\":-36},\"max\":{\"x\":128,\"y\":128,\"z\":220},\"isValid\":true},\"runtimeGrid\":\"None\",\"bIsSpatiallyLoaded\":false,\"bActorIsEditorOnly\":false,\"actorPackage\":\"None\",\"actorPath\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.Brush_0\",\"folderPath\":\"None\",\"dataLayerAssets\":[]},{\"guid\":\"3B408759-459E-CDA2-3575-7988BB061779\",\"nativeClass\":{\"refPath\":\"/Script/EntityLevel.LevelEntity\"},\"class\":{\"refPath\":\"/Script/EntityLevel.LevelEntity\"},\"name\":\"LevelEntity\",\"label\":\"LevelEntity\",\"bounds\":{\"min\":{\"x\":0,\"y\":0,\"z\":0},\"max\":{\"x\":0,\"y\":0,\"z\":0},\"isValid\":true},\"runtimeGrid\":\"None\",\"bIsSpatiallyLoaded\":false,\"bActorIsEditorOnly\":false,\"actorPackage\":\"None\",\"actorPath\":\"/09e4e8d3-83f9-4ee0-9777-072ed",
+ "status": "ok"
+}

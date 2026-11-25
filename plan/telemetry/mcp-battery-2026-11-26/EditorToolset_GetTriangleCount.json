@@ -1,0 +1,10 @@
+{
+ "tool": "EditorToolset/GetTriangleCount",
+ "live_name": "EditorToolset.StaticMeshToolset.GetTriangleCount",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 212,
+ "result": "Tool error: Function \"GetTriangleCount\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"mesh\"",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

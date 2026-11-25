@@ -1,0 +1,10 @@
+{
+ "tool": "animation_toolset/get_selected_key_channels",
+ "live_name": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.get_selected_key_channels",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 80,
+ "result": "Tool error: 'NoneType' object has no attribute 'get_channels_with_selected_keys'",
+ "status": "error",
+ "failed_argument": "(none named; call was {})"
+}

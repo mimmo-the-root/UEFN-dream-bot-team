@@ -1,0 +1,9 @@
+{
+ "tool": "animation_toolset/get_anim_layers",
+ "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_anim_layers",
+ "class": "read",
+ "sec": 1.68,
+ "chars": 20,
+ "result": "{\"returnValue\":\"[]\"}",
+ "status": "ok"
+}

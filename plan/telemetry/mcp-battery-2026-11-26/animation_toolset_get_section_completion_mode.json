@@ -1,0 +1,10 @@
+{
+ "tool": "animation_toolset/get_section_completion_mode",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_section_completion_mode",
+ "class": "read",
+ "sec": 1.65,
+ "chars": 212,
+ "result": "Tool error: Function \"get_section_completion_mode\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properti",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

@@ -1,0 +1,9 @@
+{
+ "tool": "EditorToolset/GetCameraTransform",
+ "live_name": "EditorToolset.EditorAppToolset.GetCameraTransform",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 203,
+ "result": "{\"returnValue\":{\"location\":{\"x\":236.72929577453803,\"y\":-3968.5814050832914,\"z\":1632.1834038272034},\"rotation\":{\"pitch\":-33.97663971377721,\"yaw\":98.301332736384239,\"roll\":-0},\"scale\":{\"x\":1,\"y\":1,\"z\":1}}}",
+ "status": "ok"
+}

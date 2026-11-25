@@ -1,0 +1,9 @@
+{
+ "tool": "ConsoleToolset/GetLogCategories",
+ "live_name": "ConsoleToolset.LogsToolset.GetLogCategories",
+ "class": "read",
+ "sec": 1.68,
+ "chars": 132788,
+ "result": "{\"returnValue\":[\"ActorSerialization\",\"ADataflowLogging\",\"AFA_Log\",\"AFFS_Log\",\"AGeometryCollectionActorLogging\",\"AmbientAudio\",\"AnimationSerialization\",\"AppleSunSmallPassive\",\"AssetDefinition_FortChallengeBundleItemDefinition\",\"AssetDefinition_FortQuestItemDefinition\",\"AsyncLoadingFlush\",\"AudioGameplayLog\",\"AudioGameplayVolumeLog\",\"AudioMixerCommandlet\",\"AudioShapesLog\",\"AutomationFunctionLibrary\",\"Autorigger\",\"BlueprintAssertion\",\"BouncyBugCamera\",\"BouncyBugMME\",\"CharacterPersonaAssetBindingLog\",\"ChromeTraversePoint\",\"ClashFactionAssignmentComponent\",\"Cmd\",\"ConfigEditor\",\"ControlRigProfilingLog\",\"CoreLib\",\"CrashReportCoreLog\",\"CreativeBetaPermissionsDataAsset\",\"CreativeDeviceBrowser\",\"CreativePlaysetPropsDataAsset\",\"CurveClustering\",\"DATAFLOW_LOG\",\"DATAFLOWNODE_LOG\",\"DebugClientAuthMagpiePersistenceComponent\",\"EditorWorldUtilsLog\",\"EOSGameClips\",\"ExportLogs\",\"ExtractablePersistence\",\"ExtractionCore\",\"ExtractionCorePersistence\",\"ExtractionSpritePersistence\",\"FabricDrumPlayerNode\",\"FabricNoteTriggerNode\",\"FabricProgressorNode\",\"FabricStepRateToQuarterNoteOperator\",\"FGeometryCollectionLogging\",\"FGeometryCollectionSceneProxyLogging\",\"FGeometryCollectionSizeSpecificUtilityLogging\",\"FGeometryCollectionUtilityLogging\",\"FigmentCleanUpTool\",\"FManagedArrayCollectionLogging\",\"FMeshElementCollector_AddMesh\",\"FModularSimCollectionLogging\",\"FortAIBotCosmeticLibraryData\",\"FortAIBotCosmeticLibraryEditorUtils\",\"FortControllerComponent_AthenaEnhancedInput\",\"FortControllerComponent_CreativeMatc",
+ "status": "ok"
+}

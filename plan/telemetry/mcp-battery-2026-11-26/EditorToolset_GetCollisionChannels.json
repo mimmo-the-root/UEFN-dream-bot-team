@@ -1,0 +1,9 @@
+{
+ "tool": "EditorToolset/GetCollisionChannels",
+ "live_name": "EditorToolset.LevelToolset.GetCollisionChannels",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 268,
+ "result": "{\"returnValue\":[\"ObjectTypeQuery1\",\"ObjectTypeQuery2\",\"ObjectTypeQuery3\",\"ObjectTypeQuery4\",\"ObjectTypeQuery5\",\"ObjectTypeQuery6\",\"ObjectTypeQuery7\",\"ObjectTypeQuery8\",\"ObjectTypeQuery9\",\"ObjectTypeQuery10\",\"ObjectTypeQuery11\",\"ObjectTypeQuery12\",\"ObjectTypeQuery13\"]}",
+ "status": "ok"
+}

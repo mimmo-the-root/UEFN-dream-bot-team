@@ -1,0 +1,10 @@
+{
+ "tool": "NiagaraToolsets/GetDynamicInputSchemaFromAsset",
+ "live_name": "NiagaraToolsets.NiagaraToolset_System.GetDynamicInputSchemaFromAsset",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 212,
+ "result": "Tool error: Function \"GetDynamicInputSchemaFromAsset\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"prope",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

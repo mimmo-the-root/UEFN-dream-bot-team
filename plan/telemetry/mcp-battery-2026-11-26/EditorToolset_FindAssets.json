@@ -1,0 +1,9 @@
+{
+ "tool": "EditorToolset/FindAssets",
+ "live_name": "EditorToolset.AssetToolset.FindAssets",
+ "class": "read",
+ "sec": 1.37,
+ "chars": 351,
+ "result": "Refused by the kit's guard: Refused by the kit: find_assets without a filter returns about 120 MB and closes the MCP connection. Pass folder_path (for the farm props: /CR_Legacy/Playsets/PlaysetProps) plus name, or asset_type or tags. See the skill uefn-mcp-heavy-calls and Claude/docs/demo-chicken-roundup/SCENERY.md. Do not work around this refusal.",
+ "status": "ok"
+}

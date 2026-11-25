@@ -1,0 +1,10 @@
+{
+ "tool": "animation_toolset/get_outliner_tree",
+ "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_outliner_tree",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 61,
+ "result": "Tool error: 'NoneType' object has no attribute 'get_outliner'",
+ "status": "error",
+ "failed_argument": "(none named; call was {})"
+}

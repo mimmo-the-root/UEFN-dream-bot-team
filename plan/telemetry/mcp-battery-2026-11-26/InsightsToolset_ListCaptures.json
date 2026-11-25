@@ -1,0 +1,7 @@
+{
+ "tool": "InsightsToolset/ListCaptures",
+ "live_name": "InsightsToolset.InsightsTargetToolset.ListCaptures",
+ "class": "read",
+ "result": "skipped: heavy or state-changing name",
+ "status": "skipped"
+}

@@ -1,0 +1,10 @@
+{
+ "tool": "EditorToolset/GetSchema",
+ "live_name": "EditorToolset.DataTableToolset.GetSchema",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 212,
+ "result": "Tool error: Function \"GetSchema\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"dataTable\":{",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

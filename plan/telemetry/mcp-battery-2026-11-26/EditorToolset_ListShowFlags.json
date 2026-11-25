@@ -1,0 +1,9 @@
+{
+ "tool": "EditorToolset/ListShowFlags",
+ "live_name": "EditorToolset.EditorAppToolset.ListShowFlags",
+ "class": "read",
+ "sec": 1.69,
+ "chars": 20821,
+ "result": "{\"returnValue\":[{\"name\":\"ActorColoration\",\"displayName\":\"Actor Coloration\",\"group\":\"Transient\"},{\"name\":\"AllowPrimitiveAlphaHoldout\",\"displayName\":\"Allow Primitive Alpha Holdout\",\"group\":\"Advanced\"},{\"name\":\"AlphaInvert\",\"displayName\":\"Invert Alpha Channel\",\"group\":\"PostProcess\"},{\"name\":\"AmbientCubemap\",\"displayName\":\"Ambient Cubemap\",\"group\":\"LightingFeatures\"},{\"name\":\"AmbientOcclusion\",\"displayName\":\"Ambient Occlusion\",\"group\":\"LightingComponents\"},{\"name\":\"AntiAliasing\",\"displayName\":\"Anti-aliasing\",\"group\":\"Normal\"},{\"name\":\"Atmosphere\",\"displayName\":\"Atmosphere\",\"group\":\"Normal\"},{\"name\":\"AudioRadius\",\"displayName\":\"Audio Radius\",\"group\":\"Advanced\"},{\"name\":\"BillboardSprites\",\"displayName\":\"Billboard Sprites\",\"group\":\"Advanced\"},{\"name\":\"Bloom\",\"displayName\":\"Bloom\",\"group\":\"PostProcess\"},{\"name\":\"Bones\",\"displayName\":\"Bones\",\"group\":\"Developer\"},{\"name\":\"Bounds\",\"displayName\":\"Bounds\",\"group\":\"Advanced\"},{\"name\":\"Brushes\",\"displayName\":\"Brushes\",\"group\":\"Hidden\"},{\"name\":\"BSP\",\"displayName\":\"BSP\",\"group\":\"Normal\"},{\"name\":\"BSPSplit\",\"displayName\":\"BSP Split\",\"group\":\"Advanced\"},{\"name\":\"BSPTriangles\",\"displayName\":\"BSP Triangles\",\"group\":\"Hidden\"},{\"name\":\"BuilderBrush\",\"displayName\":\"Builder Brush\",\"group\":\"Hidden\"},{\"name\":\"CameraAspectRatioBars\",\"displayName\":\"Camera Aspect Ratio Bars\",\"group\":\"Advanced\"},{\"name\":\"CameraFrustums\",\"displayName\":\"Camera Frustums\",\"group\":\"Advanced\"},{\"name\":\"CameraImperfections\",\"displayName\":\"Camera Imperfections\",\"group\":\"PostProce",
+ "status": "ok"
+}

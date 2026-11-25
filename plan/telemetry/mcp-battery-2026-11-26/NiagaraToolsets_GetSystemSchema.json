@@ -1,0 +1,9 @@
+{
+ "tool": "NiagaraToolsets/GetSystemSchema",
+ "live_name": "NiagaraToolsets.NiagaraToolset_System.GetSystemSchema",
+ "class": "read",
+ "sec": 1.7,
+ "chars": 26347,
+ "result": "{\"returnValue\":{\"propertySchema\":\"{\\\"templateAssetDescription\\\":{\\\"type\\\":\\\"string\\\"},\\\"previewMoviePath\\\":{\\\"type\\\":\\\"object\\\",\\\"title\\\":\\\"/Script/CoreUObject.Object\\\",\\\"properties\\\":{\\\"refPath\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"The reference stored as a soft path string.\\\"}}},\\\"bBakeOutRapidIteration\\\":{\\\"type\\\":\\\"boolean\\\",\\\"description\\\":\\\"When enable constant values are baked into the scripts while editing the system, this will increase iteration times but improve performance.\\\"},\\\"bBakeOutRapidIterationOnCook\\\":{\\\"type\\\":\\\"boolean\\\",\\\"description\\\":\\\"When enabled constant values are baked into scripts to improve performance.\\\"},\\\"bCompressAttributes\\\":{\\\"type\\\":\\\"boolean\\\",\\\"description\\\":\\\"Toggles whether or not emitters within this system will try and compress their particle attributes.\\\\n      In some cases, this precision change can lead to perceivable differences, but memory costs and or performance (especially true for GPU emitters) can improve.\\\"},\\\"bTrimAttributes\\\":{\\\"type\\\":\\\"boolean\\\",\\\"description\\\":\\\"When enabled we trim particle attributes while editing the system.\\\"},\\\"bTrimAttributesOnCook\\\":{\\\"type\\\":\\\"boolean\\\",\\\"description\\\":\\\"If true Particle attributes will be removed from the DataSet if they are unnecessary (are never read by ParameterMap)\\\"},\\\"bIgnoreParticleReadsForAttributeTrim\\\":{\\\"type\\\":\\\"boolean\\\",\\\"description\\\":\\\"If true ParticleReads will not absolutely prevent attribute trimming - User must ensure that the appropriate attributes a",
+ "status": "ok"
+}

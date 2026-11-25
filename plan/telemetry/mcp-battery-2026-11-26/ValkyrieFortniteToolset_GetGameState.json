@@ -1,0 +1,9 @@
+{
+ "tool": "ValkyrieFortniteToolset/GetGameState",
+ "live_name": "ValkyrieFortniteToolset.SessionToolset.GetGameState",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 29,
+ "result": "{\"returnValue\":\"Unconnected\"}",
+ "status": "ok"
+}

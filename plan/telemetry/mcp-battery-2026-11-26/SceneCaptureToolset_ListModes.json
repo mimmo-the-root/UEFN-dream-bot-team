@@ -1,0 +1,9 @@
+{
+ "tool": "SceneCaptureToolset/ListModes",
+ "live_name": "SceneCaptureToolset.SceneCaptureToolset.ListModes",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 8148,
+ "result": "{\"returnValue\":[{\"name\":\"BaseColor\",\"displayName\":\"Base Color\",\"group\":\"GBuffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Normal\",\"displayName\":\"Normal\",\"group\":\"GBuffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"SceneDepth\",\"displayName\":\"Scene Depth\",\"group\":\"GBuffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Lit\",\"displayName\":\"Lit\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Unlit\",\"displayName\":\"Unlit\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Wireframe\",\"displayName\":\"Wireframe\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"DetailLighting\",\"displayName\":\"Detail Lighting\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"LightingOnly\",\"displayName\":\"Lighting Only\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"ShaderComplexity\",\"displayName\":\"Shader Complexity\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"QuadOverdraw\",\"displayName\":\"Quad Overdraw\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"ShaderComplexityWithQuads\",\"displayName\":\"Shader Complexity + Quads\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"LightComplexity\",\"displayName\":\"Light Complexity\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"StationaryLightOverlap\",\"displayName\":\"Stationary Light Overlap\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\"",
+ "status": "ok"
+}

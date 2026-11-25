@@ -1,0 +1,10 @@
+{
+ "tool": "editor_toolset/get_symbol",
+ "live_name": "editor_toolset.toolsets.python_scripting.PythonScriptingTools.get_symbol",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 212,
+ "result": "Tool error: Function \"get_symbol\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"name\":{\"typ",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

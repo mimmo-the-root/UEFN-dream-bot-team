@@ -1,0 +1,7 @@
+{
+ "tool": "EditorToolset/GetAlphaStops",
+ "live_name": "EditorToolset.CurveAtlasToolset.GetAlphaStops",
+ "class": "read",
+ "result": "skipped: heavy or state-changing name",
+ "status": "skipped"
+}

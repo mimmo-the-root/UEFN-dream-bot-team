@@ -1,0 +1,7 @@
+{
+ "tool": "EditorToolset/GetOpenAssets",
+ "live_name": "EditorToolset.EditorAppToolset.GetOpenAssets",
+ "class": "read",
+ "result": "skipped: heavy or state-changing name",
+ "status": "skipped"
+}

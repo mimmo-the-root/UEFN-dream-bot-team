@@ -1,0 +1,10 @@
+{
+ "tool": "animation_toolset/find_tracks_by_type",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.find_tracks_by_type",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 212,
+ "result": "Tool error: Function \"find_tracks_by_type\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"bi",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

@@ -1,0 +1,9 @@
+{
+ "tool": "animation_toolset/get_loop_mode",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_loop_mode",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 21,
+ "result": "{\"returnValue\":false}",
+ "status": "ok"
+}

@@ -1,0 +1,9 @@
+{
+ "tool": "ValkyrieToolset/ListEntityClasses",
+ "live_name": "ValkyrieToolset.EntityToolset.ListEntityClasses",
+ "class": "read",
+ "sec": 1.7,
+ "chars": 240597,
+ "result": "{\"returnValue\":[{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Entity.entity\"},\"className\":\"entity\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/VerseAbilities/_Verse/VNI/VerseAbilities.ability_effect\"},\"className\":\"ability_effect\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/CharacterCore/_Verse/VNI/CharacterCore.spawn_item_effect\"},\"className\":\"spawn_item_effect\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/VerseUI/_Verse/VNI/VerseUISceneGraph.UI_flex_container\"},\"className\":\"UI_flex_container\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/VerseUI/_Verse/VNI/VerseUISceneGraph.UI_widget\"},\"className\":\"UI_widget\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/VerseUI/_Verse/VNI/VerseUISceneGraph.UI_grid_container\"},\"className\":\"UI_grid_container\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/VerseUI/_Verse/VNI/VerseUISceneGraph.UI_image_widget\"},\"className\":\"UI_image_widget\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/VerseUI/_Verse/VNI/VerseUISceneGraph.UI_text_widget\"},\"className\":\"UI_text_widget\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/NewtonTelekineticon/_Verse/VNI/NewtonTelekineticonRuntime.Items_Telekineticon_Creative_V1_Common\"},\"className\":\"Items_Telekineticon_Creative_V1_Common\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/FortCharacterTemplates/_Verse/VNI/FortCharacterTemplates.fort_player_character\"},\"className\":\"fort_player_character\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/VerseFortniteAbilities/_Verse/VNI/VerseFortniteAbilities.fort_template_ability",
+ "status": "ok"
+}

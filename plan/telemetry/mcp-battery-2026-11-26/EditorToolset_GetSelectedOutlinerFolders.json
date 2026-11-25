@@ -1,0 +1,9 @@
+{
+ "tool": "EditorToolset/GetSelectedOutlinerFolders",
+ "live_name": "EditorToolset.EditorAppToolset.GetSelectedOutlinerFolders",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 18,
+ "result": "{\"returnValue\":[]}",
+ "status": "ok"
+}

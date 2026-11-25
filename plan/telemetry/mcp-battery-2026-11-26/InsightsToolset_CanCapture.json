@@ -1,0 +1,7 @@
+{
+ "tool": "InsightsToolset/CanCapture",
+ "live_name": "InsightsToolset.TimingProfilerToolset.CanCapture",
+ "class": "read",
+ "result": "skipped: heavy or state-changing name",
+ "status": "skipped"
+}

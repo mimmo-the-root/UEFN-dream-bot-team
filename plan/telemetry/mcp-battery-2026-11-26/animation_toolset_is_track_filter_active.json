@@ -1,0 +1,10 @@
+{
+ "tool": "animation_toolset/is_track_filter_active",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.is_track_filter_active",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 212,
+ "result": "Tool error: Function \"is_track_filter_active\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

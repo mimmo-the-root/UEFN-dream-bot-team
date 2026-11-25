@@ -1,0 +1,9 @@
+{
+ "tool": "AIAssistantEditor/GetDockedContext",
+ "live_name": "AIAssistantEditor.AIAssistantToolset.GetDockedContext",
+ "class": "read",
+ "sec": 1.56,
+ "chars": 88,
+ "result": "{\"returnValue\":{\"asset\":null,\"toolkitName\":\"\",\"hostTabName\":\"\",\"foregroundTabNames\":[]}}",
+ "status": "ok"
+}

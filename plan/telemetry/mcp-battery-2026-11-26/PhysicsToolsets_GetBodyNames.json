@@ -1,0 +1,10 @@
+{
+ "tool": "PhysicsToolsets/GetBodyNames",
+ "live_name": "PhysicsToolsets.PhysicsAssetToolset.GetBodyNames",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 212,
+ "result": "Tool error: Function \"GetBodyNames\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"physicsAs",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

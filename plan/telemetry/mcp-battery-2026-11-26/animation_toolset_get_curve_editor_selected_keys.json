@@ -1,0 +1,10 @@
+{
+ "tool": "animation_toolset/get_curve_editor_selected_keys",
+ "live_name": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.get_curve_editor_selected_keys",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 212,
+ "result": "Tool error: Function \"get_curve_editor_selected_keys\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"prope",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

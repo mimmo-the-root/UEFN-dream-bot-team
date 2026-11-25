@@ -1,0 +1,9 @@
+{
+ "tool": "EditorToolset/GetSelectedActors",
+ "live_name": "EditorToolset.EditorAppToolset.GetSelectedActors",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 120,
+ "result": "{\"returnValue\":[{\"refPath\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.GridPlane2\"}]}",
+ "status": "ok"
+}

@@ -1,0 +1,10 @@
+{
+ "tool": "editor_toolset/search_symbols",
+ "live_name": "editor_toolset.toolsets.python_scripting.PythonScriptingTools.search_symbols",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 212,
+ "result": "Tool error: Function \"search_symbols\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"pattern",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

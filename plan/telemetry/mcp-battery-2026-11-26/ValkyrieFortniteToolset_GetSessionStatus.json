@@ -1,0 +1,9 @@
+{
+ "tool": "ValkyrieFortniteToolset/GetSessionStatus",
+ "live_name": "ValkyrieFortniteToolset.SessionToolset.GetSessionStatus",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 30,
+ "result": "{\"returnValue\":\"Disconnected\"}",
+ "status": "ok"
+}

@@ -1,0 +1,9 @@
+{
+ "tool": "ValkyrieFortniteToolset/GetVerseOutput",
+ "live_name": "ValkyrieFortniteToolset.SessionToolset.GetVerseOutput",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 154,
+ "result": "{\"returnValue\":{\"entries\":[],\"nextCursor\":0,\"runId\":\"71dafa27-4edf-1312-0901-5aa6792a8798\",\"bHasMore\":false,\"bEntriesDropped\":false,\"bCursorReset\":false}}",
+ "status": "ok"
+}

@@ -1,0 +1,9 @@
+{
+ "tool": "SceneCaptureToolset/GetActiveEditorView",
+ "live_name": "SceneCaptureToolset.SceneCaptureToolset.GetActiveEditorView",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 499,
+ "result": "{\"returnValue\":{\"world\":{\"refPath\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab\"},\"name\":\"Active editor level viewport\",\"camera\":{\"location\":{\"x\":236.72929577453803,\"y\":-3968.5814050832914,\"z\":1632.1834038272034},\"rotation\":{\"pitch\":-33.976640659263353,\"yaw\":98.301325453955357,\"roll\":4.2555575144994041e-07},\"projectionMode\":\"Perspective\",\"fOV\":90,\"orthoWidth\":512,\"perspectiveNearClipPlane\":10},\"source\":\"EditorViewport\",\"sourceActor\":null,\"sourceDimensions\":{\"x\":1137,\"y\":846}}}",
+ "status": "ok"
+}

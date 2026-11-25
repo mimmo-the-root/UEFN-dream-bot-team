@@ -1,0 +1,7 @@
+{
+ "tool": "animation_toolset/is_playback_range_locked",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.is_playback_range_locked",
+ "class": "read",
+ "result": "skipped: heavy or state-changing name",
+ "status": "skipped"
+}

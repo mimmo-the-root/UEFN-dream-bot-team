@@ -1,0 +1,9 @@
+{
+ "tool": "animation_toolset/get_selection_range",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_selection_range",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 44,
+ "result": "{\"returnValue\":\"{\\\"start\\\": 0, \\\"end\\\": 0}\"}",
+ "status": "ok"
+}

@@ -1,0 +1,9 @@
+{
+ "tool": "animation_toolset/is_camera_cut_locked",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.is_camera_cut_locked",
+ "class": "read",
+ "sec": 1.63,
+ "chars": 21,
+ "result": "{\"returnValue\":false}",
+ "status": "ok"
+}
