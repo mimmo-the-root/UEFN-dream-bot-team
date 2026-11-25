@@ -49,3 +49,5 @@ DECISION OpenCode pkg-347: the command cites 217/217 but the measured baseline i
 COMMITTED pkg-347 r1/pkg-347 11de5a15acde60b6f4a0d16c15d496f3cc410bbb tests 247/248
 DECISION OpenCode pkg-348: the two run triggers are the tool's --trigger session_start and --trigger version_change / --uefn-version options (a changed version also promotes manual runs), because the session-start hooks are protected files this package may not edit; the baseline suite on the clean base commit already has test_release_order failing (order P0-R3,P0-R9 instead of P0-R9,P0-R3), so the final suite is 247/248 with the five new discovery tests passing.
 COMMITTED pkg-348 r1/pkg-348 da46c10 tests 247/248
+DECISION OpenCode pkg-349: "scratch-level flag" means --scratch-level or MCP_BATTERY_SCRATCH=1; without it a write tool is refused and recorded as rejected, a battery answer marks its recipe proven and a failed-only answer marks it replay.
+COMMITTED pkg-349 r1/pkg-349 37ae44d4c0e1cad450461dd878f34e93dc2a1cf7 tests 247/248
