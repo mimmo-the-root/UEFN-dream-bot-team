@@ -297,7 +297,7 @@ def tracks(ev, now, window=180, has_open_task=None):
     return out[:12]
 
 
-def live_models(claude_dir, now, window=300):
+def live_models(claude_dir, now, window=600):
     """Providers and models really in use right now, from the worker heartbeats in plan/telemetry/events.jsonl.
     Row: {"event":"worker_heartbeat","ts":ISO,"worker":"opencode","cmd":"330","provider":"nvidia","model":"minimax-m3.1","free":true,"tokens_in":N,"tokens_out":N,"tokens_cache":N};
     a {"event":"worker_end","worker","cmd"} row closes that worker's command. A model is live when its newest heartbeat is at most `window` seconds old."""
@@ -312,7 +312,7 @@ def live_models(claude_dir, now, window=300):
         elif ev == "worker_heartbeat" and r.get("provider"):
             latest[(r.get("worker"), r.get("provider"), r.get("model"))] = {
                 "worker": r.get("worker") or "?", "provider": r.get("provider"), "model": r.get("model") or "?", "cmd": str(r.get("cmd", "")),
-                "free": r.get("free") is not False, "t": t, "tokens_in": r.get("tokens_in") or 0, "tokens_out": r.get("tokens_out") or 0, "tokens_cache": r.get("tokens_cache") or 0}
+                "free": (r.get("free") is not False) and str(r.get("provider")) not in ("anthropic", "claude-plan"), "t": t, "tokens_in": r.get("tokens_in") or 0, "tokens_out": r.get("tokens_out") or 0, "tokens_cache": r.get("tokens_cache") or 0}
     out = []
     for v in latest.values():
         if 0 <= now - v["t"] <= window:

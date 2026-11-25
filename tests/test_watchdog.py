@@ -211,4 +211,27 @@ pkg(lab, "inbox", "353-t-198-a.md"); oc_heartbeat(lab, 25)
 watchdog_oc(lab, m); time.sleep(0.5)
 assert not os.path.exists(m), "a package for Cod does not wake OpenCode"
 
+
+# 16-17. the watchdog writes OpenCode's heartbeat (provider, model, tokens) while OpenCode has a package running
+import sqlite3
+def oc_storage(lab):
+    dd = os.path.join(lab, "ocstore"); os.makedirs(dd)
+    c = sqlite3.connect(os.path.join(dd, "opencode.db")); c.execute("create table message (id text, session_id text, time_created integer, data text)")
+    c.execute("insert into message values ('m','s1',1,?)", (json.dumps({"role": "assistant", "providerID": "nvidia", "modelID": "minimax-m3.1", "tokens": {"input": 7, "output": 3, "reasoning": 0, "cache": {"read": 0, "write": 0}}}),))
+    c.commit(); c.close(); return dd
+
+def watchdog_store(lab, store):
+    r = subprocess.run([sys.executable, wd, "--lab", lab, "--oc-cmd", "", "--run-cmd", "true", "--oc-storage", store], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+
+lab = mklab(); store = oc_storage(lab)
+open(os.path.join(lab, "relay", "running", "352-t-194.md"), "w").write("worker: opencode\ndo: x\n")
+watchdog_store(lab, store)
+ev = os.path.join(lab, "plan", "telemetry", "events.jsonl")
+rows = [json.loads(x) for x in open(ev).read().splitlines()] if os.path.exists(ev) else []
+assert len(rows) == 1 and rows[0]["event"] == "worker_heartbeat" and rows[0]["model"] == "minimax-m3.1" and rows[0]["cmd"] == "352-t-194" and rows[0]["tokens_in"] == 7, rows
+lab = mklab(); store = oc_storage(lab)
+pkg(lab, "running", "353-t-198-a.md")   # a package for Cod, not OpenCode
+watchdog_store(lab, store)
+assert not os.path.exists(os.path.join(lab, "plan", "telemetry", "events.jsonl")), "no OpenCode package running: no heartbeat"
 print("test_watchdog: ok")

@@ -102,7 +102,15 @@ def heartbeat_row(cmd, snapshot, ts=None):
     return {"ts": _iso(time.time() if ts is None else ts), "event": "worker_heartbeat",
             "worker": WORKER, "cmd": cmd, "session": snapshot["session"],
             "provider": snapshot["provider"], "model": snapshot["model"],
+            "tokens_in": snapshot["tokens_in"], "tokens_out": snapshot["tokens_out"], "tokens_cache": snapshot["tokens_cache"],
             "detail": cmd, "who": WORKER}
+
+
+def beat(cmd, storage=None, events=None, ts=None):
+    """Write ONE heartbeat row (no worker_end, no run row): what the watchdog calls every cycle while OpenCode has a package running."""
+    row = heartbeat_row(cmd, collect(storage), ts)
+    append_jsonl(events or EVENTS, row)
+    return row
 
 
 def worker_end_row(cmd, snapshot, ts=None):
@@ -174,6 +182,9 @@ def main(argv):
     storage = _arg(argv, "--storage")
     if action == "read":
         print(json.dumps(collect(storage), ensure_ascii=False))
+        return 0
+    if action == "beat":
+        print(json.dumps(beat(_arg(argv, "--cmd", WORKER), storage, _arg(argv, "--events")), ensure_ascii=False))
         return 0
     if action not in ("probe", "watch"):
         print(__doc__)

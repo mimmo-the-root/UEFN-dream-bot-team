@@ -193,6 +193,21 @@ def start_run(cmd_template, pkg_path, cwd):
     return pid
 
 
+def beat_opencode(lab, storage=None):
+    """While OpenCode has a package in relay/running, write one worker_heartbeat (provider, model, tokens read from OpenCode's own
+    storage) into plan/telemetry/events.jsonl, so the Architecture page shows the model in use in real time. '' when nothing to do."""
+    running = [n for n in list_pkgs(os.path.join(lab, "relay", "running")) if pkg_worker(os.path.join(lab, "relay", "running", n)) == "opencode"]
+    if not running:
+        return ""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import opencode_telemetry as ot
+        row = ot.beat(os.path.splitext(running[0])[0], storage, os.path.join(lab, "plan", "telemetry", "events.jsonl"))
+        return "heartbeat opencode %s/%s" % (row.get("provider"), row.get("model"))
+    except Exception as e:
+        return "heartbeat opencode FAILED: %s" % str(e)[:80]
+
+
 def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run):
     """OpenCode has no loop of its own once it ends a turn: when packages for it wait in inbox and its heartbeat file has not been
     touched for idle_min minutes, start one non-interactive run. At most one wake per 15 minutes. Returns a log fragment or ''."""
@@ -226,7 +241,7 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run):
     return "woke opencode (%d waiting, heartbeat %d min old)" % (len(inbox), min(int(age), 9999))
 
 
-def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stall_min=60, max_parallel=3, oc_cmd=DEFAULT_OC_CMD):
+def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stall_min=60, max_parallel=3, oc_cmd=DEFAULT_OC_CMD, oc_storage=None):
     now = time.time() if now is None else now
     closed = [] if dry_run else close_finished(lab)
     inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
@@ -306,6 +321,9 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                 action = (action + "; " if action else "") + part
 
     oc_part = wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run)
+    if not dry_run:
+        hb_part = beat_opencode(lab, oc_storage)
+        oc_part = (oc_part + "; " if oc_part else "") + hb_part if hb_part else oc_part
     if oc_part:
         action = (action + "; " if action else "") + oc_part
     line = "%s | %s | cod=%s inbox=%d running=%d quiet_min=%d blocks_1h=%d idle_min_total=%d" % (
@@ -356,12 +374,13 @@ def main(argv=None):
     ap.add_argument("--lab", default=os.environ.get("UEFN_LAB") or os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), "Claude"))
     ap.add_argument("--run-cmd", default=DEFAULT_RUN_CMD, help="command line; {do}, {id}, {file} are replaced")
     ap.add_argument("--idle-min", type=int, default=10)
+    ap.add_argument("--oc-storage", default=None, help="OpenCode storage folder (default ~/.local/share/opencode)")
     ap.add_argument("--oc-cmd", default=DEFAULT_OC_CMD, help="command that wakes OpenCode, {do} is the prompt; empty = never wake it")
     ap.add_argument("--stall-min", type=int, default=60, help="minutes without Cod activity before the next package is started in parallel (the slow one stays in running/)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     try:
-        action, cod = run(a.lab, a.run_cmd, a.idle_min, a.dry_run, stall_min=a.stall_min, oc_cmd=a.oc_cmd)
+        action, cod = run(a.lab, a.run_cmd, a.idle_min, a.dry_run, stall_min=a.stall_min, oc_cmd=a.oc_cmd, oc_storage=a.oc_storage)
         print("%s | cod=%s" % (action, cod))
     except Exception as e:
         print("watchdog error: %s" % str(e)[:200])

@@ -64,7 +64,20 @@ def test_missing_storage_degrades_without_exception():
         assert len(open(runs, encoding="utf-8").read().splitlines()) == 1
 
 
+def test_beat_writes_one_heartbeat_only():
+    with tempfile.TemporaryDirectory() as directory:
+        fake_storage(directory, [("s1", "nvidia", "minimax-m3.1", {"input": 4, "output": 2, "reasoning": 0, "cache": {"read": 1, "write": 0}})])
+        events = os.path.join(directory, "events.jsonl")
+        ot.beat("352-t-194", directory, events)
+        rows = [json.loads(x) for x in open(events, encoding="utf-8").read().splitlines()]
+        assert len(rows) == 1 and rows[0]["event"] == "worker_heartbeat", rows
+        assert rows[0]["provider"] == "nvidia" and rows[0]["model"] == "minimax-m3.1" and rows[0]["cmd"] == "352-t-194", rows
+        assert rows[0]["tokens_in"] == 4 and rows[0]["tokens_out"] == 2, rows
+        assert "secret" not in json.dumps(rows)
+
+
 test_collect_reads_only_latest_session_counters()
+test_beat_writes_one_heartbeat_only()
 test_probe_writes_heartbeat_end_and_one_run_row()
 test_missing_storage_degrades_without_exception()
 print("opencode_telemetry ok")
