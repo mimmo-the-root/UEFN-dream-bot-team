@@ -25,7 +25,7 @@ The exported file is already shaped for Unreal: axes and scale are explicit, col
 4. For skeletal meshes, keep bone names stable, export the matching skeleton and include only the needed animations.
 5. Add sockets in Blender with final names; renaming after import breaks Verse and Blueprint references.
 6. Export one material slot per intended UEFN material. Merge unused slots before writing the FBX.
-7. Import into the lab project with explicit import settings; do not accept auto-detected scale without checking.
+7. Import into the lab project with explicit import settings; do not accept auto-detected scale without checking. Through the MCP use `StaticMeshToolset.ImportFile` (FBX, OBJ, glTF): `bImportMaterials` and `bImportTextures` default to false and `bCombineMeshes` to true, and there is no scale argument, so check the bounds after import.
 8. Open the asset, verify bounds, collision, sockets and LODs, then place one instance in a test level.
 
 ## Errors (symptom, cause, remedy)

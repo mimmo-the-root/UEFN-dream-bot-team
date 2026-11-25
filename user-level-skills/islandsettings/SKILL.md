@@ -25,7 +25,7 @@ The session configuration and the placed spawners agree. MaxPlayers is not a num
 4. Set teams before any spawn logic checks team membership; a spawn rule that reads teams too early sees the default.
 5. Choose the starting class only after confirming the class exists in the project and has the expected inventory.
 6. Check spawn order with a full lobby, not a solo playtest. Player 1 and the last slot must both land correctly.
-7. Read back the settings device and the spawn pads after any change; a UI edit may not have committed.
+7. Read back the Island Settings values and the spawn pads after any change; a UI edit may not have committed. Island Settings is not a placeable device the MCP lists (`ListDeviceAssets` finds no `island` device, only `PID_Device_PlayerSpawnPad` for the pads), so read the values in the Island Settings panel.
 8. Re-test elimination/respawn flow with the same player count used for the start check.
 
 ## Errors (symptom, cause, remedy)
