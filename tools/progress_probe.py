@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""The planner's own liveness check, built on OUTCOMES (not heartbeats, not the shape of the queue).
+
+The verdict is PER WORKER (cod, opencode; a package names its worker in its "worker:" line, default cod). Work is "waiting" when relay/inbox or relay/running holds a package. Something "moved" when any of these changed since the last probe:
+new rows in logs/cod-activity.jsonl, new rows in logs/progress.jsonl, growth of logs/opencode-run.log, the tips of the r1/* branches or the
+release branch, or the number of result files in relay/outbox. Waiting and not moved for stall_min minutes = STALLED.
+With --apply a stall puts every package of running/ back into inbox (nobody owns it), and writes ONE line for the owner in
+plan/PROBLEMS-FROM-COD.md per stall. Never kills a process, never pushes.
+
+Usage: python tools/progress_probe.py --lab LAB --repo REPO [--stall-min 10] [--apply]   (prints one JSON line)
+"""
+import argparse, hashlib, json, os, shutil, subprocess, sys, time
+
+
+def _lines(path):
+    try:
+        with open(path, "rb") as f:
+            return sum(1 for _ in f)
+    except OSError:
+        return 0
+
+
+def _size(path):
+    try:
+        return os.path.getsize(path)
+    except OSError:
+        return 0
+
+
+def _count(d, suffix=None):
+    try:
+        names = [n for n in os.listdir(d) if not n.startswith(".")]
+    except OSError:
+        return 0
+    return len([n for n in names if not suffix or n.endswith(suffix)])
+
+
+def _git_tips(repo):
+    try:
+        out = subprocess.run(["git", "-C", repo, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads/r1", "refs/heads/release"],
+                             capture_output=True, text=True, timeout=60).stdout
+    except Exception:
+        return ""
+    return hashlib.sha1(out.encode()).hexdigest()
+
+
+WORKERS = ("cod", "opencode")
+# Own signals per worker. git tips and result counts are global (the orchestrator merges and writes them): they are reported in
+# "moved" but never count as movement of a worker, which is what used to hide an idle worker.
+OWN = {"cod": ("cod_rows", "progress_cod"), "opencode": ("oc_log", "oc_poll", "progress_opencode")}
+
+
+def _progress_rows(path):
+    """Rows of progress.jsonl per worker (a row without a worker field counts for nobody)."""
+    n = {w: 0 for w in WORKERS}
+    try:
+        with open(path, "rb") as f:
+            for raw in f:
+                try:
+                    w = str(json.loads(raw.decode("utf-8", "replace")).get("worker", "")).lower()
+                except (ValueError, AttributeError):
+                    continue
+                if w in n:
+                    n[w] += 1
+    except OSError:
+        pass
+    return n
+
+
+def _last_poll(lab):
+    try:
+        with open(os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md"), encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if line.startswith("last_poll:"):
+                    return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return ""
+
+
+def _pkg_worker(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if line.lower().startswith("worker:"):
+                    w = line.split(":", 1)[1].strip().lower()
+                    return w if w in WORKERS else "cod"
+    except OSError:
+        pass
+    return "cod"
+
+
+def _waiting(lab):
+    """{worker: [(sub, name), ...]} for every package in inbox/running."""
+    out = {w: [] for w in WORKERS}
+    for sub in ("inbox", "running"):
+        d = os.path.join(lab, "relay", sub)
+        try:
+            names = sorted(n for n in os.listdir(d) if n.endswith(".md") and not n.startswith("."))
+        except OSError:
+            continue
+        for n in names:
+            out[_pkg_worker(os.path.join(d, n))].append((sub, n))
+    return out
+
+
+def fingerprint(lab, repo):
+    logs = os.path.join(lab, "logs")
+    prog = _progress_rows(os.path.join(logs, "progress.jsonl"))
+    return {"cod_rows": _lines(os.path.join(logs, "cod-activity.jsonl")),
+            "progress_cod": prog["cod"], "progress_opencode": prog["opencode"],
+            "oc_log": _size(os.path.join(logs, "opencode-run.log")),
+            "oc_poll": _last_poll(lab),
+            "results": _count(os.path.join(lab, "relay", "outbox"), ".result.md"),
+            "git": _git_tips(repo)}
+
+
+def probe(lab, repo, now=None, stall_min=10, apply=False):
+    now = time.time() if now is None else now
+    state_path = os.path.join(lab, "logs", "probe-state.json")
+    try:
+        with open(state_path, encoding="utf-8") as f:
+            st = json.load(f)
+    except (OSError, ValueError):
+        st = {}
+    fp = fingerprint(lab, repo)
+    old = st.get("fp")
+    moved = sorted(k for k in fp if old is not None and fp[k] != old.get(k))
+    waiting = _waiting(lab)
+    wst = st.setdefault("workers", {})
+    workers = {}
+    for w in WORKERS:
+        s = wst.setdefault(w, {})
+        own = [k for k in moved if k in OWN[w]]
+        if old is None or own or "last_move" not in s:
+            s["last_move"] = now
+            s["alerted"] = False
+        quiet = (now - float(s["last_move"])) / 60.0
+        n = len(waiting[w])
+        v = "IDLE" if not n else ("STALLED" if quiet >= stall_min else "OK")
+        workers[w] = {"verdict": v, "waiting": n, "moved": own, "quiet_min": round(quiet, 1)}
+    verdicts = [x["verdict"] for x in workers.values()]
+    verdict = "STALLED" if "STALLED" in verdicts else ("OK" if "OK" in verdicts else "IDLE")
+    res = {"verdict": verdict, "waiting": sum(len(v) for v in waiting.values()), "moved": moved,
+           "quiet_min": max([x["quiet_min"] for x in workers.values() if x["verdict"] != "IDLE"] or [0.0]),
+           "workers": workers, "requeued": []}
+    if apply:
+        for w in WORKERS:
+            if workers[w]["verdict"] != "STALLED":
+                continue
+            mine = []
+            for sub, n in waiting[w]:
+                if sub == "running":
+                    shutil.move(os.path.join(lab, "relay", "running", n), os.path.join(lab, "relay", "inbox", n))
+                    mine.append(n)
+            res["requeued"] += mine
+            if not wst[w].get("alerted"):
+                wst[w]["alerted"] = True
+                line = "%s | probe | worker %s: no activity for %d min while %d package(s) wait; requeued: %s | planner restarts the wake | NONE\n" % (
+                    time.strftime("%Y-%m-%d %H:%M", time.localtime(now)), w, int(workers[w]["quiet_min"]), workers[w]["waiting"], ",".join(mine) or "-")
+                try:
+                    with open(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md"), "a", encoding="utf-8", newline="") as f:
+                        f.write(line)
+                except OSError:
+                    pass
+    st["fp"] = fp
+    try:
+        with open(state_path, "w", encoding="utf-8") as f:
+            json.dump(st, f)
+    except OSError:
+        pass
+    return res
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lab", required=True)
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--stall-min", type=int, default=10)
+    ap.add_argument("--apply", action="store_true")
+    a = ap.parse_args(argv)
+    print(json.dumps(probe(a.lab, a.repo, stall_min=a.stall_min, apply=a.apply)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
