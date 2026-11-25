@@ -98,8 +98,20 @@ def main():
             return 0
         p = json.loads(sys.stdin.read() or "{}")
         c = N.read(p)
-        why = verdict(c["tool"], c["args"] if c["shape"] == "new" else _args(p.get("tool_input") or {}), N.script_text(c)) or avoided(c) or wrong_owner(p, c)
+        why = ""
+        try:
+            import mcp_preflight as PF
+            why = PF.check(c)
+        except Exception:
+            why = ""
+        if not why:
+            why = verdict(c["tool"], c["args"] if c["shape"] == "new" else _args(p.get("tool_input") or {}), N.script_text(c)) or avoided(c) or wrong_owner(p, c)
         if why:
+            try:
+                import mcp_preflight as PF
+                PF.mark_rejected(c)
+            except Exception:
+                pass
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": why}}))
     except Exception:
         pass

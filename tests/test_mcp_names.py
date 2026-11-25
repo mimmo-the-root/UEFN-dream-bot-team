@@ -33,7 +33,7 @@ check("new name GetLogEntries maxEntries 0 without pattern is refused", (guard("
 check("new name GetLogEntries with a pattern passes", guard("ConsoleToolset_GetLogEntries", {"maxEntries": 0, "pattern": "Error"}) is None)
 check("a script that calls FindAssets without any filter is refused", (guard("editor_toolset_toolsets_programmatic_ProgrammaticToolset_execute_tool_script", {"script": "async def run():\n  return await execute_tool('EditorToolset.AssetToolset.FindAssets', {})"}) or {}).get("permissionDecision") == "deny")
 check("a script with a filter passes", guard("editor_toolset_toolsets_programmatic_ProgrammaticToolset_execute_tool_script", {"script": "async def run():\n  return await execute_tool('EditorToolset.AssetToolset.FindAssets', {'name': 'x'})"}) is None)
-check("other new tools are never touched", guard("ValkyrieFortniteToolset_DeviceToolset_PlaceDevice", {}) is None)
+check("other new tools are never touched", guard("ValkyrieFortniteToolset_DeviceToolset_PlaceDevice", {"assetPath": "/Game/A", "transform": {}}) is None)
 # work log with the new shape
 row = W.row_from_payload({"tool_name": P + "VerseToolset_VerseToolset_BuildAll", "tool_input": {}, "tool_response": "{\"ok\": true}"})
 check("work log: new shape is logged with toolset and tool", row and row["toolset"] == "VerseToolset" and row["tool"] == "BuildAll" and row["r"] == "ok")

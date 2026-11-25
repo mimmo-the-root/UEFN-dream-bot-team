@@ -82,6 +82,16 @@ def main():
             rec["src"] = "replay"
         with open(os.path.join(logs, "explore-ledger.jsonl"), "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import mcp_preflight as PF
+            c = N.read(p)
+            if rec.get("r") == "ok":
+                PF.mark_ok(c)
+            elif rec.get("r") == "rejected":
+                PF.mark_rejected(c)
+        except Exception:
+            pass
         if rec["r"] == "ok":   # what works is also kept in your profile, so deleting this project from the disk loses nothing
             try:
                 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
