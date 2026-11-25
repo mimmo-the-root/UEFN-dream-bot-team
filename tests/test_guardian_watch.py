@@ -45,3 +45,9 @@ ok(r["action"] == "would-kill" and r["killed"] == [1] and not killed and r["coun
 r = gw.run(LAB, True, [proc(1, 999, 100), proc(2, 999, 5)], 12345, kill, NOW)
 ok(r["action"].startswith("report-only") and not killed, "no guardian above: report only")
 print("ALL PASS")
+
+# pid_alive on Windows: a handle that opens is not enough, the process must still be running (exit code 259 = STILL_ACTIVE)
+import pipeline_guardian as pg
+ok(pg.still_active(259) is True, "exit code 259 = still running")
+ok(pg.still_active(0) is False and pg.still_active(1) is False, "a finished process (exit code 0/1) is not alive")
+print("ALL PASS 2")

@@ -287,6 +287,11 @@ def run_cycle(lab, cycle, components, logger=None):
     return results
 
 
+def still_active(exit_code):
+    """Windows: a process handle can be opened after the process ended; only exit code 259 means it still runs."""
+    return exit_code == 259
+
+
 def pid_alive(pid):
     if not isinstance(pid, int) or pid <= 0:
         return False
@@ -296,8 +301,10 @@ def pid_alive(pid):
             handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
             if not handle:
                 return False
+            code = ctypes.c_ulong(0)
+            got = ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
             ctypes.windll.kernel32.CloseHandle(handle)
-            return True
+            return bool(got) and still_active(code.value)
         os.kill(pid, 0)
         return True
     except Exception:
