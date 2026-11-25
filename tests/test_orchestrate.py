@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for tools/orchestrate.py on a temp LAB with a fake roadmap and fake packages."""
-import os, subprocess, sys, tempfile, unittest
+import datetime, os, subprocess, sys, tempfile, time, unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SCRIPT = os.path.join(ROOT, "tools", "orchestrate.py")
@@ -150,6 +150,37 @@ class T(unittest.TestCase):
         self.assertIn("release=P0-R1", open(os.path.join(lab, "logs", "orchestrator.log")).read())
         self.assertEqual(ls(lab, "done"), ["001-t-001-old.md"])
         self.assertEqual(ls(lab, "inbox"), ["002-t-002-next.md"])  # dependency done: next package promoted
+
+    def _heartbeat(self, lab, minutes):
+        outbox = os.path.join(lab, "relay", "outbox")
+        os.makedirs(outbox, exist_ok=True)
+        stamp = datetime.datetime.fromtimestamp(time.time() - minutes * 60).strftime("%Y-%m-%d %H:%M")
+        with open(os.path.join(outbox, "HEARTBEAT-opencode.md"), "w", newline="\n") as f:
+            f.write("state: idle\nmcp: not needed\nlast_poll: %s\ncurrent: none\n" % stamp)
+
+    def test_stale_opencode_heartbeat_writes_resume(self):
+        lab = make_lab([row(1, "To do")], [], inbox=["338-t-209-next.md"])
+        with open(os.path.join(lab, "relay", "inbox", "338-t-209-next.md"), "w", newline="\n") as f:
+            f.write("id: 338\nworker: opencode\ndo: resume the cache work\n")
+        self._heartbeat(lab, 50)
+        r = run(lab)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        resume = os.path.join(lab, "plan", "RESUME-opencode.md")
+        self.assertTrue(os.path.isfile(resume))
+        text = open(resume, encoding="utf-8").read()
+        self.assertIn("338-t-209-next.md", text)
+        self.assertIn("Claude/plan/HOT.md", text)
+        self.assertIn("relay_plan.py --worker opencode", text)
+        log = open(os.path.join(lab, "logs", "orchestrator.log"), encoding="utf-8").read()
+        self.assertIn("opencode heartbeat stale 50 min", log)
+        self.assertIn("opencode stale 50 min", open(os.path.join(lab, "plan", "STATUS.md"), encoding="utf-8").read())
+
+    def test_fresh_opencode_heartbeat_writes_no_resume(self):
+        lab = make_lab([row(1, "To do")], [], inbox=["338-t-209-next.md"])
+        self._heartbeat(lab, 2)
+        self.assertEqual(run(lab).returncode, 0)
+        self.assertFalse(os.path.exists(os.path.join(lab, "plan", "RESUME-opencode.md")))
+        self.assertNotIn("stale", open(os.path.join(lab, "logs", "orchestrator.log"), encoding="utf-8").read())
 
 
 if __name__ == "__main__":

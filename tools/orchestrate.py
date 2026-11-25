@@ -4,12 +4,14 @@ packages to relay/done, refill relay/inbox + relay/running from relay/later, cal
 check the release, write the ORCHESTRATOR section in plan/STATUS.md and one line in logs/orchestrator.log.
 Usage: python tools/orchestrate.py --lab LAB [--repo REPO] [--target release/ibrido-0] [--integrate-cmd CMD] [--dry-run]
 Exit 0 normally, 1 if the roadmap is locked or does not parse. Never pushes, tags or bumps a version."""
-import argparse, datetime, os, re, shlex, shutil, subprocess, sys
+import argparse, datetime, os, re, shlex, shutil, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lab_permissions
 
 KEEP = 3
+STALE_MIN = 45
+HEARTBEAT = "HEARTBEAT-opencode.md"
 NAME_RE = re.compile(r"^(\d+)-t-(\d+)-.*\.md$", re.I)
 SKIP_RE = re.compile(r"(?<![a-z])(frozen|later|owner-stop)(?![a-z])", re.I)
 SECTION = "## ORCHESTRATOR"
@@ -63,6 +65,69 @@ def tid(name):
 def header(path, key):
     m = re.search(r"^%s:[ \t]*(.*)$" % key, read(path), re.M | re.I)
     return m.group(1).strip() if m else ""
+
+
+def parse_poll_time(raw):
+    """Timestamp from a heartbeat 'last_poll:' line; naive times are local, like the worker's clock."""
+    value = " ".join(str(raw).split())
+    if not value or value.lower() in ("none", "unknown"):
+        return None
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)(.*)$", value.replace("/", "-").replace("Z", "+00:00"))
+    if not m:
+        return None
+    try:
+        moment = datetime.datetime.fromisoformat(m.group(1) + "T" + m.group(2) + m.group(3))
+        return moment.timestamp()
+    except ValueError:
+        return None
+
+
+def heartbeat_age_minutes(path, now=None):
+    """Minutes since OpenCode's last poll; None when there is no usable heartbeat."""
+    stamp = None
+    if os.path.isfile(path):
+        m = re.search(r"^last_poll:\s*(.*)$", read(path), re.M | re.I)
+        if m:
+            stamp = parse_poll_time(m.group(1))
+    if stamp is None:
+        try:
+            stamp = os.path.getmtime(path)
+        except OSError:
+            return None
+    return max(0.0, ((time.time() if now is None else now) - stamp) / 60.0)
+
+
+def next_package(lab):
+    """The next package OpenCode should resume: its own inbox first, then the running folder."""
+    relay = os.path.join(lab, "relay")
+    for sub in ("inbox", "running"):
+        for name in pkg_files(os.path.join(relay, sub)):
+            path = os.path.join(relay, sub, name)
+            worker = header(path, "worker").lower()
+            if sub == "inbox" or worker in ("", "cod", "opencode"):
+                return name
+    return "none"
+
+
+def check_stale_heartbeat(lab, logline, now=None):
+    """When OpenCode has not polled for 45 minutes, leave the resume note and log the stall."""
+    age = heartbeat_age_minutes(os.path.join(lab, "relay", "outbox", HEARTBEAT), now)
+    if age is None or age < STALE_MIN:
+        return ""
+    package = next_package(lab)
+    note = "\n".join([
+        "# RESUME for OpenCode",
+        "No OpenCode poll for %d minutes (the limit is %d). Restart the worker before taking work."
+        % (int(age), STALE_MIN),
+        "1) Read Claude/plan/HOT.md: the one thing to do now, blockers, last five closed tasks, rules and open questions.",
+        "2) Read Claude/relay/OPENCODE-WORKER.md, then run python Claude/hooks/relay_plan.py --worker opencode.",
+        "3) Next package: %s. Work on its r1/pkg-<id> branch; never push, publish, bump or delete." % package,
+        "4) Rewrite relay/outbox/HEARTBEAT-opencode.md and write outbox/<id>.result.md with gate: pending.",
+        "",
+    ])
+    write(os.path.join(lab, "plan", "RESUME-opencode.md"), note)
+    logline("opencode heartbeat stale %d min: wrote plan/RESUME-opencode.md (next package %s)" % (int(age), package))
+    return "opencode stale %d min" % int(age)
 
 
 def plan_run(lab):
@@ -176,7 +241,7 @@ def release_step(repo, lab, log):
     return state
 
 
-def section_body(p, now, integ, release=""):
+def section_body(p, now, integ, release="", op_stall=""):
     mv = ["%s -> %s: %s" % m for m in p["moves"]]
     lines = ["- time: %s" % now,
              "- active release: %s" % (p["active"] or "none"),
@@ -187,6 +252,8 @@ def section_body(p, now, integ, release=""):
              "- problems: %s" % ("; ".join(p["problems"]) or "none")]
     if release:
         lines.insert(-1, "- release step: %s" % release)
+    if op_stall:
+        lines.insert(-1, "- opencode: %s" % op_stall)
     if p["ready"]:
         lines.append("RELEASE %s READY" % p["ready"])
     return "\n".join(lines) + "\n"
@@ -258,12 +325,13 @@ def main(argv=None):
         os.makedirs(os.path.join(relay, d), exist_ok=True)
         shutil.move(os.path.join(relay, s, f), os.path.join(relay, d, f))
     integ = run_integrate(args, lab)
+    op_stall = check_stale_heartbeat(lab, logline)
     # Run the release step once per release: the READY line in FEEDBACK-FROM-COD.md is the marker
     # (the guardian calls this script many times a minute; a wiki rebuild every call is a waste).
     fb0 = os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md")
     seen = bool(p["ready"]) and ("RELEASE %s READY" % p["ready"]) in (read(fb0).split("\n") if os.path.isfile(fb0) else [])
     release = release_step(repo, lab, logline) if p["ready"] and not seen else ""
-    body = section_body(p, now, integ, release)
+    body = section_body(p, now, integ, release, op_stall)
     update_status(os.path.join(lab, "plan", "STATUS.md"), body)
     if p["ready"]:
         fb = os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md")
@@ -271,10 +339,10 @@ def main(argv=None):
         old = read(fb) if os.path.isfile(fb) else ""
         if line not in old.split("\n"):
             write(fb, old + ("" if not old or old.endswith("\n") else "\n") + line + "\n")
-    logline("release=%s todo=%d inprog=%d done=%d queue=%s moved=%s %s problems=%s" % (
+    logline("release=%s todo=%d inprog=%d done=%d queue=%s moved=%s %s problems=%s opencode=%s" % (
         p["active"] or "none", p["counts"]["To do"], p["counts"]["In progress"], p["counts"]["Done"],
         ",".join(p["queue"]) or "empty", ";".join("%s>%s:%s" % m for m in p["moves"]) or "nothing", integ,
-        ";".join(p["problems"]) or "none"))
+        ";".join(p["problems"]) or "none", op_stall or "opencode poll fresh"))
     print(body)
     return 0
 

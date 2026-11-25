@@ -3,10 +3,11 @@ You are the second worker of the Dream Bot Team. The planner (Claude) writes com
 
 ## Your loop (every poll)
 1. If `Claude/relay/STOP` or `Claude/relay/STOP-opencode` exists: write HEARTBEAT-opencode `paused` and stop.
-2. Run `python Claude/hooks/relay_plan.py --worker opencode` and do what it prints: `close` first, then `start`, then `run_now`.
-3. Take ONE command at a time. Move it from `inbox/` to `running/`, do it in your own worktree (the command says which branch and base), write `Claude/relay/outbox/NNN-name.result.md`, move the command to `done/` only when its ACCEPTANCE is met with numbers.
-4. Rewrite `Claude/relay/outbox/HEARTBEAT-opencode.md` at every poll: state, last_poll, current, last_result, next_poll_in.
-5. Poll again after 30 s while something runs or waits, otherwise after 120 s.
+2. Read `Claude/plan/HOT.md` FIRST at every poll (max 40 lines, written by `hooks/hot_update.py`): it holds the one thing to do now with the next package, blockers, the last five closed tasks, the rules in force and the open questions. If `Claude/plan/RESUME-opencode.md` exists, read it too: the orchestrator wrote it because your last poll was older than 45 minutes. Do not re-derive what the cache already says.
+3. Run `python Claude/hooks/relay_plan.py --worker opencode` and do what it prints: `close` first, then `start`, then `run_now`.
+4. Take ONE command at a time. Move it from `inbox/` to `running/`, do it in your own worktree (the command says which branch and base), write `Claude/relay/outbox/NNN-name.result.md`, move the command to `done/` only when its ACCEPTANCE is met with numbers.
+5. Rewrite `Claude/relay/outbox/HEARTBEAT-opencode.md` at every poll: state, last_poll, current, last_result, next_poll_in.
+6. Poll again after 30 s while something runs or waits, otherwise after 120 s.
 
 ## Fixed rules
 - Work alone, never ask the owner; if unclear take the most reasonable reading and add one line `DECISION: ...` to `Claude/plan/FEEDBACK-FROM-COD.md` (shared feedback file, prefix the line with OpenCode).
