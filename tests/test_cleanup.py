@@ -37,6 +37,9 @@ try:
     git(repo, "worktree", "add", "-q", os.path.join(repo, ".par", "4"), "-b", "r1/pkg-4")  # merged worktree, dirty
     open(os.path.join(repo, ".par", "4", "a.txt"), "w").write("edited\n")
     git(repo, "branch", "feature-x")                       # not a package branch
+    old12 = time.time() - 13 * 3600
+    for n in ("3", "4"):                                   # older than 12 h: eligible for removal
+        g = os.path.join(repo, ".par", n, ".git"); os.utime(g, (old12, old12))
 
     p = run(repo)
     r = json.loads(p.stdout)
@@ -51,6 +54,28 @@ try:
     ok(os.path.isdir(os.path.join(repo, ".par", "4")) and git(repo, "branch", "--list", "r1/pkg-4") != "", "dirty worktree kept")
     ok(git(repo, "branch", "--list", "feature-x") != "" and git(repo, "branch", "--list", "main") != "", "other branches and the target untouched")
     ok(any("pkg-2" in k for k in r["kept"]) and any("pkg-4" in k for k in r["kept"]), "kept list explains why: %r" % r["kept"])
+
+    # T-244: a fresh worktree on a branch at the target tip must survive
+    git(repo, "worktree", "add", "-q", os.path.join(repo, ".par", "5"), "-b", "r1/pkg-5")   # young
+    git(repo, "worktree", "add", "-q", os.path.join(repo, ".par", "6"), "-b", "r1/pkg-6")   # old, package in running/
+    git(repo, "worktree", "add", "-q", os.path.join(repo, ".par", "7"), "-b", "r1/pkg-7")   # old, no result in outbox
+    git(repo, "worktree", "add", "-q", os.path.join(repo, ".par", "8"), "-b", "r1/pkg-8")   # old, result in outbox
+    lab = os.path.join(base, "lab")
+    for d in ("running", "inbox", "outbox"):
+        os.makedirs(os.path.join(lab, "relay", d))
+    open(os.path.join(lab, "relay", "running", "6-x.md"), "w").write("id: pkg-6\n")
+    open(os.path.join(lab, "relay", "outbox", "8-x.result.md"), "w").write("Status: Done\n")
+    for n in ("6", "7", "8"):
+        g = os.path.join(repo, ".par", n, ".git"); os.utime(g, (old12, old12))
+    for extra in (["--lab", lab], []):
+        run(repo, "--apply", *extra)
+        ok(os.path.isdir(os.path.join(repo, ".par", "5")) and git(repo, "branch", "--list", "r1/pkg-5") != "",
+           "fresh worktree kept (%s)" % ("lab" if extra else "no lab"))
+        if extra:
+            ok(os.path.isdir(os.path.join(repo, ".par", "6")), "worktree of a package in running/ kept")
+            ok(os.path.isdir(os.path.join(repo, ".par", "7")), "old worktree without result in outbox kept when lab known")
+    ok(not os.path.exists(os.path.join(repo, ".par", "8")) and git(repo, "branch", "--list", "r1/pkg-8") == "",
+       "old worktree with result in outbox removed, with its branch")
 
     tmpd = os.path.join(base, "tmp"); os.makedirs(os.path.join(tmpd, "integrate-old")); os.makedirs(os.path.join(tmpd, "integrate-new")); os.makedirs(os.path.join(tmpd, "other-old"))
     old = time.time() - 48 * 3600

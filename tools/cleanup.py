@@ -4,7 +4,9 @@
 Usage: python tools/cleanup.py --repo REPO --target release/x [--lab LAB] [--tmp-hours 24] [--apply] [--json]
 
 Without --apply it only reports. With --apply it removes, and only these:
-  - a worktree under REPO/.par whose branch is already contained in the target (or that has no branch) and has no local change
+  - a worktree under REPO/.par whose branch is already contained in the target (or that has no branch), has no local change
+    and is older than 12 hours (a fresh package worktree sits at the release tip and looks "merged": it is kept). With --lab it is
+    also kept while its package number is in LAB/relay/running or inbox, or has no result file in LAB/relay/outbox yet
   - a local branch r1/* or r2/* already contained in the target and not checked out in any worktree (git branch -d, never -D)
   - temp folders integrate-* and test-integrate-* in the system temp dir older than --tmp-hours
 Never touches: unmerged branches, dirty worktrees, tags, the target, remote refs, files inside the repo. Never pushes.
@@ -14,6 +16,7 @@ Exit 0 always unless usage is wrong (2). One summary line goes to LAB/logs/clean
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -63,7 +66,41 @@ def merged(repo, target, branch):
     return git(repo, "merge-base", "--is-ancestor", branch, target).returncode == 0
 
 
-def run(repo, target, apply, tmp_hours, now=None):
+WT_MIN_HOURS = 12
+
+
+def pkg_number(branch, folder):
+    m = re.search(r"pkg-(\d+)", branch or "") or re.match(r"(\d+)", folder or "")
+    return m.group(1) if m else None
+
+
+def relay_has(lab, sub, num, result=False):
+    d = os.path.join(lab, "relay", sub)
+    try:
+        names = os.listdir(d)
+    except OSError:
+        return False
+    return any(re.match(r"0*%s(?!\d)" % num, n) and (not result or n.endswith(".result.md")) for n in names)
+
+
+def keep_reason(lab, branch, path, now):
+    """Why a worktree must stay although its branch is merged and clean; None when it may go."""
+    try:
+        born = os.path.getmtime(os.path.join(path, ".git"))
+    except OSError:
+        born = now
+    if now - born < WT_MIN_HOURS * 3600:
+        return "younger than %d hours" % WT_MIN_HOURS
+    num = pkg_number(branch, os.path.basename(path))
+    if lab and num:
+        if relay_has(lab, "running", num) or relay_has(lab, "inbox", num):
+            return "package %s still running or queued" % num
+        if not relay_has(lab, "outbox", num, result=True):
+            return "package %s has no result yet" % num
+    return None
+
+
+def run(repo, target, apply, tmp_hours, now=None, lab=None):
     now = now or time.time()
     res = {"worktrees": [], "branches": [], "kept": [], "tmp": []}
     par = os.path.realpath(os.path.join(repo, ".par"))
@@ -85,6 +122,12 @@ def run(repo, target, apply, tmp_hours, now=None):
             if br:
                 held.add(br)
             res["kept"].append("%s (worktree %s: local changes)" % (br or "-", os.path.basename(rp)))
+            continue
+        why = keep_reason(lab, br, path, now)
+        if why:
+            if br:
+                held.add(br)
+            res["kept"].append("%s (worktree %s: %s)" % (br or "-", os.path.basename(rp), why))
             continue
         res["worktrees"].append(os.path.basename(rp))
         if apply and git(repo, "worktree", "remove", path).returncode != 0:
@@ -142,7 +185,7 @@ def main(argv=None):
             or git(repo, "rev-parse", "--verify", "--quiet", "refs/heads/" + args.target).returncode != 0:
         print("cleanup: --repo must be a git repository with the target branch", file=sys.stderr)
         return 2
-    res = run(repo, args.target, args.apply, args.tmp_hours)
+    res = run(repo, args.target, args.apply, args.tmp_hours, lab=args.lab)
     line = "%s | %s | worktrees %d, branches %d, tmp %d, kept %d" % (
         time.strftime("%Y-%m-%d %H:%M"), "applied" if args.apply else "dry-run",
         len(res["worktrees"]), len(res["branches"]), len(res["tmp"]), len(res["kept"]))
