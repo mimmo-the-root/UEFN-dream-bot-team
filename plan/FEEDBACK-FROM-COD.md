@@ -30,3 +30,4 @@ DECISION pkg-328: the ledger pins the release snapshot to 34b1a48 (the live rele
 DECISION pkg-328: archive tags archive/<branch> are planned only and never created, r1/oc-skills is deferred to P0-R14 as the command says, and no branch is deleted.
 DECISION pkg-328: the suite writes live telemetry into three tracked log files; those generated changes are restored before the commit so the package pathspec stays the ledger and this feedback file.
 COMMITTED pkg-328 r1/pkg-328 7c22857 tests 225/225
+DECISION pkg-376: T-145 trace uses neutral source labels (as docs/SOURCE-AUDIT.md) and the four analisi4 sources are marked deferred because no analysis record exists in the repo; the check fails on a missing skill or file, a bad decision, no reason or an analysis with no row.
