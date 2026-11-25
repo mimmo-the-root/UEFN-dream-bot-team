@@ -266,9 +266,13 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run):
     if dry_run:
         return "would wake opencode (%d waiting, heartbeat %d min old)" % (len(inbox), min(int(age), 9999))
     try:
-        kw = {"cwd": os.path.dirname(os.path.abspath(lab)), "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+        os.makedirs(os.path.join(lab, "logs"), exist_ok=True)
+        out = open(os.path.join(lab, "logs", "opencode-run.log"), "a", encoding="utf-8", errors="replace")   # no console window: output goes here
+        out.write("\n--- %s wake ---\n" % time.strftime("%Y-%m-%d %H:%M:%S"))
+        out.flush()
+        kw = {"cwd": os.path.dirname(os.path.abspath(lab)), "stdin": subprocess.DEVNULL, "stdout": out, "stderr": subprocess.STDOUT}
         if os.name == "nt":
-            kw["creationflags"] = 0x00000008 | 0x00000200
+            kw["creationflags"] = 0x08000000 | 0x00000200   # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
         else:
             kw["start_new_session"] = True
         subprocess.Popen(argv, **kw)

@@ -219,6 +219,7 @@ oc_pkg(lab); oc_heartbeat(lab, 25)
 watchdog_oc(lab, m)
 assert wait_marker(m) and "OPENCODE-WORKER" in open(m).read(), "OpenCode asleep with work in inbox must be woken: " + log(lab)
 assert "woke opencode" in log(lab), log(lab)
+assert os.path.isfile(os.path.join(lab, "logs", "opencode-run.log")), "the wake must write its output to logs/opencode-run.log (no console window, errors stay readable)"
 os.remove(m); watchdog_oc(lab, m); time.sleep(0.5)
 assert not os.path.exists(m), "second wake right after the first (start guard)"
 
