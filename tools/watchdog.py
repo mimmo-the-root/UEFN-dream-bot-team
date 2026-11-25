@@ -208,6 +208,34 @@ def start_run(cmd_template, pkg_path, cwd):
     return pid
 
 
+def plan_for(lab, worker):
+    """relay_plan's verdict for one worker (the same blocked() rules the worker itself obeys), or None when it cannot be read."""
+    try:
+        import relay_plan
+        return relay_plan.plan(os.path.join(lab, "relay"), worker=worker)
+    except Exception:
+        return None
+
+
+def why_nothing_starts(p):
+    """One short line: what relay_plan says about a worker that has packages but nothing to start."""
+    if not p:
+        return "relay_plan unreadable"
+    bits = (p.get("waiting") or [])[:3] + ["active: %s" % ", ".join(os.path.splitext(n)[0] for n in p.get("active", [])[:3])] * bool(p.get("active"))
+    return "; ".join(bits)[:300] or "no reason given"
+
+
+def note_no_start(lab, now, st, who, reason):
+    """Log WHY nothing was started (once per 30 min per worker in PROBLEMS-FROM-COD.md) so 'busy' is never a silent state."""
+    key = "nostart_" + who
+    if now - float(st.get(key, 0) or 0) < 1800:
+        return
+    st[key] = now
+    append(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md"),
+           "%s | watchdog | %s has packages in inbox but relay_plan starts nothing: %s | none, watchdog only reports | "
+           "finish the package named in the reason or lift its after:" % (now_str(now), who, reason))
+
+
 def requeue_abandoned(lab, now, st, rows, quiet_min, dry_run=False):
     """A package can sit in running/ with nobody working on it (the headless run ended, or OpenCode froze on a prompt) and the queue
     looks 'busy' for hours (owner 2026-11-25 18:45). Put it back in inbox so the normal start/wake logic takes it again; at most
@@ -274,6 +302,12 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run):
     age = (now - hb) / 60.0 if hb else 9999.0
     if age < idle_min or (now - float(st.get("oc_last_start", 0) or 0)) < 15 * 60:
         return ""
+    p = plan_for(lab, "opencode")
+    if p is not None and not (p.get("start") or p.get("run_now")):
+        why = why_nothing_starts(p)
+        if not dry_run:
+            note_no_start(lab, now, st, "opencode", why)
+        return "no opencode wake: relay_plan starts nothing (%s)" % why
     argv = [tok.replace("{do}", OC_PROMPT) for tok in shlex.split(oc_cmd)]
     if not shutil.which(argv[0]):
         if now - float(st.get("oc_missing_logged", 0) or 0) > 3600:
@@ -297,6 +331,16 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run):
         return "opencode wake FAILED: %s" % str(e)[:100]
     st["oc_last_start"] = now
     return "woke opencode (%d waiting, heartbeat %d min old)" % (len(inbox), min(int(age), 9999))
+
+
+def claimable(lab, inbox, p):
+    """Inbox names the watchdog may claim: those relay_plan does not hold back for a BLOCKING reason (unmet after:, owner approval,
+    lab permission). Slot and serial limits stay the watchdog's own (it starts a parallel run when one is slow). Without a readable
+    plan: every inbox name (the old rule)."""
+    if p is None:
+        return list(inbox)
+    held = {w.split(":", 1)[0] for w in (p.get("waiting") or []) if re.search(r"after \d|waits for the owner|lab permission", w)}
+    return [n for n in inbox if n not in held]
 
 
 def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stall_min=60, max_parallel=3, oc_cmd=DEFAULT_OC_CMD, oc_storage=None):
@@ -364,8 +408,14 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     elif start_guard:
         part = "none (start guard %d min, running empty)" % max(1, int(round(idle_min - since_start)))
         action = (action + "; " if action else "") + part
+    elif not claimable(lab, inbox, plan_for(lab, "cod")):
+        why = why_nothing_starts(plan_for(lab, "cod"))
+        part = "none (relay_plan starts nothing: %s)" % why
+        action = (action + "; " if action else "") + part
+        if not dry_run:
+            note_no_start(lab, now, st, "cod", why)
     else:
-        name = inbox[0]
+        name = claimable(lab, inbox, plan_for(lab, "cod"))[0]
         if dry_run:
             part = "would start %s" % os.path.splitext(name)[0]
             action = (action + "; " if action else "") + part
