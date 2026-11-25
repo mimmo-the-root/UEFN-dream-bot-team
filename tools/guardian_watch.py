@@ -71,13 +71,15 @@ def instances(procs, lab):
     return sorted(roots, key=lambda x: x.get("created") or 0)
 
 
-def my_instance(inst, procs_all, pid):
+def my_instance(inst, procs_all, pid, ppid=None):
     """The instance this process runs under: walk up the parents until one is an instance (or give up)."""
     by = {p["pid"]: p for p in procs_all}
     ids = {i["pid"]: i for i in inst}
     for i in inst:
         ids.update({c: i for c in i.get("children", [])})
     cur, seen = pid, set()
+    if pid not in by and ppid:  # the watch itself is not listed (no "pipeline_guardian" in its command line): start at its parent
+        cur = ppid
     while cur and cur not in seen:
         if cur in ids:
             return ids[cur]
@@ -96,12 +98,12 @@ def kill(pid):
         return False
 
 
-def run(lab, apply=False, procs=None, pid=None, killer=kill, now=None):
+def run(lab, apply=False, procs=None, pid=None, killer=kill, now=None, ppid=None):
     now = now or time.time()
     procs = list_processes() if procs is None else procs
     pid = pid or os.getpid()
     inst = instances(procs, lab)
-    me = my_instance(inst, procs, pid)
+    me = my_instance(inst, procs, pid, os.getppid() if ppid is None else ppid)
     row = {"time": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now)), "ts": int(now), "mine": me["pid"] if me else None,
            "instances": [{"pid": i["pid"], "children": i.get("children", []), "age_min": int((now - (i.get("created") or now)) / 60),
                           "cmd": " ".join(str(i.get("cmd") or "").split())[:110]} for i in inst], "action": "ok", "killed": []}

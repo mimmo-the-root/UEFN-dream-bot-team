@@ -51,3 +51,10 @@ import pipeline_guardian as pg
 ok(pg.still_active(259) is True, "exit code 259 = still running")
 ok(pg.still_active(0) is False and pg.still_active(1) is False, "a finished process (exit code 0/1) is not alive")
 print("ALL PASS 2")
+
+# real run: the watch process itself is NOT in the process list (its command line has no "pipeline_guardian"), its parent is
+killed.clear()
+procs = [proc(1, 999, 100), proc(2, 999, 5)]
+r = gw.run(LAB, True, procs, 777, kill, NOW, ppid=2)
+ok(r["mine"] == 2 and killed == [1] and r["action"] == "killed-old", "watch absent from the list: found through its parent pid: %s" % r["action"])
+print("ALL PASS 3")
