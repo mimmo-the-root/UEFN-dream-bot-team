@@ -398,25 +398,47 @@ function viewTracks(){
     var es=tr.events.filter(function(e){return e.t<=T;});if(!es.length)return;
     var path=[];es.forEach(function(e){if(!path.length||path[path.length-1]!==e.node)path.push(e.node);});
     var last=es[es.length-1].t,age=T-last;
-    out.push({id:tr.id,title:tr.title,executor:tr.executor,first:es[0].t,last:last,events:es,path:path.slice(-14),state:age<180?"active":(age<1800?"recent":"closed")});
+    out.push({id:tr.id,title:tr.title,executor:tr.executor,first:es[0].t,last:last,events:es,path:path.slice(-14),age:age,state:age<180?"active":(age<1800?"recent":"closed")});
   });
   out.sort(function(a,b){return a.first-b.first;});return out;
 }
-function route(A,B,off){
-  var d;
-  if(A.col===B.col){var x=A.x+A.w/2+off,dn=B.y>A.y,y1=dn?A.y+A.h:A.y,y2=dn?B.y:B.y+B.h;return"M"+x+" "+y1+" L"+x+" "+y2;}
-  var dir=B.col>A.col?1:-1,dc=Math.abs(B.col-A.col);
-  if(dc===1){var x1=dir>0?A.x+A.w:A.x,x2=dir>0?B.x:B.x+B.w,ya=A.y+A.h/2+off,yb=B.y+B.h/2+off,xm=(x1+x2)/2+off;return"M"+x1+" "+ya+" L"+xm+" "+ya+" L"+xm+" "+yb+" L"+x2+" "+yb;}
-  var xa=(dir>0?A.x+A.w+13:A.x-13)+off,xb=(dir>0?B.x-13:B.x+B.w+13)+off,up=B.row<A.row,yc=(up?A.y-15:A.y+A.h+15)+off,yb2=B.y+B.h/2+off,xs=dir>0?A.x+A.w:A.x,xe=dir>0?B.x:B.x+B.w,ya2=A.y+A.h/2+off;
-  return"M"+xs+" "+ya2+" L"+xa+" "+ya2+" L"+xa+" "+yc+" L"+xb+" "+yc+" L"+xb+" "+yb2+" L"+xe+" "+yb2;
+/*ROUTER-START*/
+// Arrows run only in the free channels: the vertical gutters between columns and the horizontal corridors between rows.
+function makeRouter(R){
+  var ids=Object.keys(R),cols={},rows={};
+  ids.forEach(function(k){var r=R[k],c=cols[r.col]=cols[r.col]||{a:1e9,b:-1e9},w=rows[r.row]=rows[r.row]||{a:1e9,b:-1e9};
+    c.a=Math.min(c.a,r.x);c.b=Math.max(c.b,r.x+r.w);w.a=Math.min(w.a,r.y);w.b=Math.max(w.b,r.y+r.h);});
+  var cn=Object.keys(cols).map(Number).sort(function(a,b){return a-b;}),rn=Object.keys(rows).map(Number).sort(function(a,b){return a-b;});
+  function cl(v,h){return Math.max(-h,Math.min(h,v));}
+  // {p: centre of the channel, h: how far a lane may move from it}
+  function gutterRight(c){var i=cn.indexOf(c);if(i===cn.length-1)return{p:cols[c].b+11,h:7};var g=cols[cn[i+1]].a-cols[c].b;return{p:cols[c].b+g/2,h:Math.max(0,g/2-3)};}
+  function gutterLeft(c){var i=cn.indexOf(c);if(i===0)return{p:cols[c].a-11,h:7};var g=cols[c].a-cols[cn[i-1]].b;return{p:cols[c].a-g/2,h:Math.max(0,g/2-3)};}
+  function corrAbove(r){var i=rn.indexOf(r);if(i===0)return{p:rows[r].a-11,h:7};var g=rows[r].a-rows[rn[i-1]].b;return{p:rows[r].a-g/2,h:Math.max(0,g/2-3)};}
+  function corrBelow(r){var i=rn.indexOf(r);if(i===rn.length-1)return{p:rows[r].b+11,h:7};var g=rows[rn[i+1]].a-rows[r].b;return{p:rows[r].b+g/2,h:Math.max(0,g/2-3)};}
+  return function(A,B,off){
+    var ya=A.y+A.h/2,yb=B.y+B.h/2,dir,gA,gB,xA,xB;
+    if(A.col===B.col){
+      var right=A.col===cn[0];gA=gB=right?gutterRight(A.col):gutterLeft(A.col);
+      xA=right?A.x+A.w:A.x;xB=right?B.x+B.w:B.x;
+    }else{
+      dir=B.col>A.col?1:-1;
+      gA=dir>0?gutterRight(A.col):gutterLeft(A.col);gB=dir>0?gutterLeft(B.col):gutterRight(B.col);
+      xA=dir>0?A.x+A.w:A.x;xB=dir>0?B.x:B.x+B.w;
+    }
+    var ga=gA.p+cl(off,gA.h),gb=gB.p+cl(off,gB.h);
+    if(Math.abs(gA.p-gB.p)<1)return"M"+xA+" "+ya+" L"+ga+" "+ya+" L"+ga+" "+yb+" L"+xB+" "+yb;
+    var cr=B.row<A.row?corrAbove(A.row):corrBelow(A.row),yc=cr.p+cl(off,cr.h);
+    return"M"+xA+" "+ya+" L"+ga+" "+ya+" L"+ga+" "+yc+" L"+gb+" "+yc+" L"+gb+" "+yb+" L"+xB+" "+yb;
+  };
 }
+/*ROUTER-END*/
 function rects(){
   var mr=$("aMap").getBoundingClientRect(),r={};
   M.nodes.forEach(function(n){var b=nodeEls[n.id].getBoundingClientRect();r[n.id]={x:b.left-mr.left,y:b.top-mr.top,w:b.width,h:b.height,col:n.col,row:n.row};});
   return r;
 }
 function drawLines(tracks){
-  var svg=$("aSvg"),defs="",body="",R=rects(),used={};
+  var svg=$("aSvg"),defs="",body="",R=rects(),used={},route=makeRouter(R);
   function mk(c){var id="ah"+c.replace("#","");if(!used[id]){used[id]=1;defs+='<marker id="'+id+'" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="'+c+'"/></marker>';}return id;}
   var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches&&!document.documentElement.classList.contains("motion-full");
   function dot(d,c,begin,ring){
@@ -443,8 +465,11 @@ function drawLines(tracks){
   if(sel&&sel.type==="flow"){
     var f=M.flows.filter(function(x){return x.id===sel.id;})[0];if(f)line(f.steps,"#ffc857",0,false,1);
   }else{
-    var vis=tracks.filter(function(t){return sel&&sel.type==="track"?t.id===sel.id:t.state!=="closed";});
-    vis.forEach(function(t,i){line(t.path,col(t.id),(i-(vis.length-1)/2)*5,t.state==="active",sel&&sel.type==="track"?1:(t.state==="active"?.95:.55));});
+    // a line lives only while the parts really talk: full strength while active (dots travel), then it fades and is gone after LINE_FADE_S
+    var LINE_FADE_S=900;
+    function lineOp(t){if(sel&&sel.type==="track")return 1;if(t.state==="active")return .95;var f=1-(t.age-180)/(LINE_FADE_S-180);return f<=.05?0:Math.round(f*.55*20)/20;}
+    var vis=tracks.filter(function(t){return sel&&sel.type==="track"?t.id===sel.id:lineOp(t)>0;});
+    vis.forEach(function(t,i){line(t.path,col(t.id),(i-(vis.length-1)/2)*5,t.state==="active",lineOp(t));});
   }
   var key=body+"|"+defs+"|"+$("aMap").clientWidth+"x"+$("aMap").clientHeight;
   if(key===svg._key)return;   // same picture: do not restart the moving dots every refresh
