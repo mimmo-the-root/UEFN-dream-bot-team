@@ -1,6 +1,6 @@
 """progress_probe: the planner's own check. It looks at OUTCOMES (new activity rows, new commits, new results, OpenCode log growth),
 not at heartbeats or queue shape, and says STALLED when work is waiting but nothing moved for stall_min minutes."""
-import json, os, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile, time
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(root, "tools"))
 import progress_probe as pp
@@ -73,3 +73,38 @@ open(os.path.join(lab5, "logs", "opencode-run.log"), "a").write("x")
 r = pp.probe(lab5, repo5, now=t0 + 900, stall_min=10)
 assert r["workers"]["cod"]["verdict"] == "STALLED" and r["workers"]["opencode"]["verdict"] == "OK", r
 print("test_progress_probe: ok")
+# T-245: the probe names a crashing component instead of only saying STALLED
+def wlog(lab, name, text):
+    wr(os.path.join(lab, "logs", name), text)
+lab5, repo5 = mk(); put(lab5, "inbox")
+# case 3: no error
+wlog(lab5, "watchdog.log", "cycle ok\nstarted 379\n")
+r = pp.probe(lab5, repo5, now=t0)
+assert r["errors"] == "", r
+# case 1: error found (newest matching line of the last 40 lines)
+wlog(lab5, "watchdog.log", "x\nSTART FAILED 379: name 'lab_dir' is not defined\ncycle ok\n")
+r = pp.probe(lab5, repo5, now=t0 + 60)
+assert "START FAILED 379" in r["errors"], r
+wlog(lab5, "pipeline-guardian.log", "cycle 3 | watchdog | failed (rc=2)\ncycle 3 | x | ok\n")
+os.utime(os.path.join(lab5, "logs", "pipeline-guardian.log"), (time.time() + 500, time.time() + 500))
+r = pp.probe(lab5, repo5, now=t0 + 120)
+assert "rc=2" in r["errors"], r
+wlog(lab5, "pipeline-guardian.log", "cycle 4 | watchdog | failed (rc=0)\n")   # rc=0 is not an error
+wlog(lab5, "watchdog.log", "Traceback (most recent call last):\n")
+assert "Traceback" in pp._errors(lab5)
+# an error older than the last 40 lines is not reported
+wlog(lab5, "watchdog.log", "Error: old\n" + "fine\n" * 45); wlog(lab5, "pipeline-guardian.log", "")
+assert pp._errors(lab5) == ""
+# case 2: the same error on 2 cycles is written once to PROBLEMS-FROM-COD.md
+lab6, repo6 = mk(); put(lab6, "inbox")
+wlog(lab6, "watchdog.log", "START FAILED 379: boom\n")
+p6 = os.path.join(lab6, "plan", "PROBLEMS-FROM-COD.md")
+pp.probe(lab6, repo6, now=t0, apply=True)
+assert not os.path.exists(p6) or "START FAILED" not in open(p6).read()   # first sighting: not yet
+for i in range(1, 4):
+    pp.probe(lab6, repo6, now=t0 + 60 * i, apply=True)
+assert open(p6).read().count("START FAILED") == 1, open(p6).read()
+wlog(lab6, "watchdog.log", "START FAILED 379: other\n")
+for i in range(4, 7):
+    pp.probe(lab6, repo6, now=t0 + 60 * i, apply=True)
+assert open(p6).read().count("START FAILED") == 2

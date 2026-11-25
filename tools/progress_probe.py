@@ -9,7 +9,7 @@ plan/PROBLEMS-FROM-COD.md per stall. Never kills a process, never pushes.
 
 Usage: python tools/progress_probe.py --lab LAB --repo REPO [--stall-min 10] [--apply]   (prints one JSON line)
 """
-import argparse, hashlib, json, os, shutil, subprocess, sys, time
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, time
 
 
 def _lines(path):
@@ -104,6 +104,27 @@ def _waiting(lab):
     return out
 
 
+_ERR = re.compile(r"START FAILED|Traceback|Error|rc=(?!0\b)\d+")
+
+
+def _errors(lab, tail=40):
+    """Newest error line in the last `tail` lines of logs/watchdog.log and logs/pipeline-guardian.log ("" if none).
+    The newest is taken from the log file written last."""
+    found = []
+    for name in ("watchdog.log", "pipeline-guardian.log"):
+        path = os.path.join(lab, "logs", name)
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                lines = f.read().splitlines()[-tail:]
+            mt = os.path.getmtime(path)
+        except OSError:
+            continue
+        hit = [ln.strip() for ln in lines if _ERR.search(ln)]
+        if hit:
+            found.append((mt, hit[-1]))
+    return max(found)[1] if found else ""
+
+
 def fingerprint(lab, repo):
     logs = os.path.join(lab, "logs")
     prog = _progress_rows(os.path.join(logs, "progress.jsonl"))
@@ -163,6 +184,20 @@ def probe(lab, repo, now=None, stall_min=10, apply=False):
                         f.write(line)
                 except OSError:
                     pass
+    err = _errors(lab)
+    res["errors"] = err
+    if apply and err:
+        # the same error text on 2 probe cycles in a row is real: one owner line, once
+        if st.get("last_error") == err and st.get("error_written") != err:
+            st["error_written"] = err
+            line = "%s | probe | component error repeated: %s | planner reads the log and fixes the component | NONE\n" % (
+                time.strftime("%Y-%m-%d %H:%M", time.localtime(now)), err[:300])
+            try:
+                with open(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md"), "a", encoding="utf-8", newline="") as f:
+                    f.write(line)
+            except OSError:
+                pass
+    st["last_error"] = err
     st["fp"] = fp
     try:
         with open(state_path, "w", encoding="utf-8") as f:
@@ -179,7 +214,8 @@ def main(argv=None):
     ap.add_argument("--stall-min", type=int, default=10)
     ap.add_argument("--apply", action="store_true")
     a = ap.parse_args(argv)
-    print(json.dumps(probe(a.lab, a.repo, stall_min=a.stall_min, apply=a.apply)))
+    res = probe(a.lab, a.repo, stall_min=a.stall_min, apply=a.apply)
+    print(json.dumps(res))   # the verdict line carries "errors": the newest crash line, "" when none
     return 0
 
 
