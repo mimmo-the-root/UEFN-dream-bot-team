@@ -1,0 +1,24 @@
+{
+  "recipes": {
+    "EditorToolset.LogsToolset/GetVerbosity": {
+      "tool43": "ConsoleToolset/GetLogEntries",
+      "args": {"category": "LogTemp", "max_entries": 5}
+    },
+    "EditorToolset.EditorAppToolset/GetAssetClass": {
+      "tool43": "EditorToolset/GetAssetClass",
+      "args": {"asset_path": "/Engine/BasicShapes/Cube"}
+    },
+    "editor_toolset.toolsets.asset.AssetTools/get_asset_tags": {
+      "tool43": "EditorToolset/GetAssetTags",
+      "args": {"asset_path": "/Engine/BasicShapes/Cube"}
+    },
+    "editor_toolset.toolsets.asset.AssetTools/get_data_table_rows": {
+      "tool43": "EditorToolset/GetDataTableRows",
+      "args": {"data_table": {"refPath": "/Engine/DataTables/DT_Probe.DT_Probe"}}
+    },
+    "UMGToolSet.UMGToolSet/CreateWidgetBlueprint": {
+      "tool43": "ValkyrieToolset/CreateWidgetBlueprint",
+      "args": {"base_class": "/Script/Engine.UserWidget", "asset_name": "W_T180_Probe"}
+    }
+  }
+}

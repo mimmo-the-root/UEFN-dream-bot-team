@@ -1,0 +1,343 @@
+{
+  "ConsoleToolset/GetLogCategories": {
+    "probe": {
+      "args": {},
+      "call": {
+        "arguments": {},
+        "name": "ConsoleToolset/GetLogCategories"
+      },
+      "fix": {},
+      "source": "tools/list",
+      "unknown": []
+    }
+  },
+  "ConsoleToolset/GetLogEntries": {
+    "args43": {
+      "logCategory": "LogTemp",
+      "maxEntries": 10
+    },
+    "probe": {
+      "args": {
+        "logCategory": {
+          "enum": [
+            "LogTemp",
+            "LogVerse"
+          ],
+          "required": true,
+          "type": "string"
+        },
+        "maxEntries": {
+          "default": 10,
+          "required": false,
+          "type": "integer"
+        }
+      },
+      "call": {
+        "arguments": {
+          "logCategory": "LogTemp"
+        },
+        "name": "ConsoleToolset/GetLogEntries"
+      },
+      "fix": {
+        "category": "logCategory",
+        "max_entries": "maxEntries"
+      },
+      "source": "tools/list",
+      "unknown": []
+    }
+  },
+  "ConsoleToolset/GetVerbosity": {
+    "args43": {
+      "logCategory": "LogTemp"
+    },
+    "probe": {
+      "args": {
+        "logCategory": {
+          "required": true,
+          "type": "string"
+        }
+      },
+      "call": {
+        "arguments": {
+          "logCategory": "LogTemp"
+        },
+        "name": "ConsoleToolset/GetVerbosity"
+      },
+      "fix": {},
+      "source": "tools/list",
+      "unknown": []
+    }
+  },
+  "ConsoleToolset/SetVerbosity": {
+    "args43": {
+      "logCategory": "",
+      "verbosity": "Log"
+    },
+    "probe": {
+      "args": {
+        "logCategory": {
+          "required": true,
+          "type": "string"
+        },
+        "verbosity": {
+          "enum": [
+            "Log",
+            "Warning"
+          ],
+          "required": true,
+          "type": "string"
+        }
+      },
+      "call": null,
+      "fix": {},
+      "source": "tools/list",
+      "unknown": []
+    }
+  },
+  "EditorToolset/DeleteAsset": {
+    "args43": {
+      "assetPath": ""
+    },
+    "probe": {
+      "args": {
+        "assetPath": {
+          "required": true,
+          "type": "string"
+        }
+      },
+      "call": null,
+      "fix": {},
+      "source": "tools/list",
+      "unknown": []
+    }
+  },
+  "EditorToolset/FindAssets": {
+    "args43": {
+      "folderPath": "/Engine/BasicShapes",
+      "name": "Cube"
+    },
+    "probe": {
+      "args": {
+        "folderPath": {
+          "required": true,
+          "type": "string"
+        },
+        "name": {
+          "required": true,
+          "type": "string"
+        }
+      },
+      "call": {
+        "arguments": {
+          "folderPath": "/Engine/BasicShapes",
+          "name": "Cube"
+        },
+        "name": "EditorToolset/FindAssets"
+      },
+      "fix": {},
+      "source": "tools/list",
+      "unknown": []
+    }
+  },
+  "EditorToolset/GetAssetClass": {
+    "args43": {
+      "assetPath": "/Engine/BasicShapes/Cube"
+    },
+    "probe": {
+      "args": {
+        "assetPath": {
+          "required": true,
+          "type": "string"
+        }
+      },
+      "call": {
+        "arguments": {
+          "assetPath": "/Engine/BasicShapes/Cube"
+        },
+        "name": "EditorToolset/GetAssetClass"
+      },
+      "fix": {
+        "asset_path": "assetPath"
+      },
+      "source": "tools/list+refused-echo",
+      "unknown": []
+    }
+  },
+  "EditorToolset/GetAssetTags": {
+    "args43": {
+      "assetPath": "/Engine/BasicShapes/Cube"
+    },
+    "probe": {
+      "args": {
+        "assetPath": {
+          "required": true,
+          "type": "string"
+        }
+      },
+      "call": {
+        "arguments": {
+          "assetPath": "/Engine/BasicShapes/Cube"
+        },
+        "name": "EditorToolset/GetAssetTags"
+      },
+      "fix": {
+        "asset_path": "assetPath"
+      },
+      "source": "tools/list",
+      "unknown": []
+    }
+  },
+  "EditorToolset/GetCurrentLevel": {
+    "probe": {
+      "args": {},
+      "call": {
+        "arguments": {},
+        "name": "EditorToolset/GetCurrentLevel"
+      },
+      "fix": {},
+      "source": "tools/list",
+      "unknown": []
+    }
+  },
+  "EditorToolset/GetDataTableRowNames": {
+    "args43": {
+      "dataTable": {
+        "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+      }
+    },
+    "probe": {
+      "args": {
+        "dataTable": {
+          "required": true,
+          "type": "object"
+        }
+      },
+      "call": {
+        "arguments": {
+          "dataTable": {
+            "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          }
+        },
+        "name": "EditorToolset/GetDataTableRowNames"
+      },
+      "fix": {},
+      "source": "tools/list",
+      "unknown": []
+    }
+  },
+  "EditorToolset/GetDataTableRows": {
+    "args43": {
+      "dataTable": {
+        "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+      },
+      "rowNames": ""
+    },
+    "probe": {
+      "args": {
+        "dataTable": {
+          "required": true,
+          "type": "object"
+        },
+        "rowNames": {
+          "required": false,
+          "type": "array"
+        }
+      },
+      "call": {
+        "arguments": {
+          "dataTable": {
+            "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          }
+        },
+        "name": "EditorToolset/GetDataTableRows"
+      },
+      "fix": {
+        "data_table": "dataTable"
+      },
+      "source": "tools/list+refused-echo",
+      "unknown": []
+    }
+  },
+  "EditorToolset/GetReferencers": {
+    "args43": {
+      "assetPath": "/Engine/BasicShapes/Cube",
+      "maxDepth": 1
+    },
+    "probe": {
+      "args": {
+        "assetPath": {
+          "required": true,
+          "type": "string"
+        },
+        "maxDepth": {
+          "default": 1,
+          "required": false,
+          "type": "integer"
+        }
+      },
+      "call": {
+        "arguments": {
+          "assetPath": "/Engine/BasicShapes/Cube"
+        },
+        "name": "EditorToolset/GetReferencers"
+      },
+      "fix": {},
+      "source": "tools/list",
+      "unknown": []
+    }
+  },
+  "EditorToolset/GetSelectedAssets": {
+    "args43": {
+      "assetPaths": ""
+    },
+    "probe": {
+      "args": {
+        "assetPaths": {
+          "required": false,
+          "type": "array"
+        }
+      },
+      "call": {
+        "arguments": {},
+        "name": "EditorToolset/GetSelectedAssets"
+      },
+      "fix": {},
+      "source": "tools/list",
+      "unknown": []
+    }
+  },
+  "ValkyrieToolset/CreateWidgetBlueprint": {
+    "args43": {
+      "assetName": "",
+      "assetPath": "",
+      "baseClass": "/Script/Engine.UserWidget"
+    },
+    "probe": {
+      "args": {
+        "assetName": {
+          "required": true,
+          "type": "string"
+        },
+        "assetPath": {
+          "required": false,
+          "type": "string"
+        },
+        "baseClass": {
+          "enum": [
+            "/Script/Engine.UserWidget",
+            "/Script/Engine.Actor"
+          ],
+          "required": true,
+          "type": "string"
+        }
+      },
+      "call": null,
+      "fix": {
+        "asset_name": "assetName",
+        "base_class": "baseClass"
+      },
+      "source": "tools/list+refused-echo",
+      "unknown": []
+    }
+  }
+}

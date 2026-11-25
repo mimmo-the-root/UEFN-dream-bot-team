@@ -1,0 +1,19 @@
+{
+  "expected": {
+    "ConsoleToolset/GetLogEntries": ["logCategory", "maxEntries"],
+    "ConsoleToolset/GetLogCategories": [],
+    "ConsoleToolset/GetVerbosity": ["logCategory"],
+    "EditorToolset/GetAssetClass": ["assetPath"],
+    "EditorToolset/GetAssetTags": ["assetPath"],
+    "EditorToolset/GetReferencers": ["assetPath", "maxDepth"],
+    "EditorToolset/FindAssets": ["folderPath", "name"],
+    "EditorToolset/GetCurrentLevel": [],
+    "EditorToolset/GetSelectedAssets": ["assetPaths"],
+    "EditorToolset/GetDataTableRows": ["dataTable", "rowNames"],
+    "EditorToolset/GetDataTableRowNames": ["dataTable"],
+    "ValkyrieToolset/CreateWidgetBlueprint": ["baseClass", "assetName", "assetPath"],
+    "ConsoleToolset/SetVerbosity": ["logCategory", "verbosity"],
+    "EditorToolset/DeleteAsset": ["assetPath"]
+  },
+  "renames": ["logCategory", "baseClass", "assetPath", "dataTable"]
+}
