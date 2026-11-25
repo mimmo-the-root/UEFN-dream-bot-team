@@ -104,3 +104,4 @@ One mailbox, one set of folders (`inbox/`, `running/`, `done/`, `outbox/`), one 
 - `STOP` stops every worker, `STOP-opencode` stops only OpenCode.
 - Heartbeat: Cod writes `outbox/HEARTBEAT.md`, OpenCode writes `outbox/HEARTBEAT-opencode.md` (same fields). The result of a command is `outbox/NNN-name.result.md` for both.
 - The rules of this file (one package at a time, never push, never delete, results in outbox, `after:` waits) are the same for both workers; OpenCode reads them in `Claude/relay/OPENCODE-WORKER.md`.
+- How a change reaches the stable branch (who integrates, protected files, tags, rollback) is in `docs/RELEASE-POLICY.md` of the kit repo; workers never commit to stable.
