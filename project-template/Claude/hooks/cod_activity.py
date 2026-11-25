@@ -12,8 +12,10 @@ Claude Code events (checked against https://code.claude.com/docs/en/hooks, 33 ev
   Events that do NOT exist and must not be wired: none of the six requested ones is missing.
   (PermissionRequest and StopFailure exist too but are not used here.)
 
-Never fails, never blocks, never prints to stdout: every error is swallowed and the exit code is always 0.
-Set UEFN_COD_ACTIVITY=0 to switch it off. Stdlib only.
+Never fails, never blocks: every error is swallowed and the exit code is always 0. The only thing it prints is ONE
+{"systemMessage": "[HH:MM:SS] START pkg ..."} line when a package starts (new package id, or 10 minutes of silence before) and
+"[HH:MM:SS] STOP pkg ..." on Stop/SubagentStop, so the owner sees on the screen whether Cod is alive (owner 2026-11-25).
+Set UEFN_COD_SAY=0 to silence the screen line only, UEFN_COD_ACTIVITY=0 to switch everything off. Stdlib only.
 """
 import json
 import os
@@ -98,6 +100,29 @@ def append_capped(path, row, cap=CAP):
         os.replace(tmp, path)
 
 
+def last_row(path):
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - 4096))
+            lines = [x for x in f.read().split(b"\n") if x.strip()]
+        return json.loads(lines[-1]) if lines else {}
+    except Exception:
+        return {}
+
+
+def screen_line(prev, row):
+    """The one line shown on the screen, or ''."""
+    hhmmss = row["time"][11:19]
+    pkg = row.get("pkg") or "-"
+    if row["event"] in ("Stop", "SubagentStop"):
+        return "[%s] STOP %s (%s)" % (hhmmss, pkg, "idle or finished" if row["event"] == "Stop" else "sub-agent done")
+    if row["event"] in ("PostToolUse", "PostToolUseFailure"):
+        if not prev or prev.get("pkg") != row.get("pkg") or row["ts"] - int(prev.get("ts") or 0) > 600:
+            return "[%s] START %s" % (hhmmss, pkg)
+    return ""
+
+
 def main():
     try:
         if os.environ.get("UEFN_COD_ACTIVITY") == "0":
@@ -107,7 +132,14 @@ def main():
         if not isinstance(p, dict) or not (p.get("hook_event_name") or p.get("event")):
             return
         lab = lab_dir()
-        append_capped(os.path.join(lab, "logs", "cod-activity.jsonl"), build_row(p, lab))
+        path = os.path.join(lab, "logs", "cod-activity.jsonl")
+        prev = last_row(path)
+        row = build_row(p, lab)
+        append_capped(path, row)
+        if os.environ.get("UEFN_COD_SAY") != "0":
+            line = screen_line(prev, row)
+            if line:
+                sys.stdout.write(json.dumps({"systemMessage": line}) + "\n")
     except Exception:
         pass
 

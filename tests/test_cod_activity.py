@@ -7,7 +7,7 @@ lab = tempfile.mkdtemp()
 os.makedirs(os.path.join(lab, "relay", "running"))
 open(os.path.join(lab, "relay", "running", "247-t-089.md"), "w").write("x")
 log = os.path.join(lab, "logs", "cod-activity.jsonl")
-env = dict(os.environ, UEFN_LAB=lab)
+env = dict(os.environ, UEFN_LAB=lab, UEFN_COD_SAY="0")
 for k in ("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID"):
     env.pop(k, None)
 
@@ -51,3 +51,21 @@ rs = rows()
 assert len(rs) == 2000, len(rs)
 assert rs[-1]["event"] == "Notification" and rs[0].get("i") == 4, rs[0]
 print("test_cod_activity: ok")
+
+# screen line (owner 2026-11-25): START when a package starts or after 10 quiet minutes, STOP on Stop/SubagentStop; UEFN_COD_SAY=0 silences it
+say = dict(env); say.pop("UEFN_COD_SAY")
+lab2 = tempfile.mkdtemp(); os.makedirs(os.path.join(lab2, "relay", "running"))
+open(os.path.join(lab2, "relay", "running", "356-t-156.md"), "w").write("x")
+say["UEFN_LAB"] = lab2
+def say_run(payload):
+    r = subprocess.run([sys.executable, hook], input=json.dumps(payload), capture_output=True, text=True, env=say, timeout=30)
+    assert r.returncode == 0
+    return json.loads(r.stdout)["systemMessage"] if r.stdout.strip() else ""
+m = say_run({"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_response": {"stdout": "x"}})
+assert m.startswith("[") and "START 356-t-156" in m and m[3] == ":" and m[6] == ":", m
+assert say_run({"hook_event_name": "PostToolUse", "tool_name": "Read", "tool_response": {"stdout": "x"}}) == "", "second tool call of the same package must stay silent"
+m = say_run({"hook_event_name": "Stop"})
+assert "STOP 356-t-156" in m and "idle or finished" in m, m
+assert say_run({"hook_event_name": "SubagentStop"}).endswith("(sub-agent done)")
+assert subprocess.run([sys.executable, hook], input=json.dumps({"hook_event_name": "Stop"}), capture_output=True, text=True, env=dict(say, UEFN_COD_SAY="0")).stdout == ""
+print("ok screen line")

@@ -38,10 +38,20 @@ def never_rules(project):
 
 
 def repeated_line(project):
-    for rule in never_rules(project):
-        if rule["id"] == "N-001":
-            return "DEAD END %s: %s. %s" % (rule["id"], rule["dead_end"], rule["instead"])
-    return "DEAD END N-001: do not retry the same failed check unchanged; report once and stop."
+    return ("[learn-nudge] INFO, not an error and nothing is blocked: the same learning request came twice for an unchanged project, "
+            "so it stops asking. Nothing to do; carry on with the current work.")
+
+
+def log_nudge(project, kind, n=0):
+    """One row per firing in Claude/logs/hook-nudges.jsonl, so the kit (and the owner) can see it was only a nudge."""
+    try:
+        path = os.path.join(project, "Claude", "logs", "hook-nudges.jsonl")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps({"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "hook": "learn-nudge", "kind": kind, "n": n,
+                                "blocking": kind != "repeated"}) + "\n")
+    except Exception:
+        pass
 
 
 def weekly_due(project):
@@ -132,7 +142,8 @@ def main():
         return
     if same == MAX_SAME:
         save_json(sp, {"fp": fp, "at": time.time(), "n": same + 1})
-        print(json.dumps({"decision": "block", "reason": repeated_line(project)}))
+        log_nudge(project, "repeated", same)
+        print(json.dumps({"systemMessage": repeated_line(project)}))
         return
     save_json(sp, {"fp": fp, "at": time.time(), "n": same + 1})
     what = []
@@ -149,6 +160,7 @@ def main():
               "Do it now without asking and without a long preamble, then go back to the owner's work: follow `.claude/commands/learn-map.md` "
               "(code with `verse_map.py learn`, documents with `verse_map.py docs`, devices only if they changed, then the map blueprint, step 8). "
               "Only what changed is read. Finish with ONE line saying what was updated.")
+    log_nudge(project, "learn", same + 1)
     print(json.dumps({"decision": "block", "reason": reason}))
 
 
