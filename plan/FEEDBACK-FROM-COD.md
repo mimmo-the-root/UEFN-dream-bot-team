@@ -24,3 +24,4 @@ DECISION OpenCode pkg-345: the command cites a 238/238 baseline, but this branch
 DECISION OpenCode pkg-353: the branch measured 247/247 before any edit (the command's 217/217 is old), and the protected tests/run_all.py needed a one-line tool/ -> tools/ path update so the required suite can use the single script folder; no step or count changed, so the planner reviews that protected path.
 DECISION OpenCode pkg-353: protected agent-console-server.py and kit_sync.py still have tool/ wording in docstrings only; the command did not name those protected files, so they are left for the planner while every active caller and shipped reference uses tools/.
 DECISION OpenCode pkg-353: the shipped whats-new.json note was stale against the branch's own builder; regenerated it with tools/build_whats_new.py so the official suite stays green.
+COMMITTED pkg-353 r1/pkg-353 d07b11a tests 249/249
