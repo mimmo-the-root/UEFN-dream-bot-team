@@ -42,7 +42,7 @@ def test_catalog():
     builder = load_module("build_skills_catalog_t144", ROOT / "tools" / "build_skills_catalog.py")
     catalog = builder.build(ROOT)
     tiers = json.loads((ROOT / "data" / "tiers.json").read_text(encoding="utf-8"))
-    expected = tiers["coverage"]["total_items"]
+    expected = tiers["coverage"].get("skills_total", tiers["coverage"]["total_items"])
     ok(catalog["count"] == expected == 97, "catalog count matches tiers.json (%d)" % expected)
     html = PAGE.read_text(encoding="utf-8")
     match = re.search(r'<template id="installed-skills" data-catalog="(.*?)"></template>', html, re.S)

@@ -42,7 +42,7 @@ def build(root=ROOT):
             "path": path.relative_to(root).as_posix(),
         })
     count = len(rows)
-    expected = coverage.get("total_items")
+    expected = coverage.get("skills_total", coverage.get("total_items"))
     if count != expected:
         raise ValueError("installed skills %d != tiers.json coverage.total_items %s" % (count, expected))
     return {"count": count, "tiers_count": expected, "rows": rows}
