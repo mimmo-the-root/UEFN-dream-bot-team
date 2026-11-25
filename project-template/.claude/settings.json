@@ -75,7 +75,11 @@
       "Bash(py -3 Claude/hooks/brain_brief.py *)",
       "Bash(py -3 Claude/hooks/pieces.py *)",
       "Bash(python Claude/hooks/pieces.py *)",
-      "Bash(python3 Claude/hooks/pieces.py *)"
+      "Bash(python3 Claude/hooks/pieces.py *)",
+      "Bash(git worktree add *)",
+      "Bash(git worktree remove *)",
+      "Bash(git worktree prune)",
+      "Bash(git worktree list)"
     ],
     "deny": [],
     "additionalDirectories": [

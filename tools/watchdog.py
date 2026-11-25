@@ -176,7 +176,12 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None):
     state_path = os.path.join(lab, "logs", "watchdog-state.json")
     st = load_state(state_path)
     rows = read_activity(act_path)
-    last_act = max([mtime(act_path), mtime(fb_path)] + [float(r.get("ts", 0) or 0) for r in rows[-1:]])
+    # Cod also answers in relay/outbox with NNN-feedback.md, NNN-*.blocked.md, NNN-*.analysis.md:
+    # any such file (not the OpenCode heartbeat) counts as Cod activity.
+    ob = os.path.join(lab, "relay", "outbox")
+    ob_acts = [mtime(os.path.join(ob, n)) for n in (os.listdir(ob) if os.path.isdir(ob) else [])
+               if n[:1].isdigit() and not n.startswith("HEARTBEAT")]
+    last_act = max([mtime(act_path), mtime(fb_path)] + ob_acts[-400:] + [float(r.get("ts", 0) or 0) for r in rows[-1:]])
     quiet_min = (now - last_act) / 60.0 if last_act else 9999.0
     blocks_1h = sum(1 for r in rows if r.get("blocked") and now - float(r.get("ts", 0) or 0) <= 3600)
     recent_block = bool(rows) and bool(rows[-1].get("blocked")) and now - float(rows[-1].get("ts", 0) or 0) <= idle_min * 60
