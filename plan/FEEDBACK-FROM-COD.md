@@ -5,3 +5,4 @@ DECISION pkg-320: `python -m pytest tests -k "telemetry or check_runs"` cannot c
 DECISION pkg-323: the router writes router-calls.jsonl to the project Lab (DREAM_ROUTER_CALLS / DREAM_ROUTER_LAB / UEFN_LAB / CLAUDE_PROJECT_DIR), falling back to its own home when no project is known; architecture_data reads both locations so no call is lost.
 DECISION pkg-323: the track key is normalised to cmd-NNN, task-T-NNN or session from explicit package/task headers or metadata; raw session ids, keys and prompts are never written to the call log.
 DECISION pkg-323: the base commit already allowed four exact `git worktree` commands but the template settings test still required only status/diff/log; the test now accepts those four worktree forms and no other git write, with no change to settings.json.
+COMMITTED pkg-323 r1/pkg-323 473bff5 tests 222/222
