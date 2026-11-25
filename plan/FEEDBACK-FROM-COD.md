@@ -17,3 +17,4 @@ DECISION OpenCode pkg-332: genre SKILL.md files gained name and one-line descrip
 DECISION pkg-331: base bce500f does not contain pkg-330 yet, so the free-token reader recognizes the T-165 OpenCode row shape directly; the planner should still merge pkg-330 before pkg-331 in roadmap order.
 DECISION pkg-331: providers listed in routing.json free_tier/free_providers (or a chain entry with free: true) count as free, and T-165 OpenCode rows count as free by default unless free is false; a provider with no free evidence is excluded.
 DECISION pkg-331: missing telemetry, ledger, routing or saved free-tokens.json are skipped or computed on demand, never an error; /free-tokens returns the saved payload and /kit-numbers reads its two numbers from that file.
+COMMITTED pkg-331 r1/pkg-331 f5f9b78 tests 232/232
