@@ -224,4 +224,15 @@ try:
     ok(p.returncode == 2, "usage error exits 2")
 finally:
     shutil.rmtree(base, ignore_errors=True)
+# the failure message names the failing steps (owner 2026-11-25: "244/248 steps passed" alone did not say which tests broke on Windows)
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+import integrate as _I
+_tmp = tempfile.mkdtemp()
+try:
+    _fake = os.path.join(_tmp, "fake_run_all.py")
+    open(_fake, "w").write("print('ok    test_a.py')\nprint('FAIL  test_b.py')\nprint('FAIL  test_c.py')\nprint('ok    token_budget')\nprint('246/248 steps passed')\nraise SystemExit(1)\n")
+    good, msg = _I.run_tests("python %s" % _fake.replace("\\", "/"), _tmp, 60)
+    ok(not good and "test_b.py" in msg and "test_c.py" in msg and "246/248" in msg, "failed steps are named in the message: %s" % msg)
+finally:
+    shutil.rmtree(_tmp, ignore_errors=True)
 print("ALL PASS")

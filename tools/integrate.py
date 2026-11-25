@@ -227,7 +227,12 @@ def run_tests(cmd, cwd, timeout):
         _CHILD[0] = None
     if proc.returncode == 0:
         return True, ""
-    tail = " / ".join([l.strip() for l in (text or "").splitlines() if l.strip()][-2:])
+    lines = [l.strip() for l in (text or "").splitlines() if l.strip()]
+    failed = [l[4:].strip() for l in lines if l.startswith("FAIL")]
+    if failed:  # name the failing steps: the last lines alone ("ok token_budget") never said which tests broke
+        summary = next((l for l in reversed(lines) if "steps passed" in l), "")
+        return False, ("tests failed (exit %d) %s; FAIL: %s" % (proc.returncode, summary, ", ".join(failed[:8]))).strip()[:400]
+    tail = " / ".join(lines[-2:])
     return False, ("tests failed (exit %d) %s" % (proc.returncode, tail)).strip()[:300]
 
 
