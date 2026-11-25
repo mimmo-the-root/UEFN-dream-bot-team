@@ -15,6 +15,11 @@ all silent and safe when there is nothing to do:
    to incoming/done/. Nothing changes in your skill until you approve.
 4. Prints the hook JSON, including the "kit updated - restart the session" message when files changed.
 
+Release sync (T-158): with --require-stable (or UEFN_KIT_REQUIRE_STABLE=1) nothing is copied unless the kit source is a
+CLEAN git tree on an exact tag. The source is --kit-repo / UEFN_KIT_REPO, or the template folder when that is a git tree;
+the tag is printed. A dirty or untagged source exits 2 before any copy. The ordinary session hook keeps working with an
+installed profile copy (no git checkout), so existing projects are not blocked.
+
 Files that cannot be deleted are parked in _to_delete/. Never touches: Claude/docs, Claude/logs (except backups), your settings.json permissions, your CLAUDE.md
 outside KIT blocks. Best effort: any failure is swallowed so a session can always start.
 """
@@ -23,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 
@@ -45,6 +51,33 @@ BLOCK_RE = re.compile(r"<!-- KIT:BEGIN ([\w-]+) -->.*?<!-- KIT:END \1 -->", re.S
 
 def template_dir():
     return os.environ.get("UEFN_KIT_TEMPLATE") or os.path.join(os.path.expanduser("~"), ".claude", "kit-template")
+
+
+def _git(repo, *args):
+    """Read-only git query. Returns (ok, stripped stdout). Never changes the source tree."""
+    try:
+        r = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True, timeout=30)
+        return r.returncode == 0, (r.stdout or "").strip()
+    except (OSError, subprocess.SubprocessError):
+        return False, ""
+
+
+def stable_tag(repo):
+    """Return (tag, error) for a release source. A copy is allowed only from a clean tree on an exact tag."""
+    if not repo or not os.path.isdir(repo):
+        return "", "no kit source folder (set UEFN_KIT_REPO to the kit checkout)"
+    ok, _ = _git(repo, "rev-parse", "--is-inside-work-tree")
+    if not ok:
+        return "", "the kit source is not a git tree (set UEFN_KIT_REPO to a tagged kit checkout)"
+    ok, status = _git(repo, "status", "--porcelain")
+    if not ok:
+        return "", "could not read the git status of the kit source"
+    if status:
+        return "", "dirty tree: commit or stash the changes before syncing"
+    ok, tag = _git(repo, "describe", "--tags", "--exact-match", "HEAD")
+    if not ok or not tag:
+        return "", "untagged tree: the kit is not on a release tag"
+    return tag, ""
 
 
 def _norm_hash(path):
@@ -770,8 +803,29 @@ def headless():
     return os.environ.get("UEFN_KIT_HEADLESS") == "1" or os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk")
 
 
-def main():
-    project = os.environ.get("CLAUDE_PROJECT_DIR") or (sys.argv[1] if len(sys.argv) > 1 else os.getcwd())
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    require_stable = "--require-stable" in args or os.environ.get("UEFN_KIT_REQUIRE_STABLE") == "1"
+    args = [a for a in args if a != "--require-stable"]
+    repo = ""
+    if "--kit-repo" in args:
+        k = args.index("--kit-repo")
+        repo = args[k + 1] if k + 1 < len(args) else ""
+        del args[k:k + 2]
+    project = os.environ.get("CLAUDE_PROJECT_DIR") or (args[0] if args else os.getcwd())
+    if require_stable:
+        repo = repo or os.environ.get("UEFN_KIT_REPO") or ""
+        if not repo or not os.path.isdir(repo):
+            candidate = template_dir()
+            repo = candidate if os.path.isdir(candidate) else ""
+        tag, error = stable_tag(repo)
+        if error:
+            print("kit-sync: refusing to copy from an untagged or dirty kit tree: %s" % error, file=sys.stderr)
+            return 2
+        print("kit-sync: copying from stable tag %s" % tag)
+        src = os.path.join(repo, "project-template")
+        if os.path.isdir(src):
+            os.environ["UEFN_KIT_TEMPLATE"] = src
     try:
         # Hooks must print ONE JSON object and nothing else: anything a helper prints (e.g. "map built: ...")
         # would make Claude Code ignore the whole message, so all helper output is captured here.
