@@ -83,12 +83,30 @@ def unfinished_merge(repo):
     return None
 
 
-def discover(repo, target):
+PKG_BRANCH = re.compile(r"^r\d/pkg-(\d+)")
+# tracked files that tests and hooks rewrite on every run: they never block the fast-forward of a checked-out target
+VOLATILE = ("Claude/logs/", "project-template/Claude/logs/", "plan/telemetry/", "logs/")
+
+
+def dirty(holder):
+    """True when the checked-out target has local changes that matter (untracked files and volatile logs do not)."""
+    for ln in out(holder, "status", "--porcelain", "--untracked-files=no").splitlines():
+        path = ln[2:].strip().strip('"')
+        if not path.startswith(VOLATILE):
+            return True
+    return False
+
+
+def discover(repo, target, min_pkg=0):
     names = out(repo, "for-each-ref", "--format=%(refname:short)", "refs/heads/").splitlines()
     found = []
     for b in sorted(names):
         if b == target or not b.startswith(PREFIXES):
             continue
+        if min_pkg:
+            m = PKG_BRANCH.match(b)
+            if not m or int(m.group(1)) < min_pkg:
+                continue
         n = out(repo, "rev-list", "--count", "%s..%s" % (target, b))
         if n.isdigit() and int(n) > 0:
             found.append(b)
@@ -323,7 +341,7 @@ def integrate_one(repo, target, branch, tip, args, lab, log):
         # advance the target
         holder = next((p for p, b in worktrees(repo) if b == target), None)
         if holder:
-            if out(holder, "status", "--porcelain"):
+            if dirty(holder):
                 set_status(lab, ids, "In progress", "merged %s; blocked: target worktree dirty" % short, 80, "", log)
                 return fail("target %s is checked out in %s with local changes; not touched" % (target, holder))
             f = git(holder, "merge", "--ff-only", sha)
@@ -354,6 +372,7 @@ def main(argv=None):
     ap.add_argument("--lab")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--test-cmd", default="python tests/run_all.py")
+    ap.add_argument("--min-pkg", type=int, default=0, help="only r*/pkg-N branches with N >= this number (older branches were integrated by hand)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--json", action="store_true")
     try:
@@ -418,7 +437,7 @@ def main(argv=None):
 
 def run_all(repo, args, lab, log, finish):
     results, code = [], 0
-    for br in discover(repo, args.target):
+    for br in discover(repo, args.target, args.min_pkg):
         tip = out(repo, "rev-parse", "--short=9", br)
         if args.dry_run:
             results.append({"branch": br, "tip": tip, "status": "would-merge", "sha": "", "reason": ""})

@@ -196,6 +196,30 @@ try:
     ok(p.returncode == 0 and not os.path.exists(lockf) and "another run" not in p.stdout,
        "stale lock taken over and released: rc=%s lock=%s out=%r" % (p.returncode, os.path.exists(lockf), p.stdout))
 
+    # --min-pkg leaves older package branches alone; volatile tracked logs do not block the fast-forward
+    repo2 = os.path.join(base, "repo2")
+    lab2 = os.path.join(base, "lab2")
+    os.makedirs(repo2)
+    subprocess.run(["git", "init", "-q", "-b", "main", repo2], check=True)
+    write(os.path.join(repo2, "a.txt"), "a\n")
+    write(os.path.join(repo2, "logs", "x.json"), "{}\n")
+    git(repo2, "add", "-A")
+    git(repo2, "commit", "-q", "-m", "init")
+    commit_on(repo2, "r1/pkg-200", "old.txt", "o\n", "T-601: old package")
+    commit_on(repo2, "r1/pkg-400", "new.txt", "n\n", "T-602: new package")
+    write(os.path.join(repo2, "logs", "x.json"), '{"run": 1}\n')
+    p = run(repo2, lab2, "--min-pkg", "300", "--json")
+    res = {r["branch"]: r["status"] for r in json.loads(p.stdout)["results"]}
+    ok(res == {"r1/pkg-400": "merged"}, "min-pkg merges only pkg >= 300 with a volatile log dirty: %r" % res)
+    ok(not os.path.exists(os.path.join(repo2, "old.txt")) and os.path.exists(os.path.join(repo2, "new.txt")),
+       "old package left alone, new one merged into the checked-out target")
+    commit_on(repo2, "r1/pkg-401", "new2.txt", "n2\n", "T-603: second new package")
+    write(os.path.join(repo2, "a.txt"), "changed by hand\n")
+    p = run(repo2, lab2, "--min-pkg", "300", "--json")
+    res = {r["branch"]: r["status"] for r in json.loads(p.stdout)["results"]}
+    ok(res == {"r1/pkg-401": "failed"} and not os.path.exists(os.path.join(repo2, "new2.txt")),
+       "a real local change on the checked-out target blocks the merge: %r" % res)
+
     p = subprocess.run([sys.executable, TOOL, "--bogus"], capture_output=True, text=True)
     ok(p.returncode == 2, "usage error exits 2")
 finally:
