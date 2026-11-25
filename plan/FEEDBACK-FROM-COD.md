@@ -12,3 +12,4 @@ DECISION pkg-324: the base commit already allowed four exact `git worktree` comm
 DECISION pkg-330: OpenCode messages live in a SQLite database under the anonymized `%USERPROFILE%\.local\share\opencode` folder; the reader takes only providerID, modelID and token counters, never prompt text or personal paths, and the probe writes to temp files.
 DECISION pkg-330: heartbeat and end rows carry `detail`/`who` alongside `worker`, `cmd`, `provider` and `model` so they stay compatible with the T-149 event format; the runs row reports `tokens_cache` as cache read plus cache write.
 DECISION pkg-330: OpenCode solo mode needs the planner's `OPENCODE-SOLO` marker and a Cod heartbeat older than 600 seconds; only Cod's `parallel: yes` lanes can be taken, never its serial lane.
+COMMITTED pkg-330 r1/pkg-330 7598b82 tests 226/226
