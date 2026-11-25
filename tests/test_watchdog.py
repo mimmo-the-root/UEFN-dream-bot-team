@@ -121,4 +121,20 @@ watchdog(lab, m); time.sleep(0.2)
 assert not os.path.exists(m), "start guard did not hold"
 lines = [ln for ln in log(lab).splitlines() if "|" in ln]
 assert "cod=idle" in lines[-1] and "start guard" in lines[-1] and "running=0" in lines[-1], log(lab)
+# stalled package: running/ holds a Cod package with no activity for hours -> requeued once and a run started; OpenCode packages are ignored
+lab = mklab(); m = os.path.join(lab, "marker.txt")
+pkg(lab, "running", "317-stuck.md", "resume me"); old(os.path.join(lab, "relay", "running", "317-stuck.md"), 400)
+open(os.path.join(lab, "relay", "running", "331-oc.md"), "w").write("id: 331\nworker: opencode\ndo: not for cod\n")
+open(os.path.join(lab, "relay", "inbox", "336-oc.md"), "w").write("id: 336\nworker: opencode\ndo: not for cod\n")
+for f in ("plan/FEEDBACK-FROM-COD.md",):
+    open(os.path.join(lab, f), "w").write("x"); old(os.path.join(lab, f), 400)
+watchdog(lab, m)
+assert wait_marker(m) and open(m).read() == "resume me", "stalled package was not restarted"
+assert "STALLED 317-stuck" in log(lab), log(lab)
+assert os.path.isfile(os.path.join(lab, "plan", "RESUME-cod.md"))
+assert os.path.isfile(os.path.join(lab, "relay", "running", "331-oc.md")) and os.path.isfile(os.path.join(lab, "relay", "inbox", "336-oc.md")), "opencode packages touched"
+os.remove(m)
+watchdog(lab, m); time.sleep(0.3)
+assert not os.path.exists(m) and log(lab).count("STALLED") == 1, "requeued again right after the start"
+print("test_watchdog stall: ok")
 print("test_watchdog: ok")

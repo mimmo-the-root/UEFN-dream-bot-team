@@ -65,6 +65,41 @@ def close_finished(lab):
     return closed
 
 
+def pkg_worker(path):
+    """Worker named in the package header ('worker: opencode'); packages without the field belong to Cod."""
+    m = re.search(r"^worker:\s*(\S+)", read_text(path), re.M | re.I)
+    return m.group(1).strip().lower() if m else "cod"
+
+
+def cod_pkgs(folder):
+    """Packages in a relay folder that Cod must handle (OpenCode packages are not the watchdog's business)."""
+    return [n for n in list_pkgs(folder) if pkg_worker(os.path.join(folder, n)) == "cod"]
+
+
+def requeue_stalled(lab, name, quiet_min, st, now):
+    """A package sat in running/ with no Cod activity: put it back in inbox/ (max 2 times) and leave a RESUME note."""
+    running = os.path.join(lab, "relay", "running")
+    inbox = os.path.join(lab, "relay", "inbox")
+    count = int((st.get("requeues") or {}).get(name, 0) or 0)
+    if count >= 2:
+        return False
+    src = os.path.join(running, name)
+    note = ("RESUME for Cod (written by tools/watchdog.py %s): package %s sat in running/ with no activity for %d min, so it was put back in inbox/ "
+            "(requeue %d of 2). Start it again: 1) read plan/TO-COD.md (latest PLANNER section) and plan/HOT.md if it exists; 2) python Claude/hooks/relay_plan.py --worker cod; "
+            "3) work on branch r1/pkg-<id>; 4) write relay/outbox/<id>-*.result.md with 'Status:' on the first line; 5) a stop-hook nudge is information, not a failed check: keep going.\n"
+            % (now_str(now), os.path.splitext(name)[0], int(quiet_min), count + 1))
+    try:
+        os.replace(src, os.path.join(inbox, name))
+        with open(os.path.join(inbox, name), "a", encoding="utf-8", newline="\n") as f:
+            f.write("\nresume: read plan/RESUME-cod.md first (stalled %d min, requeued by the watchdog)\n" % int(quiet_min))
+        with open(os.path.join(lab, "plan", "RESUME-cod.md"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(note)
+    except OSError:
+        return False
+    st.setdefault("requeues", {})[name] = count + 1
+    return True
+
+
 def claim_package(lab, name):
     inbox = os.path.join(lab, "relay", "inbox")
     running = os.path.join(lab, "relay", "running")
@@ -165,11 +200,11 @@ def start_run(cmd_template, pkg_path, cwd):
     return pid
 
 
-def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None):
+def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stall_min=60):
     now = time.time() if now is None else now
     closed = [] if dry_run else close_finished(lab)
-    inbox = list_pkgs(os.path.join(lab, "relay", "inbox"))
-    running = list_pkgs(os.path.join(lab, "relay", "running"))
+    inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
+    running = cod_pkgs(os.path.join(lab, "relay", "running"))
     act_path = os.path.join(lab, "logs", "cod-activity.jsonl")
     fb_path = os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md")
     log_path = os.path.join(lab, "logs", "watchdog.log")
@@ -183,9 +218,19 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None):
                if n[:1].isdigit() and not n.startswith("HEARTBEAT")]
     last_act = max([mtime(act_path), mtime(fb_path)] + ob_acts[-400:] + [float(r.get("ts", 0) or 0) for r in rows[-1:]])
     quiet_min = (now - last_act) / 60.0 if last_act else 9999.0
+    stall_quiet = (now - max(last_act, float(st.get("last_start", 0) or 0))) / 60.0 if last_act else 0.0
     blocks_1h = sum(1 for r in rows if r.get("blocked") and now - float(r.get("ts", 0) or 0) <= 3600)
     recent_block = bool(rows) and bool(rows[-1].get("blocked")) and now - float(rows[-1].get("ts", 0) or 0) <= idle_min * 60
     since_start = (now - float(st.get("last_start", 0) or 0)) / 60.0
+    stalled = ""
+    if running and stall_quiet >= stall_min and not recent_block and not dry_run:
+        if requeue_stalled(lab, running[0], stall_quiet, st, now):
+            stalled = "STALLED %s quiet %d min, requeued" % (os.path.splitext(running[0])[0], int(stall_quiet))
+            inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
+            running = cod_pkgs(os.path.join(lab, "relay", "running"))
+        else:
+            append(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md"),
+                   "%s | watchdog | %s stalled %d min and already requeued twice | none | owner: type /relay in the Cod terminal" % (now_str(now), running[0], int(stall_quiet)))
 
     if running or quiet_min < idle_min:
         cod = "blocked" if recent_block else "busy"
@@ -197,6 +242,8 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None):
     idle_total = int(st.get("idle_minutes", 0) or 0) + (int(round(gap)) if st.get("last_cod") == "idle" else 0)
 
     action = "closed " + ", ".join(closed) if closed else ""
+    if stalled:
+        action = (action + "; " if action else "") + stalled
     if not inbox:
         part = "IDLE (inbox empty)"
         action = (action + "; " if action else "") + part
@@ -220,8 +267,8 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None):
                 st["last_start"] = now
                 st["last_pkg"] = pid
                 cod = "busy"
-                inbox = list_pkgs(os.path.join(lab, "relay", "inbox"))
-                running = list_pkgs(os.path.join(lab, "relay", "running"))
+                inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
+                running = cod_pkgs(os.path.join(lab, "relay", "running"))
             except Exception as e:
                 part = "START FAILED %s: %s" % (name, str(e)[:100])
                 action = (action + "; " if action else "") + part
@@ -274,10 +321,11 @@ def main(argv=None):
     ap.add_argument("--lab", default=os.environ.get("UEFN_LAB") or os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), "Claude"))
     ap.add_argument("--run-cmd", default=DEFAULT_RUN_CMD, help="command line; {do}, {id}, {file} are replaced")
     ap.add_argument("--idle-min", type=int, default=10)
+    ap.add_argument("--stall-min", type=int, default=60, help="minutes without Cod activity before a package in running/ is requeued")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     try:
-        action, cod = run(a.lab, a.run_cmd, a.idle_min, a.dry_run)
+        action, cod = run(a.lab, a.run_cmd, a.idle_min, a.dry_run, stall_min=a.stall_min)
         print("%s | cod=%s" % (action, cod))
     except Exception as e:
         print("watchdog error: %s" % str(e)[:200])
