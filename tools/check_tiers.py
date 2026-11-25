@@ -1,95 +1,108 @@
 #!/usr/bin/env python3
 """
-Check tiers coverage: every skill and agent from inventory.json must have a tier in tiers.json.
-Usage: python tools/check_tiers.py
+Check tiers coverage: every SKILL.md and agent from the filesystem must have a tier in tiers.json.
+Usage: python tools/check_tiers.py [--root KIT_ROOT]
 """
+import argparse
 import json
 import sys
 from pathlib import Path
 
-def main():
-    repo_root = Path(__file__).parent.parent
-    inventory_path = repo_root / "data" / "inventory.json"
-    tiers_path = repo_root / "data" / "tiers.json"
+sys.path.insert(0, str(Path(__file__).parent))
+from tier_inventory import collect, coverage_for
 
-    if not inventory_path.exists():
-        print(f"FAIL: inventory.json not found at {inventory_path}")
-        return 1
+
+def compare_inventory(path: Path, inventory: dict, errors: list) -> None:
+    """The checked-in inventory must still match the filesystem."""
+    if not path.exists():
+        errors.append("inventory.json not found; run tools/tier_inventory.py")
+        return
+    with open(path, encoding="utf-8") as f:
+        stored = json.load(f)
+    for kind in ("skills", "agents"):
+        expected = sorted((e["name"], e["path"]) for e in inventory[kind])
+        actual = sorted((e["name"], e["path"]) for e in stored.get(kind, []))
+        if actual != expected:
+            errors.append("inventory.json is stale for %s; run tools/tier_inventory.py" % kind)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent,
+                        help="kit root (defaults to the repo containing tools/)")
+    args = parser.parse_args(argv)
+    root = args.root.resolve()
+    inventory_path = root / "data" / "inventory.json"
+    tiers_path = root / "data" / "tiers.json"
+
     if not tiers_path.exists():
-        print(f"FAIL: tiers.json not found at {tiers_path}")
+        print("FAIL: tiers.json not found at %s" % tiers_path)
         return 1
 
-    with open(inventory_path) as f:
-        inventory = json.load(f)
-    with open(tiers_path) as f:
+    with open(tiers_path, encoding="utf-8") as f:
         tiers = json.load(f)
 
-    skill_tiers = tiers["tiers"]["skills"]
-    agent_tiers = tiers["tiers"]["agents"]
-
-    # Collect unique skill names from inventory (genre appears multiple times with different paths)
-    inventory_skills = {}
-    for s in inventory["skills"]:
-        name = s["name"]
-        if name not in inventory_skills:
-            inventory_skills[name] = []
-        inventory_skills[name].append(s["path"])
-
-    inventory_agents = {a["name"]: a["path"] for a in inventory["agents"]}
-
+    section = tiers.get("tiers", {})
+    skill_tiers = section.get("skills", {})
+    agent_tiers = section.get("agents", {})
+    inventory = collect(root)
     errors = []
     warnings = []
 
-    # Check skills
-    for name, paths in inventory_skills.items():
+    for entry in inventory["skills"]:
+        name = entry["name"]
         if name not in skill_tiers:
-            errors.append(f"Skill '{name}' missing from tiers.json")
-        else:
-            tier = skill_tiers[name]
-            if tier not in ("T1", "T2", "T3"):
-                errors.append(f"Skill '{name}' has invalid tier '{tier}'")
+            errors.append("Skill '%s' missing from tiers.json (%s)" % (name, entry["path"]))
+        elif skill_tiers[name] not in ("T1", "T2", "T3"):
+            errors.append("Skill '%s' has invalid tier '%s'" % (name, skill_tiers[name]))
 
-    # Check agents
-    for name in inventory_agents:
+    for entry in inventory["agents"]:
+        name = entry["name"]
         if name not in agent_tiers:
-            errors.append(f"Agent '{name}' missing from tiers.json")
-        else:
-            tier = agent_tiers[name]
-            if tier not in ("T1", "T2", "T3"):
-                errors.append(f"Agent '{name}' has invalid tier '{tier}'")
+            errors.append("Agent '%s' missing from tiers.json (%s)" % (name, entry["path"]))
+        elif agent_tiers[name] not in ("T1", "T2", "T3"):
+            errors.append("Agent '%s' has invalid tier '%s'" % (name, agent_tiers[name]))
 
-    # Check for extra entries in tiers.json not in inventory
     for name in skill_tiers:
-        if name not in inventory_skills:
-            warnings.append(f"Skill '{name}' in tiers.json but not in inventory.json")
-
+        if name not in {s["name"] for s in inventory["skills"]}:
+            warnings.append("Skill '%s' in tiers.json but not in the filesystem" % name)
     for name in agent_tiers:
-        if name not in inventory_agents:
-            warnings.append(f"Agent '{name}' in tiers.json but not in inventory.json")
+        if name not in {a["name"] for a in inventory["agents"]}:
+            warnings.append("Agent '%s' in tiers.json but not in the filesystem" % name)
 
-    # Report
-    skills_covered = sum(1 for n in inventory_skills if n in skill_tiers)
-    agents_covered = sum(1 for n in inventory_agents if n in agent_tiers)
-    total_inventory = len(inventory_skills) + len(inventory_agents)
-    total_covered = skills_covered + agents_covered
+    compare_inventory(inventory_path, inventory, errors)
 
-    print(f"Skills in inventory (unique names): {len(inventory_skills)}")
-    print(f"  - Covered in tiers.json: {skills_covered}")
-    print(f"Agents in inventory: {len(inventory_agents)}")
-    print(f"  - Covered in tiers.json: {agents_covered}")
-    print(f"Total items: {total_inventory}")
-    print(f"Total covered: {total_covered}")
-    print(f"Coverage: {total_covered}/{total_inventory} = {100 * total_covered / total_inventory:.1f}%")
+    coverage = coverage_for(inventory, skill_tiers, agent_tiers)
+    stored = tiers.get("coverage", {})
+    if not stored:
+        errors.append("tiers.json coverage is missing; run tools/tier_inventory.py")
+    else:
+        for key, value in coverage.items():
+            if stored.get(key) != value:
+                errors.append("tiers.json coverage.%s is %r, expected %r" % (key, stored.get(key), value))
+
+    print("Skills in inventory (SKILL.md files): %d" % coverage["skills_total"])
+    print("  - Covered in tiers.json: %d" % coverage["skills_covered"])
+    print("Skills (unique names): %d" % coverage["skills_unique"])
+    print("  - Covered in tiers.json: %d" % coverage["skills_unique_covered"])
+    print("Agents in inventory: %d" % coverage["agents_total"])
+    print("  - Covered in tiers.json: %d" % coverage["agents_covered"])
+    print("Total items (SKILL.md files + agents): %d" % coverage["total_items"])
+    print("Total covered: %d" % coverage["total_covered"])
+    print("Filesystem coverage: %d/%d = %s%%" % (
+        coverage["total_covered"], coverage["total_items"], coverage["percentage"]))
+    print("tiers.json coverage: %d/%d = %s%%" % (
+        stored.get("total_covered", 0), stored.get("total_items", 0), stored.get("percentage", "?")))
 
     if warnings:
         print("\nWARNINGS:")
-        for w in warnings:
-            print(f"  - {w}")
+        for warning in warnings:
+            print("  - %s" % warning)
 
     if errors:
         print("\nERRORS:")
-        for e in errors:
-            print(f"  - {e}")
+        for error in errors:
+            print("  - %s" % error)
         return 1
 
     print("\nPASS: 100% coverage, all tiers valid")
