@@ -1,0 +1,535 @@
+{
+ "version": 1,
+ "frozen": "2026-11-25",
+ "rule": "Frozen for R16-R17; change only by an owner decision (DECISIONS.md).",
+ "shape_source": "inferred from tool semantics (no recorded live answers); live replay confirms or the owner approves a fix",
+ "source": "user-level-skills/mcp-tool-contracts/references/areas/recipes.json",
+ "recipes": [
+  {
+   "id": "G01",
+   "recipe": "editor_toolset.toolsets.asset.AssetTools/find_assets",
+   "toolset": "editor_toolset.toolsets.asset.AssetTools",
+   "tool": "find_assets",
+   "args": {
+    "folder_path": "{lab_mount}/Assets_X",
+    "asset_type": {
+     "refPath": "/Script/Engine.DataTable"
+    },
+    "recursive": true
+   },
+   "placeholders": [
+    "lab_mount"
+   ],
+   "safe": "read-only",
+   "why": "Lists assets under one folder; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G02",
+   "recipe": "editor_toolset.toolsets.asset.AssetTools/get_asset_class",
+   "toolset": "editor_toolset.toolsets.asset.AssetTools",
+   "tool": "get_asset_class",
+   "args": {
+    "asset_path": "{lab_mount}/Assets_X/DT_X"
+   },
+   "placeholders": [
+    "lab_mount"
+   ],
+   "safe": "read-only",
+   "why": "Reads one asset class; recipe status proven, writes false",
+   "expect": {
+    "type": "string",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G03",
+   "recipe": "editor_toolset.toolsets.asset.AssetTools/get_asset_tags",
+   "toolset": "editor_toolset.toolsets.asset.AssetTools",
+   "tool": "get_asset_tags",
+   "args": {
+    "asset_path": "{lab_mount}/Assets_X/DT_X"
+   },
+   "placeholders": [
+    "lab_mount"
+   ],
+   "safe": "read-only",
+   "why": "Reads tags of one asset; recipe status proven, writes false",
+   "expect": {
+    "type": "object",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G04",
+   "recipe": "editor_toolset.toolsets.asset.AssetTools/exists",
+   "toolset": "editor_toolset.toolsets.asset.AssetTools",
+   "tool": "exists",
+   "args": {
+    "path": "{lab_mount}/Assets_X/DT_X"
+   },
+   "placeholders": [
+    "lab_mount"
+   ],
+   "safe": "read-only",
+   "why": "Existence check; recipe status proven, writes false",
+   "expect": {
+    "type": "bool",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G05",
+   "recipe": "editor_toolset.toolsets.asset.AssetTools/is_dirty",
+   "toolset": "editor_toolset.toolsets.asset.AssetTools",
+   "tool": "is_dirty",
+   "args": {
+    "asset_path": "{lab_mount}/Assets_X/DT_X"
+   },
+   "placeholders": [
+    "lab_mount"
+   ],
+   "safe": "read-only",
+   "why": "Dirty flag read; recipe status proven, writes false",
+   "expect": {
+    "type": "bool",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G06",
+   "recipe": "editor_toolset.toolsets.asset.AssetTools/get_dependencies",
+   "toolset": "editor_toolset.toolsets.asset.AssetTools",
+   "tool": "get_dependencies",
+   "args": {
+    "asset_path": "{lab_mount}/Assets_X/DT_X"
+   },
+   "placeholders": [
+    "lab_mount"
+   ],
+   "safe": "read-only",
+   "why": "Dependency read; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G07",
+   "recipe": "editor_toolset.toolsets.asset.AssetTools/get_referencers",
+   "toolset": "editor_toolset.toolsets.asset.AssetTools",
+   "tool": "get_referencers",
+   "args": {
+    "asset_path": "{lab_mount}/Assets_X/DT_X"
+   },
+   "placeholders": [
+    "lab_mount"
+   ],
+   "safe": "read-only",
+   "why": "Referencer read; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G08",
+   "recipe": "editor_toolset.toolsets.asset.AssetTools/list_folders",
+   "toolset": "editor_toolset.toolsets.asset.AssetTools",
+   "tool": "list_folders",
+   "args": {
+    "root_path": "{lab_mount}/Assets_X",
+    "recursive": false
+   },
+   "placeholders": [
+    "lab_mount"
+   ],
+   "safe": "read-only",
+   "why": "Folder listing; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G09",
+   "recipe": "editor_toolset.toolsets.data_table.DataTableTools/list_rows",
+   "toolset": "editor_toolset.toolsets.data_table.DataTableTools",
+   "tool": "list_rows",
+   "args": {
+    "data_table": {
+     "refPath": "{dt}"
+    }
+   },
+   "placeholders": [
+    "dt"
+   ],
+   "safe": "read-only",
+   "why": "Row names of a table; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G10",
+   "recipe": "editor_toolset.toolsets.data_table.DataTableTools/get_schema",
+   "toolset": "editor_toolset.toolsets.data_table.DataTableTools",
+   "tool": "get_schema",
+   "args": {
+    "data_table": {
+     "refPath": "{dt}"
+    }
+   },
+   "placeholders": [
+    "dt"
+   ],
+   "safe": "read-only",
+   "why": "Row struct of a table; recipe status proven, writes false",
+   "expect": {
+    "type": "object",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G11",
+   "recipe": "editor_toolset.toolsets.curve_table.CurveTableTools/list_rows",
+   "toolset": "editor_toolset.toolsets.curve_table.CurveTableTools",
+   "tool": "list_rows",
+   "args": {
+    "curve_table": {
+     "refPath": "{ct}"
+    }
+   },
+   "placeholders": [
+    "ct"
+   ],
+   "safe": "read-only",
+   "why": "Row names of a curve table; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G12",
+   "recipe": "EditorToolset.LogsToolset/GetLogEntries",
+   "toolset": "EditorToolset.LogsToolset",
+   "tool": "GetLogEntries",
+   "args": {
+    "category": "",
+    "pattern": "",
+    "maxEntries": 1
+   },
+   "placeholders": [],
+   "safe": "read-only",
+   "why": "Reads new log lines; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G13",
+   "recipe": "EditorToolset.EditorAppToolset/GetContentBrowserPath",
+   "toolset": "EditorToolset.EditorAppToolset",
+   "tool": "GetContentBrowserPath",
+   "args": {},
+   "placeholders": [],
+   "safe": "read-only",
+   "why": "Current browser path; recipe status proven, writes false",
+   "expect": {
+    "type": "string",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G14",
+   "recipe": "EditorToolset.EditorAppToolset/GetSelectedActors",
+   "toolset": "EditorToolset.EditorAppToolset",
+   "tool": "GetSelectedActors",
+   "args": {},
+   "placeholders": [],
+   "safe": "read-only",
+   "why": "Current selection; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G15",
+   "recipe": "EditorToolset.EditorAppToolset/GetSelectedAssets",
+   "toolset": "EditorToolset.EditorAppToolset",
+   "tool": "GetSelectedAssets",
+   "args": {},
+   "placeholders": [],
+   "safe": "read-only",
+   "why": "Current asset selection; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G16",
+   "recipe": "editor_toolset.toolsets.scene.SceneTools/find_actors",
+   "toolset": "editor_toolset.toolsets.scene.SceneTools",
+   "tool": "find_actors",
+   "args": {
+    "collision_channels": [],
+    "name": "T_"
+   },
+   "placeholders": [],
+   "safe": "read-only",
+   "why": "Finds actors by name; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G17",
+   "recipe": "editor_toolset.toolsets.scene.SceneTools/get_folders",
+   "toolset": "editor_toolset.toolsets.scene.SceneTools",
+   "tool": "get_folders",
+   "args": {},
+   "placeholders": [],
+   "safe": "read-only",
+   "why": "Outliner folders; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G18",
+   "recipe": "editor_toolset.toolsets.scene.SceneTools/get_current_level",
+   "toolset": "editor_toolset.toolsets.scene.SceneTools",
+   "tool": "get_current_level",
+   "args": {},
+   "placeholders": [],
+   "safe": "read-only",
+   "why": "Open level path; recipe status proven, writes false",
+   "expect": {
+    "type": "string",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G19",
+   "recipe": "editor_toolset.toolsets.actor.ActorTools/get_label",
+   "toolset": "editor_toolset.toolsets.actor.ActorTools",
+   "tool": "get_label",
+   "args": {
+    "actor": {
+     "refPath": "{actor}"
+    }
+   },
+   "placeholders": [
+    "actor"
+   ],
+   "safe": "read-only",
+   "why": "Actor label; recipe status proven, writes false",
+   "expect": {
+    "type": "string",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G20",
+   "recipe": "editor_toolset.toolsets.actor.ActorTools/get_tags",
+   "toolset": "editor_toolset.toolsets.actor.ActorTools",
+   "tool": "get_tags",
+   "args": {
+    "actor": {
+     "refPath": "{actor}"
+    }
+   },
+   "placeholders": [
+    "actor"
+   ],
+   "safe": "read-only",
+   "why": "Actor tags; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G21",
+   "recipe": "editor_toolset.toolsets.actor.ActorTools/get_actor_transform",
+   "toolset": "editor_toolset.toolsets.actor.ActorTools",
+   "tool": "get_actor_transform",
+   "args": {
+    "actor": {
+     "refPath": "{actor}"
+    }
+   },
+   "placeholders": [
+    "actor"
+   ],
+   "safe": "read-only",
+   "why": "Actor transform; recipe status proven, writes false",
+   "expect": {
+    "type": "object",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G22",
+   "recipe": "ValkyrieToolset.DeviceToolset/ListDeviceAssets",
+   "toolset": "ValkyrieToolset.DeviceToolset",
+   "tool": "ListDeviceAssets",
+   "args": {
+    "nameFilter": "button"
+   },
+   "placeholders": [],
+   "safe": "read-only",
+   "why": "Device class catalog; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G23",
+   "recipe": "ValkyrieToolset.EntityToolset/FindEntities",
+   "toolset": "ValkyrieToolset.EntityToolset",
+   "tool": "FindEntities",
+   "args": {
+    "nameFilter": ""
+   },
+   "placeholders": [],
+   "safe": "read-only",
+   "why": "Entities by name; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G24",
+   "recipe": "ValkyrieToolset.EntityToolset/ListEntityClasses",
+   "toolset": "ValkyrieToolset.EntityToolset",
+   "tool": "ListEntityClasses",
+   "args": {
+    "nameFilter": "entity"
+   },
+   "placeholders": [],
+   "safe": "read-only",
+   "why": "Entity class catalog; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G25",
+   "recipe": "ValkyrieToolset.VerseToolset/ListFiles",
+   "toolset": "ValkyrieToolset.VerseToolset",
+   "tool": "ListFiles",
+   "args": {
+    "path": "{lab_mount}",
+    "bRecursive": true
+   },
+   "placeholders": [
+    "lab_mount"
+   ],
+   "safe": "read-only",
+   "why": "Verse file listing; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G26",
+   "recipe": "ValkyrieToolset.VerseToolset/Grep",
+   "toolset": "ValkyrieToolset.VerseToolset",
+   "tool": "Grep",
+   "args": {
+    "pattern": "{literal_text}",
+    "pathGlob": "**/*.verse"
+   },
+   "placeholders": [
+    "literal_text"
+   ],
+   "safe": "read-only",
+   "why": "Verse text search; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G27",
+   "recipe": "ValkyrieToolset.SessionToolset/GetSessionStatus",
+   "toolset": "ValkyrieToolset.SessionToolset",
+   "tool": "GetSessionStatus",
+   "args": {},
+   "placeholders": [],
+   "safe": "read-only",
+   "why": "Session state; recipe status proven, writes false",
+   "expect": {
+    "type": "any",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G28",
+   "recipe": "UMGToolSet.UMGToolSet/GetWidgetClassInfo",
+   "toolset": "UMGToolSet.UMGToolSet",
+   "tool": "GetWidgetClassInfo",
+   "args": {
+    "widgetClass": {
+     "refPath": "/Script/UMG.Overlay"
+    }
+   },
+   "placeholders": [],
+   "safe": "read-only",
+   "why": "Widget class info; recipe status proven, writes false",
+   "expect": {
+    "type": "object",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G29",
+   "recipe": "UMGToolSet.UMGToolSet/ListWidgetBlueprints",
+   "toolset": "UMGToolSet.UMGToolSet",
+   "tool": "ListWidgetBlueprints",
+   "args": {
+    "folderPath": "{lab_mount}/UI_X"
+   },
+   "placeholders": [
+    "lab_mount"
+   ],
+   "safe": "read-only",
+   "why": "Widget blueprint listing; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  },
+  {
+   "id": "G30",
+   "recipe": "GameplayTagsToolset.GameplayTagsToolset/ListTags",
+   "toolset": "GameplayTagsToolset.GameplayTagsToolset",
+   "tool": "ListTags",
+   "args": {
+    "parentTag": ""
+   },
+   "placeholders": [],
+   "safe": "read-only",
+   "why": "Tag listing; recipe status proven, writes false",
+   "expect": {
+    "type": "array",
+    "error_free": true
+   }
+  }
+ ]
+}

@@ -62,3 +62,4 @@ COMMITTED pkg-353 r1/pkg-353 d07b11a tests 249/249
 DECISION pkg-358: the 807 tools are the kit's known-tools list; classes read/scratch/write/dangerous come from the tool name (unknown verb = write, never read); read = 358 exactly as expected; golden set = tools the unattended map test may call (read-only verbs) that answered ok, all class read. test_release_order fails on the base too (pre-existing), so the suite is 247/248.
 COMMITTED pkg-358 r1/pkg-358 b4fff58 tests 247/248
 COMMITTED pkg-363 r1/pkg-363 4f2feb0 tests 247/247
+COMMITTED pkg-373 r1/pkg-373 2d894df tests 252/252
