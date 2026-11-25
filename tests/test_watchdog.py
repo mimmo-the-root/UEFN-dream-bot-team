@@ -110,4 +110,15 @@ assert "closed 300-a" in log(lab), log(lab)
 assert os.path.isfile(os.path.join(lab, "relay", "done", "300-a.md"))
 assert not os.path.exists(os.path.join(lab, "relay", "running", "300-a.md"))
 assert all("inbox=0" in ln for ln in log(lab).splitlines() if "|" in ln), log(lab)
+
+# 7. running empty but own start guard active: reports idle, does not start a second run
+lab = mklab(); m = os.path.join(lab, "marker.txt")
+pkg(lab, "inbox", "400-a.md")
+state = os.path.join(lab, "logs", "watchdog-state.json")
+json.dump({"last_start": time.time(), "last_run": time.time() - 300, "last_cod": "idle", "idle_minutes": 0},
+          open(state, "w"))
+watchdog(lab, m); time.sleep(0.2)
+assert not os.path.exists(m), "start guard did not hold"
+lines = [ln for ln in log(lab).splitlines() if "|" in ln]
+assert "cod=idle" in lines[-1] and "start guard" in lines[-1] and "running=0" in lines[-1], log(lab)
 print("test_watchdog: ok")

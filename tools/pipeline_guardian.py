@@ -12,7 +12,11 @@ pm_routine (LAB --apply), the optional dc_auto and the optional second-brain hot
 raises or exits non-zero is logged and skipped; the loop does not die. STOP in the lab stops the
 guardian at the next cycle; pipeline.enabled false turns the pipeline off. A newer VERSION in the
 file on disk makes the guardian exit after the current cycle so ensure-pipeline.ps1 starts the new
-one. Logs: LAB/logs/pipeline-guardian.log and LAB/logs/pipeline-guardian.json (heartbeat).
+one. Only one guardian per lab can supervise: a lock file with the pid is created at LAB/logs/pipeline-guardian.lock
+and a second supervisor exits at once; a stale lock from a dead pid is reclaimed. Built-in component commands that point
+at an absolute .py outside the project or the kit are ignored in favour of the kit tool, and a missing script is
+reported as one clear skipped line instead of a failing rc=2 cycle.
+Logs: LAB/logs/pipeline-guardian.log and LAB/logs/pipeline-guardian.json (heartbeat).
 Stdlib only. No live LLM, no MCP, no pushes.
 """
 import argparse
@@ -32,6 +36,7 @@ HOOKS_DIR = os.path.join(ROOT, "project-template", "Claude", "hooks")
 DEFAULT_COMPONENTS = ["orchestrate", "watchdog", "pm_routine", "dc_auto", "brain_hot_update"]
 OPTIONAL = ("dc_auto", "brain_hot_update")
 STEP_TIMEOUT = 900
+LOCK_FILE = "pipeline-guardian.lock"
 
 
 def lab_dir(lab=None):
@@ -54,6 +59,10 @@ def log_path(lab):
 
 def heartbeat_path(lab):
     return os.path.join(lab, "logs", "pipeline-guardian.json")
+
+
+def lock_path(lab):
+    return os.path.join(lab, "logs", LOCK_FILE)
 
 
 def stop_path(lab):
@@ -95,6 +104,56 @@ def read_heartbeat(lab):
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def read_lock(lab):
+    try:
+        with open(lock_path(lab), encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def acquire_lock(lab):
+    path = lock_path(lab)
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+    except OSError:
+        return False
+    for _ in range(2):
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            if pid_alive(read_lock(lab).get("pid")):
+                return False
+            try:
+                os.remove(path)
+            except OSError:
+                return False
+            continue
+        except OSError:
+            return False
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+                json.dump({"pid": os.getpid(), "time": datetime.datetime.now().isoformat(timespec="seconds")}, f)
+                f.write("\n")
+        except OSError:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+            return False
+        return True
+    return False
+
+
+def release_lock(lab):
+    try:
+        if read_lock(lab).get("pid") in (None, os.getpid()):
+            os.remove(lock_path(lab))
+    except OSError:
+        pass
 
 
 def config(lab):
@@ -177,15 +236,46 @@ def resolve_component(component, lab):
     return "unknown", None
 
 
+def path_inside(path, roots):
+    p = os.path.normcase(os.path.abspath(path))
+    for root in roots:
+        r = os.path.normcase(os.path.abspath(root))
+        if p == r or p.startswith(r + os.sep):
+            return True
+    return False
+
+
+def safe_component(component, lab):
+    """Return (name, command, warning). Bad absolute or missing scripts never reach subprocess."""
+    name, cmd = resolve_component(component, lab)
+    if cmd is None:
+        return name, None, None
+    script = next((x for x in cmd if str(x).lower().endswith(".py")), "")
+    if not script:
+        return name, cmd, None
+    if not os.path.isabs(script):
+        script = os.path.join(project_dir(lab), script)
+    if not os.path.isfile(script):
+        return name, None, "missing script: %s" % script
+    if os.path.isabs(script) and name in DEFAULT_COMPONENTS and not path_inside(script, (project_dir(lab), ROOT)):
+        fallback = resolve_component(name, lab)[1]
+        if fallback:
+            return name, fallback, ("ignored absolute path outside project/kit (%s), using kit %s.py" % (script, name))
+        return name, None, "absolute path outside project/kit: %s" % script
+    return name, cmd, None
+
+
 def run_cycle(lab, cycle, components, logger=None):
     log = logger or (lambda m: append_log(lab, m))
     results = []
     for component in components:
-        name, cmd = resolve_component(component, lab)
+        name, cmd, warning = safe_component(component, lab)
         if cmd is None:
             if name not in OPTIONAL and name != "unknown":
-                log("cycle %d | %s | skipped (not installed)" % (cycle, name))
+                log("cycle %d | %s | skipped (%s)" % (cycle, name, warning or "not installed"))
             continue
+        if warning:
+            log("cycle %d | %s | %s" % (cycle, name, warning))
         try:
             r = subprocess.run(cmd, cwd=lab, capture_output=True, text=True, timeout=STEP_TIMEOUT,
                                encoding="utf-8", errors="replace")
@@ -227,6 +317,9 @@ def status_text(lab):
                 hb.get("pid"), hb.get("version", "?"), hb.get("time", "?")))
         else:
             lines.append("Pipeline guardian is not running (no fresh heartbeat).")
+            lock = read_lock(lab)
+            if pid_alive(lock.get("pid")):
+                lines.append("A guardian holds the single-process lock (pid %s); this one will not start cycles." % lock["pid"])
         lines.append("Interval: %d minute(s)." % interval)
         lines.append("Log: %s" % log_path(lab))
     return "\n".join(lines)
@@ -262,40 +355,46 @@ def once(lab):
 
 def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, clock=time.time):
     lab = lab_dir(lab)
+    if not acquire_lock(lab):
+        append_log(lab, "guardian already running (lock pid %s), exiting" % read_lock(lab).get("pid"))
+        return "locked"
     cycle = 0
-    append_log(lab, "guardian v%s on (pid %d, lab %s)" % (VERSION, os.getpid(), lab))
-    while max_cycles is None or cycle < max_cycles:
-        if os.path.isfile(stop_path(lab)):
+    try:
+        append_log(lab, "guardian v%s on (pid %d, lab %s)" % (VERSION, os.getpid(), lab))
+        while max_cycles is None or cycle < max_cycles:
+            if os.path.isfile(stop_path(lab)):
+                try:
+                    os.remove(stop_path(lab))
+                except OSError:
+                    pass
+                append_log(lab, "guardian off: STOP file found")
+                write_heartbeat(lab, {"pid": os.getpid(), "cycle": cycle, "status": "stopped", "steps": []})
+                return "stopped"
+            enabled, interval, components = config(lab)
+            if interval_min is not None and isinstance(interval_min, int) and 1 <= interval_min <= 60:
+                interval = interval_min
+            if not enabled:
+                append_log(lab, "guardian off: pipeline.enabled is false")
+                write_heartbeat(lab, {"pid": os.getpid(), "cycle": cycle, "status": "disabled", "steps": []})
+                return "disabled"
+            cycle += 1
             try:
-                os.remove(stop_path(lab))
-            except OSError:
-                pass
-            append_log(lab, "guardian off: STOP file found")
-            write_heartbeat(lab, {"pid": os.getpid(), "cycle": cycle, "status": "stopped", "steps": []})
-            return "stopped"
-        enabled, interval, components = config(lab)
-        if interval_min is not None and isinstance(interval_min, int) and 1 <= interval_min <= 60:
-            interval = interval_min
-        if not enabled:
-            append_log(lab, "guardian off: pipeline.enabled is false")
-            write_heartbeat(lab, {"pid": os.getpid(), "cycle": cycle, "status": "disabled", "steps": []})
-            return "disabled"
-        cycle += 1
-        try:
-            results = run_cycle(lab, cycle, components)
-        except Exception as e:
-            results = []
-            append_log(lab, "cycle %d error: %s" % (cycle, type(e).__name__))
-        write_heartbeat(lab, {"pid": os.getpid(), "cycle": cycle, "interval_min": interval,
-                              "status": "idle", "steps": results})
-        found = disk_version()
-        if newer_version(found):
-            append_log(lab, "hot update: file has %s, running %s: exiting for ensure-pipeline" % (found, VERSION))
-            write_heartbeat(lab, {"pid": os.getpid(), "cycle": cycle, "status": "hot-update", "steps": results})
-            return "hot-update"
-        if max_cycles is None or cycle < max_cycles:
-            sleep(interval * 60)
-    return "rounds"
+                results = run_cycle(lab, cycle, components)
+            except Exception as e:
+                results = []
+                append_log(lab, "cycle %d error: %s" % (cycle, type(e).__name__))
+            write_heartbeat(lab, {"pid": os.getpid(), "cycle": cycle, "interval_min": interval,
+                                  "status": "idle", "steps": results})
+            found = disk_version()
+            if newer_version(found):
+                append_log(lab, "hot update: file has %s, running %s: exiting for ensure-pipeline" % (found, VERSION))
+                write_heartbeat(lab, {"pid": os.getpid(), "cycle": cycle, "status": "hot-update", "steps": results})
+                return "hot-update"
+            if max_cycles is None or cycle < max_cycles:
+                sleep(interval * 60)
+        return "rounds"
+    finally:
+        release_lock(lab)
 
 
 def main(argv=None):

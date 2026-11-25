@@ -52,6 +52,9 @@ class Guardian(unittest.TestCase):
             components.insert(1, {"name": "bad", "cmd": [sys.executable, self.step_script, "bad", self.step_log]})
         if boom:
             components.insert(2, {"name": "boom", "cmd": [os.path.join(self.tmp, "no-such-command")]})
+        self.configure_raw(components, enabled)
+
+    def configure_raw(self, components, enabled=True):
         settings = os.path.join(self.lab, "config", "kit-settings.json")
         os.makedirs(os.path.dirname(settings), exist_ok=True)
         with open(settings, "w", encoding="utf-8", newline="\n") as f:
@@ -116,6 +119,51 @@ class Guardian(unittest.TestCase):
         self.assertEqual(self.steps(), ["one"])
         self.assertIn("hot update: file has 9.9.9", self.guardian_log())
         self.assertEqual(pg.read_heartbeat(self.lab)["status"], "hot-update")
+
+    def test_only_one_guardian_holds_the_lock(self):
+        self.configure(["one"])
+        os.makedirs(os.path.dirname(pg.lock_path(self.lab)), exist_ok=True)
+        with open(pg.lock_path(self.lab), "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"pid": os.getpid()}, f)
+        outcome = pg.supervise(self.lab, sleep=lambda seconds: None, max_cycles=2)
+        self.assertEqual(outcome, "locked")
+        self.assertEqual(self.steps(), [])
+        self.assertIn("guardian already running (lock pid %d), exiting" % os.getpid(), self.guardian_log())
+        self.assertEqual(json.load(open(pg.lock_path(self.lab)))["pid"], os.getpid())
+        with open(pg.lock_path(self.lab), "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"pid": 999999999}, f)
+        outcome = pg.supervise(self.lab, sleep=lambda seconds: None, max_cycles=1)
+        self.assertEqual(outcome, "rounds")
+        self.assertEqual(self.steps(), ["one"])
+        self.assertFalse(os.path.exists(pg.lock_path(self.lab)))
+
+    def test_stale_absolute_script_uses_kit_tool_and_reports_once(self):
+        stale = os.path.join(self.tmp, "oc-run", "tools", "pm_routine.py")
+        os.makedirs(os.path.dirname(stale), exist_ok=True)
+        with open(stale, "w", encoding="utf-8", newline="\n") as f:
+            f.write("raise SystemExit(2)\n")
+        self.configure_raw([{"name": "pm_routine", "cmd": [sys.executable, stale, "{lab}", "--apply"]}])
+        name, cmd, warning = pg.safe_component({"name": "pm_routine", "cmd": [sys.executable, stale]}, self.lab)
+        self.assertEqual(name, "pm_routine")
+        self.assertEqual(cmd[1], os.path.join(TOOLS, "pm_routine.py"))
+        self.assertIn("ignored absolute path outside project/kit", warning)
+        self.assertEqual(pg.once(self.lab), 0)
+        log = self.guardian_log()
+        self.assertEqual(log.count("ignored absolute path outside project/kit"), 1)
+        self.assertIn("cycle 1 | pm_routine | ok", log)
+        self.assertNotIn("rc=2", log)
+
+    def test_missing_script_is_one_clear_skipped_line(self):
+        missing = os.path.join(self.tmp, "gone.py")
+        component = {"name": "custom", "cmd": [sys.executable, missing]}
+        name, cmd, warning = pg.safe_component(component, self.lab)
+        self.assertEqual((name, cmd), ("custom", None))
+        self.assertIn("missing script", warning)
+        self.configure_raw([component])
+        self.assertEqual(pg.once(self.lab), 0)
+        log = self.guardian_log()
+        self.assertIn("cycle 1 | custom | skipped (missing script", log)
+        self.assertNotIn("rc=2", log)
 
     def test_status_uses_plain_words(self):
         self.configure(["one"])

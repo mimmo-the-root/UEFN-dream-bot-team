@@ -8,7 +8,7 @@ LAB/plan/FEEDBACK-FROM-COD.md.
   - inbox has packages, running empty, no activity for --idle-min minutes -> moves the oldest package to running/ and starts ONE
     non-interactive run (--run-cmd; {do} = the package "do:" text, {id} = package id, {file} = package path) and logs 'started pkg-N'
   - a real outbox/<id>.result.md for a running package -> moves that package to done/ and logs 'closed pkg-N'
-It never starts a second run within --idle-min minutes of its own last start. No answer from an owner is ever waited for.
+It never starts a second run within --idle-min minutes of its own last start, but reports cod=idle while that guard is active: only a package in running/ (or recent Cod activity) means busy. No answer from an owner is ever waited for.
 Also: counts classifier blocks (last hour) and idle minutes in LAB/logs/watchdog.log; after 3 blocks in one hour it appends one
 line to LAB/plan/PROBLEMS-FROM-COD.md (at most once per hour); writes LAB/plan/STATUS.md (max 15 lines).
 
@@ -187,12 +187,11 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None):
     recent_block = bool(rows) and bool(rows[-1].get("blocked")) and now - float(rows[-1].get("ts", 0) or 0) <= idle_min * 60
     since_start = (now - float(st.get("last_start", 0) or 0)) / 60.0
 
-    if running or quiet_min < idle_min or since_start < idle_min:
+    if running or quiet_min < idle_min:
         cod = "blocked" if recent_block else "busy"
     else:
         cod = "idle"
-    if cod == "blocked" and not running and quiet_min >= idle_min:
-        cod = "idle"
+    start_guard = since_start < idle_min and not running
 
     gap = min(max((now - float(st.get("last_run", now))) / 60.0, 0.0), idle_min) if st.get("last_run") else 0.0
     idle_total = int(st.get("idle_minutes", 0) or 0) + (int(round(gap)) if st.get("last_cod") == "idle" else 0)
@@ -203,6 +202,9 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None):
         action = (action + "; " if action else "") + part
     elif cod == "busy" or cod == "blocked":
         part = "none (Cod %s)" % cod
+        action = (action + "; " if action else "") + part
+    elif start_guard:
+        part = "none (start guard %d min, running empty)" % max(1, int(round(idle_min - since_start)))
         action = (action + "; " if action else "") + part
     else:
         name = inbox[0]
