@@ -26,9 +26,15 @@ def make_lab(rows, later, inbox=(), running=(), done=(), parallel=None):
     for sub, names in (("later", later), ("inbox", inbox), ("running", running), ("done", done)):
         os.makedirs(os.path.join(lab, "relay", sub))
         for n in names:
-            name, after, owner = (n if isinstance(n, tuple) else (n, "", "no"))
+            if isinstance(n, tuple):
+                name = n[0]
+                after = n[1] if len(n) > 1 else ""
+                owner = n[2] if len(n) > 2 else "no"
+                worker = n[3] if len(n) > 3 else "cod"
+            else:
+                name, after, owner, worker = n, "", "no", "cod"
             with open(os.path.join(lab, "relay", sub, name), "w", newline="\n") as f:
-                f.write("id: x\nneeds_owner: %s\nafter: %s\n" % (owner, after))
+                f.write("id: x\nworker: %s\nneeds_owner: %s\nafter: %s\n" % (worker, owner, after))
     os.makedirs(os.path.join(lab, "plan"))
     return lab
 
@@ -36,6 +42,34 @@ def make_lab(rows, later, inbox=(), running=(), done=(), parallel=None):
 def run(lab, *extra):
     return subprocess.run([sys.executable, SCRIPT, "--lab", lab, "--repo", os.path.join(lab, "fake-repo"),
                            "--integrate-cmd", "", *extra], capture_output=True, text=True, cwd=ROOT)
+
+
+def git(repo, *args):
+    env = os.environ.copy()
+    env.update({"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"})
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, env=env)
+
+
+def init_repo(path):
+    os.makedirs(path, exist_ok=True)
+    git(path, "init")
+    with open(os.path.join(path, "f.txt"), "w", newline="\n") as f:
+        f.write("x\n")
+    git(path, "add", "f.txt")
+    git(path, "commit", "-m", "init")
+
+
+def commit_at(repo, branch, msg, ts):
+    env = os.environ.copy()
+    stamp = str(int(ts)) + " +0000"
+    env.update({"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
+                "GIT_AUTHOR_DATE": stamp, "GIT_COMMITTER_DATE": stamp})
+    subprocess.run(["git", "-C", repo, "checkout", "-B", branch], capture_output=True, text=True, env=env)
+    fn = os.path.join(repo, "f.txt")
+    with open(fn, "a", newline="\n") as f:
+        f.write(msg + "\n")
+    subprocess.run(["git", "-C", repo, "add", "f.txt"], capture_output=True, text=True, env=env)
+    subprocess.run(["git", "-C", repo, "commit", "-m", msg], capture_output=True, text=True, env=env)
 
 
 def ls(lab, sub):
@@ -228,6 +262,34 @@ class T(unittest.TestCase):
             lines = open(path, encoding="utf-8").read().splitlines()
             self.assertEqual(len(lines), O.LOG_CAP)
             self.assertEqual([line for line in lines if line.endswith(" same")], ["2026-01-02 00:00:00 same"])
+
+    def test_carry_over_stale_cod_package_moves_release_and_leaves_out_of_time(self):
+        rows = [row(1, "In progress", "P0-R1"), row(2, "To do", "P0-R1"), row(3, "To do", "P0-R2")]
+        lab = make_lab(rows, ["103-t-003-next.md"],
+                       running=[("100-t-001-stuck.md", "", "no", "cod"),
+                                ("101-t-002-OUT-OF-TIME.md", "", "no", "cod")])
+        repo = os.path.join(lab, "fake-repo")
+        init_repo(repo)
+        now_ts = 2_000_000
+        old = now_ts - 3 * 3600
+        for sub, name in (("running", "100-t-001-stuck.md"), ("running", "101-t-002-OUT-OF-TIME.md")):
+            os.utime(os.path.join(lab, "relay", sub, name), (old, old))
+        commit_at(repo, "r1/pkg-100", "old", old)
+        commit_at(repo, "r1/pkg-101", "old", old)
+        r = run(lab)
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        self.assertIn("100-t-001-stuck.md", ls(lab, "later"))
+        self.assertNotIn("100-t-001-stuck.md", ls(lab, "running"))
+        self.assertIn("101-t-002-OUT-OF-TIME.md", ls(lab, "running"))
+        self.assertNotIn("101-t-002-OUT-OF-TIME.md", ls(lab, "later"))
+        road = open(os.path.join(lab, "docs", "ROADMAP.md"), encoding="utf-8").read()
+        t1 = [l for l in road.splitlines() if l.startswith("| T-001 |")][0]
+        t2 = [l for l in road.splitlines() if l.startswith("| T-002 |")][0]
+        self.assertIn("| P0-R2 |", t1)
+        self.assertIn("carried over from P0-R1", t1)
+        self.assertIn("| P0-R1 |", t2)
+        self.assertNotIn("carried over from", t2)
+        self.assertIn("101-t-002-OUT-OF-TIME.md", ls(lab, "running"))
 
 
 if __name__ == "__main__":
