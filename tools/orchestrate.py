@@ -28,9 +28,13 @@ except ImportError:
 DEFAULT_PARALLEL = 3
 LOG_CAP = 500
 STALE_MIN = 45
+CARRY_HOURS = 2
 HEARTBEAT = "HEARTBEAT-opencode.md"
 NAME_RE = re.compile(r"^(\d+)-t-(\d+)-.*\.md$", re.I)
+PKG_RE = re.compile(r"^(\d+)-")
 SKIP_RE = re.compile(r"(?<![a-z])(frozen|later|owner-stop)(?![a-z])", re.I)
+OUT_OF_TIME_RE = re.compile(r"out[\s_-]*of[\s_-]*time", re.I)
+CARRIED_RE = re.compile(r"carried over from ", re.I)
 SECTION = "## ORCHESTRATOR"
 LOCKS = ("ROADMAP.md.lock", "ROADMAP.lock", ".ROADMAP.md.lock", ".ROADMAP.lock")
 
@@ -44,6 +48,17 @@ def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+
+
+def git(repo, *args):
+    try:
+        return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")
+    except OSError as e:
+        r = subprocess.CompletedProcess(["git", *args], 1)
+        r.stdout = ""
+        r.stderr = str(e)
+        return r
 
 
 def append_log(path, message, now, dry_run=False):
@@ -103,7 +118,8 @@ def parse_roadmap(path):
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) < 8:
             raise ValueError("row T-%s has %d cells" % (m.group(1), len(cells)))
-        rows.append({"id": int(m.group(1)), "status": cells[-6].split(" - ")[0].strip(), "release": cells[-3],
+        rows.append({"id": int(m.group(1)), "task": cells[1], "status_cell": cells[-6],
+                     "status": cells[-6].split(" - ")[0].strip(), "release": cells[-3],
                      "text": line, "idx": len(rows)})
     if not rows:
         raise ValueError("no task rows")
@@ -115,10 +131,90 @@ def rel_key(name):
     return (int(m.group(1)) if m else 10 ** 6, name)
 
 
+def next_release(releases, current):
+    ordered = sorted({r for r in releases if r}, key=rel_key)
+    if current not in ordered:
+        return None
+    i = ordered.index(current)
+    return ordered[i + 1] if i + 1 < len(ordered) else None
+
+
+def branch_last_commit_ts(repo, branch):
+    if not repo or not os.path.isdir(repo):
+        return None
+    r = git(repo, "log", "-1", "--format=%ct", branch)
+    if r.returncode != 0:
+        return None
+    s = (r.stdout or "").strip()
+    return int(s) if s.isdigit() else None
+
+
+def package_activity_ts(lab, relay, name):
+    latest = 0.0
+    for sub in ("running", "inbox", "later", "done"):
+        p = os.path.join(relay, sub, name)
+        if os.path.isfile(p):
+            try:
+                latest = max(latest, os.path.getmtime(p))
+            except OSError:
+                pass
+    # result note can show work product; include it as activity.
+    rp = os.path.join(relay, "outbox", name[:-3] + ".result.md")
+    if os.path.isfile(rp):
+        try:
+            latest = max(latest, os.path.getmtime(rp))
+        except OSError:
+            pass
+    return latest or None
+
+
+def carried_note(status_cell, old_release):
+    base = status_cell.strip()
+    note = "carried over from %s" % old_release
+    if CARRIED_RE.search(base):
+        return re.sub(r"carried over from [A-Za-z0-9_.-]+", note, base)
+    return base + (" - " if " - " in base or base else " - ") + note if base else note
+
+
+def replace_row_release(line, new_release, new_status_cell=None):
+    cells = line.rstrip("\n").split("|")
+    # split("|") on "| a | b |" gives ["", " a ", " b ", ""]
+    if len(cells) < 10:
+        return line
+    cells[-4] = " %s " % new_release
+    if new_status_cell is not None:
+        cells[-7] = " %s " % new_status_cell
+    return "|".join(cells)
+
+
+def write_roadmap_rows(path, rows):
+    lines = read(path).split("\n")
+    by_id = {r["id"]: r for r in rows}
+    out = []
+    for line in lines:
+        m = re.match(r"^\|\s*T-(\d+)\s*\|", line)
+        if m:
+            rid = int(m.group(1))
+            if rid in by_id:
+                out.append(by_id[rid]["text"])
+                continue
+        out.append(line)
+    write(path, "\n".join(out))
+
+
 def pkg_files(d):
     if not os.path.isdir(d):
         return []
     return sorted(f for f in os.listdir(d) if f.endswith(".md") and os.path.isfile(os.path.join(d, f)))
+
+
+def pkg_num(name):
+    m = PKG_RE.match(name or "")
+    return m.group(1) if m else ""
+
+
+def is_out_of_time(name):
+    return bool(OUT_OF_TIME_RE.search(name or ""))
 
 
 def tid(name):
@@ -263,8 +359,63 @@ def telemetry_step(lab, moves, logline, ledger=None, state=None, now=None):
     return "telemetry: %d run row(s) %s" % (len(written), ",".join(sorted(set(written))) or "none")
 
 
-def plan_run(lab):
-    rows = parse_roadmap(os.path.join(lab, "docs", "ROADMAP.md"))
+def carry_over_stale(lab, repo, rows, releases, now_ts, logline=None, dry_run=False):
+    relay = os.path.join(lab, "relay")
+    by_id = {r["id"]: r for r in rows}
+    carry_moves, carry_problems = [], []
+    changed = False
+    for name in pkg_files(os.path.join(relay, "running")):
+        if is_out_of_time(name) or SKIP_RE.search(name):
+            continue
+        path = os.path.join(relay, "running", name)
+        worker = header(path, "worker").lower() or "cod"
+        if worker != "cod":
+            continue
+        t = tid(name)
+        if t not in by_id:
+            continue
+        row = by_id[t]
+        if is_out_of_time(row["text"]) or is_out_of_time(row.get("status_cell", "")):
+            continue
+        if row["status"].lower() == "done":
+            continue
+        pkg = pkg_num(name)
+        if not pkg:
+            continue
+        act = package_activity_ts(lab, relay, name)
+        if act is None or (now_ts - act) < CARRY_HOURS * 3600:
+            continue
+        branch = "r1/pkg-%s" % pkg
+        commit_ts = branch_last_commit_ts(repo, branch)
+        if commit_ts is not None and (now_ts - commit_ts) < CARRY_HOURS * 3600:
+            continue
+        old_release = row["release"]
+        new_release = next_release(releases, old_release)
+        if not new_release:
+            carry_problems.append("%s stuck but no next release after %s" % (name, old_release))
+            continue
+        new_status = carried_note(row.get("status_cell", row["status"]), old_release)
+        row["status_cell"] = new_status
+        row["status"] = new_status.split(" - ")[0].strip()
+        row["release"] = new_release
+        row["text"] = replace_row_release(row["text"], new_release, new_status)
+        carry_moves.append(("running", "later", name))
+        changed = True
+        if logline:
+            logline("carry-over: %s T-%03d %s -> %s (no activity/commits for %dh)" % (name, t, old_release, new_release, CARRY_HOURS))
+    if changed and not dry_run:
+        write_roadmap_rows(os.path.join(lab, "docs", "ROADMAP.md"), rows)
+    return carry_moves, carry_problems
+
+
+def plan_run(lab, repo=None, now_ts=None, logline=None, dry_run=False):
+    roadmap = os.path.join(lab, "docs", "ROADMAP.md")
+    rows = parse_roadmap(roadmap)
+    releases = sorted({r["release"] for r in rows if r["release"]}, key=rel_key)
+    now_ts = time.time() if now_ts is None else now_ts
+    carry_moves, carry_problems = carry_over_stale(lab, repo, rows, releases, now_ts, logline, dry_run=dry_run)
+    if carry_moves and not dry_run:
+        rows = parse_roadmap(roadmap)
     by_id = {r["id"]: r for r in rows}
     releases = sorted({r["release"] for r in rows if r["release"]}, key=rel_key)
     # Active release: the lowest-numbered release with an "In progress" task, else the lowest with a
@@ -273,7 +424,7 @@ def plan_run(lab):
     if not active:
         active = next((rel for rel in releases if any(r["release"] == rel and r["status"].lower() in ("to do", "planned") for r in rows)), None)
     relay = os.path.join(lab, "relay")
-    moves, problems = [], []
+    moves, problems = [], list(carry_problems)
     done_names = set(pkg_files(os.path.join(relay, "done")))
     for sub in ("running", "inbox"):
         for f in pkg_files(os.path.join(relay, sub)):
@@ -284,7 +435,7 @@ def plan_run(lab):
                 else:
                     moves.append((sub, "done", f))
                     done_names.add(f)
-    moved_out = {(s, f) for s, _, f in moves}
+    moved_out = {(s, f) for s, _, f in moves} | {(s, f) for s, _, f in carry_moves}
     active_now = [f for sub in ("inbox", "running") for f in pkg_files(os.path.join(relay, sub)) if (sub, f) not in moved_out]
     artifacts = artifact_ids(relay)
     limit = max_parallel(lab)
@@ -295,6 +446,8 @@ def plan_run(lab):
     load = lambda w: sum(1 for x in active_now if worker_of(x) == w)
 
     def candidate(f, any_release):
+        if ("later", f) in {(x, n) for x, _, n in carry_moves}:   # T-211: a package carried over this run stays in later
+            return None
         t = tid(f)
         if t not in by_id or SKIP_RE.search(f):
             return None
@@ -341,8 +494,8 @@ def plan_run(lab):
         cand = releases[-1] if releases else None
     if cand and all(r["status"].lower() == "done" for r in rows if r["release"] == cand):
         ready = cand
-    return {"active": active, "counts": counts, "moves": moves, "problems": problems,
-            "ready": ready, "queue": [f for f in active_now]}
+    return {"active": active, "counts": counts, "moves": carry_moves + moves, "problems": problems,
+            "ready": ready, "queue": [f for f in active_now], "carried": [m[2] for m in carry_moves]}
 
 
 def run_integrate(args, lab):
@@ -459,8 +612,9 @@ def main(argv=None):
             append_log(log, "roadmap locked (%s): nothing done" % lk, now, args.dry_run)
             print("roadmap locked: nothing done")
             return 1
+    now_ts = time.time()
     try:
-        p = plan_run(lab)
+        p = plan_run(lab, repo=repo, now_ts=now_ts, logline=logline, dry_run=args.dry_run)
     except (ValueError, OSError) as e:
         append_log(log, "roadmap unreadable (%s): nothing done" % e, now, args.dry_run)
         print("roadmap unreadable: %s" % e)
