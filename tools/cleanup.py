@@ -47,6 +47,18 @@ def worktrees(repo):
     return res
 
 
+def force_remove(path):
+    """rmtree that also removes read-only files (git objects on Windows); True when the folder is gone."""
+    def onerr(func, p, exc):
+        try:
+            os.chmod(p, 0o700)
+            func(p)
+        except OSError:
+            pass
+    shutil.rmtree(path, onerror=onerr)
+    return not os.path.exists(path)
+
+
 def merged(repo, target, branch):
     return git(repo, "merge-base", "--is-ancestor", branch, target).returncode == 0
 
@@ -106,9 +118,10 @@ def run(repo, target, apply, tmp_hours, now=None):
         except OSError:
             continue
         if old and os.path.isdir(p):
+            if apply and not force_remove(p):
+                res["kept"].append("%s (temp folder in use or locked)" % name)
+                continue
             res["tmp"].append(name)
-            if apply:
-                shutil.rmtree(p, ignore_errors=True)
     return res
 
 
