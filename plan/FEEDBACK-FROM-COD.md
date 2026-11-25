@@ -9,3 +9,4 @@ DECISION pkg-322: the path replacement applies to built-in component names only;
 COMMITTED pkg-322 r1/pkg-322 00c98cc tests 222/222
 DECISION pkg-325: T-149 records only the three named resilience events as append-only JSONL rows {ts,event,detail,who}; robustness_report stays an event-count slice so T-148 can own the full six-number report.
 DECISION pkg-325: the base commit already allowed four exact git worktree commands but the template settings test still required only status/diff/log; the test now accepts those four worktree forms and no other git write, with no change to settings.json.
+COMMITTED pkg-325 r1/pkg-325 1a483e7 tests 225/225
