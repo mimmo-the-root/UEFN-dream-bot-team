@@ -24,3 +24,5 @@ DECISION OpenCode pkg-345: the command cites a 238/238 baseline, but this branch
 OpenCode 2026-11-24 COMMITTED pkg-312 r1/pkg-312 68ccdb9 tests 214/214 acceptance REACHABILITY OK: 111 Done rows checked, 38 WARN without sha, all shas are ancestors of release/stable-1.124.58; pytest 4/4.
 OpenCode DECISION: a Done row passes check_done_reachable when at least one sha on the row is an ancestor of the release branch (a row can carry both a branch commit and the merge commit); a row with no reachable sha gets one FAIL line.
 COMMITTED pkg-326 r1/pkg-326 11940bf tests 226/226
+DECISION pkg-327 (OpenCode): the stable-source check is an explicit --require-stable / UEFN_KIT_REQUIRE_STABLE mode because the installed profile copy is not a git tree, so ordinary session starts keep working while the release sync refuses a dirty or untagged source; the nine smoke pages are the eight console tabs plus /architecture (the config panel is not a main page), and any non-200 page or kit-doctor problem blocks the stable label.
+COMMITTED pkg-327 r1/pkg-327 0b47962 tests 227/227
