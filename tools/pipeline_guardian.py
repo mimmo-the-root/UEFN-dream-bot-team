@@ -36,6 +36,12 @@ HOOKS_DIR = os.path.join(ROOT, "project-template", "Claude", "hooks")
 DEFAULT_COMPONENTS = ["orchestrate", "watchdog", "pm_routine", "dc_auto", "brain_hot_update"]
 OPTIONAL = ("dc_auto", "brain_hot_update")
 STEP_TIMEOUT = 900
+try:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
+    import relay_lease
+except ImportError:
+    relay_lease = None
+
 LOCK_FILE = "pipeline-guardian.lock"
 
 
@@ -386,7 +392,15 @@ def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, cl
                 return "disabled"
             cycle += 1
             try:
-                results = run_cycle(lab, cycle, components)
+                if relay_lease and not relay_lease.enter_cycle(lab):
+                    results = []
+                    append_log(lab, "cycle %d | locked: another process holds the lab cycle lock, skipped" % cycle)
+                else:
+                    try:
+                        results = run_cycle(lab, cycle, components)
+                    finally:
+                        if relay_lease:
+                            relay_lease.release_cycle_lock(lab)
             except Exception as e:
                 results = []
                 append_log(lab, "cycle %d error: %s" % (cycle, type(e).__name__))

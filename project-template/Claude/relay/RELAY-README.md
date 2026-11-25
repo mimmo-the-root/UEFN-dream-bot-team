@@ -104,3 +104,9 @@ One mailbox, one set of folders (`inbox/`, `running/`, `done/`, `outbox/`), one 
 - `STOP` stops every worker, `STOP-opencode` stops only OpenCode.
 - Heartbeat: Cod writes `outbox/HEARTBEAT.md`, OpenCode writes `outbox/HEARTBEAT-opencode.md` (same fields). The result of a command is `outbox/NNN-name.result.md` for both.
 - The rules of this file (one package at a time, never push, never delete, results in outbox, `after:` waits) are the same for both workers; OpenCode reads them in `Claude/relay/OPENCODE-WORKER.md`.
+
+## Leases: who owns a package in `running/` (T-234)
+- One queue keeper moves a package out of `running/` because of silence: `tools/watchdog.py` (with `relay_lease.py`). The orchestrator and the planner only ask; they never move it.
+- At claim the keeper writes `relay/lease/NNN.json` (worker, pid, token, attempt, cursor). The Cod hook moves the cursor at every tool call. A lease is alive only if the cursor moved in the last 10 min (Cod) / 20 min (OpenCode); a package with no lease and no result has no owner and is requeued after the same time.
+- A dead lease sends the package back to `inbox/` with attempt+1; the third time it goes to `relay/abandoned/` with the last tool errors (`NNN.reason.md`) and ONE line for the owner in `plan/PROBLEMS-FROM-COD.md`.
+- One lab-wide lock (`logs/lab-cycle.lock`) covers the whole guardian cycle (orchestrate + watchdog + integrate); a dead pid is reclaimed.

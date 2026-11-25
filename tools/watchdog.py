@@ -26,6 +26,12 @@ import subprocess
 import sys
 import time
 
+try:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
+    import relay_lease
+except ImportError:
+    relay_lease = None
+
 ABANDON_MIN = 20      # Cod's last event is a Stop this long ago and its package is still in running/: nobody is working on it
 OC_ABANDON_MIN = 45   # OpenCode's heartbeat untouched this long with a package of its own in running/
 MAX_REQUEUES = 3      # after this many returns to inbox a package is left alone and logged
@@ -197,7 +203,8 @@ def start_run(cmd_template, pkg_path, cwd):
         kw["creationflags"] = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
     else:
         kw["start_new_session"] = True
-    subprocess.Popen(argv, **kw)
+    proc = subprocess.Popen(argv, **kw)
+    start_run.last_pid = proc.pid
     return pid
 
 
@@ -208,6 +215,10 @@ def requeue_abandoned(lab, now, st, rows, quiet_min, dry_run=False):
     out = []
     rq = st.setdefault("requeues", {})
     relay = os.path.join(lab, "relay")
+    if relay_lease:
+        # T-234: the lease (a cursor that must move) decides; a package with no lease has no owner
+        out += relay_lease.expire_leases(lab, now, dry_run)
+        out += relay_lease.requeue_orphans(lab, now, st.setdefault("seen_running", {}), dry_run)
 
     def back(name, who):
         n = int(rq.get(name, 0))
@@ -224,6 +235,8 @@ def requeue_abandoned(lab, now, st, rows, quiet_min, dry_run=False):
     cod_quiet_stop = bool(rows) and rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min >= ABANDON_MIN
     if cod_quiet_stop:
         for name in cod_pkgs(os.path.join(relay, "running")):
+            if relay_lease and relay_lease.is_alive(relay_lease.read_lease(lab, name), now):
+                continue
             if not os.path.isfile(os.path.join(relay, "outbox", os.path.splitext(name)[0] + ".result.md")):
                 back(name, "Cod idle %d min" % int(quiet_min))
     hb = mtime(os.path.join(relay, "outbox", "HEARTBEAT-opencode.md"))
@@ -360,6 +373,8 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
             try:
                 pkg_path = claim_package(lab, name)
                 pid = start_run(run_cmd, pkg_path, os.path.dirname(os.path.abspath(lab)))
+                if relay_lease:
+                    relay_lease.claim(lab, name, "cod", pid=getattr(start_run, "last_pid", 0), now=now)
                 part = "started %s" % pid
                 action = (action + "; " if action else "") + part
                 st["last_start"] = now
@@ -430,6 +445,9 @@ def main(argv=None):
     ap.add_argument("--stall-min", type=int, default=60, help="minutes without Cod activity before the next package is started in parallel (the slow one stays in running/)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
+    if relay_lease and not a.dry_run and not relay_lease.enter_cycle(a.lab):
+        print("watchdog: another guardian cycle holds the lab lock")
+        return 0
     lock = os.path.join(a.lab, "logs", "watchdog.lock")
     try:
         os.makedirs(os.path.dirname(lock), exist_ok=True)
@@ -450,6 +468,8 @@ def main(argv=None):
             os.remove(lock)
         except OSError:
             pass
+        if relay_lease and not a.dry_run:
+            relay_lease.release_cycle_lock(a.lab)
     return 0
 
 

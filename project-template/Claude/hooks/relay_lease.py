@@ -295,8 +295,8 @@ def requeue_orphans(lab, now, seen, dry_run=False):
         if lease and lease.get("state") in ("claimed", "running"):
             seen.pop(n, None)
             continue
-        if _has_result(lab, n):
-            continue
+        if _has_result(lab, n) or _header_worker(os.path.join(run, n)) != "cod":
+            continue   # OpenCode has no hook yet (pkg-302 gives it a cursor): its own 45 min heartbeat rule stays in the watchdog
         first = seen.setdefault(n, now)
         limit = limit_min(_header_worker(os.path.join(run, n))) * 60
         if now - first >= limit:
@@ -306,3 +306,12 @@ def requeue_orphans(lab, now, seen, dry_run=False):
                 out.append(_requeue(lab, n, lease, now, "no lease, no owner"))
                 seen.pop(n, None)
     return out
+
+
+def enter_cycle(lab):
+    """acquire_cycle_lock + export the holder pid so every child process (integrate, tests) passes the same lock."""
+    if not acquire_cycle_lock(lab):
+        return False
+    if _read_json(cycle_lock_path(lab)).get("pid") == os.getpid():
+        os.environ["UEFN_CYCLE_LOCK_PID"] = str(os.getpid())
+    return True
