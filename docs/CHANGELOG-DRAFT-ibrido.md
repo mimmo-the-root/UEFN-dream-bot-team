@@ -64,5 +64,5 @@ Sources: git log of release/ibrido-0 and the roadmap rows marked Done in the Lab
 
 - The kit suite was run on release/ibrido-0 and the result recorded (T-070).
 - The console shows PAID/FREE route chips, a release slider, status dots and per-task tokens; the active release is listed first (git log of release/ibrido-0).
-- Five pilot UEFN skills from UEFN-Ducky and tools/provider_scan.py were added (git log of release/ibrido-0).
+- Five pilot UEFN skills and the provider scan tool were added (git log of release/ibrido-0).
 - docs/HOW-TO-HYBRID.md is the plain-word owner page, updated here with what is shipped and what is still planned.

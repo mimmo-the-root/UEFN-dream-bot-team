@@ -174,7 +174,7 @@
 
 ## v1.124.28 — Safety check of auto mode sent short to free models
 
-- [feature] **The safety check of auto permission mode costs a fraction on free models.** For every action Cod takes in auto mode, Claude Code asks a second model whether to allow it, and re-sends the whole session to do it (about 45k tokens each time; the owner's log showed one every 1-2 minutes, as big as the work itself). The router now recognises these checks (no tools, a `<transcript>`: detection taken from free-claude-code, MIT) and sends the free model the owner's messages (what was asked) and the last part of the session (the action being judged and what led to it), leaving out the older tool calls and outputs, with a note that it did so. In the test, a 400-step session went to under a fifth. The other repos only make the check work (no reasoning, stop sequence); none shrinks it.
+- [feature] **The safety check of auto permission mode costs a fraction on free models.** For every action Cod takes in auto mode, Claude Code asks a second model whether to allow it, and re-sends the whole session to do it (about 45k tokens each time; the owner's log showed one every 1-2 minutes, as big as the work itself). The router now recognises these checks (no tools, a `<transcript>`: detection pattern adapted under MIT, see THIRD-PARTY-NOTICES.md) and sends the free model the owner's messages (what was asked) and the last part of the session (the action being judged and what led to it), leaving out the older tool calls and outputs, with a note that it did so. In the test, a 400-step session went to under a fifth. The other projects only make the check work (no reasoning, stop sequence); none shrinks it.
 - [feature] **Models page: "Safety check on free models" Short / Full** (Short by default) and, in "Where the tokens go", how many checks were sent short and the tokens saved. Requests to your Claude plan are never changed.
 
 ## v1.124.27 — Models page: providers fold away, 5 models per page
@@ -269,7 +269,7 @@
 
 ## v1.124.11 — Auto mode on free models, two new free providers
 
-- [fix] **Auto mode works on free models too.** As freellmapi and free-claude-code do, the router now sets `CLAUDE_CODE_AUTO_MODE_SERVER=0` for Cod in Free only and Plan then free: auto mode then sends its safety check as an ordinary request, which the router routes like any other (to the plan or to free models), instead of Anthropic's server check that only Claude can answer. The router also handles the stop sequence the check ends with. Claude Code's stream watchdogs are off and its timeout is 15 minutes in these modes, because the router waits for a whole free answer and may try several providers.
+- [fix] **Auto mode works on free models too.** As other local routers do, the router now sets `CLAUDE_CODE_AUTO_MODE_SERVER=0` for Cod in Free only and Plan then free: auto mode then sends its safety check as an ordinary request, which the router routes like any other (to the plan or to free models), instead of Anthropic's server check that only Claude can answer. The router also handles the stop sequence the check ends with. Claude Code's stream watchdogs are off and its timeout is 15 minutes in these modes, because the router waits for a whole free answer and may try several providers.
 - [feature] **Two more free providers**, ready on the Models page (add a key to use them): **Ollama Cloud** (free plan: Qwen3 Coder 480B, Kimi K2, DeepSeek, GLM; https://ollama.com/settings/keys) and **Mistral** (free Experiment tier: Devstral and Mistral Large; https://console.mistral.ai/api-keys). New order: Gemini, Ollama, Mistral, NVIDIA, OpenRouter, Groq.
 - [fix] The router now remembers exactly which settings it wrote for Claude Code and removes only those when you change mode.
 
@@ -325,7 +325,7 @@
 
 - [feature] **Three modes on the Models page.** *Plan, then free* (default): Cod uses your Claude plan through the router, which passes Claude Code's own request and login to Claude untouched (it never reads or stores the login); when Claude answers that the plan is at its limit, the SAME request goes to the free models, so the session never stops and no new window opens; after the reset the router goes back to Claude. *Plan only*: Cod starts without the router, as before 1.124. *Free only*: your plan is never used. `cod.cmd --auto | --plan | --free` forces one. The page says when the plan is paused and when Claude is tried again; plan tokens show as `claude-plan` among the models.
 - [fix] No more new Cod window at the limit (1.124.1): the watcher only resumes the same session, as in 1.123.19, and in mode *Plan, then free* the session does not stop at all.
-- [other] Routing the plan's login through a local router is the approach of OmniRoute's subscription ladder (MIT); the owner chose it knowing that the Claude plan terms limit the use of its credentials outside Anthropic's apps. Not yet tested with the real plan: if Claude Code does not send its login to a local address, the Models page shows "login not accepted through the router" and free models answer.
+- [other] Routing the plan's login through a local router follows a known subscription-ladder pattern (MIT, see THIRD-PARTY-NOTICES.md); the owner chose it knowing that the Claude plan terms limit the use of its credentials outside Anthropic's apps. Not yet tested with the real plan: if Claude Code does not send its login to a local address, the Models page shows "login not accepted through the router" and free models answer.
 
 ## v1.124.1 — Free models when the plan is at its limit, key test from the Models page
 
@@ -336,7 +336,7 @@
 
 ## v1.124.0 — Free models for Cod: the Dream Router and the Models page
 
-- [feature] **Cod can work on free AI models.** New local router (`dream_router.py`, Python standard library only): Claude Code talks to it as it talks to Claude, the router turns each request into the format of free providers (Google Gemini, NVIDIA, OpenRouter, Groq), tools and streaming included, and moves to the next provider when one is at its limit or fails (pause per key that honours "retry after", circuit breaker per provider, lockout per model). A tool call that a weak model writes as text is turned back into a real call. Your Claude plan never goes through the router. Ideas and logic adapted from freellmapi, claude-code-router and OmniRoute (MIT, see THIRD-PARTY-NOTICES.md).
+- [feature] **Cod can work on free AI models.** New local router (`dream_router.py`, Python standard library only): Claude Code talks to it as it talks to Claude, the router turns each request into the format of free providers (Google Gemini, NVIDIA, OpenRouter, Groq), tools and streaming included, and moves to the next provider when one is at its limit or fails (pause per key that honours "retry after", circuit breaker per provider, lockout per model). A tool call that a weak model writes as text is turned back into a real call. Your Claude plan never goes through the router. Ideas and logic adapted from earlier local routers (MIT, see THIRD-PARTY-NOTICES.md).
 - [feature] **Models page of the console.** Switch the free router on or off, choose the default (My plan or Free only) and "continue free at the limit"; each model appears as it works with a bar of its tokens, the most used first, reordering live; providers ready or paused (and when they come back); a box per provider to add, change or remove its key (saved only on this PC, in `%USERPROFILE%\.dream-router\keys.env`, shown masked).
 - [feature] **`cod.cmd`** starts Cod on the mode chosen on the Models page (`--free` / `--plan` to force it); **`dream-router.cmd`** starts the router. Both are installed by `update-my-profile.cmd`. New manual chapter "Free models and 24/7".
 - [other] Tested offline with fake providers (`tests/test_dream_router.py`); not yet run against the real providers. "Continue free at the limit" is a setting only in this version: the automatic switch comes in 1.124.1.
@@ -1320,7 +1320,7 @@ Includes the unreleased 1.95.0 and 1.95.1 entries below.
 - Three layers per genre skill: generated `SKILL.md`, shareable `pack/patterns.json` (generalized
   patterns, stable IDs, support counts), private `local/` (map names, task IDs, notes, ledger,
   decisions, inbox). `local/` is git-ignored; `tool/sync-skills.ps1` no longer promotes `genre`.
-- `skills_lib.py`: deterministic validator + secret/PII redaction (adapted from autoharness, MIT), privacy check
+- `skills_lib.py`: deterministic validator + secret/PII redaction (adapted under MIT, see THIRD-PARTY-NOTICES.md), privacy check
   and export (refuses to export if a map name, code, task ID, link or command is found), provenance ledger.
 - New page `agent-console-skills.html` ("Skills") with a summary row (waiting for you, learning from,
   pattern confidence, used by coder) and a fifth entry in the menu of every console.
