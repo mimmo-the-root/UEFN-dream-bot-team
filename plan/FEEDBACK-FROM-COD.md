@@ -17,3 +17,5 @@ DECISION OpenCode pkg-332: genre SKILL.md files gained name and one-line descrip
 DECISION OpenCode pkg-333: the command's ground rule says T-167 but the id, title and acceptance are T-139; T-139 was set In progress and T-167 (pkg-331) was left untouched.
 DECISION OpenCode pkg-333: coverage counts every SKILL.md file plus every agent (97+35=132 now); unique skill names (86) are tracked separately because genre/* shares one tier key.
 DECISION OpenCode pkg-333: existing valid tier entries are preserved; new names get T3/T2/T1 by the published keyword rules and T2 (best free) when no keyword matches.
+DECISION OpenCode pkg-337: the command's T-167 ground rule is a typo for this package's T-170 (set In progress); the shared .active-task stays on another package's T-148 and the task_status.py row is this package's plan-first record.
+COMMITTED pkg-337 r1/pkg-337 e7cbbea tests 235/235
