@@ -187,6 +187,11 @@ def first_pass_free(gate):
 def timestamp(value):
     if value is None:
         return time.time()
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            pass
     if isinstance(value, (int, float)):
         return float(value)
     text = str(value).replace("Z", "+00:00")
