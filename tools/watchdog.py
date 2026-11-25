@@ -222,11 +222,14 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
         stalled = "SLOW %s quiet %d min, kept running" % (os.path.splitext(running[0])[0], int(stall_quiet))
         if not parallel_ok and not inbox:
             stalled += ", nothing queued"
-    if (running and not parallel_ok) or quiet_min < idle_min:
+    # The last session event is a Stop for at least idle_min minutes: Cod ended its turn and is waiting, even if its package is
+    # still in running/ (no result file yet). It must not hold the queue for the whole stall time (owner 2026-11-25).
+    parked = bool(running) and bool(rows) and rows[-1].get("event") == "Stop" and quiet_min >= idle_min and not recent_block and len(running) < max_parallel
+    if (running and not parallel_ok and not parked) or quiet_min < idle_min:
         cod = "blocked" if recent_block else "busy"
     else:
         cod = "idle"
-    start_guard = since_start < idle_min and not (running and not parallel_ok)
+    start_guard = since_start < idle_min and not (running and not parallel_ok and not parked)
 
     gap = min(max((now - float(st.get("last_run", now))) / 60.0, 0.0), idle_min) if st.get("last_run") else 0.0
     idle_total = int(st.get("idle_minutes", 0) or 0) + (int(round(gap)) if st.get("last_cod") == "idle" else 0)

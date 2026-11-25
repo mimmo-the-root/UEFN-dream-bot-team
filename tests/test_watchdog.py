@@ -146,4 +146,23 @@ open(os.path.join(lab, "logs", "agent-console-session.json"), "w").write("{}"); 
 watchdog(lab, os.path.join(lab, "m.txt"))
 import re as _re
 assert int(_re.search(r"quiet_min=(\d+)", log(lab)).group(1)) >= 250, log(lab)
+# 9. owner 2026-11-25: Cod stopped on its package (Stop event, no result file) and the next package waited 60 minutes because
+#    the package was still in running/. A Stop event older than the idle time frees Cod: the next package starts in a new run.
+lab = mklab(); m = os.path.join(lab, "m9.txt")
+pkg(lab, "running", "356-t-156-a.md"); pkg(lab, "inbox", "359-t-172-b.md", "next job")
+act = os.path.join(lab, "logs", "cod-activity.jsonl")
+open(act, "w").write(json.dumps({"ts": time.time() - 15 * 60, "event": "Stop", "pkg": "356-t-156-a", "blocked": False}) + "\n"); old(act, 15)
+for n in ("agent-console-session.json", "agent-console-tokens.json"):
+    open(os.path.join(lab, "logs", n), "w").write("{}"); old(os.path.join(lab, "logs", n), 15)
+watchdog(lab, m)
+assert wait_marker(m) and open(m).read() == "next job", "Cod stopped on its package: the next one must start: " + log(lab)
+
+# 10. a Stop event that is only 2 minutes old is not enough: the session may be about to continue
+lab = mklab(); m = os.path.join(lab, "m10.txt")
+pkg(lab, "running", "356-t-156-a.md"); pkg(lab, "inbox", "359-t-172-b.md", "next job")
+act = os.path.join(lab, "logs", "cod-activity.jsonl")
+open(act, "w").write(json.dumps({"ts": time.time() - 120, "event": "Stop", "pkg": "356-t-156-a", "blocked": False}) + "\n")
+watchdog(lab, m); time.sleep(0.5)
+assert not os.path.exists(m), "started too early after a fresh Stop"
+
 print("test_watchdog: ok")
