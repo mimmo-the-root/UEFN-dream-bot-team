@@ -189,7 +189,11 @@ def timestamp(value):
         return time.time()
     if isinstance(value, (int, float)):
         return float(value)
-    text = str(value).replace("Z", "+00:00")
+    text = str(value).strip().replace("Z", "+00:00")
+    try:
+        return float(text)
+    except ValueError:
+        pass
     try:
         parsed = datetime.fromisoformat(text)
     except ValueError:
