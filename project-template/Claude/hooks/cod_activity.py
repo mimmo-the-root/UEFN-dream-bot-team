@@ -31,6 +31,18 @@ def lab_dir():
     return d
 
 
+def _is_opencode(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for _ in range(14):
+                ln = f.readline()
+                if ln.lower().startswith("worker:"):
+                    return ln.split(":", 1)[1].strip().lower() == "opencode"
+    except OSError:
+        pass
+    return False
+
+
 def package_id(lab):
     for k in ("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID"):
         if os.environ.get(k):
@@ -38,6 +50,7 @@ def package_id(lab):
     try:
         run = os.path.join(lab, "relay", "running")
         files = [os.path.join(run, n) for n in os.listdir(run) if os.path.isfile(os.path.join(run, n))]
+        files = [f for f in files if not _is_opencode(f)] or files   # Cod's own packages first: OpenCode's are not Cod's activity
         if files:
             return os.path.splitext(os.path.basename(max(files, key=os.path.getmtime)))[0][:80]
     except Exception:

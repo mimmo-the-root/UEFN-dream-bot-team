@@ -69,3 +69,15 @@ assert "STOP 356-t-156" in m and "idle or finished" in m, m
 assert say_run({"hook_event_name": "SubagentStop"}).endswith("(sub-agent done)")
 assert subprocess.run([sys.executable, hook], input=json.dumps({"hook_event_name": "Stop"}), capture_output=True, text=True, env=dict(say, UEFN_COD_SAY="0")).stdout == ""
 print("ok screen line")
+
+# the package id must not be an OpenCode package: Cod's activity was filed under the newest running file even when it was OpenCode's (2026-11-25)
+import time as _t
+sys.path.insert(0, os.path.dirname(hook))
+import cod_activity as _ca
+_lab = tempfile.mkdtemp(); _run = os.path.join(_lab, "relay", "running"); os.makedirs(_run)
+open(os.path.join(_run, "356-t-156.md"), "w").write("worker: cod\n")
+open(os.path.join(_run, "364-t-219.md"), "w").write("worker: opencode\n")
+os.utime(os.path.join(_run, "356-t-156.md"), (_t.time() - 600, _t.time() - 600))
+_old = {k: os.environ.pop(k, None) for k in ("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID")}
+assert _ca.package_id(_lab) == "356-t-156", _ca.package_id(_lab)
+print("ok package id skips OpenCode packages")
