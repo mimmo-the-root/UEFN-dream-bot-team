@@ -12,3 +12,4 @@ DECISION pkg-324: the base commit already allowed four exact `git worktree` comm
 DECISION pkg-328: the ledger pins the release snapshot to 34b1a48 (the live release head; the worktree base de739b5 advanced with T-149 and T-154 during the run) and marks as integrated only branches with zero git cherry + lines; branches with + lines are planner handoffs, because docs/RELEASE-POLICY.md reserves cherry-pick, tag and merge to the planner.
 DECISION pkg-328: archive tags archive/<branch> are planned only and never created, r1/oc-skills is deferred to P0-R14 as the command says, and no branch is deleted.
 DECISION pkg-328: the suite writes live telemetry into three tracked log files; those generated changes are restored before the commit so the package pathspec stays the ledger and this feedback file.
+COMMITTED pkg-328 r1/pkg-328 7c22857 tests 225/225
