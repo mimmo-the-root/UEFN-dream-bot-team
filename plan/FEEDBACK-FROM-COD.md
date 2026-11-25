@@ -40,3 +40,4 @@ DECISION pkg-331: base bce500f does not contain pkg-330 yet, so the free-token r
 DECISION pkg-331: providers listed in routing.json free_tier/free_providers (or a chain entry with free: true) count as free, and T-165 OpenCode rows count as free by default unless free is false; a provider with no free evidence is excluded.
 DECISION pkg-331: missing telemetry, ledger, routing or saved free-tokens.json are skipped or computed on demand, never an error; /free-tokens returns the saved payload and /kit-numbers reads its two numbers from that file.
 COMMITTED pkg-331 r1/pkg-331 f5f9b78 tests 232/232
+COMMITTED pkg-332 r1/pkg-332 9763af60ef18fdddc3fe4db3e41a59460e0a36a7 tests 230/230
