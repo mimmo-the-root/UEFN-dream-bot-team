@@ -65,6 +65,7 @@ Type a command in Claude Code's chat. A command never runs by itself: you type i
 | `/learn-slice` | One slice of the learning (genre, one batch of code, one batch of documents, the devices, or the blueprint); run by /learn-map, one fresh agent per slice |
 | `/pieces` | Cut a big task into small pieces, each run in a fresh short session; failures are cut again or retried on other models, never a stop |
 | `/relay` | Be the worker of the mailbox: poll Claude/relay/inbox, run up to 5 commands in parallel (relay_plan.py), answer in outbox (or show the state with `status`) |
+| `/release-run` | Run a release end-to-end from ROADMAP rows: create relay packages, pm_routine/integrate/gate/task_status loop, stop with digest |
 | `/verse-test` | Verse in-game test workflow — write tests, run them in a session, read results |
 
 ## Two ways to see the flow work
