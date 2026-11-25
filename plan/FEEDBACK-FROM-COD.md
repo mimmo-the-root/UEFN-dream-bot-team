@@ -17,3 +17,4 @@ DECISION OpenCode pkg-332: genre SKILL.md files gained name and one-line descrip
 DECISION OpenCode pkg-335: the command's T-167 status id was a typo; the package id, title and acceptance are T-144, so T-144 was set In progress instead.
 DECISION OpenCode pkg-335: the Skills page lists the 97 SKILL.md files on disk (one row each, genre subskills named genre/<slug>) and calls that count out against tiers.json coverage.total_items; tiers.json's older skills_total of 62 counts unique tier names, not installed files.
 DECISION OpenCode pkg-335: an item switched off is stored in skills.disabled, and the router returns OFF for it; skills.enabled already means something else (which genre lessons to show), so reusing it would break the Knowledge page.
+COMMITTED pkg-335 r1/pkg-335 18ffa66 tests 232/232
