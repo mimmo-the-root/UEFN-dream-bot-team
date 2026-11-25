@@ -6,12 +6,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / "docs" / "SOURCE-AUDIT.md"
 SOURCES = (
-    "UEFN-TOOLBELT",
-    "impeccable",
-    "awesome-gamedev",
-    "free-claude-code",
-    "CL4R1T4S",
-    "opencode scan",
+    "Source A - editor tooling",
+    "Source B - skill harness",
+    "Source C - game project list",
+    "Source D - local gateway ideas",
+    "Source E - schema-only reference",
+    "Local scan",
 )
 
 

@@ -15,20 +15,20 @@ TABLE = """# T-028 proposal
 
 | Area | Source file | ID | Feature | Acceptance criteria | Priority | Release |
 |---|---|---|---|---|---|---|
-| a | plan/intake/freellmapi-0*, plan/intake/claude-code-router-09* | T-120 | [Later] Router resilience pack (depends on T-110) | Unit test with injected clock; suite green | P1 | P0-R12 |
-| b | plan/intake/claude-code-router-09* | T-121 | [Later] Reply repair and retry pack | Fake-provider tests pass; suite green | P1 | P0-R12 |
+| a | plan/intake/routing-a-0*, plan/intake/routing-b-09* | T-120 | [Later] Router resilience pack (depends on T-110) | Unit test with injected clock; suite green | P1 | P0-R12 |
+| b | plan/intake/routing-b-09* | T-121 | [Later] Reply repair and retry pack | Fake-provider tests pass; suite green | P1 | P0-R12 |
 | c | plan/intake/token-00* | T-122 | [Later] Retry-after clamp and trace | Each item has a test on fake data | P2 | P0-R13 |
-| d | plan/intake/freellmapi-0* | T-123 | [Later] Ranking learning | Fake failures change ranking; suite green | P2 | P0-R13 |
-| e | plan/intake/freellmapi-0* | T-124 | [Later] Stated waits and keys | Keys tests pass; suite green | P2 | P0-R13 |
+| d | plan/intake/routing-a-0* | T-123 | [Later] Ranking learning | Fake failures change ranking; suite green | P2 | P0-R13 |
+| e | plan/intake/routing-a-0* | T-124 | [Later] Stated waits and keys | Keys tests pass; suite green | P2 | P0-R13 |
 | f | plan/intake/token-00* | T-125 | [Later] Hooks and meter | Each hook has a test; suite green | P2 | P0-R14 |
-| g | plan/intake/freellmapi-0* | T-027 | [Owner][Later] Owner pays for the plan | Owner confirms payment | P1 | P0-R12 |
+| g | plan/intake/routing-a-0* | T-027 | [Owner][Later] Owner pays for the plan | Owner confirms payment | P1 | P0-R12 |
 | h | plan/intake/token-00* | T-044 | [Owner][Later] Owner decision | Owner decides scope | P2 | P0-R12 |
 | i | plan/intake/token-00* | T-046 | [Later] Publish the kit | Version published by owner | P1 | P0-R12 |
 | j | plan/intake/token-00* | T-070 | [Later] Version bump | Bump the version | P1 | P0-R12 |
 | k | plan/intake/token-00* | T-071 | [Later] Start the scheduler | Start scheduled task | P1 | P0-R12 |
 | l | plan/intake/token-00* | T-117 | [Later] Start the cron | Git push after tests | P1 | P0-R12 |
-| m | plan/intake/freellmapi-0* | T-127 | [Owner][Later] Windows logon | The owner runs it once | P2 | P0-R14 |
-| n | plan/intake/freellmapi-0* | T-120 | [Later] Router resilience pack (depends on T-110) | Unit test with injected clock; suite green | P1 | P0-R12 |
+| m | plan/intake/routing-a-0* | T-127 | [Owner][Later] Windows logon | The owner runs it once | P2 | P0-R14 |
+| n | plan/intake/routing-a-0* | T-120 | [Later] Router resilience pack (depends on T-110) | Unit test with injected clock; suite green | P1 | P0-R12 |
 | o | plan/intake/token-00* | T-001 | [Later] Seed already in roadmap | Already there | P1 | P0-R11 |
 | p | plan/intake/token-00* | T-999 | [Later] Reply repair and retry pack | Duplicate feature under a new id | P2 | P0-R11 |
 """
@@ -63,7 +63,7 @@ def make_lab(root, lint_source=None):
     with open(os.path.join(kb, "plan", "analysis-rows.json"), "w", encoding="utf-8") as f:
         json.dump([{"metric": "router.mode", "value": "safe"}], f)
     write(os.path.join(kb, "scratch", "T-028-proposal.md"), TABLE)
-    for name in ("freellmapi-01.md", "claude-code-router-09.md", "token-00.md"):
+    for name in ("routing-a-01.md", "routing-b-09.md", "token-00.md"):
         write(os.path.join(kb, "plan", "intake", name), "# idea\n")
     write(os.path.join(kb, "docs", "ROADMAP.md"), base_roadmap(), "\r\n")
     lint = lint_source or os.path.join(ROOT, "project-template", "Claude", "hooks", "docs_lint.py")

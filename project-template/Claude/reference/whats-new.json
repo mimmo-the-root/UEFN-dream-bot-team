@@ -568,7 +568,7 @@
    "headlines": [
     "Three modes on the Models page",
     "No more new Cod window at the limit (1.124.1): the watcher only resumes the same session, as in 1.123.19, and ",
-    "Routing the plan's login through a local router is the approach of OmniRoute's subscription ladder (MIT); the "
+    "Routing the plan's login through a local router follows a known subscription-ladder pattern (MIT, see THIRD-PA"
    ]
   },
   "1.124.1": {
@@ -1993,7 +1993,7 @@
    "headlines": [
     "Genre skills learn from the first map: confidence ladder hypothesis -> confirmed (2 maps) -> proven",
     "Three layers per genre skill: generated `SKILL.md`, shareable `pack/patterns.json` (generalized",
-    "`skills_lib.py`: deterministic validator + secret/PII redaction (adapted from autoharness, MIT), privacy check",
+    "`skills_lib.py`: deterministic validator + secret/PII redaction (adapted under MIT, see THIRD-PARTY-NOTICES.md",
     "New page `agent-console-skills.html` (\"Skills\") with a summary row (waiting for you, learning from,"
    ]
   },

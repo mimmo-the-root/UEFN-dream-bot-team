@@ -117,7 +117,7 @@ CHANGELOG.md             Version history
 
 ## Contributing
 
-Issues and pull requests are welcome, see [`CONTRIBUTING.md`](CONTRIBUTING.md). If you hit a bug in the kit itself, open an issue with the agent or hook involved and what you expected versus what happened. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md); report security problems privately as described in [`SECURITY.md`](.github/SECURITY.md). Design ideas for the Skills mechanics are adapted from [tigerless-labs/autoharness](https://github.com/tigerless-labs/autoharness) (MIT, see `THIRD-PARTY-NOTICES.md`).
+Issues and pull requests are welcome, see [`CONTRIBUTING.md`](CONTRIBUTING.md). If you hit a bug in the kit itself, open an issue with the agent or hook involved and what you expected versus what happened. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md); report security problems privately as described in [`SECURITY.md`](.github/SECURITY.md). Design ideas for the Skills mechanics are adapted from a third-party project (MIT, see `THIRD-PARTY-NOTICES.md`).
 
 ## License
 

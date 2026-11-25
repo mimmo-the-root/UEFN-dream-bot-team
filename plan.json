@@ -1165,7 +1165,7 @@
     },
     {
       "id": "T-016",
-      "title": "[PM] Routing analyses set 1: freellmapi, OmniRoute, claude-code-router, free-claude-code, RouteLLM, Ducky, sakurai + synthesis (093-100)",
+      "title": "[PM] Routing analyses set 1: translation and resilience projects, local router, synthesis (093-100)",
       "command": "python tools/plan_check_baseline.py --plan plan.json --task T-016",
       "acceptance_text": "Each repo has COVERAGE.md and intake files; synthesis 100 gives the planner one page",
       "status": "To do - unfrozen by owner 2026-11-21: we work on free models, token burn is no longer a blocker; analyses run one repo at a time (results and plan/intake kept from before)",
@@ -1275,7 +1275,7 @@
     },
     {
       "id": "T-018",
-      "title": "[PM] Game skills and harness quality: catalogue, quality repos, UEFN-TOOLBELT, CL4R1T4S, Ducky installed skills + synthesis (104-107, 109, 110)",
+      "title": "[PM] Game skills and harness quality: catalogue, quality sources, installed skills + synthesis (104-107, 109, 110)",
       "command": "python tools/plan_check_baseline.py --plan plan.json --task T-018",
       "acceptance_text": "Complete scans with coverage lists, licenses respected (AGPL = ideas only), synthesis 107",
       "status": "To do - unfrozen by owner 2026-11-21: we work on free models, token burn is no longer a blocker; analyses run one repo at a time (results and plan/intake kept from before)",
@@ -1385,7 +1385,7 @@
     },
     {
       "id": "T-043",
-      "title": "[Later] Source issues before using analysis results: UEFN-TOOLBELT licence (MIT vs AGPL note), impeccable and awesome-gamedev licences not quoted, free-claude-code AGPL = ideas only, CL4R1T4S unknown = schemas only, opencode scan read 16 of about 6,600 files",
+      "title": "[Later] Source issues before using analysis results: licence names and coverage gaps across analysed projects, local scan read 16 of about 6,600 files",
       "command": "python tools/plan_check_baseline.py --plan plan.json --task T-043",
       "acceptance_text": "Each source has the LICENSE quoted and a coverage line; no AGPL code copied",
       "status": "To do",
