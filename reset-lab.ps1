@@ -2,7 +2,7 @@
  reset-lab.ps1 - maintainer tool: puts the clean demo Lab back and installs the current kit into your profile.
  One command:  reset-lab.cmd            (or: powershell -ExecutionPolicy Bypass -File reset-lab.ps1)
  Close UEFN, Cod and any terminal or Explorer window open inside the Lab first.
- Switches:  -Yes (no questions)   -DryRun (checks only, changes nothing)   -OpenUefn (opens the project at the end)
+  Switches:  -Yes (no questions)   -DryRun (checks only, changes nothing)   -PreflightOnly (checks the clean zip guard only, changes nothing)   -OpenUefn (opens the project at the end)
             -Demo (everything, hands free: also approves the waiting lessons of the genre, starts OBS recording if installed,
                    opens UEFN and waits for the project, then opens a new window with Claude Code in the Lab running /demo --auto)
  Paths:     -Projects (default C:\UEFN_Progetti)  -LabName (default root_ai_lab)  -Zip (default: newest _spike\<LabName>-clean-*.zip)
@@ -16,6 +16,7 @@ param(
     [string]$Zip = "",
     [switch]$Yes,
     [switch]$DryRun,
+    [switch]$PreflightOnly,
     [switch]$OpenUefn,
     [switch]$Demo
 )
@@ -48,6 +49,22 @@ function CheckHash($p) {
     if ($expected -ne $actual) { Fail ("hash mismatch for " + $p + ": nothing was changed.") }
     Write-Host ("hash verified: " + $p)
 }
+function GuardRestore($z, $src, $dst) {
+    $manifest = $z + ".sha256"
+    if (-not (Test-Path $manifest)) { throw ("no hash manifest " + $manifest + ". Nothing was mirrored.") }
+    $expectedHash = (Get-Content $manifest -Raw).Trim()
+    $actualHash = FileHash $z
+    if ($expectedHash -ne $actualHash) { throw ("hash mismatch for " + $z + ". Nothing was mirrored.") }
+    $expected = ZipFileCount $z
+    $actual = CountFiles $src
+    if (-not (Test-Path (Join-Path $src ($LabName + ".uefnproject")))) { throw ("the clean zip does not look right (no " + $LabName + ".uefnproject). Nothing was mirrored.") }
+    if ($expected -ne $actual) { throw ("the clean zip has " + $expected + " files and the extracted copy has " + $actual + ". Nothing was mirrored.") }
+    if (-not $Yes -and -not $PreflightOnly) {
+        $r = Read-Host ("Type RESTORE " + $LabName + " to mirror " + $actual + " files over " + $dst)
+        if ($r -ne ("RESTORE " + $LabName)) { throw "typed restore confirmation did not match. Nothing was mirrored." }
+    }
+    Write-Host ("restore guard OK: hash, " + $actual + " files, confirmation")
+}
 function Robo($src, $dst, $flags) {
     & robocopy $src $dst @flags /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw ("robocopy failed with code " + $LASTEXITCODE) }
@@ -58,8 +75,13 @@ Step "Checks"
 if (-not $Zip -or -not (Test-Path $Zip)) { Fail ("no clean zip found (looked for _spike\" + $LabName + "-clean-*.zip). Pass -Zip <path>.") }
 CheckHash $Zip
 if (-not (Test-Path $Lab)) { Fail ("Lab not found: " + $Lab) }
-if (Get-Process -Name "UnrealEditorFortnite*" -ErrorAction SilentlyContinue) { Fail "UEFN is open: close it and run again." }
-$console = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'agent-console-server' })
+if ($PreflightOnly) {
+    $console = @()
+}
+else {
+    if (Get-Process -Name "UnrealEditorFortnite*" -ErrorAction SilentlyContinue) { Fail "UEFN is open: close it and run again." }
+    $console = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'agent-console-server' })
+}
 $projects = @(Get-ChildItem $Projects -Recurse -Filter "*.uefnproject" -Depth 3 -ErrorAction SilentlyContinue)
 Write-Host ("zip:       " + $Zip)
 Write-Host ("lab:       " + $Lab + "   (" + (CountFiles $Lab) + " files)")
@@ -72,6 +94,21 @@ Write-Host ("projects UEFN will list under " + $Projects + ": " + $projects.Coun
 foreach ($p in $projects) { Write-Host ("   " + $p.FullName) }
 if ($projects.Count -gt 1) { Write-Host "More than one: the extra ones show up in UEFN as duplicates. This script keeps only the Lab; zip and remove the others (see the end)." -ForegroundColor Yellow }
 if ($DryRun) { Write-Host "`nDry run: nothing changed." -ForegroundColor Yellow; exit 0 }
+if ($PreflightOnly) {
+    $pf = Join-Path $env:TEMP ("lab-preflight-" + $Stamp)
+    try {
+        if (Test-Path $pf) { Remove-Item $pf -Recurse -Force }
+        Expand-Archive $Zip -DestinationPath $pf -Force
+        GuardRestore $Zip (Join-Path $pf $LabName) $Lab
+        Write-Host "Preflight only: nothing changed."
+    }
+    catch {
+        Write-Host ("STOP: " + $_.Exception.Message) -ForegroundColor Red
+        exit 1
+    }
+    finally { if (Test-Path $pf) { Remove-Item $pf -Recurse -Force -ErrorAction SilentlyContinue } }
+    exit 0
+}
 if (-not $Yes) {
     $r = Read-Host ("Type RESET " + $LabName + " to confirm every Cod, UEFN and Lab window is closed")
     if ($r -ne ("RESET " + $LabName)) { Fail "typed confirmation did not match: nothing was changed." }
@@ -113,13 +150,13 @@ $failed = $false
 try {
     Expand-Archive $Zip -DestinationPath $tmp -Force
     $src = Join-Path $tmp $LabName
-    if (-not (Test-Path (Join-Path $src ($LabName + ".uefnproject")))) { throw ("the zip does not look right (no " + $LabName + ".uefnproject)") }
+    GuardRestore $Zip $src $Lab
     Robo $src $Lab @("/MIR")
 }
 catch {
     $failed = $true
     Write-Host ("ERROR: " + $_.Exception.Message) -ForegroundColor Red
-    Write-Host ("The farm is safe in " + $FarmZip + ". The Lab may be half cleaned: fix the cause and run again.")
+    if ($_.Exception.Message -notmatch "Nothing was mirrored") { Write-Host ("The farm is safe in " + $FarmZip + ". The Lab may be half cleaned: fix the cause and run again.") }
 }
 finally { if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue } }
 if ($failed) { exit 1 }
