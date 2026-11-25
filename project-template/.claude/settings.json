@@ -160,6 +160,15 @@
             "timeout": 30
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/cod_activity.py\"",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -227,6 +236,15 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/cod_activity.py\"",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUseFailure": [
@@ -253,6 +271,15 @@
             "type": "command",
             "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/mcp_reconnect.py\"",
             "timeout": 600
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/cod_activity.py\"",
+            "timeout": 5
           }
         ]
       }
@@ -324,6 +351,15 @@
             "type": "command",
             "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/brain_brief.py\" after-edit",
             "timeout": 30
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/cod_activity.py\"",
+            "timeout": 5
           }
         ]
       }

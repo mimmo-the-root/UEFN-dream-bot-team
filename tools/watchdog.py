@@ -76,30 +76,6 @@ def cod_pkgs(folder):
     return [n for n in list_pkgs(folder) if pkg_worker(os.path.join(folder, n)) == "cod"]
 
 
-def requeue_stalled(lab, name, quiet_min, st, now):
-    """A package sat in running/ with no Cod activity: put it back in inbox/ (max 2 times) and leave a RESUME note."""
-    running = os.path.join(lab, "relay", "running")
-    inbox = os.path.join(lab, "relay", "inbox")
-    count = int((st.get("requeues") or {}).get(name, 0) or 0)
-    if count >= 2:
-        return False
-    src = os.path.join(running, name)
-    note = ("RESUME for Cod (written by tools/watchdog.py %s): package %s sat in running/ with no activity for %d min, so it was put back in inbox/ "
-            "(requeue %d of 2). Start it again: 1) read plan/TO-COD.md (latest PLANNER section) and plan/HOT.md if it exists; 2) python Claude/hooks/relay_plan.py --worker cod; "
-            "3) work on branch r1/pkg-<id>; 4) write relay/outbox/<id>-*.result.md with 'Status:' on the first line; 5) a stop-hook nudge is information, not a failed check: keep going.\n"
-            % (now_str(now), os.path.splitext(name)[0], int(quiet_min), count + 1))
-    try:
-        os.replace(src, os.path.join(inbox, name))
-        with open(os.path.join(inbox, name), "a", encoding="utf-8", newline="\n") as f:
-            f.write("\nresume: read plan/RESUME-cod.md first (stalled %d min, requeued by the watchdog)\n" % int(quiet_min))
-        with open(os.path.join(lab, "plan", "RESUME-cod.md"), "w", encoding="utf-8", newline="\n") as f:
-            f.write(note)
-    except OSError:
-        return False
-    st.setdefault("requeues", {})[name] = count + 1
-    return True
-
-
 def claim_package(lab, name):
     inbox = os.path.join(lab, "relay", "inbox")
     running = os.path.join(lab, "relay", "running")
@@ -200,7 +176,7 @@ def start_run(cmd_template, pkg_path, cwd):
     return pid
 
 
-def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stall_min=60):
+def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stall_min=60, max_parallel=3):
     now = time.time() if now is None else now
     closed = [] if dry_run else close_finished(lab)
     inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
@@ -222,21 +198,20 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     blocks_1h = sum(1 for r in rows if r.get("blocked") and now - float(r.get("ts", 0) or 0) <= 3600)
     recent_block = bool(rows) and bool(rows[-1].get("blocked")) and now - float(rows[-1].get("ts", 0) or 0) <= idle_min * 60
     since_start = (now - float(st.get("last_start", 0) or 0)) / 60.0
+    # A package that is only slow must be left alone (it may still finish). When Cod shows no activity for stall_min minutes,
+    # keep it in running/ and start the NEXT package in a fresh run in parallel (at most max_parallel Cod packages at once).
+    slow = bool(running) and stall_quiet >= stall_min and not recent_block
+    parallel_ok = slow and bool(inbox) and len(running) < max_parallel and since_start >= idle_min
     stalled = ""
-    if running and stall_quiet >= stall_min and not recent_block and not dry_run:
-        if requeue_stalled(lab, running[0], stall_quiet, st, now):
-            stalled = "STALLED %s quiet %d min, requeued" % (os.path.splitext(running[0])[0], int(stall_quiet))
-            inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
-            running = cod_pkgs(os.path.join(lab, "relay", "running"))
-        else:
-            append(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md"),
-                   "%s | watchdog | %s stalled %d min and already requeued twice | none | owner: type /relay in the Cod terminal" % (now_str(now), running[0], int(stall_quiet)))
-
-    if running or quiet_min < idle_min:
+    if slow:
+        stalled = "SLOW %s quiet %d min, kept running" % (os.path.splitext(running[0])[0], int(stall_quiet))
+        if not parallel_ok and not inbox:
+            stalled += ", nothing queued"
+    if (running and not parallel_ok) or quiet_min < idle_min:
         cod = "blocked" if recent_block else "busy"
     else:
         cod = "idle"
-    start_guard = since_start < idle_min and not running
+    start_guard = since_start < idle_min and not (running and not parallel_ok)
 
     gap = min(max((now - float(st.get("last_run", now))) / 60.0, 0.0), idle_min) if st.get("last_run") else 0.0
     idle_total = int(st.get("idle_minutes", 0) or 0) + (int(round(gap)) if st.get("last_cod") == "idle" else 0)
@@ -321,7 +296,7 @@ def main(argv=None):
     ap.add_argument("--lab", default=os.environ.get("UEFN_LAB") or os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), "Claude"))
     ap.add_argument("--run-cmd", default=DEFAULT_RUN_CMD, help="command line; {do}, {id}, {file} are replaced")
     ap.add_argument("--idle-min", type=int, default=10)
-    ap.add_argument("--stall-min", type=int, default=60, help="minutes without Cod activity before a package in running/ is requeued")
+    ap.add_argument("--stall-min", type=int, default=60, help="minutes without Cod activity before the next package is started in parallel (the slow one stays in running/)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     try:
