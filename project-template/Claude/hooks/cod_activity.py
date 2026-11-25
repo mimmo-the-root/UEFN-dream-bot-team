@@ -49,7 +49,7 @@ def package_id(lab):
             return os.environ[k][:80]
     try:
         run = os.path.join(lab, "relay", "running")
-        files = [os.path.join(run, n) for n in os.listdir(run) if os.path.isfile(os.path.join(run, n))]
+        files = [os.path.join(run, n) for n in os.listdir(run) if n.endswith(".md") and os.path.isfile(os.path.join(run, n))]
         files = [f for f in files if not _is_opencode(f)] or files   # Cod's own packages first: OpenCode's are not Cod's activity
         if files:
             return os.path.splitext(os.path.basename(max(files, key=os.path.getmtime)))[0][:80]

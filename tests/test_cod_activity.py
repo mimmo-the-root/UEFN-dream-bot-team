@@ -81,3 +81,7 @@ os.utime(os.path.join(_run, "356-t-156.md"), (_t.time() - 600, _t.time() - 600))
 _old = {k: os.environ.pop(k, None) for k in ("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID")}
 assert _ca.package_id(_lab) == "356-t-156", _ca.package_id(_lab)
 print("ok package id skips OpenCode packages")
+
+open(os.path.join(_run, ".gitkeep"), "w").write("")
+assert _ca.package_id(_lab) == "356-t-156", "a .gitkeep is not a package: %r" % _ca.package_id(_lab)
+print("ok package id ignores .gitkeep")

@@ -44,6 +44,11 @@ if nodes(lab(todo=0, cod_age=3600))["cod"].get("alert"): bad.append("nothing to 
 # 4. opencode: stale heartbeat + roadmap work
 if not nodes(lab(oc_age=30 * 60, oc_pkg=True))["opencode"].get("alert"): bad.append("opencode stale heartbeat must alert")
 if nodes(lab(oc_age=60, oc_pkg=True))["opencode"].get("alert"): bad.append("fresh opencode heartbeat must not alert")
+# 4b. OpenCode working on a running package for 16 minutes without touching its heartbeat is a long turn, not a stop
+d = lab(oc_age=16 * 60); open(os.path.join(d, "relay", "running", "364-t-219.md"), "w").write("worker: opencode\n")
+if nodes(d)["opencode"].get("alert"): bad.append("opencode mid-package, heartbeat 16 min: no alert")
+d = lab(oc_age=40 * 60); open(os.path.join(d, "relay", "running", "364-t-219.md"), "w").write("worker: opencode\n")
+if not nodes(d)["opencode"].get("alert"): bad.append("opencode mid-package, heartbeat 40 min: alert")
 # 5. agents and skills in use now come from cod-activity rows
 n = nodes(lab(cod_age=10, extra=[{"ts": now - 20, "event": "PostToolUse", "tool": "Task", "agent": "verse-dev", "pkg": "1"},
                                   {"ts": now - 5, "event": "PostToolUse", "tool": "Skill", "skill": "superpowers:test-driven-development", "pkg": "1"},

@@ -389,7 +389,9 @@ def worker_alerts(claude_dir, now, todo, inprog):
     except OSError:
         hb = 0
     oc_work = any(_relay_header(p).get("worker") == "opencode" for st in ("inbox", "running") for p in glob.glob(os.path.join(claude_dir, "relay", st, "*.md")))
-    if oc_work and (not hb or now - hb > STALL_ALERT_SECONDS):
+    # a package in running/ means OpenCode is inside one long turn (it only touches the heartbeat between turns): allow 30 min
+    oc_running = any(_relay_header(p).get("worker") == "opencode" for p in glob.glob(os.path.join(claude_dir, "relay", "running", "*.md")))
+    if oc_work and (not hb or now - hb > (3 * STALL_ALERT_SECONDS if oc_running else STALL_ALERT_SECONDS)):
         out["opencode"] = ("OpenCode has been silent for %d min" % ((now - hb) // 60) if hb else "OpenCode has no heartbeat") + " with packages waiting"
     return out
 
