@@ -26,9 +26,10 @@ def make_lab(rows, later, inbox=(), running=(), done=(), parallel=None):
     for sub, names in (("later", later), ("inbox", inbox), ("running", running), ("done", done)):
         os.makedirs(os.path.join(lab, "relay", sub))
         for n in names:
-            name, after, owner = (n if isinstance(n, tuple) else (n, "", "no"))
+            name, after, owner, extra = (tuple(n) + ("", "no", ""))[:4] if False else ((n + ("",) * (4 - len(n))) if isinstance(n, tuple) else (n, "", "no", ""))
+            owner = owner or "no"
             with open(os.path.join(lab, "relay", sub, name), "w", newline="\n") as f:
-                f.write("id: x\nneeds_owner: %s\nafter: %s\n" % (owner, after))
+                f.write("id: x\nneeds_owner: %s\nafter: %s\n%s" % (owner, after, extra))
     os.makedirs(os.path.join(lab, "plan"))
     return lab
 
@@ -228,6 +229,40 @@ class T(unittest.TestCase):
             lines = open(path, encoding="utf-8").read().splitlines()
             self.assertEqual(len(lines), O.LOG_CAP)
             self.assertEqual([line for line in lines if line.endswith(" same")], ["2026-01-02 00:00:00 same"])
+
+
+class IdleWorkerFeeding(unittest.TestCase):
+    """Owner 2026-11-25: Cod sat idle because the queue limit was global and only the active release was fed."""
+    COD = "worker: cod\nneeds_mcp: no\n"
+    COD_MCP = "worker: cod\nneeds_mcp: yes\n"
+    OC = "worker: opencode\nneeds_mcp: no\n"
+
+    def rows(self):
+        return [row(1, "To do", "P0-R1"), row(2, "To do", "P0-R1"), row(3, "To do", "P0-R1"), row(4, "In progress", "P0-R1"),
+                row(10, "To do", "P0-R2"), row(11, "To do", "P0-R2"), row(12, "To do", "P0-R3")]
+
+    def test_idle_worker_pulls_from_a_later_release_even_when_the_global_queue_is_full(self):
+        lab = make_lab(self.rows(), later=[("010-t-010-x.md", "", "no", self.COD)],
+                       inbox=[("001-t-001-x.md", "", "no", self.OC), ("002-t-002-x.md", "", "no", self.OC), ("003-t-003-x.md", "", "no", self.OC)],
+                       running=[("004-t-004-x.md", "", "no", self.OC)], parallel=3)
+        self.assertEqual(run(lab).returncode, 0)
+        self.assertIn("010-t-010-x.md", ls(lab, "inbox"))
+
+    def test_worker_with_its_own_queue_does_not_pull_ahead(self):
+        lab = make_lab(self.rows(), later=[("010-t-010-x.md", "", "no", self.COD)],
+                       inbox=[("001-t-001-x.md", "", "no", self.COD)], parallel=3)
+        run(lab)
+        self.assertNotIn("010-t-010-x.md", ls(lab, "inbox"))
+
+    def test_mcp_package_waits_for_the_non_mcp_ones(self):
+        lab = make_lab(self.rows(), later=[("010-t-010-x.md", "", "no", self.COD_MCP), ("011-t-011-x.md", "", "no", self.COD)], parallel=3)
+        run(lab)
+        self.assertEqual(ls(lab, "inbox"), ["011-t-011-x.md"])
+
+    def test_mcp_package_goes_when_nothing_else_is_left(self):
+        lab = make_lab(self.rows(), later=[("010-t-010-x.md", "", "no", self.COD_MCP)], parallel=3)
+        run(lab)
+        self.assertEqual(ls(lab, "inbox"), ["010-t-010-x.md"])
 
 
 if __name__ == "__main__":

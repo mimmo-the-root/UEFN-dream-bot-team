@@ -287,27 +287,47 @@ def plan_run(lab):
     moved_out = {(s, f) for s, _, f in moves}
     active_now = [f for sub in ("inbox", "running") for f in pkg_files(os.path.join(relay, sub)) if (sub, f) not in moved_out]
     artifacts = artifact_ids(relay)
-    cands = []
-    for f in pkg_files(os.path.join(relay, "later")):
+    limit = max_parallel(lab)
+    # The queue limit is PER WORKER (owner 2026-11-25: a global limit left Cod idle while OpenCode held five packages).
+    where = {f: sub for sub in ("inbox", "running") for f in pkg_files(os.path.join(relay, sub))}
+    worker_of = lambda f: header(os.path.join(relay, where.get(f, "later"), f), "worker").lower()
+    is_mcp = lambda f: header(os.path.join(relay, "later", f), "needs_mcp").lower() == "yes"
+    load = lambda w: sum(1 for x in active_now if worker_of(x) == w)
+
+    def candidate(f, any_release):
         t = tid(f)
         if t not in by_id or SKIP_RE.search(f):
-            continue
+            return None
         r = by_id[t]
         p = os.path.join(relay, "later", f)
-        if r["release"] != active or r["status"].lower() not in ("to do", "planned"):
-            continue
+        if (not any_release and r["release"] != active) or r["status"].lower() not in ("to do", "planned"):
+            return None
         if "[owner]" in r["text"].lower() or header(p, "needs_owner").lower() == "yes":
+            return None
+        if any(d not in artifacts for d in re.findall(r"\d+", header(p, "after"))):
+            return None
+        return (is_mcp(f), rel_key(r["release"]) if any_release else (0,), r["idx"], f)
+
+    later_files = pkg_files(os.path.join(relay, "later"))
+    for _, _, _, f in sorted(c for c in (candidate(f, False) for f in later_files) if c):
+        w = header(os.path.join(relay, "later", f), "worker").lower()
+        if load(w) >= limit:
             continue
-        deps = [d for d in re.findall(r"\d+", header(p, "after"))]
-        if any(d not in artifacts for d in deps):
-            continue
-        cands.append((r["idx"], f))
-    limit = max_parallel(lab)
-    for _, f in sorted(cands):
-        if len(active_now) >= limit:
-            break
         moves.append(("later", "inbox", f))
         active_now.append(f)
+    # A worker with NOTHING in its queue pulls ahead from the next releases (non-MCP first, MCP only when nothing else is left),
+    # so no worker sits idle just because the active release has no package for it.
+    pulled = {f for _, _, f in moves}
+    for w in sorted({header(os.path.join(relay, "later", f), "worker").lower() for f in later_files}):
+        if load(w) > 0:
+            continue
+        cands = sorted(c for c in (candidate(f, True) for f in later_files if f not in pulled and header(os.path.join(relay, "later", f), "worker").lower() == w) if c)
+        plain = [c for c in cands if not c[0]]
+        for _, _, _, f in (plain or cands):
+            if load(w) >= limit:
+                break
+            moves.append(("later", "inbox", f))
+            active_now.append(f)
     counts = {"To do": 0, "Planned": 0, "In progress": 0, "Done": 0}
     for r in rows:
         for k in counts:
