@@ -10,3 +10,7 @@ COMMITTED pkg-322 r1/pkg-322 00c98cc tests 222/222
 DECISION pkg-324: a PostToolUse Read hook writes skill-reads.jsonl with only the skill folder name, the track key and the time; the track comes from an explicit header/environment value or the running relay command, falling back to session, and never includes the read path.
 DECISION pkg-324: the base commit already allowed four exact `git worktree` commands but the template settings test still required only status/diff/log; the test now accepts those four worktree forms and no other git write, with no change to settings.json.
 DECISION pkg-326: the five failures degrade through the existing kit helpers and write one short cause line each; the missing-hook cause keeps only the file name so no personal path reaches the log.
+DECISION OpenCode pkg-332: the command's T-167 status id was a typo; T-140 is the package id, title and acceptance, so T-140 was set In progress instead.
+DECISION OpenCode pkg-332: kit-skills.json is defined by skills_lib.py as the shipped genre list, so the integrity test compares it with user-level-skills/genre/* folder names, not with all 97 skills.
+DECISION OpenCode pkg-332: the agreed SKILL.md size cap is validate_skills.py's HARD_SKILL of 12000 characters; the 3000-character soft cap stays a warning.
+DECISION OpenCode pkg-332: genre SKILL.md files gained name and one-line description frontmatter because the task says every SKILL.md including genre/* must have them; genre_slug remains authoritative for the genre validator.

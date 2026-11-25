@@ -1,5 +1,7 @@
 ---
 genre_slug: mechanics
+name: mechanics
+description: Genre skill for standalone mechanics and devices; records owner-approved patterns by confidence level.
 status: draft
 kind: technique
 markers: rank system, leaderboard, stand-alone device, mechanic, Fab device, template

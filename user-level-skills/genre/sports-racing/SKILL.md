@@ -1,5 +1,7 @@
 ---
 genre_slug: sports-racing
+name: sports-racing
+description: Genre skill for sports and racing maps; records owner-approved patterns by confidence level.
 status: draft
 last_updated: 2026-10-26
 pattern_counts: proven=0 confirmed=0 reference=0 hypothesis=11 contested=0
