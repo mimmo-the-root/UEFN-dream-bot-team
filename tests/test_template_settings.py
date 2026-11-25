@@ -11,7 +11,14 @@ ok(not any(re.search(r"verse_map\.py \*", r) for r in allow) and all(re.search(r
 scripts = os.listdir(os.path.join(tpl, "Claude", "hooks"))
 named = [re.search(r"Claude/hooks/([\w.]+)[ )]", r).group(1) for r in allow if "Claude/hooks/" in r]
 ok(all(n in scripts for n in named), "every allowed script exists in the kit")
-ok(all(r.startswith("Bash(git ") and r.split()[1] in ("status", "diff", "log") for r in allow if "Claude/hooks/" not in r), "only read-only git commands")
+git_rules = [r for r in allow if "Claude/hooks/" not in r]
+
+def safe_git(r):
+    w = [x.rstrip(")") for x in r.split()]
+    return r.startswith("Bash(git ") and (w[1] in ("status", "diff", "log") or
+           (w[1] == "worktree" and len(w) > 2 and w[2] in ("add", "remove", "prune", "list")))
+
+ok(all(safe_git(r) for r in git_rules), "only read-only git commands and the four package worktree commands")
 src = open(os.path.join(tpl, "Claude", "hooks", "kit_sync.py"), encoding="utf-8").read()
 managed = re.search(r"^MANAGED = \((.*?)\)$", src, re.M).group(1)
 for f in os.listdir(os.path.join(tpl, ".claude", "commands")):

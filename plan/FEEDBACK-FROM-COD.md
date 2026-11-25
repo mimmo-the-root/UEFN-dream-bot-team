@@ -7,3 +7,5 @@ DECISION pkg-322: a component command whose .py is absolute outside the project 
 DECISION pkg-322: watchdog no longer treats its own recent start as Cod busy: a running package or recent activity is busy, while an empty running folder is idle with a "start guard" action, so no second run starts and the log matches reality.
 DECISION pkg-322: the path replacement applies to built-in component names only; a custom named component may still point at an absolute script outside the kit, which keeps the fake-step tests valid.
 COMMITTED pkg-322 r1/pkg-322 00c98cc tests 222/222
+DECISION pkg-325: T-149 records only the three named resilience events as append-only JSONL rows {ts,event,detail,who}; robustness_report stays an event-count slice so T-148 can own the full six-number report.
+DECISION pkg-325: the base commit already allowed four exact git worktree commands but the template settings test still required only status/diff/log; the test now accepts those four worktree forms and no other git write, with no change to settings.json.
