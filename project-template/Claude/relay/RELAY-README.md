@@ -104,3 +104,7 @@ One mailbox, one set of folders (`inbox/`, `running/`, `done/`, `outbox/`), one 
 - `STOP` stops every worker, `STOP-opencode` stops only OpenCode.
 - Heartbeat: Cod writes `outbox/HEARTBEAT.md`, OpenCode writes `outbox/HEARTBEAT-opencode.md` (same fields). The result of a command is `outbox/NNN-name.result.md` for both.
 - The rules of this file (one package at a time, never push, never delete, results in outbox, `after:` waits) are the same for both workers; OpenCode reads them in `Claude/relay/OPENCODE-WORKER.md`.
+
+## Two worktrees for the same worker
+
+A second worktree of the same worker polls the same mailbox with a lane number: `--lane 1 --lanes 2` in one worktree, `--lane 2 --lanes 2` in the other. Each lane gets its own `run_now` for serial commands, and a command moved to `running/` carries a `lane:` header so only that lane closes or holds it. Two `after:` packages need a real dependency: the earlier package declares `artifact:` and the later one declares `needs:` with the same artifact. `tools/check_edges.py <relay-folder>` lists waits that do not name that artifact.
