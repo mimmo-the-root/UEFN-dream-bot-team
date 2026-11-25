@@ -1018,6 +1018,7 @@ function statusBucket(raw){
 // so directly ("MVP (bug-fixing, HIGH)"); otherwise a reference to BUGS.md or a B-\d+ id in
 // Priority/Acceptance criteria is the next-best signal. Anything else is treated as a feature.
 const KINDS = {feature: "⚙ feature", bug: "🐞 bug", audit: "🔍 audit", perf: "⏱ perf"};
+const isMine = r => { const st = String(r.status || ""); return (/^in progress/i.test(st) && /waits? for (the |your )?(owner|you)|owner'?s playtest|waiting for the owner/i.test(st)) || (/^(blocked|bloccat)/i.test(st) && /owner|\byou\b|your|manual|details|by hand|tuo|a mano/i.test(st)); };   // the tasks that wait for the owner: same rule as the red counter on the Roadmap tab
 let KF = "all", KS = "all";   // v1.124.59: KS = which releases the Tasks tab shows (the current one by default, or all)
 function taskKind(row){
   const k = String(row.kind || "").trim().toLowerCase();
@@ -1419,6 +1420,7 @@ async function renderStatusTasks(){
   const allRows = rows;
   const curRows = (relOrder(groupByRelease(allRows))[0] || {rows: []}).rows, curSet = new Set(curRows);
   if (KS === "cur") rows = rows.filter(r => curSet.has(r));
+  if (KS === "me") rows = rows.filter(isMine);
   if (KF !== "all") rows = rows.filter(r => taskKind(r) === KF);
   if (!allRows.length){ empty('No tasks yet. After the plan is approved, <code>/task-list</code> fills this table: one row per task with its status.'); return; }
   const trow = r => { const badge = taskBadge(r), pri = priorityPill(r.priority);
@@ -1426,8 +1428,8 @@ async function renderStatusTasks(){
   const h2 = '<table class="datatable"><tr><th style="width:56px;">ID</th><th>Task</th><th style="width:150px;">Status</th><th style="width:70px;">Priority</th></tr>';
   const isOpenT = r => { const b = statusBucket(r.status); return b === "todo" || b === "active" || b === "blocked"; };
   const PER = 8, slides = [];
-  if (KS === "all"){
-    // All releases: ONE list, no release grouping. Order: in progress, blocked, to do, done (then priority, then id).
+  if (KS === "all" || KS === "me"){
+    // All releases (or only the tasks that wait for the owner): ONE list, no release grouping. Order: in progress, blocked, to do, done (then priority, then id).
     const RK = {active: 0, blocked: 1, todo: 2, done: 3}, relPos = {}; relOrder(groupByRelease(allRows)).forEach((g, i) => { relPos[g.name] = i; });
     const flat = rows.slice().sort((x, y) => ((RK[statusBucket(x.status)] || 0) - (RK[statusBucket(y.status)] || 0)) || (rmRank(x) - rmRank(y)) || ((relPos[x.release] || 0) - (relPos[y.release] || 0)) || idNum(x.id) - idNum(y.id));
     const c = {active: 0, blocked: 0, todo: 0, done: 0}; flat.forEach(r => { const bb = statusBucket(r.status); if (bb in c) c[bb]++; });
@@ -1451,14 +1453,15 @@ relOrder(groupByRelease(rows)).forEach(g => {
   const openIds = (KS === "all" ? allRows : cur).filter(r => (KF === "all" || taskKind(r) === KF) && (statusBucket(r.status) === "todo" || statusBucket(r.status) === "active" || statusBucket(r.status) === "blocked")).map(r => (r.id || "").trim()).filter(Boolean);
   const fixAll = openIds.length ? ' ' + fixBtn(openIds, "Fix all " + openIds.length + " open" + (KF === "all" ? "" : " " + KF) + (KS === "all" ? " (all releases)" : " in this release"), true) : '';
   const waiting = allRows.filter(r => statusBucket(r.status) === "blocked" && /owner|\byou\b|your|manual|by hand|tuo|a mano/i.test(r.status || ""));
-  const waitTxt = waiting.length ? ' <span style="color:var(--amber);">⏸ Waiting for you: ' + waiting.map(r => '<b>' + escH(r.id) + '</b>').join(", ") + '</span>' : '';
+  const waitTxt = waiting.length ? ' <span style="color:var(--red,#ff4d5e);">⏸ Waiting for you: ' + waiting.map(r => '<b>' + escH(r.id) + '</b>').join(", ") + '</span>' : '';
   const strip = '<div class="nowstrip">' + (doing.length ? '▶ In progress now: ' + doing.map(r => '<b>' + escH(r.id) + '</b> ' + escH((r.feature || "").replace(/~~/g, "").slice(0, 60))).join(" · ") : 'Nothing in progress right now.') + waitTxt + fixAll + '</div>';
-  const cnt = k => (KS === "cur" ? curRows : allRows).filter(r => k === "all" || taskKind(r) === k).filter(isOpenT).length;
+  const scopeRows = KS === "cur" ? curRows : KS === "me" ? allRows.filter(isMine) : allRows;
+  const cnt = k => scopeRows.filter(r => k === "all" || taskKind(r) === k).filter(isOpenT).length;
   const curName = (relOrder(groupByRelease(allRows))[0] || {}).name || "this release";
-  const scope = '<div class="kchips">' + [["all", "All releases · " + allRows.filter(isOpenT).length + " open"], ["cur", escH(curName) + " · " + curRows.filter(isOpenT).length + " open"]].map(x => '<button type="button" class="kchip' + (KS === x[0] ? " on" : "") + '" onclick="setKS(\'' + x[0] + '\')">' + x[1] + '</button>').join("") + '</div>';
+  const scope = '<div class="kchips">' + [["all", "All releases · " + allRows.filter(isOpenT).length + " open"], ["cur", escH(curName) + " · " + curRows.filter(isOpenT).length + " open"], ["me", "Waiting for you · " + allRows.filter(isMine).length]].map(x => '<button type="button" class="kchip' + (KS === x[0] ? " on" : "") + '" onclick="setKS(\'' + x[0] + '\')">' + x[1] + '</button>').join("") + '</div>';
   const chips = '<div class="kchips">' + ["all"].concat(Object.keys(KINDS)).map(k => '<button type="button" class="kchip' + (KF === k ? " on" : "") + '" onclick="setKF(\'' + k + '\')">' + (k === "all" ? "All kinds" : KINDS[k]) + ' ' + cnt(k) + '</button>').join("") + '</div>';
-  const bkt = {active: 0, blocked: 0, todo: 0, done: 0}; (KS === "cur" ? curRows : allRows).forEach(r => { const bb = statusBucket(r.status); if (bb in bkt) bkt[bb]++; });
-  const sumLine = '<div style="margin:6px 0;color:var(--dim);font-size:12.5px;"><b style="color:var(--text);">' + (KS === "cur" ? escH(curName) : "All releases") + '</b>: <span style="color:var(--green,#4ade80);">▶ ' + bkt.active + ' running</span> · <span style="color:var(--amber);">⏸ ' + bkt.blocked + ' blocked</span> · ○ ' + bkt.todo + ' to do · ✔ ' + bkt.done + ' done. The numbers on the type buttons below count what is still open (running + blocked + to do) in the same scope.</div>';
+  const bkt = {active: 0, blocked: 0, todo: 0, done: 0}; scopeRows.forEach(r => { const bb = statusBucket(r.status); if (bb in bkt) bkt[bb]++; });
+  const sumLine = '<div style="margin:6px 0;color:var(--dim);font-size:12.5px;"><b style="color:var(--text);">' + (KS === "cur" ? escH(curName) : KS === "me" ? "Waiting for you" : "All releases") + '</b>: <span style="color:var(--green,#4ade80);">▶ ' + bkt.active + ' running</span> · <span style="color:var(--amber);">⏸ ' + bkt.blocked + ' blocked</span> · ○ ' + bkt.todo + ' to do · ✔ ' + bkt.done + ' done. The numbers on the type buttons below count what is still open (running + blocked + to do) in the same scope.</div>';
   let outside = ""; try{ const L = lastSt || {}; const openT = allRows.filter(r => statusBucket(r.status) !== "done").map(r => JSON.stringify(r)).join(" ");
     const nb = parseBugsBacklog(L.bugsRaw || "").filter(isBugOpen).filter(b => { const id = String(b.id || b[Object.keys(b)[0]] || "").trim(); return id && openT.indexOf(id) < 0; }).length;
     const na = L.auditExists ? Math.max(0, (L.auditOpen || 0) - allRows.filter(r => taskKind(r) === "audit" && statusBucket(r.status) !== "done").length) : 0;
@@ -2687,7 +2690,7 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
     var a = document.querySelector('a[href="' + href + '"]'); if (!a) return;
     var c = a.querySelector(".tabcnt");
     if (!c){ c = document.createElement("span"); c.className = "tabcnt"; a.appendChild(c); }
-    c.textContent = n > 0 ? String(n) : ""; c.hidden = !(n > 0); a.title = n > 0 ? title : "";
+    c.textContent = n > 0 ? String(n) : ""; c.hidden = !(n > 0); c.style.background = /docs/.test(href) ? "var(--red,#ff4d5e)" : ""; c.style.color = /docs/.test(href) ? "#fff" : ""; a.title = n > 0 ? title : "";
   }
   function rows(md){ return String(md || "").split("\n").filter(function(l){ return /^\|\s*T-\d+/.test(l); }).map(function(l){ return l.split("|").slice(1, -1).map(function(c){ return c.trim(); }); }); }
   function doc(k){ return fetch("/doc?name=" + k, {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(d){ return d && !d.error ? d.content : ""; }).catch(function(){ return ""; }); }

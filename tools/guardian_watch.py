@@ -5,8 +5,7 @@ Usage: python tools/guardian_watch.py --lab LAB [--apply] [--json]
 
 Runs as a pipeline component (every cycle). It lists the running processes whose command line holds pipeline_guardian.py
 and "supervise" for this lab (the same lab path, or no --lab at all), counts a launcher and its child as ONE instance, and
-finds the instance it runs in. Rule: the NEWEST instance survives; every older instance of the lab is killed with its
-children (Windows: taskkill /T /F, other systems: SIGTERM). Because only older instances are killed, two guardians can
+finds the instance it runs in. Rule: the NEWEST instance survives; every older instance of the lab is killed (its launcher child too, nothing else) (Windows: taskkill /F on the pid only, never the tree). Because only older instances are killed, two guardians can
 never kill each other. Run by hand (no guardian above it) it only reports. Without --apply it never kills.
 Every pass appends one row to LAB/logs/guardian-watch.jsonl (time, mine, instances with pid / age / command head, action,
 killed), capped at 500 rows, so a repeat can be traced to the condition that multiplied the guardian.
@@ -88,10 +87,15 @@ def my_instance(inst, procs_all, pid, ppid=None):
     return None
 
 
+def kill_cmd(pid):
+    """One process only, never the tree (/T): a guardian's child may be an integrate run in the middle of a git merge."""
+    return ["taskkill", "/PID", str(pid), "/F"]
+
+
 def kill(pid):
     try:
         if os.name == "nt":
-            return subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, text=True, timeout=30).returncode == 0
+            return subprocess.run(kill_cmd(pid), capture_output=True, text=True, timeout=30).returncode == 0
         os.kill(pid, 15)
         return True
     except Exception:
@@ -120,6 +124,9 @@ def run(lab, apply=False, procs=None, pid=None, killer=kill, now=None, ppid=None
             else:
                 row["action"] = "killed-old"
                 row["killed"] = [i["pid"] for i in old if killer(i["pid"])]
+                for i in old:  # its own launcher child, one by one; anything the guardian started (integrate, tests) keeps running
+                    for c in i.get("children", []):
+                        killer(c)
     row["count"] = len(inst)
     return row
 

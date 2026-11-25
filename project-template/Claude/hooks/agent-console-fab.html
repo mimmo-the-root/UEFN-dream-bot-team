@@ -227,7 +227,7 @@ load();setInterval(load,20000);
     var a = document.querySelector('a[href="' + href + '"]'); if (!a) return;
     var c = a.querySelector(".tabcnt");
     if (!c){ c = document.createElement("span"); c.className = "tabcnt"; a.appendChild(c); }
-    c.textContent = n > 0 ? String(n) : ""; c.hidden = !(n > 0); a.title = n > 0 ? title : "";
+    c.textContent = n > 0 ? String(n) : ""; c.hidden = !(n > 0); c.style.background = /docs/.test(href) ? "var(--red,#ff4d5e)" : ""; c.style.color = /docs/.test(href) ? "#fff" : ""; a.title = n > 0 ? title : "";
   }
   function rows(md){ return String(md || "").split("\n").filter(function(l){ return /^\|\s*T-\d+/.test(l); }).map(function(l){ return l.split("|").slice(1, -1).map(function(c){ return c.trim(); }); }); }
   function doc(k){ return fetch("/doc?name=" + k, {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(d){ return d && !d.error ? d.content : ""; }).catch(function(){ return ""; }); }

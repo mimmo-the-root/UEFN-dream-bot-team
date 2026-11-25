@@ -58,3 +58,11 @@ procs = [proc(1, 999, 100), proc(2, 999, 5)]
 r = gw.run(LAB, True, procs, 777, kill, NOW, ppid=2)
 ok(r["mine"] == 2 and killed == [1] and r["action"] == "killed-old", "watch absent from the list: found through its parent pid: %s" % r["action"])
 print("ALL PASS 3")
+
+# killing an old guardian must never take its children down (an integrate run in the middle of a git merge was killed that way)
+ok("/T" not in gw.kill_cmd(123) and "/F" in gw.kill_cmd(123), "taskkill has no /T tree flag: %s" % gw.kill_cmd(123))
+killed.clear()
+procs = [proc(1, 999, 100), proc(11, 1, 100), proc(2, 999, 5)]
+r = gw.run(LAB, True, procs, 777, kill, NOW, ppid=2)
+ok(killed == [1, 11] and r["killed"] == [1], "old guardian: launcher and its own child killed one by one: %s" % killed)
+print("ALL PASS 4")
