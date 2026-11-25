@@ -271,9 +271,13 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
 .a-node.act .bd{background:var(--nc)}
 .a-node .num{position:absolute;left:-9px;top:-9px;width:20px;height:20px;border-radius:10px;background:var(--c0);color:#0d0b1f;font-weight:700;font-size:11px;line-height:20px;text-align:center;z-index:3}
 .a-svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
-.a-svg path.tr{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.a-svg path.live{stroke-dasharray:7 6;animation:aflow 1s linear infinite}
-@keyframes aflow{to{stroke-dashoffset:-26}}
+.a-svg path.tr{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.a-svg path.back{stroke-width:1.5;stroke-dasharray:.1 5}
+.a-svg circle.pk{filter:drop-shadow(0 0 3px currentColor)}
+.a-node .alert{position:absolute;left:6px;top:-9px;z-index:4;width:20px;height:18px;cursor:help;filter:drop-shadow(0 0 5px #ff4d5e);animation:aAlert 1.6s ease-in-out infinite}
+@keyframes aAlert{50%{transform:scale(1.18)}}
+.a-node.alerting{border-color:#ff4d5e!important;box-shadow:0 0 12px 1px rgba(255,77,94,.55)}
+@media (prefers-reduced-motion:reduce){html:not(.motion-full) .a-node .alert{animation:none}}
 .a-svg .lab{font-size:9.5px;font-weight:700}
 .a-side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .a-panel{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px 12px;min-width:0}
@@ -414,11 +418,27 @@ function rects(){
 function drawLines(tracks){
   var svg=$("aSvg"),defs="",body="",R=rects(),used={};
   function mk(c){var id="ah"+c.replace("#","");if(!used[id]){used[id]=1;defs+='<marker id="'+id+'" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="'+c+'"/></marker>';}return id;}
+  var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches&&!document.documentElement.classList.contains("motion-full");
+  function dot(d,c,begin,ring){
+    if(calm)return"";
+    var a='<animateMotion dur="1.8s" begin="'+begin+'s" repeatCount="indefinite" path="'+d+'"/>';
+    return ring?'<circle class="pk" r="3.4" fill="#0d0b1f" stroke="'+c+'" stroke-width="1.6" style="color:'+c+'">'+a+'</circle>'
+               :'<circle class="pk" r="3.8" fill="'+c+'" style="color:'+c+'">'+a+'</circle>';
+  }
+  // out: solid rail with a filled dot going forward; back (only for live tracks): dotted rail one lane apart with a ring going home
   function line(path,c,off,live,op){
-    for(var i=0;i+1<path.length;i++){
-      if(!R[path[i]]||!R[path[i+1]]||path[i]===path[i+1])continue;
-      body+='<path class="tr'+(live?" live":"")+'" d="'+route(R[path[i]],R[path[i+1]],off)+'" stroke="'+c+'" opacity="'+op+'" marker-end="url(#'+mk(c)+')"/>';
-    }
+    var hops=[];
+    for(var i=0;i+1<path.length;i++){if(R[path[i]]&&R[path[i+1]]&&path[i]!==path[i+1])hops.push([path[i],path[i+1]]);}
+    hops.forEach(function(h,i){
+      var d=route(R[h[0]],R[h[1]],off);
+      body+='<path class="tr" d="'+d+'" stroke="'+c+'" opacity="'+(op*.7)+'" marker-end="url(#'+mk(c)+')"/>';
+      if(live)body+=dot(d,c,(i*0.35).toFixed(2),false);
+    });
+    if(live)hops.slice().reverse().forEach(function(h,i){
+      var d=route(R[h[1]],R[h[0]],off+9);
+      body+='<path class="tr back" d="'+d+'" stroke="'+c+'" opacity="'+(op*.75)+'"/>';
+      body+=dot(d,c,((hops.length+i)*0.35).toFixed(2),true);
+    });
   }
   if(sel&&sel.type==="flow"){
     var f=M.flows.filter(function(x){return x.id===sel.id;})[0];if(f)line(f.steps,"#ffc857",0,false,1);
@@ -426,9 +446,12 @@ function drawLines(tracks){
     var vis=tracks.filter(function(t){return sel&&sel.type==="track"?t.id===sel.id:t.state!=="closed";});
     vis.forEach(function(t,i){line(t.path,col(t.id),(i-(vis.length-1)/2)*5,t.state==="active",sel&&sel.type==="track"?1:(t.state==="active"?.95:.55));});
   }
+  var key=body+"|"+defs+"|"+$("aMap").clientWidth+"x"+$("aMap").clientHeight;
+  if(key===svg._key)return;   // same picture: do not restart the moving dots every refresh
+  svg._key=key;
   svg.setAttribute("width",$("aMap").clientWidth);svg.setAttribute("height",$("aMap").clientHeight);
   $("aDefs").innerHTML=defs;
-  Array.prototype.slice.call(svg.querySelectorAll("path.tr")).forEach(function(p){p.parentNode.removeChild(p);});
+  Array.prototype.slice.call(svg.querySelectorAll("path.tr,circle.pk")).forEach(function(p){p.parentNode.removeChild(p);});
   svg.insertAdjacentHTML("beforeend",body);
 }
 function nodeStates(tracks){
@@ -446,7 +469,13 @@ function render(){
     var el=nodeEls[n.id],b=(P.nodes&&P.nodes[n.id])||{},bd=el.querySelector(".bd"),txt=b.badge||"";
     if(!txt&&ns.last[n.id])txt=ago(nowT()-ns.last[n.id])+" ago";
     bd.textContent=txt;bd.style.display=txt?"":"none";
-    var sp=el.querySelector("span"),lv=b.live||[];if(sp){sp.textContent=lv.length?lv.map(function(v){return v.provider+" · "+String(v.model).split("/").pop();}).join("  |  "):n.sub;sp.style.whiteSpace=lv.length?"normal":"";}
+    var sp=el.querySelector("span"),lv=(n.id==="free"||n.id==="opencode")?(b.live||[]):[];
+    if(sp&&(n.id==="agents"||n.id==="skills")){var nl=(b.live||[]).map(function(x){return x.name;});sp.textContent=nl.length?"now: "+nl.slice(0,3).join(", ")+(nl.length>3?" +"+(nl.length-3):""):n.sub;sp.style.whiteSpace=nl.length?"normal":"";}
+    else if(sp){sp.textContent=lv.length?lv.map(function(v){return v.provider+" · "+String(v.model).split("/").pop();}).join("  |  "):n.sub;sp.style.whiteSpace=lv.length?"normal":"";}
+    var al=el.querySelector(".alert"),at=b.alert||"";
+    if(at){if(!al){al=document.createElementNS("http://www.w3.org/2000/svg","svg");al.setAttribute("class","alert");al.setAttribute("viewBox","0 0 24 22");al.innerHTML='<path d="M12 1 L23 21 H1 Z" fill="#ff4d5e" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 8 V14 M12 16.5 V18" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><title></title>';el.appendChild(al);}al.querySelector("title").textContent=at;}
+    else if(al)al.parentNode.removeChild(al);
+    el.classList.toggle("alerting",!!at);
     el.classList.toggle("act",!!ns.act[n.id]);el.classList.toggle("dim",!!focus&&!focus[n.id]);el.classList.toggle("sel",!!sel&&sel.type==="node"&&sel.id===n.id);
     var nm=el.querySelector(".num");if(nm)nm.parentNode.removeChild(nm);
     if(nums[n.id]){var s=document.createElement("div");s.className="num";s.textContent=nums[n.id].join(",");if(nums[n.id].length>1)s.style.width="auto",s.style.padding="0 6px",s.style.borderRadius="10px";el.appendChild(s);}
@@ -476,7 +505,9 @@ function renderDetail(tracks){
   }else if(sel&&sel.type==="node"){
     var n=nodeById(sel.id);H=n?n.label:"Nodo";var b=(P.nodes&&P.nodes[sel.id])||{};
     h+='<div class="row"><div><span class="t">'+esc(n?n.sub:"")+'</span><br><b>'+esc(b.badge||"")+'</b></div></div>';
-    (b.live||[]).forEach(function(v){h+='<div class="row"><div class="t"><i class="dot on"></i></div><div><b>'+esc(v.provider)+' · '+esc(String(v.model).split("/").pop())+'</b><br><span class="mono">'+esc(v.worker)+' · command '+esc(v.cmd)+' · '+ago(v.age)+' ago'+(v.today?' · '+Math.round(v.today/1000)+'k tokens today':'')+((v.tokens_in||v.tokens_out)?' · in '+v.tokens_in+' out '+v.tokens_out+(v.tokens_cache?' cache '+v.tokens_cache:''):'')+'</span></div></div>';});
+    if(b.alert)h+='<div class="row"><div class="t"><b style="color:#ff4d5e">⚠</b></div><div><b style="color:#ff4d5e">'+esc(b.alert)+'</b></div></div>';
+    if(n&&(n.id==="agents"||n.id==="skills"))(b.live||[]).forEach(function(v){h+='<div class="row"><div class="t"><i class="dot on"></i></div><div><b>'+esc(v.name)+'</b> <span class="mono">'+v.age+' s ago</span></div></div>';});
+    if(n&&(n.id==="free"||n.id==="opencode"))(b.live||[]).forEach(function(v){h+='<div class="row"><div class="t"><i class="dot on"></i></div><div><b>'+esc(v.provider)+' · '+esc(String(v.model).split("/").pop())+'</b><br><span class="mono">'+esc(v.worker)+' · command '+esc(v.cmd)+' · '+ago(v.age)+' ago'+(v.today?' · '+Math.round(v.today/1000)+'k tokens today':'')+((v.tokens_in||v.tokens_out)?' · in '+v.tokens_in+' out '+v.tokens_out+(v.tokens_cache?' cache '+v.tokens_cache:''):'')+'</span></div></div>';});
     if((n&&(n.id==="free"||n.id==="opencode"))&&!(b.live||[]).length)h+='<div class="row"><div class="mono">No provider in use right now (no heartbeat in the last 5 minutes).</div></div>';
     var shown=0;tracks.forEach(function(t){t.events.forEach(function(e){if(e.node===sel.id)(P._ne=P._ne||[]).push(e);});});
     var ne=(P._ne||[]);P._ne=null;ne.sort(function(a,b){return b.t-a.t;});

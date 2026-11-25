@@ -210,8 +210,23 @@ def events(claude_dir, now, since):
                 add(t, "relay", tr, "command " + cid + " closed", title, ex)
             elif state == "outbox":
                 add(t, "relay", tr, "result " + cid + " written", title)
+    # Cod's own tool calls (cod_activity.py): every call starts at the Cod node; MCP calls go through the guard, the server and the toolset
+    for r in _jsonl(os.path.join(logs, "cod-activity.jsonl"), 600):
+        t, tool = r.get("ts"), str(r.get("tool") or "")
+        if not isinstance(t, (int, float)) or r.get("event") != "PostToolUse":
+            continue
+        add(t - 0.4, "cod", "session", "Cod: " + (tool or "tool"), "Claude Code session", "Cod")
+        if tool.startswith("mcp__"):
+            add(t - 0.3, "hook_pre", "session", "MCP guard: " + tool[5:60], "Claude Code session", "Cod")
+            add(t - 0.2, "mcp", "session", tool[5:60], "Claude Code session", "Cod")
+            add(t - 0.1, "toolsets", "session", tool[5:60], "Claude Code session", "Cod")
+        elif r.get("agent"):
+            add(t - 0.1, "agents", "session", "agent " + r["agent"], "Claude Code session", "Cod")
+        elif r.get("skill"):
+            add(t - 0.1, "skills", "session", "skill " + r["skill"], "Claude Code session", "Cod")
     # Claude Code session (hooks log)
     for r in _jsonl(os.path.join(logs, "agent-console.jsonl"), 800):
+        add((_epoch_iso(r.get("ts", "")) or 0) - 0.1 if _epoch_iso(r.get("ts", "")) else None, "cod", "session", "Cod", "Claude Code session", "Cod")
         add(_epoch_iso(r.get("ts", "")), "agents", "session", "%s %s: %s" % (r.get("event", ""), r.get("agent", ""), r.get("desc", "")), "Claude Code session", "Cod")
     for r in _jsonl(os.path.join(logs, "agent-console-mcp.jsonl"), 800):
         t = _epoch_iso(r.get("ts", ""))
@@ -327,6 +342,58 @@ def _get_agent_inuse_window(claude_dir):
         pass
     return 180
 
+STALL_ALERT_SECONDS = 600   # a worker silent this long while the roadmap still has work gets a red alert
+
+
+def activity_now(claude_dir, now, window=300):
+    """Agents and skills used in the last `window` seconds, from the rows cod_activity.py writes (fields agent / skill)."""
+    ag, sk = {}, {}
+    for r in _jsonl(os.path.join(claude_dir, "logs", "cod-activity.jsonl"), 1500):
+        t = r.get("ts")
+        if not isinstance(t, (int, float)) or not (0 <= now - t <= window):
+            continue
+        for fld, store in (("agent", ag), ("skill", sk)):
+            if r.get(fld):
+                store[r[fld]] = max(store.get(r[fld], 0), int(t))
+    mk = lambda d: sorted(({"name": k, "t": v, "age": int(now - v)} for k, v in d.items()), key=lambda x: x["age"])
+    return mk(ag), mk(sk)
+
+
+def router_live_models(claude_dir, now, window=300):
+    """Free models called through the router in the last `window` seconds (the paid claude-plan is not counted)."""
+    seen = {}
+    router_home = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
+    for rp in (os.environ.get("DREAM_ROUTER_CALLS", ""), os.path.join(claude_dir, "logs", "router-calls.jsonl"), os.path.join(router_home, "router-calls.jsonl")):
+        if not rp:
+            continue
+        for r in _jsonl(rp, 2000):
+            m, t = str(r.get("model") or ""), _epoch_iso(str(r.get("ts", "")))
+            if not m or m.startswith("claude-plan") or t is None or not (0 <= now - t <= window):
+                continue
+            seen[m] = max(seen.get(m, 0), t)
+    return sorted(({"worker": "router", "provider": m.split("/")[0], "model": m, "free": True, "t": t, "age": int(now - t), "cmd": ""} for m, t in seen.items()), key=lambda v: v["age"])
+
+
+def worker_alerts(claude_dir, now, todo, inprog):
+    """Red alert text for Cod and OpenCode when they have gone quiet while the roadmap still has open work ('' = fine)."""
+    out = {"cod": "", "opencode": ""}
+    if todo + inprog <= 0:
+        return out
+    rows = _jsonl(os.path.join(claude_dir, "logs", "cod-activity.jsonl"), 50)
+    last = max([r.get("ts") for r in rows if isinstance(r.get("ts"), (int, float))] or [0])
+    age = now - last if last else None
+    if age is None or age > STALL_ALERT_SECONDS:
+        out["cod"] = ("Cod has been silent for %d min" % (age // 60) if age is not None else "Cod has no recorded activity") + " while %d tasks are open" % (todo + inprog)
+    try:
+        hb = os.path.getmtime(os.path.join(claude_dir, "relay", "outbox", "HEARTBEAT-opencode.md"))
+    except OSError:
+        hb = 0
+    oc_work = any(_relay_header(p).get("worker") == "opencode" for st in ("inbox", "running") for p in glob.glob(os.path.join(claude_dir, "relay", st, "*.md")))
+    if oc_work and (not hb or now - hb > STALL_ALERT_SECONDS):
+        out["opencode"] = ("OpenCode has been silent for %d min" % ((now - hb) // 60) if hb else "OpenCode has no heartbeat") + " with packages waiting"
+    return out
+
+
 def node_badges(claude_dir, reg, ev, now):
     rl = os.path.join(claude_dir, "relay")
     window = _get_agent_inuse_window(claude_dir)
@@ -367,14 +434,28 @@ def node_badges(claude_dir, reg, ev, now):
     lm = live_models(claude_dir, now)
     oc = [v for v in lm if v["worker"] == "opencode"]
     fr = [v for v in lm if v["free"]]
+    for v in router_live_models(claude_dir, now):
+        if not any(x["model"] == v["model"] for x in fr):
+            fr.append(v)
+    ag_live, sk_live = activity_now(claude_dir, now)
+    if ag_live:
+        b["agents"] += " · %d active now" % len(ag_live)
+    if sk_live:
+        b["skills"] += " · %d active now" % len(sk_live)
     b["opencode"] = ("working %s · %s" % (oc[0]["cmd"], oc[0]["model"].split("/")[-1][:24])) if oc else ""
     if fr:
         b["free"] = "%d in use now" % len(fr)
     res = {}
     for k in set(b) | set(last):
         res[k] = {"badge": b.get(k, ""), "last": last.get(k, 0), "active": bool(last.get(k)) and now - last.get(k, 0) < window}
+    for k in ("cod", "opencode", "agents", "skills", "free"):
+        res.setdefault(k, {"badge": b.get(k, ""), "last": 0, "active": False})
     res["free"]["live"] = fr
     res["opencode"]["live"] = oc
+    res["agents"]["live"] = ag_live
+    res["skills"]["live"] = sk_live
+    for k, txt in worker_alerts(claude_dir, now, todo, inprog).items():
+        res[k]["alert"] = txt
     return res
 
 

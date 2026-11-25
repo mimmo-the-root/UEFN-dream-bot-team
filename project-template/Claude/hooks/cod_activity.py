@@ -80,8 +80,15 @@ def build_row(p, lab, now=None):
         msg = text_of(p.get("message"))
         if "permission" in msg.lower():
             reason = msg
-    return {"time": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now)), "ts": int(now), "event": ev, "tool": tool,
-            "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": package_id(lab)}
+    row = {"time": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now)), "ts": int(now), "event": ev, "tool": tool,
+           "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": package_id(lab)}
+    # which sub-agent / skill was used, so the Architecture page can show them live
+    ti = p.get("tool_input") if isinstance(p.get("tool_input"), dict) else {}
+    if ev == "PostToolUse" and tool in ("Task", "Agent") and ti.get("subagent_type"):
+        row["agent"] = str(ti["subagent_type"])[:60]
+    if ev == "PostToolUse" and tool == "Skill" and ti.get("skill"):
+        row["skill"] = str(ti["skill"])[:80]
+    return row
 
 
 def append_capped(path, row, cap=CAP):
