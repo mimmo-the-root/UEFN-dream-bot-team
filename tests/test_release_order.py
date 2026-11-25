@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Console release order: the release with a task In progress is first; finished releases keep their natural place."""
+"""Console release order: ONE active release, the lowest-numbered one that is not finished (owner rule 2026-11-25); finished releases keep their natural place."""
 import json, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,6 +28,6 @@ console.log(JSON.stringify(out));
 res = subprocess.run([node, "-e", code], capture_output=True, text=True, encoding="utf-8")
 assert res.returncode == 0, res.stderr
 out = json.loads(res.stdout.strip().splitlines()[-1])
-assert out["active"] == "P0-R9,P0-R3,P0-R2,Later", out
+assert out["active"] == "P0-R3,P0-R9,P0-R2,Later", out
 assert out["noactive"] == "P0-R3,P0-R9,P0-R2", out
 print("test_release_order: ok")
