@@ -186,6 +186,17 @@ for n_ in ("agent-console-session.json", "agent-console-tokens.json"):
 watchdog(lab, m)
 assert wait_marker(m) and open(m).read() == "next job b", "SubagentStop 4 min old must wake Cod: " + log(lab)
 
+# 11c. a run started 4 minutes ago that already ended (nothing running, Cod quiet) must not block the next start for 10 minutes
+lab = mklab(); m = os.path.join(lab, "m11c.txt")
+pkg(lab, "inbox", "360-t-177-mcp.md", "mcp job")
+json.dump({"last_start": time.time() - 4 * 60, "last_pkg": "356-t-156", "last_run": time.time() - 300}, open(os.path.join(lab, "logs", "watchdog-state.json"), "w"))
+act = os.path.join(lab, "logs", "cod-activity.jsonl")
+open(act, "w").write(json.dumps({"ts": time.time() - 4 * 60, "event": "Stop", "pkg": "356-t-156", "blocked": False}) + "\n"); old(act, 4)
+for n_ in ("agent-console-session.json", "agent-console-tokens.json"):
+    open(os.path.join(lab, "logs", n_), "w").write("{}"); old(os.path.join(lab, "logs", n_), 4)
+watchdog(lab, m)
+assert wait_marker(m) and open(m).read() == "mcp job", "run ended 4 min ago: the next package must start: " + log(lab)
+
 # 12-15. OpenCode is woken the same way: packages for it wait in inbox, its heartbeat is stale -> one non-interactive `opencode run`
 def oc_pkg(lab, name="352-t-194.md"):
     open(os.path.join(lab, "relay", "inbox", name), "w").write("id: x\nworker: opencode\nneeds_mcp: no\ndo: oc job\n")

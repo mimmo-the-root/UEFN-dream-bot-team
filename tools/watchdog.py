@@ -26,6 +26,7 @@ import subprocess
 import sys
 import time
 
+START_GUARD_MIN = 3   # minutes between two starts of Cod (a run that ended must not block the next one for 10 minutes)
 PARK_MIN = 3   # minutes after a Stop event before Cod counts as waiting (owner 2026-11-25: it must not sit idle)
 DEFAULT_OC_CMD = "opencode run {do}"
 OC_PROMPT = ("You are the relay worker for opencode. Read Claude/relay/OPENCODE-WORKER.md and follow it: run "
@@ -283,7 +284,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
         cod = "blocked" if recent_block else "busy"
     else:
         cod = "idle"
-    start_guard = since_start < idle_min and not (running and not parallel_ok and not parked)
+    start_guard = since_start < min(idle_min, START_GUARD_MIN) and not (running and not parallel_ok and not parked)
 
     gap = min(max((now - float(st.get("last_run", now))) / 60.0, 0.0), idle_min) if st.get("last_run") else 0.0
     idle_total = int(st.get("idle_minutes", 0) or 0) + (int(round(gap)) if st.get("last_cod") == "idle" else 0)
