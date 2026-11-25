@@ -278,7 +278,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
             stalled += ", nothing queued"
     # The last session event is a Stop for at least idle_min minutes: Cod ended its turn and is waiting, even if its package is
     # still in running/ (no result file yet). It must not hold the queue for the whole stall time (owner 2026-11-25).
-    parked = bool(rows) and rows[-1].get("event") == "Stop" and quiet_min >= min(idle_min, PARK_MIN) and not recent_block and len(running) < max_parallel
+    parked = bool(rows) and rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min >= min(idle_min, PARK_MIN) and not recent_block and len(running) < max_parallel
     if (running and not parallel_ok and not parked) or (quiet_min < idle_min and not parked):
         cod = "blocked" if recent_block else "busy"
     else:

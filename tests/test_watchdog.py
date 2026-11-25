@@ -176,6 +176,16 @@ watchdog(lab, m)
 assert wait_marker(m) and open(m).read() == "next job", "Stop 4 min old must wake Cod: " + log(lab)
 
 
+# 11b. owner 2026-11-25 16:35: the LAST event being a SubagentStop (Cod went quiet after its sub-agent finished) counts as waiting too
+lab = mklab(); m = os.path.join(lab, "m11b.txt")
+pkg(lab, "running", "353-t-198-a.md"); pkg(lab, "inbox", "356-t-156-b.md", "next job b")
+act = os.path.join(lab, "logs", "cod-activity.jsonl")
+open(act, "w").write(json.dumps({"ts": time.time() - 4 * 60, "event": "SubagentStop", "pkg": "353-t-198-a", "blocked": False}) + "\n"); old(act, 4)
+for n_ in ("agent-console-session.json", "agent-console-tokens.json"):
+    open(os.path.join(lab, "logs", n_), "w").write("{}"); old(os.path.join(lab, "logs", n_), 4)
+watchdog(lab, m)
+assert wait_marker(m) and open(m).read() == "next job b", "SubagentStop 4 min old must wake Cod: " + log(lab)
+
 # 12-15. OpenCode is woken the same way: packages for it wait in inbox, its heartbeat is stale -> one non-interactive `opencode run`
 def oc_pkg(lab, name="352-t-194.md"):
     open(os.path.join(lab, "relay", "inbox", name), "w").write("id: x\nworker: opencode\nneeds_mcp: no\ndo: oc job\n")
