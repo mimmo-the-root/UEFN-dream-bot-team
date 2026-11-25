@@ -1,0 +1,40 @@
+{
+  "responses": [
+    {
+      "tool": "EditorToolset/GetAssetClass",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "refused: arguments did not match. Schema echo: {\"type\":\"object\",\"properties\":{\"assetPath\":{\"type\":\"string\"}},\"required\":[\"assetPath\"]}"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "tool": "EditorToolset/GetDataTableRows",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "refused: arguments did not match. Schema echo: {\"type\":\"object\",\"properties\":{\"dataTable\":{\"type\":\"object\",\"properties\":{\"refPath\":{\"type\":\"string\"}},\"required\":[\"refPath\"]},\"rowNames\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"dataTable\"]}"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "tool": "ValkyrieToolset/CreateWidgetBlueprint",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "refused: arguments did not match. Schema echo: {\"type\":\"object\",\"properties\":{\"baseClass\":{\"type\":\"string\",\"enum\":[\"/Script/Engine.UserWidget\",\"/Script/Engine.Actor\"]},\"assetName\":{\"type\":\"string\"},\"assetPath\":{\"type\":\"string\"}},\"required\":[\"baseClass\",\"assetName\"]}"
+          }
+        ],
+        "isError": true
+      }
+    }
+  ]
+}

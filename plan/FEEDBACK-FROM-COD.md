@@ -45,3 +45,5 @@ DECISION OpenCode pkg-334: the command's GROUND RULES named T-167 for the roadma
 DECISION OpenCode pkg-334: update-my-profile.cmd has no .ps1 helper and its robocopy skill step cannot run on Linux, so the step was extracted into the cross-platform tool/copy-profile-skills.py and the .cmd now calls it; the test exercises that same helper.
 DECISION OpenCode pkg-334: the kit has pack folders but no local folder, so the test injects local/ and pack/ probe skills into a temporary copy of the kit tree; the printed count is compared with the kit's 97 SKILL.md files, and the measured baseline was 231/231 (the command's 217/217 is stale).
 COMMITTED pkg-334 r1/pkg-334 9034517 tests 232/232
+DECISION OpenCode pkg-347: the command cites 217/217 but the measured baseline is 246/247 (pre-existing test_release_order active-order mismatch), and the golden set is a checked-in offline MCP fixture (tool list, refused-call schema echo, old-name recipes, safe values, expected names); ratchet against the measured baseline.
+COMMITTED pkg-347 r1/pkg-347 11de5a15acde60b6f4a0d16c15d496f3cc410bbb tests 247/248

@@ -1,0 +1,21 @@
+{
+  "by_arg": {
+    "logCategory": "LogTemp",
+    "maxEntries": 5,
+    "maxDepth": 1,
+    "assetPath": "/Engine/BasicShapes/Cube",
+    "assetPaths": ["/Engine/BasicShapes/Cube"],
+    "folderPath": "/Engine/BasicShapes",
+    "name": "Cube",
+    "dataTable": {"refPath": "/Engine/DataTables/DT_Probe.DT_Probe"},
+    "rowNames": ["Row_1"],
+    "baseClass": "/Script/Engine.UserWidget",
+    "assetName": "W_T180_Probe",
+    "verbosity": "Log"
+  },
+  "by_tool": {
+    "EditorToolset/GetDataTableRows": {
+      "dataTable": {"refPath": "/Engine/DataTables/DT_Probe.DT_Probe"}
+    }
+  }
+}

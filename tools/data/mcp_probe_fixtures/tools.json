@@ -1,0 +1,138 @@
+{
+  "tools": [
+    {
+      "name": "ConsoleToolset/GetLogEntries",
+      "description": "Reads log entries.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "logCategory": {"type": "string", "enum": ["LogTemp", "LogVerse"]},
+          "maxEntries": {"type": "integer", "default": 10}
+        },
+        "required": ["logCategory"]
+      },
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "ConsoleToolset/GetLogCategories",
+      "description": "Lists log categories.",
+      "inputSchema": {"type": "object", "properties": {}, "required": []},
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "ConsoleToolset/GetVerbosity",
+      "description": "Reads the verbosity of one log category.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {"logCategory": {"type": "string"}},
+        "required": ["logCategory"]
+      },
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "EditorToolset/GetAssetClass",
+      "description": "Reads the class of one asset.",
+      "inputSchema": {"type": "object"},
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "EditorToolset/GetAssetTags",
+      "description": "Reads the tags of one asset.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {"assetPath": {"type": "string"}},
+        "required": ["assetPath"]
+      },
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "EditorToolset/GetReferencers",
+      "description": "Lists assets that reference one asset.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "assetPath": {"type": "string"},
+          "maxDepth": {"type": "integer", "default": 1}
+        },
+        "required": ["assetPath"]
+      },
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "EditorToolset/FindAssets",
+      "description": "Finds assets by name in one folder.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "folderPath": {"type": "string"},
+          "name": {"type": "string"}
+        },
+        "required": ["folderPath", "name"]
+      },
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "EditorToolset/GetCurrentLevel",
+      "description": "Reads the current level name.",
+      "inputSchema": {"type": "object", "properties": {}, "required": []},
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "EditorToolset/GetSelectedAssets",
+      "description": "Lists selected assets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {"assetPaths": {"type": "array", "items": {"type": "string"}}},
+        "required": []
+      },
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "EditorToolset/GetDataTableRows",
+      "description": "Reads rows of one data table.",
+      "inputSchema": {"type": "object"},
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "EditorToolset/GetDataTableRowNames",
+      "description": "Lists row names of one data table.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dataTable": {"type": "object", "properties": {"refPath": {"type": "string"}}, "required": ["refPath"]}
+        },
+        "required": ["dataTable"]
+      },
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "ValkyrieToolset/CreateWidgetBlueprint",
+      "description": "Creates a widget blueprint.",
+      "inputSchema": {"type": "object"},
+      "annotations": {"readOnlyHint": false}
+    },
+    {
+      "name": "ConsoleToolset/SetVerbosity",
+      "description": "Changes log verbosity.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "logCategory": {"type": "string"},
+          "verbosity": {"type": "string", "enum": ["Log", "Warning"]}
+        },
+        "required": ["logCategory", "verbosity"]
+      },
+      "annotations": {"readOnlyHint": false}
+    },
+    {
+      "name": "EditorToolset/DeleteAsset",
+      "description": "Deletes an asset.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {"assetPath": {"type": "string"}},
+        "required": ["assetPath"]
+      },
+      "annotations": {"readOnlyHint": false}
+    }
+  ]
+}
