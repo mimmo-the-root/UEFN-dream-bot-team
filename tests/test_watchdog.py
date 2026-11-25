@@ -295,4 +295,14 @@ open(os.path.join(lab, "relay", "running", "364-t-219.md"), "w").write("id: x\nw
 oc_heartbeat(lab, 20)
 watchdog_oc(lab, m); time.sleep(0.3)
 assert "requeued" not in log(lab) and not os.path.exists(m), "OpenCode quiet 20 min inside a package: leave it"
+
+# 22. two watchdog processes at the same moment (the guardian and another caller both ran at 18:47 and the second one requeued what the first had just started)
+lab = mklab(); m = os.path.join(lab, "m22.txt")
+pkg(lab, "inbox", "356-t-156-a.md", "job")
+open(os.path.join(lab, "logs", "watchdog.lock"), "w").write(str(time.time()))   # another run is in progress
+watchdog(lab, m); time.sleep(0.3)
+assert not os.path.exists(m) and not os.path.exists(os.path.join(lab, "logs", "watchdog.log")), "a second concurrent run must do nothing"
+os.utime(os.path.join(lab, "logs", "watchdog.lock"), (time.time() - 600, time.time() - 600))   # a stale lock (crashed run) is taken over
+watchdog(lab, m)
+assert wait_marker(m), "stale lock must not block: " + log(lab)
 print("test_watchdog: ok")

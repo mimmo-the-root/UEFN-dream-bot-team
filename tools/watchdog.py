@@ -422,11 +422,26 @@ def main(argv=None):
     ap.add_argument("--stall-min", type=int, default=60, help="minutes without Cod activity before the next package is started in parallel (the slow one stays in running/)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
+    lock = os.path.join(a.lab, "logs", "watchdog.lock")
+    try:
+        os.makedirs(os.path.dirname(lock), exist_ok=True)
+        if os.path.exists(lock) and time.time() - mtime(lock) < 120:
+            print("watchdog: another run is in progress")
+            return 0
+        with open(lock, "w") as f:
+            f.write(str(time.time()))
+    except OSError:
+        pass
     try:
         action, cod = run(a.lab, a.run_cmd, a.idle_min, a.dry_run, stall_min=a.stall_min, oc_cmd=a.oc_cmd, oc_storage=a.oc_storage)
         print("%s | cod=%s" % (action, cod))
     except Exception as e:
         print("watchdog error: %s" % str(e)[:200])
+    finally:
+        try:
+            os.remove(lock)
+        except OSError:
+            pass
     return 0
 
 
