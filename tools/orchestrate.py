@@ -37,7 +37,7 @@ def parse_roadmap(path):
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) < 8:
             raise ValueError("row T-%s has %d cells" % (m.group(1), len(cells)))
-        rows.append({"id": int(m.group(1)), "status": cells[-6], "release": cells[-3],
+        rows.append({"id": int(m.group(1)), "status": cells[-6].split(" - ")[0].strip(), "release": cells[-3],
                      "text": line, "idx": len(rows)})
     if not rows:
         raise ValueError("no task rows")
@@ -69,7 +69,9 @@ def plan_run(lab):
     rows = parse_roadmap(os.path.join(lab, "docs", "ROADMAP.md"))
     by_id = {r["id"]: r for r in rows}
     releases = sorted({r["release"] for r in rows if r["release"]}, key=rel_key)
-    active = next((r["release"] for r in rows if r["status"].lower() == "in progress"), None)
+    # Active release: the lowest-numbered release with an "In progress" task, else the lowest with a
+    # "To do" task (not the first row in file order, which picks a later release when a task was moved there).
+    active = next((rel for rel in releases if any(r["release"] == rel and r["status"].lower() == "in progress" for r in rows)), None)
     if not active:
         active = next((rel for rel in releases if any(r["release"] == rel and r["status"].lower() == "to do" for r in rows)), None)
     relay = os.path.join(lab, "relay")
@@ -256,7 +258,11 @@ def main(argv=None):
         os.makedirs(os.path.join(relay, d), exist_ok=True)
         shutil.move(os.path.join(relay, s, f), os.path.join(relay, d, f))
     integ = run_integrate(args, lab)
-    release = release_step(repo, lab, logline) if p["ready"] else ""
+    # Run the release step once per release: the READY line in FEEDBACK-FROM-COD.md is the marker
+    # (the guardian calls this script many times a minute; a wiki rebuild every call is a waste).
+    fb0 = os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md")
+    seen = bool(p["ready"]) and ("RELEASE %s READY" % p["ready"]) in (read(fb0).split("\n") if os.path.isfile(fb0) else [])
+    release = release_step(repo, lab, logline) if p["ready"] and not seen else ""
     body = section_body(p, now, integ, release)
     update_status(os.path.join(lab, "plan", "STATUS.md"), body)
     if p["ready"]:

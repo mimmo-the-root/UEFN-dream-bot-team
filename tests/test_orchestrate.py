@@ -141,6 +141,16 @@ class T(unittest.TestCase):
         self.assertEqual(r.returncode, 0)
         self.assertIn("integrate: ok", r.stdout)
 
+    def test_status_with_note_is_still_recognised(self):
+        # Real roadmap rows carry a note after the status ("To do - planned ...", "Done - merged ...").
+        rows = [row(1, "Done - merged abc123 gate PASS"), row(2, "To do - planned 2026-11-25; waits for R13")]
+        lab = make_lab(rows, [("002-t-002-next.md", "001", "no")], inbox=["001-t-001-old.md"])
+        r = run(lab)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("release=P0-R1", open(os.path.join(lab, "logs", "orchestrator.log")).read())
+        self.assertEqual(ls(lab, "done"), ["001-t-001-old.md"])
+        self.assertEqual(ls(lab, "inbox"), ["002-t-002-next.md"])  # dependency done: next package promoted
+
 
 if __name__ == "__main__":
     unittest.main()
