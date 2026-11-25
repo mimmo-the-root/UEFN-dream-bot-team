@@ -265,7 +265,7 @@ def events(claude_dir, now, since):
 
 def _has_open_relay_task(claude_dir):
     """Check if there are any running relay tasks (open .md files in running/ directory)."""
-    rl = os.path.join(claude_dir, ".claude", "relay", "running")
+    rl = os.path.join(claude_dir, "relay", "running")
     if not os.path.isdir(rl):
         return False
     running_files = glob.glob(os.path.join(rl, "*.md"))
@@ -396,6 +396,39 @@ def worker_alerts(claude_dir, now, todo, inprog):
     return out
 
 
+def _get_agent_use_window(claude_dir):
+    """agents.inuse_window in kit-settings.json: seconds an agent without a heartbeat or open task still counts as in use (default 1800)."""
+    try:
+        with open(os.path.join(claude_dir, "config", "kit-settings.json"), "r", encoding="utf-8") as f:
+            v = json.load(f).get("agents", {}).get("inuse_window", 1800)
+        return int(v) if int(v) > 0 else 1800
+    except Exception:
+        return 1800
+
+
+def agents_inuse(ev, now, window=1800, has_open_task=False):
+    """Per agent: {"in_use": bool, "last": epoch of its last activity}. An agent whose newest start has no later stop is in use while it started
+    within `window`, OR its track shows a heartbeat (any event newer than `window`), OR a relay task is open. Otherwise it only shows its last activity."""
+    out = {}
+    track_last = {}
+    for e in ev:
+        track_last[e["track"]] = max(track_last.get(e["track"], 0), e["t"])
+    for e in ev:
+        m = re.match(r"^(start|stop) (\S+):", e.get("text") or "")
+        if not m or e["node"] != "agents":
+            continue
+        name = m.group(2)
+        o = out.setdefault(name, {"in_use": False, "last": 0, "_open": False, "_track": e["track"]})
+        o["last"] = max(o["last"], e["t"])
+        o["_open"] = m.group(1) == "start"
+        o["_track"] = e["track"]
+    for o in out.values():
+        recent = now - o["last"] < window
+        beat = now - track_last.get(o.pop("_track"), 0) < window
+        o["in_use"] = bool(o.pop("_open") and (recent or beat or has_open_task))
+    return out
+
+
 def node_badges(claude_dir, reg, ev, now):
     rl = os.path.join(claude_dir, "relay")
     window = _get_agent_inuse_window(claude_dir)
@@ -468,7 +501,8 @@ def payload(claude_dir, since=21600, now=None, map_path=None):
     window = _get_agent_inuse_window(claude_dir)
     has_open_task = _has_open_relay_task(claude_dir)
     return {"map": load_map(map_path), "now": now, "window": since, "registry": reg,
-            "tracks": tracks(ev, now, window=window, has_open_task=has_open_task), "nodes": node_badges(claude_dir, reg, ev, now)}
+            "tracks": tracks(ev, now, window=window, has_open_task=has_open_task),
+            "agents_inuse": agents_inuse(ev, now, _get_agent_use_window(claude_dir), has_open_task), "nodes": node_badges(claude_dir, reg, ev, now)}
 
 
 if __name__ == "__main__":

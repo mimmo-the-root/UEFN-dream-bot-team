@@ -58,8 +58,9 @@ _DEFAULTS = {
         "release_token_budget": 0,
     },
     "agents": {
-        "description": "Agent limits. max_parallel = agents the relay planner runs at once (1-6, default 3). tier_by_task_kind = model tier per kind of task (T0 free local, T1 free cloud, T2 cheap paid, T3 strong paid). lab_permission_block = true keeps the Lab permission block (T-085) on.",
+        "description": "Agent limits. max_parallel = agents the relay planner runs at once (1-6, default 3). inuse_window = seconds an agent without a heartbeat or open task still counts as in use (default 1800). tier_by_task_kind = model tier per kind of task (T0 free local, T1 free cloud, T2 cheap paid, T3 strong paid). lab_permission_block = true keeps the Lab permission block (T-085) on.",
         "max_parallel": 3,
+        "inuse_window": 1800,
         "tier_by_task_kind": {"default": "T2", "plan": "T3", "code": "T2", "test": "T1", "docs": "T1", "review": "T2", "research": "T1"},
         "lab_permission_block": True,
     },

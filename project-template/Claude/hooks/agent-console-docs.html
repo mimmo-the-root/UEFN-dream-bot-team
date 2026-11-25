@@ -3048,7 +3048,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   var KEYS=["debug.exchange_log","debug.problems_log","debug.pending_tests","debug.task_status_log","debug.router_error_log","debug.safety_samples","debug.all_off","debug.max_lines",
     "routing.mode","routing.safety_check","routing.free_accept_edits","routing.spread","routing.chain",
     "budget.weekly_used_pct","budget.warn_pct","budget.throttle_pct","budget.block_pct","budget.release_token_budget",
-    "agents.max_parallel","agents.tier_by_task_kind","agents.tier_by_task_kind.default","agents.tier_by_task_kind.plan","agents.tier_by_task_kind.code","agents.tier_by_task_kind.test","agents.tier_by_task_kind.docs","agents.tier_by_task_kind.review","agents.tier_by_task_kind.research","agents.lab_permission_block",
+    "agents.max_parallel","agents.inuse_window","agents.tier_by_task_kind","agents.tier_by_task_kind.default","agents.tier_by_task_kind.plan","agents.tier_by_task_kind.code","agents.tier_by_task_kind.test","agents.tier_by_task_kind.docs","agents.tier_by_task_kind.review","agents.tier_by_task_kind.research","agents.lab_permission_block",
     "console.language","console.palette","console.page_size",
     "skills.enabled","skills.disabled","skills.learn_mode","skills.second_brain",
     "pipeline.enabled","pipeline.interval_min","pipeline.components"];
@@ -3067,7 +3067,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     "debug.all_off":["false","true"]
   };
   var NUM={"debug.max_lines":[1,100000,1],"budget.warn_pct":[0,100,1],"budget.throttle_pct":[0,100,1],"budget.block_pct":[0,100,1],
-    "budget.release_token_budget":[0,100000000,1],"agents.max_parallel":[1,6,1],"console.page_size":[5,200,1]};
+    "budget.release_token_budget":[0,100000000,1],"agents.max_parallel":[1,6,1],"agents.inuse_window":[60,86400,60],"console.page_size":[5,200,1]};
   var LIST={"routing.chain":1,"skills.enabled":1};
   var LABEL={"false":"off","true":"on"};
   DBG.forEach(function(f){ENUM["debug."+f]=["off","errors","full"];});
