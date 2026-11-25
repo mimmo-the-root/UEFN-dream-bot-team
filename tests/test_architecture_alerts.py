@@ -58,6 +58,19 @@ if "token" not in al: bad.append("frozen token counters must alert: %r" % al)
 hb[-1]["tokens_in"] = 150   # moved 1 minute ago
 open(os.path.join(d, "plan", "telemetry", "events.jsonl"), "w").write("\n".join(json.dumps(r) for r in hb))
 if nodes(d)["opencode"].get("alert"): bad.append("counters moved a minute ago: no alert")
+# 4d. owner 2026-11-25 18:46: nobody is working, so nothing may look active (a package sitting in running/ is not activity)
+d = lab(cod_age=40 * 60)
+open(os.path.join(d, "relay", "running", "356-t-156.md"), "w").write("worker: cod\n")
+open(os.path.join(d, "relay", "running", "364-t-219.md"), "w").write("worker: opencode\n")
+for f_ in ("356-t-156.md", "364-t-219.md"):
+    os.utime(os.path.join(d, "relay", "running", f_), (now - 40 * 60, now - 40 * 60))   # claimed 40 minutes ago
+hb = [{"event": "worker_heartbeat", "ts": iso(now - m * 60), "worker": "opencode", "cmd": "364", "provider": "opencode", "model": "big-pickle", "tokens_in": 100, "tokens_out": 5} for m in (30, 25, 20, 15, 10, 5, 1)]
+open(os.path.join(d, "plan", "telemetry", "events.jsonl"), "w").write("\n".join(json.dumps(r) for r in hb))
+pl = a.payload(d, now=now)
+if any(t["state"] == "active" for t in pl["tracks"] if t["id"].startswith("cmd-")): bad.append("tracks of idle workers must not be active: %r" % [(t["id"], t["state"]) for t in pl["tracks"]])
+if pl["nodes"]["cod"].get("active") or pl["nodes"]["opencode"].get("active"): bad.append("idle workers must not light up")
+if pl["nodes"]["opencode"]["badge"].startswith("working") or pl["nodes"]["opencode"].get("live"): bad.append("frozen tokens are not 'working': %r" % pl["nodes"]["opencode"]["badge"])
+if pl["nodes"]["free"].get("live"): bad.append("frozen heartbeats are not a model in use now")
 # 5. agents and skills in use now come from cod-activity rows
 n = nodes(lab(cod_age=10, extra=[{"ts": now - 20, "event": "PostToolUse", "tool": "Task", "agent": "verse-dev", "pkg": "1"},
                                   {"ts": now - 5, "event": "PostToolUse", "tool": "Skill", "skill": "superpowers:test-driven-development", "pkg": "1"},

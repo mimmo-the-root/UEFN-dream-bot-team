@@ -160,6 +160,23 @@ def _relay_header(path):
     return h
 
 
+def opencode_last_progress(claude_dir):
+    """Epoch of the last time OpenCode's token counters moved (heartbeats written by the watchdog repeat the same numbers while it is frozen), 0 = never."""
+    last, prev = 0, None
+    for r in _jsonl(os.path.join(claude_dir, "plan", "telemetry", "events.jsonl"), 1500):
+        if r.get("event") != "worker_heartbeat" or r.get("worker") != "opencode":
+            continue
+        t, cur = _epoch_iso(r.get("ts", "")), (r.get("tokens_in"), r.get("tokens_out"))
+        if t and (prev is None or cur != prev or cur == (None, None)):
+            last = max(last, t)
+        prev = cur
+    return last
+
+
+def cod_last_activity(claude_dir):
+    return max([r.get("ts") for r in _jsonl(os.path.join(claude_dir, "logs", "cod-activity.jsonl"), 80) if isinstance(r.get("ts"), (int, float))] or [0])
+
+
 def events(claude_dir, now, since):
     ev = []
     t0 = now - since
@@ -169,6 +186,7 @@ def events(claude_dir, now, since):
             ev.append({"t": int(t), "node": node, "track": track, "text": text[:160], "title": title, "executor": executor})
 
     logs = os.path.join(claude_dir, "logs")
+    real_last = {"cod": cod_last_activity(claude_dir), "opencode": opencode_last_progress(claude_dir)}
     alias = {}
     for ln in _tail_lines(os.path.join(logs, "task-status.log"), 600):
         m = re.match(r"(\S+ \S+) (T-\d+) -> (.*)", ln)
@@ -205,7 +223,8 @@ def events(claude_dir, now, since):
             elif state == "running":
                 add(t, "relay", tr, "command " + cid + " picked up", title, ex)
                 add(t + 1, wn, tr, ex + " works on " + cid, title, ex)
-                add(now, wn, tr, "working", title, ex)
+                if real_last.get(wn, 0) >= t:   # "working" only at the moment the worker really did something
+                    add(real_last[wn], wn, tr, "working", title, ex)
             elif state == "done":
                 add(t, "relay", tr, "command " + cid + " closed", title, ex)
             elif state == "outbox":
@@ -285,7 +304,7 @@ def tracks(ev, now, window=180, has_open_task=None):
         last = es[-1]["t"]
         age = now - last
         # Active if: has recent activity within window OR has an open relay task
-        is_active = age < window or (has_open_task is not None and has_open_task)
+        is_active = age < window   # a package sitting in running/ is NOT activity (owner 2026-11-25: idle workers lit up the whole map)
         title = next((e["title"] for e in reversed(es) if e["title"]), tid)
         ex = next((e["executor"] for e in reversed(es) if e["executor"] and e["executor"] != "Roadmap"), "") or next((e["executor"] for e in reversed(es) if e["executor"]), "")
         out.append({"id": tid, "title": title, "executor": ex, "first": es[0]["t"], "last": last,
@@ -301,7 +320,7 @@ def live_models(claude_dir, now, window=600):
     """Providers and models really in use right now, from the worker heartbeats in plan/telemetry/events.jsonl.
     Row: {"event":"worker_heartbeat","ts":ISO,"worker":"opencode","cmd":"330","provider":"nvidia","model":"minimax-m3.1","free":true,"tokens_in":N,"tokens_out":N,"tokens_cache":N};
     a {"event":"worker_end","worker","cmd"} row closes that worker's command. A model is live when its newest heartbeat is at most `window` seconds old."""
-    latest = {}
+    latest, moved, prevtok = {}, {}, {}
     for r in _jsonl(os.path.join(claude_dir, "plan", "telemetry", "events.jsonl"), 1500):
         ev, t = r.get("event"), _epoch_iso(r.get("ts", ""))
         if not t:
@@ -310,12 +329,17 @@ def live_models(claude_dir, now, window=600):
             for k in [k for k, v in latest.items() if v["worker"] == r.get("worker") and v["cmd"] == str(r.get("cmd", ""))]:
                 del latest[k]
         elif ev == "worker_heartbeat" and r.get("provider"):
-            latest[(r.get("worker"), r.get("provider"), r.get("model"))] = {
+            key = (r.get("worker"), r.get("provider"), r.get("model"))
+            tok = (r.get("tokens_in"), r.get("tokens_out"))
+            if key not in prevtok or tok != prevtok[key] or tok == (None, None):
+                moved[key] = t           # counters moved (or none reported): a real sign of work
+            prevtok[key] = tok
+            latest[key] = {
                 "worker": r.get("worker") or "?", "provider": r.get("provider"), "model": r.get("model") or "?", "cmd": str(r.get("cmd", "")),
                 "free": (r.get("free") is not False) and str(r.get("provider")) not in ("anthropic", "claude-plan"), "t": t, "tokens_in": r.get("tokens_in") or 0, "tokens_out": r.get("tokens_out") or 0, "tokens_cache": r.get("tokens_cache") or 0}
     out = []
-    for v in latest.values():
-        if 0 <= now - v["t"] <= window:
+    for k, v in latest.items():
+        if 0 <= now - v["t"] <= window and now - moved.get(k, v["t"]) <= 300:   # heartbeat fresh AND tokens moved in the last 5 min
             v = dict(v); v["age"] = int(now - v["t"]); out.append(v)
     ft = {}
     try:
