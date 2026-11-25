@@ -10,7 +10,7 @@ Why: Cod and OpenCode work fast and alone, and twice a stale copy or an unreview
 ## The path of one change
 1. Package branch, with its own tests; `python tests/run_all.py` before the commit.
 2. Planner reads the diff (file list first), then cherry-picks onto stable.
-3. Gate: full suite, `tools/check_gate_rules.py`, `tools/check_parity.py`, `tools/check_done_reachable.py`, `docs_lint`. The number of passing steps must not go down against `plan/gate-baseline.json` (T-157 enforces it).
+3. Gate: full suite, `tools/check_gate_rules.py`, `tools/check_parity.py`, `tools/check_done_reachable.py`, `docs_lint`. The number of passing steps must not go down against `plan/gate-baseline.json` (T-157 enforces it). Before cutting a release the planner reads the promoted lessons in `docs/RELEASE-LESSONS.md` (the relay plan prints them as `release_lessons`).
 4. Only then the roadmap row becomes Done, with `--gate-pass` and the sha.
 5. A release is a local tag on a stable commit that passed the gate, the parity check and the owner-PC smoke (T-158). Rollback = go back to the previous tag.
 6. A GitHub Release is cut by the owner from a tag, never from a branch head. The planner prepares the notes from `docs/RELEASE-CONTRACT.md` and the smoke result.

@@ -53,3 +53,5 @@ DECISION OpenCode pkg-349: "scratch-level flag" means --scratch-level or MCP_BAT
 COMMITTED pkg-349 r1/pkg-349 37ae44d4c0e1cad450461dd878f34e93dc2a1cf7 tests 247/248
 DECISION OpenCode pkg-350: stall exit applies only while a relay package is active; "flat" means the done count and last COMMITTED line unchanged for three cycles, and a repeat means the same failed step twice with an unchanged relay fingerprint; this worktree already had 246/247 before edits because test_release_order disagrees with the shipped release order.
 COMMITTED pkg-350 r1/pkg-350 3e3729d tests 247/248
+DECISION OpenCode pkg-351: rejections are JSONL rows with a reason field; a reason seen twice is promoted idempotently into docs/RELEASE-LESSONS.md, and a reason naming an existing gate safety rule gets a CHECK marker enforced by check_gate_rules.py without generating code, while relay_plan.py (named in the acceptance) prints those lessons for the planner; the worktree baseline was 246/247 before any edit (test_release_order.py order assertion fails) and that one unrelated failure stays untouched.
+COMMITTED pkg-351 r1/pkg-351 10f03d0 tests 247/248
