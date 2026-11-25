@@ -16,11 +16,15 @@ one. Only one guardian per lab can supervise: a lock file with the pid is create
 and a second supervisor exits at once; a stale lock from a dead pid is reclaimed. Built-in component commands that point
 at an absolute .py outside the project or the kit are ignored in favour of the kit tool, and a missing script is
 reported as one clear skipped line instead of a failing rc=2 cycle.
+A stalled package (in running for more than 60 minutes, the same failure twice with nothing changed, or a flat
+progress metric for three cycles) is moved back to inbox with a stall_note line; the guardian stops with status
+"stalled" and reports the reason instead of staying silent.
 Logs: LAB/logs/pipeline-guardian.log and LAB/logs/pipeline-guardian.json (heartbeat).
 Stdlib only. No live LLM, no MCP, no pushes.
 """
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -37,6 +41,11 @@ DEFAULT_COMPONENTS = ["orchestrate", "watchdog", "pm_routine", "dc_auto", "brain
 OPTIONAL = ("dc_auto", "brain_hot_update")
 STEP_TIMEOUT = 900
 LOCK_FILE = "pipeline-guardian.lock"
+STALL_MIN = 60
+REPEAT_CYCLES = 2
+FLAT_CYCLES = 3
+STALL_STATE_FILE = "pipeline-guardian-stalls.json"
+STALL_NOTE = "stall_note"
 
 
 def lab_dir(lab=None):
@@ -113,6 +122,184 @@ def read_lock(lab):
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def read_text(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def write_text(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def digest(text):
+    return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:12]
+
+
+def stall_state_path(lab):
+    return os.path.join(lab, "logs", STALL_STATE_FILE)
+
+
+def read_stall_state(lab):
+    try:
+        with open(stall_state_path(lab), encoding="utf-8") as f:
+            state = json.load(f)
+        return state if isinstance(state, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_stall_state(lab, state):
+    try:
+        path = stall_state_path(lab)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(state, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        os.replace(tmp, path)
+    except OSError:
+        pass
+
+
+def file_fingerprint(path):
+    try:
+        st = os.stat(path)
+        with open(path, "rb") as f:
+            content = hashlib.sha256(f.read()).hexdigest()[:12]
+        return "%d-%d-%s" % (st.st_size, int(st.st_mtime), content)
+    except OSError:
+        return ""
+
+
+def relay_files(lab, folder, suffix=".md"):
+    d = os.path.join(lab, "relay", folder)
+    try:
+        return sorted(n for n in os.listdir(d) if n.endswith(suffix) and os.path.isfile(os.path.join(d, n)))
+    except OSError:
+        return []
+
+
+def last_committed_line(lab):
+    for line in reversed(read_text(os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md")).splitlines()):
+        if "COMMITTED" in line:
+            return " ".join(line.split())[:200]
+    return ""
+
+
+def relay_fingerprint(lab):
+    parts = []
+    for folder, suffix in (("inbox", ".md"), ("running", ".md"), ("done", ".md"), ("outbox", ".result.md")):
+        for name in relay_files(lab, folder, suffix):
+            parts.append("%s/%s=%s" % (folder, name, file_fingerprint(os.path.join(lab, "relay", folder, name))))
+    parts.append("feedback=" + last_committed_line(lab))
+    return digest("|".join(parts))
+
+
+def progress_fingerprint(lab):
+    return digest("%d done|%d results|%s" % (len(relay_files(lab, "done")),
+                                             len(relay_files(lab, "outbox", ".result.md")),
+                                             last_committed_line(lab)))
+
+
+def failed_results(results):
+    return [r for r in results if r.get("result") != "ok"]
+
+
+def failure_fingerprint(results):
+    failed = failed_results(results)
+    if not failed:
+        return ""
+    return digest("|".join("%s=%s" % (r.get("name", ""), r.get("result", "")) for r in failed))
+
+
+def failure_summary(results):
+    return ", ".join("%s %s" % (r.get("name", ""), r.get("result", "")) for r in failed_results(results))[:200]
+
+
+def append_stall_note(path, message):
+    line = "%s: %s" % (STALL_NOTE, " ".join(str(message).split())[:240])
+    lines = read_text(path).splitlines()
+    if any(ln.strip() == line for ln in lines):
+        return False
+    while lines and not lines[-1].strip():
+        lines.pop()
+    lines.append(line)
+    write_text(path, "\n".join(lines) + "\n")
+    return True
+
+
+def requeue_stalled(lab, names, reason, cycle, log):
+    """Move stalled packages from running back to inbox; note packages already in inbox in place."""
+    running, inbox = os.path.join(lab, "relay", "running"), os.path.join(lab, "relay", "inbox")
+    message = "stall exit: %s; requeued to inbox by the pipeline guardian (cycle %d)" % (reason, cycle)
+    moved, noted = [], []
+    for name in names:
+        src, dst = os.path.join(running, name), os.path.join(inbox, name)
+        if os.path.isfile(src):
+            append_stall_note(src, message)
+            if os.path.exists(dst):
+                log("cycle %d | STALL | %s already in inbox, left both files" % (cycle, name))
+                continue
+            os.makedirs(inbox, exist_ok=True)
+            os.replace(src, dst)
+            moved.append(name)
+        elif os.path.isfile(dst):
+            append_stall_note(dst, message)
+            noted.append(name)
+    return moved, noted
+
+
+def check_stall(lab, cycle, results, now=None, logger=None):
+    """Stop the guardian when the queue is stuck; return the report or None when all is well."""
+    now = time.time() if now is None else now
+    log = logger or (lambda message: append_log(lab, message))
+    state = read_stall_state(lab)
+    signature = relay_fingerprint(lab)
+    progress = progress_fingerprint(lab)
+    failure = failure_fingerprint(results)
+    inbox, running = relay_files(lab, "inbox"), relay_files(lab, "running")
+    active = bool(inbox or running)
+    reasons, stale = [], []
+    for name in running:
+        try:
+            age = (now - os.path.getmtime(os.path.join(lab, "relay", "running", name))) / 60.0
+        except OSError:
+            continue
+        if age > STALL_MIN:
+            stale.append(name)
+            reasons.append("package %s in running %d min (limit %d)" % (name, int(age), STALL_MIN))
+    repeat = 1 if failure else 0
+    if active and failure and failure == state.get("failure") and signature == state.get("signature"):
+        repeat = int(state.get("repeat", 0) or 0) + 1
+    if active and repeat >= REPEAT_CYCLES:
+        reasons.append("same failure in %d cycles with nothing changed (%s)" % (repeat, failure_summary(results)))
+    flat = 1
+    if active and progress == state.get("progress") and signature == state.get("signature"):
+        flat = int(state.get("flat", 0) or 0) + 1
+    if active and flat >= FLAT_CYCLES:
+        reasons.append("progress metric flat for %d cycles" % flat)
+    new_state = {"cycle": cycle, "signature": signature, "progress": progress, "failure": failure,
+                 "repeat": repeat, "flat": flat, "last_check": now, "active": active}
+    if not reasons:
+        new_state.update({"stalled": False, "reason": "", "requeued": [], "noted": []})
+        write_stall_state(lab, new_state)
+        return None
+    reason = "; ".join(reasons)
+    targets = stale or running[:1] or inbox[:1]
+    moved, noted = requeue_stalled(lab, targets, reason, cycle, log)
+    log("cycle %d | STALL | %s | requeued %s%s" % (cycle, reason, ",".join(moved) or "none",
+                                                  (" noted " + ",".join(noted)) if noted else ""))
+    new_state.update({"stalled": True, "reason": reason, "last_stall": now, "repeat": 0, "flat": 0,
+                      "requeued": moved, "noted": noted})
+    write_stall_state(lab, new_state)
+    return {"reason": reason, "requeued": moved, "noted": noted, "targets": targets}
 
 
 def acquire_lock(lab):
@@ -327,6 +514,8 @@ def status_text(lab):
             lock = read_lock(lab)
             if pid_alive(lock.get("pid")):
                 lines.append("A guardian holds the single-process lock (pid %s); this one will not start cycles." % lock["pid"])
+        if hb.get("status") == "stalled":
+            lines.append("Pipeline guardian stopped on a stall: %s" % str(hb.get("stall") or hb.get("reason") or "see the log")[:200])
         lines.append("Interval: %d minute(s)." % interval)
         lines.append("Log: %s" % log_path(lab))
     return "\n".join(lines)
@@ -353,10 +542,15 @@ def once(lab):
         print("Pipeline is disabled (pipeline.enabled is false).")
         return 0
     results = run_cycle(lab, 1, components)
-    write_heartbeat(lab, {"pid": os.getpid(), "cycle": 1, "interval_min": interval,
-                          "status": "idle", "steps": results})
+    stall = check_stall(lab, 1, results)
+    heartbeat = {"pid": os.getpid(), "cycle": 1, "interval_min": interval,
+                 "status": "idle", "steps": results}
+    if stall:
+        heartbeat.update({"status": "stalled", "stall": stall["reason"], "requeued": stall["requeued"]})
+    write_heartbeat(lab, heartbeat)
     failed = sum(1 for r in results if r["result"] != "ok")
-    print("Pipeline cycle finished: %d step(s), %d failed." % (len(results), failed))
+    print("Pipeline cycle finished: %d step(s), %d failed.%s" % (
+        len(results), failed, (" STALL: " + stall["reason"]) if stall else ""))
     return 0
 
 
@@ -390,8 +584,14 @@ def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, cl
             except Exception as e:
                 results = []
                 append_log(lab, "cycle %d error: %s" % (cycle, type(e).__name__))
-            write_heartbeat(lab, {"pid": os.getpid(), "cycle": cycle, "interval_min": interval,
-                                  "status": "idle", "steps": results})
+            stall = check_stall(lab, cycle, results, now=clock(), logger=lambda m: append_log(lab, m))
+            heartbeat = {"pid": os.getpid(), "cycle": cycle, "interval_min": interval,
+                         "status": "idle", "steps": results}
+            if stall:
+                heartbeat.update({"status": "stalled", "stall": stall["reason"], "requeued": stall["requeued"]})
+            write_heartbeat(lab, heartbeat)
+            if stall:
+                return "stalled"
             found = disk_version()
             if newer_version(found):
                 append_log(lab, "hot update: file has %s, running %s: exiting for ensure-pipeline" % (found, VERSION))
