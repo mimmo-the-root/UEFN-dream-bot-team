@@ -281,6 +281,17 @@
         ]
       },
       {
+        "_comment": "Skill read log (T-160): a Read hook records one line in Claude/logs/skill-reads.jsonl for every SKILL.md, with only the skill folder name, the track key and the time. Other files are ignored; the hook never blocks a read.",
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/skill_read_log.py\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
         "_comment": "Feeds the optional real-time Agent Console's 'Tokens this session' stat (experimental/best-effort — see agent-console-tokens.ps1's own header for details and caveats). Deliberately has NO matcher, so it fires after every tool call, not just subagent ones — token usage happens on every turn. Reads incrementally so this stays cheap even in a long session. Safe to remove if you don't use the console.",
         "hooks": [
           {

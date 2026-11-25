@@ -45,6 +45,12 @@ try:
     open(os.path.join(cd, "relay", "inbox", "314-t-135-lint.md"), "w").write("id: pkg-314\nworker: cod\n")
     iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 20))
     open(os.path.join(cd, "logs", "agent-console.jsonl"), "w").write(json.dumps({"ts": iso, "event": "start", "agent": "coder", "desc": "x"}) + "\n")
+    skill_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now + 1))
+    skill_rows = [
+        {"ts": skill_iso, "event": "skill_read", "skill": "verse-patterns", "track": "cmd-313"},
+        {"ts": skill_iso, "event": "skill_read", "skill": "verse-patterns", "track": "cmd-314"},
+    ]
+    open(os.path.join(cd, "logs", "skill-reads.jsonl"), "w").write("".join(json.dumps(r) + "\n" for r in skill_rows))
     p = ad.payload(cd, since=3600, now=now, map_path=os.path.join(HOOKS, "architecture.json"))
     r = p["registry"]
     checks.append(("registry lists the agents of the folder", [a["name"] for a in r["agents"]] == ["coder", "second-brain-scout"] or {"coder", "second-brain-scout"} <= {a["name"] for a in r["agents"]}))
@@ -58,6 +64,8 @@ try:
     checks.append(("the queued command is its own track starting at the planner", ids_t["cmd-314"]["path"][:2] == ["planner", "relay"]))
     checks.append(("agent events make a session track on the agents node", "agents" in ids_t["session"]["path"]))
     checks.append(("node badges count the relay folders", p["nodes"]["relay"]["badge"] == "1 queued · 1 running"))
+    checks.append(("the track lists the skill that was read", ids_t["cmd-313"]["skills_read"] == ["verse-patterns"] and any(e["node"] == "skills" and "verse-patterns" in e["text"] for e in ids_t["cmd-313"]["events"])))
+    checks.append(("the skills node counts the reads", p["nodes"]["skills"]["badge"] == "1 skill · 2 reads"))
     checks.append(("every path node exists in the map", all(n in ids for t in p["tracks"] for n in t["path"])))
     empty = ad.payload(os.path.join(tmp, "nothing"), since=60, now=now, map_path=os.path.join(HOOKS, "architecture.json"))
     checks.append(("a folder without logs gives an empty but valid payload", empty["tracks"] == [] and "registry" in empty))
@@ -70,7 +78,7 @@ finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
 page = open(os.path.join(HOOKS, "agent-console-flow.html"), encoding="utf-8").read()
-for need in ('id="arch"', 'id="aTl"', 'id="aReg"', 'id="aFlows"', 'fetch("/architecture?window="', "Second brain"):
+for need in ('id="arch"', 'id="aTl"', 'id="aReg"', 'id="aFlows"', 'fetch("/architecture?window="', "Second brain", "Skills read", "skills_read"):
     checks.append(("page has " + need, need in page))
 checks.append(("page still has the shared header with the nine-page menu", page.count('href="agent-console-') >= 9 and "kit-header-unify" in page))
 checks.append(("old flow-of-flows scene is gone", 'id="uholder"' not in page and 'id="flow-station-rows"' not in page and "decisionHistory" not in page))

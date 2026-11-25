@@ -220,6 +220,10 @@ def events(claude_dir, now, since):
         add(t, "toolsets", "session", str(r.get("label", ""))[:60], "Claude Code session", "Cod")
     for r in _jsonl(os.path.join(logs, "explore-ledger.jsonl"), 800):
         add(_epoch_local((r.get("d", "") + " " + r.get("t", "")).strip()), "toolsets", "session", "%s.%s %s" % (r.get("toolset", ""), r.get("tool", ""), r.get("r", "")), "Claude Code session", "Cod")
+    for r in _jsonl(os.path.join(logs, "skill-reads.jsonl"), 2000):
+        skill = str(r.get("skill") or "?")[:80]
+        add(_epoch_iso(str(r.get("ts", ""))), "skills", str(r.get("track") or "session"),
+            "read " + skill + " skill", skill)
     # pipeline: orchestrator + guardian (collapse repeated lines)
     for fn, node in (("orchestrator.log", "orchestrator"), ("pipeline-guardian.log", "orchestrator")):
         prev = None
@@ -252,7 +256,8 @@ def tracks(ev, now):
         ex = next((e["executor"] for e in reversed(es) if e["executor"] and e["executor"] != "Roadmap"), "") or next((e["executor"] for e in reversed(es) if e["executor"]), "")
         out.append({"id": tid, "title": title, "executor": ex, "first": es[0]["t"], "last": last,
                     "state": "active" if age < 180 else ("recent" if age < 1800 else "closed"),
-                    "path": path[-14:], "events": es[-40:]})
+                    "path": path[-14:], "events": es[-40:],
+                    "skills_read": sorted({e["title"] for e in es if e["node"] == "skills" and e["title"]})})
     out.sort(key=lambda t: -t["last"])
     return out[:12]
 
@@ -323,6 +328,9 @@ def node_badges(claude_dir, reg, ev, now):
         "brain": reg["brain"]["status"][:28],
         "kit_repo": "v" + _read(os.path.join(claude_dir, "KIT-VERSION")).strip()[:12],
     }
+    reads = sum(1 for e in ev if e["node"] == "skills")
+    if reads:
+        b["skills"] = "%d skill · %d read%s" % (len(reg["skills"]), reads, "" if reads == 1 else "s")
     lm = live_models(claude_dir, now)
     oc = [v for v in lm if v["worker"] == "opencode"]
     fr = [v for v in lm if v["free"]]
