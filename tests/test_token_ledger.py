@@ -45,6 +45,33 @@ again = srv.ledger_poll_once(path, lambda: state(170, 0, 20, 0), "T-1")   # same
 assert again["total"] == {"paid": 70, "free": 20} and again["tasks"]["T-1"]["paid"] == 70
 assert srv.ledger_load(path)["tasks"]["T-1"]["paid"] == 70
 
+def cached_state(paid_in, paid_out, free_in, free_out, paid_cr, paid_cc, free_cr, free_cc):
+    return {"models": [
+        {"provider": "claude-plan", "model": "opus", "input": paid_in, "output": paid_out, "requests": 1,
+         "cache_read": paid_cr, "cache_creation": paid_cc},
+        {"provider": "groq", "model": "llama", "input": free_in, "output": free_out, "requests": 1,
+         "cache_read": free_cr, "cache_creation": free_cc},
+    ]}
+
+
+led2 = {}
+srv.ledger_apply(led2, cached_state(100, 10, 50, 5, 5, 1, 7, 2)["models"], "RELEASE-CLOSED", "P0-R12")
+srv.ledger_apply(led2, cached_state(160, 20, 80, 9, 6, 2, 9, 3)["models"], "RELEASE-CLOSED", "P0-R13")
+assert "RELEASE-CLOSED" not in led2["tasks"], led2
+assert led2["active_release"] == "P0-R13", led2
+assert led2["total"] == {"paid": 72, "free": 37}, led2
+assert led2["cache_total"] == {"paid": 2, "free": 3, "cache_read": 3, "cache_creation": 2}, led2
+assert led2["releases"]["P0-R13"] == {"paid": 72, "free": 37, "cache_read": 3, "cache_creation": 2}, led2
+
+roadmap = os.path.join(tempfile.mkdtemp(), "ROADMAP.md")
+with open(roadmap, "w", encoding="utf-8", newline="\n") as f:
+    f.write("| Task | What | Release | Status | Why | Owner | Where | Status |\n")
+    f.write("| --- | --- | --- | --- | --- | --- | --- | --- |\n")
+    f.write("| T-1 | x | Done | acc | P1 | P0-R12 | feature | src |\n")
+    f.write("| T-2 | x | To do | acc | P1 | P0-R13 | feature | src |\n")
+    f.write("| T-3 | x | To do | acc | P1 | P0-R14 | feature | src |\n")
+assert srv._active_release(roadmap) == "P0-R13", srv._active_release(roadmap)
+
 # router down: no crash, no change
 def boom():
     raise OSError("down")

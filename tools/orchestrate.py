@@ -6,8 +6,20 @@ Usage: python tools/orchestrate.py --lab LAB [--repo REPO] [--target release/ibr
 Exit 0 normally, 1 if the roadmap is locked or does not parse. Never pushes, tags or bumps a version."""
 import argparse, datetime, os, re, shlex, shutil, subprocess, sys, time
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+HOOKS = os.path.abspath(os.path.join(TOOLS, "..", "project-template", "Claude", "hooks"))
+for _p in (TOOLS, HOOKS):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import lab_permissions
+try:
+    import consumption_snapshot
+except ImportError:
+    consumption_snapshot = None
+try:
+    import telemetry_run
+except ImportError:
+    telemetry_run = None
 
 KEEP = 3
 STALE_MIN = 45
@@ -128,6 +140,75 @@ def check_stale_heartbeat(lab, logline, now=None):
     write(os.path.join(lab, "plan", "RESUME-opencode.md"), note)
     logline("opencode heartbeat stale %d min: wrote plan/RESUME-opencode.md (next package %s)" % (int(age), package))
     return "opencode stale %d min" % int(age)
+
+
+def consumption_step(lab, repo, logline, label="", force=False, now=None, script=None):
+    """Append a consumption snapshot: routine <=1/hour, always at release close."""
+    dest = os.path.join(lab, "plan", "telemetry", "consumption.jsonl")
+    if consumption_snapshot is None:
+        logline("consumption snapshot: module not installed")
+        return "consumption: unavailable"
+    if not force and not consumption_snapshot.due(dest, now):
+        return "consumption: skipped (hourly limit)"
+    clean = str(label or "").splitlines()[0][:40]
+    cmd = [sys.executable, script or os.path.join(TOOLS, "consumption_snapshot.py"),
+           "--lab", lab, "--repo", repo, "--label", clean]
+    if now is not None:
+        cmd += ["--now", str(now)]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=60, encoding="utf-8", errors="replace")
+    except (OSError, subprocess.TimeoutExpired):
+        logline("consumption snapshot: failed to run script")
+        return "consumption: failed"
+    if r.returncode != 0:
+        logline("consumption snapshot: rc=%d %s" % (r.returncode, ((r.stderr or r.stdout).strip())[:200]))
+        return "consumption: failed rc=%d" % r.returncode
+    logline("consumption snapshot: %s label=%s" % ("forced" if force else "routine", clean or "none"))
+    return "consumption: ok label=%s" % (clean or "none")
+
+
+def _result_agent(lab, name):
+    """Agent-file basename from the matching result note; never a personal path."""
+    result = os.path.join(lab, "relay", "outbox", name[:-3] + ".result.md")
+    if not os.path.isfile(result):
+        return ""
+    for line in read(result).splitlines():
+        m = re.search(r"agent file used:\s*([A-Za-z0-9_-]+)", line, re.I)
+        if m:
+            return m.group(1)
+        m = re.search(r"agent file:\s*(?:.*[/\\])?([A-Za-z0-9_-]+)\.md", line, re.I)
+        if m:
+            return m.group(1)
+    return ""
+
+
+def telemetry_step(lab, moves, logline, ledger=None, state=None, now=None):
+    """One runs.jsonl row per finished relay command, including Cod, OpenCode and background agents."""
+    dest = os.path.join(lab, "plan", "telemetry", "runs.jsonl")
+    if telemetry_run is None:
+        return "telemetry: unavailable"
+    written = []
+    for src, dst, name in moves:
+        if dst != "done":
+            continue
+        path = os.path.join(lab, "relay", "done", name)
+        worker = header(path, "worker").lower() or "cod"
+        if worker not in telemetry_run.WORKERS:
+            worker = "cod"
+        agent = _result_agent(lab, name) or header(path, "agent") or worker
+        try:
+            t0 = os.path.getmtime(path)
+        except OSError:
+            t0 = time.time() if now is None else now
+        t1 = time.time() if now is None else now
+        if t0 > t1:
+            t0 = max(0, t1 - 60)
+        row = telemetry_run.record_worker_run(worker, name[:-3], t0, t1, agent=agent,
+                                              path=dest, ledger=ledger, state=state if state is not None else {})
+        if row:
+            written.append(worker)
+            logline("telemetry: run row cmd=%s worker=%s agent=%s" % (name[:-3], worker, agent))
+    return "telemetry: %d run row(s) %s" % (len(written), ",".join(sorted(set(written))) or "none")
 
 
 def plan_run(lab):
@@ -318,19 +399,24 @@ def main(argv=None):
             print("would move %s: %s -> %s" % (f, s, d))
         print("would run integrate" if (args.integrate_cmd or (args.integrate_cmd is None and os.path.isfile(os.path.join(kit, "integrate.py")))) else "integrate: not installed")
         if p["ready"]:
-            print("would rebuild kit wiki and protect the vault raw folder")
+            print("would rebuild kit wiki, append a forced consumption snapshot and protect the vault raw folder")
+        else:
+            print("would append a consumption snapshot if the last one is older than 1 hour")
         print(section_body(p, now, "integrate: (dry run)"))
         return 0
     for s, d, f in p["moves"]:
         os.makedirs(os.path.join(relay, d), exist_ok=True)
         shutil.move(os.path.join(relay, s, f), os.path.join(relay, d, f))
+    telemetry_step(lab, p["moves"], logline)
     integ = run_integrate(args, lab)
     op_stall = check_stale_heartbeat(lab, logline)
     # Run the release step once per release: the READY line in FEEDBACK-FROM-COD.md is the marker
     # (the guardian calls this script many times a minute; a wiki rebuild every call is a waste).
     fb0 = os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md")
     seen = bool(p["ready"]) and ("RELEASE %s READY" % p["ready"]) in (read(fb0).split("\n") if os.path.isfile(fb0) else [])
-    release = release_step(repo, lab, logline) if p["ready"] and not seen else ""
+    release_force = bool(p["ready"]) and not seen
+    release = release_step(repo, lab, logline) if release_force else ""
+    consumption_step(lab, repo, logline, label=(p["ready"] if release_force else p["active"]), force=release_force)
     body = section_body(p, now, integ, release, op_stall)
     update_status(os.path.join(lab, "plan", "STATUS.md"), body)
     if p["ready"]:

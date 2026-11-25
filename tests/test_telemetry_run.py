@@ -37,6 +37,40 @@ class Tests(unittest.TestCase):
             self.assertEqual(len(lines), 3)
             self.assertEqual(json.loads(lines[0])["old"], 1)
 
+    def test_worker_rows_for_cod_opencode_and_background_agent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "runs.jsonl")
+            first = T.record_worker_run("cod", "341-t-204-cod", T0, T0 + 60, agent="coder",
+                                        ledger=LEDGER, state={}, path=path)
+            second = T.record_worker_run("opencode", "341-t-204-opencode", T0, T0 + 60, agent="coder",
+                                         ledger=LEDGER, state={}, path=path)
+            again = T.record_worker_run("opencode", "341-t-204-opencode", T0, T0 + 60, agent="coder",
+                                        ledger=LEDGER, state={}, path=path)
+            rows, bad = T.read_rows(path)
+            self.assertIsNone(again)
+            self.assertEqual(bad, 0)
+            self.assertEqual([r["worker"] for r in rows], ["cod", "opencode"])
+            self.assertEqual([r["agent"] for r in rows], ["coder", "coder"])
+            self.assertTrue(all(r["cmd"] and r["model"] == "nvidia/x" for r in rows))
+            self.assertIsNotNone(first)
+            self.assertIsNotNone(second)
+
+    def test_corrupt_runs_lines_are_ignored_and_quarantined(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "runs.jsonl")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write('{"src":"telemetry_run","old":1}\nnot json\n[]\n{"src":"telemetry_run","old":2}\n')
+            rows, bad = T.read_rows(path)
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(bad, 2)
+            self.assertEqual(T.repair_runs(path), 2)
+            with open(path, encoding="utf-8") as f:
+                self.assertEqual(len(f.read().splitlines()), 2)
+            with open(path + ".corrupt", encoding="utf-8") as f:
+                self.assertEqual(len(f.read().splitlines()), 2)
+            T.append_row(T.build_row("coder", "sonnet", T0, T0 + 60, "done", ledger=LEDGER, state={}), path)
+            self.assertEqual(len(T.read_rows(path)[0]), 3)
+
     def test_row_never_alias_or_agent_as_model(self):
         row = T.build_row("coder", "sonnet", T0, T0 + 60, "done", ledger=LEDGER, state={})
         self.assertNotIn(row["model"], ("coder", "sonnet", "haiku", "opus", "general-purpose"))
