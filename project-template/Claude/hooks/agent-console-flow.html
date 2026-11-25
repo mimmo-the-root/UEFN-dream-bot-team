@@ -522,8 +522,9 @@ function renderReg(){
   var R=P.registry||{},tabs=[["agents","Agents",(R.agents||[]).length],["skills","Skill",(R.skills||[]).length],["hooks","Hook",(R.hooks||[]).length],["mcp","MCP",(R.toolsets||[]).length],["providers","Provider",(R.providers||[]).length],["commands","Commands",(R.commands||[]).length],["brain","Second brain",""]];
   $("aRegTabs").innerHTML=tabs.map(function(t){return'<button data-r="'+t[0]+'"'+(t[0]===regTab?' class="on"':"")+'>'+t[1]+(t[2]!==""?" "+t[2]:"")+'</button>';}).join("");
   Array.prototype.forEach.call($("aRegTabs").children,function(b){b.addEventListener("click",function(){regTab=b.getAttribute("data-r");renderReg();});});
-  var h="",inuse={};
-  (P.tracks||[]).forEach(function(t){t.events.forEach(function(e){var m=/^(start|stop) (\S+):/.exec(e.text||"");if(m&&P.now-e.t<1800)inuse[m[2]]=m[1]==="start";});});
+  var h="",inuse={},ai=P.agents_inuse||{};
+  Object.keys(ai).forEach(function(k){inuse[k]=!!ai[k].in_use;});
+  function lastAct(n){var a=ai[n];if(!a||!a.last)return"";var m=Math.max(0,Math.round((P.now-a.last)/60));return"last activity "+(m<1?"now":m<120?m+" min ago":Math.round(m/60)+" h ago");}
   function item(c,on,name,sub,cnt){return'<div class="a-ri" style="--cx:'+c+'"><i class="dot'+(on?" on":"")+'"></i><div style="min-width:0"><b>'+esc(name)+'</b><span>'+esc(sub||"")+'</span></div><div class="cnt">'+esc(cnt==null?"":cnt)+'</div></div>';}
   if(regTab==="agents")(R.agents||[]).forEach(function(a){h+=item(KC.agent,!!inuse[a.name],a.name,(a.where||[]).join("+")+" · "+(a.desc||""),inuse[a.name]?"in use":"");});
   if(regTab==="skills")(R.skills||[]).forEach(function(a){h+=item(KC.skill,false,a.name,a.desc,"");});

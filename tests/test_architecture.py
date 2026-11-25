@@ -68,6 +68,17 @@ try:
     checks.append(("router calls from the router home become task tracks", "task-T-159" in ids_t and ids_t["task-T-159"]["router_calls"] == 1))
     checks.append(("the router node counts calls in the window", p["nodes"]["router"]["badge"] == "2 calls"))
     checks.append(("every path node exists in the map", all(n in ids for t in p["tracks"] for n in t["path"])))
+    # T-161: long-running agent with a heartbeat is in use, idle one shows its last activity
+    ev2 = [{"t": now - 7200, "node": "agents", "track": "s1", "text": "start longrun: x"},
+           {"t": now - 20, "node": "router", "track": "s1", "text": "router call"},
+           {"t": now - 7000, "node": "agents", "track": "s2", "text": "start idle: x"},
+           {"t": now - 6900, "node": "agents", "track": "s2", "text": "stop idle: x"}]
+    ai = ad.agents_inuse(ev2, now, 1800, False)
+    checks.append(("agent started 2h ago with a recent heartbeat is in use", ai["longrun"]["in_use"] is True))
+    checks.append(("idle agent is not in use and keeps its last activity", ai["idle"]["in_use"] is False and ai["idle"]["last"] == now - 6900))
+    checks.append(("agent without heartbeat past the window is not in use", ad.agents_inuse(ev2[:1], now, 1800, False)["longrun"]["in_use"] is False))
+    checks.append(("an open relay task keeps a started agent in use", ad.agents_inuse(ev2[:1], now, 1800, True)["longrun"]["in_use"] is True))
+    checks.append(("payload carries agents_inuse", "coder" in p["agents_inuse"]))
     empty_home = os.path.join(tmp, "empty-home")
     os.environ["HOME"] = os.environ["USERPROFILE"] = os.environ["DREAM_ROUTER_HOME"] = empty_home
     os.environ.pop("DREAM_ROUTER_CALLS", None)
