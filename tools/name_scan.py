@@ -41,7 +41,7 @@ TEXT_EXTENSIONS = frozenset({
     ".txt", ".yaml", ".yml", ".toml", ".css", ".xml", ".csv",
 })
 SKIP_DIRS = frozenset({
-    ".git", "plan", "logs", "_to_delete", "Claude outputs", "node_modules",
+    ".git", ".par", "plan", "logs", "_to_delete", "Claude outputs", "node_modules",
     "__pycache__", ".pytest_cache",
 })
 

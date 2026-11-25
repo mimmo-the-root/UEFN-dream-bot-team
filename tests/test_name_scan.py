@@ -33,6 +33,11 @@ with tempfile.TemporaryDirectory() as tmp:
     report = ns.scan(root)
     assert sorted({h["file"] for h in report["hits"]}) == ["page.html", "routing.md"], report
 
+    (root / ".par").mkdir()
+    (root / ".par" / "worktree.md").write_text(term, encoding="utf-8")
+    report = ns.scan(root)
+    assert sorted({h["file"] for h in report["hits"]}) == ["page.html", "routing.md"], report
+
 report = ns.scan(ns.ROOT)
 assert report["hits"] == [], ns.render(report)
 print("ok test_name_scan")

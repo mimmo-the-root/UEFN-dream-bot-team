@@ -11,6 +11,9 @@ try:
     os.remove(os.path.join(d, "a.md")); os.remove(os.path.join(d, ".mcp.json"))
     open(os.path.join(d, "ok.md"), "w").write("path C:\\Users\\<you>\\.claude and C:\\path\\to\\vault\n")
     assert run("privacy_scan.py", d).returncode == 0
+    par = os.path.join(d, ".par", "7"); os.makedirs(par)
+    open(os.path.join(par, "note.md"), "w").write("see C:\\Users\\" + "tester" + "\\x\n")
+    assert run("privacy_scan.py", d).returncode == 0
     sk = os.path.join(d, "skills", "my-skill"); os.makedirs(sk)
     open(os.path.join(sk, "SKILL.md"), "w").write("---\nname: wrong\ndescription: short\n---\nsee references/nope.md\n")
     r = run("validate_skills.py", os.path.join(d, "skills"))

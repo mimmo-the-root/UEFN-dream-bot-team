@@ -71,9 +71,11 @@ assert subprocess.run([sys.executable, hook], input=json.dumps({"hook_event_name
 print("ok screen line")
 
 # the package id must not be an OpenCode package: Cod's activity was filed under the newest running file even when it was OpenCode's (2026-11-25)
+import importlib.util
 import time as _t
-sys.path.insert(0, os.path.dirname(hook))
-import cod_activity as _ca
+_spec = importlib.util.spec_from_file_location("cod_activity", hook)
+_ca = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_ca)
 _lab = tempfile.mkdtemp(); _run = os.path.join(_lab, "relay", "running"); os.makedirs(_run)
 open(os.path.join(_run, "356-t-156.md"), "w").write("worker: cod\n")
 open(os.path.join(_run, "364-t-219.md"), "w").write("worker: opencode\n")

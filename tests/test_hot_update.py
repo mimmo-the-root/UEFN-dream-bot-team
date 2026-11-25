@@ -50,6 +50,7 @@ def make_env(tmp):
     logs = tmp / "Claude" / "logs"
     logs.mkdir(parents=True)
     env = dict(__import__("os").environ)
+    env.pop("CLAUDE_PROJECT_DIR", None)
     env["PYTHONIOENCODING"] = "utf-8"
     return hooks_dir, env
 

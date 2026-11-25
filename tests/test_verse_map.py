@@ -190,6 +190,8 @@ try:
     # the hook output must be ONE JSON object even when helpers print (a map exists): otherwise Claude Code drops the message
     os.remove(os.path.join(p2, "Claude", "docs", "map", "learned.json"))
     env = dict(os.environ, CLAUDE_PROJECT_DIR=p2, UEFN_KIT_TEMPLATE=os.path.join(d, "none"))
+    env.pop("CLAUDE_CODE_ENTRYPOINT", None)
+    env.pop("UEFN_KIT_HEADLESS", None)
     hook = subprocess.run([sys.executable, os.path.join(root, "project-template", "Claude", "hooks", "kit_sync.py")], capture_output=True, text=True, env=env)
     import json as _json
     out_json = _json.loads(hook.stdout); msg = out_json["systemMessage"]; assert "LEARN" in msg, hook.stdout
