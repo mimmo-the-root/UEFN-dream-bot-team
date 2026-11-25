@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Acceptance tests for hooks/hot_update.py"""
+import json
 import subprocess
 import sys
 import tempfile
@@ -65,6 +66,41 @@ def run(hooks_dir, env, args, cwd):
     return result
 
 
+def acceptance(tmp, env):
+    """T-209: the cache names the next package, holds all five sections and stays under 40 lines."""
+    lab = Path(tempfile.mkdtemp()) / "Claude"
+    for sub in ("hooks", "relay/inbox", "relay/running", "relay/outbox", "relay/done", "logs", "plan"):
+        (lab / sub).mkdir(parents=True, exist_ok=True)
+    (lab / "hooks" / "relay_plan.py").write_text(
+        "import json; print(json.dumps({'run_now': '338-t-209-hot-cache-resume.md', "
+        "'waiting': ['339-next.md: after 338'], 'active': ['337-t-170-a.md'], "
+        "'close': [], 'start': []}))\n", encoding="utf-8")
+    (lab / "plan.json").write_text(json.dumps({"items": [
+        {"id": "T-209", "status": "In progress - 30% - code", "needs_owner": False},
+        {"id": "T-208", "status": "Blocked - waiting for owner: editor", "needs_owner": True},
+        {"id": "T-207", "status": "To do - planned", "needs_owner": True},
+    ]}), encoding="utf-8")
+    (lab / "logs" / "task-status.log").write_text("".join(
+        "%s T-%03d -> Done gate PASS\n" % ("2026-11-25 10:00:00", n) for n in range(101, 107)), encoding="utf-8")
+    (lab / "plan" / "NUDGE.md").write_text(
+        "Release: P0-R13\nQUESTION: which model for the next trial?\nDECISION: HOT.md is read at every turn.\n",
+        encoding="utf-8")
+    r = subprocess.run([sys.executable, str(HOOK), "--lab", str(lab)], capture_output=True,
+                       text=True, env=env, cwd=str(lab.parent))
+    check("acceptance: hook exits 0 in fake lab", r.returncode == 0)
+    hot = lab / "plan" / "HOT.md"
+    content = hot.read_text(encoding="utf-8") if hot.exists() else ""
+    lines = content.splitlines()
+    check("acceptance: HOT.md under 40 lines", 0 < len(lines) <= 40)
+    check("acceptance: HOT.md names the next package", "DO NOW: run_now 338-t-209" in content)
+    for section in ("Blockers:", "Last 5 closed:", "Rules in force:", "Open questions:", "Tasks in flight:"):
+        check("acceptance: section %s" % section, section in content)
+    check("acceptance: only the last five closed tasks", "T-102" in content and "T-101" not in content)
+    check("acceptance: blocker and open question are carried", "waiting for owner" in content and "QUESTION:" in content)
+    worker = REPO_ROOT / "project-template" / "Claude" / "relay" / "OPENCODE-WORKER.md"
+    check("acceptance: OpenCode reads the cache at every poll", "plan/HOT.md" in worker.read_text(encoding="utf-8"))
+
+
 def main():
     tmp = Path(tempfile.mkdtemp())
     hooks_dir, env = make_env(tmp)
@@ -98,6 +134,8 @@ def main():
     # Test 6: hot_update.py survives a session restart (just call it again)
     r = run(hooks_dir, env, [], tmp)
     check("hot_update.py can be called twice", r.returncode == 0)
+
+    acceptance(tmp, env)
 
     print(f"\nPASS test_hot_update: {PASSED}/{PASSED + FAILED} cases")
     return 1 if FAILED else 0

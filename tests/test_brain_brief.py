@@ -40,6 +40,21 @@ try:
     r = run("after-edit", "not json"); ok(r.returncode == 0, "bad input never blocks")
     r = run("start", SECOND_BRAIN=os.path.join(home, "nowhere")); ok(r.returncode == 0 and r.stdout == "", "a path that is not a folder is treated as off")
 
+    # T-209: the HOT cache is injected at every turn, even while the vault is off
+    proj = tempfile.mkdtemp()
+    os.makedirs(os.path.join(proj, "Claude", "plan"))
+    hot = os.path.join(proj, "Claude", "plan", "HOT.md")
+    open(hot, "w", encoding="utf-8").write("\n".join("cached line %d" % n for n in range(60)) + "\n")
+    e = dict(os.environ, UEFN_HOME=home, CLAUDE_PROJECT_DIR=proj); e.pop("SECOND_BRAIN", None)
+    r = subprocess.run([sys.executable, B, "turn"], capture_output=True, text=True, env=e)
+    ok(r.returncode == 0 and "--- plan/HOT.md" in r.stdout, "turn prints the HOT cache with the vault off")
+    ok(len(r.stdout.splitlines()) <= 40, "turn prints at most 40 lines")
+    ok("cached line 38" in r.stdout and "cached line 39" not in r.stdout, "turn truncates the cache to 39 lines plus the header")
+    os.remove(hot)
+    r = subprocess.run([sys.executable, B, "turn"], capture_output=True, text=True, env=e)
+    ok(r.returncode == 0 and r.stdout == "", "turn is silent when the cache is absent")
+    shutil.rmtree(proj, ignore_errors=True)
+
     # Test brain_upkeep.py free mode
     r = run_upkeep("free", SECOND_BRAIN=vault)
     ok(r.returncode == 0, "brain_upkeep free mode returns 0")

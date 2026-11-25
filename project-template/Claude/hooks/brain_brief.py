@@ -4,10 +4,12 @@
   python brain_brief.py start        SessionStart hook: prints wiki/hot.md and how many raw sources wait to be ingested,
                                      runs daily free checks (links, dups, stats, status, clippings count).
   python brain_brief.py after-edit   PostToolUse hook (Edit|Write): when a page under <vault>/wiki was just written, runs the free checks
-                                     (broken links, quotes that are not in their raw file). Exit code 2 sends the problems back to Claude
-                                     in the same turn, so the page is fixed before the work moves on.
+                                      (broken links, quotes that are not in their raw file). Exit code 2 sends the problems back to Claude
+                                      in the same turn, so the page is fixed before the work moves on.
+  python brain_brief.py turn          UserPromptSubmit hook: prints plan/HOT.md (at most 40 lines) at EVERY turn for Cod, even while
+                                      the second brain is off. The cache is written by hooks/hot_update.py.
 
-The vault is $SECOND_BRAIN, else the "Second brain path" in ~/.claude/CLAUDE.md (rule 11). While that is still the placeholder, nothing happens.
+The vault is $SECOND_BRAIN, else the "Second brain path" in ~/.claude/CLAUDE.md (rule 11). While that is still the placeholder, the vault modes are silent; the turn cache is not.
 Everything is best effort: a failure here never blocks a session.
 """
 import json, os, re, subprocess, sys
@@ -76,6 +78,20 @@ def start():
     return 0
 
 
+def hot_turn():
+    """Inject the HOT plan cache at every Cod turn. Read-only, bounded, independent of the vault."""
+    project = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    path = os.path.join(project, "Claude", "plan", "HOT.md")
+    try:
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            lines = [line.rstrip("\r\n") for line in handle][:39]
+    except OSError:
+        return 0
+    if lines:
+        sys.stdout.write("--- plan/HOT.md (every turn) ---\n" + "\n".join(lines) + "\n")
+    return 0
+
+
 def after_edit():
     try:
         path = (json.load(sys.stdin).get("tool_input") or {}).get("file_path") or ""
@@ -100,6 +116,8 @@ def after_edit():
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    if mode == "turn":
+        sys.exit(hot_turn())
     try:
         V = vault()
         if not V or not os.path.isfile(CHECK) or mode not in ("start", "after-edit"):

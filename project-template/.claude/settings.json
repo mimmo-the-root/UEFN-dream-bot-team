@@ -366,7 +366,13 @@
     ],
     "UserPromptSubmit": [
       {
+        "_comment": "Cod reads the HOT plan cache at every turn (max 40 lines, written by hooks/hot_update.py from plan.json, relay_plan.py and task-status.log). Read-only, silent when HOT.md is absent, independent of the second brain.",
         "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/brain_brief.py\" turn",
+            "timeout": 10
+          },
           {
             "type": "command",
             "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/island_code_capture.py\"",
