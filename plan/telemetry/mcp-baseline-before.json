@@ -1,0 +1,544 @@
+{
+ "task": "T-172",
+ "date": "2026-11-25 23:57:12",
+ "editor": "UEFN open, project root_ai_lab (MCP answered all 60 calls; no connection error)",
+ "method": "data/mcp-golden.json (30 read-only recipes, branch r1/pkg-373) run live with tools/mcp_golden.py plan; placeholders filled with the live lab mount; calls sent through Claude/hooks/uefn_mcp.py call; answers judged with mcp_golden.py live",
+ "pass_as_written": {
+  "calls": 30,
+  "rejected": 13,
+  "answer_chars": 3071000,
+  "answer_tokens_est": 767750,
+  "largest": [
+   {
+    "id": "G30",
+    "chars": 2871529
+   },
+   {
+    "id": "G16",
+    "chars": 93453
+   },
+   {
+    "id": "G25",
+    "chars": 88135
+   }
+  ]
+ },
+ "pass_with_argument_names_fixed": {
+  "calls": 30,
+  "rejected": 10,
+  "answer_chars": 3070008,
+  "answer_tokens_est": 767502,
+  "largest": [
+   {
+    "id": "G30",
+    "chars": 2871529
+   },
+   {
+    "id": "G16",
+    "chars": 93453
+   },
+   {
+    "id": "G25",
+    "chars": 88135
+   }
+  ]
+ },
+ "tokens_console": {
+  "before_total": 160102847,
+  "after_total": 161037057,
+  "delta_total": 934210,
+  "before_output": 836618,
+  "delta_output": 3964,
+  "note": "console total before the first pass 22:54:46Z, after the second pass 22:56:42Z (both passes, 60 calls); the console counts every session of the machine, so the delta also holds other workers' work in the same 2 minutes; use answer_tokens_est as the per-set figure"
+ },
+ "findings": [
+  "13 of 30 calls are rejected as written: the recipes use snake_case argument names, the live tools want camelCase (assetPath, rootPath, dataTable, curveTable)",
+  "after fixing the names 10 are still rejected: 8 point at fixture assets (Assets_X/DT_X, NoSuchDT/CT) that do not exist in the lab, 1 needs bCaseSensitive (Grep), 1 more fixture; the editor answered every call",
+  "G30 ListTags returns 2,871,529 characters on its own (about 94% of the whole set); G25 ListFiles 88,135; G16 FindActors 93,453: these three need a filter or a script",
+  "judged live with the unwrapped returnValue: 21 of 30 pass; the 9 failures are exactly the rejected calls"
+ ],
+ "rows_as_written": [
+  {
+   "id": "G01",
+   "tool": "EditorToolset.AssetToolset.FindAssets",
+   "rejected": false,
+   "chars": 8571,
+   "sec": 1.75,
+   "head": "{\"returnValue\":[\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/GameFeatureData.GameFeatureData\",\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/WBP_McpTestFixture.WBP_McpTestFix"
+  },
+  {
+   "id": "G02",
+   "tool": "EditorToolset.AssetToolset.GetAssetClass",
+   "rejected": true,
+   "chars": 212,
+   "sec": 1.55,
+   "head": "Tool error: Function \"GetAssetClass\", input param \"assetPath\" is required by the function input schema Json, but is missing from the incoming function input par"
+  },
+  {
+   "id": "G03",
+   "tool": "EditorToolset.AssetToolset.GetAssetTags",
+   "rejected": true,
+   "chars": 212,
+   "sec": 1.66,
+   "head": "Tool error: Function \"GetAssetTags\", input param \"assetPath\" is required by the function input schema Json, but is missing from the incoming function input para"
+  },
+  {
+   "id": "G04",
+   "tool": "EditorToolset.AssetToolset.Exists",
+   "rejected": false,
+   "chars": 21,
+   "sec": 1.68,
+   "head": "{\"returnValue\":false}"
+  },
+  {
+   "id": "G05",
+   "tool": "EditorToolset.AssetToolset.IsDirty",
+   "rejected": true,
+   "chars": 212,
+   "sec": 1.66,
+   "head": "Tool error: Function \"IsDirty\", input param \"assetPath\" is required by the function input schema Json, but is missing from the incoming function input params Js"
+  },
+  {
+   "id": "G06",
+   "tool": "EditorToolset.AssetToolset.GetDependencies",
+   "rejected": true,
+   "chars": 212,
+   "sec": 1.66,
+   "head": "Tool error: Function \"GetDependencies\", input param \"assetPath\" is required by the function input schema Json, but is missing from the incoming function input p"
+  },
+  {
+   "id": "G07",
+   "tool": "EditorToolset.AssetToolset.GetReferencers",
+   "rejected": true,
+   "chars": 212,
+   "sec": 1.67,
+   "head": "Tool error: Function \"GetReferencers\", input param \"assetPath\" is required by the function input schema Json, but is missing from the incoming function input pa"
+  },
+  {
+   "id": "G08",
+   "tool": "EditorToolset.AssetToolset.ListFolders",
+   "rejected": true,
+   "chars": 212,
+   "sec": 1.66,
+   "head": "Tool error: Function \"ListFolders\", input param \"rootPath\" is required by the function input schema Json, but is missing from the incoming function input params"
+  },
+  {
+   "id": "G09",
+   "tool": "EditorToolset.DataTableToolset.ListRows",
+   "rejected": true,
+   "chars": 212,
+   "sec": 1.67,
+   "head": "Tool error: Function \"ListRows\", input param \"dataTable\" is required by the function input schema Json, but is missing from the incoming function input params J"
+  },
+  {
+   "id": "G10",
+   "tool": "EditorToolset.DataTableToolset.GetSchema",
+   "rejected": true,
+   "chars": 212,
+   "sec": 1.67,
+   "head": "Tool error: Function \"GetSchema\", input param \"dataTable\" is required by the function input schema Json, but is missing from the incoming function input params "
+  },
+  {
+   "id": "G11",
+   "tool": "EditorToolset.CurveTableToolset.ListRows",
+   "rejected": true,
+   "chars": 212,
+   "sec": 1.66,
+   "head": "Tool error: Function \"ListRows\", input param \"curveTable\" is required by the function input schema Json, but is missing from the incoming function input params "
+  },
+  {
+   "id": "G12",
+   "tool": "ConsoleToolset.LogsToolset.GetLogEntries",
+   "rejected": false,
+   "chars": 94,
+   "sec": 1.74,
+   "head": "{\"returnValue\":[\"[2026.11.25-22.55.07:770][ 63]LogModelContextProtocol: Listing tools (858)\"]}"
+  },
+  {
+   "id": "G13",
+   "tool": "EditorToolset.EditorAppToolset.GetContentBrowserPath",
+   "rejected": false,
+   "chars": 55,
+   "sec": 1.63,
+   "head": "{\"returnValue\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380\"}"
+  },
+  {
+   "id": "G14",
+   "tool": "EditorToolset.EditorAppToolset.GetSelectedActors",
+   "rejected": false,
+   "chars": 120,
+   "sec": 1.64,
+   "head": "{\"returnValue\":[{\"refPath\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.GridPlane2\"}]}"
+  },
+  {
+   "id": "G15",
+   "tool": "EditorToolset.EditorAppToolset.GetSelectedAssets",
+   "rejected": false,
+   "chars": 18,
+   "sec": 1.67,
+   "head": "{\"returnValue\":[]}"
+  },
+  {
+   "id": "G16",
+   "tool": "EditorToolset.LevelToolset.FindActors",
+   "rejected": false,
+   "chars": 93453,
+   "sec": 1.67,
+   "head": "{\"returnValue\":[{\"guid\":\"C0C3E371-40CA-C83F-9D1E-E194C0683B79\",\"nativeClass\":{\"refPath\":\"/Script/FortniteGame.FortWorldSettings\"},\"class\":{\"refPath\":\"/Script/Fo"
+  },
+  {
+   "id": "G17",
+   "tool": "EditorToolset.LevelToolset.GetFolders",
+   "rejected": false,
+   "chars": 288,
+   "sec": 1.67,
+   "head": "{\"returnValue\":[\"DemoDisplay\",\"DemoDisplay/RoundManager\",\"Devices\",\"Devices/Pen\",\"Devices/Players\",\"Devices/Round\",\"Devices/Spawners\",\"Environment\",\"Environment"
+  },
+  {
+   "id": "G18",
+   "tool": "EditorToolset.LevelToolset.GetCurrentLevel",
+   "rejected": false,
+   "chars": 67,
+   "sec": 1.68,
+   "head": "{\"returnValue\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab\"}"
+  },
+  {
+   "id": "G19",
+   "tool": "EditorToolset.ActorToolset.GetLabel",
+   "rejected": true,
+   "chars": 74,
+   "sec": 1.64,
+   "head": "Tool error: Parameter error: None is not valid value for property 'Actor'."
+  },
+  {
+   "id": "G20",
+   "tool": "EditorToolset.ActorToolset.GetTags",
+   "rejected": true,
+   "chars": 74,
+   "sec": 1.66,
+   "head": "Tool error: Parameter error: None is not valid value for property 'Actor'."
+  },
+  {
+   "id": "G21",
+   "tool": "EditorToolset.ActorToolset.GetActorTransform",
+   "rejected": true,
+   "chars": 74,
+   "sec": 1.68,
+   "head": "Tool error: Parameter error: None is not valid value for property 'Actor'."
+  },
+  {
+   "id": "G22",
+   "tool": "ValkyrieFortniteToolset.DeviceToolset.ListDeviceAssets",
+   "rejected": false,
+   "chars": 610,
+   "sec": 1.69,
+   "head": "{\"returnValue\":[{\"displayName\":\"PID_CP_Devices_CreativeButton\",\"assetPath\":{\"refPath\":\"/CR_Legacy/Playsets/PID_CP_Devices_CreativeButton.PID_CP_Devices_Creative"
+  },
+  {
+   "id": "G23",
+   "tool": "ValkyrieToolset.EntityToolset.FindEntities",
+   "rejected": false,
+   "chars": 325,
+   "sec": 1.64,
+   "head": "{\"returnValue\":[{\"entity\":{\"refPath\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.LevelEntity.LevelEntity.simulation_entity_ik"
+  },
+  {
+   "id": "G24",
+   "tool": "ValkyrieToolset.EntityToolset.ListEntityClasses",
+   "rejected": false,
+   "chars": 5106,
+   "sec": 1.68,
+   "head": "{\"returnValue\":[{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Entity.entity\"},\"className\":\"entity\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/09e4e8d3-"
+  },
+  {
+   "id": "G25",
+   "tool": "VerseToolset.VerseToolset.ListFiles",
+   "rejected": false,
+   "chars": 88135,
+   "sec": 2.22,
+   "head": "{\"returnValue\":[{\"name\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/--help\",\"type\":\"Directory\"},{\"name\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/--help/Claude\",\"type\":"
+  },
+  {
+   "id": "G26",
+   "tool": "VerseToolset.VerseToolset.Grep",
+   "rejected": true,
+   "chars": 212,
+   "sec": 1.66,
+   "head": "Tool error: Function \"Grep\", input param \"bRegex\" is required by the function input schema Json, but is missing from the incoming function input params Json.\nFu"
+  },
+  {
+   "id": "G27",
+   "tool": "ValkyrieFortniteToolset.SessionToolset.GetSessionStatus",
+   "rejected": false,
+   "chars": 30,
+   "sec": 1.67,
+   "head": "{\"returnValue\":\"Disconnected\"}"
+  },
+  {
+   "id": "G28",
+   "tool": "UMGToolSet.UMGToolSet.GetWidgetClassInfo",
+   "rejected": false,
+   "chars": 218,
+   "sec": 1.67,
+   "head": "{\"returnValue\":{\"widgetClass\":{\"refPath\":\"/Script/UMG.Overlay\"},\"bIsPanel\":true,\"category\":\"Panel\",\"description\":\"Allows widgets to be stacked on top of each ot"
+  },
+  {
+   "id": "G29",
+   "tool": "UMGToolSet.UMGToolSet.ListWidgetBlueprints",
+   "rejected": false,
+   "chars": 18,
+   "sec": 1.66,
+   "head": "{\"returnValue\":[]}"
+  },
+  {
+   "id": "G30",
+   "tool": "GameplayTagsToolset.GameplayTagsToolset.ListTags",
+   "rejected": false,
+   "chars": 2871529,
+   "sec": 2.19,
+   "head": "{\"returnValue\":[\"(GamAthena\",\"(GamAthena.Quests\",\"(GamAthena.Quests.S25\",\"(GamAthena.Quests.S25.Conversations\",\"(GamAthena.Quests.S25.Conversations.Turk\",\"(GamA"
+  }
+ ],
+ "rows_fixed": [
+  {
+   "id": "G01",
+   "tool": "EditorToolset.AssetToolset.FindAssets",
+   "rejected": false,
+   "chars": 8571,
+   "sec": 1.96,
+   "head": "{\"returnValue\":[\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/GameFeatureData.GameFeatureData\",\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/WBP_McpTestFixture.WBP_McpTestFix"
+  },
+  {
+   "id": "G02",
+   "tool": "EditorToolset.AssetToolset.GetAssetClass",
+   "rejected": true,
+   "chars": 95,
+   "sec": 1.54,
+   "head": "Tool error: Asset or folder does not exist: /09e4e8d3-83f9-4ee0-9777-072ed3984380/Assets_X/DT_X"
+  },
+  {
+   "id": "G03",
+   "tool": "EditorToolset.AssetToolset.GetAssetTags",
+   "rejected": true,
+   "chars": 95,
+   "sec": 1.67,
+   "head": "Tool error: Asset or folder does not exist: /09e4e8d3-83f9-4ee0-9777-072ed3984380/Assets_X/DT_X"
+  },
+  {
+   "id": "G04",
+   "tool": "EditorToolset.AssetToolset.Exists",
+   "rejected": false,
+   "chars": 21,
+   "sec": 1.67,
+   "head": "{\"returnValue\":false}"
+  },
+  {
+   "id": "G05",
+   "tool": "EditorToolset.AssetToolset.IsDirty",
+   "rejected": true,
+   "chars": 85,
+   "sec": 1.66,
+   "head": "Tool error: Asset does not exist: /09e4e8d3-83f9-4ee0-9777-072ed3984380/Assets_X/DT_X"
+  },
+  {
+   "id": "G06",
+   "tool": "EditorToolset.AssetToolset.GetDependencies",
+   "rejected": true,
+   "chars": 95,
+   "sec": 1.67,
+   "head": "Tool error: Asset or folder does not exist: /09e4e8d3-83f9-4ee0-9777-072ed3984380/Assets_X/DT_X"
+  },
+  {
+   "id": "G07",
+   "tool": "EditorToolset.AssetToolset.GetReferencers",
+   "rejected": true,
+   "chars": 95,
+   "sec": 1.68,
+   "head": "Tool error: Asset or folder does not exist: /09e4e8d3-83f9-4ee0-9777-072ed3984380/Assets_X/DT_X"
+  },
+  {
+   "id": "G08",
+   "tool": "EditorToolset.AssetToolset.ListFolders",
+   "rejected": true,
+   "chars": 90,
+   "sec": 1.67,
+   "head": "Tool error: Asset or folder does not exist: /09e4e8d3-83f9-4ee0-9777-072ed3984380/Assets_X"
+  },
+  {
+   "id": "G09",
+   "tool": "EditorToolset.DataTableToolset.ListRows",
+   "rejected": true,
+   "chars": 133,
+   "sec": 1.69,
+   "head": "Tool error: Parameter error: /09e4e8d3-83f9-4ee0-9777-072ed3984380/NoSuchDT.NoSuchDT is not valid DataTable for property 'DataTable'."
+  },
+  {
+   "id": "G10",
+   "tool": "EditorToolset.DataTableToolset.GetSchema",
+   "rejected": true,
+   "chars": 133,
+   "sec": 1.65,
+   "head": "Tool error: Parameter error: /09e4e8d3-83f9-4ee0-9777-072ed3984380/NoSuchDT.NoSuchDT is not valid DataTable for property 'DataTable'."
+  },
+  {
+   "id": "G11",
+   "tool": "EditorToolset.CurveTableToolset.ListRows",
+   "rejected": true,
+   "chars": 135,
+   "sec": 1.68,
+   "head": "Tool error: Parameter error: /09e4e8d3-83f9-4ee0-9777-072ed3984380/NoSuchCT.NoSuchCT is not valid CurveTable for property 'CurveTable'."
+  },
+  {
+   "id": "G12",
+   "tool": "ConsoleToolset.LogsToolset.GetLogEntries",
+   "rejected": false,
+   "chars": 94,
+   "sec": 1.7,
+   "head": "{\"returnValue\":[\"[2026.11.25-22.56.10:532][252]LogModelContextProtocol: Listing tools (858)\"]}"
+  },
+  {
+   "id": "G13",
+   "tool": "EditorToolset.EditorAppToolset.GetContentBrowserPath",
+   "rejected": false,
+   "chars": 55,
+   "sec": 1.61,
+   "head": "{\"returnValue\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380\"}"
+  },
+  {
+   "id": "G14",
+   "tool": "EditorToolset.EditorAppToolset.GetSelectedActors",
+   "rejected": false,
+   "chars": 120,
+   "sec": 1.66,
+   "head": "{\"returnValue\":[{\"refPath\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.GridPlane2\"}]}"
+  },
+  {
+   "id": "G15",
+   "tool": "EditorToolset.EditorAppToolset.GetSelectedAssets",
+   "rejected": false,
+   "chars": 18,
+   "sec": 1.67,
+   "head": "{\"returnValue\":[]}"
+  },
+  {
+   "id": "G16",
+   "tool": "EditorToolset.LevelToolset.FindActors",
+   "rejected": false,
+   "chars": 93453,
+   "sec": 1.69,
+   "head": "{\"returnValue\":[{\"guid\":\"C0C3E371-40CA-C83F-9D1E-E194C0683B79\",\"nativeClass\":{\"refPath\":\"/Script/FortniteGame.FortWorldSettings\"},\"class\":{\"refPath\":\"/Script/Fo"
+  },
+  {
+   "id": "G17",
+   "tool": "EditorToolset.LevelToolset.GetFolders",
+   "rejected": false,
+   "chars": 288,
+   "sec": 1.66,
+   "head": "{\"returnValue\":[\"DemoDisplay\",\"DemoDisplay/RoundManager\",\"Devices\",\"Devices/Pen\",\"Devices/Players\",\"Devices/Round\",\"Devices/Spawners\",\"Environment\",\"Environment"
+  },
+  {
+   "id": "G18",
+   "tool": "EditorToolset.LevelToolset.GetCurrentLevel",
+   "rejected": false,
+   "chars": 67,
+   "sec": 1.66,
+   "head": "{\"returnValue\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab\"}"
+  },
+  {
+   "id": "G19",
+   "tool": "EditorToolset.ActorToolset.GetLabel",
+   "rejected": false,
+   "chars": 28,
+   "sec": 1.67,
+   "head": "{\"returnValue\":\"GridPlane2\"}"
+  },
+  {
+   "id": "G20",
+   "tool": "EditorToolset.ActorToolset.GetTags",
+   "rejected": false,
+   "chars": 18,
+   "sec": 1.66,
+   "head": "{\"returnValue\":[]}"
+  },
+  {
+   "id": "G21",
+   "tool": "EditorToolset.ActorToolset.GetActorTransform",
+   "rejected": false,
+   "chars": 136,
+   "sec": 1.67,
+   "head": "{\"returnValue\":{\"location\":{\"x\":0,\"y\":0,\"z\":0},\"rotation\":{\"pitch\":0,\"yaw\":-90.000000000000014,\"roll\":0},\"scale\":{\"x\":25,\"y\":25,\"z\":1}}}"
+  },
+  {
+   "id": "G22",
+   "tool": "ValkyrieFortniteToolset.DeviceToolset.ListDeviceAssets",
+   "rejected": false,
+   "chars": 610,
+   "sec": 1.7,
+   "head": "{\"returnValue\":[{\"displayName\":\"PID_CP_Devices_CreativeButton\",\"assetPath\":{\"refPath\":\"/CR_Legacy/Playsets/PID_CP_Devices_CreativeButton.PID_CP_Devices_Creative"
+  },
+  {
+   "id": "G23",
+   "tool": "ValkyrieToolset.EntityToolset.FindEntities",
+   "rejected": false,
+   "chars": 325,
+   "sec": 1.64,
+   "head": "{\"returnValue\":[{\"entity\":{\"refPath\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.LevelEntity.LevelEntity.simulation_entity_ik"
+  },
+  {
+   "id": "G24",
+   "tool": "ValkyrieToolset.EntityToolset.ListEntityClasses",
+   "rejected": false,
+   "chars": 5106,
+   "sec": 1.67,
+   "head": "{\"returnValue\":[{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Entity.entity\"},\"className\":\"entity\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/09e4e8d3-"
+  },
+  {
+   "id": "G25",
+   "tool": "VerseToolset.VerseToolset.ListFiles",
+   "rejected": false,
+   "chars": 88135,
+   "sec": 2.09,
+   "head": "{\"returnValue\":[{\"name\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/--help\",\"type\":\"Directory\"},{\"name\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/--help/Claude\",\"type\":"
+  },
+  {
+   "id": "G26",
+   "tool": "VerseToolset.VerseToolset.Grep",
+   "rejected": true,
+   "chars": 212,
+   "sec": 1.66,
+   "head": "Tool error: Function \"Grep\", input param \"bCaseSensitive\" is required by the function input schema Json, but is missing from the incoming function input params "
+  },
+  {
+   "id": "G27",
+   "tool": "ValkyrieFortniteToolset.SessionToolset.GetSessionStatus",
+   "rejected": false,
+   "chars": 30,
+   "sec": 1.67,
+   "head": "{\"returnValue\":\"Disconnected\"}"
+  },
+  {
+   "id": "G28",
+   "tool": "UMGToolSet.UMGToolSet.GetWidgetClassInfo",
+   "rejected": false,
+   "chars": 218,
+   "sec": 1.67,
+   "head": "{\"returnValue\":{\"widgetClass\":{\"refPath\":\"/Script/UMG.Overlay\"},\"bIsPanel\":true,\"category\":\"Panel\",\"description\":\"Allows widgets to be stacked on top of each ot"
+  },
+  {
+   "id": "G29",
+   "tool": "UMGToolSet.UMGToolSet.ListWidgetBlueprints",
+   "rejected": false,
+   "chars": 18,
+   "sec": 1.68,
+   "head": "{\"returnValue\":[]}"
+  },
+  {
+   "id": "G30",
+   "tool": "GameplayTagsToolset.GameplayTagsToolset.ListTags",
+   "rejected": false,
+   "chars": 2871529,
+   "sec": 2.09,
+   "head": "{\"returnValue\":[\"(GamAthena\",\"(GamAthena.Quests\",\"(GamAthena.Quests.S25\",\"(GamAthena.Quests.S25.Conversations\",\"(GamAthena.Quests.S25.Conversations.Turk\",\"(GamA"
+  }
+ ]
+}
