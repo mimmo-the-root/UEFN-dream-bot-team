@@ -14,3 +14,7 @@ DECISION OpenCode pkg-332: the command's T-167 status id was a typo; T-140 is th
 DECISION OpenCode pkg-332: kit-skills.json is defined by skills_lib.py as the shipped genre list, so the integrity test compares it with user-level-skills/genre/* folder names, not with all 97 skills.
 DECISION OpenCode pkg-332: the agreed SKILL.md size cap is validate_skills.py's HARD_SKILL of 12000 characters; the 3000-character soft cap stays a warning.
 DECISION OpenCode pkg-332: genre SKILL.md files gained name and one-line description frontmatter because the task says every SKILL.md including genre/* must have them; genre_slug remains authoritative for the genre validator.
+DECISION OpenCode pkg-334: the command's GROUND RULES named T-167 for the roadmap status, but T-167 is the unrelated free-token-meter task; T-142 is the package id, title and acceptance, so T-142 was set In progress.
+DECISION OpenCode pkg-334: update-my-profile.cmd has no .ps1 helper and its robocopy skill step cannot run on Linux, so the step was extracted into the cross-platform tool/copy-profile-skills.py and the .cmd now calls it; the test exercises that same helper.
+DECISION OpenCode pkg-334: the kit has pack folders but no local folder, so the test injects local/ and pack/ probe skills into a temporary copy of the kit tree; the printed count is compared with the kit's 97 SKILL.md files, and the measured baseline was 231/231 (the command's 217/217 is stale).
+COMMITTED pkg-334 r1/pkg-334 9034517 tests 232/232
