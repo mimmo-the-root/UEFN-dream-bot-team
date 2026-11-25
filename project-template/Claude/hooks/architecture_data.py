@@ -248,7 +248,16 @@ def events(claude_dir, now, since):
     return ev
 
 
-def tracks(ev, now):
+def _has_open_relay_task(claude_dir):
+    """Check if there are any running relay tasks (open .md files in running/ directory)."""
+    rl = os.path.join(claude_dir, ".claude", "relay", "running")
+    if not os.path.isdir(rl):
+        return False
+    running_files = glob.glob(os.path.join(rl, "*.md"))
+    # Count non-.gitkeep files as open tasks
+    return len([f for f in running_files if f.endswith(".md") and not f.endswith(".gitkeep")]) > 0
+
+def tracks(ev, now, window=180, has_open_task=None):
     by = {}
     for e in ev:
         by.setdefault(e["track"], []).append(e)
@@ -260,12 +269,15 @@ def tracks(ev, now):
                 path.append(e["node"])
         last = es[-1]["t"]
         age = now - last
+        # Active if: has recent activity within window OR has an open relay task
+        is_active = age < window or (has_open_task is not None and has_open_task)
         title = next((e["title"] for e in reversed(es) if e["title"]), tid)
         ex = next((e["executor"] for e in reversed(es) if e["executor"] and e["executor"] != "Roadmap"), "") or next((e["executor"] for e in reversed(es) if e["executor"]), "")
         out.append({"id": tid, "title": title, "executor": ex, "first": es[0]["t"], "last": last,
-                    "state": "active" if age < 180 else ("recent" if age < 1800 else "closed"),
+                    "state": "active" if is_active else ("recent" if age < 1800 else "closed"),
                     "path": path[-14:], "events": es[-40:],
-                    "router_calls": sum(1 for e in es if e["node"] == "router")})
+                    "router_calls": sum(1 for e in es if e["node"] == "router"),
+                    "last_activity": last})
     out.sort(key=lambda t: -t["last"])
     return out[:12]
 
@@ -303,8 +315,21 @@ def live_models(claude_dir, now, window=300):
     return sorted(out, key=lambda v: v["age"])
 
 
+def _get_agent_inuse_window(claude_dir):
+    """Read agent_inuse_window setting from kit-settings.json, defaulting to 180 seconds."""
+    try:
+        cfg_path = os.path.join(claude_dir, "config", "kit-settings.json")
+        if os.path.isfile(cfg_path):
+            with open(cfg_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                return data.get("agents", {}).get("agent_inuse_window", 180)
+    except Exception:
+        pass
+    return 180
+
 def node_badges(claude_dir, reg, ev, now):
     rl = os.path.join(claude_dir, "relay")
+    window = _get_agent_inuse_window(claude_dir)
 
     def n(d):
         return len(glob.glob(os.path.join(rl, d, "*.md")))
@@ -347,7 +372,7 @@ def node_badges(claude_dir, reg, ev, now):
         b["free"] = "%d in use now" % len(fr)
     res = {}
     for k in set(b) | set(last):
-        res[k] = {"badge": b.get(k, ""), "last": last.get(k, 0), "active": bool(last.get(k)) and now - last.get(k, 0) < 180}
+        res[k] = {"badge": b.get(k, ""), "last": last.get(k, 0), "active": bool(last.get(k)) and now - last.get(k, 0) < window}
     res["free"]["live"] = fr
     res["opencode"]["live"] = oc
     return res
@@ -357,8 +382,10 @@ def payload(claude_dir, since=21600, now=None, map_path=None):
     now = int(now or time.time())
     reg = registry(claude_dir)
     ev = events(claude_dir, now, since)
+    window = _get_agent_inuse_window(claude_dir)
+    has_open_task = _has_open_relay_task(claude_dir)
     return {"map": load_map(map_path), "now": now, "window": since, "registry": reg,
-            "tracks": tracks(ev, now), "nodes": node_badges(claude_dir, reg, ev, now)}
+            "tracks": tracks(ev, now, window=window, has_open_task=has_open_task), "nodes": node_badges(claude_dir, reg, ev, now)}
 
 
 if __name__ == "__main__":
