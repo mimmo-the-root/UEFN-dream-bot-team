@@ -13,6 +13,7 @@
       "console-ui": "T1",
       "content-audit": "T3",
       "discover-retention": "T1",
+      "docs-librarian": "T1",
       "dream-illustration": "T1",
       "economy-sim": "T1",
       "fab-product": "T1",
@@ -132,14 +133,14 @@
     "T3": "paid — planning, splitting, hard review, architecture decisions, audit, orchestration, gatekeeping, final verdict"
   },
   "coverage": {
-    "skills_total": 97,
-    "skills_covered": 97,
-    "skills_unique": 86,
-    "skills_unique_covered": 86,
+    "skills_total": 98,
+    "skills_covered": 98,
+    "skills_unique": 87,
+    "skills_unique_covered": 87,
     "agents_total": 35,
     "agents_covered": 35,
-    "total_items": 132,
-    "total_covered": 132,
+    "total_items": 133,
+    "total_covered": 133,
     "percentage": 100
   }
 }

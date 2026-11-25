@@ -61,6 +61,11 @@
       "path": "user-level-skills/discover-retention/SKILL.md"
     },
     {
+      "name": "docs-librarian",
+      "kind": "skill",
+      "path": "user-level-skills/docs-librarian/SKILL.md"
+    },
+    {
       "name": "dream-illustration",
       "kind": "skill",
       "path": "user-level-skills/dream-illustration/SKILL.md"
@@ -663,6 +668,6 @@
       "path": "user-level-agents/verse-dev.md"
     }
   ],
-  "total_skills": 97,
+  "total_skills": 98,
   "total_agents": 35
 }
