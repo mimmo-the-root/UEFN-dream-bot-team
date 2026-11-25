@@ -170,11 +170,20 @@ def open_questions(lab, plan):
 
 def nudge_info(lab):
     release, decision = "unknown", ""
+    # Live sources first (owner 2026-11-25): the release the orchestrator works on and the last DECISION line Cod wrote.
+    # plan/NUDGE.md is the old plan file nobody updates any more; it only fills what the live files do not know.
+    import re
+    found = re.findall(r"release=(\S+)", text(lab / "logs" / "orchestrator.log")[-20000:])
+    if found:
+        release = found[-1]
+    decided = [ln.split("DECISION:", 1)[1].strip() for ln in text(lab / "plan" / "FEEDBACK-FROM-COD.md").splitlines() if "DECISION:" in ln]
+    if decided:
+        decision = decided[-1]
     for line in text(lab / "plan" / "NUDGE.md").splitlines():
         stripped = line.strip()
-        if stripped.startswith("Release:"):
+        if stripped.startswith("Release:") and release == "unknown":
             release = stripped.split(":", 1)[1].strip() or "unknown"
-        if stripped.startswith("DECISION:"):
+        if stripped.startswith("DECISION:") and not decision:
             decision = stripped[len("DECISION:"):].strip()
     return release, decision
 

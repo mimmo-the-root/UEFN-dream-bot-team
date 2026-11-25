@@ -101,6 +101,23 @@ def acceptance(tmp, env):
     check("acceptance: OpenCode reads the cache at every poll", "plan/HOT.md" in worker.read_text(encoding="utf-8"))
 
 
+def test_release_and_decision_come_from_the_live_files():
+    """Owner 2026-11-25: HOT.md said 'unknown' and 'none' because it read the old plan/NUDGE.md; it must use the orchestrator log and Cod's DECISION lines."""
+    sys.path.insert(0, str(REPO_ROOT / "hooks"))
+    import hot_update as H
+    with tempfile.TemporaryDirectory() as t:
+        lab = Path(t) / "Claude"
+        (lab / "plan").mkdir(parents=True)
+        (lab / "logs").mkdir()
+        (lab / "relay" / "inbox").mkdir(parents=True)
+        (lab / "logs" / "orchestrator.log").write_text("2026-11-25 14:51:37 release=P0-R12 todo=1\n2026-11-25 15:17:04 release=P0-R13 todo=35 inprog=4\n", encoding="utf-8")
+        (lab / "plan" / "FEEDBACK-FROM-COD.md").write_text("- 2026-11-25 10:00 DECISION: old choice\n- 2026-11-25 14:00 DECISION: leave the hook alone, it is informational\n", encoding="utf-8")
+        (lab / "plan" / "NUDGE.md").write_text(">>> RELEASE 1 GO\n", encoding="utf-8")
+        lines = H.build_lines(lab)
+        check("release comes from the orchestrator log", lines[0] == "# HOT.md - P0-R13")
+        check("last DECISION line of Cod is shown", any("leave the hook alone" in x for x in lines) and not any("old choice" in x for x in lines))
+
+
 def main():
     tmp = Path(tempfile.mkdtemp())
     hooks_dir, env = make_env(tmp)
@@ -137,6 +154,7 @@ def main():
 
     acceptance(tmp, env)
 
+    test_release_and_decision_come_from_the_live_files()
     print(f"\nPASS test_hot_update: {PASSED}/{PASSED + FAILED} cases")
     return 1 if FAILED else 0
 
