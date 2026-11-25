@@ -45,6 +45,12 @@ try:
     open(os.path.join(cd, "relay", "inbox", "314-t-135-lint.md"), "w").write("id: pkg-314\nworker: cod\n")
     iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 20))
     open(os.path.join(cd, "logs", "agent-console.jsonl"), "w").write(json.dumps({"ts": iso, "event": "start", "agent": "coder", "desc": "x"}) + "\n")
+    call_ts = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 10))
+    open(os.path.join(cd, "logs", "router-calls.jsonl"), "w").write(json.dumps(
+        {"ts": call_ts, "event": "router_call", "track": "cmd-313", "model": "ok/good-coder-model", "agent": ""}) + "\n")
+    os.makedirs(os.path.join(tmp, "home", ".dream-router"), exist_ok=True)
+    open(os.path.join(tmp, "home", ".dream-router", "router-calls.jsonl"), "w").write(json.dumps(
+        {"ts": call_ts, "event": "router_call", "track": "task-T-159", "model": "claude-plan/claude", "agent": ""}) + "\n")
     p = ad.payload(cd, since=3600, now=now, map_path=os.path.join(HOOKS, "architecture.json"))
     r = p["registry"]
     checks.append(("registry lists the agents of the folder", [a["name"] for a in r["agents"]] == ["coder", "second-brain-scout"] or {"coder", "second-brain-scout"} <= {a["name"] for a in r["agents"]}))
@@ -58,7 +64,13 @@ try:
     checks.append(("the queued command is its own track starting at the planner", ids_t["cmd-314"]["path"][:2] == ["planner", "relay"]))
     checks.append(("agent events make a session track on the agents node", "agents" in ids_t["session"]["path"]))
     checks.append(("node badges count the relay folders", p["nodes"]["relay"]["badge"] == "1 queued · 1 running"))
+    checks.append(("the routed call is an event of its command track", ids_t["cmd-313"]["router_calls"] == 1 and any(e["node"] == "router" and "ok/good-coder-model" in e["text"] for e in ids_t["cmd-313"]["events"])))
+    checks.append(("router calls from the router home become task tracks", "task-T-159" in ids_t and ids_t["task-T-159"]["router_calls"] == 1))
+    checks.append(("the router node counts calls in the window", p["nodes"]["router"]["badge"] == "2 calls"))
     checks.append(("every path node exists in the map", all(n in ids for t in p["tracks"] for n in t["path"])))
+    empty_home = os.path.join(tmp, "empty-home")
+    os.environ["HOME"] = os.environ["USERPROFILE"] = os.environ["DREAM_ROUTER_HOME"] = empty_home
+    os.environ.pop("DREAM_ROUTER_CALLS", None)
     empty = ad.payload(os.path.join(tmp, "nothing"), since=60, now=now, map_path=os.path.join(HOOKS, "architecture.json"))
     checks.append(("a folder without logs gives an empty but valid payload", empty["tracks"] == [] and "registry" in empty))
 finally:
@@ -70,7 +82,7 @@ finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
 page = open(os.path.join(HOOKS, "agent-console-flow.html"), encoding="utf-8").read()
-for need in ('id="arch"', 'id="aTl"', 'id="aReg"', 'id="aFlows"', 'fetch("/architecture?window="', "Second brain"):
+for need in ('id="arch"', 'id="aTl"', 'id="aReg"', 'id="aFlows"', 'fetch("/architecture?window="', "Second brain", "router call"):
     checks.append(("page has " + need, need in page))
 checks.append(("page still has the shared header with the nine-page menu", page.count('href="agent-console-') >= 9 and "kit-header-unify" in page))
 checks.append(("old flow-of-flows scene is gone", 'id="uholder"' not in page and 'id="flow-station-rows"' not in page and "decisionHistory" not in page))

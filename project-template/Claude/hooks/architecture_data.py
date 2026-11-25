@@ -220,6 +220,18 @@ def events(claude_dir, now, since):
         add(t, "toolsets", "session", str(r.get("label", ""))[:60], "Claude Code session", "Cod")
     for r in _jsonl(os.path.join(logs, "explore-ledger.jsonl"), 800):
         add(_epoch_local((r.get("d", "") + " " + r.get("t", "")).strip()), "toolsets", "session", "%s.%s %s" % (r.get("toolset", ""), r.get("tool", ""), r.get("r", "")), "Claude Code session", "Cod")
+    # router: one call line per request, in the project log or the router's own home
+    router_home = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
+    seen_paths = set()
+    for rp in (os.environ.get("DREAM_ROUTER_CALLS", ""), os.path.join(logs, "router-calls.jsonl"),
+               os.path.join(router_home, "router-calls.jsonl")):
+        if not rp or rp in seen_paths:
+            continue
+        seen_paths.add(rp)
+        for r in _jsonl(rp, 2000):
+            model = str(r.get("model") or r.get("agent") or "?")
+            add(_epoch_iso(str(r.get("ts", ""))), "router", str(r.get("track") or "session"),
+                "router call via " + model[:100], model[:80], "Router")
     # pipeline: orchestrator + guardian (collapse repeated lines)
     for fn, node in (("orchestrator.log", "orchestrator"), ("pipeline-guardian.log", "orchestrator")):
         prev = None
@@ -252,7 +264,8 @@ def tracks(ev, now):
         ex = next((e["executor"] for e in reversed(es) if e["executor"] and e["executor"] != "Roadmap"), "") or next((e["executor"] for e in reversed(es) if e["executor"]), "")
         out.append({"id": tid, "title": title, "executor": ex, "first": es[0]["t"], "last": last,
                     "state": "active" if age < 180 else ("recent" if age < 1800 else "closed"),
-                    "path": path[-14:], "events": es[-40:]})
+                    "path": path[-14:], "events": es[-40:],
+                    "router_calls": sum(1 for e in es if e["node"] == "router")})
     out.sort(key=lambda t: -t["last"])
     return out[:12]
 
@@ -323,6 +336,9 @@ def node_badges(claude_dir, reg, ev, now):
         "brain": reg["brain"]["status"][:28],
         "kit_repo": "v" + _read(os.path.join(claude_dir, "KIT-VERSION")).strip()[:12],
     }
+    router_calls = sum(1 for e in ev if e["node"] == "router")
+    if router_calls:
+        b["router"] = "%d call%s" % (router_calls, "" if router_calls == 1 else "s")
     lm = live_models(claude_dir, now)
     oc = [v for v in lm if v["worker"] == "opencode"]
     fr = [v for v in lm if v["free"]]

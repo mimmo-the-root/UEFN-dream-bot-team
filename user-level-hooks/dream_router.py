@@ -29,7 +29,7 @@ Standard library only."""
 import hashlib, json, os, random, re, sys, time, threading, urllib.request, urllib.error, uuid  # noqa: E401
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 try:  # the model history (v1.124.52): optional, a router without it still starts
     import model_history
 except Exception:
@@ -157,6 +157,50 @@ STATE = {"cooldown": {}, "breaker": {}, "lockout": {}, "models": {}, "bad": {}, 
 # ---------- files ----------
 def _path(name):
     return os.path.join(HOME, name)
+
+
+def _call_log_path():
+    """Where one line per routed call goes: the project log when the router knows the Lab, else its own home."""
+    explicit = os.environ.get("DREAM_ROUTER_CALLS")
+    if explicit:
+        return explicit
+    lab = os.environ.get("DREAM_ROUTER_LAB") or os.environ.get("UEFN_LAB")
+    if not lab:
+        project = os.environ.get("CLAUDE_PROJECT_DIR")
+        lab = os.path.join(project, "Claude") if project else ""
+    if lab and os.path.basename(os.path.normpath(lab)).lower() != "claude":
+        lab = os.path.join(lab, "Claude")
+    return os.path.join(lab, "logs", "router-calls.jsonl") if lab else _path("router-calls.jsonl")
+
+
+def _call_track(req, headers):
+    """Track key for the Architecture page: cmd-323 / task-T-159 / session, never a secret or a raw session id."""
+    meta = req.get("metadata") if isinstance(req, dict) and isinstance(req.get("metadata"), dict) else {}
+    key = (headers.get("X-Package-ID") or headers.get("x-package-id") or headers.get("X-Session-ID") or
+           headers.get("x-session-id") or meta.get("package_id") or meta.get("session_id") or
+           meta.get("task_id") or meta.get("track") or "")
+    key = str(key).strip()
+    if re.match(r"^T-\d+$", key, re.I):
+        return "task-" + key.upper()
+    m = re.search(r"(?:^|[^a-z0-9])(?:pkg-|cmd-)?(\d{3}[a-z]?)(?:[^a-z0-9]|$)", key, re.I)
+    if m:
+        return "cmd-" + m.group(1).lower()
+    return "session"
+
+
+def record_call(req, headers, routed):
+    """One JSON line per routed call: when, which track, which model or agent. Never stores keys or prompts."""
+    try:
+        p = _call_log_path()
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        meta = req.get("metadata") if isinstance(req, dict) and isinstance(req.get("metadata"), dict) else {}
+        row = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+               "event": "router_call", "track": _call_track(req, headers),
+               "model": str(routed or "?")[:160], "agent": str(meta.get("agent") or "")[:80]}
+        with open(p, "a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(row, separators=(",", ":"), sort_keys=True) + "\n")
+    except (OSError, TypeError, ValueError):
+        pass
 
 
 def _tier_path():
@@ -2342,17 +2386,20 @@ class Handler(BaseHTTPRequestHandler):
             _save_safety_sample(req)
             if plan_credentials(self.headers) and plan_available() and budget_allows_plan():
                 if forward_plan(self, raw, req.get("model", "")) == "done":
+                    record_call(req, self.headers, "claude-plan/" + str(req.get("model") or "claude"))
                     return
             local_msg = local_safety_message(req)
         if mode == "paid" and p in ("/v1/messages", "/v1/messages/count_tokens"):   # T-059: plan only, never a free model, never a blind pass
             if not plan_credentials(self.headers):
                 return self._json(401, {"type": "error", "error": {"type": "authentication_error", "message": "Mode Paid needs the session's own Claude login, and this request has none. Log in to Claude in this session, or pick another mode."}})
             if forward_plan(self, raw, req.get("model", "")) == "done":
+                record_call(req, self.headers, "claude-plan/" + str(req.get("model") or "claude"))
                 return
             return self._json(503, {"type": "error", "error": {"type": "api_error", "message": "Your Claude plan is not reachable through the router (" + STATE.get("plan_why", "") + ") and the mode is Paid."}})
         if p in ("/v1/messages", "/v1/messages/count_tokens") and mode in ("auto", "plan") and plan_credentials(self.headers) and not pinned(req):
             if mode == "plan" or plan_available():
                 if forward_plan(self, raw, req.get("model", "")) == "done":
+                    record_call(req, self.headers, "claude-plan/" + str(req.get("model") or "claude"))
                     return
             if mode == "plan":
                 return self._json(503, {"type": "error", "error": {"type": "api_error", "message": "Your Claude plan is not reachable through the router (" + STATE.get("plan_why", "") + ") and the mode is Plan only."}})
@@ -2371,6 +2418,7 @@ class Handler(BaseHTTPRequestHandler):
             kind = {"limit": "rate_limit_error", "off": "api_error", "no_keys": "authentication_error", "all_failed": "overloaded_error"}.get(e.kind, "api_error")
             extra = {"retry-after": "5"} if e.kind == "all_failed" else None
             return self._json(e.status if e.status >= 400 else 529, {"type": "error", "error": {"type": kind, "message": e.detail}}, extra)
+        record_call(req, self.headers, routed)
         if req.get("stream"):
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
