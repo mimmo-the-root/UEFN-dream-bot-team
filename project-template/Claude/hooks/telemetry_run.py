@@ -2,9 +2,14 @@
 """telemetry_run.py - append ONE row per run to Claude/plan/telemetry/runs.jsonl (T-022) and resilience events (T-149).
 
   python Claude/hooks/telemetry_run.py add --agent coder --alias sonnet --start ISO --end ISO --outcome done [--area X] [--cmd X] [--notes X]
+  python Claude/hooks/telemetry_run.py record --worker cod|opencode --cmd NNN-name --start ISO --end ISO [--agent X] [--out PATH]
   python Claude/hooks/telemetry_run.py resolve --start ISO --end ISO     # prints the model found, writes nothing
   python Claude/hooks/telemetry_run.py event --kind owner_intervention|blocked_window|context_loss [--detail X] [--who X] [--at ISO] [--out PATH]
   python Claude/hooks/telemetry_run.py count-events [--events PATH]      # prints counts, writes nothing
+
+`record` is the relay path: one row per finished Cod, OpenCode or background-agent command, not only
+when a Claude Code subagent stops. Malformed runs.jsonl lines are never fatal: they are ignored when
+reading and quarantined in runs.jsonl.corrupt before the next row is appended.
 
 Provider/model come from the router (Dream Router, %USERPROFILE%/.dream-router): usage-72h.json (hourly buckets per
 provider/model, the router's own ledger) for the run's time window; if no bucket matches, GET /router/state "last"
@@ -23,6 +28,7 @@ EVENT_TYPES = ("owner_intervention", "blocked_window", "context_loss")
 ROUTER_HOME = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
 ROUTER_PORT = int(os.environ.get("DREAM_ROUTER_PORT", "8787"))
 SRC = "telemetry_run"
+WORKERS = ("cod", "opencode", "background")
 
 
 def _ts(s):
@@ -73,18 +79,87 @@ def resolve(t0, t1, ledger=None, state=None):
     return "unknown", [], "none"
 
 
-def build_row(agent, alias, t0, t1, outcome, area="", cmd="", notes="", ledger=None, state=None):
+def build_row(agent, alias, t0, t1, outcome, area="", cmd="", notes="", ledger=None, state=None, worker="cod"):
     model, models, source = resolve(t0, t1, ledger, state)
-    return {"src": SRC, "ts_start": _iso(t0), "ts_end": _iso(t1), "cmd": cmd, "area": area, "agent": agent, "alias": alias,
+    return {"src": SRC, "worker": worker if worker in WORKERS else "cod", "ts_start": _iso(t0), "ts_end": _iso(t1),
+            "cmd": cmd, "area": area, "agent": agent, "alias": alias,
             "model": model, "model_source": source, "models": models, "switched_model": len(models) > 1,
             "outcome": outcome, "notes": notes[:120]}
 
 
+def read_rows(path=None):
+    """-> (valid JSON-object rows, number of corrupt lines). Blank lines are ignored, not corrupt."""
+    path = path or RUNS
+    rows, bad = [], 0
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return rows, bad
+    for line in lines:
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            bad += 1
+            continue
+        if not isinstance(row, dict):
+            bad += 1
+            continue
+        rows.append(row)
+    return rows, bad
+
+
+def repair_runs(path=None):
+    """Move corrupt lines to <path>.corrupt and keep every valid row. Returns the number repaired."""
+    path = path or RUNS
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return 0
+    good, bad = [], []
+    for line in lines:
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            row = None
+        if isinstance(row, dict):
+            good.append(line)
+        else:
+            bad.append(line)
+    if not bad:
+        return 0
+    with open(path + ".corrupt", "a", encoding="utf-8", newline="\n") as f:
+        for line in bad:
+            f.write(line + "\n")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        for line in good:
+            f.write(line + "\n")
+    return len(bad)
+
+
 def append_row(row, path=None):
     path = path or RUNS
+    repair_runs(path)   # old corrupt lines never block a new run row; their text is archived, not lost
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "a", encoding="utf-8") as f:   # append-only, never 'w'
+    with open(path, "a", encoding="utf-8") as f:   # append-only for valid rows, never 'w' for a clean file
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def record_worker_run(worker, cmd, t0, t1, agent="", alias="", area="", outcome="done", notes="",
+                      path=None, ledger=None, state=None):
+    """One run row per finished relay command; a repeated cmd/worker never writes twice."""
+    path = path or RUNS
+    rows, _ = read_rows(path)
+    if any(r.get("src") == SRC and r.get("cmd") == cmd and r.get("worker") == worker for r in rows):
+        return None
+    row = build_row(agent or worker, alias, t0, t1, outcome, area, cmd, notes, ledger, state, worker)
+    append_row(row, path)
+    return row
 
 
 def event_row(kind, detail="", who="", ts=None):
@@ -128,7 +203,7 @@ def _arg(argv, name, default=None):
 
 
 def main(argv):
-    if not argv or argv[0] not in ("add", "resolve", "event", "count-events"):
+    if not argv or argv[0] not in ("add", "record", "resolve", "event", "count-events"):
         print(__doc__)
         return 2
     if argv[0] == "event":
@@ -147,6 +222,12 @@ def main(argv):
     t0, t1 = _ts(_arg(argv, "--start")), _ts(_arg(argv, "--end"))
     if argv[0] == "resolve":
         print(json.dumps(resolve(t0, t1)))
+        return 0
+    if argv[0] == "record":
+        row = record_worker_run(_arg(argv, "--worker", "cod"), _arg(argv, "--cmd", ""), t0, t1,
+                                _arg(argv, "--agent", ""), _arg(argv, "--alias", ""), _arg(argv, "--area", ""),
+                                _arg(argv, "--outcome", "done"), _arg(argv, "--notes", ""), _arg(argv, "--out"))
+        print(json.dumps(row or {"recorded": False}, ensure_ascii=False))
         return 0
     row = build_row(_arg(argv, "--agent", ""), _arg(argv, "--alias", ""), t0, t1, _arg(argv, "--outcome", "done"),
                     _arg(argv, "--area", ""), _arg(argv, "--cmd", ""), _arg(argv, "--notes", ""))

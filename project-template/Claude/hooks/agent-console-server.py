@@ -615,21 +615,73 @@ def ledger_deltas(prev, cur):
     return paid, free
 
 
-def ledger_apply(ledger, models, task_id, now_iso=None):
-    """Fold one router sample into the ledger dict (in place) and return it."""
+def ledger_cache_totals(models):
+    """{"provider/model": cache tokens} from the router's per-model list."""
+    out = {}
+    for m in models or []:
+        if not isinstance(m, dict):
+            continue
+        try:
+            out[str(m.get("provider", "")) + "/" + str(m.get("model", ""))] = {
+                "cache_read": int(m.get("cache_read") or 0),
+                "cache_creation": int(m.get("cache_creation") or 0)}
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def ledger_cache_deltas(prev, cur):
+    """Positive cache-token changes since prev, split by paid provider and by cache kind."""
+    out = {"paid_read": 0, "paid_creation": 0, "free_read": 0, "free_creation": 0}
+    for key, now in cur.items():
+        old = prev.get(key) or {}
+        for field, bucket in (("cache_read", "read"), ("cache_creation", "creation")):
+            d = max(0, int(now.get(field) or 0) - int(old.get(field) or 0))
+            out[("paid_" if key.startswith("claude-plan/") else "free_") + bucket] += d
+    return out
+
+
+def ledger_apply(ledger, models, task_id, release_id="", now_iso=None):
+    """Fold one router sample into the ledger dict (in place) and return it.
+
+    T-204: tokens go to the active task AND the active release. Release totals are never charged to
+    the old catch-all task RELEASE-CLOSED. Paid tokens and both cache kinds are recorded as well.
+    """
     ledger.setdefault("total", {"paid": 0, "free": 0})
     ledger.setdefault("tasks", {})
+    ledger.setdefault("releases", {})
+    ledger.setdefault("cache_total", {"paid": 0, "free": 0, "cache_read": 0, "cache_creation": 0})
     cur = ledger_totals(models)
     paid, free = ledger_deltas(ledger.get("last") or {}, cur)
+    cache = ledger_cache_totals(models)
+    prev_cache = ledger.get("last_cache")
+    cd = (ledger_cache_deltas(prev_cache, cache) if isinstance(prev_cache, dict)
+          else {"paid_read": 0, "paid_creation": 0, "free_read": 0, "free_creation": 0})
+    paid += cd["paid_read"] + cd["paid_creation"]
+    free += cd["free_read"] + cd["free_creation"]
     ledger["last"] = cur
+    ledger["last_cache"] = cache
     ledger["active_task"] = task_id or ""
+    ledger["active_release"] = release_id or ""
     ledger["updated"] = now_iso or datetime.now(timezone.utc).isoformat()
     ledger["total"]["paid"] += paid
     ledger["total"]["free"] += free
-    if (paid or free) and task_id:
-        t = ledger["tasks"].setdefault(task_id, {"paid": 0, "free": 0})
+    ct = ledger["cache_total"]
+    ct["paid"] += cd["paid_read"] + cd["paid_creation"]
+    ct["free"] += cd["free_read"] + cd["free_creation"]
+    ct["cache_read"] += cd["paid_read"] + cd["free_read"]
+    ct["cache_creation"] += cd["paid_creation"] + cd["free_creation"]
+    task_key = task_id if task_id and task_id != "RELEASE-CLOSED" else ""
+    if (paid or free) and task_key:
+        t = ledger["tasks"].setdefault(task_key, {"paid": 0, "free": 0})
         t["paid"] += paid
         t["free"] += free
+    if release_id:
+        r = ledger["releases"].setdefault(release_id, {"paid": 0, "free": 0, "cache_read": 0, "cache_creation": 0})
+        r["paid"] += paid
+        r["free"] += free
+        r["cache_read"] += cd["paid_read"] + cd["free_read"]
+        r["cache_creation"] += cd["paid_creation"] + cd["free_creation"]
     return ledger
 
 
@@ -658,12 +710,43 @@ def _active_task_id():
         return ""
 
 
-def ledger_poll_once(path=None, fetch=None, task_id=None):
+def _release_key(name):
+    m = re.search(r"R(\d+)", str(name))
+    return (int(m.group(1)) if m else 10 ** 6, str(name))
+
+
+def _active_release(path=None):
+    """Active release from ROADMAP.md: lowest-numbered release with an In progress task, else To do."""
+    path = path or os.path.join(DOCS_DIR, "ROADMAP.md")
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+    except OSError:
+        return ""
+    hits = {"in progress": [], "to do": []}
+    for line in text.splitlines():
+        if not re.match(r"^\|\s*T-\d+\s*\|", line, re.I):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 8:
+            continue
+        status = cells[-6].split(" - ")[0].strip().lower()
+        if status in hits and cells[-3]:
+            hits[status].append(cells[-3])
+    for status in ("in progress", "to do"):
+        if hits[status]:
+            return sorted(hits[status], key=_release_key)[0]
+    return ""
+
+
+def ledger_poll_once(path=None, fetch=None, task_id=None, release_id=None):
     """One poll: fetch router state, update and save the ledger. Returns the ledger or None on error."""
     path = path or LEDGER_FILE
     try:
         state = (fetch or (lambda: _http_get_json(ROUTER_STATE_URL, timeout=5)))()
-        ledger = ledger_apply(ledger_load(path), (state or {}).get("models"), _active_task_id() if task_id is None else task_id)
+        ledger = ledger_apply(ledger_load(path), (state or {}).get("models"),
+                              _active_task_id() if task_id is None else task_id,
+                              _active_release() if release_id is None else release_id)
         ledger_save(path, ledger)
         return ledger
     except Exception:
