@@ -63,3 +63,4 @@ DECISION pkg-358: the 807 tools are the kit's known-tools list; classes read/scr
 COMMITTED pkg-358 r1/pkg-358 b4fff58 tests 247/248
 COMMITTED pkg-363 r1/pkg-363 4f2feb0 tests 247/247
 COMMITTED pkg-373 r1/pkg-373 2d894df tests 252/252
+COMMITTED pkg-375 r1/pkg-375 02aa78a tests 250/250
