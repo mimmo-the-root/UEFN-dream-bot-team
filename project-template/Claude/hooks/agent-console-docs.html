@@ -156,9 +156,11 @@ main{padding:26px 34px 40px;max-width:1180px;margin:0 auto;}
 .rmslider{display:flex;flex-direction:column;gap:12px;padding-bottom:4px;}   /* owner 2026-11-25: releases are ROWS, one under the other, not columns side by side */
 .rmslider::-webkit-scrollbar{display:none;height:0;}
 .rmnav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px;}
-.rmnav button{background:var(--blue,#7aa7ff);color:#0c0820;border:0;border-radius:999px;width:64px;height:34px;font-size:20px;font-weight:700;cursor:pointer;line-height:1;}
+.rmnav button{background:var(--blue,#7aa7ff);color:#0c0820;border:0;border-radius:999px;padding:0 18px;height:32px;font-size:12.5px;font-weight:700;cursor:pointer;line-height:1;}
+.rmnav button:disabled{opacity:.35;cursor:default;}
 .rmnav button:hover{filter:brightness(1.15);}
-.rmnav span{color:var(--text,#e8e2ff);font-size:12px;min-width:90px;text-align:center;}
+.rmnav span{color:var(--text,#e8e2ff);font-size:12.5px;min-width:170px;text-align:center;}
+.rmnav.top{margin:0 0 10px;}
 .rmcard{flex:0 0 auto;width:100%;min-width:0;overflow-wrap:anywhere;border:1px solid var(--line,#3a3050);border-radius:10px;padding:10px 12px;font-size:11.5px;box-sizing:border-box;}
 .rmcard.cur{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset;}
 .rmcard.fin{opacity:.65;}
@@ -167,7 +169,6 @@ main{padding:26px 34px 40px;max-width:1180px;margin:0 auto;}
 .rmcard .rmbarp{height:5px;border-radius:3px;background:#182338;overflow:hidden;margin:2px 0 8px;}
 .rmcard .rmbarp i{display:block;height:100%;background:var(--green);}
 .rmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:0 18px;}
-.rmnav{display:none;}
 .rmtask{display:flex;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line,#3a3050);overflow-wrap:anywhere;}
 .rmtask .sdot{margin-top:3px;}
 .rmtask b{margin-right:6px;flex:none;}
@@ -2300,14 +2301,15 @@ function rmBody(k){
     (pages > 1 ? '<div class="rmpg">' + btn('&larr; Previous', -1, pg <= 0) + '<span>Page ' + (pg + 1) + ' of ' + pages + ' &middot; ' + (from + 1) + '-' + (from + shown.length) + ' of ' + rs.length + '</span>' + btn('Next &rarr;', 1, pg >= pages - 1) + '</div>' : "");
 }
 function rmGo(k, d){ RMP[k] = Math.max(0, (RMP[k] || 0) + d); const el = document.querySelector('[data-rmb="' + k + '"]'); if (el) el.innerHTML = rmBody(k); }
-function rmScroll(d){ const el = document.querySelector(".rmslider"); if (el) { el.scrollBy({left: d * 452, behavior: "smooth"}); setTimeout(rmPos, 400); } }
-function rmPos(){ const el = document.querySelector(".rmslider"), t = document.getElementById("rmPos"); if (!el || !t) return; const n = el.children.length; t.textContent = "release " + Math.min(n, Math.round(el.scrollLeft / 452) + 1) + " of " + n; }
+let RM_REL = 0, RM_LAST = null;   // owner 2026-11-25: ONE release per page, Previous / Next release buttons
+function rmRel(d){ RM_REL = Math.max(0, RM_REL + d); const el = document.getElementById("rmWrap"); if (el && RM_LAST) { const t = document.createElement("div"); t.innerHTML = jRoadmap(RM_LAST); el.replaceWith(t.firstChild); } }
+function rmNav(sel, n, name, cls){ return '<div class="rmnav ' + cls + '"><button type="button" ' + (sel <= 0 ? 'disabled ' : '') + 'onclick="rmRel(-1)">&larr; Previous release</button><span>' + escH(name) + ' &middot; release ' + (sel + 1) + ' of ' + n + '</span><button type="button" ' + (sel >= n - 1 ? 'disabled ' : '') + 'onclick="rmRel(1)">Next release &rarr;</button></div>'; }
 function jRoadmap(st){
   const rows = (st.rowsAll || st.tasks || []).filter(t => statusBucket(t.status) !== "outOfScope");
   if (!rows.length) return '<div class="card"><div style="color:var(--dim);">No tasks yet. The roadmap fills in when <code>/task-list</code> runs.</div></div>';
   const gs = relOrder(groupByRelease(rows)), curName = st.rel0 ? st.rel0.cur.name : "";
   const isOpen = g => g.rows.some(t => statusBucket(t.status) !== "done");
-  RM_ROWS.length = 0;
+  RM_ROWS.length = 0; RM_LAST = st;
   const cards = gs.map((g, k) => {
     const later = /^(later|backlog)$/i.test(g.name), fin = !later && !isOpen(g), cur = g.name === curName && !later;
     const done = g.rows.filter(t => statusBucket(t.status) === "done").length, pct = weightedPct(g.rows);
@@ -2315,9 +2317,10 @@ function jRoadmap(st){
     RM_ROWS[k] = g.rows.slice().sort((a, b) => rmRank(a) - rmRank(b) || idNum(a.id) - idNum(b.id));
     return '<div class="rmcard' + (cur ? " cur" : "") + (fin ? " fin" : "") + '"><h4>' + escH(g.name) + tag + '</h4><div class="rmk">' + done + '/' + g.rows.length + ' done &middot; ' + open + ' open</div>' +
       (later ? "" : '<div class="rmbarp"><i style="width:' + pct + '%"></i></div>') + '<div data-rmb="' + k + '">' + rmBody(k) + '</div></div>';
-  }).join("");
+  });
+  RM_REL = Math.min(RM_REL, gs.length - 1); const sel = RM_REL;
   const ph = st.phaseNote ? '<div style="font-size:11.5px;color:var(--dim);margin-bottom:8px;">' + escH(st.phaseNote) + '</div>' : "";
-  return '<div class="card"><div class="rmbar"><span>Roadmap &mdash; one row per release: the release in progress first, then queued, backlog, finished</span></div>' + ph + '<div class="rmslider" onscroll="rmPos()">' + cards + '</div><div class="rmnav"><button type="button" title="Previous release" onclick="rmScroll(-1)">&larr;</button><span id="rmPos"></span><button type="button" title="Next release" onclick="rmScroll(1)">&rarr;</button></div></div>';
+  return '<div class="card" id="rmWrap"><div class="rmbar"><span>Roadmap &mdash; one release per page: the release in progress first, then queued, backlog, finished</span></div>' + ph + rmNav(sel, gs.length, gs[sel].name, "top") + '<div class="rmslider">' + cards[sel] + '</div>' + rmNav(sel, gs.length, gs[sel].name, "") + '</div>';
 }
 function esc2(x){ return String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 // Fab product (1.123): the arrows are the 8 stations of the Fab checklist (data of /fab-data, the same as the Checklist page); the loop bar is the verdict.
@@ -2377,7 +2380,7 @@ async function renderJourney(){
     lastNow = ss.now;
     lastSt = st; paintIdea(); document.getElementById("pSpec").innerHTML = jSpec(st); document.getElementById("pPlan").innerHTML = jPlan(st);
     document.getElementById("pEnv").innerHTML = jEnv(st); document.getElementById("pBuild").innerHTML = jBuild(st) + jAlong(st); { const py = document.getElementById("pYou"); if (py){ py.innerHTML = jYou(st); osBind(py); } }
-    document.getElementById("pAudit").innerHTML = jAudit(st); { const pa = document.getElementById("pAuditTab"); if (pa) pa.innerHTML = kindTable(st, "audit") + jAudit(st); const pr = document.getElementById("pRoadmap"); if (pr) { pr.innerHTML = jRoadmap(st); setTimeout(rmPos, 0); } const bt = document.getElementById("bugTasks"); if (bt) bt.innerHTML = kindTable(st, "bug"); const pp = document.getElementById("pPerf"); if (pp) pp.innerHTML = kindTable(st, "perf") + jPerf(st); } document.getElementById("pDelivery").innerHTML = jDelivery(st); document.getElementById("pOwner").innerHTML = jOwner(st); gateBind(document.getElementById("pOwner")); osBind(document.getElementById("pOwner")); bindCopy(document.getElementById("pOwner"));
+    document.getElementById("pAudit").innerHTML = jAudit(st); { const pa = document.getElementById("pAuditTab"); if (pa) pa.innerHTML = kindTable(st, "audit") + jAudit(st); const pr = document.getElementById("pRoadmap"); if (pr) { pr.innerHTML = jRoadmap(st); } const bt = document.getElementById("bugTasks"); if (bt) bt.innerHTML = kindTable(st, "bug"); const pp = document.getElementById("pPerf"); if (pp) pp.innerHTML = kindTable(st, "perf") + jPerf(st); } document.getElementById("pDelivery").innerHTML = jDelivery(st); document.getElementById("pOwner").innerHTML = jOwner(st); gateBind(document.getElementById("pOwner")); osBind(document.getElementById("pOwner")); bindCopy(document.getElementById("pOwner"));
     document.getElementById("pGenre").innerHTML = jGenre(st); genreBind(document.getElementById("pGenre"), st); document.getElementById("pLearn").innerHTML = jLearn(st); learnBind(document.getElementById("pLearn"));
     const rh = document.getElementById("roadHint"); if (rh) rh.innerHTML = st.tasks.length ? "" : '<div class="ghost"><div class="gh-hint">No tasks yet. <code>/task-list</code> breaks the approved plan into tasks with a check for each one: the timeline and the list below fill in by themselves.</div></div>';
     const s0 = document.getElementById("statusT0"), sm = document.getElementById("statusMain"), dc = document.getElementById("deliveryCard");
