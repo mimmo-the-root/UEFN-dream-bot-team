@@ -1,0 +1,8 @@
+{
+  "A.Editor/FindAssets": {"status": "unverified", "writes": false, "args": {"path": "{folder}"}},
+  "B.Asset/GetLogEntries": {"status": "tool-ok", "writes": false, "args": {"n": 3}},
+  "C.Session/GetContext": {"status": "unverified", "writes": false, "args": {"x": 1}},
+  "C.Session/StartSession": {"status": "unverified", "writes": true, "args": {"name": "{round}"}},
+  "D.Level/GetCurrentLevel": {"status": "unverified", "writes": false, "args": {}},
+  "W.Verse/WriteFile": {"status": "unverified", "writes": true, "args": {"path": "{file}"}}
+}

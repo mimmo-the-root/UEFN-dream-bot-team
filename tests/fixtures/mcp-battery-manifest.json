@@ -1,0 +1,15 @@
+{
+  "name": "mcp battery fixture",
+  "tests": [
+    {"id": "t01", "tool": "A.Editor/FindAssets", "args": {"path": "/a"}, "recipe": "A.Editor/FindAssets"},
+    {"id": "t02", "tool": "A.Editor/FindAssets", "args": {"path": "/b"}, "recipe": "A.Editor/FindAssets"},
+    {"id": "t03", "tool": "A.Editor/FindAssets", "args": {"path": "/bad"}, "recipe": "A.Editor/FindAssets"},
+    {"id": "t04", "tool": "B.Asset/GetLogEntries", "args": {"n": 0}, "recipe": "B.Asset/GetLogEntries"},
+    {"id": "t05", "tool": "B.Asset/GetLogEntries", "args": {"n": 3}, "recipe": "B.Asset/GetLogEntries"},
+    {"id": "t06", "toolset": "C.Session", "tool": "GetContext", "args": {"x": 1}, "recipe": "C.Session/GetContext"},
+    {"id": "t07", "toolset": "C.Session", "tool": "StartSession", "args": {"name": "round"}, "recipe": "C.Session/StartSession"},
+    {"id": "t08", "tool": "D.Level/GetCurrentLevel", "args": {}, "recipe": "D.Level/GetCurrentLevel"},
+    {"id": "t09", "tool": "D.Level/GetCurrentLevel", "args": {"n": 9}, "recipe": "D.Level/GetCurrentLevel"},
+    {"id": "t10", "tool": "W.Verse/WriteFile", "args": {"path": "x.verse"}, "recipe": "W.Verse/WriteFile", "writes": true}
+  ]
+}
