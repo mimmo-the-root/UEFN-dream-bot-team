@@ -14,3 +14,6 @@ DECISION OpenCode pkg-332: the command's T-167 status id was a typo; T-140 is th
 DECISION OpenCode pkg-332: kit-skills.json is defined by skills_lib.py as the shipped genre list, so the integrity test compares it with user-level-skills/genre/* folder names, not with all 97 skills.
 DECISION OpenCode pkg-332: the agreed SKILL.md size cap is validate_skills.py's HARD_SKILL of 12000 characters; the 3000-character soft cap stays a warning.
 DECISION OpenCode pkg-332: genre SKILL.md files gained name and one-line description frontmatter because the task says every SKILL.md including genre/* must have them; genre_slug remains authoritative for the genre validator.
+DECISION OpenCode pkg-335: the command's T-167 status id was a typo; the package id, title and acceptance are T-144, so T-144 was set In progress instead.
+DECISION OpenCode pkg-335: the Skills page lists the 97 SKILL.md files on disk (one row each, genre subskills named genre/<slug>) and calls that count out against tiers.json coverage.total_items; tiers.json's older skills_total of 62 counts unique tier names, not installed files.
+DECISION OpenCode pkg-335: an item switched off is stored in skills.disabled, and the router returns OFF for it; skills.enabled already means something else (which genre lessons to show), so reusing it would break the Knowledge page.
