@@ -574,5 +574,25 @@ try:
 except dr.ProviderError as e:
     assert e.kind == "no_keys", "a missing key is not waited for"
 dr.route = real_route
+# 35. one line per routed call: time, track key and chosen model, in the log the Architecture page reads
+external_log = bool(os.environ.get("DREAM_ROUTER_CALLS"))
+calls_log = os.environ.get("DREAM_ROUTER_CALLS") or os.path.join(home, "router-calls.jsonl")
+os.environ["DREAM_ROUTER_CALLS"] = calls_log
+if not external_log:
+    open(calls_log, "w").close()
+start = sum(1 for ln in open(calls_log, encoding="utf-8") if ln.strip()) if external_log else 0
+dr.record_call({"metadata": {"package_id": "323", "agent": "OpenCode"}}, {"X-Package-ID": "323"}, "ok/good-coder-model")
+dr.record_call({"metadata": {"task_id": "T-159"}}, {}, "claude-plan/claude")
+dr.record_call({"messages": []}, {}, "ok/good-coder-model")
+rows = [json.loads(ln) for ln in open(calls_log, encoding="utf-8") if ln.strip()]
+fresh = rows[start:start + 3]
+assert [r["track"] for r in fresh] == ["cmd-323", "task-T-159", "session"], fresh
+assert all(set(r) >= {"ts", "event", "track", "model", "agent"} and r["event"] == "router_call" for r in fresh), fresh
+assert fresh[0]["model"] == "ok/good-coder-model" and fresh[0]["agent"] == "OpenCode", fresh[0]
+post("/router/settings", {"enabled": True, "mode": "free"}, {"X-Router-Action": "1"})
+dr.STATE["cooldown"].clear(); dr.STATE["breaker"].clear(); dr.STATE["lockout"].clear()
+post("/v1/messages", {"model": "claude-sonnet", "max_tokens": 100, "messages": [{"role": "user", "content": "log me"}]}, {"X-Package-ID": "323"})
+rows = [json.loads(ln) for ln in open(calls_log, encoding="utf-8") if ln.strip()]
+assert rows[-1]["track"] == "cmd-323" and rows[-1]["model"] != "?", rows[-1]
 router.shutdown(); fake.shutdown()
 print("ok dream_router")

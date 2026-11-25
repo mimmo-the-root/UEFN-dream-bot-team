@@ -458,8 +458,8 @@ function renderTracks(tracks){
   var h="",T=nowT(),act=tracks.filter(function(t){return t.state==="active";}).length;
   $("aTrN").textContent=act+" active of "+tracks.length;
   tracks.slice().sort(function(a,b){return b.last-a.last;}).forEach(function(t){
-    var st=t.state==="active"?"in progress":(t.state==="recent"?"recente":"closed");
-    h+='<div class="a-tr'+(sel&&sel.type==="track"&&sel.id===t.id?" sel":"")+'" data-t="'+esc(t.id)+'"><i class="dot" style="background:'+col(t.id)+'"></i><div><b>'+esc(t.title)+'</b><span>'+esc(t.executor||"")+' · '+esc(t.id)+' · '+ago(T-t.last)+' ago</span></div><div class="st '+t.state+'">'+st+'</div></div>';
+    var st=t.state==="active"?"in progress":(t.state==="recent"?"recente":"closed"),rc=t.router_calls||0;
+    h+='<div class="a-tr'+(sel&&sel.type==="track"&&sel.id===t.id?" sel":"")+'" data-t="'+esc(t.id)+'"><i class="dot" style="background:'+col(t.id)+'"></i><div><b>'+esc(t.title)+'</b><span>'+esc(t.executor||"")+' · '+esc(t.id)+' · '+ago(T-t.last)+' ago'+(rc?' · '+rc+' router call'+(rc>1?'s':''):'')+'</span></div><div class="st '+t.state+'">'+st+'</div></div>';
   });
   $("aTracks").innerHTML=h||'<div class="a-empty">No activity in the last '+Math.round(win/60)+' minutes.</div>';
   Array.prototype.forEach.call($("aTracks").querySelectorAll(".a-tr"),function(e){e.addEventListener("click",function(){pick("track",e.getAttribute("data-t"));});});
