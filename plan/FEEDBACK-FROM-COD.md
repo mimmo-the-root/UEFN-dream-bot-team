@@ -4,3 +4,4 @@ DECISION pkg-321: the stable branch has no plan/gate-baseline.json, so the gate 
 DECISION pkg-321: tools/release_gate.py is itself a protected path, so the self-gate uses --allow-protected tools/release_gate.py only to exercise the planner flag; the planner still reviews the cherry-pick.
 DECISION pkg-321: stable d7bb3a1 still lacks the kit wiki and token-budget refresh, so those generated files and the CHANGELOG line were refreshed here to keep 220/220 green; no version change.
 DECISION pkg-321: run_all.py prints raw detail lines from a failed step, so the gate parses only complete `ok    name` / `FAIL  name` lines; a failing before suite now blocks the gate instead of becoming the implicit baseline.
+COMMITTED pkg-321 r1/pkg-321 43b67f9 tests 220/220
