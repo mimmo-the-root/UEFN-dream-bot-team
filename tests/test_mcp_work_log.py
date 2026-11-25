@@ -7,6 +7,13 @@ def check(n, c):
     if not c: fails.append(n)
 ok = W.row_from_payload({"tool_input": {"toolset_name": "A.B", "tool_name": "Make", "arguments": {"x": 1}}, "tool_response": "{\"ok\": true}"})
 check("a good call is logged as work/ok", ok and ok["r"] == "ok" and ok["src"] == "work" and ok["toolset"] == "A.B" and ok["tool"] == "Make")
+check("the hook records the answer size and the caller", ok["chars"] == len('{"ok": true}') and ok["caller"] == "chief-of-staff")
+worker = W.row_from_payload({"tool_input": {"toolset_name": "A.B", "tool_name": "Make", "arguments": {}}, "agent_type": "qa-regression", "tool_response": "{}"})
+check("the hook records the agent that made the call", worker and worker["caller"] == "qa-regression")
+os.environ["LAB_CALLER"] = "lab-agent"
+lab = W.row_from_payload({"tool_input": {"toolset_name": "A.B", "tool_name": "Make", "arguments": {}}, "tool_response": "{}"})
+del os.environ["LAB_CALLER"]
+check("the lab wrapper caller is used when there is no agent type", lab and lab["caller"] == "lab-agent")
 bad = W.row_from_payload({"tool_input": {"toolset_name": "A.B", "tool_name": "Make", "arguments": {}}, "tool_response": {"isError": True, "content": "bad path"}})
 check("an error is logged as rejected with a reason", bad["r"] == "rejected" and "bad path" in bad["why"])
 fl = W.row_from_payload({"hook_event_name": "PostToolUseFailure", "tool_input": {"toolset_name": "A.B", "tool_name": "Load", "arguments": {"p": "/x"}}, "error": "Unable to load /x"})

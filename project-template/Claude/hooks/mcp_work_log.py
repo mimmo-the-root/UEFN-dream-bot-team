@@ -27,6 +27,14 @@ def clip_args(args, limit=400):
     return s if len(s) <= 2000 else s[:2000]
 
 
+def caller_of(p):
+    for value in (p.get("agent_type"), p.get("caller"), p.get("agent")):
+        name = str(value or "").strip()
+        if name:
+            return name[:80]
+    return str(os.environ.get("LAB_CALLER") or "chief-of-staff").strip()[:80] or "chief-of-staff"
+
+
 def replay_on(logs):
     """A validation replay run by an agent creates Claude/logs/replay.on first and deletes it at the end: calls made meanwhile get
     src "replay" (the recipe was replayed on purpose with its own arguments), which counts as proof like real work. A marker older
@@ -56,7 +64,7 @@ def row_from_payload(p):
         bad = True
     rec = {"d": time.strftime("%Y-%m-%d"), "sid": str(p.get("session_id") or "")[:40], "t": time.strftime("%H:%M:%S"), "toolset": str(ti.get("toolset_name", ""))[:120], "tool": str(ti["tool_name"])[:120],
            "args": clip_args(ti.get("arguments") or {}), "r": "rejected" if bad else "ok",
-           "src": "work", "peek": text[:200]}
+           "src": "work", "caller": caller_of(p), "chars": len(text), "peek": text[:200]}
     if bad:
         rec["why"] = text[:200]
     return rec
