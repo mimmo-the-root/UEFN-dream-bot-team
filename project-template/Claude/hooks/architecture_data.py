@@ -393,6 +393,19 @@ def worker_alerts(claude_dir, now, todo, inprog):
     oc_running = any(_relay_header(p).get("worker") == "opencode" for p in glob.glob(os.path.join(claude_dir, "relay", "running", "*.md")))
     if oc_work and (not hb or now - hb > (3 * STALL_ALERT_SECONDS if oc_running else STALL_ALERT_SECONDS)):
         out["opencode"] = ("OpenCode has been silent for %d min" % ((now - hb) // 60) if hb else "OpenCode has no heartbeat") + " with packages waiting"
+    # tokens frozen: with a package running, OpenCode's own token counters (read by the watchdog) not moving for 20 min = stuck
+    # (typically a permission prompt waiting in its window), even when the heartbeat file looks fresh
+    if oc_running and not out["opencode"]:
+        beats = [r for r in _jsonl(os.path.join(claude_dir, "plan", "telemetry", "events.jsonl"), 600) if r.get("event") == "worker_heartbeat" and r.get("worker") == "opencode"]
+        if len(beats) >= 3:
+            cur = (beats[-1].get("tokens_in"), beats[-1].get("tokens_out"))
+            since = None
+            for r in reversed(beats):
+                if (r.get("tokens_in"), r.get("tokens_out")) != cur:
+                    break
+                since = _epoch_iso(r.get("ts", ""))
+            if since and now - since >= 1200 and now - (_epoch_iso(beats[-1].get("ts", "")) or 0) < 900:
+                out["opencode"] = "OpenCode token counters have not moved for %d min with a package running: probably waiting for a permission in its window" % ((now - since) // 60)
     return out
 
 

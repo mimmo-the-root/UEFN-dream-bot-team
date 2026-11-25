@@ -49,6 +49,15 @@ d = lab(oc_age=16 * 60); open(os.path.join(d, "relay", "running", "364-t-219.md"
 if nodes(d)["opencode"].get("alert"): bad.append("opencode mid-package, heartbeat 16 min: no alert")
 d = lab(oc_age=40 * 60); open(os.path.join(d, "relay", "running", "364-t-219.md"), "w").write("worker: opencode\n")
 if not nodes(d)["opencode"].get("alert"): bad.append("opencode mid-package, heartbeat 40 min: alert")
+# 4c. OpenCode whose token counters have not moved for 25 minutes while a package runs is stuck (probably a permission prompt), even if its heartbeat looks fresh
+d = lab(oc_age=60); open(os.path.join(d, "relay", "running", "364-t-219.md"), "w").write("worker: opencode\n")
+hb = [{"event": "worker_heartbeat", "ts": iso(now - m * 60), "worker": "opencode", "cmd": "364", "provider": "opencode", "model": "big-pickle", "tokens_in": 100, "tokens_out": 5} for m in (30, 25, 20, 15, 10, 5, 1)]
+open(os.path.join(d, "plan", "telemetry", "events.jsonl"), "w").write("\n".join(json.dumps(r) for r in hb))
+al = nodes(d)["opencode"].get("alert", "")
+if "token" not in al: bad.append("frozen token counters must alert: %r" % al)
+hb[-1]["tokens_in"] = 150   # moved 1 minute ago
+open(os.path.join(d, "plan", "telemetry", "events.jsonl"), "w").write("\n".join(json.dumps(r) for r in hb))
+if nodes(d)["opencode"].get("alert"): bad.append("counters moved a minute ago: no alert")
 # 5. agents and skills in use now come from cod-activity rows
 n = nodes(lab(cod_age=10, extra=[{"ts": now - 20, "event": "PostToolUse", "tool": "Task", "agent": "verse-dev", "pkg": "1"},
                                   {"ts": now - 5, "event": "PostToolUse", "tool": "Skill", "skill": "superpowers:test-driven-development", "pkg": "1"},
