@@ -731,7 +731,7 @@ def _active_release(path=None):
             text = f.read()
     except OSError:
         return ""
-    hits = {"in progress": [], "to do": []}
+    hits = {"in progress": [], "planned": [], "to do": []}
     for line in text.splitlines():
         if not re.match(r"^\|\s*T-\d+\s*\|", line, re.I):
             continue
@@ -741,7 +741,7 @@ def _active_release(path=None):
         status = cells[-6].split(" - ")[0].strip().lower()
         if status in hits and cells[-3]:
             hits[status].append(cells[-3])
-    for status in ("in progress", "to do"):
+    for status in ("in progress", "planned", "to do"):
         if hits[status]:
             return sorted(hits[status], key=_release_key)[0]
     return ""

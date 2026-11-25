@@ -8,7 +8,7 @@ TASK_COLS = ["id", "feature", "status", "acceptance criteria", "priority", "rele
 TASK_COLS_OLD = TASK_COLS[:6]  # accepted until docs_migrate adds Kind and Source
 BUG_COLS = ["title", "severity", "status"]
 PHASE_COLS = ["id", "phase", "goal", "exit criteria", "status"]
-TASK_OK = re.compile(r"^(to do|in progress|blocked|done|out of scope)\b", re.I)
+TASK_OK = re.compile(r"^(to do|planned|in progress|blocked|done|out of scope)\b", re.I)
 BUG_OK = re.compile(r"^(open|in progress|fixed|closed|done|resolved|wontfix|aperto|in corso|fatto|risolto|chiuso)\b", re.I)
 
 
@@ -83,7 +83,7 @@ def lint(project):
                     out.append("ROADMAP.md: duplicate id %s" % tid)
                 seen.add(tid)
                 if not TASK_OK.match(r.get("status", "")):
-                    out.append("ROADMAP.md %s: status '%s' must start with To do / In progress / Blocked / Done / Out of scope" % (tid, r.get("status", "")))
+                    out.append("ROADMAP.md %s: status '%s' must start with To do / Planned / In progress / Blocked / Done / Out of scope" % (tid, r.get("status", "")))
                 if r.get("kind", "feature") not in ("feature", "bug", "audit", "perf", ""):
                     out.append("ROADMAP.md %s: Kind '%s' must be feature, bug, audit or perf" % (tid, r.get("kind")))
                 if not r.get("release", "").strip():

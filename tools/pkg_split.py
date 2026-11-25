@@ -30,7 +30,7 @@ def cells(row):
 
 def active_release(rows):
     releases = sorted({r["release"] for r in rows if r["release"]}, key=rel_key)
-    for wanted in ("In progress", "To do"):
+    for wanted in ("In progress", "Planned", "To do"):
         for rel in releases:
             if any(r["release"] == rel and r["status"].lower() == wanted.lower() for r in rows):
                 return rel

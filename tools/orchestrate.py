@@ -219,7 +219,7 @@ def plan_run(lab):
     # "To do" task (not the first row in file order, which picks a later release when a task was moved there).
     active = next((rel for rel in releases if any(r["release"] == rel and r["status"].lower() == "in progress" for r in rows)), None)
     if not active:
-        active = next((rel for rel in releases if any(r["release"] == rel and r["status"].lower() == "to do" for r in rows)), None)
+        active = next((rel for rel in releases if any(r["release"] == rel and r["status"].lower() in ("to do", "planned") for r in rows)), None)
     relay = os.path.join(lab, "relay")
     moves, problems = [], []
     done_names = set(pkg_files(os.path.join(relay, "done")))
@@ -242,7 +242,7 @@ def plan_run(lab):
             continue
         r = by_id[t]
         p = os.path.join(relay, "later", f)
-        if r["release"] != active or r["status"].lower() != "to do":
+        if r["release"] != active or r["status"].lower() not in ("to do", "planned"):
             continue
         if "[owner]" in r["text"].lower() or header(p, "needs_owner").lower() == "yes":
             continue
@@ -255,7 +255,7 @@ def plan_run(lab):
             break
         moves.append(("later", "inbox", f))
         active_now.append(f)
-    counts = {"To do": 0, "In progress": 0, "Done": 0}
+    counts = {"To do": 0, "Planned": 0, "In progress": 0, "Done": 0}
     for r in rows:
         for k in counts:
             if r["status"].lower() == k.lower():
@@ -326,7 +326,7 @@ def section_body(p, now, integ, release="", op_stall=""):
     mv = ["%s -> %s: %s" % m for m in p["moves"]]
     lines = ["- time: %s" % now,
              "- active release: %s" % (p["active"] or "none"),
-             "- To do %d / In progress %d / Done %d" % (p["counts"]["To do"], p["counts"]["In progress"], p["counts"]["Done"]),
+             "- To do %d / Planned %d / In progress %d / Done %d" % (p["counts"]["To do"], p["counts"]["Planned"], p["counts"]["In progress"], p["counts"]["Done"]),
              "- queue (inbox+running): %s" % (", ".join(p["queue"]) or "empty"),
              "- moved: %s" % ("; ".join(mv) or "nothing"),
              "- %s" % integ,

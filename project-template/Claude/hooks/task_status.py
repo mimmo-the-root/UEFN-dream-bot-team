@@ -2,7 +2,7 @@
 """Deterministic status flip for ROADMAP.md rows (no model needed).
 Usage: python Claude/hooks/task_status.py T-015 "In progress" ["short note"] [--pct 40]
 (--pct writes "40% - note" in front of the note; the console shows it as a progress bar on the task)
-Allowed: "To do", "In progress" (always with --pct), "Blocked", "Done" (Done only with --gate-pass, set by the gate/planner-docs).
+Allowed: "To do", "Planned" (package queued in the relay, waiting for a slot), "In progress" (always with --pct), "Blocked", "Done" (Done only with --gate-pass, set by the gate/planner-docs).
 Milestones for --pct: 10 started, 30 code written, 60 test written, 80 test passing, 90 gate running, 100 only with Done --gate-pass.
 Keeps the row, only rewrites the Status cell (3rd column), keeps rows ordered In progress, Blocked, To do, Done
 inside the tasks table, then runs docs_lint. Logs one line in Claude/logs/task-status.log.
@@ -14,8 +14,8 @@ import os, re, sys, time, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROAD = os.path.join(HERE, "..", "docs", "ROADMAP.md")
 LOG = os.path.join(HERE, "..", "logs", "task-status.log")
-OK = ("To do", "In progress", "Blocked", "Done")
-RANK = {"In progress": 0, "Blocked": 1, "To do": 2, "Done": 3}
+OK = ("To do", "Planned", "In progress", "Blocked", "Done")
+RANK = {"In progress": 0, "Blocked": 1, "Planned": 2, "To do": 3, "Done": 4}
 
 def bucket(cell):
     for k in OK:
