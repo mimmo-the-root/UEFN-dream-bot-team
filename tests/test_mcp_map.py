@@ -136,6 +136,8 @@ ok(mcp_map.find_url(p) == "http://127.0.0.1:8123/mcp", "the MCP address is read 
 mp = fresh(); proj = fresh(); tpl = fresh()
 open(os.path.join(mp, "NEWS.md"), "w").write("# UEFN MCP news\n\n2026-10-15. 5 tools in 2 toolsets.\n"); open(os.path.join(mp, "NEWS.pending"), "w").write("x")
 env = dict(os.environ, CLAUDE_PROJECT_DIR=proj, UEFN_KIT_MCP_DIR=mp, UEFN_KIT_TEMPLATE=tpl, UEFN_MCP_URL=dead, HOME=tpl, USERPROFILE=tpl)
+env.pop("CLAUDE_CODE_ENTRYPOINT", None)
+env.pop("UEFN_KIT_HEADLESS", None)
 r = subprocess.run([sys.executable, os.path.join(hooks, "kit_sync.py")], capture_output=True, text=True, env=env)
 ok("MCP news" in r.stdout and "additionalContext" in r.stdout, "kit_sync (session start) carries the MCP news to the agent")
 # the Console: summary numbers, the server route, the Skills page section

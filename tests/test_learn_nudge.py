@@ -13,6 +13,8 @@ for i in range(6):
 shutil.copy(os.path.join(root, "project-template", "Claude", "docs-template", "NEVER.md"), os.path.join(pj, "Claude", "docs", "NEVER.md"))
 env = dict(os.environ, UEFN_SKILLS_DIR=sk, CLAUDE_PROJECT_DIR=pj)
 env.pop("UEFN_KIT_NO_NUDGE", None)
+env.pop("CLAUDE_CODE_ENTRYPOINT", None)
+env.pop("UEFN_KIT_HEADLESS", None)
 def run(payload=None, e=None):
     r = subprocess.run([sys.executable, script], input=json.dumps(payload or {}), capture_output=True, text=True, env=e or env)
     return r.stdout.strip()

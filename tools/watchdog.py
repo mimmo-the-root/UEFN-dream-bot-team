@@ -35,7 +35,11 @@ DEFAULT_OC_CMD = "opencode run {do}"
 OC_PROMPT = ("You are the relay worker for opencode. Read Claude/relay/OPENCODE-WORKER.md and follow it: run "
              "python Claude/hooks/relay_plan.py --worker opencode, take the next package from Claude/relay/inbox and keep working "
              "until nothing is left for opencode. Never ask the owner; write a DECISION line when unclear.")
-DEFAULT_RUN_CMD = "claude -p {do} --permission-mode acceptEdits"
+# A headless run is ONE turn: without the loop suffix it did one package and ended, leaving the rest of the queue waiting (analysis T-228, 2026-11-25).
+LOOP_SUFFIX = ("\n\nWhen this package is finished and its result is written, run `python Claude/hooks/relay_plan.py --worker cod`; "
+               "if it names a next package (run_now), take it from Claude/relay/inbox and do it too. Keep going until it says nothing is left for Cod. "
+               "Never ask the owner; write a DECISION line when unclear.")
+DEFAULT_RUN_CMD = "claude -p {do}{loop} --permission-mode acceptEdits"
 
 
 def now_str(t=None):
@@ -187,7 +191,7 @@ def router_mode(lab):
 def start_run(cmd_template, pkg_path, cwd):
     pid = os.path.splitext(os.path.basename(pkg_path))[0]
     do = package_do(pkg_path)
-    argv = [tok.replace("{do}", do).replace("{id}", pid).replace("{file}", pkg_path) for tok in shlex.split(cmd_template)]
+    argv = [tok.replace("{do}", do).replace("{loop}", LOOP_SUFFIX).replace("{id}", pid).replace("{file}", pkg_path) for tok in shlex.split(cmd_template)]
     kw = {"cwd": cwd, "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
     if os.name == "nt":
         kw["creationflags"] = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP

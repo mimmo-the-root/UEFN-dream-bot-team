@@ -29,6 +29,8 @@ try:
     mine = [x for x in rows if x["name"] == "MyIsland"]
     ok(len(mine) == 1 and mine[0]["kind"] == "map" and mine[0]["recipes"] == 1, "a registered map is listed with its recipes")
     env = dict(os.environ, CLAUDE_PROJECT_DIR=proj, UEFN_KIT_NO_NUDGE="")
+    env.pop("CLAUDE_CODE_ENTRYPOINT", None)
+    env.pop("UEFN_KIT_HEADLESS", None)
     out = subprocess.run([sys.executable, os.path.join(HOOKS, "learn_nudge.py")], input="{}", capture_output=True, text=True, env=env).stdout
     ok('"block"' in out and "LEARN on the console" in out, "the Stop hook asks the agent to learn, whatever the cooldown")
     ok(sl.map_learn_flag(proj)["state"] == "sent", "the request is marked as sent")

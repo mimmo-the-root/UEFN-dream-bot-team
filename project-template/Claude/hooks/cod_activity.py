@@ -80,8 +80,9 @@ def build_row(p, lab, now=None):
     elif ev == "PostToolUseFailure":
         ok = False
         err = text_of(p.get("error") or p.get("tool_response"))
+        reason = err   # always keep why a call failed (the first 200 characters are written); it was empty and nobody could tell why runs ended
         if any(w in err.lower() for w in BLOCK_WORDS):
-            blocked, reason = True, err
+            blocked = True
     elif ev == "PostToolUse":
         resp = p.get("tool_response")
         if isinstance(resp, dict) and (resp.get("is_error") or resp.get("error")):

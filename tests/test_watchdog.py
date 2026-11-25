@@ -236,6 +236,7 @@ assert not os.path.exists(m), "a package for Cod does not wake OpenCode"
 
 # 16-17. the watchdog writes OpenCode's heartbeat (provider, model, tokens) while OpenCode has a package running
 import sqlite3
+sys.path.insert(0, os.path.dirname(wd)); import watchdog as wdmod
 def oc_storage(lab):
     dd = os.path.join(lab, "ocstore"); os.makedirs(dd)
     c = sqlite3.connect(os.path.join(dd, "opencode.db")); c.execute("create table message (id text, session_id text, time_created integer, data text)")
@@ -322,4 +323,7 @@ assert len(rows) == 1 and rows[0]["event"] == "worker_heartbeat" and rows[0]["la
 lab = mklab(); store = oc_storage_at(lab, int((time.time() - 3 * 3600) * 1000))
 watchdog_store(lab, store)
 assert not os.path.exists(os.path.join(lab, "plan", "telemetry", "events.jsonl")), "OpenCode silent for 3 hours and no package: no heartbeat"
+
+# 25. the default headless Cod run is a loop: its prompt tells it to ask relay_plan for the next package until nothing is left
+assert "{loop}" in wdmod.DEFAULT_RUN_CMD and "relay_plan.py" in wdmod.LOOP_SUFFIX and "nothing is left" in wdmod.LOOP_SUFFIX, (wdmod.DEFAULT_RUN_CMD, wdmod.LOOP_SUFFIX)
 print("test_watchdog: ok")
