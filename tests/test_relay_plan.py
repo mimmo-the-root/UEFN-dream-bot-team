@@ -1,6 +1,6 @@
 """relay_plan.py: finished agents are closed first, parallel commands fill the configured number of slots (5 when the setting is absent),
 after: waits, one serial at a time, and the tier / Lab permission settings change the plan."""
-import json, os, sys, tempfile
+import json, os, sys, tempfile, time
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(root, "project-template", "Claude", "hooks"))
 os.environ["KIT_GLOBAL_SETTINGS"] = os.path.join(tempfile.gettempdir(), "t099-no-global-kit-settings.json")
@@ -87,6 +87,35 @@ test_max_parallel_setting_changes_slots()
 test_tier_by_task_kind_setting_changes_tier()
 test_lab_permission_block_setting_changes_start()
 print("ok relay_plan")
+
+
+def test_opencode_solo_takes_cod_parallel_lanes_only_with_marker_and_idle():
+    proj, box, cfg = project_with({"max_parallel": 3, "lab_permission_block": False})
+    cmd("inbox", "010-cp.md", base=box, worker="cod", parallel="yes")
+    cmd("inbox", "011-cs.md", base=box, worker="cod", parallel="no")
+    cmd("inbox", "012-op.md", base=box, worker="opencode", parallel="yes")
+    heartbeat = os.path.join(box, "outbox", "HEARTBEAT-cod.md")
+    with open(heartbeat, "w", encoding="utf-8") as handle:
+        handle.write("state: idle\n")
+    old = time.time() - 900
+    os.utime(heartbeat, (old, old))
+    now = time.time()
+    p = rp.plan(box, proj, worker="opencode", now=now)
+    assert p["solo"] is False and "010-cp.md" not in p["start"], p
+    with open(os.path.join(box, "OPENCODE-SOLO"), "w", encoding="utf-8") as handle:
+        handle.write("enabled by planner\n")
+    p = rp.plan(box, proj, worker="opencode", now=now)
+    assert p["solo"] is True and "010-cp.md" in p["start"], p
+    assert "011-cs.md" not in p["start"], p
+    assert p["other_workers"] == {"cod": 1}, p
+    recent = time.time()
+    os.utime(heartbeat, (recent, recent))
+    p = rp.plan(box, proj, worker="opencode", now=recent)
+    assert p["solo"] is False and "010-cp.md" not in p["start"], p
+
+
+test_opencode_solo_takes_cod_parallel_lanes_only_with_marker_and_idle()
+print("relay_plan solo ok")
 
 
 # --- one mailbox, one plan per worker (header `worker:`; no header = cod)

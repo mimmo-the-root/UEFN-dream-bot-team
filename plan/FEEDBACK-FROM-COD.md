@@ -9,3 +9,6 @@ DECISION pkg-322: the path replacement applies to built-in component names only;
 COMMITTED pkg-322 r1/pkg-322 00c98cc tests 222/222
 DECISION pkg-324: a PostToolUse Read hook writes skill-reads.jsonl with only the skill folder name, the track key and the time; the track comes from an explicit header/environment value or the running relay command, falling back to session, and never includes the read path.
 DECISION pkg-324: the base commit already allowed four exact `git worktree` commands but the template settings test still required only status/diff/log; the test now accepts those four worktree forms and no other git write, with no change to settings.json.
+DECISION pkg-330: OpenCode messages live in a SQLite database under the anonymized `%USERPROFILE%\.local\share\opencode` folder; the reader takes only providerID, modelID and token counters, never prompt text or personal paths, and the probe writes to temp files.
+DECISION pkg-330: heartbeat and end rows carry `detail`/`who` alongside `worker`, `cmd`, `provider` and `model` so they stay compatible with the T-149 event format; the runs row reports `tokens_cache` as cache read plus cache write.
+DECISION pkg-330: OpenCode solo mode needs the planner's `OPENCODE-SOLO` marker and a Cod heartbeat older than 600 seconds; only Cod's `parallel: yes` lanes can be taken, never its serial lane.

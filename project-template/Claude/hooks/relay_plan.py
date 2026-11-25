@@ -12,13 +12,17 @@
            lowest number first, skipping those whose `after:` commands are not in done/ yet. The old limit of 5 is kept
            only when the setting is absent; `tiers` gives the model tier chosen per command from agents.tier_by_task_kind.
 - run_now: one command without `parallel: yes`, run by the worker itself while the background agents go on; one at a time.
-           A command that must wait for others says so with `after: 062, 070` in its header.
+            A command that must wait for others says so with `after: 062, 070` in its header.
+- solo: with relay/OPENCODE-SOLO and no Cod heartbeat for 10 minutes, opencode may also take Cod's `parallel: yes`
+        commands; `parallel: no` stays Cod-only and the marker never lets either worker take the other's serial lane.
 - waiting: commands held back and why (after: / slots full / a serial command waits for the others / lab permission block).
 The worker starts every `start` command in the SAME message (several Agent calls side by side, run_in_background).
 """
-import json, os, re, sys
+import json, os, re, sys, time
 
 MAX_PARALLEL = 5  # legacy fallback when agents.max_parallel is not configured
+SOLO_FILE = "OPENCODE-SOLO"
+SOLO_IDLE_SECONDS = 600
 _AGENT_KIND = {
     "coder": "code", "coder-prep": "code", "planner-docs": "plan", "qa-regression": "test",
     "intent-reviewer": "review", "compliance-reviewer": "review", "second-brain-librarian": "research",
@@ -94,13 +98,22 @@ def _worker(h):
     return (h.get("worker") or "cod").strip().lower() or "cod"
 
 
-def plan(relay, project=None, worker="cod"):
+def _heartbeat_age(path, now):
+    """Seconds since a heartbeat file was written; None when it does not exist."""
+    try:
+        return max(0.0, now - os.path.getmtime(path))
+    except OSError:
+        return None
+
+
+def plan(relay, project=None, worker="cod", now=None):
     """The plan of ONE worker. Commands of another worker are not listed (only counted in `other_workers`)."""
     worker = (worker or "cod").strip().lower()
     if project is None:
         project = _project_for(relay)
     cfg = settings(project)
     max_parallel = cfg["max_parallel"]
+    clock = time.time() if now is None else now
 
     def ls(d):
         p = os.path.join(relay, d)
@@ -111,30 +124,49 @@ def plan(relay, project=None, worker="cod"):
     running = [n for n in ls("running") if _worker(header(os.path.join(relay, "running", n))) == worker]
     close = [n for n in running if num(n) in results]
     active = [n for n in running if num(n) not in results]
+    marker = os.path.isfile(os.path.join(relay, SOLO_FILE))
+    cod_idle = _heartbeat_age(os.path.join(outbox, "HEARTBEAT-cod.md"), clock)
+    solo = worker == "opencode" and marker and (cod_idle is None or cod_idle >= SOLO_IDLE_SECONDS)
     out = {"close": close, "start": [], "run_now": None, "waiting": [], "active": active,
            "max_parallel": max_parallel, "lab_permission_block": cfg["lab_permission_block"], "tiers": {},
-           "worker": worker, "other_workers": {}}
+           "worker": worker, "other_workers": {}, "solo": solo,
+           "solo_marker": marker, "solo_idle_s": cod_idle}
     for stop in ("STOP", "STOP-" + worker):
         if os.path.isfile(os.path.join(relay, stop)):
             out["waiting"].append("%s: nothing starts" % stop)
             return out
     free = max_parallel - len(active)
     serial_active = any(header(os.path.join(relay, "running", n)).get("parallel", "no") != "yes" for n in active)
-    for n in ls("inbox"):
-        h = header(os.path.join(relay, "inbox", n))
-        if _worker(h) != worker:
-            out["other_workers"][_worker(h)] = out["other_workers"].get(_worker(h), 0) + 1
-            continue
-        out["tiers"][n] = _tier(h, project)
+    cod_candidates = []
+
+    def blocked(h, name):
         need = [x for x in re.findall(r"\d{3}", h.get("after", "")) if x not in done]
         if need:
-            out["waiting"].append("%s: after %s" % (n, ",".join(need)))
-            continue
+            return "%s: after %s" % (name, ",".join(need))
         if h.get("approved") != "yes" and (h.get("risk") == "high" or h.get("needs_owner", "no").startswith("yes")):
-            out["waiting"].append("%s: waits for the owner's approved: yes" % n)
-            continue
+            return "%s: waits for the owner's approved: yes" % name
         if cfg["lab_permission_block"] and h.get("lab_permission", "").lower() in ("off", "remove", "false", "no") and h.get("approved") != "yes":
-            out["waiting"].append("%s: lab permission block is on, needs the owner's approved: yes" % n)
+            return "%s: lab permission block is on, needs the owner's approved: yes" % name
+        return None
+
+    for n in ls("inbox"):
+        h = header(os.path.join(relay, "inbox", n))
+        other = _worker(h)
+        if other != worker:
+            if solo and other == "cod" and h.get("parallel", "no") == "yes":
+                out["tiers"][n] = _tier(h, project)
+                reason = blocked(h, n)
+                if reason:
+                    out["waiting"].append(reason)
+                else:
+                    cod_candidates.append(n)
+            else:
+                out["other_workers"][other] = out["other_workers"].get(other, 0) + 1
+            continue
+        out["tiers"][n] = _tier(h, project)
+        reason = blocked(h, n)
+        if reason:
+            out["waiting"].append(reason)
             continue
         if h.get("parallel", "no") == "yes":
             if free > 0:
@@ -147,6 +179,12 @@ def plan(relay, project=None, worker="cod"):
                 out["run_now"] = n   # the worker runs it itself; the background agents go on meanwhile
             else:
                 out["waiting"].append("%s: serial, one at a time" % n)
+    for n in cod_candidates:
+        if free > 0:
+            out["start"].append(n)
+            free -= 1
+        else:
+            out["waiting"].append("%s: %d running, slots full" % (n, max_parallel))
     return out
 
 
