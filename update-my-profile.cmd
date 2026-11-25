@@ -12,7 +12,7 @@ if exist "%SRC%user-level-commands" robocopy "%SRC%user-level-commands" "%DST%\c
 :: v1.114: the Italian command names were renamed (piano, compiti, ambiente, coerenza, consegna): remove the old files so they do not linger
 for %%F in (piano compiti ambiente coerenza consegna) do if exist "%DST%\commands\%%F.md" del /q "%DST%\commands\%%F.md"
 echo Skills (learned data protected)...
-robocopy "%SRC%user-level-skills" "%DST%\skills" /E /XD local pack /NFL /NDL /NJH /NJS
+py -3 "%SRC%tool\copy-profile-skills.py" "%SRC%user-level-skills" "%DST%" || python "%SRC%tool\copy-profile-skills.py" "%SRC%user-level-skills" "%DST%"
 rem This copy has publish.ps1: it is the maintainer's. The Skills page then releases from the console (no GitHub sending, release boxes).
 if exist "%SRC%publish.ps1" (
   if not exist "%DST%\skills" mkdir "%DST%\skills"
