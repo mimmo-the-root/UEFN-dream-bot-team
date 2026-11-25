@@ -51,3 +51,5 @@ DECISION OpenCode pkg-348: the two run triggers are the tool's --trigger session
 COMMITTED pkg-348 r1/pkg-348 da46c10 tests 247/248
 DECISION OpenCode pkg-349: "scratch-level flag" means --scratch-level or MCP_BATTERY_SCRATCH=1; without it a write tool is refused and recorded as rejected, a battery answer marks its recipe proven and a failed-only answer marks it replay.
 COMMITTED pkg-349 r1/pkg-349 37ae44d4c0e1cad450461dd878f34e93dc2a1cf7 tests 247/248
+DECISION OpenCode pkg-350: stall exit applies only while a relay package is active; "flat" means the done count and last COMMITTED line unchanged for three cycles, and a repeat means the same failed step twice with an unchanged relay fingerprint; this worktree already had 246/247 before edits because test_release_order disagrees with the shipped release order.
+COMMITTED pkg-350 r1/pkg-350 3e3729d tests 247/248
