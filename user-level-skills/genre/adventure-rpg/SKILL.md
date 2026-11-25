@@ -1,5 +1,7 @@
 ---
 genre_slug: adventure-rpg
+name: adventure-rpg
+description: Genre skill for adventure and role-playing maps; records owner-approved patterns by confidence level.
 status: draft
 last_updated: 2026-10-30
 pattern_counts: proven=0 confirmed=0 reference=0 hypothesis=0 contested=0

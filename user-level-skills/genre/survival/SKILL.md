@@ -1,5 +1,7 @@
 ---
 genre_slug: survival
+name: survival
+description: Genre skill for survival maps; records owner-approved patterns by confidence level.
 status: draft
 variants_draft: [loop-100, loop-infinito, space-war-2team]
 last_updated: 2026-09-30

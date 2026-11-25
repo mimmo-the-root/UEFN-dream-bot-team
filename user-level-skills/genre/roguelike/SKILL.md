@@ -1,5 +1,7 @@
 ---
 genre_slug: roguelike
+name: roguelike
+description: Genre skill for roguelike maps; records owner-approved patterns by confidence level.
 status: draft
 variants_draft: [run-based-solo, run-based-coop, meta-progression]
 last_updated: 2026-09-30

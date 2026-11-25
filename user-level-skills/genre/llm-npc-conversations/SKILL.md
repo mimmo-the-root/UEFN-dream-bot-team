@@ -1,5 +1,7 @@
 ---
 genre_slug: llm-npc-conversations
+name: llm-npc-conversations
+description: Genre skill for talking NPC and conversation maps; records owner-approved patterns by confidence level.
 status: draft
 kind: technique
 markers: persona_component, npc_behavior, prompt_binding_definition, RegisterAction, ui_manager

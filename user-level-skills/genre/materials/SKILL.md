@@ -1,5 +1,7 @@
 ---
 genre_slug: materials
+name: materials
+description: Genre skill for material work in UEFN; records owner-approved patterns by confidence level.
 status: draft
 kind: technique
 markers: SetMaterial, material_instance, MaterialInstance, UI_Shape, M_UI
