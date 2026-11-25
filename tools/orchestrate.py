@@ -20,8 +20,13 @@ try:
     import telemetry_run
 except ImportError:
     telemetry_run = None
+try:
+    import kit_config
+except ImportError:
+    kit_config = None
 
-KEEP = 3
+DEFAULT_PARALLEL = 3
+LOG_CAP = 500
 STALE_MIN = 45
 HEARTBEAT = "HEARTBEAT-opencode.md"
 NAME_RE = re.compile(r"^(\d+)-t-(\d+)-.*\.md$", re.I)
@@ -39,6 +44,53 @@ def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+
+
+def append_log(path, message, now, dry_run=False):
+    """One deduplicated line, capped at LOG_CAP; returns True when a line was written."""
+    if dry_run:
+        return False
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    lines = [line for line in read(path).split("\n") if line] if os.path.isfile(path) else []
+    previous = lines[-1].split(" ", 2)[2] if lines and lines[-1].count(" ") >= 2 else ""
+    message = str(message)
+    if previous == message:
+        return False
+    lines.append("%s %s" % (now, message))
+    if len(lines) > LOG_CAP:
+        lines = lines[-LOG_CAP:]
+    write(path, "\n".join(lines) + "\n")
+    return True
+
+
+def project_dir(lab):
+    """Project root for a lab path (<project>/Claude -> <project>)."""
+    normalized = os.path.normpath(lab)
+    return os.path.dirname(normalized) if os.path.basename(normalized).lower() == "claude" else normalized
+
+
+def max_parallel(lab):
+    """Queue slots from agents.max_parallel; the kit default when absent or invalid."""
+    if kit_config is None:
+        return DEFAULT_PARALLEL
+    try:
+        value = kit_config.get("agents.max_parallel", project_dir(lab), DEFAULT_PARALLEL)
+    except (OSError, ValueError, TypeError):
+        return DEFAULT_PARALLEL
+    if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 6:
+        return DEFAULT_PARALLEL
+    return value
+
+
+def artifact_ids(relay):
+    """Package numbers with a finished artifact in relay/outbox (NNN*.result.md)."""
+    ids = set()
+    for name in pkg_files(os.path.join(relay, "outbox")):
+        if name.endswith(".result.md"):
+            m = re.match(r"^(\d+)", name)
+            if m:
+                ids.add(m.group(1))
+    return ids
 
 
 def parse_roadmap(path):
@@ -234,7 +286,7 @@ def plan_run(lab):
                     done_names.add(f)
     moved_out = {(s, f) for s, _, f in moves}
     active_now = [f for sub in ("inbox", "running") for f in pkg_files(os.path.join(relay, sub)) if (sub, f) not in moved_out]
-    done_ids = {f.split("-")[0] for f in done_names}
+    artifacts = artifact_ids(relay)
     cands = []
     for f in pkg_files(os.path.join(relay, "later")):
         t = tid(f)
@@ -247,11 +299,12 @@ def plan_run(lab):
         if "[owner]" in r["text"].lower() or header(p, "needs_owner").lower() == "yes":
             continue
         deps = [d for d in re.findall(r"\d+", header(p, "after"))]
-        if any(d not in done_ids for d in deps):
+        if any(d not in artifacts for d in deps):
             continue
         cands.append((r["idx"], f))
+    limit = max_parallel(lab)
     for _, f in sorted(cands):
-        if len(active_now) >= KEEP:
+        if len(active_now) >= limit:
             break
         moves.append(("later", "inbox", f))
         active_now.append(f)
@@ -375,22 +428,21 @@ def main(argv=None):
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     log = os.path.join(lab, "logs", "orchestrator.log")
 
+    events = []
+
     def logline(msg):
-        if not args.dry_run:
-            os.makedirs(os.path.dirname(log), exist_ok=True)
-            with open(log, "a", encoding="utf-8", newline="\n") as f:
-                f.write("%s %s\n" % (now, msg))
+        events.append(str(msg))
 
     docs = os.path.join(lab, "docs")
     for lk in LOCKS:
         if os.path.exists(os.path.join(docs, lk)):
-            logline("roadmap locked (%s): nothing done" % lk)
+            append_log(log, "roadmap locked (%s): nothing done" % lk, now, args.dry_run)
             print("roadmap locked: nothing done")
             return 1
     try:
         p = plan_run(lab)
     except (ValueError, OSError) as e:
-        logline("roadmap unreadable (%s): nothing done" % e)
+        append_log(log, "roadmap unreadable (%s): nothing done" % e, now, args.dry_run)
         print("roadmap unreadable: %s" % e)
         return 1
     relay = os.path.join(lab, "relay")
@@ -409,7 +461,10 @@ def main(argv=None):
         shutil.move(os.path.join(relay, s, f), os.path.join(relay, d, f))
     telemetry_step(lab, p["moves"], logline)
     integ = run_integrate(args, lab)
+    resume = os.path.join(lab, "plan", "RESUME-opencode.md")
+    resume_before = read(resume) if os.path.isfile(resume) else None
     op_stall = check_stale_heartbeat(lab, logline)
+    resume_changed = (read(resume) if os.path.isfile(resume) else None) != resume_before
     # Run the release step once per release: the READY line in FEEDBACK-FROM-COD.md is the marker
     # (the guardian calls this script many times a minute; a wiki rebuild every call is a waste).
     fb0 = os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md")
@@ -418,17 +473,21 @@ def main(argv=None):
     release = release_step(repo, lab, logline) if release_force else ""
     consumption_step(lab, repo, logline, label=(p["ready"] if release_force else p["active"]), force=release_force)
     body = section_body(p, now, integ, release, op_stall)
-    update_status(os.path.join(lab, "plan", "STATUS.md"), body)
+    status_changed = update_status(os.path.join(lab, "plan", "STATUS.md"), body)
+    ready_written = False
     if p["ready"]:
         fb = os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md")
         line = "RELEASE %s READY" % p["ready"]
         old = read(fb) if os.path.isfile(fb) else ""
         if line not in old.split("\n"):
             write(fb, old + ("" if not old or old.endswith("\n") else "\n") + line + "\n")
-    logline("release=%s todo=%d inprog=%d done=%d queue=%s moved=%s %s problems=%s opencode=%s" % (
+            ready_written = True
+    summary = "release=%s todo=%d inprog=%d done=%d queue=%s moved=%s %s problems=%s opencode=%s | %s" % (
         p["active"] or "none", p["counts"]["To do"], p["counts"]["In progress"], p["counts"]["Done"],
         ",".join(p["queue"]) or "empty", ";".join("%s>%s:%s" % m for m in p["moves"]) or "nothing", integ,
-        ";".join(p["problems"]) or "none", op_stall or "opencode poll fresh"))
+        ";".join(p["problems"]) or "none", op_stall or "opencode poll fresh", "; ".join(events))
+    if p["moves"] or status_changed or ready_written or release_force or resume_changed:
+        append_log(log, summary, now, args.dry_run)
     print(body)
     return 0
 

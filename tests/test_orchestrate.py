@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Tests for tools/orchestrate.py on a temp LAB with a fake roadmap and fake packages."""
-import datetime, os, subprocess, sys, tempfile, time, unittest
+import datetime, json, os, subprocess, sys, tempfile, time, unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SCRIPT = os.path.join(ROOT, "tools", "orchestrate.py")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import orchestrate as O
 HEAD = "| ID | Task | Status | Acceptance | Prio | Release | Kind | Source |\n|---|---|---|---|---|---|---|---|\n"
 
 
@@ -11,9 +13,14 @@ def row(n, status, rel="P0-R1", extra=""):
     return "| T-%03d | task %d %s | %s | acc | P1 | %s | feature | src |\n" % (n, n, extra, status, rel)
 
 
-def make_lab(rows, later, inbox=(), running=(), done=()):
+def make_lab(rows, later, inbox=(), running=(), done=(), parallel=None):
     lab = tempfile.mkdtemp()
     os.makedirs(os.path.join(lab, "docs"))
+    if parallel is not None:
+        cfg = os.path.join(lab, "Claude", "config")
+        os.makedirs(cfg)
+        with open(os.path.join(cfg, "kit-settings.json"), "w", newline="\n") as f:
+            json.dump({"agents": {"max_parallel": parallel}}, f)
     with open(os.path.join(lab, "docs", "ROADMAP.md"), "w", newline="\n") as f:
         f.write(HEAD + "".join(rows))
     for sub, names in (("later", later), ("inbox", inbox), ("running", running), ("done", done)):
@@ -33,6 +40,18 @@ def run(lab, *extra):
 
 def ls(lab, sub):
     return sorted(os.listdir(os.path.join(lab, "relay", sub)))
+
+
+def artifact(lab, number):
+    outbox = os.path.join(lab, "relay", "outbox")
+    os.makedirs(outbox, exist_ok=True)
+    with open(os.path.join(outbox, "%03d.result.md" % number), "w", newline="\n") as f:
+        f.write("result: ok\n")
+
+
+def log_lines(lab):
+    path = os.path.join(lab, "logs", "orchestrator.log")
+    return open(path, encoding="utf-8").read().splitlines() if os.path.isfile(path) else []
 
 
 def snap(lab):
@@ -85,6 +104,9 @@ class T(unittest.TestCase):
         self.assertEqual(ls(lab, "later"), ["101-t-002-b.md"])
         lab2 = make_lab(rows, [("101-t-002-b.md", "100", "no")], done=["100-t-001-a.md"])
         run(lab2)
+        self.assertEqual(ls(lab2, "inbox"), [])  # a finished package alone is not the artifact
+        artifact(lab2, 100)
+        run(lab2)
         self.assertEqual(ls(lab2, "inbox"), ["101-t-002-b.md"])
 
     def test_active_release_in_progress_wins(self):
@@ -108,10 +130,10 @@ class T(unittest.TestCase):
         lab = make_lab(rows, ["102-t-003-c.md"], inbox=["101-t-002-b.md"], running=["100-t-001-a.md"])
         run(lab)
         before = snap(lab)
-        log1 = open(os.path.join(lab, "logs", "orchestrator.log")).read().count("\n")
+        log1 = len(log_lines(lab))
         self.assertEqual(run(lab).returncode, 0)
         self.assertEqual(snap(lab), before)
-        self.assertEqual(open(os.path.join(lab, "logs", "orchestrator.log")).read().count("\n"), log1 + 1)
+        self.assertEqual(len(log_lines(lab)), log1)  # an unchanged run writes no line
 
     def test_dry_run_changes_nothing(self):
         rows = [row(1, "To do")]
@@ -145,6 +167,7 @@ class T(unittest.TestCase):
         # Real roadmap rows carry a note after the status ("To do - planned ...", "Done - merged ...").
         rows = [row(1, "Done - merged abc123 gate PASS"), row(2, "To do - planned 2026-11-25; waits for R13")]
         lab = make_lab(rows, [("002-t-002-next.md", "001", "no")], inbox=["001-t-001-old.md"])
+        artifact(lab, 1)
         r = run(lab)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("release=P0-R1", open(os.path.join(lab, "logs", "orchestrator.log")).read())
@@ -181,6 +204,30 @@ class T(unittest.TestCase):
         self.assertEqual(run(lab).returncode, 0)
         self.assertFalse(os.path.exists(os.path.join(lab, "plan", "RESUME-opencode.md")))
         self.assertNotIn("stale", open(os.path.join(lab, "logs", "orchestrator.log"), encoding="utf-8").read())
+
+    def test_eight_packages_five_slots_and_one_log_line(self):
+        rows = [row(n, "To do") for n in range(1, 9)]
+        names = ["%03d-t-%03d-p%d.md" % (100 + n, n, n) for n in range(1, 9)]
+        lab = make_lab(rows, names, parallel=5)
+        self.assertEqual(run(lab).returncode, 0)
+        self.assertEqual(len(ls(lab, "inbox")), 5)
+        self.assertEqual(len(ls(lab, "later")), 3)
+        self.assertEqual(len(log_lines(lab)), 1)
+        before = snap(lab)
+        self.assertEqual(run(lab).returncode, 0)
+        self.assertEqual(snap(lab), before)
+        self.assertEqual(len(log_lines(lab)), 1)
+
+    def test_log_cap_and_no_repeated_line(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "orchestrator.log")
+            with open(path, "w", newline="\n") as f:
+                f.write("".join("2026-01-01 00:00:00 line %d\n" % i for i in range(O.LOG_CAP + 20)))
+            O.append_log(path, "same", "2026-01-02 00:00:00")
+            O.append_log(path, "same", "2026-01-03 00:00:00")
+            lines = open(path, encoding="utf-8").read().splitlines()
+            self.assertEqual(len(lines), O.LOG_CAP)
+            self.assertEqual([line for line in lines if line.endswith(" same")], ["2026-01-02 00:00:00 same"])
 
 
 if __name__ == "__main__":
