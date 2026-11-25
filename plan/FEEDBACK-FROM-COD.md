@@ -5,3 +5,5 @@ DECISION pkg-320: `python -m pytest tests -k "telemetry or check_runs"` cannot c
 DECISION pkg-322: one supervisor per lab is enforced by LAB/logs/pipeline-guardian.lock with a pid; a second supervise exits as "locked" and a stale lock from a dead pid is reclaimed. ensure-pipeline.ps1 stays untouched (protected).
 DECISION pkg-322: a component command whose .py is absolute outside the project or kit is replaced by the kit tool of the same name (and logged once); a missing .py is logged once as "skipped (missing script)" instead of an rc=2 cycle. The Lab kit-settings.json absolute C:\\oc-run path is replaced by the plain "pm_routine" component.
 DECISION pkg-322: watchdog no longer treats its own recent start as Cod busy: a running package or recent activity is busy, while an empty running folder is idle with a "start guard" action, so no second run starts and the log matches reality.
+DECISION pkg-322: the path replacement applies to built-in component names only; a custom named component may still point at an absolute script outside the kit, which keeps the fake-step tests valid.
+COMMITTED pkg-322 r1/pkg-322 00c98cc tests 222/222
