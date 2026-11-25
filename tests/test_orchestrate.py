@@ -324,6 +324,12 @@ class IdleWorkerFeeding(unittest.TestCase):
         run(lab)
         self.assertEqual(ls(lab, "inbox"), ["011-t-011-x.md"])
 
+    def test_package_name_without_a_slug_is_still_recognised(self):
+        # 352-t-194.md (no words after the task number) was ignored for hours and OpenCode sat idle (owner 2026-11-25)
+        lab = make_lab(self.rows(), later=[("010-t-010.md", "", "no", self.OC)], parallel=3)
+        run(lab)
+        self.assertEqual(ls(lab, "inbox"), ["010-t-010.md"])
+
     def test_mcp_package_goes_when_nothing_else_is_left(self):
         lab = make_lab(self.rows(), later=[("010-t-010-x.md", "", "no", self.COD_MCP)], parallel=3)
         run(lab)
