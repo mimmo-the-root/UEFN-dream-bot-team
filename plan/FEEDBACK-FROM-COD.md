@@ -64,3 +64,5 @@ COMMITTED pkg-358 r1/pkg-358 b4fff58 tests 247/248
 COMMITTED pkg-363 r1/pkg-363 4f2feb0 tests 247/247
 COMMITTED pkg-373 r1/pkg-373 2d894df tests 252/252
 COMMITTED pkg-375 r1/pkg-375 02aa78a tests 250/250
+DECISION pkg-376: T-145 trace uses neutral source labels (as docs/SOURCE-AUDIT.md) and the four analisi4 sources are marked deferred because no analysis record exists in the repo; the check fails on a missing skill or file, a bad decision, no reason or an analysis with no row.
+COMMITTED pkg-376 r1/pkg-376 072dcd5 tests 251/251
