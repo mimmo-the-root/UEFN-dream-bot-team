@@ -8,11 +8,9 @@ Mode auto (default): Claude Code's own login and request pass through untouched 
 at its limit, the same request goes to the free models and the session never stops; the router goes back to Claude after the reset.
 Mode free: the plan is never used. Mode plan: Cod is started without the router (cod.cmd).
 
-What it aggregates (ideas and logic rewritten in Python; see THIRD-PARTY-NOTICES.md):
-  * Anthropic <-> OpenAI translation, fallback loop, error classes, tool-call rescue, usage ledger, "routed via" header:
-    freellmapi (MIT, Tashfeen Ahmed) and claude-code-router (MIT, musistudio).
-  * Three resilience layers - provider circuit breaker, per-key cooldown honouring Retry-After, per-model lockout:
-    OmniRoute (MIT, diegosouzapw).
+What it aggregates (ideas and logic rewritten in Python; licences and credits in THIRD-PARTY-NOTICES.md):
+  * Anthropic <-> OpenAI translation, fallback loop, error classes, tool-call rescue, usage ledger, "routed via" header.
+  * Three resilience layers - provider circuit breaker, per-key cooldown honouring Retry-After, per-model lockout.
   * Never: web-cookie access, TLS stealth or shared subscriptions (against the providers' terms).
 
 Files (all outside any project and outside the kit repo), in %USERPROFILE%/.dream-router/ (override: DREAM_ROUTER_HOME):
@@ -1283,7 +1281,7 @@ SAFETY_USER_LINE = 1200    # each owner message kept (what the owner asked is wh
 
 
 def is_safety_check(req):
-    """Claude Code's auto-mode safety check (free-claude-code, MIT, detection.py): no tools and a <transcript> in the messages."""
+    """Claude Code's auto-mode safety check (licensed third-party pattern, see THIRD-PARTY-NOTICES.md): no tools and a <transcript> in the messages."""
     if req.get("tools"):
         return False
     for m in req.get("messages", []):
@@ -1905,7 +1903,7 @@ def trace_headers(routed):
 
 
 def router_env(mode, enabled=True):
-    """What Claude Code needs in each mode. Ideas from free-claude-code (AGPL, ideas only) and freellmapi (MIT):
+    """What Claude Code needs in each mode. Ideas and licences in THIRD-PARTY-NOTICES.md:
     CLAUDE_CODE_AUTO_MODE_SERVER=0 makes auto mode send its safety check as an ordinary request (through the router),
     instead of asking Anthropic's server check that only Claude can answer; the watchdogs are off and the timeout long
     because the router waits for a whole free answer and may try several providers before the first byte."""
