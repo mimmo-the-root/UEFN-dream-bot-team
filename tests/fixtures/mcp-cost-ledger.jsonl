@@ -1,0 +1,10 @@
+{"d":"2026-11-25","t":"09:00:00","toolset":"A.Editor","tool":"FindAssets","args":"{\"p\":\"/a\"}","r":"ok","src":"work","caller":"cod","chars":900,"peek":"ok"}
+{"d":"2026-11-25","t":"09:00:01","toolset":"B.Asset","tool":"GetLogEntries","args":"{\"n\":3}","r":"ok","src":"work","caller":"cod","chars":600,"peek":"ok"}
+{"d":"2026-11-25","t":"09:00:02","toolset":"B.Asset","tool":"GetLogEntries","args":"{\"n\":3}","r":"ok","src":"work","caller":"cod","chars":600,"peek":"ok"}
+{"d":"2026-11-25","t":"09:00:03","toolset":"B.Asset","tool":"GetLogEntries","args":"{\"n\":3}","r":"ok","src":"work","caller":"cod","chars":600,"peek":"ok"}
+{"d":"2026-11-25","t":"09:00:04","toolset":"A.Editor","tool":"FindAssets","args":"{\"p\":\"/a\"}","r":"rejected","src":"work","caller":"cod","chars":900,"peek":"refused path"}
+{"d":"2026-11-25","t":"09:00:05","toolset":"C.Session","tool":"StartSession","args":"{\"name\":\"round\"}","r":"ok","src":"work","caller":"cod","chars":200,"peek":"ok"}
+{"d":"2026-11-25","t":"09:00:06","toolset":"C.Session","tool":"StartSession","args":"{\"name\":\"round\"}","r":"rejected","src":"work","caller":"cod","chars":200,"peek":"already running"}
+{"d":"2026-11-25","t":"09:00:07","toolset":"C.Session","tool":"StartSession","args":"{\"name\":\"round\"}","r":"ok","src":"work","caller":"cod","chars":200,"peek":"ok"}
+{"d":"2026-11-25","t":"09:00:08","toolset":"A.Editor","tool":"FindAssets","args":"{\"p\":\"/b\"}","r":"ok","src":"work","caller":"qa-regression","chars":1200,"peek":"ok"}
+{"d":"2026-11-25","t":"09:00:09","toolset":"A.Editor","tool":"FindAssets","args":"{\"p\":\"/b\"}","r":"ok","src":"work","caller":"qa-regression","chars":1200,"peek":"ok"}
