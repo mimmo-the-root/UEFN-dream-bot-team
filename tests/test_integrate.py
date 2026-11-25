@@ -220,6 +220,27 @@ try:
     ok(res == {"r1/pkg-401": "failed"} and not os.path.exists(os.path.join(repo2, "new2.txt")),
        "a real local change on the checked-out target blocks the merge: %r" % res)
 
+    repo3 = os.path.join(base, "repo3")
+    lab3 = os.path.join(base, "lab3")
+    os.makedirs(repo3)
+    subprocess.run(["git", "init", "-q", "-b", "main", repo3], check=True)
+    write(os.path.join(repo3, "a.txt"), "a\n")
+    write(os.path.join(repo3, "fake_test.py"), "import os,sys,time\nif os.path.exists('HANG'):\n    print('RUN  test_hang.py', flush=True)\n    time.sleep(10)\nif os.path.exists('NOISY'):\n    print('FAIL  test_noisy.py')\n    [print('STDERR: line%d' % i) for i in range(20)]\n    sys.exit(1)\n")
+    git(repo3, "add", "-A")
+    git(repo3, "commit", "-q", "-m", "init")
+    commit_on(repo3, "r2/good3", "good3.txt", "g\n", "T-701: good")
+    commit_on(repo3, "r1/pkg-hang", "HANG", "x\n", "T-702: hang")
+    commit_on(repo3, "r1/pkg-noisy", "NOISY", "x\n", "T-703: noisy")
+    p = subprocess.run([sys.executable, TOOL, "--repo", repo3, "--target", "main", "--lab", lab3,
+                        "--test-cmd", '"%s" fake_test.py' % sys.executable.replace("\\", "/"),
+                        "--timeout", "2", "--json"], capture_output=True, text=True)
+    ok(p.stdout.strip().startswith("{"), "integrate json: rc=%s out=%r err=%r" % (p.returncode, p.stdout[:500], p.stderr[-1000:]))
+    res = {r["branch"]: r["status"] for r in json.loads(p.stdout)["results"]}
+    ok(res == {"r1/pkg-hang": "failed", "r1/pkg-noisy": "failed", "r2/good3": "merged"}
+       and "TIMEOUT test_hang.py after 2 s" in p.stdout, "a hanging branch blocks only itself: %r" % res)
+    pr3 = open(os.path.join(lab3, "plan", "PROBLEMS-FROM-COD.md")).read()
+    ok("line0" in pr3 and "line14" in pr3 and "line19" not in pr3, "only the first 15 stderr lines are kept: %s" % pr3[-300:])
+
     p = subprocess.run([sys.executable, TOOL, "--bogus"], capture_output=True, text=True)
     ok(p.returncode == 2, "usage error exits 2")
 finally:
@@ -230,9 +251,25 @@ import integrate as _I
 _tmp = tempfile.mkdtemp()
 try:
     _fake = os.path.join(_tmp, "fake_run_all.py")
-    open(_fake, "w").write("print('ok    test_a.py')\nprint('FAIL  test_b.py')\nprint('FAIL  test_c.py')\nprint('ok    token_budget')\nprint('246/248 steps passed')\nraise SystemExit(1)\n")
-    good, msg = _I.run_tests("python %s" % _fake.replace("\\", "/"), _tmp, 60)
+    open(_fake, "w").write("print('ok    test_a.py')\nprint('FAIL  test_b.py')\nprint('FAIL  test_c.py')\nprint('STDERR: first stderr line')\nprint('STDERR: second stderr line')\nprint('ok    token_budget')\nprint('246/248 steps passed')\nraise SystemExit(1)\n")
+    good, msg, detail = _I.run_tests("python %s" % _fake.replace("\\", "/"), _tmp, 60)
     ok(not good and "test_b.py" in msg and "test_c.py" in msg and "246/248" in msg, "failed steps are named in the message: %s" % msg)
+    ok(" ".join(detail).startswith("first stderr line / second stderr line"), "first stderr lines are kept: %s" % detail)
+
+    _hang = os.path.join(_tmp, "fake_hang.py")
+    open(_hang, "w").write("import time\nprint('RUN  test_hang.py', flush=True)\ntime.sleep(5)\n")
+    good, msg, detail = _I.run_tests("python %s" % _hang.replace("\\", "/"), _tmp, 1)
+    ok(not good and "TIMEOUT test_hang.py after 1 s" in msg, "a hanging step is named in the timeout: %s" % msg)
+
+    _runner = os.path.join(HERE, "run_all.py")
+    os.makedirs(os.path.join(_tmp, "tests"), exist_ok=True)
+    _copy = os.path.join(_tmp, "tests", "run_all.py")
+    shutil.copy(_runner, _copy)
+    open(os.path.join(_tmp, "tests", "test_hang.py"), "w").write("import time\ntime.sleep(5)\n")
+    p = subprocess.run([sys.executable, _copy], cwd=_tmp, capture_output=True, text=True,
+                       env=dict(os.environ, UEFN_TEST_TIMEOUT="1"), timeout=30)
+    ok("TIMEOUT  test_hang.py after 1 s" in p.stdout and p.returncode == 1,
+       "run_all reports a per-step timeout: %s" % p.stdout.strip()[:300])
 finally:
     shutil.rmtree(_tmp, ignore_errors=True)
 print("ALL PASS")

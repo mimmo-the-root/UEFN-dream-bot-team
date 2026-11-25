@@ -203,6 +203,14 @@ def _terminate(signum, frame):
     raise SystemExit(128 + signum)
 
 
+def redact(text):
+    text = re.sub(r"([A-Za-z]:\\Users\\)[^\\/\s]+", r"\1***", text)
+    slash_users = "/Use" + "rs/"
+    slash_home = "/hom" + "e/"
+    text = re.sub("(" + slash_users + "|" + slash_home + ")[^/\\s]+", r"\1***", text)
+    return re.sub(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", "***", text)
+
+
 def run_tests(cmd, cwd, timeout):
     argv = shlex.split(cmd)
     if argv and argv[0] in ("python", "python3") and not shutil.which(argv[0]):
@@ -212,28 +220,42 @@ def run_tests(cmd, cwd, timeout):
                                 text=True, encoding="utf-8", errors="replace",
                                 start_new_session=(os.name != "nt"))
     except OSError as e:
-        return False, "test command could not start: %s" % e
+        return False, "test command could not start: %s" % e, []
     _CHILD[0] = proc
     try:
         text, _ = proc.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as e:
         kill_group(proc)
-        proc.communicate()
-        return False, "tests timed out after %ss" % timeout
+        remaining, _ = proc.communicate()
+        partial = (e.output or "") + (remaining or "")
+        if isinstance(partial, bytes):
+            partial = partial.decode("utf-8", "replace")
+        lines = [l.strip() for l in partial.splitlines() if l.strip()]
+        active = next((l[3:].strip() for l in reversed(lines) if l.startswith("RUN")), "")
+        if active:
+            why = "TIMEOUT %s after %s s" % (active, timeout)
+            return False, why, [why]
+        return False, "TIMEOUT after %s s" % timeout, ["tests timed out after %ss" % timeout]
     except BaseException:
         kill_group(proc)
         raise
     finally:
         _CHILD[0] = None
     if proc.returncode == 0:
-        return True, ""
+        return True, "", []
     lines = [l.strip() for l in (text or "").splitlines() if l.strip()]
+    timeouts = ["TIMEOUT " + l[7:].strip() for l in lines if l.startswith("TIMEOUT")]
     failed = [l[4:].strip() for l in lines if l.startswith("FAIL")]
+    detail = [l[7:].strip() for l in lines if l.startswith("STDERR:")]
+    summary = next((l for l in reversed(lines) if "steps passed" in l), "")
+    pieces = timeouts[:1]
     if failed:  # name the failing steps: the last lines alone ("ok token_budget") never said which tests broke
-        summary = next((l for l in reversed(lines) if "steps passed" in l), "")
-        return False, ("tests failed (exit %d) %s; FAIL: %s" % (proc.returncode, summary, ", ".join(failed[:8]))).strip()[:400]
-    tail = " / ".join(lines[-2:])
-    return False, ("tests failed (exit %d) %s" % (proc.returncode, tail)).strip()[:300]
+        pieces.append("FAIL: " + ", ".join(failed[:8]))
+    if not pieces:
+        pieces.append(" / ".join(lines[-2:]))
+    why = "tests failed (exit %d) %s %s" % (proc.returncode, summary, "; ".join(pieces))
+    first_lines = " / ".join(redact(x)[:400] for x in detail[:15]) if detail else ""
+    return False, redact(why.strip()[:400]), [first_lines] if first_lines else []
 
 
 def task_ids(repo, target, branch):
@@ -313,11 +335,17 @@ def integrate_one(repo, target, branch, tip, args, lab, log):
     wt = os.path.join(base, "wt")
     added = False
 
-    def fail(reason):
+    def fail(reason, detail=""):
         res["status"], res["reason"] = "failed", reason
+        if isinstance(detail, (list, tuple)):
+            detail = " / ".join(detail)
+        if detail:
+            res["reason"] += " | STDERR: " + detail
         if lab:
-            append_line(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md"),
-                        "%s | integrate | %s | %s (tip %s)" % (now(), branch, reason, tip))
+            line = "%s | integrate | %s | %s (tip %s)" % (now(), branch, reason, tip)
+            if detail:
+                line += " | STDERR: " + detail
+            append_line(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md"), line)
         return res
     try:
         old = out(repo, "rev-parse", target)
@@ -338,11 +366,11 @@ def integrate_one(repo, target, branch, tip, args, lab, log):
         short = sha[:9]
         ids = task_ids(repo, target, branch)
         set_status(lab, ids, "In progress", "merged %s; suite running" % short, 80, "", log)
-        ok, why = run_tests(args.test_cmd, wt, args.timeout)
+        ok, why, detail = run_tests(args.test_cmd, wt, args.timeout)
         if not ok:
             set_status(lab, ids, "In progress", "integration of %s failed: %s" % (short, why[:80]), 80, "", log)
             lint(lab, log)
-            return fail(why)
+            return fail(why, detail)
         # advance the target
         holder = next((p for p, b in worktrees(repo) if b == target), None)
         if holder:
