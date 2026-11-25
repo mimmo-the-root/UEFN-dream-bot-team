@@ -165,4 +165,50 @@ open(act, "w").write(json.dumps({"ts": time.time() - 120, "event": "Stop", "pkg"
 watchdog(lab, m); time.sleep(0.5)
 assert not os.path.exists(m), "started too early after a fresh Stop"
 
+# 11. owner 2026-11-25: a Stop of 4 minutes is enough to wake Cod (it used to wait 10 minutes)
+lab = mklab(); m = os.path.join(lab, "m11.txt")
+pkg(lab, "running", "356-t-156-a.md"); pkg(lab, "inbox", "359-t-172-b.md", "next job")
+act = os.path.join(lab, "logs", "cod-activity.jsonl")
+open(act, "w").write(json.dumps({"ts": time.time() - 4 * 60, "event": "Stop", "pkg": "356-t-156-a", "blocked": False}) + "\n"); old(act, 4)
+for n in ("agent-console-session.json", "agent-console-tokens.json"):
+    open(os.path.join(lab, "logs", n), "w").write("{}"); old(os.path.join(lab, "logs", n), 4)
+watchdog(lab, m)
+assert wait_marker(m) and open(m).read() == "next job", "Stop 4 min old must wake Cod: " + log(lab)
+
+
+# 12-15. OpenCode is woken the same way: packages for it wait in inbox, its heartbeat is stale -> one non-interactive `opencode run`
+def oc_pkg(lab, name="352-t-194.md"):
+    open(os.path.join(lab, "relay", "inbox", name), "w").write("id: x\nworker: opencode\nneeds_mcp: no\ndo: oc job\n")
+
+
+def oc_heartbeat(lab, minutes):
+    hb = os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md")
+    open(hb, "w").write("state: idle\nlast_poll: 2026-11-25 15:47:44\n"); old(hb, minutes)
+
+
+def watchdog_oc(lab, marker):
+    py = sys.executable.replace("\\", "/")
+    fake = '%s -c "import sys;open(sys.argv[1],\'w\').write(sys.argv[2])" %s {do}' % (py, marker.replace("\\", "/"))
+    r = subprocess.run([sys.executable, wd, "--lab", lab, "--oc-cmd", fake, "--run-cmd", "true"], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+
+
+lab = mklab(); m = os.path.join(lab, "oc.txt")
+oc_pkg(lab); oc_heartbeat(lab, 25)
+watchdog_oc(lab, m)
+assert wait_marker(m) and "OPENCODE-WORKER" in open(m).read(), "OpenCode asleep with work in inbox must be woken: " + log(lab)
+assert "woke opencode" in log(lab), log(lab)
+os.remove(m); watchdog_oc(lab, m); time.sleep(0.5)
+assert not os.path.exists(m), "second wake right after the first (start guard)"
+
+lab = mklab(); m = os.path.join(lab, "oc2.txt")
+oc_pkg(lab); oc_heartbeat(lab, 2)
+watchdog_oc(lab, m); time.sleep(0.5)
+assert not os.path.exists(m), "OpenCode with a fresh heartbeat must not be woken"
+
+lab = mklab(); m = os.path.join(lab, "oc3.txt")
+pkg(lab, "inbox", "353-t-198-a.md"); oc_heartbeat(lab, 25)
+watchdog_oc(lab, m); time.sleep(0.5)
+assert not os.path.exists(m), "a package for Cod does not wake OpenCode"
+
 print("test_watchdog: ok")

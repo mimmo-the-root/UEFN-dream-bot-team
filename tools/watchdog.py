@@ -21,10 +21,16 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import time
 
+PARK_MIN = 3   # minutes after a Stop event before Cod counts as waiting (owner 2026-11-25: it must not sit idle)
+DEFAULT_OC_CMD = "opencode run {do}"
+OC_PROMPT = ("You are the relay worker for opencode. Read Claude/relay/OPENCODE-WORKER.md and follow it: run "
+             "python Claude/hooks/relay_plan.py --worker opencode, take the next package from Claude/relay/inbox and keep working "
+             "until nothing is left for opencode. Never ask the owner; write a DECISION line when unclear.")
 DEFAULT_RUN_CMD = "claude -p {do} --permission-mode acceptEdits"
 
 
@@ -187,7 +193,40 @@ def start_run(cmd_template, pkg_path, cwd):
     return pid
 
 
-def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stall_min=60, max_parallel=3):
+def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run):
+    """OpenCode has no loop of its own once it ends a turn: when packages for it wait in inbox and its heartbeat file has not been
+    touched for idle_min minutes, start one non-interactive run. At most one wake per 15 minutes. Returns a log fragment or ''."""
+    if not oc_cmd:
+        return ""
+    inbox = [n for n in list_pkgs(os.path.join(lab, "relay", "inbox")) if pkg_worker(os.path.join(lab, "relay", "inbox", n)) == "opencode"]
+    if not inbox:
+        return ""
+    hb = mtime(os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md"))
+    age = (now - hb) / 60.0 if hb else 9999.0
+    if age < idle_min or (now - float(st.get("oc_last_start", 0) or 0)) < 15 * 60:
+        return ""
+    argv = [tok.replace("{do}", OC_PROMPT) for tok in shlex.split(oc_cmd)]
+    if not shutil.which(argv[0]):
+        if now - float(st.get("oc_missing_logged", 0) or 0) > 3600:
+            st["oc_missing_logged"] = now
+            return "opencode wake: '%s' not found on PATH" % argv[0]
+        return ""
+    if dry_run:
+        return "would wake opencode (%d waiting, heartbeat %d min old)" % (len(inbox), min(int(age), 9999))
+    try:
+        kw = {"cwd": os.path.dirname(os.path.abspath(lab)), "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+        if os.name == "nt":
+            kw["creationflags"] = 0x00000008 | 0x00000200
+        else:
+            kw["start_new_session"] = True
+        subprocess.Popen(argv, **kw)
+    except Exception as e:
+        return "opencode wake FAILED: %s" % str(e)[:100]
+    st["oc_last_start"] = now
+    return "woke opencode (%d waiting, heartbeat %d min old)" % (len(inbox), min(int(age), 9999))
+
+
+def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stall_min=60, max_parallel=3, oc_cmd=DEFAULT_OC_CMD):
     now = time.time() if now is None else now
     closed = [] if dry_run else close_finished(lab)
     inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
@@ -224,8 +263,8 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
             stalled += ", nothing queued"
     # The last session event is a Stop for at least idle_min minutes: Cod ended its turn and is waiting, even if its package is
     # still in running/ (no result file yet). It must not hold the queue for the whole stall time (owner 2026-11-25).
-    parked = bool(running) and bool(rows) and rows[-1].get("event") == "Stop" and quiet_min >= idle_min and not recent_block and len(running) < max_parallel
-    if (running and not parallel_ok and not parked) or quiet_min < idle_min:
+    parked = bool(rows) and rows[-1].get("event") == "Stop" and quiet_min >= min(idle_min, PARK_MIN) and not recent_block and len(running) < max_parallel
+    if (running and not parallel_ok and not parked) or (quiet_min < idle_min and not parked):
         cod = "blocked" if recent_block else "busy"
     else:
         cod = "idle"
@@ -266,6 +305,9 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                 part = "START FAILED %s: %s" % (name, str(e)[:100])
                 action = (action + "; " if action else "") + part
 
+    oc_part = wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run)
+    if oc_part:
+        action = (action + "; " if action else "") + oc_part
     line = "%s | %s | cod=%s inbox=%d running=%d quiet_min=%d blocks_1h=%d idle_min_total=%d" % (
         now_str(now), action, cod, len(inbox), len(running), min(int(quiet_min), 9999), blocks_1h, idle_total)
     append(log_path, line)
@@ -314,11 +356,12 @@ def main(argv=None):
     ap.add_argument("--lab", default=os.environ.get("UEFN_LAB") or os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), "Claude"))
     ap.add_argument("--run-cmd", default=DEFAULT_RUN_CMD, help="command line; {do}, {id}, {file} are replaced")
     ap.add_argument("--idle-min", type=int, default=10)
+    ap.add_argument("--oc-cmd", default=DEFAULT_OC_CMD, help="command that wakes OpenCode, {do} is the prompt; empty = never wake it")
     ap.add_argument("--stall-min", type=int, default=60, help="minutes without Cod activity before the next package is started in parallel (the slow one stays in running/)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     try:
-        action, cod = run(a.lab, a.run_cmd, a.idle_min, a.dry_run, stall_min=a.stall_min)
+        action, cod = run(a.lab, a.run_cmd, a.idle_min, a.dry_run, stall_min=a.stall_min, oc_cmd=a.oc_cmd)
         print("%s | cod=%s" % (action, cod))
     except Exception as e:
         print("watchdog error: %s" % str(e)[:200])
