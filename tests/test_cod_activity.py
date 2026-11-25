@@ -85,3 +85,8 @@ print("ok package id skips OpenCode packages")
 open(os.path.join(_run, ".gitkeep"), "w").write("")
 assert _ca.package_id(_lab) == "356-t-156", "a .gitkeep is not a package: %r" % _ca.package_id(_lab)
 print("ok package id ignores .gitkeep")
+
+# a failed tool call keeps the first 200 characters of its error as the reason (it was empty: nobody could tell why Cod's runs ended early)
+r = _ca.build_row({"hook_event_name": "PostToolUseFailure", "tool_name": "Read", "error": "File not found: C:\\x\\y.md"}, tempfile.mkdtemp())
+assert r["ok"] is False and "File not found" in r["reason"] and r["blocked"] is False, r
+print("ok failure reason is logged")
