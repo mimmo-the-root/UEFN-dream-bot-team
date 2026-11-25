@@ -23,3 +23,4 @@ DECISION OpenCode pkg-340: tools/pkg_validate did not exist on this branch, so i
 DECISION OpenCode pkg-345: the command cites a 238/238 baseline, but this branch measured 242/243 before any edit; test_robustness_report's weekly-Pro-use fixture is time-dependent and already failed, so T-175 leaves it untouched and the final suite is 243/244 with the new recipe-search test passing.
 OpenCode 2026-11-24 COMMITTED pkg-312 r1/pkg-312 68ccdb9 tests 214/214 acceptance REACHABILITY OK: 111 Done rows checked, 38 WARN without sha, all shas are ancestors of release/stable-1.124.58; pytest 4/4.
 OpenCode DECISION: a Done row passes check_done_reachable when at least one sha on the row is an ancestor of the release branch (a row can carry both a branch commit and the merge commit); a row with no reachable sha gets one FAIL line.
+COMMITTED pkg-326 r1/pkg-326 11940bf tests 226/226
