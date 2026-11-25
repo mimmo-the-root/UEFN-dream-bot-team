@@ -17,3 +17,4 @@ DECISION OpenCode pkg-332: genre SKILL.md files gained name and one-line descrip
 DECISION OpenCode pkg-333: the command's ground rule says T-167 but the id, title and acceptance are T-139; T-139 was set In progress and T-167 (pkg-331) was left untouched.
 DECISION OpenCode pkg-333: coverage counts every SKILL.md file plus every agent (97+35=132 now); unique skill names (86) are tracked separately because genre/* shares one tier key.
 DECISION OpenCode pkg-333: existing valid tier entries are preserved; new names get T3/T2/T1 by the published keyword rules and T2 (best free) when no keyword matches.
+COMMITTED pkg-333 r1/pkg-333 11ddcad tests 232/232
