@@ -1,6 +1,6 @@
 """uefn_session: read the state of the UEFN editor and, after a crash only, relaunch it (stdlib only, Windows).
 
-Ported and trimmed from KirChuvakov/uefn-mcp-server (MIT): uefn_session.py + win_procs.py. Credit and thanks to that project.
+Ported and trimmed from an open-source editor bridge (MIT): uefn_session.py + win_procs.py. Credit and licence details are in THIRD-PARTY-NOTICES.md.
 
   python uefn_session.py status [--project P] [--no-ports]   read-only: not_running | starting | hub | opening | project_open
                                                               | open_failed | other_project_open | crash_dialog

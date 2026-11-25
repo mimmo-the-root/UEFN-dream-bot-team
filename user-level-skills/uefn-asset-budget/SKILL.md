@@ -1,6 +1,6 @@
 ---
 name: uefn-asset-budget
-description: Checks that a prop or material made by an AI tool or taken from outside fits a UEFN map before it goes in: triangle band, one material, simple collision, texture size, scale in centimeters, and a test in the editor. Use when the owner says triangles, poly count, polygons, LOD, collision, texture size, scale, heavy mesh, Rodin, Tripo, generated model, imported mesh or asset budget.
+description: Checks that a prop or material made by an AI tool or taken from outside fits a UEFN map before it goes in: triangle band, one material, simple collision, texture size, scale in centimeters, and a test in the editor. Use when the owner says triangles, poly count, polygons, LOD, collision, texture size, scale, heavy mesh, AI-generated model, imported mesh or asset budget.
 kind: discipline
 last_reviewed: 2026-11-12
 sources: [Epic's "Fortnite-ready assets" best practices, read 2026-11-12, restated in our own words; the thresholds applied to AI-made models are our own checks]
@@ -11,7 +11,7 @@ sources: [Epic's "Fortnite-ready assets" best practices, read 2026-11-12, restat
 A generated model is a draft, not a finished asset. Measure it, bring it into the band, prove it in the editor, then record it. The numbers below come from Epic's guide and are indicative; the guide says nothing about AI-generated models, so using them as a gate for those is a kit rule.
 
 ## When to use
-- A model comes out of Rodin, Tripo or any generator, or arrives from Fab or another project, and is about to be placed.
+- A model comes out of an AI generator, or arrives from Fab or another project, and is about to be placed.
 - The map lags, loads slowly or looks wrong in scale after new props were added.
 
 **When not to use:** reading mesh data and physics through the MCP (use `uefn-physics-mesh`), memory and actor count of a whole map (use `performance-uefn-checklist`), shader and material graphs (use `uefn-materials`).

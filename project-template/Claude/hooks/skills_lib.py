@@ -30,7 +30,7 @@ Confidence ladder (computed from YOUR maps only; community support is shown but 
   Any contradicting map turns a supported pattern into CONTESTED; nothing is silently overwritten.
 
 Design ideas (verification gate, provenance ledger, secret redaction, archive-not-delete,
-adherence counters) are adapted from tigerless-labs/autoharness (MIT) — see THIRD-PARTY-NOTICES.md.
+adherence counters) are adapted from a licensed third-party project (MIT) — see THIRD-PARTY-NOTICES.md.
 """
 import argparse
 import datetime
@@ -238,7 +238,7 @@ def _user_dir(path):
 
 
 # ----------------------------------------------------------------------------- text safety
-# Secret / PII rules adapted from autoharness redaction_rules.toml (MIT). Over-redaction is fine.
+# Secret / PII rules adapted from a licensed third-party pattern (MIT, see THIRD-PARTY-NOTICES.md). Over-redaction is fine.
 _SECRET_RULES = [
     ("aws_access_key_id", re.compile(r"AKIA[0-9A-Z]{16}")),
     ("private_key_block", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),

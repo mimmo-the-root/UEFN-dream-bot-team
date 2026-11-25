@@ -111,7 +111,7 @@ You can also skip the long batteries completely: if enough people share what the
 
 ## When UEFN closes or crashes
 
-`Claude/hooks/uefn_session.py` tells what UEFN is doing and, only after a crash, can start it again. It is based on the idea in the open-source `uefn-mcp-server` project (MIT).
+`Claude/hooks/uefn_session.py` tells what UEFN is doing and, only after a crash, can start it again. It follows an open-source editor bridge idea; the licence credit is in the kit's third-party notices.
 
 - `python Claude/hooks/uefn_session.py status` only looks, never changes anything. It reads the editor log, the running programs and the two ports, and answers one of: not running, starting, hub (the start screen), opening, project open, closing, another project open, open failed, crash dialog.
 - `python Claude/hooks/uefn_session.py recover` starts the project again. It refuses unless all of this is true: no editor is running, the last run ended in a crash, you switched it on (`auto-recover: yes` in `Claude/LAB-PROJECT.txt`, or `UEFN_AUTO_RECOVER=1`; it is off by default), it is the same project, and it has not already tried twice in the last 30 minutes. `--wait 180` waits until the project is open again (about a minute in practice).
