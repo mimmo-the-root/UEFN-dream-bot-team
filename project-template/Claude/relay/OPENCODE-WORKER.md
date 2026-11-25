@@ -34,4 +34,4 @@ Start the telemetry reader next to the worker before the first command of a sess
 1. Check the storage path once: `python tools/opencode_telemetry.py read`. The real folder is `%USERPROFILE%\.local\share\opencode`; docs and reports use the anonymized form.
 2. Start the reader with the command file name: `python tools/opencode_telemetry.py watch --cmd NNN-name --interval 30`. It writes a heartbeat every 30 seconds and one end row plus one run row when the session ends.
 3. Keep `outbox/HEARTBEAT-opencode.md` current. `relay_plan.py --worker opencode` reports `solo: true` only when the planner's `OPENCODE-SOLO` marker exists and Cod's heartbeat is older than 10 minutes; serial commands stay with their own worker.
-
+- Long runs: wrap every test or integrate run longer than 2 minutes with `python tools/progress_beat.py --lab <Claude folder> --worker opencode --pkg NNN --wrap -- <command>`. It beats every 5 minutes (progress row + last_poll in the heartbeat, state and current untouched) so a long run does not look like a stopped worker.

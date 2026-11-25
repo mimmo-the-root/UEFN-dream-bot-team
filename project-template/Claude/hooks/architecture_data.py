@@ -179,6 +179,13 @@ def cod_last_activity(claude_dir):
     return max([r.get("ts") for r in _jsonl(os.path.join(claude_dir, "logs", "cod-activity.jsonl"), 80) if isinstance(r.get("ts"), (int, float))] or [0])
 
 
+def progress_last(claude_dir, worker, now, window=600):
+    """Epoch of the newest progress beat (tools/progress_beat.py, logs/progress.jsonl) of `worker` younger than `window` seconds, 0 = none."""
+    ts = [r.get("ts") for r in _jsonl(os.path.join(claude_dir, "logs", "progress.jsonl"), 80)
+          if r.get("event") == "progress" and r.get("worker") == worker and isinstance(r.get("ts"), (int, float)) and 0 <= now - r["ts"] <= window]
+    return max(ts or [0])
+
+
 def events(claude_dir, now, since):
     ev = []
     t0 = now - since
@@ -530,6 +537,13 @@ def node_badges(claude_dir, reg, ev, now):
     res["skills"]["live"] = sk_live
     for k, txt in worker_alerts(claude_dir, now, todo, inprog).items():
         res[k]["alert"] = txt
+    # a progress beat younger than 10 min means the worker is inside a long run: it is active
+    for w in ("cod", "opencode"):
+        pb = progress_last(claude_dir, w, now)
+        if pb:
+            res[w]["last"] = max(res[w].get("last", 0), pb)
+            res[w]["active"] = True
+            res[w]["alert"] = ""
     # OpenCode in an interactive session writes no heartbeat file: its own storage (newest message, token counters) is the proof of work
     prog = opencode_last_progress(claude_dir)
     if prog:
