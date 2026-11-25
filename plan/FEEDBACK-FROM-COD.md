@@ -7,3 +7,5 @@ DECISION pkg-322: a component command whose .py is absolute outside the project 
 DECISION pkg-322: watchdog no longer treats its own recent start as Cod busy: a running package or recent activity is busy, while an empty running folder is idle with a "start guard" action, so no second run starts and the log matches reality.
 DECISION pkg-322: the path replacement applies to built-in component names only; a custom named component may still point at an absolute script outside the kit, which keeps the fake-step tests valid.
 COMMITTED pkg-322 r1/pkg-322 00c98cc tests 222/222
+DECISION pkg-324: a PostToolUse Read hook writes skill-reads.jsonl with only the skill folder name, the track key and the time; the track comes from an explicit header/environment value or the running relay command, falling back to session, and never includes the read path.
+DECISION pkg-324: the base commit already allowed four exact `git worktree` commands but the template settings test still required only status/diff/log; the test now accepts those four worktree forms and no other git write, with no change to settings.json.
