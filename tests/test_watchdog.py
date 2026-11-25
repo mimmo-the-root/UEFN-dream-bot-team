@@ -127,7 +127,7 @@ lab = mklab(); m = os.path.join(lab, "marker.txt")
 pkg(lab, "running", "317-stuck.md", "slow one"); pkg(lab, "inbox", "318-next.md", "next job")
 open(os.path.join(lab, "relay", "running", "331-oc.md"), "w").write("id: 331\nworker: opencode\ndo: not for cod\n")
 open(os.path.join(lab, "relay", "inbox", "336-oc.md"), "w").write("id: 336\nworker: opencode\ndo: not for cod\n")
-open(os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md"), "w").write("x"); old(os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md"), 400)
+open(os.path.join(lab, "logs", "agent-console-session.json"), "w").write("{}"); old(os.path.join(lab, "logs", "agent-console-session.json"), 400)
 watchdog(lab, m)
 assert wait_marker(m) and open(m).read() == "next job", "next package was not started in parallel"
 assert "SLOW 317-stuck" in log(lab), log(lab)
@@ -142,7 +142,7 @@ lab = mklab()
 open(os.path.join(lab, "relay", "running", "317-c.md"), "w").write("id: 317\ndo: x\n")
 open(os.path.join(lab, "relay", "done", "331-oc.md"), "w").write("id: 331\nworker: opencode\ndo: y\n") if os.path.isdir(os.path.join(lab, "relay", "done")) else None
 open(os.path.join(lab, "relay", "outbox", "331-oc.result.md"), "w").write("Status: done\n")
-open(os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md"), "w").write("x"); old(os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md"), 300)
+open(os.path.join(lab, "logs", "agent-console-session.json"), "w").write("{}"); old(os.path.join(lab, "logs", "agent-console-session.json"), 300)
 watchdog(lab, os.path.join(lab, "m.txt"))
 import re as _re
 assert int(_re.search(r"quiet_min=(\d+)", log(lab)).group(1)) >= 250, log(lab)

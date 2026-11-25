@@ -204,7 +204,10 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     foreign = other_worker_ids(lab)
     ob_acts = [mtime(os.path.join(ob, n)) for n in (os.listdir(ob) if os.path.isdir(ob) else [])
                if n[:1].isdigit() and not n.startswith("HEARTBEAT") and re.match(r"\d+", n).group(0) not in foreign]
-    last_act = max([mtime(act_path), mtime(fb_path)] + ob_acts[-400:] + [float(r.get("ts", 0) or 0) for r in rows[-1:]])
+    # PostToolUse hooks that are already wired in every running session write these two files after EVERY tool call, so a session
+    # started before cod_activity.py was wired still shows a heartbeat. FEEDBACK-FROM-COD.md is not used: other workers append to it.
+    hb = [mtime(os.path.join(lab, "logs", "agent-console-session.json")), mtime(os.path.join(lab, "logs", "agent-console-tokens.json"))]
+    last_act = max([mtime(act_path)] + hb + ob_acts[-400:] + [float(r.get("ts", 0) or 0) for r in rows[-1:]])
     quiet_min = (now - last_act) / 60.0 if last_act else 9999.0
     stall_quiet = (now - max(last_act, float(st.get("last_start", 0) or 0))) / 60.0 if last_act else 0.0
     blocks_1h = sum(1 for r in rows if r.get("blocked") and now - float(r.get("ts", 0) or 0) <= 3600)
