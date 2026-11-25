@@ -32,7 +32,14 @@ try {
     $guardians = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
         $_.CommandLine -match 'pipeline_guardian\.py' -and $_.CommandLine -match 'supervise' -and $_.CommandLine -match $here
     })
+    Log ("guardian check: {0} running" -f $guardians.Count)
     if ($guardians.Count -gt 0) { exit 0 }
+    # several sessions start at once (Cod, OpenCode, Claude Code): wait a random moment and look again, so two starts do not both pass the check
+    Start-Sleep -Milliseconds (Get-Random -Minimum 200 -Maximum 1800)
+    $again = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+        $_.CommandLine -match 'pipeline_guardian\.py' -and $_.CommandLine -match 'supervise' -and $_.CommandLine -match $here
+    })
+    if ($again.Count -gt 0) { Log "guardian: another start won the race, not starting"; exit 0 }
     $py = Get-Command py -ErrorAction SilentlyContinue
     if ($py) { Start-Process -FilePath $py.Source -ArgumentList @("-3", "`"$guard`"", "supervise", "--lab", "`"$lab`"") -WindowStyle Hidden }
     else { Start-Process -FilePath "python" -ArgumentList @("`"$guard`"", "supervise", "--lab", "`"$lab`"") -WindowStyle Hidden }
