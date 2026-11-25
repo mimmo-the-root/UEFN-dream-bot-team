@@ -4,7 +4,7 @@ packages to relay/done, refill relay/inbox + relay/running from relay/later, cal
 check the release, write the ORCHESTRATOR section in plan/STATUS.md and one line in logs/orchestrator.log.
 Usage: python tools/orchestrate.py --lab LAB [--repo REPO] [--target release/ibrido-0] [--integrate-cmd CMD] [--dry-run]
 Exit 0 normally, 1 if the roadmap is locked or does not parse. Never pushes, tags or bumps a version."""
-import argparse, datetime, os, re, shlex, shutil, subprocess, sys, time
+import argparse, datetime, json, os, re, shlex, shutil, subprocess, sys, time
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 HOOKS = os.path.abspath(os.path.join(TOOLS, "..", "project-template", "Claude", "hooks"))
@@ -165,6 +165,28 @@ def package_activity_ts(lab, relay, name):
             latest = max(latest, os.path.getmtime(rp))
         except OSError:
             pass
+    stem = name[:-3]
+    # `mv` keeps the old date of a file, so a package that was just claimed looked untouched for hours (and was sent back to later
+    # 12 seconds after the watchdog started it, 2026-11-25). Cod's own activity rows and the watchdog's last start count as activity.
+    try:
+        with open(os.path.join(lab, "logs", "watchdog-state.json"), encoding="utf-8") as f:
+            ws = json.load(f)
+        if ws.get("last_pkg") == stem:
+            latest = max(latest, float(ws.get("last_start") or 0))
+    except (OSError, ValueError, TypeError):
+        pass
+    try:
+        with open(os.path.join(lab, "logs", "cod-activity.jsonl"), encoding="utf-8", errors="replace") as f:
+            for ln in f.readlines()[-400:]:
+                if stem in ln:
+                    try:
+                        r = json.loads(ln)
+                    except ValueError:
+                        continue
+                    if r.get("pkg") == stem and isinstance(r.get("ts"), (int, float)):
+                        latest = max(latest, float(r["ts"]))
+    except OSError:
+        pass
     return latest or None
 
 

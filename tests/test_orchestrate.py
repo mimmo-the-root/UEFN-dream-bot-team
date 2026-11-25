@@ -295,6 +295,30 @@ class T(unittest.TestCase):
         self.assertNotIn("carried over from", t2)
         self.assertIn("101-t-002-OUT-OF-TIME.md", ls(lab, "running"))
 
+    def _stale_running(self):
+        rows = [row(1, "In progress", "P0-R1"), row(3, "To do", "P0-R2")]
+        lab = make_lab(rows, [], running=[("100-t-001-stuck.md", "", "no", "cod")])
+        repo = os.path.join(lab, "fake-repo")
+        init_repo(repo)
+        old = int(time.time()) - 3 * 3600
+        os.utime(os.path.join(lab, "relay", "running", "100-t-001-stuck.md"), (old, old))   # `mv` keeps the old date of the file
+        commit_at(repo, "r1/pkg-100", "old", old)
+        os.makedirs(os.path.join(lab, "logs"), exist_ok=True)
+        return lab
+
+    def test_package_just_started_by_the_watchdog_is_not_carried_over(self):
+        # 2026-11-25 16:36: the watchdog started 356, the orchestrator sent it back to later 12 seconds after (file date was old)
+        lab = self._stale_running()
+        open(os.path.join(lab, "logs", "watchdog-state.json"), "w").write(json.dumps({"last_start": time.time() - 60, "last_pkg": "100-t-001-stuck"}))
+        self.assertEqual(run(lab).returncode, 0)
+        self.assertIn("100-t-001-stuck.md", ls(lab, "running"))
+
+    def test_package_with_recent_cod_activity_is_not_carried_over(self):
+        lab = self._stale_running()
+        open(os.path.join(lab, "logs", "cod-activity.jsonl"), "w").write(json.dumps({"ts": int(time.time()) - 120, "event": "PostToolUse", "pkg": "100-t-001-stuck"}) + "\n")
+        self.assertEqual(run(lab).returncode, 0)
+        self.assertIn("100-t-001-stuck.md", ls(lab, "running"))
+
 
 class IdleWorkerFeeding(unittest.TestCase):
     """Owner 2026-11-25: Cod sat idle because the queue limit was global and only the active release was fed."""
