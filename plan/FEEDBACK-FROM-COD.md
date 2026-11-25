@@ -20,3 +20,5 @@ DECISION OpenCode pkg-333: existing valid tier entries are preserved; new names 
 DECISION OpenCode pkg-336: the command's ground rules say T-167 but the id, title and acceptance are T-148; T-148 was set In progress and T-167 (pkg-331) was left untouched.
 DECISION OpenCode pkg-336: the six numbers are rates from the real telemetry: blocked windows include legacy limit_busy/blocking_window and owner interventions include owner_answer, divided by the days present in events.jsonl; context losses per package divides by distinct cmd values in events+runs; paid share uses token-ledger.json then the latest consumption row; first-pass acceptance uses free gate records; weekly Pro use is the claude-plan request share in the last 7 days of usage-72h.json. A missing input or zero observations writes unknown.
 COMMITTED pkg-339 r1/pkg-339 3923e2c tests 235/238
+DECISION: Rebuilt generated manual/wiki for new /release-run command and fixed robustness_report timestamp to parse numeric-string --now; restored unrelated telemetry/log side effects only.
+COMMITTED pkg-339 r1/pkg-339 66722d1 tests 238/238
