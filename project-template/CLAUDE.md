@@ -135,16 +135,9 @@ with the real assets and project:
 - **Cost discipline**: every subagent is a separate paid session. Size each task first (S small, M normal, L large) and spawn only the agents that size needs: S = compliance-reviewer only and a batched planner-docs call at the end; M = intent-reviewer, compliance-reviewer, planner-docs; L = full pipeline. qa-regression, skill-reflector and the second brain run after playtests or releases, never per task. Do not fan out helpers for fewer than 3 independent files. Do not run a reviewer twice for the same unchanged work. The owner can always override the size.
 <!-- KIT:END cost-discipline -->
 <!-- KIT:BEGIN token-discipline -->
-- **Token discipline** (cost is mostly what gets READ): never read ROADMAP.md, STATUS.md or BUGS.md in full (STATUS: "Current
-  state" + newest entry; ROADMAP/BUGS: `Grep` the id). Verse files you touch or review are always read completely. Do not
-  re-read unchanged files, re-run checks on unchanged code or paste long tool output. Never read `Claude/docs/archive/`
-  unless the task is about history. Suggest `/compact` or a fresh session when the conversation is long.
-- **Small pieces**: one sub-agent = one narrow task, about 15 tool calls at most, short brief (task id, files, sections) and a
-  reply of at most 10 lines; bigger work stops with a "done / next" note and continues in a fresh agent or session.
-  Independent work runs in parallel by default (up to 5 agents or pieces at a time, different files, never the editor); shared steps (version, changelog, commit) stay serial.
-  Tasks of size L, jobs over ~15 tool calls and any work on free models go through `/pieces` (agent `piece-orchestrator`: fresh short session per piece; a failed piece is cut again, then tried on other models, never a stop). Reading and
-  searching go to the `Explore` agent (Haiku); keep coder and reviewers on their models; never set `CLAUDE_CODE_SUBAGENT_MODEL`.
-  Full: `Claude/reference/rules/token-discipline.md` (before planning a long job or briefing sub-agents).
+- **Token discipline** (cost is mostly READs): never read ROADMAP.md, STATUS.md or BUGS.md in full (STATUS: "Current state" + newest entry; ROADMAP/BUGS: `Grep` the id); read every Verse file you touch or review completely. Do not re-read unchanged files, re-run checks on unchanged code, paste long tool output or read `Claude/docs/archive/` except for history. Suggest `/compact` when long.
+- **Small pieces**: one sub-agent = one narrow task (~15 calls), brief (task id, files, sections), reply ≤10 lines; bigger work stops with "done / next" and continues fresh. Independent work runs in parallel (≤5 pieces, different files, never the editor); shared steps (version, changelog, commit) stay serial. Size L, >15 calls and free-model work go through `/pieces` (fresh session per piece; failed piece cut again, then other models, never a stop). Reading and searching go to `Explore` (Haiku); keep coder and reviewers on their models; never set `CLAUDE_CODE_SUBAGENT_MODEL`. Full: `Claude/reference/rules/token-discipline.md`.
+- **Identical calls batching** (measured): 3+ identical calls in a row become ONE script call; scripts return counts, not lists longer than 20 rows; save a working script as a recipe in `Claude/recipes/` for coder, qa-regression and project-bootstrap to reuse.
 <!-- KIT:END token-discipline -->
 <!-- KIT:BEGIN learning-first -->
 - **Learning announced at session start is not optional.** When the session-start context has a line starting with `LEARN` or `GENRE`, do that work FIRST, before answering the owner's first message, whatever it is (a status question, "ciao", a task): follow `.claude/commands/learn-map.md` to the end, without asking and without offering it ("if you want I can start it" is wrong). Then answer the message. The owner's request never replaces it; unfinished learning restarts at the next session start.

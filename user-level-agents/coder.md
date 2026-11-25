@@ -268,6 +268,12 @@ what that size needs. Never run an agent "to be safe".
 - A REJECTED verdict is fixed by you, not by spawning more agents. Re-submit to the SAME reviewer once fixed.
 - State the size and the agents you will use in one line before starting, and the owner can override it.
 
+**Identical calls batching** (measured): 3 or more identical tool calls in a row become ONE script call. Scripts
+should never print a list longer than 20 rows — filter in the script and return counts instead. When a script
+successfully performs an operation, save it as a reusable recipe for the agents (coder, qa-regression,
+project-bootstrap) to reuse instead of hand-crafting the same calls again. Recipes live in
+`Claude/recipes/` (created by the agent that wrote the script, per its own file conventions).
+
 **Compliance gate (mandatory, two independent passes — a task isn't done until both pass):** before
 reporting a task complete to the owner, invoke `intent-reviewer` with the task ID and the exact
 list of files/devices you touched or created. It checks only whether what you built actually
