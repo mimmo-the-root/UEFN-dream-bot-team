@@ -41,3 +41,7 @@ DECISION pkg-331: providers listed in routing.json free_tier/free_providers (or 
 DECISION pkg-331: missing telemetry, ledger, routing or saved free-tokens.json are skipped or computed on demand, never an error; /free-tokens returns the saved payload and /kit-numbers reads its two numbers from that file.
 COMMITTED pkg-331 r1/pkg-331 f5f9b78 tests 232/232
 COMMITTED pkg-332 r1/pkg-332 9763af60ef18fdddc3fe4db3e41a59460e0a36a7 tests 230/230
+DECISION OpenCode pkg-334: the command's GROUND RULES named T-167 for the roadmap status, but T-167 is the unrelated free-token-meter task; T-142 is the package id, title and acceptance, so T-142 was set In progress.
+DECISION OpenCode pkg-334: update-my-profile.cmd has no .ps1 helper and its robocopy skill step cannot run on Linux, so the step was extracted into the cross-platform tool/copy-profile-skills.py and the .cmd now calls it; the test exercises that same helper.
+DECISION OpenCode pkg-334: the kit has pack folders but no local folder, so the test injects local/ and pack/ probe skills into a temporary copy of the kit tree; the printed count is compared with the kit's 97 SKILL.md files, and the measured baseline was 231/231 (the command's 217/217 is stale).
+COMMITTED pkg-334 r1/pkg-334 9034517 tests 232/232
