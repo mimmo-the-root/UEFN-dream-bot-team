@@ -4,7 +4,7 @@
 Usage:
   python tools/robustness_report.py [--lab PATH] [--events PATH] [--runs PATH]
       [--ledger PATH] [--consumption PATH] [--gate PATH] [--usage PATH]
-      [--now ISO|epoch] [--out PATH]
+      [--now ISO|epoch] [--targets PATH] [--out PATH]
 
 A missing input or a metric with no observations is written as "unknown", never 0.
 Legacy event names are folded into the three T-149 kinds. Only --out is written.
@@ -28,6 +28,7 @@ CONTEXT_KINDS = ("context_loss", "session_compact")
 OWNER_KINDS = ("owner_intervention", "owner_answer")
 PAID_PROVIDERS = {"claude-plan", "anthropic"}
 DEFAULT_OUT = os.path.join(ROOT, "plan", "robustness.json")
+DEFAULT_TARGETS = os.path.join(ROOT, "data", "robustness-targets.json")
 WEEK = 7 * 24 * 3600
 
 
@@ -235,6 +236,17 @@ def pro_use(usage, now):
     return round(paid / total, 4)
 
 
+def read_targets(path):
+    """Return {metric: {"op", "value"}} from the targets file, or {} when missing or broken (T-150)."""
+    data = read_json(path)
+    targets = data.get("targets") if isinstance(data, dict) else None
+    if not isinstance(targets, dict):
+        return {}
+    return {key: dict(value) for key, value in targets.items()
+            if isinstance(value, dict) and value.get("op") in ("max", "min")
+            and isinstance(value.get("value"), (int, float))}
+
+
 def lab_from_env():
     for key in ("ROBUSTNESS_LAB", "CLAUDE_PROJECT_DIR", "UEFN_LAB_ROOT"):
         value = os.environ.get(key) or ""
@@ -280,6 +292,7 @@ def main(argv=None):
     parser.add_argument("--gate")
     parser.add_argument("--usage")
     parser.add_argument("--now")
+    parser.add_argument("--targets")
     parser.add_argument("--out")
     args = parser.parse_args(list(sys.argv[1:] if argv is None else argv))
 
@@ -304,6 +317,7 @@ def main(argv=None):
     }
     payload = {"src": "robustness_report", "ts": T._iso(time.time()), "numbers": numbers}
     payload.update(numbers)
+    payload["targets"] = read_targets(args.targets or DEFAULT_TARGETS)
     payload["events"] = counts
     payload["total"] = sum(counts.values())
     payload["sources"] = {"events": basename(events), "runs": basename(runs),

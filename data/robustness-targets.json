@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "set": "2026-11-25",
+  "source": "PIANO-modello-completo",
+  "targets": {
+    "blocked_windows_per_day": {"op": "max", "value": 1},
+    "context_losses_per_package": {"op": "max", "value": 0},
+    "paid_token_share": {"op": "max", "value": 0.2},
+    "first_pass_acceptance_free": {"op": "min", "value": 0.8},
+    "weekly_pro_use": {"op": "max", "value": 0.5},
+    "owner_interventions_per_day": {"op": "max", "value": 2}
+  }
+}
