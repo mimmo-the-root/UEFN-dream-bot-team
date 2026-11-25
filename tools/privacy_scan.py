@@ -8,7 +8,7 @@ Checks (every tracked-looking file under the repo root, .git excluded):
   4. files that must not be committed: .mcp.json, .env*, *.pem, *.key, *.bak, *.verse, local/ data
   5. a user's e-mail address (noreply addresses and the placeholders are allowed)
 
-Usage: python tool/privacy_scan.py [root]      exit 0 = clean, 1 = findings (printed)
+Usage: python tools/privacy_scan.py [root]      exit 0 = clean, 1 = findings (printed)
 Add an allowed line with the marker `privacy-scan: allow` in a comment on that line.
 """
 import os, re, sys

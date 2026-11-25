@@ -1,7 +1,7 @@
 """build_names_43.py translates old tool keys into the 43.00 map keys and reports what it cannot."""
 import os, sys, json
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, os.path.join(ROOT, "tool"))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
 import build_names_43 as B
 fails = []
 def check(n, c):

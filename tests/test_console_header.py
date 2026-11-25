@@ -2,7 +2,7 @@
 import glob, os, re, subprocess, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 H = os.path.join(ROOT, "project-template", "Claude", "hooks")
-sys.path.insert(0, os.path.join(ROOT, "tool"))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
 bad = 0
 
 
@@ -30,5 +30,5 @@ ok(keys == ["idea", "spec", "plan", "tasks", "environment", "build", "audit", "d
 import gen_commands
 txt = gen_commands.build()
 ok("`/demo" in txt and "`/spec" in txt and "`/kit-update" in txt and "`/audit" in txt, "the commands list has the flow, the demo and the kit commands")
-ok(open(gen_commands.OUT, encoding="utf-8").read() == txt, "docs/manual/commands.md is up to date (python tool/gen_commands.py)")
+ok(open(gen_commands.OUT, encoding="utf-8").read() == txt, "docs/manual/commands.md is up to date (python tools/gen_commands.py)")
 sys.exit(1 if bad else 0)

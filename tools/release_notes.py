@@ -1,5 +1,5 @@
 """Prints the CHANGELOG.md entry of a version: first line = release title, then a blank line, then the notes.
-Usage: python tool/release_notes.py v1.98.7   (used by .github/workflows/release.yml)"""
+Usage: python tools/release_notes.py v1.98.7   (used by .github/workflows/release.yml)"""
 import re, sys
 ver = sys.argv[1].lstrip("v")
 log = open("CHANGELOG.md", encoding="utf-8").read()

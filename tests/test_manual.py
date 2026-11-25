@@ -6,8 +6,8 @@ man = os.path.join(hooks, "manual")
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
 rd = lambda p: open(p, encoding="utf-8-sig").read()
 
-r = subprocess.run([sys.executable, os.path.join(root, "tool", "build_manual.py"), "--check"], capture_output=True, text=True)
-ok(r.returncode == 0, "the shipped manual matches its sources (run tool/build_manual.py if not)")
+r = subprocess.run([sys.executable, os.path.join(root, "tools", "build_manual.py"), "--check"], capture_output=True, text=True)
+ok(r.returncode == 0, "the shipped manual matches its sources (run tools/build_manual.py if not)")
 import json
 cfg = json.load(open(os.path.join(root, "docs", "manual", "manual.json"), encoding="utf-8"))
 slugs = [c for p in cfg["parts"] for c in p["chapters"]]

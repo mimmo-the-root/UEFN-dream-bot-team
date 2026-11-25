@@ -5,7 +5,7 @@ What it is: the same replacement kit_sync does from GitHub, but from the local r
 Every replaced file is first saved under <Content>/Claude/logs/kit-backup/<stamp>/. Never touches local/, pack/ or caches, never the lab's own data
 (logs, _spike, relay, docs). The editor is not involved.
 
-    python tool/sync_lab_from_repo.py <project>/Content [--dry]
+    python tools/sync_lab_from_repo.py <project>/Content [--dry]
 """
 import os, shutil, sys, time
 

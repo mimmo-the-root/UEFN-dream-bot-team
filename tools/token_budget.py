@@ -4,7 +4,7 @@
 Measures (characters; ~4 chars = 1 token): project CLAUDE.md template, user-level CLAUDE.md,
 all agent files, all skill entry points (SKILL.md). Compares with tests/token-budget.json.
 Fails when a group is more than 10% above its baseline. After a deliberate, justified growth run:
-    python tool/token_budget.py --update      (and say why in the CHANGELOG)
+    python tools/token_budget.py --update      (and say why in the CHANGELOG)
 """
 import glob, json, os, sys
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))

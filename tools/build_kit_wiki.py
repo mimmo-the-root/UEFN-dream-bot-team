@@ -5,8 +5,8 @@ The manual (docs/manual/*.md) is the one place the kit's own knowledge is writte
 (frontmatter, [[wikilinks]], Related articles, Sources, a wiki-index), so that the second brain Cod reads already knows how the kit
 works: the four steps, the helpers, the commands, the console, the rules. No AI, deterministic: the same manual gives the same files.
 
-  python tool/build_kit_wiki.py          write second-brain-template/wiki/kit/
-  python tool/build_kit_wiki.py --check  exit 1 if the files on disk are not what the manual would produce (used by the tests)
+  python tools/build_kit_wiki.py          write second-brain-template/wiki/kit/
+  python tools/build_kit_wiki.py --check  exit 1 if the files on disk are not what the manual would produce (used by the tests)
 """
 import os, re, sys
 

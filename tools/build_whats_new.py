@@ -8,8 +8,8 @@ A bullet is a feature, a fix or an other change. Write the kind at the start of 
 Without a tag the first 220 characters decide: words like fixed, works again, no longer, broken, refuses -> fix; adds, new, now, starting, support
 -> feature; anything else -> other. The tag is removed from the text shown.
 
-  python tool/build_whats_new.py            writes the file
-  python tool/build_whats_new.py --check    exits 1 when the file is out of date (the test uses this)
+  python tools/build_whats_new.py            writes the file
+  python tools/build_whats_new.py --check    exits 1 when the file is out of date (the test uses this)
 """
 import json, os, re, sys
 
@@ -50,7 +50,7 @@ def build(log):
                 if len(heads) < 4:
                     heads.append(lead(t))
         out[ver] = {"title": title, "features": n["feature"], "fixes": n["fix"], "other": n["other"], "headlines": heads}
-    return {"note": "Built by tool/build_whats_new.py from CHANGELOG.md; do not edit by hand.", "versions": out}
+    return {"note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.", "versions": out}
 
 
 def main():
@@ -59,7 +59,7 @@ def main():
     if "--check" in sys.argv:
         cur = open(OUT, encoding="utf-8").read() if os.path.isfile(OUT) else ""
         if cur != text:
-            print("whats-new.json is out of date: run python tool/build_whats_new.py")
+            print("whats-new.json is out of date: run python tools/build_whats_new.py")
             return 1
         return 0
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

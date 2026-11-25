@@ -1,7 +1,7 @@
 """Community lesson file: structure check (handle = PR author, id = content hash)."""
 import os, sys, copy
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, os.path.join(root, "tool"))
+sys.path.insert(0, os.path.join(root, "tools"))
 import contrib_schema as C
 L = C.L
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))

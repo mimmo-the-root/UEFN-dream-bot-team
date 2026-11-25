@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: The shipped manual must match its sources
-        run: python tool/build_manual.py --check
+        run: python tools/build_manual.py --check
       - name: Copy the site; drop the link that only works from the local console
         run: |
           mkdir _site

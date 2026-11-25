@@ -14,10 +14,10 @@ Goal: nobody has to remind the docs. Classify every change once, update every to
 ## 1. Matrix (what changed -> what to update in the same pass)
 
 - A Console look or behaviour (any of the pages): the SAME patch on ALL console pages (script it); docs/manual/the-console.md; docs/console/DESIGN.md and PRODUCT.md if a rule changed; console-ui skill references; ui_lint.py if a rule can be checked; CHANGELOG. Screenshots only when a page looks different.
-- B New or changed command, agent, skill, hook: docs/manual/commands.md is generated (tool/gen_commands.py via build_manual); your-team.md (agents); skill-catalog.md (skills); troubleshooting.md and install.md for hooks and setup; CHANGELOG.
+- B New or changed command, agent, skill, hook: docs/manual/commands.md is generated (tools/gen_commands.py via build_manual); your-team.md (agents); skill-catalog.md (skills); troubleshooting.md and install.md for hooks and setup; CHANGELOG.
 - C Idea or philosophy: docs/PHILOSOPHY.md and docs/manual/how-the-kit-thinks.md (same text, only paths differ); a concept that matters gets its own manual chapter (manual.json).
-- D Any change to docs/manual/*.md or manual.json: python tool/build_manual.py, then python tool/build_kit_wiki.py (the test fails if the wiki is stale), then python tests/run_all.py; copy project-template/Claude/hooks/manual/ to the Lab.
-- E Version or release: Claude/KIT-VERSION (tool/bump_version.py), CHANGELOG heading and one-line user-visible bullets, README numbers, tool/build_whats_new.py. Publish only when the owner says. ADR in docs/adr for a decision with a reason.
+- D Any change to docs/manual/*.md or manual.json: python tools/build_manual.py, then python tools/build_kit_wiki.py (the test fails if the wiki is stale), then python tests/run_all.py; copy project-template/Claude/hooks/manual/ to the Lab.
+- E Version or release: Claude/KIT-VERSION (tools/bump_version.py), CHANGELOG heading and one-line user-visible bullets, README numbers, tools/build_whats_new.py. Publish only when the owner says. ADR in docs/adr for a decision with a reason.
 - F Lab or demo state: Project docs under claude/ (Italian) and a relay command for Cod when needed.
 
 ## 2. Console rules

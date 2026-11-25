@@ -1,9 +1,9 @@
-"""tool/copy-profile-skills.py - skill-copy step of update-my-profile.cmd (T-142).
+"""tools/copy-profile-skills.py - skill-copy step of update-my-profile.cmd (T-142).
 
 Cross-platform replacement for:
     robocopy "<kit>\\user-level-skills" "<profile>\\.claude\\skills" /E /XD local pack
 
-Usage: python tool/copy-profile-skills.py <kit user-level-skills> <profile .claude folder>
+Usage: python tools/copy-profile-skills.py <kit user-level-skills> <profile .claude folder>
 
 Learned folders named local or pack are never copied. A second run leaves identical files
 untouched, so it does not change the profile. Prints one line: skills copied: N

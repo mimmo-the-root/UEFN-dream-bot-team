@@ -6,7 +6,7 @@ try:
 except ImportError:
     print("SKIP console_live (Playwright is not installed)")
     sys.exit(0)
-r = subprocess.run([sys.executable, os.path.join(root, "tool", "shoot_consoles.py"), "--check-only"], capture_output=True, text=True)
+r = subprocess.run([sys.executable, os.path.join(root, "tools", "shoot_consoles.py"), "--check-only"], capture_output=True, text=True)
 print(r.stdout.strip())
 print("PASS console pages open without errors" if r.returncode == 0 else "FAIL console pages")
 sys.exit(r.returncode)

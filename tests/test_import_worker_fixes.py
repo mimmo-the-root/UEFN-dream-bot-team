@@ -1,6 +1,6 @@
 """import_worker_fixes.py lists and imports the fixes a worker made to kit files."""
 import os, sys, tempfile
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tool"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import import_worker_fixes as I
 fails = []
 def check(n, c):

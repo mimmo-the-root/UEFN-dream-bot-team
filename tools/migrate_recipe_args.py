@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """migrate_recipe_args.py - brings the argument names of the recipes to the names the 43.00 tools use (asset_path -> assetPath).
 
-  python tool/migrate_recipe_args.py MAP_LATEST_JSON            what would change, and what needs a person
-  python tool/migrate_recipe_args.py --fixed FILE.json            takes the worker's measured fixes (recipes-args43-fixed.json) into recipes.json
-  python tool/migrate_recipe_args.py MAP_LATEST_JSON --write    adds `args43` and `tool43` to those recipes in recipes.json (the old `args` stay for UEFN before 43.00)
+  python tools/migrate_recipe_args.py MAP_LATEST_JSON            what would change, and what needs a person
+  python tools/migrate_recipe_args.py --fixed FILE.json            takes the worker's measured fixes (recipes-args43-fixed.json) into recipes.json
+  python tools/migrate_recipe_args.py MAP_LATEST_JSON --write    adds `args43` and `tool43` to those recipes in recipes.json (the old `args` stay for UEFN before 43.00)
 
 The map must hold argument names ("pn"): made by mcp_map.py of this kit (a map from before it is made again by itself at the next session start).
 A recipe that sends a name the tool does not have and that is not a writing-style rename is listed, never guessed; replay it."""

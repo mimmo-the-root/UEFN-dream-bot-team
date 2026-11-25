@@ -11,7 +11,7 @@ Warnings (exit 0, exit 1 with --strict):
   - SKILL.md larger than SOFT_SKILL chars (keep the entry point short, move detail to references/)
   - missing `last_reviewed` (YYYY-MM-DD) or `sources` (list of URLs, or [original]) in the frontmatter
 
-Usage: python tool/validate_skills.py [--strict] [skills_dir]
+Usage: python tools/validate_skills.py [--strict] [skills_dir]
 """
 import os, re, sys
 

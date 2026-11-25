@@ -1,7 +1,7 @@
 """Release summary for the What's new page."""
 import json, os, sys, tempfile
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, os.path.join(root, "tool"))
+sys.path.insert(0, os.path.join(root, "tools"))
 import community_summary as M
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
 E = lambda state, hs, genre: {"state": state, "handles": hs, "genre": genre}

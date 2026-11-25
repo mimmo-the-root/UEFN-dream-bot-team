@@ -2077,7 +2077,7 @@ def recipe_add(slug, recipe, map_name):
 
 def recipe_share(slug, name, decision):
     """The owner decides whether a learned recipe goes into the kit for everyone: 'approved', 'declined' or 'pending' (back to undecided).
-    Only approved ones are collected at release time (tool/collect_recipes.py)."""
+    Only approved ones are collected at release time (tools/collect_recipes.py)."""
     slug = resolve_genre(slug)
     if decision not in ("approved", "declined", "pending"):
         return {"ok": False, "error": "decision must be approved, declined or pending"}
@@ -2519,7 +2519,7 @@ def hold_set_many(kind, keys, held):
 
 
 def kit_skills():
-    """Slugs of the genre skills that ship with the kit (Claude/community/kit-skills.json, written by tool/promote-genre-skills.py at each release)."""
+    """Slugs of the genre skills that ship with the kit (Claude/community/kit-skills.json, written by tools/promote-genre-skills.py at each release)."""
     try:
         with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "community", "kit-skills.json"), encoding="utf-8") as f:
             return {x for x in (json.load(f).get("skills") or []) if isinstance(x, str)}

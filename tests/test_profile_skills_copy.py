@@ -13,7 +13,7 @@ import tempfile
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 KIT_SKILLS = os.path.join(REPO, "user-level-skills")
-HELPER = os.path.join(REPO, "tool", "copy-profile-skills.py")
+HELPER = os.path.join(REPO, "tools", "copy-profile-skills.py")
 COMMAND = os.path.join(REPO, "update-my-profile.cmd")
 SKIP = {"local", "pack"}
 

@@ -1,7 +1,7 @@
 """install-rule15.py adds the second-brain block to a user CLAUDE.md once, refreshes it, and never touches the rest."""
 import os, subprocess, sys, tempfile, shutil
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-S, SEC = os.path.join(root, "tool", "install-rule15.py"), os.path.join(root, "user-level-memory", "section-15-second-brain-session.md")
+S, SEC = os.path.join(root, "tools", "install-rule15.py"), os.path.join(root, "user-level-memory", "section-15-second-brain-session.md")
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
 d = tempfile.mkdtemp()
 try:

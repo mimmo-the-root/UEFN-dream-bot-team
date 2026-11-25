@@ -23,7 +23,7 @@ In scope for this repo:
 
 * The local Agent Console servers (`agent-console-server.ps1` / `.py`) — e.g. path traversal,
   exposure beyond localhost, injection through displayed data.
-* Hooks and scripts that run on your machine (`tool/`, `project-template/` hooks).
+* Hooks and scripts that run on your machine (`tools/`, `project-template/` hooks).
 * Anything that could leak private data: the private `local/` layer of genre skills, API keys,
   tokens, or map names/task IDs ending up in commits, exports or releases.
 * Agent definitions or skills that could cause an agent to run destructive or exfiltrating

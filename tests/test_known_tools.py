@@ -1,7 +1,7 @@
 """build_known_tools.py and the 'lab:' column of mcp_map.py --find (offline, temp files only)."""
 import json, os, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tool"))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "project-template", "Claude", "hooks"))
 import build_known_tools as B
 import mcp_map as M

@@ -519,7 +519,7 @@ def run_integrate(args, lab):
 
 def release_step(repo, lab, log):
     """Rebuild the kit wiki from the manual and deny edits to the vault raw folder. Returns a short status."""
-    script = os.path.join(repo, "tool", "build_kit_wiki.py")
+    script = os.path.join(repo, "tools", "build_kit_wiki.py")
     if not os.path.isfile(script):
         log("release step: kit wiki builder not installed")
         return "kit wiki: builder missing"

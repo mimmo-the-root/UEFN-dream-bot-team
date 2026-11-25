@@ -4,7 +4,7 @@ d = tempfile.mkdtemp(); os.environ["HOME"] = d; os.environ["USERPROFILE"] = d
 os.environ["UEFN_FAB_LAB_DIR"] = os.path.join(d, "lab")
 os.environ["UEFN_MCP_EVIDENCE"] = os.path.join(d, "mcp-evidence.json")
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, os.path.join(ROOT, "project-template", "Claude", "hooks")); sys.path.insert(0, os.path.join(ROOT, "tool"))
+sys.path.insert(0, os.path.join(ROOT, "project-template", "Claude", "hooks")); sys.path.insert(0, os.path.join(ROOT, "tools"))
 import recipes_status as RS
 import collect_mcp_evidence as CE
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))

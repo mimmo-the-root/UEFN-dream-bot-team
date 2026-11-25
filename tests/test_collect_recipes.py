@@ -1,7 +1,7 @@
 """Recipes approved for sharing reach the kit's official recipes; private, undecided and unsafe ones do not."""
 import json, os, shutil, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "tool"))
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 sys.path.insert(0, os.path.join(HERE, "..", "project-template", "Claude", "hooks"))
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
 base = tempfile.mkdtemp()

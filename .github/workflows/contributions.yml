@@ -36,7 +36,7 @@ jobs:
           OWNER: ${{ github.repository_owner }}
         run: |
           if [ "$AUTHOR" = "$OWNER" ]; then echo "owner pull request: path rule not applied"; exit 0; fi
-          git -C pr diff --no-renames --name-only -z "$BASE...$HEAD" | python trusted/tool/check_pr_paths.py "$AUTHOR"
+          git -C pr diff --no-renames --name-only -z "$BASE...$HEAD" | python trusted/tools/check_pr_paths.py "$AUTHOR"
           if git -C pr ls-tree -r "$HEAD" -- contributions | grep -q '^120000'; then echo "symbolic links are not allowed"; exit 1; fi
       - name: Schema and screening of every changed lesson
         env:
@@ -51,9 +51,9 @@ jobs:
           while IFS= read -r -d '' f; do
             [ -f "$f" ] && [ ! -L "$f" ] || continue
             case "$f" in
-              contributions/recipes/*) python ../trusted/tool/contrib_recipe.py "$f" | tee -a "$GITHUB_STEP_SUMMARY" || fail=1 ;;
-              *) python ../trusted/tool/contrib_schema.py "$f" || fail=1
-                 python ../trusted/tool/screen_contribution.py "$f" | tee -a "$GITHUB_STEP_SUMMARY" || fail=1 ;;
+              contributions/recipes/*) python ../trusted/tools/contrib_recipe.py "$f" | tee -a "$GITHUB_STEP_SUMMARY" || fail=1 ;;
+              *) python ../trusted/tools/contrib_schema.py "$f" || fail=1
+                 python ../trusted/tools/screen_contribution.py "$f" | tee -a "$GITHUB_STEP_SUMMARY" || fail=1 ;;
             esac
           done < <(git diff --no-renames --name-only -z "$BASE...$HEAD")
           exit $fail

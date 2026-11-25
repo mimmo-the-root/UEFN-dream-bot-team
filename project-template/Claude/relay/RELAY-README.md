@@ -65,7 +65,7 @@ The worker sees how the editor really behaves; the kit learns from it, not the o
 - A fix is the smallest change that makes the command work, never a way round a safety rule: the lab guard, the editor lock and the heavy-call guard are fixed to *understand* a new form (a new tool name, a nested argument), never to allow something they were refusing on purpose.
 - After a fix: put a copy of every changed file in `Claude/relay/fixes/files/<path inside the project>` (for example `Claude/hooks/mcp_lab.py`) and write `Claude/relay/fixes/NNN-name.md`: what blocked, what was changed, how it was checked (the exact test or sample input and its output).
 - Then go on with the command. Report the fix in the command's result in one line.
-- The planner reads `fixes/`, reviews it and takes the files into the kit (`python tool/import_worker_fixes.py <Content folder>`); the worker is not asked to do that.
+- The planner reads `fixes/`, reviews it and takes the files into the kit (`python tools/import_worker_fixes.py <Content folder>`); the worker is not asked to do that.
 - Not covered by this permission: the editor's settings, files outside the project, anything that deletes or publishes.
 
 Parallel commands that use the editor: a sub-agent started with the Agent tool may not have the direct MCP tools. Give a command to a sub-agent only when it needs files, not the editor; a command that needs the editor runs in the worker.

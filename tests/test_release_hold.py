@@ -16,7 +16,7 @@ try:
 except Exception:
     bad = False
 ok(not bad, "a name that is not a skill on this computer is refused")
-src = open(os.path.join(ROOT, "tool", "promote-genre-skills.py"), encoding="utf-8").read()
+src = open(os.path.join(ROOT, "tools", "promote-genre-skills.py"), encoding="utf-8").read()
 ok('HOLD["skills"]' in src and 'skip=HOLD["lessons"]' in src, "the release tool leaves out what is held")
 h = open(os.path.join(ROOT, "project-template", "Claude", "hooks", "agent-console-skills.html"), encoding="utf-8").read()
 ok("/release-hold" in h and "Keep private" in h and "Make shareable" in h, "the Skills page has the Keep private / Make shareable buttons")

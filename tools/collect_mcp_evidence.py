@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """collect_mcp_evidence.py - the UEFN MCP recipes your own work proved join the kit at each release.
 
-Run by publish.ps1 on the maintainer's computer (and by hand: `python tool/collect_mcp_evidence.py [--dry]`).
+Run by publish.ps1 on the maintainer's computer (and by hand: `python tools/collect_mcp_evidence.py [--dry]`).
 Reads what your work proved: the evidence store in your profile (~/.claude/mcp-evidence.json, which every UEFN call feeds as it happens, so a project deleted from the disk loses nothing) plus the ledgers still on disk (registered projects, Fab lab folders). It sets to "proven" in the
 kit's recipes.json every recipe that worked at least once in real work or in a replay and is not proven there yet. Only the status of a
 recipe changes: no arguments, paths or project names are read into the kit. It never lowers a status and never adds a recipe.

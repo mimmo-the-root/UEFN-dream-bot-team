@@ -2,7 +2,7 @@
 """Console proof and screenshots (v1.110): start the real console server on a demo project, open every page in a real browser,
 fail on JavaScript errors or an empty page, and save dark-theme screenshots.
 
-  python tool/shoot_consoles.py [--out DIR] [--only score,news] [--check-only]
+  python tools/shoot_consoles.py [--out DIR] [--only score,news] [--check-only]
 
 Needs Playwright with Chromium (pip install playwright; playwright install chromium). Without it the script says so and exits 2.
 The demo project is built in a temporary folder with invented but consistent data (a roadmap, bugs, a call ledger, the pilot game docs): nothing

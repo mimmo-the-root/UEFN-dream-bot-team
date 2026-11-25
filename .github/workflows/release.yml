@@ -26,7 +26,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          python tool/release_notes.py "$TAG" > /tmp/entry.md
+          python tools/release_notes.py "$TAG" > /tmp/entry.md
           head -n 1 /tmp/entry.md > /tmp/title.txt
           tail -n +3 /tmp/entry.md > /tmp/notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
