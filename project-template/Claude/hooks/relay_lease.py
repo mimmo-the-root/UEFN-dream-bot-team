@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""relay_lease.py - one queue keeper for the relay mailbox (pkg-300 / T-234). Stdlib only, never needs the network.
+
+Three things, all driven by files in the lab (LAB = the project's Claude/ folder):
+  1. A lab-wide lock for the WHOLE guardian cycle (orchestrate + watchdog + integrate): LAB/logs/lab-cycle.lock {pid, ts}.
+     A dead pid is reclaimed; children started by the holder pass (env UEFN_CYCLE_LOCK_PID = the holder), so two guardians cannot race.
+  2. Lease files LAB/relay/lease/NNN.json {worker, pid, session, token, claimed_at, lease_until, attempt, cursor, state}.
+     cursor = {calls, commit, moved_at}. A lease is alive only if the cursor moved in the last 10 min (Cod) / 20 min (OpenCode):
+     a refreshed timestamp with a frozen cursor proves liveness, not work. The Cod hook (cod_activity.py) calls renew_running().
+  3. Expiry: a package in running/ whose lease is dead (and that has no result file) goes back to inbox with attempt+1; after
+     3 attempts it goes to relay/abandoned/ with the last tool errors and ONE line for the owner in plan/PROBLEMS-FROM-COD.md.
+     A package in running/ with no lease at all has no owner: it is requeued after the same limit (requeue_orphans).
+Only this module moves a package out of running/ because of silence; the orchestrator and the planner only ask (they never move it).
+"""
+import json
+import os
+import re
+import time
+import uuid
+
+LIMITS_MIN = {"cod": 10, "opencode": 20}
+MAX_ATTEMPTS = 3
+LOCK_STALE_S = 7200
+
+
+def limit_min(worker):
+    return LIMITS_MIN.get(str(worker or "cod").lower(), 10)
+
+
+def pkg_key(name):
+    base = os.path.splitext(os.path.basename(str(name)))[0]
+    m = re.match(r"\d+", base)
+    return m.group(0) if m else base
+
+
+def pid_alive(pid):
+    if not isinstance(pid, int) or pid <= 0:
+        return False
+    try:
+        if os.name == "nt":
+            import ctypes
+            handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+            if not handle:
+                return False
+            code = ctypes.c_ulong(0)
+            got = ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
+            ctypes.windll.kernel32.CloseHandle(handle)
+            return bool(got) and code.value == 259
+        os.kill(pid, 0)
+        return True
+    except Exception:
+        return False
+
+
+# ---------------------------------------------------------------- 1. cycle lock
+def cycle_lock_path(lab):
+    return os.path.join(lab, "logs", "lab-cycle.lock")
+
+
+def _read_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = "%s.%d.tmp" % (path, os.getpid())
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f)
+    os.replace(tmp, path)
+
+
+def acquire_cycle_lock(lab, pid=None, alive=None, now=None):
+    """True when this process may run a guardian cycle step. A holder that is alive and is not us (or our parent) refuses."""
+    pid = os.getpid() if pid is None else pid
+    alive = alive or pid_alive
+    now = time.time() if now is None else now
+    path = cycle_lock_path(lab)
+    cur = _read_json(path)
+    holder = cur.get("pid")
+    if holder is not None:
+        if holder == pid:
+            return True
+        parent = os.environ.get("UEFN_CYCLE_LOCK_PID", "")
+        if parent.isdigit() and int(parent) == holder and alive(holder):
+            return True
+        if alive(holder) and now - float(cur.get("ts", now) or now) < LOCK_STALE_S:
+            return False
+    try:
+        _write_json(path, {"pid": pid, "ts": now})
+    except OSError:
+        return True   # an unwritable lock must never stop the queue
+    return True
+
+
+def release_cycle_lock(lab, pid=None):
+    pid = os.getpid() if pid is None else pid
+    try:
+        if _read_json(cycle_lock_path(lab)).get("pid") in (None, pid):
+            os.remove(cycle_lock_path(lab))
+    except OSError:
+        pass
+
+
+# ---------------------------------------------------------------- 2. leases
+def lease_path(lab, name):
+    return os.path.join(lab, "relay", "lease", pkg_key(name) + ".json")
+
+
+def read_lease(lab, name):
+    return _read_json(lease_path(lab, name))
+
+
+def claim(lab, name, worker="cod", pid=None, session="", now=None):
+    """Write the lease at claim time. The attempt number continues from a previous (requeued) lease of the same package."""
+    now = time.time() if now is None else now
+    prev = read_lease(lab, name)
+    attempt = int(prev.get("attempt", 0) or 0) + (1 if prev.get("state") == "requeued" else 0)
+    attempt = max(attempt, 1)
+    lease = {"worker": worker, "pid": os.getpid() if pid is None else pid, "session": session or os.environ.get("CLAUDE_SESSION_ID", ""),
+             "token": uuid.uuid4().hex, "claimed_at": now, "lease_until": now + limit_min(worker) * 60, "attempt": attempt,
+             "cursor": {"calls": 0, "commit": "", "moved_at": now}, "state": "claimed", "pkg": os.path.splitext(os.path.basename(name))[0]}
+    _write_json(lease_path(lab, name), lease)
+    return lease
+
+
+def renew(lab, name, worker="cod", commit=None, now=None, moved=True):
+    """Called by the hook. moved=True: one more tool call (the cursor moves, the lease is extended). A new commit moves it too.
+    Without a lease the package is adopted (a worker moved it by hand)."""
+    now = time.time() if now is None else now
+    lease = read_lease(lab, name)
+    if not lease or lease.get("state") not in ("claimed", "running"):
+        lease = claim(lab, name, worker, now=now)
+    cur = lease.setdefault("cursor", {"calls": 0, "commit": "", "moved_at": now})
+    changed = False
+    if commit and commit != cur.get("commit"):
+        cur["commit"] = commit
+        changed = True
+    if moved:
+        cur["calls"] = int(cur.get("calls", 0) or 0) + 1
+        changed = True
+    if changed:
+        cur["moved_at"] = now
+        lease["lease_until"] = now + limit_min(lease.get("worker", worker)) * 60
+        lease["state"] = "running"
+        _write_json(lease_path(lab, name), lease)
+    return lease
+
+
+def is_alive(lease, now):
+    if not lease or lease.get("state") not in ("claimed", "running"):
+        return False
+    moved = float((lease.get("cursor") or {}).get("moved_at", lease.get("claimed_at", 0)) or 0)
+    return now - moved <= limit_min(lease.get("worker")) * 60
+
+
+def _header_worker(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for _ in range(14):
+                ln = f.readline()
+                if ln.lower().startswith("worker:"):
+                    return ln.split(":", 1)[1].strip().lower() or "cod"
+    except OSError:
+        pass
+    return "cod"
+
+
+def renew_running(lab, worker="cod", now=None, commit=None):
+    """One live session proves all its packages: renew every package of this worker in running/ (adopt the ones without a lease)."""
+    run = os.path.join(lab, "relay", "running")
+    try:
+        names = [n for n in os.listdir(run) if n.endswith(".md") and n != "README.md"]
+    except OSError:
+        return []
+    out = []
+    for n in names:
+        if _header_worker(os.path.join(run, n)) == worker:
+            renew(lab, n, worker, commit=commit, now=now)
+            out.append(n)
+    return out
+
+
+# ---------------------------------------------------------------- 3. expiry, abandoned, alert
+def _has_result(lab, name):
+    outbox = os.path.join(lab, "relay", "outbox")
+    key = pkg_key(name)
+    try:
+        for n in os.listdir(outbox):
+            if n.endswith(".result.md") and n.startswith(key):
+                with open(os.path.join(outbox, n), encoding="utf-8", errors="replace") as f:
+                    if f.read().strip():
+                        return True
+    except OSError:
+        pass
+    return False
+
+
+def _last_errors(lab, name, n=5):
+    key = pkg_key(name)
+    rows = []
+    try:
+        with open(os.path.join(lab, "logs", "cod-activity.jsonl"), encoding="utf-8", errors="replace") as f:
+            for ln in f.read().splitlines()[-2000:]:
+                try:
+                    r = json.loads(ln)
+                except ValueError:
+                    continue
+                if isinstance(r, dict) and r.get("ok") is False and str(r.get("pkg", "")).startswith(key):
+                    rows.append("%s %s: %s" % (r.get("time", ""), r.get("tool", ""), str(r.get("reason", ""))[:200]))
+    except OSError:
+        pass
+    return rows[-n:]
+
+
+def _stamp(now):
+    return time.strftime("%Y-%m-%d %H:%M", time.localtime(now))
+
+
+def _abandon(lab, name, lease, now, why):
+    relay = os.path.join(lab, "relay")
+    os.makedirs(os.path.join(relay, "abandoned"), exist_ok=True)
+    os.replace(os.path.join(relay, "running", name), os.path.join(relay, "abandoned", name))
+    errs = _last_errors(lab, name)
+    base = os.path.splitext(name)[0]
+    with open(os.path.join(relay, "abandoned", base + ".reason.md"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("# %s abandoned %s\n\n%s\nAttempts: %d\n\nLast tool errors:\n%s\n" % (base, _stamp(now), why, MAX_ATTEMPTS,
+                "\n".join("- " + e for e in errs) or "- none recorded"))
+    prob = os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md")
+    os.makedirs(os.path.dirname(prob), exist_ok=True)
+    with open(prob, "a", encoding="utf-8", newline="\n") as f:
+        f.write("%s | relay-keeper | package %s was returned %d times with no progress and is parked in relay/abandoned/ | "
+                "see relay/abandoned/%s.reason.md | owner: decide to split it, fix the blocker or drop it\n" % (_stamp(now), base, MAX_ATTEMPTS, base))
+    lease = dict(lease or {})
+    lease["state"] = "abandoned"
+    lease["abandoned_at"] = now
+    _write_json(lease_path(lab, name), lease)
+
+
+def _requeue(lab, name, lease, now, why):
+    """Running -> inbox, or -> abandoned/ on the third attempt. Returns a log fragment."""
+    relay = os.path.join(lab, "relay")
+    base = os.path.splitext(name)[0]
+    attempt = int((lease or {}).get("attempt", 1) or 1)
+    if attempt >= MAX_ATTEMPTS:
+        _abandon(lab, name, lease, now, why)
+        return "abandoned %s (%s, attempt %d)" % (base, why, attempt)
+    os.replace(os.path.join(relay, "running", name), os.path.join(relay, "inbox", name))
+    lease = dict(lease or {"worker": _header_worker(os.path.join(relay, "inbox", name)), "attempt": attempt})
+    lease["state"] = "requeued"
+    lease["attempt"] = attempt
+    lease["requeued_at"] = now
+    _write_json(lease_path(lab, name), lease)
+    return "requeued %s (%s, attempt %d -> %d)" % (base, why, attempt, attempt + 1)
+
+
+def expire_leases(lab, now=None, dry_run=False):
+    """Every package in running/ with a dead lease and no result goes back to inbox (attempt+1) or to abandoned/. Exactly once."""
+    now = time.time() if now is None else now
+    run = os.path.join(lab, "relay", "running")
+    out = []
+    try:
+        names = sorted(n for n in os.listdir(run) if n.endswith(".md"))
+    except OSError:
+        return out
+    for n in names:
+        lease = read_lease(lab, n)
+        if not lease or lease.get("state") not in ("claimed", "running"):
+            continue   # no lease: handled by requeue_orphans
+        if is_alive(lease, now) or _has_result(lab, n):
+            continue
+        why = "lease frozen %d min" % int((now - float((lease.get("cursor") or {}).get("moved_at", now))) / 60)
+        if dry_run:
+            out.append("would requeue %s (%s)" % (os.path.splitext(n)[0], why))
+        else:
+            out.append(_requeue(lab, n, lease, now, why))
+    return out
+
+
+def requeue_orphans(lab, now, seen, dry_run=False):
+    """A package in running/ with no lease file has no owner. It is remembered the first time it is seen (seen = dict kept by the
+    caller) and requeued once it has been ownerless longer than the worker's limit."""
+    run = os.path.join(lab, "relay", "running")
+    out = []
+    try:
+        names = sorted(n for n in os.listdir(run) if n.endswith(".md"))
+    except OSError:
+        return out
+    for n in names:
+        lease = read_lease(lab, n)
+        if lease and lease.get("state") in ("claimed", "running"):
+            seen.pop(n, None)
+            continue
+        if _has_result(lab, n) or _header_worker(os.path.join(run, n)) != "cod":
+            continue   # OpenCode has no hook yet (pkg-302 gives it a cursor): its own 45 min heartbeat rule stays in the watchdog
+        first = seen.setdefault(n, now)
+        limit = limit_min(_header_worker(os.path.join(run, n))) * 60
+        if now - first >= limit:
+            if dry_run:
+                out.append("would requeue %s (no lease)" % os.path.splitext(n)[0])
+            else:
+                out.append(_requeue(lab, n, lease, now, "no lease, no owner"))
+                seen.pop(n, None)
+    return out
+
+
+def enter_cycle(lab):
+    """acquire_cycle_lock + export the holder pid so every child process (integrate, tests) passes the same lock."""
+    if not acquire_cycle_lock(lab):
+        return False
+    if _read_json(cycle_lock_path(lab)).get("pid") == os.getpid():
+        os.environ["UEFN_CYCLE_LOCK_PID"] = str(os.getpid())
+    return True

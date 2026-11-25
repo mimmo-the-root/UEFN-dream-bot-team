@@ -13,6 +13,11 @@ for _p in (TOOLS, HOOKS):
         sys.path.insert(0, _p)
 import lab_permissions
 try:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
+    import relay_lease
+except ImportError:
+    relay_lease = None
+try:
     import consumption_snapshot
 except ImportError:
     consumption_snapshot = None
@@ -393,6 +398,8 @@ def carry_over_stale(lab, repo, rows, releases, now_ts, logline=None, dry_run=Fa
         worker = header(path, "worker").lower() or "cod"
         if worker != "cod":
             continue
+        if relay_lease and relay_lease.is_alive(relay_lease.read_lease(lab, name), now_ts):
+            continue   # T-234: a live lease (cursor moved lately) is never carried away; only the queue keeper moves a package out of running/
         t = tid(name)
         if t not in by_id:
             continue
@@ -634,6 +641,18 @@ def main(argv=None):
             append_log(log, "roadmap locked (%s): nothing done" % lk, now, args.dry_run)
             print("roadmap locked: nothing done")
             return 1
+    if not args.dry_run and relay_lease and not relay_lease.enter_cycle(lab):
+        append_log(log, "locked: another guardian cycle holds the lab lock, nothing done", now, False)
+        print("locked: another cycle is running")
+        return 0
+    try:
+        return _main_locked(args, lab, kit, repo, now, log, events, logline)
+    finally:
+        if relay_lease and not args.dry_run:
+            relay_lease.release_cycle_lock(lab)
+
+
+def _main_locked(args, lab, kit, repo, now, log, events, logline):
     now_ts = time.time()
     try:
         p = plan_run(lab, repo=repo, now_ts=now_ts, logline=logline, dry_run=args.dry_run)

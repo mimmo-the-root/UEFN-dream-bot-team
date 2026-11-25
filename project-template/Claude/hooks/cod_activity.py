@@ -19,8 +19,15 @@ Set UEFN_COD_SAY=0 to silence the screen line only, UEFN_COD_ACTIVITY=0 to switc
 """
 import json
 import os
+import re
 import sys
+import subprocess
 import time
+
+try:
+    import relay_lease
+except Exception:   # the hook must never fail because the lease helper is missing
+    relay_lease = None
 
 CAP = 2000
 BLOCK_WORDS = ("permission", "denied", "classifier", "blocked by", "not allowed", "auto mode", "was blocked", "refused by")
@@ -132,6 +139,29 @@ def last_row(path):
         return {}
 
 
+def kit_commit(pkg):
+    """Tip of branch r1/pkg-N in the kit repo named by UEFN_KIT_REPO (optional); '' when unknown."""
+    repo = os.environ.get("UEFN_KIT_REPO")
+    m = pkg and re.match(r"\d+", pkg)
+    if not repo or not m:
+        return ""
+    try:
+        r = subprocess.run(["git", "-C", repo, "rev-parse", "--short", "r1/pkg-" + m.group(0)], capture_output=True, text=True, timeout=3)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except Exception:
+        return ""
+
+
+def renew_leases(lab, row):
+    """T-234: a tool call is progress. Move the cursor of every Cod package in running/ (adopt the ones without a lease), so the
+    queue keeper (tools/watchdog.py) sees a live lease. Stop/Notification events are not progress. Never raises."""
+    try:
+        if relay_lease and row.get("event") in ("PostToolUse", "PostToolUseFailure"):
+            relay_lease.renew_running(lab, "cod", commit=kit_commit(row.get("pkg", "")) or None)
+    except Exception:
+        pass
+
+
 def screen_line(prev, row):
     """The one line shown on the screen, or ''."""
     hhmmss = row["time"][11:19]
@@ -157,6 +187,7 @@ def main():
         prev = last_row(path)
         row = build_row(p, lab)
         append_capped(path, row)
+        renew_leases(lab, row)
         if os.environ.get("UEFN_COD_SAY") != "0":
             line = screen_line(prev, row)
             if line:
