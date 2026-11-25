@@ -4,7 +4,7 @@
   "1.124.59": {
    "title": "Console, restart and release discipline",
    "features": 4,
-   "fixes": 3,
+   "fixes": 5,
    "other": 1,
    "headlines": [
     "Every console page has the same header: the menu sits to the right of the title and wraps onto more lines when",

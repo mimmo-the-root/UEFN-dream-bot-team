@@ -10,6 +10,8 @@
 - [fix] The console strip and the Architecture page count agents and skills from the same place (what is installed), so the numbers agree.
 - [fix] The second brain finds its vault from `Claude/brain-vault.txt` in the project, in all three places that look for it.
 - [other] Release policy: one numbered branch and tag per release, protected files, and package worktrees under `.par` inside the kit; parity, gate-rule and docs checks from the overnight workers are in the suite (216 test files).
+- [fix] Only one pipeline guardian can supervise a project: the second process exits and a stale lock from a dead process is reclaimed (T-162).
+- [fix] The pipeline uses the kit pm_routine instead of an absolute path left by an old worktree; a bad script is reported once, and the watchdog says idle when no package is running (T-162).
 
 ## v1.124.58 — Ibrido-0: router, telemetry and pipeline guardian
 
