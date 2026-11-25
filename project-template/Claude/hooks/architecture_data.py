@@ -166,9 +166,11 @@ def opencode_last_progress(claude_dir):
     for r in _jsonl(os.path.join(claude_dir, "plan", "telemetry", "events.jsonl"), 1500):
         if r.get("event") != "worker_heartbeat" or r.get("worker") != "opencode":
             continue
-        t, cur = _epoch_iso(r.get("ts", "")), (r.get("tokens_in"), r.get("tokens_out"))
-        if t and (prev is None or cur != prev or cur == (None, None)):
+        t, cur = _epoch_iso(r.get("ts", "")), (r.get("tokens_in"), r.get("tokens_out"), r.get("last_msg_ts"))
+        if t and (prev is None or cur != prev or cur == (None, None, None)):
             last = max(last, t)
+        if r.get("last_msg_ts"):
+            last = max(last, int(r["last_msg_ts"]))   # the newest message in OpenCode's own storage
         prev = cur
     return last
 
@@ -330,8 +332,8 @@ def live_models(claude_dir, now, window=600):
                 del latest[k]
         elif ev == "worker_heartbeat" and r.get("provider"):
             key = (r.get("worker"), r.get("provider"), r.get("model"))
-            tok = (r.get("tokens_in"), r.get("tokens_out"))
-            if key not in prevtok or tok != prevtok[key] or tok == (None, None):
+            tok = (r.get("tokens_in"), r.get("tokens_out"), r.get("last_msg_ts"))
+            if key not in prevtok or tok != prevtok[key] or tok == (None, None, None):
                 moved[key] = t           # counters moved (or none reported): a real sign of work
             prevtok[key] = tok
             latest[key] = {
@@ -422,10 +424,10 @@ def worker_alerts(claude_dir, now, todo, inprog):
     if oc_running and not out["opencode"]:
         beats = [r for r in _jsonl(os.path.join(claude_dir, "plan", "telemetry", "events.jsonl"), 600) if r.get("event") == "worker_heartbeat" and r.get("worker") == "opencode"]
         if len(beats) >= 3:
-            cur = (beats[-1].get("tokens_in"), beats[-1].get("tokens_out"))
+            cur = (beats[-1].get("tokens_in"), beats[-1].get("tokens_out"), beats[-1].get("last_msg_ts"))
             since = None
             for r in reversed(beats):
-                if (r.get("tokens_in"), r.get("tokens_out")) != cur:
+                if (r.get("tokens_in"), r.get("tokens_out"), r.get("last_msg_ts")) != cur:
                     break
                 since = _epoch_iso(r.get("ts", ""))
             if since and now - since >= 1200 and now - (_epoch_iso(beats[-1].get("ts", "")) or 0) < 900:
@@ -528,6 +530,14 @@ def node_badges(claude_dir, reg, ev, now):
     res["skills"]["live"] = sk_live
     for k, txt in worker_alerts(claude_dir, now, todo, inprog).items():
         res[k]["alert"] = txt
+    # OpenCode in an interactive session writes no heartbeat file: its own storage (newest message, token counters) is the proof of work
+    prog = opencode_last_progress(claude_dir)
+    if prog:
+        res["opencode"]["last"] = max(res["opencode"].get("last", 0), prog)
+        if now - prog < 300:
+            res["opencode"]["active"] = True
+        if now - prog < STALL_ALERT_SECONDS:
+            res["opencode"]["alert"] = ""
     return res
 
 

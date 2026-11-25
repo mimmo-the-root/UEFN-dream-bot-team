@@ -305,4 +305,20 @@ assert not os.path.exists(m) and not os.path.exists(os.path.join(lab, "logs", "w
 os.utime(os.path.join(lab, "logs", "watchdog.lock"), (time.time() - 600, time.time() - 600))   # a stale lock (crashed run) is taken over
 watchdog(lab, m)
 assert wait_marker(m), "stale lock must not block: " + log(lab)
+
+# 23-24. OpenCode working in an interactive session (no package in running/): its newest message in its own storage still proves it is alive
+def oc_storage_at(lab, ts_ms):
+    dd = os.path.join(lab, "ocstore2"); os.makedirs(dd)
+    c = sqlite3.connect(os.path.join(dd, "opencode.db")); c.execute("create table message (id text, session_id text, time_created integer, data text)")
+    c.execute("insert into message values ('m','s1',?,?)", (ts_ms, json.dumps({"role": "assistant", "providerID": "nvidia", "modelID": "minimax-m3.1", "tokens": {"input": 7, "output": 3, "reasoning": 0, "cache": {"read": 0, "write": 0}}})))
+    c.commit(); c.close(); return dd
+
+lab = mklab(); store = oc_storage_at(lab, int((time.time() - 120) * 1000))
+watchdog_store(lab, store)
+ev = os.path.join(lab, "plan", "telemetry", "events.jsonl")
+rows = [json.loads(x) for x in open(ev).read().splitlines()] if os.path.exists(ev) else []
+assert len(rows) == 1 and rows[0]["event"] == "worker_heartbeat" and rows[0]["last_msg_ts"] > time.time() - 200, rows
+lab = mklab(); store = oc_storage_at(lab, int((time.time() - 3 * 3600) * 1000))
+watchdog_store(lab, store)
+assert not os.path.exists(os.path.join(lab, "plan", "telemetry", "events.jsonl")), "OpenCode silent for 3 hours and no package: no heartbeat"
 print("test_watchdog: ok")

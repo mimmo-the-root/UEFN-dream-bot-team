@@ -76,7 +76,19 @@ def test_beat_writes_one_heartbeat_only():
         assert "secret" not in json.dumps(rows)
 
 
+def test_last_message_time_is_read_in_seconds():
+    with tempfile.TemporaryDirectory() as directory:
+        fake_storage(directory, [("s1", "nvidia", "m", {"input": 1, "output": 1, "reasoning": 0, "cache": {"read": 0, "write": 0}})])
+        c = sqlite3.connect(os.path.join(directory, "opencode.db")); c.execute("update message set time_created = 1795629000123"); c.commit(); c.close()
+        snap = ot.collect(directory)
+        assert snap["last_ts"] == 1795629000, snap
+        events = os.path.join(directory, "events.jsonl")
+        assert ot.beat("x", directory, events)["last_msg_ts"] == 1795629000
+        assert ot.collect(os.path.join(directory, "missing"))["last_ts"] == 0
+
+
 test_collect_reads_only_latest_session_counters()
+test_last_message_time_is_read_in_seconds()
 test_beat_writes_one_heartbeat_only()
 test_probe_writes_heartbeat_end_and_one_run_row()
 test_missing_storage_degrades_without_exception()

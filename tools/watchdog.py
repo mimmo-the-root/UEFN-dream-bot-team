@@ -234,12 +234,12 @@ def beat_opencode(lab, storage=None):
     """While OpenCode has a package in relay/running, write one worker_heartbeat (provider, model, tokens read from OpenCode's own
     storage) into plan/telemetry/events.jsonl, so the Architecture page shows the model in use in real time. '' when nothing to do."""
     running = [n for n in list_pkgs(os.path.join(lab, "relay", "running")) if pkg_worker(os.path.join(lab, "relay", "running", n)) == "opencode"]
-    if not running:
-        return ""
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import opencode_telemetry as ot
-        row = ot.beat(os.path.splitext(running[0])[0], storage, os.path.join(lab, "plan", "telemetry", "events.jsonl"))
+        if not running and time.time() - ot.collect(storage).get("last_ts", 0) > 900:   # no package of its own and no message for 15 min: nothing to report
+            return ""
+        row = ot.beat(os.path.splitext(running[0])[0] if running else "(session)", storage, os.path.join(lab, "plan", "telemetry", "events.jsonl"))
         return "heartbeat opencode %s/%s" % (row.get("provider"), row.get("model"))
     except Exception as e:
         return "heartbeat opencode FAILED: %s" % str(e)[:80]

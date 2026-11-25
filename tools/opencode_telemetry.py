@@ -47,7 +47,7 @@ def db_path(storage=None):
 def collect(storage=None):
     out = {"session": "", "provider": "unknown", "model": "unknown", "tokens_in": 0,
            "tokens_out": 0, "tokens_reasoning": 0, "tokens_cache_read": 0,
-           "tokens_cache_write": 0, "tokens_cache": 0, "messages": 0}
+           "tokens_cache_write": 0, "tokens_cache": 0, "messages": 0, "last_ts": 0}
     path = db_path(storage)
     if not path:
         return out
@@ -55,6 +55,11 @@ def collect(storage=None):
     try:
         connection = sqlite3.connect("file:%s?mode=ro" % path.replace("\\", "/"), uri=True)
         rows = connection.execute("select session_id, data from message order by time_created desc").fetchall()
+        try:   # newest message of ANY session: proof that OpenCode is doing something right now (ms or s epoch)
+            t = connection.execute("select max(time_created) from message").fetchone()[0] or 0
+            out["last_ts"] = int(t / 1000) if t > 10 ** 11 else int(t)
+        except (sqlite3.Error, TypeError, ValueError):
+            pass
     except (OSError, sqlite3.Error):
         return out
     finally:
@@ -103,7 +108,7 @@ def heartbeat_row(cmd, snapshot, ts=None):
             "worker": WORKER, "cmd": cmd, "session": snapshot["session"],
             "provider": snapshot["provider"], "model": snapshot["model"],
             "tokens_in": snapshot["tokens_in"], "tokens_out": snapshot["tokens_out"], "tokens_cache": snapshot["tokens_cache"],
-            "detail": cmd, "who": WORKER}
+            "last_msg_ts": snapshot.get("last_ts", 0), "detail": cmd, "who": WORKER}
 
 
 def beat(cmd, storage=None, events=None, ts=None):
