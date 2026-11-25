@@ -34,6 +34,13 @@ try:  # the model history (v1.124.52): optional, a router without it still start
     import model_history
 except Exception:
     model_history = None
+try:  # console skill switches: optional, a router installed without the kit still starts
+    _kit_tools = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools")
+    if os.path.isdir(_kit_tools) and _kit_tools not in sys.path:
+        sys.path.insert(0, _kit_tools)
+    import kit_config
+except Exception:
+    kit_config = None
 try:  # bandit routing (T-036): optional, a router without it still starts
     import bandit_routing
 except Exception:
@@ -208,13 +215,26 @@ def _tier_path():
     return os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "tiers.json")
 
 
-def lookup_tier(name):
-    """Return the tier for a skill or agent name, or 'T2' if not found.
+def _disabled_skills():
+    if kit_config is None:
+        return set()
+    try:
+        value = kit_config.get("skills.disabled", project=os.environ.get("CLAUDE_PROJECT_DIR") or None, default=[])
+        return {str(x).strip().lower() for x in value if isinstance(x, str) and x.strip()} if isinstance(value, list) else set()
+    except (OSError, TypeError, ValueError):
+        return set()
 
-    Reads data/tiers.json (built in pkg-211) and returns the tier for a given
-    skill/agent name, falling back to 'T2' for unknown names or when the file
-    is missing or unreadable.
+
+def lookup_tier(name):
+    """Return the tier for a skill or agent name, 'OFF' when switched off, or 'T2' if not found.
+
+    Reads data/tiers.json (built in pkg-211) and console setting skills.disabled.
+    Unknown names fall back to 'T2'; an unreadable file does the same.
     """
+    key = str(name).strip()
+    disabled = _disabled_skills()
+    if key.lower() in disabled or (key.lower().startswith("genre/") and key.split("/")[0].lower() in disabled):
+        return "OFF"
     try:
         with open(_tier_path(), encoding="utf-8") as f:
             tiers = json.load(f)
@@ -228,9 +248,10 @@ def lookup_tier(name):
     data = tiers.get("tiers", tiers) if isinstance(tiers, dict) else {}
 
     # Look up in skills or agents
+    base = key.split("/")[0] if key.lower().startswith("genre/") else key
     for category in ("skills", "agents"):
-        if category in data and name in data[category]:
-            return data[category][name]
+        if category in data and base in data[category]:
+            return data[category][base]
 
     # Not found: fallback to T2
     return "T2"

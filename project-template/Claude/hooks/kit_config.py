@@ -70,8 +70,9 @@ _DEFAULTS = {
         "page_size": 20,
     },
     "skills": {
-        "description": "Skill loading. enabled = list of skill names that are on ([] = none switched on). learn_mode = every-change (learn from each change) | gated (learn only when a gate passes). second_brain = true keeps the second brain on.",
+        "description": "Skill loading. enabled = list of skill names that are on ([] = none switched on). disabled = list of skill keys the router must not use (OFF). learn_mode = every-change (learn from each change) | gated (learn only when a gate passes). second_brain = true keeps the second brain on.",
         "enabled": [],
+        "disabled": [],
         "learn_mode": "gated",
         "second_brain": False,
     },
@@ -209,6 +210,9 @@ def _bad_keys(data):
         en = k.get("enabled")
         if "enabled" in k and (not isinstance(en, list) or any(not isinstance(x, str) or not x.strip() for x in en)):
             bad["skills.enabled"] = "skills.enabled must be a list of skill names (text)"
+        dis = k.get("disabled")
+        if "disabled" in k and (not isinstance(dis, list) or any(not isinstance(x, str) or not x.strip() for x in dis)):
+            bad["skills.disabled"] = "skills.disabled must be a list of skill keys (text)"
         if "learn_mode" in k and k["learn_mode"] not in LEARN_MODES:
             bad["skills.learn_mode"] = "skills.learn_mode must be \"every-change\" or \"gated\""
         if "second_brain" in k and not isinstance(k["second_brain"], bool):
