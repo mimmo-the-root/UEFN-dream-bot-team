@@ -9,7 +9,7 @@ history of what you released and when stays traceable (and can go to git with th
 
 Default paths (can be overridden on the command line):
   Profile (source, evolves)    : $env:USERPROFILE\.claude\skills
-  Project (destination, git)   : <kit folder>\user-level-skills (the folder above tool\)
+  Project (destination, git)   : <kit folder>\user-level-skills (the folder above tools\)
   (The kit folder is the kit repo itself - the "project" skills to release live under
   user-level-skills, not under Claude\skills, which is the structure used INSIDE every
   UEFN project that uses the kit)

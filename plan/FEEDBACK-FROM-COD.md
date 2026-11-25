@@ -55,3 +55,7 @@ DECISION OpenCode pkg-350: stall exit applies only while a relay package is acti
 COMMITTED pkg-350 r1/pkg-350 3e3729d tests 247/248
 DECISION OpenCode pkg-351: rejections are JSONL rows with a reason field; a reason seen twice is promoted idempotently into docs/RELEASE-LESSONS.md, and a reason naming an existing gate safety rule gets a CHECK marker enforced by check_gate_rules.py without generating code, while relay_plan.py (named in the acceptance) prints those lessons for the planner; the worktree baseline was 246/247 before any edit (test_release_order.py order assertion fails) and that one unrelated failure stays untouched.
 COMMITTED pkg-351 r1/pkg-351 10f03d0 tests 247/248
+DECISION OpenCode pkg-353: the branch measured 247/247 before any edit (the command's 217/217 is old), and the protected tests/run_all.py needed a one-line tool/ -> tools/ path update so the required suite can use the single script folder; no step or count changed, so the planner reviews that protected path.
+DECISION OpenCode pkg-353: protected agent-console-server.py and kit_sync.py still have tool/ wording in docstrings only; the command did not name those protected files, so they are left for the planner while every active caller and shipped reference uses tools/.
+DECISION OpenCode pkg-353: the shipped whats-new.json note was stale against the branch's own builder; regenerated it with tools/build_whats_new.py so the official suite stays green.
+COMMITTED pkg-353 r1/pkg-353 d07b11a tests 249/249

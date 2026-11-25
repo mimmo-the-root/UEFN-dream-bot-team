@@ -5,9 +5,9 @@ What it is: one line per UEFN MCP tool with what the lab learned (ok / recipe / 
 the area, a short reason, and a flag when the tool is hard to undo (ask the owner first). `mcp_map.py --find` prints it,
 so an agent knows before it calls a tool. Nothing here is loaded into a session: only the script reads the file.
 
-    python tool/build_known_tools.py --lab <project>/Content   (reads Claude/logs/explore-ledger.jsonl and
+    python tools/build_known_tools.py --lab <project>/Content   (reads Claude/logs/explore-ledger.jsonl and
                                                                 Claude/docs/mcp/coverage.json + recipes.json)
-    python tool/build_known_tools.py --lab <project>/Content --map <latest.json>
+    python tools/build_known_tools.py --lab <project>/Content --map <latest.json>
         UEFN 43.00: one entry per tool of the saved map (the keys are the new flat names), from the ledger, the validation rows in
         Claude/_spike/validation/*.json, the recipes and the avoid list
 Refresh after a lab run or after `mcp_map.py` reports a changed tool count.

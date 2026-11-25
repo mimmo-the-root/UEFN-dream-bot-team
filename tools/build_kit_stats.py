@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """build_kit_stats.py - writes docs/kit-stats.json, the numbers the README badges read (agents, skills, lessons, MCP tools, proven recipes).
 
-    python tool/build_kit_stats.py            write the file
-    python tool/build_kit_stats.py --check    exit 1 if the committed file is out of date (the tests run this)
+    python tools/build_kit_stats.py            write the file
+    python tools/build_kit_stats.py --check    exit 1 if the committed file is out of date (the tests run this)
 """
 import glob, json, os, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -38,7 +38,7 @@ if __name__ == "__main__":
         cur = open(OUT, encoding="utf-8").read() if os.path.isfile(OUT) else ""
         cur2 = open(OUT_CONSOLE, encoding="utf-8").read() if os.path.isfile(OUT_CONSOLE) else ""
         same = cur == text() and cur2 == text()
-        print("kit stats are up to date" if same else "kit stats are OUT OF DATE: run python tool/build_kit_stats.py")
+        print("kit stats are up to date" if same else "kit stats are OUT OF DATE: run python tools/build_kit_stats.py")
         sys.exit(0 if same else 1)
     for _p in (OUT, OUT_CONSOLE):
         open(_p, "w", encoding="utf-8", newline="\n").write(text())

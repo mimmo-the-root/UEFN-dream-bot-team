@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build_mechanics_catalog.py - builds project-template/Claude/reference/mechanics-catalog.json from an open game-mechanics dataset (CC0 data).
 
-  python tool/build_mechanics_catalog.py DATASET_DIR
+  python tools/build_mechanics_catalog.py DATASET_DIR
 
 One compact entry per mechanic: name, category, genres, one line of purpose, required systems, parameters with their typical range, the first few edge cases,
 common bugs, balance and accessibility notes, typed relationships and the cost profile. Generic engine notes are left out. The UEFN column is NOT here:
@@ -37,7 +37,7 @@ def main():
     mech = [json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob(os.path.join(sys.argv[1], "data", "*", "*.json")))]
     cat = {m["id"]: entry(m) for m in mech}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    json.dump({"note": "Built by tool/build_mechanics_catalog.py from an open CC0 dataset. Keys: n name, al aliases, c category, g genres, d purpose, s required systems, p parameters with typical range, e edge cases, b common bugs, t balance, a accessibility, r relationships [target, type], k cost profile. Search it with python Claude/hooks/mechanic_catalog.py.",
+    json.dump({"note": "Built by tools/build_mechanics_catalog.py from an open CC0 dataset. Keys: n name, al aliases, c category, g genres, d purpose, s required systems, p parameters with typical range, e edge cases, b common bugs, t balance, a accessibility, r relationships [target, type], k cost profile. Search it with python Claude/hooks/mechanic_catalog.py.",
                "count": len(cat), "mechanics": cat}, open(OUT, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
     print("%d mechanics, %d KB" % (len(cat), os.path.getsize(OUT) // 1024))
     return 0

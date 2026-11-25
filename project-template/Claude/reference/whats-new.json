@@ -1,5 +1,5 @@
 {
- "note": "Built by tool/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
+ "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
   "1.124.59": {
    "title": "Console, restart and release discipline",

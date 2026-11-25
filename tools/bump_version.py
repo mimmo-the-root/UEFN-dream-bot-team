@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """bump_version.py - raises the kit version in every place at once, so no page ever shows an old one.
 
-  python tool/bump_version.py X.Y.Z [--title "short title"]
+  python tools/bump_version.py X.Y.Z [--title "short title"]
 
 Changes: project-template/Claude/KIT-VERSION, every agent-console*.html, README.md (the "What's new (v1.108 - vX.Y.Z)" heading), then rebuilds
 the manual, the kit wiki, the kit stats and whats-new.json. Adds a "## vX.Y.Z - title" entry at the top of CHANGELOG.md when there is none
@@ -50,7 +50,7 @@ def main():
             wr(log, c)
     print("version %s -> %s in %d file(s)" % (old, new, n))
     for tool in ("build_manual.py", "build_kit_wiki.py", "build_kit_stats.py", "build_whats_new.py"):
-        subprocess.run([sys.executable, os.path.join(ROOT, "tool", tool)], cwd=ROOT, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", tool)], cwd=ROOT, stdout=subprocess.DEVNULL)
     return 0
 
 

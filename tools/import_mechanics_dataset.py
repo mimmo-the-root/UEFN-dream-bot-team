@@ -2,7 +2,7 @@
 """import_mechanics_dataset.py - turns the edge cases, common bugs, balance notes and accessibility notes of an open game-mechanics dataset into
 reference lessons for the genre skills (the kit's pack format, tier "reference").
 
-  python tool/import_mechanics_dataset.py DATASET_DIR [--per-genre 10] [--write]
+  python tools/import_mechanics_dataset.py DATASET_DIR [--per-genre 10] [--write]
 
 DATASET_DIR is the folder with data/<category>/<mechanic>.json (CC0 data: no credit is required). Without --write it only prints what it would write.
 With --write it writes user-level-skills/genre/<genre>/official/official-reference-mechanics-<genre>.json for every genre of the kit that has a genre

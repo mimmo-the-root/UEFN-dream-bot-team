@@ -872,7 +872,7 @@ def discovery(d, tools):
 
 
 def lab_known():
-    """What the lab learned about each tool (mcp-known-tools.json, built by tool/build_known_tools.py). {} if absent."""
+    """What the lab learned about each tool (mcp-known-tools.json, built by tools/build_known_tools.py). {} if absent."""
     try:
         return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mcp-known-tools.json"), encoding="utf-8")).get("tools", {})
     except (OSError, ValueError):

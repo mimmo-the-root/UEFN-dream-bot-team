@@ -12,8 +12,8 @@ Markdown subset: # title, ## / ### headings, paragraphs, - lists, 1. steps, > ca
 *italic*, [text](url), [text](ch:slug#anchor) for a link to another chapter, ![alt](name.png) for a screenshot kept in docs/manual/images/.
 Raw HTML in the sources is escaped, never passed through.
 
-    python tool/build_manual.py            build into the kit
-    python tool/build_manual.py --check    exit 1 if the committed output is out of date
+    python tools/build_manual.py            build into the kit
+    python tools/build_manual.py --check    exit 1 if the committed output is out of date
 """
 import base64, html, json, os, re, shutil, sys, tempfile
 
@@ -369,7 +369,7 @@ def main():
             same = tree(tmp) == tree(OUT)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-        print("manual is up to date" if same else "manual is OUT OF DATE: run python tool/build_manual.py")
+        print("manual is up to date" if same else "manual is OUT OF DATE: run python tools/build_manual.py")
         return 0 if same else 1
     order = build(OUT)
     print("manual built: %d chapters -> %s" % (len(order), os.path.relpath(OUT, ROOT)))

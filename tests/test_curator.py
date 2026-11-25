@@ -1,7 +1,7 @@
 """Curator: regenerates lessons from verified fields, holds back orders, never copies the contributor's wording, reports everything."""
 import json, os, sys, tempfile
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, os.path.join(root, "tool"))
+sys.path.insert(0, os.path.join(root, "tools"))
 import curator as U, classify as K
 L = U.L
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))

@@ -383,7 +383,7 @@ def progress(ledger=None, recipes_path=None, history=None, tools=None):
         except Exception:
             pass
         args_changed = {}
-        try:   # a recipe that sends argument names the tool no longer has: replay (or migrate with tool/migrate_recipe_args.py)
+        try:   # a recipe that sends argument names the tool no longer has: replay (or migrate with tools/migrate_recipe_args.py)
             import toolset_diff as _tdd
             mp = json.load(open(os.path.join(_tdd.default_dir(), "latest.json"), encoding="utf-8")).get("tools", {})
             args_changed = arg_check(recipes, mp)

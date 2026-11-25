@@ -3,7 +3,7 @@
 
 A recipe is followed by an agent and carries Verse code, so it is screened harder than a lesson: anything that looks like an instruction
 for the assistant, a link, a command, a path, a hidden character or a secret BLOCKS it. Nothing here executes anything.
-Used by skills_lib.py (what you receive and what you send) and by tool/ (the pull request check and the release).
+Used by skills_lib.py (what you receive and what you send) and by tools/ (the pull request check and the release).
 
   check(recipe) -> {"ok": bool, "reasons": [...]}
 """

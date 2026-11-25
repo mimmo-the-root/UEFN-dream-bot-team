@@ -1,7 +1,7 @@
 """install-lean-profile.py - v1.124.19: replace the long base rules 1-13 in ~/.claude/CLAUDE.md with the short
 version (KIT block base-rules) and install the full texts in ~/.claude/kit-rules/.
 
-  python tool/install-lean-profile.py <kit user-level-memory folder> <~/.claude folder>
+  python tools/install-lean-profile.py <kit user-level-memory folder> <~/.claude folder>
 
 Safe: a backup CLAUDE.md.before-lean-<timestamp> is written first; the owner's second brain path is kept;
 sections the owner added (headings that are not base rules 1-13) and every KIT block are kept untouched.

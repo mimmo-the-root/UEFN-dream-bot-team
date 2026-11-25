@@ -12,7 +12,7 @@ if exist "%SRC%user-level-commands" robocopy "%SRC%user-level-commands" "%DST%\c
 :: v1.114: the Italian command names were renamed (piano, compiti, ambiente, coerenza, consegna): remove the old files so they do not linger
 for %%F in (piano compiti ambiente coerenza consegna) do if exist "%DST%\commands\%%F.md" del /q "%DST%\commands\%%F.md"
 echo Skills (learned data protected)...
-py -3 "%SRC%tool\copy-profile-skills.py" "%SRC%user-level-skills" "%DST%" || python "%SRC%tool\copy-profile-skills.py" "%SRC%user-level-skills" "%DST%"
+py -3 "%SRC%tools\copy-profile-skills.py" "%SRC%user-level-skills" "%DST%" || python "%SRC%tools\copy-profile-skills.py" "%SRC%user-level-skills" "%DST%"
 rem This copy has publish.ps1: it is the maintainer's. The Skills page then releases from the console (no GitHub sending, release boxes).
 if exist "%SRC%publish.ps1" (
   if not exist "%DST%\skills" mkdir "%DST%\skills"
@@ -27,11 +27,11 @@ if exist "%SRC%_private\epic\AGENTS.md" (
   copy /Y "%SRC%_private\epic\AGENTS.md" "%DST%\skills\verse-ui-kit\references\epic\AGENTS.md" >nul
 )
 echo Short base rules (v1.124.19: full texts in kit-rules, read only when needed; backup kept)...
-py -3 "%SRC%tool\install-lean-profile.py" "%SRC%user-level-memory" "%DST%" || python "%SRC%tool\install-lean-profile.py" "%SRC%user-level-memory" "%DST%"
+py -3 "%SRC%tools\install-lean-profile.py" "%SRC%user-level-memory" "%DST%" || python "%SRC%tools\install-lean-profile.py" "%SRC%user-level-memory" "%DST%"
 echo User-level rule 14 (old kits update themselves)...
-py -3 "%SRC%tool\install-rule14.py" "%SRC%user-level-memory\section-14-kit-self-update.md" "%DST%\CLAUDE.md" || python "%SRC%tool\install-rule14.py" "%SRC%user-level-memory\section-14-kit-self-update.md" "%DST%\CLAUDE.md"
+py -3 "%SRC%tools\install-rule14.py" "%SRC%user-level-memory\section-14-kit-self-update.md" "%DST%\CLAUDE.md" || python "%SRC%tools\install-rule14.py" "%SRC%user-level-memory\section-14-kit-self-update.md" "%DST%\CLAUDE.md"
 echo User-level rule 15 (second brain in a session)...
-py -3 "%SRC%tool\install-rule15.py" "%SRC%user-level-memory\section-15-second-brain-session.md" "%DST%\CLAUDE.md" || python "%SRC%tool\install-rule15.py" "%SRC%user-level-memory\section-15-second-brain-session.md" "%DST%\CLAUDE.md"
+py -3 "%SRC%tools\install-rule15.py" "%SRC%user-level-memory\section-15-second-brain-session.md" "%DST%\CLAUDE.md" || python "%SRC%tools\install-rule15.py" "%SRC%user-level-memory\section-15-second-brain-session.md" "%DST%\CLAUDE.md"
 echo Global update hook (old kits update themselves at session start)...
 if not exist "%DST%\hooks" mkdir "%DST%\hooks"
 copy /Y "%SRC%user-level-hooks\kit-sync-global.py" "%DST%\hooks\kit-sync-global.py" >nul
@@ -60,7 +60,7 @@ copy /Y "%SRC%user-level-hooks\shadow_sampling.py" "%DST%\hooks\shadow_sampling.
 copy /Y "%SRC%user-level-hooks\router_errors.py" "%DST%\hooks\router_errors.py" >nul
 copy /Y "%SRC%user-level-hooks\dream-router.cmd" "%DST%\hooks\dream-router.cmd" >nul
 copy /Y "%SRC%user-level-hooks\cod.cmd" "%DST%\hooks\cod.cmd" >nul
-py -3 "%SRC%tool\install-global-hook.py" "%DST%\settings.json" "%DST%\hooks\kit-sync-global.py" || python "%SRC%tool\install-global-hook.py" "%DST%\settings.json" "%DST%\hooks\kit-sync-global.py"
+py -3 "%SRC%tools\install-global-hook.py" "%DST%\settings.json" "%DST%\hooks\kit-sync-global.py" || python "%SRC%tools\install-global-hook.py" "%DST%\settings.json" "%DST%\hooks\kit-sync-global.py"
 echo.
 echo Done. Now open a project session: the kit updates the project by itself and the
 echo official LLM pack appears on the Skills page for your approval.

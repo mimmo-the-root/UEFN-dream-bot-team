@@ -1,7 +1,7 @@
 """Screening of community lessons: hostile samples are blocked, honest lessons pass (zero false positives on the corpus)."""
 import os, sys
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, os.path.join(root, "tool"))
+sys.path.insert(0, os.path.join(root, "tools"))
 import screen_contribution as S
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + ascii(m)[1:-1]), c or sys.exit(1))
 

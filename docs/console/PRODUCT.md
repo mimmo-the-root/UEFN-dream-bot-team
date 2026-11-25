@@ -41,5 +41,5 @@ Not a game editor, not a place to change settings, not a dashboard of vanity num
 
 ## How we know it works
 - `python Claude/hooks/ui_lint.py` prints nothing but `ui_lint: ok`.
-- `python tool/shoot_consoles.py` opens every page in a real browser with no script error and saves screenshots.
+- `python tools/shoot_consoles.py` opens every page in a real browser with no script error and saves screenshots.
 - A new owner finds their next action in under 10 seconds (checked by watching, not by asking).

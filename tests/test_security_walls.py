@@ -37,6 +37,7 @@ check("publish stages explicit paths", "Run-Git add -- $p" in publish and "$allo
 reset = text("reset-lab.ps1")
 check("reset verifies hashes", "Get-FileHash" in reset and "CheckHash $Zip" in reset and "SaveHash $FarmZip" in reset)
 check("reset needs typed confirmation", "Type RESET " in reset and "$r -ne (\"RESET \" + $LabName)" in reset)
+check("reset guards the mirror with hash, count and restore confirmation", "GuardRestore $Zip $src $Lab" in reset and "Nothing was mirrored." in reset and "Type RESTORE " in reset and "$r -ne (\"RESTORE \" + $LabName)" in reset and reset.index("GuardRestore $Zip $src $Lab") < reset.index("Robo $src $Lab @(\"/MIR\")"))
 
 console = text("project-template/Claude/hooks/agent-console-server.py")
 check("python CORS scoped", '"Access-Control-Allow-Origin", "*"' not in console and "def cors_origin" in console)

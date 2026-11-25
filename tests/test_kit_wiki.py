@@ -1,11 +1,11 @@
 """The kit wiki for the second brain (second-brain-template/wiki/kit) is exactly what the manual produces, passes the vault's own free checks, and is rebuilt by the release step."""
 import json, os, shutil, subprocess, sys, tempfile
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-B = os.path.join(root, "tool", "build_kit_wiki.py")
+B = os.path.join(root, "tools", "build_kit_wiki.py")
 V = os.path.join(root, "user-level-skills", "second-brain-query", "scripts", "vault_check.py")
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
 r = subprocess.run([sys.executable, B, "--check"], cwd=root, capture_output=True, text=True)
-ok(r.returncode == 0, "the kit wiki is up to date with the manual (run tool/build_kit_wiki.py if not): " + r.stdout.strip()[:200])
+ok(r.returncode == 0, "the kit wiki is up to date with the manual (run tools/build_kit_wiki.py if not): " + r.stdout.strip()[:200])
 d = tempfile.mkdtemp()
 try:
     shutil.copytree(os.path.join(root, "second-brain-template", "wiki", "kit"), os.path.join(d, "wiki", "kit"))
@@ -19,7 +19,7 @@ try:
 
     repo = os.path.join(d, "repo")
     os.makedirs(repo)
-    for rel in ("tool", "tools", "docs/manual", "second-brain-template/wiki/kit"):
+    for rel in ("tools", "docs/manual", "second-brain-template/wiki/kit"):
         shutil.copytree(os.path.join(root, *rel.split("/")), os.path.join(repo, *rel.split("/")))
     os.makedirs(os.path.join(repo, "project-template", "Claude"))
     shutil.copy2(os.path.join(root, "project-template", "Claude", "KIT-VERSION"),
@@ -53,7 +53,7 @@ try:
     ok(p.returncode == 0, "release step on a temp copy exits 0: " + (p.stderr or p.stdout).strip()[:200])
     ok("RELEASE P0-R1 READY" in p.stdout and "kit wiki: rebuilt" in p.stdout, "the READY release ran the wiki rebuild")
     ok(os.path.isfile(page), "the release step rebuilt the wiki page deleted from the temp copy")
-    chk = subprocess.run([sys.executable, os.path.join(repo, "tool", "build_kit_wiki.py"), "--check"],
+    chk = subprocess.run([sys.executable, os.path.join(repo, "tools", "build_kit_wiki.py"), "--check"],
                          cwd=repo, capture_output=True, text=True)
     ok(chk.returncode == 0, "the temp copy's wiki now matches its manual: " + chk.stdout.strip()[:200])
     rule = "Edit(%s/raw/**)" % vault.replace("\\", "/")

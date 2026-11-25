@@ -87,7 +87,7 @@ def kit_known():
         out |= {k for k, e in t.items() if isinstance(e, dict) and e.get("s") in ("ok", "recipe")}
     except (OSError, ValueError, AttributeError):
         pass
-    try:   # the tool names of UEFN 43.00 and later: the same tools under their new keys (tool/build_names_43.py)
+    try:   # the tool names of UEFN 43.00 and later: the same tools under their new keys (tools/build_names_43.py)
         out |= {v for k, v in names_43().items() if k in out}
     except Exception:
         pass

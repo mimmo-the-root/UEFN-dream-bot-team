@@ -1,6 +1,6 @@
 """import_mechanics_dataset.py builds valid reference lessons from a mechanics dataset, one genre per lesson, without engine jargon."""
 import json, os, sys, tempfile
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tool"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import import_mechanics_dataset as I
 import skills_lib as S
 fails = []

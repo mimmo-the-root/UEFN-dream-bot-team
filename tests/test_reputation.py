@@ -1,7 +1,7 @@
 """Reputation: outcomes, not volume."""
 import os, sys
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, os.path.join(root, "tool"))
+sys.path.insert(0, os.path.join(root, "tools"))
 from reputation import compute
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
 E = lambda state, hs, genre="survival", blocked=(): {"state": state, "handles": list(hs), "genre": genre, "blocked_handles": list(blocked)}

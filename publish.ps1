@@ -20,31 +20,31 @@ $notesFile = Join-Path $env:TEMP "kit-release-notes.md"
 Set-Content -Path $notesFile -Value $notes -Encoding UTF8
 
 # 1b. What's new page data: the summary of community lessons for this release (shipped with the kit, the page works offline)
-if ($hasPy) { py -3 tool/community_summary.py } else { python tool/community_summary.py }
+if ($hasPy) { py -3 tools/community_summary.py } else { python tools/community_summary.py }
 if ($LASTEXITCODE -ne 0) { throw "community_summary.py failed: nothing was published" }
 
 # 1b2. recipes you approved on the Skills page ("Share in the kit") join the official recipes of the kit (privacy checked; a refused one stops the release)
-if ($hasPy) { py -3 tool/collect_recipes.py } else { python tool/collect_recipes.py }
+if ($hasPy) { py -3 tools/collect_recipes.py } else { python tools/collect_recipes.py }
 if ($LASTEXITCODE -ne 0) { throw "collect_recipes.py refused a recipe (see above): nothing was published" }
 
 # 1b3. the lessons you approved join the kit as community packs, and a NEW skill that has something to ship goes in whole (genre/<skill>/community/*.json): users get them as ONE proposal per skill
 # in "To approve" and nothing changes until they approve. Privacy checked per file (a file with findings is skipped and reported). Needs the repo, not the profile, to change.
-if ($hasPy) { py -3 tool/promote-genre-skills.py --apply --all --auto } else { python tool/promote-genre-skills.py --apply --all --auto }
+if ($hasPy) { py -3 tools/promote-genre-skills.py --apply --all --auto } else { python tools/promote-genre-skills.py --apply --all --auto }
 if ($LASTEXITCODE -ne 0) { throw "promote-genre-skills.py failed: nothing was published" }
 
 # 1b4. the UEFN MCP recipes your own work proved (any project of this computer) become "proven" in the kit's recipes.json (status only, never arguments or names)
-if ($hasPy) { py -3 tool/collect_mcp_evidence.py } else { python tool/collect_mcp_evidence.py }
+if ($hasPy) { py -3 tools/collect_mcp_evidence.py } else { python tools/collect_mcp_evidence.py }
 if ($LASTEXITCODE -ne 0) { throw "collect_mcp_evidence.py failed: nothing was published" }
 
 # 1c. the HTML manual: rebuild it from docs/manual so the shipped copy (and GitHub Pages) is never stale
-if ($hasPy) { py -3 tool/build_whats_new.py } else { python tool/build_whats_new.py }
+if ($hasPy) { py -3 tools/build_whats_new.py } else { python tools/build_whats_new.py }
 if ($LASTEXITCODE -ne 0) { throw "build_whats_new.py failed: nothing was published" }
-if ($hasPy) { py -3 tool/build_manual.py } else { python tool/build_manual.py }
+if ($hasPy) { py -3 tools/build_manual.py } else { python tools/build_manual.py }
 if ($LASTEXITCODE -ne 0) { throw "build_manual.py failed: nothing was published" }
 # 1d. kit numbers and wiki: collecting recipes and promoting skills above changes the counts, so rebuild them before the tests compare
-if ($hasPy) { py -3 tool/build_kit_stats.py } else { python tool/build_kit_stats.py }
+if ($hasPy) { py -3 tools/build_kit_stats.py } else { python tools/build_kit_stats.py }
 if ($LASTEXITCODE -ne 0) { throw "build_kit_stats.py failed: nothing was published" }
-if ($hasPy) { py -3 tool/build_kit_wiki.py } else { python tool/build_kit_wiki.py }
+if ($hasPy) { py -3 tools/build_kit_wiki.py } else { python tools/build_kit_wiki.py }
 if ($LASTEXITCODE -ne 0) { throw "build_kit_wiki.py failed: nothing was published" }
 
 # 2. tests (tests, privacy scan, skill validator, token budget)

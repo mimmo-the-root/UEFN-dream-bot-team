@@ -1,7 +1,7 @@
 """Lean profile (v1.124.19): short base rules in ~/.claude/CLAUDE.md, full texts in kit-rules, old projects migrated."""
 import os, re, subprocess, sys, tempfile
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-S = os.path.join(root, "tool", "install-lean-profile.py"); MEM = os.path.join(root, "user-level-memory")
+S = os.path.join(root, "tools", "install-lean-profile.py"); MEM = os.path.join(root, "user-level-memory")
 fails = 0
 def ok(c, m):
     global fails; print(("PASS " if c else "FAIL ") + m); fails += 0 if c else 1

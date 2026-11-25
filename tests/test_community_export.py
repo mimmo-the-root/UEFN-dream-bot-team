@@ -2,7 +2,7 @@
 import json, os, sys, tempfile, urllib.parse
 d = tempfile.mkdtemp(); os.environ["UEFN_SKILLS_DIR"] = os.path.join(d, "skills")
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, os.path.join(root, "project-template", "Claude", "hooks")); sys.path.insert(0, os.path.join(root, "tool"))
+sys.path.insert(0, os.path.join(root, "project-template", "Claude", "hooks")); sys.path.insert(0, os.path.join(root, "tools"))
 import skills_lib as S
 import contrib_schema as C
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))

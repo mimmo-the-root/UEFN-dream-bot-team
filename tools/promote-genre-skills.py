@@ -10,10 +10,10 @@ What can be promoted, always after a privacy scan:
                       genre/<slug>/community/<slug>.json (optional file users can drop into local/incoming)
 Nothing is committed: you review `git status` and commit yourself.
 
-  py -3 tool\\promote-genre-skills.py            # report only
-  py -3 tool\\promote-genre-skills.py --apply    # ask per file
-  py -3 tool\\promote-genre-skills.py --apply --all
-  py -3 tool\\promote-genre-skills.py --apply --all --community-only   # only your approved lessons (publish.ps1 runs this by itself)
+  py -3 tools\\promote-genre-skills.py            # report only
+  py -3 tools\\promote-genre-skills.py --apply    # ask per file
+  py -3 tools\\promote-genre-skills.py --apply --all
+  py -3 tools\\promote-genre-skills.py --apply --all --community-only   # only your approved lessons (publish.ps1 runs this by itself)
 """
 import argparse, hashlib, json, os, re, sys, tempfile
 

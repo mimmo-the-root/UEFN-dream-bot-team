@@ -1,7 +1,7 @@
 """Intake of community lessons: levels, no double counting, nothing deleted, idempotent."""
 import json, os, sys, tempfile, shutil
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, os.path.join(root, "tool"))
+sys.path.insert(0, os.path.join(root, "tools"))
 import intake as I
 L = I.C.L
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))

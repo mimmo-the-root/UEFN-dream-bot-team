@@ -16,7 +16,7 @@ row = lambda: [p for g in S.summary()["genres"] if g["slug"] == "pirate-test" fo
 ok(row().get("in_kit") is False, "before the release the lesson is not in the kit")
 
 env = dict(os.environ, UEFN_KIT_REPO=repo)
-r = subprocess.run([sys.executable, os.path.join(ROOT, "tool", "promote-genre-skills.py"), "--profile", prof, "--apply", "--all", "--auto"], env=env, capture_output=True, text=True, timeout=120)
+r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "promote-genre-skills.py"), "--profile", prof, "--apply", "--all", "--auto"], env=env, capture_output=True, text=True, timeout=120)
 pk = os.path.join(repo, "user-level-skills", "genre", "pirate-test", "community", "pirate-test.json")
 if r.returncode != 0 or not os.path.isfile(pk): print(r.returncode, r.stdout[-700:], r.stderr[-700:])
 ok(r.returncode == 0 and os.path.isfile(pk), "the promote tool writes the community pack in the repo by itself")
@@ -25,7 +25,7 @@ ok(os.path.isfile(os.path.join(repo, "user-level-skills", "genre", "pirate-test"
 ks = json.load(open(os.path.join(repo, "project-template", "Claude", "community", "kit-skills.json")))
 ok(ks["skills"] == ["pirate-test"], "kit-skills.json lists the skills that ship with the kit")
 S.init_genre("empty-new")
-r2 = subprocess.run([sys.executable, os.path.join(ROOT, "tool", "promote-genre-skills.py"), "--profile", prof, "--apply", "--all", "--auto"], env=env, capture_output=True, text=True, timeout=120)
+r2 = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "promote-genre-skills.py"), "--profile", prof, "--apply", "--all", "--auto"], env=env, capture_output=True, text=True, timeout=120)
 ok(not os.path.exists(os.path.join(repo, "user-level-skills", "genre", "empty-new")), "a new skill with nothing learned is not shipped")
 sk = lambda: {g["slug"]: g for g in S.summary()["genres"]}
 ok(sk()["pirate-test"]["kit"] == "new" and sk()["empty-new"]["kit"] == "none", "the Skills page data: pirate-test is new, the empty one has nothing to ship")

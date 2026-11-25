@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build_names_43.py - translate the tool names the kit knows (UEFN before 43.00) into the names of the 43.00 map.
 
-  python tool/build_names_43.py MAP_LATEST_JSON      writes project-template/Claude/hooks/mcp-names-43.json
+  python tools/build_names_43.py MAP_LATEST_JSON      writes project-template/Claude/hooks/mcp-names-43.json
 
 Old key "editor_toolset.toolsets.scene.SceneTools/get_current_level" -> new key "EditorToolset/GetCurrentLevel" (the keys of mcp_map latest.json).
 Match = same tool name without case or underscores; when several new tools share it, the one whose toolset equals a part of the old toolset wins (most specific part first).
@@ -36,7 +36,7 @@ def build(known, new_tools):
             ambiguous.append({"old": old, "candidates": cand})
         else:
             gone.append(old)
-    return {"note": "old key -> key in the 43.00 map; see tool/build_names_43.py", "count": len(out), "names": out, "ambiguous": ambiguous, "gone": gone}
+    return {"note": "old key -> key in the 43.00 map; see tools/build_names_43.py", "count": len(out), "names": out, "ambiguous": ambiguous, "gone": gone}
 
 
 def main():

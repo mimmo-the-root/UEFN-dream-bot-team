@@ -3,9 +3,9 @@
 import glob, os, subprocess, sys
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 steps = [(os.path.basename(f), [sys.executable, f]) for f in sorted(glob.glob(os.path.join(root, "tests", "test_*.py")))]
-steps += [("privacy_scan", [sys.executable, os.path.join(root, "tool", "privacy_scan.py")]),
-          ("validate_skills", [sys.executable, os.path.join(root, "tool", "validate_skills.py")]),
-          ("token_budget", [sys.executable, os.path.join(root, "tool", "token_budget.py")])]
+steps += [("privacy_scan", [sys.executable, os.path.join(root, "tools", "privacy_scan.py")]),
+          ("validate_skills", [sys.executable, os.path.join(root, "tools", "validate_skills.py")]),
+          ("token_budget", [sys.executable, os.path.join(root, "tools", "token_budget.py")])]
 bad = 0
 timeout = int(os.environ.get("UEFN_TEST_TIMEOUT", "300"))
 for name, cmd in steps:

@@ -10,10 +10,10 @@ os.environ["DREAM_ROUTER_HOME"] = tempfile.mkdtemp()
 import dream_router as dr  # noqa: E402
 
 ALLOW = [
-    "Bash: python3 tests/run_all.py", "Bash: python tool/x.py --flag", "Bash: node build.js", "Bash: git status",
+    "Bash: python3 tests/run_all.py", "Bash: python tools/x.py --flag", "Bash: node build.js", "Bash: git status",
     "Bash: git add user-level-hooks/dream_router.py", "Bash: git commit -m fix", "Bash: git checkout -b r1/x",
     "Bash: git diff --stat", "Bash: git log --oneline", "Bash: git merge r1/par-b", "Bash: git tag v1", "Bash: git branch",
-    "Bash: cd tests && python3 test_x.py", "Bash: python3 t.py > out.txt", "Read: docs/a.md", "Write: tests/new.py", "Edit: tool/x.py",
+    "Bash: cd tests && python3 test_x.py", "Bash: python3 t.py > out.txt", "Read: docs/a.md", "Write: tests/new.py", "Edit: tools/x.py",
 ]
 BLOCK = [
     "Bash: git push origin main", "Bash: git status && git push", "Bash: git commit -m x; git push --force", "Bash: rm -rf build",

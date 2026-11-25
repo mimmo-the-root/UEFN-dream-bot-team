@@ -1,7 +1,7 @@
 import os, subprocess, sys, tempfile, shutil
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 def run(script, *a):
-    return subprocess.run([sys.executable, os.path.join(root, "tool", script), *a], capture_output=True, text=True)
+    return subprocess.run([sys.executable, os.path.join(root, "tools", script), *a], capture_output=True, text=True)
 d = tempfile.mkdtemp()
 try:
     open(os.path.join(d, "a.md"), "w").write("see C:\\Users\\bob\\x and ghp_" + "a" * 36 + "\n")  # privacy-scan: allow

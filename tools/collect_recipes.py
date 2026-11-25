@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """collect_recipes.py - put the recipes you approved on the Knowledge page ("Share in the kit") into the kit's official recipes.
 
-Run by publish.ps1 on the maintainer's computer (and by hand: `python tool/collect_recipes.py [--dry]`).
+Run by publish.ps1 on the maintainer's computer (and by hand: `python tools/collect_recipes.py [--dry]`).
 Reads ~/.claude/skills/genre/<skill>/local/recipes.json (or $UEFN_SKILLS_DIR), takes only the recipes with share = approved, and merges
 them by name into user-level-skills/genre/<skill>/official/recipes-official.json. Nothing else leaves your profile: the map keys, the
 decision and the dates are dropped. A recipe whose text has a token, a personal path or an e-mail address is NOT collected (it is reported).

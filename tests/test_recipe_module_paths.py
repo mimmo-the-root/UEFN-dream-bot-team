@@ -1,7 +1,7 @@
 """A Verse module path (/<account>@fortnite.com/<project>/...) looks like an e-mail address and carries a map name: recipes store a placeholder instead."""
 import json, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "tool"))
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 sys.path.insert(0, os.path.join(HERE, "..", "project-template", "Claude", "hooks"))
 base = tempfile.mkdtemp()
 os.environ["UEFN_SKILLS_DIR"] = os.path.join(base, "skills")
