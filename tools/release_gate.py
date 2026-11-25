@@ -40,7 +40,7 @@ def run_suite(root):
         return None, None, {}, "suite error: %s" % exc
     steps = {}
     for line in proc.stdout.splitlines():
-        match = re.match(r"^(ok|FAIL)\s+(\S+)", line)
+        match = re.match(r"^(ok|FAIL)\s{2,}(\S+)\s*$", line)
         if match:
             steps[match.group(2)] = match.group(1) == "ok"
     passed = None
@@ -144,6 +144,9 @@ def main(argv=None):
         print("suite after: %d/%d steps passed" % (after_passed, after_total))
         for name in sorted(set(before_steps) - set(after_steps)):
             failures.append("FAIL removed test: %s" % name)
+        for name, passed in sorted(before_steps.items()):
+            if not passed:
+                failures.append("FAIL test failed before: %s" % name)
         for name, passed in sorted(after_steps.items()):
             if not passed:
                 failures.append("FAIL test failed after: %s" % name)

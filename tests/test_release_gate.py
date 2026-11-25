@@ -33,6 +33,7 @@ def fake_tree(root):
                  "import glob, os, sys\n"
                  "names = sorted(os.path.basename(p) for p in glob.glob(os.path.join(os.path.dirname(__file__), 'test_*.py')))\n"
                  "for n in names:\n    print('ok    ' + n)\n"
+                 "print('ok   project CLAUDE.md      17954 chars (~4488 tokens)')\n"
                  "print('%d/%d steps passed' % (len(names), len(names)))\n"
                  "sys.exit(0)\n"))
     for name in ("test_alpha.py", "test_beta.py"):
