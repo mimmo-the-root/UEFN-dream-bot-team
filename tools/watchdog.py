@@ -26,6 +26,9 @@ import subprocess
 import sys
 import time
 
+ABANDON_MIN = 20      # Cod's last event is a Stop this long ago and its package is still in running/: nobody is working on it
+OC_ABANDON_MIN = 45   # OpenCode's heartbeat untouched this long with a package of its own in running/
+MAX_REQUEUES = 3      # after this many returns to inbox a package is left alone and logged
 START_GUARD_MIN = 3   # minutes between two starts of Cod (a run that ended must not block the next one for 10 minutes)
 PARK_MIN = 3   # minutes after a Stop event before Cod counts as waiting (owner 2026-11-25: it must not sit idle)
 DEFAULT_OC_CMD = "opencode run {do}"
@@ -194,6 +197,39 @@ def start_run(cmd_template, pkg_path, cwd):
     return pid
 
 
+def requeue_abandoned(lab, now, st, rows, quiet_min, dry_run=False):
+    """A package can sit in running/ with nobody working on it (the headless run ended, or OpenCode froze on a prompt) and the queue
+    looks 'busy' for hours (owner 2026-11-25 18:45). Put it back in inbox so the normal start/wake logic takes it again; at most
+    MAX_REQUEUES times per package. Returns log fragments."""
+    out = []
+    rq = st.setdefault("requeues", {})
+    relay = os.path.join(lab, "relay")
+
+    def back(name, who):
+        n = int(rq.get(name, 0))
+        if n >= MAX_REQUEUES:
+            if not st.setdefault("gave_up", {}).get(name):
+                st["gave_up"][name] = now
+                out.append("gave up requeueing %s (%d times)" % (os.path.splitext(name)[0], n))
+            return
+        if not dry_run:
+            os.replace(os.path.join(relay, "running", name), os.path.join(relay, "inbox", name))
+        rq[name] = n + 1
+        out.append("requeued %s (%s)" % (os.path.splitext(name)[0], who))
+
+    cod_quiet_stop = bool(rows) and rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min >= ABANDON_MIN
+    if cod_quiet_stop:
+        for name in cod_pkgs(os.path.join(relay, "running")):
+            if not os.path.isfile(os.path.join(relay, "outbox", os.path.splitext(name)[0] + ".result.md")):
+                back(name, "Cod idle %d min" % int(quiet_min))
+    hb = mtime(os.path.join(relay, "outbox", "HEARTBEAT-opencode.md"))
+    if hb and (now - hb) / 60.0 >= OC_ABANDON_MIN:
+        for name in list_pkgs(os.path.join(relay, "running")):
+            if pkg_worker(os.path.join(relay, "running", name)) == "opencode" and not os.path.isfile(os.path.join(relay, "outbox", os.path.splitext(name)[0] + ".result.md")):
+                back(name, "OpenCode silent %d min" % int((now - hb) / 60))
+    return out
+
+
 def beat_opencode(lab, storage=None):
     """While OpenCode has a package in relay/running, write one worker_heartbeat (provider, model, tokens read from OpenCode's own
     storage) into plan/telemetry/events.jsonl, so the Architecture page shows the model in use in real time. '' when nothing to do."""
@@ -265,6 +301,10 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     last_act = max([mtime(act_path)] + hb + ob_acts[-400:] + [float(r.get("ts", 0) or 0) for r in rows[-1:]])
     quiet_min = (now - last_act) / 60.0 if last_act else 9999.0
     stall_quiet = (now - max(last_act, float(st.get("last_start", 0) or 0))) / 60.0 if last_act else 0.0
+    requeued = requeue_abandoned(lab, now, st, rows, quiet_min, dry_run)
+    if requeued:
+        inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
+        running = cod_pkgs(os.path.join(lab, "relay", "running"))
     blocks_1h = sum(1 for r in rows if r.get("blocked") and now - float(r.get("ts", 0) or 0) <= 3600)
     recent_block = bool(rows) and bool(rows[-1].get("blocked")) and now - float(rows[-1].get("ts", 0) or 0) <= idle_min * 60
     since_start = (now - float(st.get("last_start", 0) or 0)) / 60.0
@@ -290,6 +330,8 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     idle_total = int(st.get("idle_minutes", 0) or 0) + (int(round(gap)) if st.get("last_cod") == "idle" else 0)
 
     action = "closed " + ", ".join(closed) if closed else ""
+    if requeued:
+        action = (action + "; " if action else "") + "; ".join(requeued)
     if stalled:
         action = (action + "; " if action else "") + stalled
     if not inbox:

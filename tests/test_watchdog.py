@@ -255,4 +255,44 @@ lab = mklab(); store = oc_storage(lab)
 pkg(lab, "running", "353-t-198-a.md")   # a package for Cod, not OpenCode
 watchdog_store(lab, store)
 assert not os.path.exists(os.path.join(lab, "plan", "telemetry", "events.jsonl")), "no OpenCode package running: no heartbeat"
+
+# 18-21. abandoned packages (owner 2026-11-25 18:45: three Cod packages sat in running/ for 35 minutes, nobody working on them, queue 'busy')
+def quiet_cod(lab, minutes, event="Stop"):
+    act = os.path.join(lab, "logs", "cod-activity.jsonl")
+    open(act, "w").write(json.dumps({"ts": time.time() - minutes * 60, "event": event, "pkg": "x", "blocked": False}) + "\n"); old(act, minutes)
+    for n_ in ("agent-console-session.json", "agent-console-tokens.json"):
+        open(os.path.join(lab, "logs", n_), "w").write("{}"); old(os.path.join(lab, "logs", n_), minutes)
+
+lab = mklab(); m = os.path.join(lab, "m18.txt")
+for n_ in ("356-t-156-a.md", "360-t-177-b.md", "362-t-186-c.md"):
+    pkg(lab, "running", n_, "job " + n_[:3])
+quiet_cod(lab, 20)
+watchdog(lab, m)
+assert "requeued" in log(lab) and wait_marker(m), "abandoned running packages must go back and start again: " + log(lab)
+assert open(m).read().startswith("job 356"), open(m).read()
+
+lab = mklab(); m = os.path.join(lab, "m19.txt")
+pkg(lab, "running", "356-t-156-a.md", "job")
+quiet_cod(lab, 5)
+watchdog(lab, m); time.sleep(0.3)
+assert "requeued" not in log(lab), "Cod stopped only 5 minutes ago: not abandoned"
+
+lab = mklab(); m = os.path.join(lab, "m20.txt")
+pkg(lab, "running", "356-t-156-a.md", "job")
+quiet_cod(lab, 20)
+json.dump({"requeues": {"356-t-156-a.md": 3}}, open(os.path.join(lab, "logs", "watchdog-state.json"), "w"))
+watchdog(lab, m); time.sleep(0.3)
+assert "gave up" in log(lab) and os.path.isfile(os.path.join(lab, "relay", "running", "356-t-156-a.md")), "after 3 requeues stop looping: " + log(lab)
+
+# OpenCode: a package in running/ with its heartbeat untouched for an hour goes back to inbox and OpenCode is woken
+lab = mklab(); m = os.path.join(lab, "oc20.txt")
+open(os.path.join(lab, "relay", "running", "364-t-219.md"), "w").write("id: x\nworker: opencode\ndo: oc job\n")
+oc_heartbeat(lab, 60)
+watchdog_oc(lab, m)
+assert "requeued 364-t-219" in log(lab) and wait_marker(m), "stuck OpenCode package must be requeued and OpenCode woken: " + log(lab)
+lab = mklab(); m = os.path.join(lab, "oc21.txt")
+open(os.path.join(lab, "relay", "running", "364-t-219.md"), "w").write("id: x\nworker: opencode\ndo: oc job\n")
+oc_heartbeat(lab, 20)
+watchdog_oc(lab, m); time.sleep(0.3)
+assert "requeued" not in log(lab) and not os.path.exists(m), "OpenCode quiet 20 min inside a package: leave it"
 print("test_watchdog: ok")
