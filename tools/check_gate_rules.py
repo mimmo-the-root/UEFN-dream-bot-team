@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Fail when the pinned gate rules in gate.py changed without a new dated decision.
+"""Fail when a pinned gate rule changed, or a promoted release lesson rule broke.
 
 Usage:
-  python tools/check_gate_rules.py [--gate PATH] [--decisions PATH]
+  python tools/check_gate_rules.py [--gate PATH] [--decisions PATH] [--lessons PATH]
 
 The newest dated line in docs/DECISIONS.md pins MAX_FAILS and ALLOWED. The check also
 re-runs the safety rules (no python -c, no node -e, no drive-letter paths, no unsafe
-outputs) against the gate.py under test, so a silent loosening cannot pass.
+outputs) against the gate.py under test. Reasons promoted twice into RELEASE-LESSONS.md
+with a `CHECK:` marker are enforced here too, so a silent loosening cannot pass.
 """
 import argparse
 import importlib.util
@@ -42,7 +43,29 @@ def pins(text):
     return fails, allowed, date
 
 
-def check(gate, text):
+def safety_rules(gate):
+    return [
+        ("python -c", lambda: gate.runnable('python -c "print(1)"') is None),
+        ("node -e", lambda: gate.runnable('node -e "1"') is None),
+        ("drive-letter path", lambda: gate.runnable(r"C:\Python314\python.exe tests/x.py") is None),
+        ("absolute output", lambda: not gate.safe_output(r"C:\out.txt")),
+        ("parent output", lambda: not gate.safe_output("../out.txt")),
+        ("relative output", lambda: gate.safe_output("out.txt")),
+    ]
+
+
+def lesson_checks(text):
+    keys = []
+    for line in text.splitlines():
+        if not line.startswith("- "):
+            continue
+        m = re.search(r"\bCHECK:\s*([A-Za-z0-9 -]+?)\s*$", line)
+        if m and m.group(1).strip() not in keys:
+            keys.append(m.group(1).strip())
+    return keys
+
+
+def check(gate, text, lessons=""):
     """Return a list of failure messages (empty means the rules are pinned and safe)."""
     errs = []
     pinned_fails, pinned_allowed, date = pins(text)
@@ -55,21 +78,20 @@ def check(gate, text):
     if sorted(actual_allowed) != sorted(pinned_allowed):
         errs.append("gate.py ALLOWED=%s but the dated decision of %s pins %s: add a new dated line in docs/DECISIONS.md"
                     % (list(actual_allowed), date, list(pinned_allowed)))
-    rules = [
-        ("python -c", lambda: gate.runnable('python -c "print(1)"') is None),
-        ("node -e", lambda: gate.runnable('node -e "1"') is None),
-        ("drive-letter path", lambda: gate.runnable(r"C:\Python314\python.exe tests/x.py") is None),
-        ("absolute output", lambda: not gate.safe_output(r"C:\out.txt")),
-        ("parent output", lambda: not gate.safe_output("../out.txt")),
-        ("relative output", lambda: gate.safe_output("out.txt")),
-    ]
-    for name, rule in rules:
+    results = {}
+    for name, rule in safety_rules(gate):
         try:
             ok = rule()
-        except Exception as e:
+        except Exception:
             ok = False
+        results[name] = ok
         if not ok:
             errs.append("gate.py no longer enforces the pinned rule: %s" % name)
+    for key in lesson_checks(lessons):
+        if key not in results:
+            errs.append("RELEASE-LESSONS.md promotes an unknown rule: %s" % key)
+        elif not results[key]:
+            errs.append("gate.py no longer enforces the promoted lesson rule: %s" % key)
     return errs
 
 
@@ -77,6 +99,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--gate", default=os.path.join(ROOT, "tools", "gate.py"))
     ap.add_argument("--decisions", default=os.path.join(ROOT, "docs", "DECISIONS.md"))
+    ap.add_argument("--lessons", default=os.path.join(ROOT, "docs", "RELEASE-LESSONS.md"))
     args = ap.parse_args(argv)
     try:
         gate = load_gate(args.gate)
@@ -85,13 +108,19 @@ def main(argv=None):
     except (OSError, SyntaxError, ValueError) as e:
         print("FAIL cannot read the gate rules: %s" % e)
         return 2
-    errs = check(gate, text)
+    try:
+        with open(args.lessons, encoding="utf-8") as f:
+            lessons = f.read()
+    except OSError:
+        lessons = ""
+    errs = check(gate, text, lessons)
     for err in errs:
         print("FAIL " + err)
     if errs:
         print("GATE RULES FAIL")
         return 1
-    print("GATE RULES OK: MAX_FAILS=%d, ALLOWED=%s, safety rules enforced" % (gate.MAX_FAILS, list(gate.ALLOWED)))
+    print("GATE RULES OK: MAX_FAILS=%d, ALLOWED=%s, safety rules enforced, %d promoted lesson rule(s) enforced"
+          % (gate.MAX_FAILS, list(gate.ALLOWED), len(lesson_checks(lessons))))
     return 0
 
 

@@ -1,0 +1,5 @@
+{"reason": "python -c is not an allowed acceptance command", "task": "T-190"}
+{"reason": "a release note must name the verified build", "task": "T-191"}
+{"reason": "restart the console only with its dedicated hook", "task": "T-192"}
+{"reason": "python -c is not an allowed acceptance command", "task": "T-193"}
+{"reason": "a personal path must never enter a report", "task": "T-194"}

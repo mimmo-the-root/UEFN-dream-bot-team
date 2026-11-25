@@ -16,6 +16,7 @@
 - solo: with relay/OPENCODE-SOLO and no Cod heartbeat for 10 minutes, opencode may also take Cod's `parallel: yes`
         commands; `parallel: no` stays Cod-only and the marker never lets either worker take the other's serial lane.
 - waiting: commands held back and why (after: / slots full / a serial command waits for the others / lab permission block).
+- release_lessons: the promoted lessons from Claude/docs/RELEASE-LESSONS.md, so the planner reads them before cutting a release.
 The worker starts every `start` command in the SAME message (several Agent calls side by side, run_in_background).
 """
 import json, os, re, sys, time
@@ -106,6 +107,16 @@ def _heartbeat_age(path, now):
         return None
 
 
+def release_lessons(project):
+    """Promoted rejection lessons the planner reads before cutting a release."""
+    path = os.path.join(project, "Claude", "docs", "RELEASE-LESSONS.md")
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            return [l[2:].strip() for l in f.read().splitlines() if l.startswith("- ")]
+    except OSError:
+        return []
+
+
 def plan(relay, project=None, worker="cod", now=None):
     """The plan of ONE worker. Commands of another worker are not listed (only counted in `other_workers`)."""
     worker = (worker or "cod").strip().lower()
@@ -130,7 +141,8 @@ def plan(relay, project=None, worker="cod", now=None):
     out = {"close": close, "start": [], "run_now": None, "waiting": [], "active": active,
            "max_parallel": max_parallel, "lab_permission_block": cfg["lab_permission_block"], "tiers": {},
            "worker": worker, "other_workers": {}, "solo": solo,
-           "solo_marker": marker, "solo_idle_s": cod_idle}
+           "solo_marker": marker, "solo_idle_s": cod_idle,
+           "release_lessons": release_lessons(project)}
     for stop in ("STOP", "STOP-" + worker):
         if os.path.isfile(os.path.join(relay, stop)):
             out["waiting"].append("%s: nothing starts" % stop)
