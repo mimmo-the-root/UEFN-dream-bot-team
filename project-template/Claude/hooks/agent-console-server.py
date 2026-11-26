@@ -1007,6 +1007,50 @@ def cors_origin(origin, port):
     return origin if origin in allowed else None
 
 
+def _model_health_mod():
+    """T-228: tools/model_health.py (project tools folder, kit tools folder or next to this file); None when this project does not carry it."""
+    for d in (os.path.join(ROOT, "..", "..", "tools"), os.path.join(ROOT, "..", "..", "..", "tools"), ROOT):
+        if os.path.isfile(os.path.join(d, "model_health.py")):
+            if d not in sys.path:
+                sys.path.insert(0, d)
+            try:
+                import model_health
+                return model_health
+            except Exception:  # pragma: no cover - a broken module must never take the console down
+                return None
+    return None
+
+
+def _model_health_path():
+    return os.path.join(PROJECT_DIR, "data", "model-health.json")
+
+
+def _model_health_view():
+    """T-228: read-only table for the Models page: model_health.summary() plus one row per provider (working, failing by error
+    class, untested, next retest as epoch seconds; 0 = due now). Never carries a key value."""
+    mh = _model_health_mod()
+    if mh is None:
+        return {"ok": True, "available": False, "summary": {"total": 0, "working": 0, "failing": 0, "untested": 0}, "providers": [], "next_retest": None}
+    store = mh.load(_model_health_path())
+    rows = {}
+    for r in store.values():
+        if not isinstance(r, dict) or "provider" not in r:
+            continue
+        p = rows.setdefault(r["provider"], {"provider": r["provider"], "working": 0, "failing": 0, "untested": 0, "errors": {}, "next_retest": None})
+        st = r.get("state") if r.get("state") in mh.STATES else "untested"
+        p[st] += 1
+        if st == "failing":
+            ec = r.get("error_class") or "other"
+            p["errors"][ec] = p["errors"].get(ec, 0) + 1
+        nt = r.get("next_test")
+        if not r.get("permanent") and nt is not None and (p["next_retest"] is None or nt < p["next_retest"]):
+            p["next_retest"] = nt
+    provs = sorted(rows.values(), key=lambda x: x["provider"])
+    nexts = [p["next_retest"] for p in provs if p["next_retest"] is not None]
+    return {"ok": True, "available": True, "summary": mh.summary(store), "providers": provs, "next_retest": min(nexts) if nexts else None}
+
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass  # keep the terminal quiet — the browser polls this every second
@@ -1044,6 +1088,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._send_json_bytes(json.dumps(_config_source(kc, key)).encode("utf-8"))
         if self.path.split("?")[0] == "/problems":
             return self._problems_get()
+        if self.path.split("?")[0] == "/model-health":
+            return self._send_json_bytes(json.dumps(_model_health_view()).encode("utf-8"))
         if self.path.startswith("/log"):
             self._send_json_bytes(json.dumps(_read_jsonl(LOG_FILE)).encode("utf-8"))
         elif self.path.split("?")[0] == "/api/robustness":
@@ -1362,6 +1408,31 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._send_json_status(400, {"ok": False, "error": str(e)})
         self._send_json_status(200, {"ok": True, "promoted": added})
 
+    def _model_health_record_post(self):
+        """T-228: POST /model-health/record {results:[...]}: the Test keys answer goes through model_health.record_from_check."""
+        port = self.server.server_address[1]
+        if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
+            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 262144:
+            return self._send_json_status(413, {"ok": False, "error": "body too large"})
+        try:
+            body = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+        except (ValueError, TypeError):
+            return self._send_json_status(400, {"ok": False, "error": "body must be a JSON object"})
+        results = body.get("results") if isinstance(body, dict) else None
+        if not isinstance(results, list) or not all(isinstance(x, dict) for x in results):
+            return self._send_json_status(400, {"ok": False, "error": "results must be a list of objects"})
+        mh = _model_health_mod()
+        if mh is None:
+            return self._send_json_status(200, {"ok": True, "recorded": 0, "available": False})
+        path = _model_health_path()
+        store = mh.load(path)
+        recorded = mh.record_from_check(store, results)
+        if recorded:
+            mh.save(path, store)
+        self._send_json_status(200, {"ok": True, "recorded": recorded})
+
     def _problems_handled_post(self):
         """T-093: POST /problems/handled — marks a problem line as handled via problems_summary.mark_handled()."""
         port = self.server.server_address[1]
@@ -1480,6 +1551,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._review_decision_post()
         if self.path.split("?")[0] == "/problems/handled":
             return self._problems_handled_post()
+        if path == "/model-health/record":
+            return self._model_health_record_post()
         if self.path.startswith("/quit"):  # v1.110: lets a newer fab_lab.py replace an out-of-date console of the same product
             origin = self.headers.get("Origin")
             port = self.server.server_address[1]

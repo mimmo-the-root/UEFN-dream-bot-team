@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- kit-console-rev: 13 -->
+<!-- kit-console-rev: 14 -->
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -145,7 +145,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
   <div class="md-row" style="flex-wrap:wrap"><div class="md-t"><b>How Cod works</b><span id="modeHelp"></span></div><div class="md-seg" id="def"><button data-v="free" title="Free models only: the plan is never used">Free</button><button data-v="paid" title="Your Claude plan only">Paid (plan)</button><button data-v="mixed" title="Plan first, then free models at the limit">Mixed (plan then free)</button><button data-v="safe" title="Work on free models, only the safety check uses your plan" style="font-size:10px;opacity:.8">Safe</button></div><span class="md-note" id="modeRemoteNote">Remote Control needs a plan login (Auto/Safe/Paid keep it; Free does not); --plan bypasses the router.</span></div>
   <div class="md-row" style="flex-wrap:wrap"><div class="md-t"><b>Safety check</b><span>Short: your messages + recent steps only.</span></div><div class="md-seg" id="safe"><button data-v="short">Short</button><button data-v="full">Full</button></div></div>
   <div class="md-msg" id="msg"></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px"><button class="md-fold" id="provFold" aria-expanded="true" aria-controls="provBody"><span class="md-caret">&#9662;</span><h2 style="margin:0">Providers and keys</h2></button><button class="md-btn md-pri" id="testKeys">Test keys</button></div><div id="provBody"><div class="md-msg" id="testMsg"></div><div id="provs"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px"><button class="md-fold" id="provFold" aria-expanded="true" aria-controls="provBody"><span class="md-caret">&#9662;</span><h2 style="margin:0">Providers and keys</h2></button><button class="md-btn md-pri" id="testKeys">Test keys</button></div><div id="provBody"><div class="md-msg" id="testMsg"></div><div id="provs"></div><div id="healthTbl" class="md-note"></div>
   <p class="md-note">Keys are saved only on this PC, in <code>%USERPROFILE%\.dream-router\keys.env</code>, never in the kit or the project. The page shows only the last 4 characters.</p></div>
 </div>
 <div class="md-card card uholder"><div class="md-errhead" style="margin-top:0"><h2 style="margin:0">Models used in the last 72 hours <span id="month"></span></h2><div class="md-pager" id="mpager"></div></div><div class="md-avail" id="avail"></div><div class="md-list" id="list"><div class="md-empty">No model has worked yet.</div></div></div>
@@ -251,11 +251,22 @@ function load(){fetch(R+"/router/state").then(function(r){return r.json()}).then
     renderErrors(st.errors||[])})
   .catch(function(e){if(S&&e&&!(e instanceof TypeError&&/fetch/i.test(String(e)))){console.error(e);return}$("dot").className="md-dot md-bad";$("stat").textContent="The free router is not running.";$("off").hidden=false})}
 $("provFold").onclick=function(){PFOLD=!PFOLD;try{localStorage.setItem("md-prov-fold",PFOLD?"1":"0")}catch(e){}applyFold()};applyFold();
+var ERRW={quota_429:"at its limit",paid_402:"needs payment",gone_404:"model gone",server_5xx:"provider error",timeout:"too slow",other:"other"};
+function healthWhen(t){if(t===null||t===undefined)return"never (needs payment)";if(t<=Date.now()/1000)return"now";var m=Math.round((t-Date.now()/1000)/60);return m<90?"in "+m+" min":m<2880?"in "+Math.round(m/60)+" h":"in "+Math.round(m/1440)+" days"}
+function renderHealth(d){var el=$("healthTbl");if(!el)return;var ps=(d&&d.providers)||[];
+  if(!ps.length){el.innerHTML="Model health: no test recorded yet. Press Test keys; the slow tester fills the rest.";return}
+  var s=d.summary||{};
+  el.innerHTML='<b>Model health</b> <span class="md-chip"><i>'+(s.working||0)+'</i> working</span> <span class="md-chip"><i>'+(s.failing||0)+'</i> failing</span> <span class="md-chip"><i>'+(s.untested||0)+'</i> untested</span> <span class="md-chip">next retest <i>'+esc(healthWhen(d.next_retest))+'</i></span>'+
+  '<table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px"><tr style="text-align:left"><th>Provider</th><th>Working</th><th>Failing</th><th>Untested</th><th>Next retest</th></tr>'+
+  ps.map(function(p){var er=Object.keys(p.errors||{}).map(function(k){return p.errors[k]+" "+(ERRW[k]||k)}).join(", ");
+    return '<tr><td>'+esc(p.provider)+'</td><td>'+p.working+'</td><td>'+p.failing+(er?' <span class="md-note">('+esc(er)+')</span>':'')+'</td><td>'+p.untested+'</td><td>'+esc(healthWhen(p.next_retest))+'</td></tr>'}).join("")+'</table>'}
+function loadHealth(){fetch("/model-health",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d)renderHealth(d)}).catch(function(){})}
 $("testKeys").onclick=function(){var b=this;b.disabled=true;$("testMsg").textContent="Testing every key (no tokens are spent)…";
   post("/router/check",{}).then(function(r){CHECK={};var good=0,tot=0;(r.results||[]).forEach(function(x){if(x.why==="no key")return;tot++;if(x.ok)good++;CHECK[x.provider]=x});
-    $("testMsg").textContent=tot?good+" of "+tot+" keys work.":"No key to test yet.";b.disabled=false;load()})
+    $("testMsg").textContent=tot?good+" of "+tot+" keys work.":"No key to test yet.";b.disabled=false;load();
+    fetch("/model-health/record",{method:"POST",headers:{"Content-Type":"application/json","X-Router-Action":"1"},body:JSON.stringify({results:r.results||[]})}).then(loadHealth).catch(function(){})})
   .catch(function(){$("testMsg").textContent="The router did not answer.";b.disabled=false})};
-load();setInterval(load,2500);
+load();loadHealth();setInterval(load,2500);setInterval(loadHealth,30000);
 </script>
 <!-- tab-counts:begin -->
 <style>.tabcnt{display:inline-block;min-width:16px;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--amber,#ffb454);color:#1a1033;font-size:10px;font-weight:700;line-height:1.5;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:0}.tabcnt[hidden]{display:none}</style>
