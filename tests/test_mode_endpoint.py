@@ -26,12 +26,17 @@ R = "http://127.0.0.1:%d" % router.server_port
 def call(method, obj=None, headers=None):
     h = {"Content-Type": "application/json"}
     h.update(headers or {})
-    rq = urllib.request.Request(R + "/router/mode", json.dumps(obj).encode() if obj is not None else None, headers=h, method=method)
-    try:
-        with urllib.request.urlopen(rq, timeout=10) as r:
-            return r.status, json.loads(r.read().decode())
-    except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read().decode() or "{}")
+    body = json.dumps(obj).encode() if obj is not None else None
+    for attempt in range(2):
+        rq = urllib.request.Request(R + "/router/mode", body, headers=h, method=method)
+        try:
+            with urllib.request.urlopen(rq, timeout=10) as r:
+                return r.status, json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read().decode() or "{}")
+        except ConnectionResetError:
+            if attempt:
+                raise
 
 
 ACT = {"X-Router-Action": "1"}
@@ -62,6 +67,24 @@ def test_reject_non_local_origin_and_missing_header():
     code, _ = call("POST", {"mode": "paid"})
     assert code == 403, code
     assert call("GET")[1]["mode"] == "auto"
+
+
+def test_retry_once_on_connection_reset():
+    original = urllib.request.urlopen
+    calls = []
+
+    def flaky(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            raise ConnectionResetError(10054, "reset by peer")
+        return original(*args, **kwargs)
+
+    urllib.request.urlopen = flaky
+    try:
+        code, b = call("GET")
+    finally:
+        urllib.request.urlopen = original
+    assert len(calls) == 2 and code == 200 and b["mode"] in b["modes"], (calls, code, b)
 
 
 def main():
