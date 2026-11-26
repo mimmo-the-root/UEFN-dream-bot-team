@@ -30,4 +30,4 @@
 - Output: `303/303 steps passed` (first run before the state-isolation fix was `302/303`; the only failure was the stale preflight brake in `test_heavy_guard.py`).
 - Targeted tests: `python tests/test_integrate.py`, `python tests/test_integrate_batch.py`, `python tests/test_heavy_guard.py` — all PASS.
 - Live tree at the end: `release/stable-1.124.60` at `aef7e4a951bd3b5173240b12f662cef081f2bb18`, `git status --short` empty.
-- Agent file used: `coder.md` (`C:\Users\***anonymized***\.claude\agents\coder.md`).
+- Agent file used: `coder.md` (in the kit's agent folder).
