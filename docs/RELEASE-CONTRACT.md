@@ -3,6 +3,70 @@
 This is the one-page release contract for 1.124.59 (releases P0-R13 Integrity and P0-R14 Skills).
 Status of each task is the ROADMAP row; this page lists what the release promises.
 
+## Goal spec per release
+
+Every release has these seven parts. `python project-template/Claude/hooks/docs_lint.py` (the copy in Claude/hooks) flags a release block with a part missing or a Horizon without a stall exit.
+
+### P0-R13
+
+- Outcome: nothing is lost between the Lab, the branches and the kit
+- Metric: tasks Done that are reachable from the stable branch (check_done_reachable) and gate runs that pass
+- Counter-metric: passing checks in the suite must not go down (gate ratchet)
+- Review unit: one task per package, one cherry-pick per task
+- Feedback sink: plan/FEEDBACK-FROM-COD.md and the gate result
+- Horizon: closed with 1.124.59; stall exit: the same failure twice with no new fact stops the task and is reported
+- Budget and escalation: free workers first; paid planner only to integrate; escalate to the owner after 2 rejections of the same unit
+
+### P0-R14
+
+- Outcome: the 30 skills of the skill branch are in the kit and checked
+- Metric: skill integrity test passes and the tiers match the filesystem
+- Counter-metric: no existing skill loses its text or its tier
+- Review unit: one skill per check
+- Feedback sink: tests/test_skill_integrity result and the Skills console page
+- Horizon: closed with 1.124.59; stall exit: a skill that fails the integrity test twice is parked in OUT
+- Budget and escalation: free workers; escalate a skill overlap to the planner
+
+### P0-R15
+
+- Outcome: the six robustness numbers are measured, not guessed
+- Metric: robustness report values against data/robustness-targets.json
+- Counter-metric: the paid spend cap and the number of owner interventions must not rise
+- Review unit: one metric or one scenario per task
+- Feedback sink: plan/robustness.json and plan/REALUSE-LOG.md
+- Horizon: 3 days of real use; stall exit: a metric with no new data for a full day is reported, not retried
+- Budget and escalation: free workers; paid model only for the independent audit; owner confirms the targets
+
+### P0-R16
+
+- Outcome: MCP calls cost fewer tokens for the same result
+- Metric: tokens and rejected calls per golden-set run, before and after
+- Counter-metric: successful recipes of the golden set must not drop
+- Review unit: one recipe or one script per check
+- Feedback sink: plan/telemetry/ files and the A/B report
+- Horizon: one release (about 3 days); stall exit: two golden-set runs with the same numbers stop the tuning
+- Budget and escalation: free models for runs; the editor is ONE process so live calls go through one queue; escalate when the golden set loses a recipe
+
+### P0-R17
+
+- Outcome: every MCP tool is known, classified and tested within its safety class
+- Metric: tools tested out of tools listed, recipes repaired
+- Counter-metric: dangerous tools must never run unattended
+- Review unit: one toolset per battery manifest
+- Feedback sink: plan/telemetry/ battery results and DEEP-TESTS.md
+- Horizon: one release; stall exit: a tool that fails the same way twice is marked open, not retried
+- Budget and escalation: read-only tools unattended, write tools on a scratch level only; owner needed for the dangerous class
+
+### P0-R18
+
+- Outcome: goal-driven release: every release has a goal, a stop rule and a review unit
+- Metric: releases with all seven parts out of releases planned, and rejections answered per unit
+- Counter-metric: rework per unit must not grow; the owner reading time must not grow
+- Review unit: one unit (task or package), never the whole batch
+- Feedback sink: docs/RELEASE-LEARNINGS.md and the review screen
+- Horizon: one release; stall exit: the same rejection reason seen twice stops the loop and asks
+- Budget and escalation: budget governor limits paid spend; escalate to the owner after 5 rejections or a stall exit
+
 ## IN
 
 Done and integrated (R13 Integrity): T-128, T-129, T-130 (Lab telemetry hooks ported), T-131 (console and planner hooks ported), T-133 (branch ledger), T-135 (roadmap and lint hardening), T-136 (gate regression wall).
