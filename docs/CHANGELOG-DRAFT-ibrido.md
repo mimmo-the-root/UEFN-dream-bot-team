@@ -66,3 +66,16 @@ Sources: git log of release/ibrido-0 and the roadmap rows marked Done in the Lab
 - The console shows PAID/FREE route chips, a release slider, status dots and per-task tokens; the active release is listed first (git log of release/ibrido-0).
 - Five pilot UEFN skills and the provider scan tool were added (git log of release/ibrido-0).
 - docs/HOW-TO-HYBRID.md is the plain-word owner page, updated here with what is shipped and what is still planned.
+
+## v1.125.0 draft - Spending fewer tokens with MCP (R16, T-179)
+
+No version bump: CHANGELOG.md stays at 1.124.59 until the planner cuts the release. Numbers are in `docs/R16-MCP-TOKENS-REPORT.md`.
+
+- [feature] Safe set: 30 read-only MCP calls proven live are frozen in `data/mcp-golden.json` and replayed by `tools/mcp_golden.py` (T-171).
+- [feature] Baseline before any change, measured live: 30 calls, 13 rejected as written, 3,071,000 answer characters; one tag list is 94% of it (T-172).
+- [feature] Pre-flight and retry brake: required arguments are checked before an MCP call, one short correction line, the same rejected call is blocked (T-173; protected files, planner approval not recorded, saving not measured).
+- [feature] Script library: 5 scripts and `tools/mcp_script.py` replace many calls with one compact answer, fixed to the live tool names (T-174).
+- [feature] Recipe search by levels: `mcp_recipe.py find`, `show`, `schema` (T-175).
+- [feature] Agent rules: 3 or more identical calls become one script, no list over 20 rows (T-176).
+- [feature] Measured after: golden set 3,070,008 to 33,574 characters (-98.9%), five scripts 185,086 to 9,658 (-94.8%), 15 actors 46 calls to 1; all answered calls still pass (T-178). Live check of the five scripts as a set (T-177) not done.
+- [feature] Manual chapter Spending fewer tokens with MCP, and a report with keep or drop for each change (T-179).

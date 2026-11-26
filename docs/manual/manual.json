@@ -25,6 +25,7 @@
         "skills-and-lessons",
         "the-second-brain",
         "mcp-engine",
+        "spending-fewer-tokens-with-mcp",
         "skill-catalog",
         "community",
         "epic-ai-megajam"
@@ -105,6 +106,10 @@
     "mcp-engine": [
       "UEFN MCP explained: tools, toolsets and how the kit uses them",
       "How the kit maps every tool of the UEFN MCP, tests them on a lab island, proves recipes, and notices what Epic adds."
+    ],
+    "spending-fewer-tokens-with-mcp": [
+      "Spending fewer tokens with MCP: scripts, filters and what they saved",
+      "How the kit keeps UEFN MCP answers small with a safe set, scripts and filters, and the measured saving on a live editor in release R16."
     ],
     "mcp-tool-reference": [
       "UEFN MCP tool reference: every tool and its parameters",
