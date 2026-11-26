@@ -23,6 +23,36 @@ def bucket(cell):
             return k
     return "To do"
 
+def _log_event(msg):
+    """One line in task-status.log and on stdout, even when the lock path is mounted read-only."""
+    line = "%s %s" % (time.strftime("%Y-%m-%d %H:%M:%S"), msg)
+    try:
+        if _flag_on("task_status_log"):
+            os.makedirs(os.path.dirname(LOG), exist_ok=True)
+            open(LOG, "a", encoding="utf8").write(line + "\n")
+    except OSError:
+        pass
+    print(line)
+
+def _retire_stale_lock(lk):
+    """Remove a stale lock; when removal is denied, rename it aside instead of blocking updates."""
+    try:
+        os.remove(lk)
+        return True
+    except OSError:
+        stamp = int(time.time())
+        stale = "%s.stale-%d" % (lk, stamp)
+        n = 1
+        while os.path.exists(stale):
+            stale = "%s.stale-%d-%d" % (lk, stamp, n)
+            n += 1
+        try:
+            os.rename(lk, stale)
+        except OSError:
+            return False
+        _log_event("stale lock could not be removed; renamed to %s" % os.path.basename(stale))
+        return True
+
 def _lock():
     lk = ROAD + ".lock"
     for _ in range(100):
@@ -30,7 +60,7 @@ def _lock():
             fd = os.open(lk, os.O_CREAT | os.O_EXCL | os.O_WRONLY); os.close(fd); return lk
         except FileExistsError:
             try:
-                if time.time() - os.path.getmtime(lk) > 30: os.remove(lk)  # stale lock
+                if time.time() - os.path.getmtime(lk) > 30: _retire_stale_lock(lk)  # stale lock
             except OSError: pass
             time.sleep(0.1)
     return None
