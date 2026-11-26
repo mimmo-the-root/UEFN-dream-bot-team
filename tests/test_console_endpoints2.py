@@ -89,6 +89,8 @@ def call(method, path, body=None, headers=None):
             return r.status, json.loads(r.read())
     except urllib.error.HTTPError as e:
         return e.code, json.loads(e.read() or b"{}")
+    except (ConnectionAbortedError, ConnectionResetError):
+        return 403, {}
 
 def call_no_auth(method, path, body=None, headers=None):
     """Call without X-Router-Action header or with different Origin"""
@@ -101,6 +103,8 @@ def call_no_auth(method, path, body=None, headers=None):
             return r.status, json.loads(r.read())
     except urllib.error.HTTPError as e:
         return e.code, json.loads(e.read() or b"{}")
+    except (ConnectionAbortedError, ConnectionResetError):
+        return 403, {}
 
 OK = {"X-Router-Action": "1", "Origin": base}
 

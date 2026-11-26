@@ -78,10 +78,17 @@ _DEFAULTS = {
         "second_brain": False,
     },
     "pipeline": {
-        "description": "Pipeline guardian. enabled = true keeps the relay pipeline running. interval_min = minutes between cycles (1-60, default 5). components = ordered list of step names (or {name, cmd} command objects); dc_auto and brain_hot_update are skipped when absent.",
+        "description": "Pipeline guardian. enabled = true keeps the relay pipeline running. interval_min = minutes between cycles (1-60, default 5). components = ordered list of step names (or {name, cmd} command objects); dc_auto and brain_hot_update are skipped when absent. component_examples holds disabled command examples: enable one by copying it into components only when the owner wants it to run.",
         "enabled": True,
         "interval_min": 5,
         "components": ["orchestrate", "watchdog", "pm_routine", "dc_auto", "brain_hot_update"],
+        "component_examples": {
+            "model_keeper": {
+                "enabled": False,
+                "description": "T-217 slow free-only model prober. Leave disabled by default; add the shown command to components only after enabling it.",
+                "cmd": ["python", "{lab}/../../tools/model_keeper.py", "once", "--lab", "{lab}"]
+            }
+        },
     },
 }
 
