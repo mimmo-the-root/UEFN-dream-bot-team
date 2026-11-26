@@ -25,7 +25,7 @@ One recipe produces a reviewable asset: the mesh, its material, collision and a 
 4. Add simple collision for props; use a physics asset only for skeletal meshes that need it.
 5. Rig and animate only the parts that move. Bake the pose before export so the target engine needs no authoring dependency.
 6. Render the look preview from a fixed angle and compare it with the recipe, not with a favourite reference.
-7. Run the UEFN asset check: triangles, material slot, collision, texture size, scale in centimetres and LOD behaviour.
+7. Run the UEFN asset check with `asset-optimization` (triangles, material slot, collision, texture size, scale in centimetres, LOD); do not repeat its budget list here.
 8. Export to the target engine, import into the lab, and open the asset in the level before marking it done.
 
 ## Errors (symptom, cause, remedy)
