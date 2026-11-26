@@ -5,6 +5,7 @@
 - Isolated `tests/test_integrate_batch.py`: 20 s before, 19 s after; PASS before and after.
 - Full `tests/run_all.py` on a clean tree: 440 s / 309-309 before, 432 s / 310-310 after. The extra step is the new runner-kill test.
 - Both timings used `python tools/progress_beat.py --wrap` with a scratch `--lab`. The live relay mailbox and the live integrator lock were never touched.
+- Independent re-check on the same clean branch: 458 s / 310-310 steps, 0 FAIL and 0 TIMEOUT lines; wrapped run log kept in the temp folder.
 - Worker hand-off measurement (2026-11-26 16:22, `.par/469`, wrapped suite): 467.1 s, 310/310 steps passed; isolated `tests/test_integrate_batch.py` 20.9 s (120 s hard limit) and `tests/test_run_all_kill.py` 5.5 s. The difference from 432 s is machine load; both runs are below the 900 s guardian timeout.
 
 ## Cause
