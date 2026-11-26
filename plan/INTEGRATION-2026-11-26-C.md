@@ -5,7 +5,7 @@
 - Auto-integrator PID 43812 held `C:\UEFNDreamTeamBot\.git\integrate.lock` at the start; command: `python tools/integrate.py --repo C:/UEFNDreamTeamBot --target release/stable-1.124.60 --lab .../Claude --min-pkg 346 --timeout 900 --batch 5` (PID 20736 orchestrator).
 - `pipeline-guardian.log` shows repeated `orchestrate | failed (rc=1)` and `cycle 122 | orchestrate | failed (TimeoutExpired)`; live release reflog stayed at `a2cfb2276e6c26ae6aa457bacc86248efa66f76f`. The live target worktree is dirty with another worker's files, so `advance_target` would refuse anyway.
 - Guardian/integrator is active but not landing commits into the live release. pkg-455 kept the live tree read-only and integrated only into `r1/pkg-455` and its conflict branches.
-- A separate earlier attempt left a temp bare integration running at `C:\Users\mimmo\AppData\Local\Temp\opencode\pkg455-integ-20261126`; it was not touched, and its `result.json` was still empty at 14:45.
+- A separate earlier attempt left a temp bare integration running at `***anonymized***/AppData/Local/Temp/opencode/pkg455-integ-20261126`; it was not touched, and its `result.json` was still empty at 14:45.
 
 ## Method
 - Release tip before/observed: `a2cfb2276e6c26ae6aa457bacc86248efa66f76f` (`release/stable-1.124.60`).
