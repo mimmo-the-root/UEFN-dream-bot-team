@@ -60,9 +60,9 @@ assert RQ.promote(relay, lessons) == []
 assert "other" not in open(lessons, encoding="utf-8").read().split("seen 2")[0].lower().replace("# release lessons", "")
 
 # page and server
-page = (HOOKS / "agent-console-review.html").read_text(encoding="utf-8-sig")
+page = (HOOKS / "console-review.html").read_text(encoding="utf-8-sig")
 for needle in ('/review-queue', '/review-decision', "data-kind", "reason", "seconds per review", "merge and the publish"):
     assert needle in page, needle
 srv = (HOOKS / "agent-console-server.py").read_text(encoding="utf-8-sig")
-assert "/review-queue" in srv and "/review-decision" in srv and "agent-console-review.html" in srv
+assert "/review-queue" in srv and "/review-decision" in srv and "console-review.html" in srv
 print("PASS review screen: 10 packages, %d rejects, reason codes promoted" % st["rejected"])

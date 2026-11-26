@@ -69,7 +69,7 @@ DOCS_HTML_PATH = os.path.join(ROOT, "agent-console-docs.html")
 FLOW_HTML_PATH = os.path.join(ROOT, "agent-console-flow.html")
 SKILLS_HTML_PATH = os.path.join(ROOT, "agent-console-skills.html")
 NEWS_HTML_PATH = os.path.join(ROOT, "agent-console-news.html")
-REVIEW_HTML_PATH = os.path.join(ROOT, "agent-console-review.html")
+REVIEW_HTML_PATH = os.path.join(ROOT, "console-review.html")
 SCORE_HTML_PATH = os.path.join(ROOT, "agent-console-score.html")
 MODELS_HTML_PATH = os.path.join(ROOT, "agent-console-models.html")  # v1.124.0: free routing (Dream Router)
 FAB_HTML_PATH = os.path.join(ROOT, "agent-console-fab.html")  # v1.110: the Checklist page, served only for a Fab product (UEFN_FAB_LAB set)
@@ -1228,7 +1228,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._serve_manual()
         elif self.path.startswith("/review-queue"):
             self._review_queue_get()
-        elif self.path.startswith("/review") or self.path.startswith("/agent-console-review.html"):
+        elif self.path.startswith("/review") or self.path.startswith("/console-review.html"):
             self._serve_html_file(REVIEW_HTML_PATH)
         elif self.path.startswith("/news") or self.path.startswith("/agent-console-news.html"):
             self._serve_html_file(NEWS_HTML_PATH)
