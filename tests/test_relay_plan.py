@@ -133,3 +133,20 @@ assert po["start"] == ["011-b.md", "012-c.md"] and po["active"] == ["013-r.md"] 
 open(os.path.join(r2, "STOP-opencode"), "w").write("x")
 assert rp.plan(r2, worker="opencode")["start"] == [] and rp.plan(r2)["start"] == ["010-a.md"], "STOP-<worker> stops one worker only"
 print("relay_plan worker ok")
+
+
+r3, box3, cfg3 = project_with({"max_parallel": 5, "lab_permission_block": False})
+cmd("inbox", "320-a.md", base=box3, worker="opencode", parallel="no")
+cmd("inbox", "321-b.md", base=box3, worker="opencode", parallel="no")
+one = rp.plan(box3, r3, worker="opencode")
+assert one["run_now"] == "320-a.md" and one["lane"] == 1 and one["lanes"] == 1, one
+first = rp.plan(box3, r3, worker="opencode", lane=1, lanes=2)
+second = rp.plan(box3, r3, worker="opencode", lane=2, lanes=2)
+assert first["run_now"] == "320-a.md" and second["run_now"] == "321-b.md", (first, second)
+cmd("running", "322-r.md", base=box3, worker="opencode", parallel="no", lane="1")
+assert rp.plan(box3, r3, worker="opencode", lane=1, lanes=2)["run_now"] is None
+assert rp.plan(box3, r3, worker="opencode", lane=2, lanes=2)["run_now"] == "321-b.md"
+open(os.path.join(box3, "outbox", "322-r.result.md"), "w").write("ok")
+assert rp.plan(box3, r3, worker="opencode", lane=1, lanes=2)["close"] == ["322-r.md"]
+assert rp.plan(box3, r3, worker="opencode", lane=2, lanes=2)["close"] == []
+print("relay_plan lanes ok")

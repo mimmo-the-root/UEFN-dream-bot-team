@@ -5,14 +5,19 @@
   python Claude/hooks/relay_plan.py --worker opencode   the same plan for another worker (header `worker: opencode`;
                                                no header = cod). One mailbox, one folder set, one plan per worker;
                                                STOP stops all, STOP-<worker> stops one.
+  python Claude/hooks/relay_plan.py --worker opencode --lane 1 --lanes 2
+                                               one worktree's share of the same worker's commands; each worktree
+                                               gets a different serial command as `run_now`.
 
 - close:   commands in running/ whose result is already in outbox/ -> the worker does the shared steps (tests, version,
-           CHANGELOG, commit when the command asks for them), moves them to done/, updates HEARTBEAT.
+           CHANGELOG, commit when the command asks for them), moves them to done/, updates HEARTBEAT. With lanes, each
+           lane closes only the commands it owns (`lane:` header in running/, default lane 1).
 - start:   commands of inbox/ to start NOW as background agents (parallel: yes), up to agents.max_parallel running at once,
            lowest number first, skipping those whose `after:` commands are not in done/ yet. The old limit of 5 is kept
            only when the setting is absent; `tiers` gives the model tier chosen per command from agents.tier_by_task_kind.
 - run_now: one command without `parallel: yes`, run by the worker itself while the background agents go on; one at a time.
-            A command that must wait for others says so with `after: 062, 070` in its header.
+            A command that must wait for others says so with `after: 062, 070` in its header. With `--lanes N`, serial
+            commands are given to lanes in turn, so two worktrees polling together never claim the same command.
 - solo: with relay/OPENCODE-SOLO and no Cod heartbeat for 10 minutes, opencode may also take Cod's `parallel: yes`
         commands; `parallel: no` stays Cod-only and the marker never lets either worker take the other's serial lane.
 - waiting: commands held back and why (after: / slots full / a serial command waits for the others / lab permission block).
@@ -99,6 +104,12 @@ def _worker(h):
     return (h.get("worker") or "cod").strip().lower() or "cod"
 
 
+def _lane(value):
+    """Lane number of a command; commands written before lanes existed belong to lane 1."""
+    m = re.match(r"\d+", str(value or ""))
+    return int(m.group(0)) if m else 1
+
+
 def _heartbeat_age(path, now):
     """Seconds since a heartbeat file was written; None when it does not exist."""
     try:
@@ -117,9 +128,11 @@ def release_lessons(project):
         return []
 
 
-def plan(relay, project=None, worker="cod", now=None):
+def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
     """The plan of ONE worker. Commands of another worker are not listed (only counted in `other_workers`)."""
     worker = (worker or "cod").strip().lower()
+    lanes = max(1, _lane(lanes))
+    lane = min(max(1, _lane(lane)), lanes)
     if project is None:
         project = _project_for(relay)
     cfg = settings(project)
@@ -133,7 +146,8 @@ def plan(relay, project=None, worker="cod", now=None):
     results = {num(n) for n in (os.listdir(outbox) if os.path.isdir(outbox) else []) if n.endswith(".result.md")}
     done = {num(n) for n in ls("done")}
     running = [n for n in ls("running") if _worker(header(os.path.join(relay, "running", n))) == worker]
-    close = [n for n in running if num(n) in results]
+    close = [n for n in running if num(n) in results and
+             _lane(header(os.path.join(relay, "running", n)).get("lane")) == lane]
     active = [n for n in running if num(n) not in results]
     marker = os.path.isfile(os.path.join(relay, SOLO_FILE))
     cod_idle = _heartbeat_age(os.path.join(outbox, "HEARTBEAT-cod.md"), clock)
@@ -141,14 +155,16 @@ def plan(relay, project=None, worker="cod", now=None):
     out = {"close": close, "start": [], "run_now": None, "waiting": [], "active": active,
            "max_parallel": max_parallel, "lab_permission_block": cfg["lab_permission_block"], "tiers": {},
            "worker": worker, "other_workers": {}, "solo": solo,
-           "solo_marker": marker, "solo_idle_s": cod_idle,
-           "release_lessons": release_lessons(project)}
+           "solo_marker": marker, "solo_idle_s": cod_idle, "lane": lane, "lanes": lanes, "release_lessons": release_lessons(project)}
     for stop in ("STOP", "STOP-" + worker):
         if os.path.isfile(os.path.join(relay, stop)):
             out["waiting"].append("%s: nothing starts" % stop)
             return out
     free = max_parallel - len(active)
-    serial_active = any(header(os.path.join(relay, "running", n)).get("parallel", "no") != "yes" for n in active)
+    serial_active = any(header(os.path.join(relay, "running", n)).get("parallel", "no") != "yes"
+                        and _lane(header(os.path.join(relay, "running", n)).get("lane")) == lane for n in active)
+    serial_index = 0
+    parallel_index = 0
     cod_candidates = []
 
     def blocked(h, name):
@@ -181,17 +197,29 @@ def plan(relay, project=None, worker="cod", now=None):
             out["waiting"].append(reason)
             continue
         if h.get("parallel", "no") == "yes":
+            mine = (parallel_index % lanes) + 1 == lane
+            parallel_index += 1
+            if not mine:
+                continue
             if free > 0:
                 out["start"].append(n)
                 free -= 1
             else:
                 out["waiting"].append("%s: %d running, slots full" % (n, max_parallel))
         else:
+            mine = (serial_index % lanes) + 1 == lane
+            serial_index += 1
+            if not mine:
+                continue
             if not serial_active and out["run_now"] is None:
                 out["run_now"] = n   # the worker runs it itself; the background agents go on meanwhile
             else:
                 out["waiting"].append("%s: serial, one at a time" % n)
     for n in cod_candidates:
+        mine = (parallel_index % lanes) + 1 == lane
+        parallel_index += 1
+        if not mine:
+            continue
         if free > 0:
             out["start"].append(n)
             free -= 1
@@ -203,8 +231,17 @@ def plan(relay, project=None, worker="cod", now=None):
 if __name__ == "__main__":
     args = sys.argv[1:]
     who = "cod"
-    if "--worker" in args:
-        i = args.index("--worker")
-        who = args[i + 1] if i + 1 < len(args) else "cod"
-        del args[i:i + 2]
-    print(json.dumps(plan(os.path.join(args[0] if args else ROOT, "Claude", "relay"), worker=who)))
+    lane, lanes = 1, 1
+    for flag, default in (("--worker", "cod"), ("--lane", 1), ("--lanes", 1)):
+        if flag in args:
+            i = args.index(flag)
+            value = args[i + 1] if i + 1 < len(args) else default
+            del args[i:i + 2]
+            if flag == "--worker":
+                who = value
+            elif flag == "--lane":
+                lane = _lane(value)
+            else:
+                lanes = _lane(value)
+    print(json.dumps(plan(os.path.join(args[0] if args else ROOT, "Claude", "relay"), worker=who,
+                          lane=lane, lanes=lanes)))

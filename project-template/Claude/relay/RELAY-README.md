@@ -111,3 +111,6 @@ One mailbox, one set of folders (`inbox/`, `running/`, `done/`, `outbox/`), one 
 - A dead lease sends the package back to `inbox/` with attempt+1; the third time it goes to `relay/abandoned/` with the last tool errors (`NNN.reason.md`) and ONE line for the owner in `plan/PROBLEMS-FROM-COD.md`.
 - One lab-wide lock (`logs/lab-cycle.lock`) covers the whole guardian cycle (orchestrate + watchdog + integrate); a dead pid is reclaimed.
 - How a change reaches the stable branch (who integrates, protected files, tags, rollback) is in `docs/RELEASE-POLICY.md` of the kit repo; workers never commit to stable.
+## Two worktrees for the same worker
+
+A second worktree of the same worker polls the same mailbox with a lane number: `--lane 1 --lanes 2` in one worktree, `--lane 2 --lanes 2` in the other. Each lane gets its own `run_now` for serial commands, and a command moved to `running/` carries a `lane:` header so only that lane closes or holds it. Two `after:` packages need a real dependency: the earlier package declares `artifact:` and the later one declares `needs:` with the same artifact. `tools/check_edges.py <relay-folder>` lists waits that do not name that artifact.

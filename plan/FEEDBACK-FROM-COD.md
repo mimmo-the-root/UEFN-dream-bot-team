@@ -72,3 +72,5 @@ COMMITTED pkg-337 r1/pkg-337 e7cbbea tests 235/235
 COMMITTED pkg-380 r1/pkg-380 f09ba63 tests 268/268
 COMMITTED pkg-382 r1/pkg-382 79307c8 tests 267/267
 COMMITTED pkg-346 r1/pkg-346 aa915e9 tests 243/244 (pre-existing test_robustness_report.py failure unchanged)
+DECISION OpenCode pkg-352: check_edges scans inbox/later/running and calls an after: edge real only when the producer's artifact: and the consumer's needs:/Needs artifact: name the same artifact; relay_plan --lane partitions serial commands in turn so two worktrees polling the same mailbox get different run_now packages.
+COMMITTED pkg-352 r1/pkg-352 ebbf957 tests 248/248
