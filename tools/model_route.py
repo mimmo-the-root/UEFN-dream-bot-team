@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""pkg-472 / T-274: the single place that decides the model route for a worker and writes logs/current-route.json."""
+import json
+import os
+import shlex
+import shutil
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import budget_governor  # noqa: E402
+import budget_read  # noqa: E402
+import model_health  # noqa: E402
+import router_select  # noqa: E402
+
+ROUTE_FILE = "current-route.json"
+MODE_FILES = ("routing.json", "router-mode.json", "router-state.json")
+PAID_PROVIDERS = frozenset(router_select.PAID_PROVIDERS) | {"openai", "claude-plan"}
+PAID_IDS = frozenset(PAID_PROVIDERS)
+
+
+def route_path(lab):
+    return os.path.join(lab, "logs", ROUTE_FILE)
+
+
+def _json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def read_route(lab):
+    return _json(route_path(lab))
+
+
+def mode_from_lab(lab):
+    for name in MODE_FILES:
+        d = _json(os.path.join(lab, "logs", name))
+        mode = str(d.get("mode") or "").strip().lower()
+        if mode:
+            return mode
+    try:
+        with open(os.path.join(lab, "logs", "router-mode.txt"), encoding="utf-8") as f:
+            line = f.readline().strip()
+        if line:
+            return line[:40].lower()
+    except OSError:
+        pass
+    return "plan"
+
+
+def governor(view, project, now, func=None):
+    limit = view.get("limit") or {}
+    state = dict(view)
+    if str(limit.get("state") or "").lower() == "waiting":
+        state["limit"] = dict(limit, state="hit")
+        limit = state["limit"]
+    d = (func or budget_governor.decision)(state, project, now)
+    reset = limit.get("resets_at") if str(limit.get("state") or "").lower() == "hit" else None
+    detail = "weekly_used_pct=%s block_pct=%s action=%s" % (d.get("weekly_used_pct"), d.get("block_pct"), d.get("action"))
+    return str(d.get("mode") or "plan").lower(), str(d.get("reason") or ""), reset, detail
+
+
+def _busy(lab, assignments_path):
+    saved = router_select.load_assignments(assignments_path)
+    ids = set()
+    try:
+        for name in os.listdir(os.path.join(lab, "relay", "running")):
+            if name.lower().endswith(".md"):
+                ids.add(os.path.splitext(name)[0])
+    except OSError:
+        pass
+    return sorted({str(v.get("provider") or "") for k, v in saved["packages"].items()
+                   if k in ids and isinstance(v, dict)} - {""})
+
+
+def _usable(cmd):
+    if not cmd:
+        return False
+    try:
+        exe = shlex.split(cmd)[0]
+    except (ValueError, IndexError):
+        return False
+    return bool(shutil.which(exe))
+
+
+def _stamp(now):
+    return datetime.fromtimestamp(now, timezone.utc).isoformat(timespec="seconds")
+
+
+def write_route(lab, route):
+    path = route_path(lab)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(route, f, indent=1, sort_keys=True)
+            f.write("\n")
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _fallback(lab, error, now):
+    previous = read_route(lab)
+    out = dict(previous) if previous else {}
+    out.update({"mode": out.get("mode", "free"), "provider": out.get("provider", ""),
+                "model": out.get("model", ""), "cli": out.get("cli", ""),
+                "cli_model": out.get("cli_model", ""), "status": out.get("status", "held"),
+                "source": "model_route", "reason": "stale: %s" % str(error)[:120],
+                "detail": out.get("detail", ""), "resets": out.get("resets"),
+                "tier": out.get("tier", ""), "route_tier": out.get("route_tier", ""), "worker": out.get("worker", ""),
+                "package": out.get("package", ""), "stale": True, "at": _stamp(now)})
+    if out["provider"] in PAID_PROVIDERS or out["model"] in PAID_IDS:
+        out["cli"] = ""
+        out["cli_model"] = ""
+    write_route(lab, out)
+    return out
+
+
+def current_route(lab, worker, pkg=None, now=None, health_path=None, tiers_path=None, assign_path=None,
+                  run_cmd=None, free_cmd=None, governor_func=None, require_cli=True):
+    now = time.time() if now is None else now
+    try:
+        project = os.path.dirname(os.path.abspath(lab))
+        view = budget_read.read_budget_and_limit(project)
+        gov_mode, gov_reason, reset, detail = governor(view, project, now, governor_func)
+        if gov_reason:
+            detail = "%s reason=%s" % (detail, str(gov_reason).replace("|", "/"))
+        raw_mode = mode_from_lab(lab)
+        if raw_mode == "free":
+            mode, budget_mode = "free", "free"
+        elif gov_mode == "free":
+            mode, budget_mode = "free", "free"
+        elif raw_mode in ("auto", "safe", "hybrid"):
+            mode, budget_mode = "hybrid", "plan"
+        elif raw_mode in ("plan", "paid"):
+            mode, budget_mode = "paid", "plan"
+        else:
+            mode, budget_mode = "hybrid", "plan"
+        free = budget_mode != "plan"
+
+        health = router_select.load_health(health_path) if health_path else model_health.load()
+        if free:
+            health = {k: v for k, v in health.items() if not (isinstance(v, dict) and router_select.is_paid(v))}
+        ap = assign_path or os.path.join(lab, "logs", "router-assignments.json")
+        ready = [pkg] if pkg else ["%s-route" % worker]
+        choices = router_select.select(health_path=None, store=health, ready=ready, assignments_path=ap,
+                                       tiers_path=tiers_path, budget_mode=budget_mode,
+                                       busy=_busy(lab, ap), now=now)
+        choice = choices[0] if choices else {}
+        tier = str(choice.get("tier") or "")
+        declared = bool(choice.get("declared"))
+        status = str(choice.get("status") or "unrouted")
+        provider = str(choice.get("provider") or "")
+        model = str(choice.get("model") or "")
+        reason = str(choice.get("reason") or "") or gov_reason
+        use_cmd = free_cmd if free else run_cmd
+        cli_model = ""
+        route_tier = "free" if free else "paid"
+        if declared and tier == "T3" and free:
+            status, use_cmd, provider, model, cli_model = "parked", "", "", "", ""
+            reason = choice.get("reason") or "paid limit: T3 needs the paid plan; parked, not failed"
+        elif declared and tier == "T3" and not free:
+            route_tier = "paid" if str(choice.get("plan") or "") == "paid" else "free"
+            use_cmd = run_cmd if route_tier == "paid" else free_cmd
+            if provider not in PAID_PROVIDERS and model:
+                cli_model = "%s/%s" % (provider, model)
+        elif declared and tier in ("T1", "T2"):
+            route_tier = "free"
+            use_cmd = free_cmd
+            if provider and model:
+                cli_model = "%s/%s" % (provider, model)
+        elif free:
+            route_tier = "free"
+            use_cmd = free_cmd
+            if provider and model:
+                cli_model = "%s/%s" % (provider, model)
+        elif provider in PAID_PROVIDERS or model in PAID_IDS:
+            use_cmd, provider, model = "", "", ""
+            status = "held"
+            reason = "paid id refused in mode %s" % mode
+        if free and (provider in PAID_PROVIDERS or model in PAID_IDS):
+            use_cmd, provider, model, cli_model = "", "", "", ""
+            status = "held"
+            reason = "paid id refused in free mode"
+        if require_cli and route_tier == "free" and use_cmd and not _usable(use_cmd):
+            status, use_cmd, cli_model = "held", "", ""
+            reason = "no free route configured"
+        if require_cli and use_cmd is None:
+            status, use_cmd, cli_model = "held", "", ""
+        free_names = sorted({str(v.get("provider") or "") for v in health.values()
+                             if isinstance(v, dict) and v.get("state") == "working" and not router_select.is_paid(v)} - {""})
+        out = {"mode": mode, "provider": provider, "model": model, "cli": use_cmd or "",
+               "cli_model": cli_model, "reason": reason, "source": "model_route", "at": _stamp(now),
+               "worker": str(worker or ""), "package": os.path.splitext(os.path.basename(str(pkg or "")))[0],
+               "tier": tier, "route_tier": route_tier, "declared": declared, "status": status, "stale": False,
+               "detail": detail, "resets": reset, "free_names": free_names}
+        write_route(lab, out)
+        return out
+    except Exception as e:
+        return _fallback(lab, e, now)
+
+
+def lab_from_env():
+    return os.environ.get("UEFN_LAB") or os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), "Claude")
+
+
+if __name__ == "__main__":
+    lab = sys.argv[1] if len(sys.argv) > 1 else lab_from_env()
+    print(json.dumps(current_route(lab, sys.argv[2] if len(sys.argv) > 2 else "cod",
+                                   sys.argv[3] if len(sys.argv) > 3 else None)))

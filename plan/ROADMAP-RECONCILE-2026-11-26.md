@@ -67,6 +67,7 @@ Done rows before: 150, after: 175 (25 closed). Evidence = merge commit in releas
 | T-186 | left (In progress) | merge 9cc83fc in release; write tools not run (253 read tools need arguments) |
 | T-187 | left (In progress) | no package yet |
 | T-218 | left (In progress) | branch r1/pkg-408 not in release, no merge |
+| T-274 | left (In progress) | branch r1/pkg-472; single route in tools/model_route.py, test_model_route.py plus full suite 310/310; plan/SINGLE-ROUTE-2026-11-26.md |
 | T-220 | left (In progress) | merge 6626e12 in release; Partial, live router log clean-up is an owner step |
 | T-044 | left (Blocked) | Blocked, owner |
 | T-168 | left (Blocked) | Blocked, owner |

@@ -16,6 +16,10 @@ Evidence: merges release/stable-1.124.59..release/stable-1.124.60, roadmap rows 
 | docs/R16-MCP-TOKENS-REPORT.md, docs/R17-REPORT.md, docs/CHANGELOG-DRAFT-1.126.0.md | written by the R16/R17 close tasks | current |
 | docs/RELEASE-CONTRACT.md | contract of 1.124.59 (R13/R14), checked by check_contract; no 1.124.60 contract defined | left (needs planner contract) |
 | docs/RELEASE-POLICY.md, docs/MCP-PARALLEL-FREE.md | already describe policy, keeper and model health | current |
+| tools/reboot_test.py + tests/test_reboot_test.py | new tool for reboot test fixtures (pkg-456/T-258) | added |
+| tests/test_integrate_trial.py | trial integration test for pkg-444 | added |
+| tests/test_flow_dots_default.py | dots default on even with prefers-reduced-motion | added |
+| project-template/.claude/commands/kit-doctor.md | kit-doctor command doc (checks versions, hooks, backups, second brain) | added |
 | docs/PUBLISH-CHECKLIST-1.124.60.md | only on r1/pkg-434 b172ff3, not in the release | left (not merged) |
 | second-brain-template/wiki/kit | rebuilt with tools/build_kit_wiki.py | fixed |
 | console help texts (Docs page) | queue depth already added by T-247 itself | current |

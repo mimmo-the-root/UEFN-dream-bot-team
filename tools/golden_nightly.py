@@ -22,6 +22,10 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import golden_set  # noqa: E402
+try:
+    import model_route  # noqa: E402
+except ImportError:
+    model_route = None
 
 DEFAULT_URL = "http://127.0.0.1:8787/v1/messages"
 MAX_DROP = 2
@@ -120,14 +124,35 @@ def compare(current, previous):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--url", default=DEFAULT_URL, help="router /v1/messages URL")
-    ap.add_argument("--model", action="append", default=[], help="free NAME[=COMMAND]")
+    ap.add_argument("--model", action="append", default=[], help="free NAME[=COMMAND] (only without --lab)")
+    ap.add_argument("--lab", help="ask the single route for the free model; never combine with --model")
     ap.add_argument("--out", required=True, help="write result JSON to this path")
     ap.add_argument("--previous", help="previous result JSON (default: --out before overwrite)")
     ap.add_argument("--timeout", type=int, default=120, help="seconds per package")
     a = ap.parse_args(argv)
-    if not a.model:
-        ap.error("at least one --model NAME[=COMMAND] is required")
-    models, errors = parse_models(a.model, a.url, a.timeout)
+    route_meta = {}
+    if a.lab:
+        if a.model:
+            ap.error("--lab uses the single route; do not pass --model")
+        if not model_route:
+            ap.error("model_route is unavailable; cannot read the single route")
+        route = model_route.current_route(a.lab, "golden", None, now=time.time(), require_cli=False,
+                                          health_path=os.path.join(a.lab, "logs", "model-health.json"))
+        route_meta = {"source": route.get("source"), "reason": route.get("reason"), "mode": route.get("mode"),
+                      "provider": route.get("provider"), "model": route.get("model"), "stale": route.get("stale"),
+                      "route_tier": route.get("route_tier")}
+        free_route = str(route.get("mode") or "") == "free" or str(route.get("route_tier") or "") == "free"
+        if str(route.get("status") or "") in ("parked", "held") or not free_route:
+            ap.error("single route is not free: %s" % (route.get("reason") or route.get("status")))
+        name = "/".join(x for x in (route.get("provider"), route.get("model")) if x)
+        if not name:
+            ap.error("single route returned no free model")
+        model_items = [name]
+    else:
+        if not a.model:
+            ap.error("at least one --model NAME[=COMMAND] is required")
+        model_items = a.model
+    models, errors = parse_models(model_items, a.url, a.timeout)
     if errors:
         ap.error("; ".join(errors))
     previous_path = a.previous or (a.out if os.path.exists(a.out) else None)
@@ -137,9 +162,13 @@ def main(argv=None):
     res["url"] = a.url
     res["previous"] = previous_path or ""
     res["comparison"] = compare(res["models"], previous)
+    if route_meta:
+        res["route"] = route_meta
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(res, f, indent=1)
         f.write("\n")
+    if route_meta:
+        print("route.source=%s route.reason=%s" % (route_meta.get("source"), route_meta.get("reason")))
     for name, r in res["models"].items():
         print("%s: %d/%d" % (name, r["passed"], r["total"]))
     for alert in res["comparison"]["degradation"]:

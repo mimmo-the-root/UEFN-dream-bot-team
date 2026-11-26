@@ -17,6 +17,10 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import model_catalog as mc  # noqa: E402
 import model_health as mh  # noqa: E402
+try:
+    import model_route as mr  # noqa: E402
+except ImportError:
+    mr = None
 
 MINI_TASK = (
     "Reply on three lines, nothing else.\n"
@@ -334,7 +338,30 @@ def run_once(lab=None, paths=None, settings=None, catalog=None, caller=None, now
     store = mh.load(paths["health"])
     state = load_state(paths["state"])
     entries = catalog_entries(catalog if catalog is not None else paths["catalog"])
-    result = probe(store, state, entries, caller, now=now, settings=settings, lab=lab, paths=paths)
+    route = {}
+    if mr and lab:
+        route = mr.current_route(lab, "keeper", None, now=now, health_path=paths["health"], require_cli=False)
+        if str(route.get("status") or "") in ("parked", "held"):
+            result = {"probe": None, "reason": "route_%s" % route["status"], "route_source": route.get("source"),
+                      "route_reason": route.get("reason"), "diff": {}}
+        elif str(route.get("mode") or "") != "free" and str(route.get("route_tier") or "") != "free":
+            result = {"probe": None, "reason": "route_not_free", "route_source": route.get("source"),
+                      "route_reason": route.get("reason"), "diff": {}}
+        else:
+            provider = str(route.get("provider") or "")
+            model = str(route.get("model") or "")
+            names = set(route.get("free_names") or [])
+            if provider and model:
+                entries = [row for row in entries if row["provider"] == provider and row["model"] == model]
+            elif names:
+                entries = [row for row in entries if row["provider"] in names]
+            else:
+                entries = []
+            result = probe(store, state, entries, caller, now=now, settings=settings, lab=lab, paths=paths)
+            result["route_source"] = route.get("source")
+            result["route_reason"] = route.get("reason")
+    else:
+        result = probe(store, state, entries, caller, now=now, settings=settings, lab=lab, paths=paths)
     mh.save(paths["health"], store)
     save_state(paths["state"], state)
     return result
