@@ -1,0 +1,1 @@
+DECISION: pkg-442 keeps pkg-302 as an open package and promotes it from relay/later to relay/inbox even though its old title says T-236; T-236 now names the skills-overlap package in relay/running and no roadmap row carries the OpenCode-supervision text, so the planner should give the promoted package a fresh task id rather than treat it as done.
