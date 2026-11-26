@@ -54,6 +54,10 @@ except Exception:
         from tools import race_oracle  # type: ignore
     except Exception:
         race_oracle = None
+try:  # provider SLA table and automatic benching (T-199): optional, a router without it still starts
+    import provider_sla
+except Exception:
+    provider_sla = None
 try:  # router v2 error classes and backoff (T-033): optional, a router without it still starts
     import router_errors
 except Exception:
@@ -1023,9 +1027,27 @@ def save_pauses():
     _write_json("pauses.json", {n: u for n, u in p.items() if u > now})
 
 
+def sla_bench():
+    """T-199: providers benched for a few hours for an error rate above 50%; recomputed from usage.json at most once a minute."""
+    if provider_sla is None:
+        return {}
+    now = time.time()
+    c = STATE.setdefault("sla", {"at": 0, "bench": None})
+    if c["bench"] is None or now - c["at"] > 60:
+        try:
+            c["bench"] = provider_sla.evaluate(_read_json("usage.json", {"models": {}}), provider_sla.load_bench(_path("sla-bench.json")), now)
+            provider_sla.save_bench(_path("sla-bench.json"), c["bench"])
+        except Exception:
+            c["bench"] = c["bench"] or {}
+        c["at"] = now
+    return c["bench"]
+
+
 def available(name):
     now = time.time()
     br = STATE["breaker"].get(name, {})
+    if provider_sla is not None and provider_sla.is_benched(sla_bench(), name, now):
+        return False
     return STATE["cooldown"].get(name, 0) <= now and br.get("open_until", 0) <= now
 
 
@@ -2176,19 +2198,25 @@ def state_view():
     u = _read_json("usage.json", {"models": {}})
     rows = sorted(u.get("models", {}).values(), key=lambda m: -(m.get("input", 0) + m.get("output", 0)))
     now = time.time()
+    try:  # T-199: error rate, latency and tokens per provider and model, with the bench state
+        sla_view = provider_sla.view(u, sla_bench(), now, STATE.get("perf")) if provider_sla else []
+    except Exception:
+        sla_view = []
     pv = []
     for name in s.get("chain") or []:
         if name not in provs:  # a provider removed from the kit (e.g. Cloudflare) but still in an old routing.json
             continue
         p = provs[name]
         st = "no key" if provider_key(p, ks) is None else ("failed" if name in STATE["bad"] else ("checking" if name not in STATE["checked"] else ("paused" if not available(name) else "ready")))
-        until = max(STATE["cooldown"].get(name, 0), STATE["breaker"].get(name, {}).get("open_until", 0))
+        until = max(STATE["cooldown"].get(name, 0), STATE["breaker"].get(name, {}).get("open_until", 0),
+                    float((sla_bench().get(name) or {}).get("until", 0)) if provider_sla is not None else 0)
         count = STATE.get("counts", {}).get(name)
         n_ok, n_bad, n_untested = _model_counts(name, count, s)
         pv.append({"name": name, "status": st, "resume_in": max(0, int(until - now)) if st == "paused" else 0,
                    "model": (STATE["models"].get(name) or [None])[0], "key_name": p.get("key"), "why": STATE["bad"].get(name, ""), "label": p.get("label", name),
                    "key_hint": mask(ks.get(p.get("key", ""), "")), "keyless": bool(p.get("keyless")), "key_format": "ACCOUNT_ID:API_TOKEN" if "{account}" in p.get("base", "") else "",
-                   "models_count": count, "models_ok": n_ok, "models_bad": n_bad, "models_untested": n_untested, "signup": p.get("signup", "")})
+                   "models_count": count, "models_ok": n_ok, "models_bad": n_bad, "models_untested": n_untested, "signup": p.get("signup", ""),
+                   "sla": next((r for r in sla_view if r["provider"] == name), None)})
     errs = recent_errors()
     try:  # T-039: export loss % per package type from shadow.json; never fail the state view for it
         shadow = shadow_sampling.report(shadow_sampling.load()) if shadow_sampling else {}
