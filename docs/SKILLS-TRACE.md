@@ -27,10 +27,13 @@ Decision values: `taken`, `not-taken`, `deferred`. Carrier is `skill:<name>` (mu
 | analisi3 | S3-editor-toolkit | Editor automation capability map (level health, arenas, Verse bridge, quirks) | taken | skill:uefn-editor-automation | Original mapping, no code; copyleft source so nothing was copied |
 | analisi3 | S3-visual-polish | Web visual polishing skill | not-taken | - | Web only, no Verse or UEFN content |
 | analisi3 | S3-design-reference | Game-design review checklist (hit stop, rewards, onboarding, difficulty) | taken | skill:game-design-review | Principles rewritten; source has no licence so nothing was copied |
-| analisi4 | S4-harness-guide | Whole repo | deferred | - | No analysis record in the repo yet; analysis is a planned task, the decision is written when it runs |
-| analisi4 | S4-loop-kit | Whole repo | deferred | - | No analysis record in the repo yet; analysis is a planned task, the decision is written when it runs |
-| analisi4 | S4-code-quality-scanner | Whole repo | deferred | - | No analysis record in the repo yet; analysis is a planned task, the decision is written when it runs |
-| analisi4 | S4-gamedev-skill-list | Whole repo | deferred | - | No analysis record in the repo yet; analysis is a planned task, the decision is written when it runs |
+| analisi1 | S1-routing-set | Free-model routing, fallback and local router ideas | taken | file:docs/HOW-TO-HYBRID.md | Router modes and automatic provider fallback described for the kit; no code copied; evidence plan.json T-016 |
+| analisi1 | S1-token-reduction-set | Token reduction and use without a paid subscription | taken | file:docs/MCP-PARALLEL-FREE.md | Free parallel lanes plan; evidence plan.json T-017 |
+| analisi1 | S1-routing-set | Per-source analysis notes for routing and token projects | deferred | - | no kit item yet: analysis notes live only in private notes, not in the repo |
+| analisi4 | S4-harness-guide | Whole repo | deferred | - | no kit item yet: no analysis record in the repo, so nothing can be traced; decision is written when the analysis runs |
+| analisi4 | S4-loop-kit | Whole repo | deferred | - | no kit item yet: no analysis record in the repo, so nothing can be traced; decision is written when the analysis runs |
+| analisi4 | S4-code-quality-scanner | Whole repo | deferred | - | no kit item yet: no analysis record in the repo, so nothing can be traced; decision is written when the analysis runs |
+| analisi4 | S4-gamedev-skill-list | Whole repo | deferred | - | no kit item yet: no analysis record in the repo, so nothing can be traced; decision is written when the analysis runs |
 | analisi5 | S5-motion-skills | Decide if a transition should exist, its purpose and curve | taken | skill:ui-motion-decisions | Rewritten from scratch in English for UEFN |
 | analisi5 | S5-motion-skills | Strict review of implemented motion | taken | skill:motion-review | Rewritten from scratch in English for UEFN |
 | analisi5 | S5-motion-skills | Diagnose animation frame drops | taken | skill:motion-performance | Rewritten from scratch in English for UEFN |
@@ -45,4 +48,4 @@ Decision values: `taken`, `not-taken`, `deferred`. Carrier is `skill:<name>` (mu
 | extra | S0-pilot-app | Duplicates of existing kit skills (datatables, leveldesign, materials, pcg, logs) | not-taken | - | Already carried by existing kit skills |
 | extra | S0-pilot-app | Account, store and app-specific panels | not-taken | - | Source-available or proprietary licence and app specific |
 
-Note: the four sources of analisi4 have no analysis record in the repo yet; they are `deferred` so the gap is visible, not hidden.
+Gaps: the four sources of analisi4 have no analysis record in the repo (`no kit item yet`); they stay `deferred` so the gap is visible, not hidden. Row acceptance for those four is therefore only partly met.
