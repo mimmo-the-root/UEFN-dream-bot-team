@@ -160,5 +160,14 @@ These are written in the skills too, so the agents avoid them.
 - **Rotations:** pass a rotator by name (roll, pitch, yaw), never by position; the order (roll, pitch, yaw) turns an actor the wrong way.
 - **UEFN 42.40 asks two new questions** that block the editor until you answer: a trust prompt when a project opens and a notice to enable Python Editor Scripting.
 
+## Discovery and the test battery (R17)
+
+The kit does not only map the tools; it tries them. The first full map of the live server held **807 tools in 24 toolsets**, and a second map later found the same 807 tools, so nothing needed repair that day.
+
+- **Read-only battery.** All 358 read-only tools were called once with empty arguments: 69 answered, 253 asked for arguments, 10 failed without an open sequence or a session, 20 were skipped on purpose and 6 were not in the live list. The check that runs the kit's standard 30 calls gave the same result before and after (21 of 30 pass).
+- **Scripts save reading.** The same work done as 5 scripts instead of 52 direct calls returned 9,658 characters instead of 185,086 (-94.8%).
+- **Recipes repair themselves.** When a tool changes an argument name, the repair tool maps the old recipe to the new name, queues one live re-check, and marks a recipe that cannot be saved as not working so it is never sent again. On real recipes this has not run yet: not measured.
+- **Not yet tested.** The 411 write tools (they need a scratch level and test assets) and the 253 tools that need real arguments. The 38 dangerous tools stay untouched. The list with the reason for each is in `docs/R17-REPORT.md` and `docs/MCP-OPEN-TESTS.md`.
+
 ## Sources
 - The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.59. Rebuilt on every kit release: do not edit this page, edit the manual.
