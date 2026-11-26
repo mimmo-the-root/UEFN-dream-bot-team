@@ -19,11 +19,18 @@ try:
 except ImportError:
     model_health = None
 
+try:
+    import model_catalog
+except ImportError:
+    model_catalog = None
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TIERS = os.path.join(ROOT, "data", "tiers.json")
 PAID_PROVIDERS = {"plan", "anthropic", "claude", "deepseek", "zenmux"}
 HEADER = re.compile(r"^([a-z_]+):\s*(.*)$")
 TIER = re.compile(r"^T[123]$", re.I)
+DEFAULT_PROVIDER_LIMITS = {"groq": 1, "openrouter": 2, "google": 2, "gemini": 2, "cohere": 1}
+MAX_PARALLEL = 5
 
 
 def load_tiers(path=None):
@@ -236,6 +243,95 @@ def select(store=None, ready=(), assignments_path=None, assignments=None, now=No
     if assignments_path:
         save_assignments(assignments_path, assign)
     return out
+
+
+def package_lanes(package):
+    values = {}
+    for line in _text(package).splitlines()[:30]:
+        match = HEADER.match(line.strip())
+        if match:
+            values[match.group(1).lower()] = match.group(2).strip()
+    declared = values.get("lane", "")
+    raw = values.get("toolsets") or values.get("toolset") or ""
+    names = [part.strip() for part in re.split(r"[,; ]+", str(raw)) if part.strip()]
+    return declared, names, values.get("model", "")
+
+
+def provider_limit(provider, limits=None):
+    table = dict(DEFAULT_PROVIDER_LIMITS)
+    table.update(limits or {})
+    try:
+        return max(1, int(table.get(str(provider), 1)))
+    except (TypeError, ValueError):
+        return 1
+
+
+def catalog_free(provider, model, catalog_path=None):
+    if not provider or not model:
+        return False
+    if model_catalog is None:
+        return True
+    return bool(model_catalog.is_free(provider, model, catalog_path))
+
+
+def select_lanes(ready, store=None, assignments_path=None, assignments=None, now=None, tiers=None, tiers_path=None,
+                 budget_mode="plan", busy=(), health_path=None, limits=None, catalog_path=None):
+    assign = load_assignments(assignments_path) if assignments is None else assignments
+    choices = select(store, ready, assignments_path=None, assignments=assign, now=now, tiers=tiers,
+                     tiers_path=tiers_path, budget_mode=budget_mode, busy=busy, health_path=health_path)
+    held = {}
+    inflight = {}
+    for provider in busy:
+        name = str(provider)
+        inflight[name] = inflight.get(name, 0) + 1
+    parallel = sum(1 for c in choices if c["status"] in ("selected", "kept"))
+    for choice in choices:
+        declared, names, declared_model = package_lanes(choice.get("path") or choice["id"])
+        lane_names = []
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        try:
+            import mcp_manifest
+            lane_names = [mcp_manifest.lane_for_toolset(name, None) for name in names]
+        except ImportError:
+            pass
+        choice["toolsets"] = names
+        choice["lane"] = declared or (lane_names[0] if len(set(lane_names)) == 1 and lane_names else "L-misc")
+        if choice["status"] not in ("selected", "kept"):
+            continue
+        reason = ""
+        if not names:
+            reason = "NOFIT: no toolsets declared | SPLIT: name the toolsets in the package"
+        elif len(set(lane_names)) > 1:
+            reason = "NOFIT: package spans two lanes | SPLIT: one lane per package"
+        elif declared and lane_names and declared != lane_names[0]:
+            reason = "NOFIT: lane %s does not match its toolsets | SPLIT: use %s" % (declared, lane_names[0])
+        else:
+            clash = next((name for name in names if name in held), "")
+            if clash:
+                reason = "NOFIT: toolset %s held by %s | SPLIT: give this package its own toolsets" % (clash, held[clash])
+        if not reason and not catalog_free(choice["provider"], choice["model"], catalog_path):
+            reason = "NOFIT: model %s/%s is not free in the catalog | SPLIT: pin a free model" % (
+                choice["provider"], choice["model"])
+        if not reason and declared_model and declared_model != "%s/%s" % (choice["provider"], choice["model"]):
+            reason = "NOFIT: package model %s was not kept | SPLIT: use the pinned model" % declared_model
+        if not reason and parallel > MAX_PARALLEL:
+            reason = "parked: at most %d lane packages run in parallel" % MAX_PARALLEL
+        if not reason:
+            provider = choice["provider"]
+            if inflight.get(provider, 0) >= provider_limit(provider, limits):
+                reason = "parked: provider %s reached its in-flight limit" % provider
+        if reason:
+            choice.update(status="nofit" if reason.startswith("NOFIT") else "parked", reason=reason,
+                          provider="", model="")
+            assign["packages"].pop(choice["id"], None)
+            parallel -= 1
+            continue
+        for name in names:
+            held[name] = choice["id"]
+        inflight[choice["provider"]] = inflight.get(choice["provider"], 0) + 1
+    if assignments_path:
+        save_assignments(assignments_path, assign)
+    return choices
 
 
 def main(argv=None):

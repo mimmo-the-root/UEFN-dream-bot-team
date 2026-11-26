@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """free_tokens.py - count free tokens from the router ledger, run telemetry and OpenCode rows (T-167).
 
-  python tools/free_tokens.py [--project PATH] [--out PATH] [--now ISO]
+   python tools/free_tokens.py [--project PATH] [--out PATH] [--now ISO] [--lane-tokens PATH]
 Writes Claude/community/free-tokens.json with today, week, total and by_provider. Missing sources are skipped.
+
 """
 import json, os, sys, time
 from datetime import datetime, timezone, timedelta
@@ -110,6 +111,8 @@ def _free_names(routing):
 def _is_free(row, provider, free_names):
     if row.get("free") is False:
         return False
+    if row.get("free") is True or row.get("src") == "mcp_lane":
+        return True
     key = provider.lower()
     if key in free_names or ":free" in key or ":free" in str(row.get("model", "")).lower():
         return True
@@ -131,17 +134,19 @@ def _walk_ledger(node, rows):
                     _walk_ledger(item, rows)
 
 
-def compute(project=None, now=None, runs=None, ledger=None, routing=None):
+def compute(project=None, now=None, runs=None, ledger=None, routing=None, lane_tokens=None):
     project = project or DEFAULT_PROJECT
     now = now or datetime.now(timezone.utc)
     runs = runs if runs is not None else os.path.join(project, "Claude", "plan", "telemetry", "runs.jsonl")
     ledger = ledger if ledger is not None else os.path.join(project, "Claude", "logs", "token-ledger.json")
     routing = routing if routing is not None else os.path.join(os.path.expanduser("~"), ".dream-router", "routing.json")
+    lane_tokens = lane_tokens if lane_tokens is not None else os.path.join(project, "Claude", "logs", "mcp-lane-tokens.jsonl")
     free_names = _free_names(_load_json(routing))
     rows = _load_jsonl(runs)
     ledger_rows = []
     _walk_ledger(_load_json(ledger), ledger_rows)
     rows.extend(ledger_rows)
+    rows.extend(_load_jsonl(lane_tokens))
     today = now.date().isoformat()
     week_start = (now.date() - timedelta(days=6)).isoformat()
     groups = {}
@@ -205,7 +210,8 @@ def _arg(argv, name, default=None):
 def main(argv):
     project = _arg(argv, "--project")
     now = datetime.fromisoformat(_arg(argv, "--now").replace("Z", "+00:00")) if "--now" in argv else None
-    payload = compute(project, now, _arg(argv, "--runs"), _arg(argv, "--ledger"), _arg(argv, "--routing"))
+    payload = compute(project, now, _arg(argv, "--runs"), _arg(argv, "--ledger"), _arg(argv, "--routing"),
+                      _arg(argv, "--lane-tokens"))
     path = write(payload, _arg(argv, "--out"))
     print(json.dumps({"path": path, "today": payload["today"], "week": payload["week"],
                       "total": payload["total"], "providers": len(payload["by_provider"])}, ensure_ascii=False))
