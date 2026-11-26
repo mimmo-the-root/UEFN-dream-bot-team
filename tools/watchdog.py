@@ -56,6 +56,7 @@ MAX_REQUEUES = 3      # after this many returns to inbox a package is left alone
 START_GUARD_MIN = 3   # minutes between two starts of Cod (a run that ended must not block the next one for 10 minutes)
 PARK_MIN = 3   # minutes after a Stop event before Cod counts as waiting (owner 2026-11-25: it must not sit idle)
 COD_INTERACTIVE_IDLE_MIN = 5  # T-270: interactive Cod with no tool call for N minutes is idle even if window open
+OC_STALE_HB_MIN = 10          # T-270: OpenCode heartbeat older than this with startable work and no live pid may be restarted
 DEFAULT_OC_CMD = "opencode run {do}"
 OC_PROMPT = ("You are the relay worker for opencode. Read Claude/relay/OPENCODE-WORKER.md and follow it: run "
              "python Claude/hooks/relay_plan.py --worker opencode, take the next package from Claude/relay/inbox and keep working "
@@ -622,13 +623,12 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
                 return "replaced frozen opencode wake pid %s; no package left to restart" % reg.get("pid")
     hb = mtime(os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md"))
     age = (now - hb) / 60.0 if hb else 9999.0
-    live_reg = bool(reg.get("pid")) and bool((alive or pid_is_alive)(reg.get("pid")))
-    # T-270: OpenCode freshness comes only from HEARTBEAT-opencode.md. Stale heartbeat >10 min
-    # with startable packages and no live pid restarts it (do not block on 15-min start guard).
+    # T-270: OpenCode freshness comes only from HEARTBEAT-opencode.md. A heartbeat older than 10 min
+    # with startable packages and no live pid restarts it; a cursor that is still moving was already kept above.
     if not brief:
-        if age < idle_min:
+        if age < OC_STALE_HB_MIN:
             return ""
-        if (now - float(st.get("oc_last_start", 0) or 0)) < min(idle_min, 10) * 60:
+        if (now - float(st.get("oc_last_start", 0) or 0)) < OC_STALE_HB_MIN * 60:
             return ""
     p = plan_for(lab, "opencode")
     if p is not None and not (p.get("start") or p.get("run_now")):
@@ -695,18 +695,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     foreign = foreign_worker_ids(lab)
     rows = read_activity(act_path)
     cod_rows = cod_attributed_rows(rows, lab, foreign)
-    # Rows without pkg cannot be attributed for counts, but for liveness treat as Cod unless
-    # clearly OpenCode-marked; this keeps existing Cod heartbeat behavior.
-    unknown_rows = []
-    for r in rows:
-        pkg = str(r.get("pkg") or "").strip()
-        if pkg:
-            continue
-        agent = str(r.get("agent") or "").lower()
-        session = str(r.get("session") or "")
-        if "opencode" in agent:
-            continue
-        unknown_rows.append(r)
+    # T-270: a row without pkg cannot be attributed to Cod and never counts as Cod activity or as a block.
     # Cod also answers in relay/outbox with NNN-feedback.md, NNN-*.blocked.md, NNN-*.analysis.md:
     # any such file (not the OpenCode heartbeat) counts as Cod activity.
     ob = os.path.join(lab, "relay", "outbox")
@@ -719,21 +708,19 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     act_exists = os.path.isfile(act_path)
     has_recent_any = act_exists and any(now - float(r.get("ts", 0) or 0) <= 86400 for r in rows)
     hb_fallback = (not act_exists) or (not has_recent_any)
-    act_sources = ob_acts[-400:] + [float(r.get("ts", 0) or 0) for r in cod_rows[-1:]] + [float(r.get("ts", 0) or 0) for r in unknown_rows[-1:]]
+    act_sources = ob_acts[-400:] + [float(r.get("ts", 0) or 0) for r in cod_rows[-1:]]
     if hb_fallback:
         act_sources += hb
     last_act = max(act_sources) if act_sources else 0.0
     quiet_min = (now - last_act) / 60.0 if last_act else 9999.0
     stall_quiet = (now - max(last_act, float(st.get("last_start", 0) or 0))) / 60.0 if last_act else 0.0
-    interactive_idle = quiet_min >= COD_INTERACTIVE_IDLE_MIN
     limit_seen = "" if dry_run else scan_cod_limit(lab, now, st)
     requeued = requeue_abandoned(lab, now, st, cod_rows, quiet_min, dry_run)
     if requeued:
         inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
         running = cod_pkgs(os.path.join(lab, "relay", "running"))
-    cod_block_rows = cod_rows + unknown_rows
-    blocks_1h = sum(1 for r in cod_block_rows if r.get("blocked") and now - float(r.get("ts", 0) or 0) <= 3600)
-    recent_block = bool(cod_block_rows) and bool(cod_block_rows[-1].get("blocked")) and now - float(cod_block_rows[-1].get("ts", 0) or 0) <= idle_min * 60
+    blocks_1h = sum(1 for r in cod_rows if r.get("blocked") and now - float(r.get("ts", 0) or 0) <= 3600)
+    recent_block = bool(cod_rows) and bool(cod_rows[-1].get("blocked")) and now - float(cod_rows[-1].get("ts", 0) or 0) <= idle_min * 60
     since_start = (now - float(st.get("last_start", 0) or 0)) / 60.0
     # A package that is only slow must be left alone (it may still finish). When Cod shows no activity for stall_min minutes,
     # keep it in running/ and start the NEXT package in a fresh run in parallel (at most max_parallel Cod packages at once).
@@ -761,6 +748,13 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     else:
         cod = "idle"
     start_guard = since_start < min(idle_min, START_GUARD_MIN) and not (running and not parallel_ok and not parked)
+    if not cod_rows and rows:
+        idle_cause = "OpenCode_or_unattributed_activity_ignored"
+    elif quiet_min >= COD_INTERACTIVE_IDLE_MIN:
+        idle_cause = "Cod_idle_%dmin_no_tool_call" % int(min(quiet_min, 9999))
+    else:
+        idle_cause = "Cod_idle"
+    decision_reason = idle_cause
 
     gap = min(max((now - float(st.get("last_run", now))) / 60.0, 0.0), idle_min) if st.get("last_run") else 0.0
     idle_total = int(st.get("idle_minutes", 0) or 0) + (int(round(gap)) if st.get("last_cod") == "idle" else 0)
@@ -773,15 +767,19 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     if stalled:
         action = (action + "; " if action else "") + stalled
     if not inbox:
+        decision_reason = "inbox_empty"
         part = "IDLE (inbox empty)"
         action = (action + "; " if action else "") + part
     elif cod == "busy" or cod == "blocked":
+        decision_reason = "recent_block" if recent_block else "Cod_active"
         part = "none (Cod %s)" % cod
         action = (action + "; " if action else "") + part
     elif start_guard:
+        decision_reason = "start_guard"
         part = "none (start guard %d min, running empty)" % max(1, int(round(idle_min - since_start)))
         action = (action + "; " if action else "") + part
     elif not claimable(lab, inbox, plan_for(lab, "cod")):
+        decision_reason = "relay_plan_holds"
         why = why_nothing_starts(plan_for(lab, "cod"))
         part = "none (relay_plan starts nothing: %s)" % why
         action = (action + "; " if action else "") + part
@@ -868,8 +866,9 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
         oc_part = (oc_part + "; " if oc_part else "") + hb_part if hb_part else oc_part
     if oc_part:
         action = (action + "; " if action else "") + oc_part
-    line = "%s | %s | cod=%s inbox=%d running=%d quiet_min=%d blocks_1h=%d idle_min_total=%d" % (
-        now_str(now), action, cod, len(inbox), len(running), min(int(quiet_min), 9999), blocks_1h, idle_total)
+    decision_reason = re.sub(r"\s+", "_", decision_reason).replace("|", "/")
+    line = "%s | %s | cod=%s inbox=%d running=%d quiet_min=%d blocks_1h=%d idle_min_total=%d reason=%s" % (
+        now_str(now), action, cod, len(inbox), len(running), min(int(quiet_min), 9999), blocks_1h, idle_total, decision_reason)
     append(log_path, line)
 
     if blocks_1h >= 3 and now - float(st.get("last_problem", 0) or 0) > 3600:
