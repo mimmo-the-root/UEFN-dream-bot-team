@@ -110,3 +110,4 @@ One mailbox, one set of folders (`inbox/`, `running/`, `done/`, `outbox/`), one 
 - At claim the keeper writes `relay/lease/NNN.json` (worker, pid, token, attempt, cursor). The Cod hook moves the cursor at every tool call. A lease is alive only if the cursor moved in the last 10 min (Cod) / 20 min (OpenCode); a package with no lease and no result has no owner and is requeued after the same time.
 - A dead lease sends the package back to `inbox/` with attempt+1; the third time it goes to `relay/abandoned/` with the last tool errors (`NNN.reason.md`) and ONE line for the owner in `plan/PROBLEMS-FROM-COD.md`.
 - One lab-wide lock (`logs/lab-cycle.lock`) covers the whole guardian cycle (orchestrate + watchdog + integrate); a dead pid is reclaimed.
+- How a change reaches the stable branch (who integrates, protected files, tags, rollback) is in `docs/RELEASE-POLICY.md` of the kit repo; workers never commit to stable.
