@@ -21,7 +21,6 @@ import json
 import os
 import re
 import shlex
-import shutil
 import signal
 import subprocess
 import sys
@@ -35,15 +34,9 @@ except ImportError:
     relay_lease = None
 try:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import budget_governor
-    import budget_read
+    import model_route
 except ImportError:
-    budget_governor = budget_read = None
-try:   # T-218: per-package model selection from tier + health + ready queue (optional, old watchdog still runs without it)
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import router_select
-except ImportError:
-    router_select = None
+    model_route = None
 try:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
     import limit_resume
@@ -261,19 +254,6 @@ def last_committed(lab):
     return "none"
 
 
-def router_mode(lab):
-    for n in ("routing.json", "router-mode.json", "router-state.json"):
-        try:
-            with open(os.path.join(lab, "logs", n), encoding="utf-8") as f:
-                d = json.load(f)
-            if isinstance(d, dict) and d.get("mode"):
-                return str(d["mode"])
-        except (OSError, ValueError):
-            pass
-    t = read_text(os.path.join(lab, "logs", "router-mode.txt")).strip()
-    return t.splitlines()[0][:40] if t else ""
-
-
 def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None, model=None):
     pid = os.path.splitext(os.path.basename(pkg_path))[0]
     do = package_do(pkg_path)
@@ -363,29 +343,6 @@ def provider_label(cmd_template, tier, model=None):
         elif t.startswith("--model="):
             model = t.split("=", 1)[1]
     return "%s:%s/%s" % (tier, tool, model)
-
-
-def budget_gate(lab, now):
-    """T-213: ask the budget governor whether a PAID run may start. Returns (mode, reason, resets_at_epoch_or_None, detail).
-    mode 'plan' = go on as before; 'free' = block_pct/throttle reached, release budget used up, or a limit hit with a reset still ahead.
-    A governor that cannot be imported or fails never blocks (old behaviour kept)."""
-    if not budget_governor or not budget_read:
-        return "plan", "no governor", None, ""
-    try:
-        project = os.path.dirname(os.path.abspath(lab))
-        state = budget_read.read_budget_and_limit(project)
-        lim = state.get("limit") or {}
-        if lim.get("state") == "waiting":   # limit_resume.py's own record of a limit that is still ahead
-            lim = dict(lim, state="hit")
-            state["limit"] = lim
-        d = budget_governor.decision(state, project)
-        resets = lim.get("resets_at") if lim.get("state") == "hit" else None
-        if not isinstance(resets, (int, float)):
-            resets = None
-        detail = "weekly_used_pct=%s block_pct=%s action=%s" % (d.get("weekly_used_pct"), d.get("block_pct"), d.get("action"))
-        return d.get("mode", "plan"), d.get("reason", ""), resets, detail
-    except Exception as e:
-        return "plan", "governor error %s" % str(e)[:60], None, ""
 
 
 def scan_cod_limit(lab, now, st):
@@ -590,7 +547,7 @@ def beat_opencode(lab, storage=None):
         return "heartbeat opencode FAILED: %s" % str(e)[:80]
 
 
-def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=None):
+def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=None, health_path=None, tiers_path=None, assign_path=None):
     """Wake OpenCode, and replace only our OWN frozen wake. A live pid with a moving cursor is never woken twice.
 
     T-236: the wake records pid/session/log in its lease and in watchdog-state.json. When the cursor has not
@@ -637,10 +594,35 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
             note_no_start(lab, now, st, "opencode", why)
         return "no opencode wake: relay_plan starts nothing (%s)" % why
     prompt = OC_PROMPT + ("\n\nLast %d lines of the replaced run:\n%s" % (OC_BRIEF_LINES, brief) if brief else "")
-    argv = [tok.replace("{do}", prompt) for tok in shlex.split(oc_cmd)]
     if dry_run:
+        argv = [tok.replace("{do}", prompt) for tok in shlex.split(oc_cmd)]
         prefix = "would replace frozen opencode and wake" if brief else "would wake"
         return "%s opencode (%d waiting, heartbeat %d min old)" % (prefix, len(inbox), min(int(age), 9999))
+    hp = health_path or os.path.join(lab, "logs", "model-health.json")
+    if hp and not os.path.isfile(hp):
+        hp = None
+    ap = assign_path or os.path.join(lab, "logs", "router-assignments.json")
+    if model_route:
+        route = model_route.current_route(lab, "opencode", os.path.join(lab, "relay", "inbox", inbox[0]), now=now,
+                                          health_path=hp, tiers_path=tiers_path, assign_path=ap,
+                                          run_cmd=oc_cmd, free_cmd=oc_cmd)
+    else:
+        route = {"cli": oc_cmd, "cli_model": "", "provider": "opencode", "model": "", "reason": "model decision unavailable",
+                 "source": "model_route", "stale": True}
+    cli = route.get("cli") or ""
+    if not cli:
+        return "no opencode wake: model decision unavailable route.source=%s route.reason=%s" % (
+            route.get("source") or "model_route", route.get("reason") or "")
+    cli_model = route.get("cli_model") or ""
+    if cli_model and "{model}" not in cli and route.get("provider") != "plan":
+        cli = cli + " {model}"
+    argv = []
+    for tok in shlex.split(cli):
+        if tok == "{model}":
+            if cli_model:
+                argv.extend(["--model", cli_model])
+        else:
+            argv.append(tok.replace("{do}", prompt))
     try:
         os.makedirs(os.path.join(lab, "logs"), exist_ok=True)
         log_path = os.path.join(lab, "logs", "opencode-run.log")
@@ -664,10 +646,15 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
     st["oc_last_start"] = now
     st["oc_fail_streak"] = 0
     set_worker_state(lab, "opencode", "up")
-    mode, why, _r, _d = budget_gate(lab, now)   # T-213: OpenCode is a free route; log what the governor said and which provider ran
     prefix = "replaced frozen wake and woke" if brief else "woke"
-    result = "%s opencode (%d waiting, heartbeat %d min old) pid=%s session=%s log=%s provider=free:opencode budget=%s/%s" % (
-        prefix, len(inbox), min(int(age), 9999), proc.pid, session, log_path, mode, why)
+    route_source = route.get("source") or "model_route"
+    route_reason = str(route.get("reason") or "").replace("|", "/").replace("\n", " ")
+    route_provider = route.get("provider") or "opencode"
+    route_model = route.get("model") or ""
+    route_label = "free:%s" % (route_model if "/" in route_model else
+                               ("%s/%s" % (route_provider, route_model) if route_model else route_provider))
+    result = "%s opencode (%d waiting, heartbeat %d min old) pid=%s session=%s log=%s provider=%s route.source=%s route.reason=%s" % (
+        prefix, len(inbox), min(int(age), 9999), proc.pid, session, log_path, route_label, route_source, route_reason)
     return result + ("; " + replaced if replaced else "")
 
 
@@ -791,54 +778,32 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
             part = "would start %s" % os.path.splitext(name)[0]
             action = (action + "; " if action else "") + part
         else:
-            mode, why, resets, detail = budget_gate(lab, now)
-            route, cli_model, label_model, route_note = None, "", "", ""
-            if router_select:   # T-218: ask the router before choosing the command; the health table is read only
-                hp = health_path or os.path.join(lab, "logs", "model-health.json")
-                if not os.path.isfile(hp):
-                    hp = None   # fall back to the T-216 kit health table
-                ap = assign_path or os.path.join(lab, "logs", "router-assignments.json")
-                try:
-                    ready = [os.path.join(lab, "relay", "inbox", n) for n in claimable(lab, inbox, plan_now)]
-                    saved = router_select.load_assignments(ap)
-                    busy = sorted({str(saved["packages"].get(os.path.splitext(n)[0], {}).get("provider", ""))
-                                   for n in running if os.path.splitext(n)[0] in saved["packages"]} - {""})
-                    route = next((r for r in router_select.select(health_path=hp, ready=ready, assignments_path=ap,
-                                                                  tiers_path=tiers_path, budget_mode=mode,
-                                                                  busy=busy, now=now)
-                                  if r["id"] == os.path.splitext(name)[0]), None)
-                except Exception as e:
-                    route_note = " router selection failed (%s)" % str(e)[:60]
-            declared = bool(route and route.get("declared"))
-            tier_name = route.get("tier", "") if route else ""
-            use_cmd, tier = run_cmd, "paid"
-            if declared and tier_name != "T3":
-                # T1/T2 never use the paid plan, even while the budget says "plan".
-                use_cmd, tier = free_cmd, "free"
-                if route.get("status") in ("selected", "kept"):
-                    cli_model = label_model = "%s/%s" % (route["provider"], route["model"])
-            elif declared and tier_name == "T3":
-                if mode != "plan":
-                    use_cmd = None   # parked, not failed (the router records no model and touches no health table)
-                elif route.get("status") in ("selected", "kept"):
-                    label_model = "%s/%s" % (route["provider"], route["model"])
-                    if route.get("plan") == "paid":
-                        if route["provider"] != "plan":   # the plan provider is the CLI itself, not a --model flag
-                            cli_model = label_model
-                    else:
-                        use_cmd, tier, cli_model = free_cmd, "free", label_model
-                else:
-                    use_cmd, tier = free_cmd, "free"   # no healthy model: start unrouted on the free route
-            elif mode == "free":
-                use_cmd, tier = free_cmd, "free"   # legacy package with no declared tier keeps the old route
-            if tier == "free" and (not use_cmd or not shutil.which((shlex.split(use_cmd) or [""])[0])):
-                use_cmd = None   # no free route configured: hold the package, never start an empty command
-            if route and route.get("status") == "parked":
-                part = "parked %s: %s" % (os.path.splitext(name)[0], route["reason"])
+            hp = health_path or os.path.join(lab, "logs", "model-health.json")
+            if hp and not os.path.isfile(hp):
+                hp = None
+            ap = assign_path or os.path.join(lab, "logs", "router-assignments.json")
+            if model_route:
+                route = model_route.current_route(lab, "cod", os.path.join(lab, "relay", "inbox", name), now=now,
+                                                  health_path=hp, tiers_path=tiers_path, assign_path=ap,
+                                                  run_cmd=run_cmd, free_cmd=free_cmd)
+            else:
+                route = {"cli": "", "status": "held", "reason": "model decision unavailable", "source": "model_route",
+                         "detail": "", "resets": None, "route_tier": "", "cli_model": "", "stale": True}
+            use_cmd = route.get("cli") or ""
+            tier = route.get("route_tier") or "free"
+            why = route.get("reason") or ""
+            detail = route.get("detail") or ""
+            resets = route.get("resets")
+            cli_model = route.get("cli_model") or ""
+            label_model = cli_model or (("%s/%s" % (route.get("provider"), route.get("model"))
+                                         if route.get("provider") and route.get("model") else ""))
+            source = route.get("source") or "model_route"
+            if route.get("status") == "parked":
+                part = "parked %s: %s route.source=%s route.reason=%s" % (os.path.splitext(name)[0], why, source, why)
                 action = (action + "; " if action else "") + part
-            elif use_cmd is None:
-                until = (" until " + now_str(resets)) if resets else ""
-                part = "held %s%s: budget %s (%s), no free route configured" % (os.path.splitext(name)[0], until, why, detail)
+            elif not use_cmd:
+                until = (" until " + now_str(resets)) if isinstance(resets, (int, float)) else ""
+                part = "held %s%s: budget %s (%s), %s route.source=%s" % (os.path.splitext(name)[0], until, why, detail, why, source)
                 action = (action + "; " if action else "") + part
             else:
                 try:
@@ -847,9 +812,12 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                     pid = start_run(use_cmd, pkg_path, os.path.dirname(os.path.abspath(lab)), os.path.join(lab, "logs", "cod-run.log"), label, model=cli_model)
                     if relay_lease:
                         relay_lease.claim(lab, name, "cod", pid=getattr(start_run, "last_pid", 0), now=now)
-                    part = "started %s provider=%s (free slot, %d running of %d)%s" % (pid, label, len(running) + 1, slots, route_note)
+                    part = "started %s provider=%s (free slot, %d running of %d) route.source=%s route.reason=%s" % (
+                        pid, label, len(running) + 1, slots, source, why)
                     if tier == "free":
                         part += " (budget %s: %s)" % (why, detail)
+                    if route.get("stale"):
+                        part += " (stale route kept)"
                     action = (action + "; " if action else "") + part
                     st["last_start"] = now
                     st["last_pkg"] = pid
@@ -860,7 +828,8 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                     part = "START FAILED %s: %s" % (name, str(e)[:100])
                     action = (action + "; " if action else "") + part
 
-    oc_part = wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run)
+    oc_part = wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run,
+                            health_path=health_path, tiers_path=tiers_path, assign_path=assign_path)
     if not dry_run:
         hb_part = beat_opencode(lab, oc_storage)
         oc_part = (oc_part + "; " if oc_part else "") + hb_part if hb_part else oc_part
@@ -897,9 +866,18 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
               "last watchdog action: %s" % action,
               "blocks in last hour: %d" % blocks_1h,
               "last COMMITTED: %s" % last_committed(lab)]
-    rm = router_mode(lab)
-    if rm:
-        status.append("router mode: %s" % rm)
+    rt = model_route.read_route(lab) if model_route else {}
+    if model_route and not rt:
+        hp = health_path or os.path.join(lab, "logs", "model-health.json")
+        if hp and not os.path.isfile(hp):
+            hp = None
+        ap = assign_path or os.path.join(lab, "logs", "router-assignments.json")
+        rt = model_route.current_route(lab, "watchdog", None, now=now, health_path=hp, tiers_path=tiers_path,
+                                       assign_path=ap, run_cmd=run_cmd, free_cmd=free_cmd)
+    if rt:
+        status.append("current route: %s/%s mode=%s source=%s reason=%s" % (
+            rt.get("provider") or "none", rt.get("model") or "none", rt.get("mode") or "?",
+            rt.get("source") or "model_route", str(rt.get("reason") or "")[:80]))
     try:
         sp = os.path.join(lab, "plan", "STATUS.md")
         os.makedirs(os.path.dirname(sp), exist_ok=True)
