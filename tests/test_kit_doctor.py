@@ -1,4 +1,4 @@
-import os, sys, shutil, tempfile
+import json, os, sys, shutil, tempfile
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 tplsrc = os.path.join(root, "project-template")
 d = tempfile.mkdtemp()
@@ -9,6 +9,10 @@ try:
     shutil.copytree(tplsrc, proj)
     os.environ["UEFN_KIT_TEMPLATE"] = tpl
     os.environ["UEFN_HOME"] = home
+    fake = os.path.join(d, "processes.json")
+    with open(fake, "w", encoding="utf-8", newline="\n") as f:
+        json.dump([{"pid": 1, "ppid": 0, "started": "2026-11-26 00:00:00", "cmd": "python pipeline_guardian.py supervise --lab /lab"}], f)
+    os.environ["UEFN_KIT_DOCTOR_PROCESSES"] = fake
     sys.path.insert(0, os.path.join(tplsrc, "Claude", "hooks"))
     import kit_doctor
     def status(res, key):
