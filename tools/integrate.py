@@ -434,6 +434,7 @@ def main(argv=None):
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--test-cmd", default="python tests/run_all.py")
     ap.add_argument("--min-pkg", type=int, default=0, help="only r*/pkg-N branches with N >= this number (older branches were integrated by hand)")
+    ap.add_argument("--only", default="", help="comma-separated branch names to integrate; all other discovered branches are ignored")
     ap.add_argument("--batch", type=int, default=1, help="merge up to N branches in one worktree and run the suite once (default 1 = one branch at a time); a red batch is bisected")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--json", action="store_true")
@@ -628,6 +629,15 @@ class Batch:
             git(repo, "worktree", "prune")
 
 
+def selected(repo, args):
+    """Discovered branches narrowed by --only; unknown names are ignored."""
+    branches = discover(repo, args.target, args.min_pkg)
+    if args.only:
+        wanted = set(b.strip() for b in args.only.split(",") if b.strip())
+        branches = [b for b in branches if b in wanted]
+    return branches
+
+
 def oldest_first(repo, branches):
     def key(b):
         t = out(repo, "log", "-1", "--format=%ct", b)
@@ -637,7 +647,7 @@ def oldest_first(repo, branches):
 
 def run_batches(repo, args, lab, log, finish):
     results, code, todo = [], 0, []
-    for br in oldest_first(repo, discover(repo, args.target, args.min_pkg)):
+    for br in oldest_first(repo, selected(repo, args)):
         tip = out(repo, "rev-parse", "--short=9", br)
         if already_failed(lab, br, tip):
             results.append({"branch": br, "tip": tip, "status": "skipped", "sha": "",
@@ -670,7 +680,7 @@ def run_all(repo, args, lab, log, finish):
     if args.batch > 1 and not args.dry_run:
         return run_batches(repo, args, lab, log, finish)
     results, code = [], 0
-    for br in discover(repo, args.target, args.min_pkg):
+    for br in selected(repo, args):
         tip = out(repo, "rev-parse", "--short=9", br)
         if args.dry_run:
             results.append({"branch": br, "tip": tip, "status": "would-merge", "sha": "", "reason": ""})

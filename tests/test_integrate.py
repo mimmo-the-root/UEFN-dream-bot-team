@@ -68,6 +68,10 @@ try:
     ok(p.returncode == 0 and "would merge r2/good" in p.stdout and "feature/other" not in p.stdout, "dry-run lists only r1/r2 branches")
     ok(snapshot(repo, lab) == before, "dry-run changes nothing")
 
+    p = run(repo, lab, "--dry-run", "--only", "r2/good")
+    ok(p.returncode == 0 and "would merge r2/good" in p.stdout and "r1/pkg-bad" not in p.stdout,
+       "--only narrows discovery to the named branch: %s" % p.stdout.strip())
+
     p = run(repo, lab, "--json")
     data = json.loads(p.stdout)
     st = {r["branch"]: r["status"] for r in data["results"]}
