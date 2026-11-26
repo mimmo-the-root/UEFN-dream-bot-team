@@ -1046,6 +1046,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._problems_get()
         if self.path.startswith("/log"):
             self._send_json_bytes(json.dumps(_read_jsonl(LOG_FILE)).encode("utf-8"))
+        elif self.path.split("?")[0] == "/api/robustness":
+            import robustness_card
+            self._send_json_bytes(json.dumps(robustness_card.build(plan_dir())).encode("utf-8"))
         elif self.path.startswith("/api/token-ledger"):
             self._send_json_bytes(json.dumps(ledger_load(LEDGER_FILE) or {"total": {"paid": 0, "free": 0}, "tasks": {}}).encode("utf-8"))
         elif self.path.startswith("/tokens"):

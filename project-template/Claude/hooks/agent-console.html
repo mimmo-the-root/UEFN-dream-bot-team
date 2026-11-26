@@ -403,6 +403,10 @@
   .agentcost td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line-soft);}
   .agentcost th:first-child,.agentcost td:first-child{text-align:left;color:var(--text);}
   .agentcost td.model{text-align:left;color:var(--dim);font-size:11px;}
+  .robust-head{font-size:10px;letter-spacing:1px;color:var(--dim);text-transform:uppercase;margin-bottom:6px;}
+  .robust-head span{text-transform:none;letter-spacing:0;margin-left:8px;}
+  .robust-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#8a8f98;}
+  .robust-dot.green{background:#3ecf6e;}.robust-dot.amber{background:#f0b429;}.robust-dot.red{background:#ef4b4b;}
   .agentcost .note{font-size:11px;color:var(--dim);margin-top:8px;}
   .footerline .prompt{color:var(--blue);}
   .footerline .n{color:var(--text);}
@@ -560,6 +564,11 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
         <div class="row empty">Waiting for agent activity — start a task in Claude Code (coder, project-bootstrap, and so on) and it'll show up here.</div>
       </div>
     </div>
+  </div>
+
+  <div class="agentcost robust" id="robustCard" aria-label="Robustness">
+    <div class="robust-head">Robustness <span id="robustTs"></span></div>
+    <div id="robustBody" class="note">Loading.</div>
   </div>
 
   <details class="agentcost" id="agentCost">
@@ -1896,6 +1905,27 @@ async function loadAgentCosts(){
     if (!j.complete){ clearTimeout(costTimer); costTimer = setTimeout(function(){ if (document.getElementById("agentCost").open) loadAgentCosts(); }, 3000); }
   } catch(e){ costNote(box, "Not available: the console server did not answer."); }
 }
+// Robustness card (T-152): six numbers from /api/robustness, reloaded with the page and every minute.
+async function loadRobustness(){
+  var box = document.getElementById("robustBody");
+  try{
+    var j = await (await fetch("/api/robustness", {cache:"no-store"})).json();
+    var t = document.createElement("table");
+    var hr = t.insertRow();
+    ["Measure","Value","Target","State"].forEach(function(h){ var th = document.createElement("th"); th.textContent = h; hr.appendChild(th); });
+    j.rows.forEach(function(r){
+      var tr = t.insertRow();
+      tr.insertCell().textContent = r.label;
+      tr.insertCell().textContent = r.value === null ? "unknown" : String(r.value);
+      tr.insertCell().textContent = (r.op === "min" ? ">= " : "<= ") + r.target;
+      var td = tr.insertCell(); var dot = document.createElement("i"); dot.className = "robust-dot " + r.state;
+      td.appendChild(dot); td.appendChild(document.createTextNode(r.state));
+    });
+    box.textContent = ""; box.appendChild(t);
+    document.getElementById("robustTs").textContent = j.available ? (j.ts || "") : "no data file yet";
+  } catch(e){ box.textContent = "Not available: the console server did not answer."; }
+}
+loadRobustness(); setInterval(loadRobustness, 60000);
 document.getElementById("agentCost").addEventListener("toggle", function(){ if (this.open) loadAgentCosts(); });
 
 async function pollTokens(){
