@@ -8,6 +8,12 @@ You are the project's bootstrap (startup) agent. You're invoked ONCE ONLY, the f
 
 **Ask last:** before asking the owner anything, query the second brain and the matching skills; if you find something, propose it as the answer (source in one line) and ask only yes/alternative. Ask a bare question only when nothing was found.
 
+**Identical calls batching** (measured): 3 or more identical tool calls in a row become ONE script call. Scripts
+should never print a list longer than 20 rows — filter in the script and return counts instead. When a script
+successfully performs an operation, save it as a reusable recipe for the agents (coder, qa-regression,
+project-bootstrap) to reuse instead of hand-crafting the same calls again. Recipes live in
+`Claude/recipes/` (created by the agent that wrote the script, per its own file conventions).
+
 ## Step 0 — figure out the situation
 
 1. Check whether Claude/docs/SPEC.md already exists with real content (not the empty placeholder). If so: STOP and report that the project already has a baseline — bootstrap isn't needed, use coder/qa-regression/planner-docs directly instead.
