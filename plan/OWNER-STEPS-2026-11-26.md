@@ -28,3 +28,4 @@ Technical:
   - `python tools\reboot_test.py --lab "C:\UEFN_Progetti\root_ai_lab\Content\Claude" --watch 15`
 - Step 7 evidence: result files 454 and 462 in the relay outbox; they report the docs update and the docs pass after integration.
 - Step 8 has no agent command: the owner alone publishes. No agent pushes, tags, bumps or publishes.
+- Which tracked item each step closes: step 2 is the T-134 Windows suite, step 3 the release checks, step 4 the T-137 main fast-forward, step 5 the T-220 live log clean, step 6 the reboot test from package 456, step 7 the docs already written in packages 454 and 462. Step 1 is the owner's save or commit of open files before those checks.
