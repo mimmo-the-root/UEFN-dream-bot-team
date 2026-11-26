@@ -35,7 +35,7 @@ def pkg(lab, folder, name, extra=""):
 
 
 def activity(lab, blocked=False, ago=30):
-    row = {"time": "", "ts": int(NOW - ago), "event": "PostToolUse", "tool": "Bash", "ok": not blocked, "blocked": blocked, "reason": "", "pkg": ""}
+    row = {"time": "", "ts": int(NOW - ago), "event": "PostToolUse", "tool": "Bash", "ok": not blocked, "blocked": blocked, "reason": "", "pkg": "400-a"}
     with open(os.path.join(lab, "logs", "cod-activity.jsonl"), "w", newline="\n") as f:
         f.write(json.dumps(row) + "\n")
 

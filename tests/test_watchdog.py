@@ -76,10 +76,10 @@ assert wait_marker(m) and "free slot, 2 running of 5" in log(lab), log(lab)
 lab = mklab(); m = os.path.join(lab, "marker.txt")
 pkg(lab, "inbox", "250-a.md")
 act = os.path.join(lab, "logs", "cod-activity.jsonl")
-open(act, "w").write(json.dumps({"ts": int(time.time()), "event": "PostToolUse", "ok": True, "blocked": False}) + "\n")
+open(act, "w").write(json.dumps({"ts": int(time.time()), "event": "PostToolUse", "pkg": "250-a", "ok": True, "blocked": False}) + "\n")
 watchdog(lab, m); time.sleep(0.5)
 assert not os.path.exists(m)
-open(act, "w").write(json.dumps({"ts": int(time.time()) - 3600, "event": "Stop", "ok": True, "blocked": False}) + "\n")
+open(act, "w").write(json.dumps({"ts": int(time.time()) - 3600, "event": "Stop", "pkg": "250-a", "ok": True, "blocked": False}) + "\n")
 old(act)
 os.remove(os.path.join(lab, "logs", "watchdog.log")) if os.path.exists(os.path.join(lab, "logs", "watchdog.log")) else None
 watchdog(lab, m)
@@ -100,7 +100,7 @@ lab = mklab(); m = os.path.join(lab, "marker.txt")
 now = int(time.time())
 with open(os.path.join(lab, "logs", "cod-activity.jsonl"), "w") as f:
     for i in range(3):
-        f.write(json.dumps({"ts": now - 1500 - i, "event": "PermissionDenied", "ok": False, "blocked": True}) + "\n")
+        f.write(json.dumps({"ts": now - 1500 - i, "event": "PermissionDenied", "pkg": "250-a", "ok": False, "blocked": True}) + "\n")
 watchdog(lab, m); watchdog(lab, m)
 pr = open(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md")).read()
 assert pr.count("watchdog |") == 1 and "3 classifier" in pr, pr
@@ -365,6 +365,7 @@ open(act, "w").write(json.dumps({"ts": int(time.time()), "event": "PostToolUse",
 open(os.path.join(lab, "relay", "running", "467-oc.md"), "w").write("id: 467\nworker: opencode\ndo: oc\n")
 watchdog(lab, m)
 assert wait_marker(m) and "started 468-cod" in log(lab), "fresh hb from OpenCode-only rows must not block Cod: " + log(lab)
+assert "reason=OpenCode_or_unattributed_activity_ignored" in log(lab), "start decision must say why: " + log(lab)
 
 # 29. T-270: interactive Cod idle (no tool call for >5 min) is idle even if window/session exists
 lab = mklab(); m = os.path.join(lab, "m29.txt")
@@ -376,6 +377,7 @@ for n in ("agent-console-session.json", "agent-console-tokens.json"):
     pth = os.path.join(lab, "logs", n); open(pth, "w").write("{}"); old(pth, 6)
 watchdog(lab, m)
 assert wait_marker(m) and "started 469-cod" in log(lab), "interactive Cod idle 6 min must start: " + log(lab)
+assert "reason=Cod_idle_6min_no_tool_call" in log(lab), "start decision must say why: " + log(lab)
 
 # 30. T-270: real Cod activity means busy
 lab = mklab(); m = os.path.join(lab, "m30.txt")
@@ -384,6 +386,7 @@ act = os.path.join(lab, "logs", "cod-activity.jsonl")
 open(act, "w").write(json.dumps({"ts": int(time.time()) - 30, "event": "PostToolUse", "pkg": "470-prev", "blocked": False}) + "\n")
 watchdog(lab, m); time.sleep(0.5)
 assert not os.path.exists(m) and "Cod busy" in log(lab), "real recent Cod activity must block: " + log(lab)
+assert "reason=Cod_active" in log(lab), "busy decision must say why: " + log(lab)
 
 # 31. T-270: two starts in a row - second start guard blocks immediate second run
 lab = mklab(); m = os.path.join(lab, "m31.txt")
@@ -403,4 +406,22 @@ stp = os.path.join(lab, "logs", "watchdog-state.json")
 json.dump({"oc_last_start": time.time() - 3600, "oc_wake": {"worker":"opencode","pid": 99999999, "session":"s","cursor":{"moved_at": time.time()-3600}}}, open(stp, "w"))
 watchdog_oc(lab, m)
 assert wait_marker(m) or "woke opencode" in log(lab) or "replaced frozen opencode" in log(lab), "stale OpenCode heartbeat with dead pid must restart: " + log(lab)
+
+# 33. T-270: a fresh row without pkg cannot be attributed to Cod, so it must not keep Cod busy
+lab = mklab(); m = os.path.join(lab, "m33.txt")
+pkg(lab, "inbox", "474-cod.md", "cod job")
+for n in ("agent-console-session.json", "agent-console-tokens.json"):
+    pth = os.path.join(lab, "logs", n); open(pth, "w").write("{}")  # fresh shared hb
+act = os.path.join(lab, "logs", "cod-activity.jsonl")
+open(act, "w").write(json.dumps({"ts": int(time.time()), "event": "PostToolUse", "blocked": False}) + "\n")
+watchdog(lab, m)
+assert wait_marker(m) and "started 474-cod" in log(lab), "no-pkg rows are not Cod activity: " + log(lab)
+assert int(_re.search(r"quiet_min=(\d+)", log(lab)).group(1)) >= 250, log(lab)
+
+# 34. T-270: the OpenCode wake threshold stays 10 min even when the watchdog idle window is shorter
+lab = mklab(); m = os.path.join(lab, "m34.txt")
+oc_pkg(lab, "475-oc.md"); oc_heartbeat(lab, 12)
+r = subprocess.run([sys.executable, wd, "--lab", lab, "--oc-cmd", "true", "--run-cmd", "true", "--idle-min", "5"], capture_output=True, text=True, timeout=30)
+assert r.returncode == 0, r.stderr
+assert "woke opencode" in r.stdout, "12-min stale heartbeat must wake even with idle-min 5: " + r.stdout
 print("test_watchdog T-270: ok")
