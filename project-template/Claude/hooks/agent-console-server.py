@@ -1166,6 +1166,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send_json_bytes(json.dumps(_kit_status()).encode("utf-8"))
         elif self.path.split("?")[0] == "/health":
             self._send_json_bytes(json.dumps({"ok": True, "build_id": BUILD_ID, "started_at": SERVER_STARTED_AT, "kit_version": KIT_VERSION_AT_START}, ensure_ascii=False).encode("utf-8"))
+        elif self.path.split("?")[0] == "/queue-depth":
+            try:
+                import queue_depth
+                _qd = queue_depth.payload(_DATA)
+                _qd["build_id"] = BUILD_ID
+                self._send_json_bytes(json.dumps(_qd, ensure_ascii=False).encode("utf-8"))
+            except Exception as e:
+                self._send_json_bytes(json.dumps({"ok": False, "error": "queue depth failed: %s" % e}, ensure_ascii=False).encode("utf-8"))
         elif self.path.startswith("/whoami"):
             self._send_json_bytes(json.dumps({"project": PROJECT_DIR, "started_at": SERVER_STARTED_AT, "kit_version": KIT_VERSION_AT_START, "build_id": BUILD_ID, "fab": bool(FAB_LAB), "caps": ["quit", "fab_product"]}).encode("utf-8"))
         elif self.path.startswith("/island-metrics"):

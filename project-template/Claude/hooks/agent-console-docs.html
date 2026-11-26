@@ -579,6 +579,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
       </div>
     </div>
     <div class="pp" data-p="status">
+    <div class="card" id="queueTasks" style="margin-bottom:22px;font-size:12px;color:var(--text)">Work waiting for the team<br>loading…</div>
     <div class="card" id="statusTasks" style="margin-bottom:22px;">
       <div class="label" style="margin-bottom:6px;">Tasks and status</div>
       <div id="statusTaskTable" style="font-size:11.5px;color:var(--dim);">loading…</div>
@@ -3252,6 +3253,27 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </script>
 <!-- problems-panel:end -->
 <!-- config-tab:end -->
+<script>
+(function(){
+  var box=document.getElementById("queueTasks")||document.getElementById("archQueue");
+  if(!box)return;
+  function clock(ts){if(!ts)return "—";try{return new Date(ts*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});}catch(e){return "—";}}
+  function draw(d){
+    if(!d||!d.workers)return;
+    var names=[["cod","Cod"],["opencode","OpenCode"]];
+    var html='<div style="font-size:12px;font-weight:700;letter-spacing:.02em">Work waiting for the team</div>';
+    for(var i=0;i<names.length;i++){
+      var key=names[i][0],w=d.workers[key]||{};
+      var col=w.level==="red"?"var(--red,#ff6b6b)":w.level==="orange"?"var(--amber,#f0b429)":"var(--green,#4ade80)";
+      html+='<div data-queue="'+key+'" style="font-size:12px;margin-top:6px"><b style="color:'+col+'">'+names[i][1]+'</b>: inbox <b>'+(w.inbox||0)+'</b> · running <b>'+(w.running||0)+'</b> · ready <b style="color:'+col+'">'+(w.ready||0)+'</b> · done today '+(w.done_today||0)+' · idle since '+clock(w.idle_since)+(w.idle_minutes?' ('+w.idle_minutes+' min, nothing running while inbox>0)':'')+'</div>';
+    }
+    html+='<div style="font-size:11px;color:var(--dim);margin-top:4px">idle since: time with work waiting and nobody running</div>';
+    box.innerHTML=html;
+  }
+  function load(){fetch("/queue-depth",{cache:"no-store"}).then(function(r){return r.json();}).then(draw).catch(function(){});}
+  load();setInterval(load,30000);
+})();
+</script>
 
 </body>
 </html>
