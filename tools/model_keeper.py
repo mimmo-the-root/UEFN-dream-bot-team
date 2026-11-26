@@ -15,10 +15,9 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import model_catalog as mc  # noqa: E402
 import model_health as mh  # noqa: E402
 
-KEYLESS_PROVIDERS = {"pollinations"}
-PAID_PROVIDERS = {"claude-plan", "anthropic"}
 MINI_TASK = (
     "Reply on three lines, nothing else.\n"
     "1) Say OK.\n"
@@ -91,18 +90,22 @@ def catalog_entries(catalog):
     rows = []
     pairs = []
     if isinstance(catalog, dict):
-        for provider, models in catalog.items():
-            if isinstance(models, dict) and isinstance(models.get("models"), list):
-                models = models["models"]
+        for provider, value in catalog.items():
+            meta = value if isinstance(value, dict) else {}
+            models = value.get("models") if isinstance(value, dict) and isinstance(value.get("models"), list) else value
             if isinstance(models, list):
-                pairs.extend((provider, model) for model in models)
+                pairs.extend((provider, model, meta) for model in models)
     elif isinstance(catalog, list):
         for item in catalog:
             if isinstance(item, dict) and item.get("provider") and (item.get("model") or item.get("id")):
-                pairs.append((item["provider"], item.get("model") or item.get("id")))
-    for provider, model in pairs:
-        entry = model if isinstance(model, dict) else {}
-        name = entry.get("model") or entry.get("id") or model
+                pairs.append((item["provider"], item.get("model") or item.get("id"), item))
+    for provider, model, meta in pairs:
+        entry = dict(meta) if isinstance(meta, dict) else {}
+        if isinstance(model, dict):
+            entry.update(model)
+            name = model.get("model") or model.get("id")
+        else:
+            name = model
         if not provider or not name:
             continue
         rows.append({"provider": str(provider), "model": str(name), "entry": entry})
@@ -114,12 +117,8 @@ def is_free(provider, model, entry=None, paid_ids=None):
     ident = mh.key_of(provider, model)
     if ident in paid_ids or model in paid_ids:
         return False, "paid: marked paid by a previous 402"
-    if str(model).lower().endswith(":free"):
-        return True, ":free suffix"
-    if str(provider).lower() in KEYLESS_PROVIDERS:
-        return True, "keyless provider"
-    if str(provider).lower() in PAID_PROVIDERS:
-        return False, "paid: paid provider"
+    if mc.is_free(provider, model):
+        return True, mc.free_reason(provider, model)
     entry = entry if isinstance(entry, dict) else {}
     if entry.get("free") is True:
         return True, "catalog: known free tier"
@@ -304,6 +303,8 @@ def http_caller(entries, timeout=20):
             return {"ok": False, "error": "other", "detail": "no base_url for provider %s" % provider}
         headers = {"Content-Type": "application/json"}
         key_env = entry.get("key_env")
+        if not key_env and isinstance(entry.get("auth"), dict):
+            key_env = entry["auth"].get("key_env")
         if key_env:
             key = os.environ.get(str(key_env), "")
             if key:

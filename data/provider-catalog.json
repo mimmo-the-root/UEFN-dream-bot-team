@@ -1,0 +1,114 @@
+{
+  "airforce": {
+    "base_url": "https://api.airforce/v1",
+    "auth": {"type": "bearer_env", "key_env": "AIRFORCE_API_KEY"},
+    "free_rule": "Free plan: only ids ending in :free, about 1 request a minute and 1000 a day; the rest of the catalogue is pay-as-you-go.",
+    "free_patterns": ["^grok-4\\.1-mini:free$", ":free$"],
+    "paid_patterns": ["^(?!.*:free$).+"],
+    "models": ["grok-4.1-mini:free"]
+  },
+  "cloudflare": {
+    "base_url": "https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1",
+    "auth": {"type": "token_env", "key_env": "CLOUDFLARE_API_KEY"},
+    "free_rule": "Workers AI free allocation for the account; per-model prices are not in the kit.",
+    "free_patterns": ["qwen.*coder", "llama-4", "gpt-oss-120b", "llama-3\\.3-70b", "deepseek"],
+    "paid_patterns": [],
+    "models": ["@cf/openai/gpt-oss-120b"]
+  },
+  "cohere": {
+    "base_url": "https://api.cohere.ai/compatibility/v1",
+    "auth": {"type": "bearer_env", "key_env": "COHERE_API_KEY"},
+    "free_rule": "Trial key: about 20 requests a minute and 1000 a month; Command chat models only.",
+    "free_patterns": ["^command-a(?!.*(vision|translate|reasoning|embed|rerank))", "^command-r-plus", "^command-r"],
+    "paid_patterns": [],
+    "models": ["command-a-03-2025"]
+  },
+  "deepseek": {
+    "base_url": "https://api.deepseek.com",
+    "auth": {"type": "bearer_env", "key_env": "DEEPSEEK_API_KEY"},
+    "free_rule": "Not free: about 0.30 USD per million input tokens; used only after the free providers.",
+    "free_patterns": [],
+    "paid_patterns": ["^deepseek"],
+    "models": ["deepseek-flash", "deepseek-chat"]
+  },
+  "gemini": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "auth": {"type": "bearer_env", "key_env": "GEMINI_API_KEY"},
+    "free_rule": "Free tier with a daily quota; the flash models are the known free probes.",
+    "free_patterns": ["^gemini-[0-9.]+-flash$", "^gemini-.*flash(?!.*(lite|image|tts|live))$"],
+    "paid_patterns": [],
+    "models": ["gemini-flash-latest"]
+  },
+  "groq": {
+    "base_url": "https://api.groq.com/openai/v1",
+    "auth": {"type": "bearer_env", "key_env": "GROQ_API_KEY"},
+    "free_rule": "Free tier fits only small requests.",
+    "free_patterns": ["kimi-k2", "gpt-oss-120b", "qwen3", "llama-3\\.3-70b"],
+    "paid_patterns": [],
+    "models": ["openai/gpt-oss-120b"]
+  },
+  "kilo": {
+    "base_url": "https://api.kilo.ai/api/gateway/v1",
+    "auth": {"type": "keyless", "key_env": "KILO_API_KEY"},
+    "free_rule": "No key needed; only :free ids are free and prompts may be logged.",
+    "free_patterns": ["qwen3-coder.*:free", "kimi.*:free", "deepseek.*:free", "glm.*:free", "gpt-oss-120b:free", ":free$"],
+    "paid_patterns": [],
+    "models": ["qwen/qwen3-coder:free"]
+  },
+  "llm7": {
+    "base_url": "https://api.llm7.io/v1",
+    "auth": {"type": "bearer_env", "key_env": "LLM7_API_KEY"},
+    "free_rule": "A free token has been required since 2026; only the known prefer-list models are probed.",
+    "free_patterns": ["qwen.*coder", "deepseek-v", "gpt-oss-120b", "kimi", "llama-3\\.3-70b"],
+    "paid_patterns": [],
+    "models": ["deepseek-v3.1"]
+  },
+  "nvidia": {
+    "base_url": "https://integrate.api.nvidia.com/v1",
+    "auth": {"type": "bearer_env", "key_env": "NVIDIA_API_KEY"},
+    "free_rule": "Free evaluation use; the listed open models are the known free probes.",
+    "free_patterns": ["minimax-m[0-9.]+-flash", "qwen3-coder", "kimi-k[0-9]", "deepseek-v[0-9]", "nemotron.*ultra", "llama-3\\.3-70b"],
+    "paid_patterns": [],
+    "models": ["qwen/qwen3-coder-480b-a35b-instruct"]
+  },
+  "ollama": {
+    "base_url": "https://ollama.com/v1",
+    "auth": {"type": "bearer_env", "key_env": "OLLAMA_API_KEY"},
+    "free_rule": "Router puts Ollama last: its free plan answered add credits for every model in our test, so no model is assumed free.",
+    "free_patterns": [],
+    "paid_patterns": [".+"],
+    "models": ["qwen3-coder:480b"]
+  },
+  "openrouter": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "auth": {"type": "bearer_env", "key_env": "OPENROUTER_API_KEY"},
+    "free_rule": "Only ids ending in :free are free, about 50 requests a day; every other id needs a paid balance.",
+    "free_patterns": [":free$"],
+    "paid_patterns": ["^(?!.*:free$).+"],
+    "models": ["qwen/qwen3-coder:free"]
+  },
+  "orcarouter": {
+    "base_url": "https://api.orcarouter.ai/v1",
+    "auth": {"type": "bearer_env", "key_env": "ORCAROUTER_API_KEY"},
+    "free_rule": "Only orcarouter/free is believed zero-price; one real probe returned HTTP 402, so it needs a live check.",
+    "free_patterns": ["^orcarouter/free$"],
+    "paid_patterns": ["^(?!orcarouter/free$).+"],
+    "models": ["orcarouter/free"]
+  },
+  "zenmux": {
+    "base_url": "https://zenmux.ai/api/v1",
+    "auth": {"type": "bearer_env", "key_env": "ZENMUX_API_KEY"},
+    "free_rule": "Pay-as-you-go per token; used only after the free providers.",
+    "free_patterns": [],
+    "paid_patterns": ["^z-ai/", "^glm-", "^qwen", "^kimi", "^deepseek", "^minimax"],
+    "models": ["z-ai/glm-4.6"]
+  },
+  "zai": {
+    "base_url": "https://api.z.ai/api/paas/v4",
+    "auth": {"type": "bearer_env", "key_env": "ZAI_API_KEY"},
+    "free_rule": "Only GLM Flash 4.5 and 4.7 are free; other GLM ids are paid.",
+    "free_patterns": ["^glm-4\\.7-flash$", "^glm-4\\.5-flash$"],
+    "paid_patterns": ["^glm-(?!4\\.[57]-flash$).+"],
+    "models": ["glm-4.7-flash"]
+  }
+}
