@@ -43,3 +43,7 @@ A vetted findings table and one plan per selected fix. Plans live under `plans/m
 ## See also
 
 `motion-review`, `motion-performance`, `ui-motion-decisions`, `ui-stress-test`, `game-ui-designer`, `verse-ui-kit`, `playtester`
+
+## Shared reference
+
+`references/shared-motion-checks.md` — frequency tiers, purpose categories and verification rules shared with `motion-review`.

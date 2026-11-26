@@ -41,4 +41,8 @@ A short findings table and one verdict. Each finding names the widget, animation
 
 ## See also
 
-`ui-motion-decisions`, `motion-performance`, `motion-audit-plan`, `ui-stress-test`, `game-ui-designer`, `verse-ui-kit`, `game-feel-uefn`
+`ui-motion-decisions`, `motion-performance`, `motion-audit-plan`, `ui-stress-test`, `game-ui-designer`, `verse-ui-kit`, `playtester`
+
+## Shared reference
+
+`motion-audit-plan/references/shared-motion-checks.md` — frequency tiers, purpose categories and verification rules shared with `motion-audit-plan`.
