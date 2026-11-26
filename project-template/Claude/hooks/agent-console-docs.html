@@ -1201,6 +1201,8 @@ function renderHeroInner(roadmap, bugs, status){
 
 // Delivery standard (v1.88): Release "Later"/"Backlog" = not planned into a release yet.
 function isBacklogRow(r){ return /^(later|backlog)$/i.test((r.release || "").trim()); }
+// T-234: Done rows that sit in the Backlog (Release Later/Backlog) are not in the planned count; the summary line shows them as "(+N in Backlog)".
+function backlogDoneCount(rows){ return (rows || []).filter(r => isBacklogRow(r) && statusBucket(r.status) === "done").length; }
 // Backlog pager: BACKLOG_PAGE rows per page, previous / next buttons, "page x of y" (owner request 2026-11-19).
 const BACKLOG_PAGE = 10;
 let backlogRows = [], backlogPage = 0;
@@ -1418,6 +1420,7 @@ async function renderStatusTasks(){
   if (roadmap.error){ el.innerHTML = '<span style="color:var(--red);">Could not reach the local server.</span>'; return; }
   let rows = [];
   if (roadmap.exists){ try{ rows = parseRoadmapTasks(roadmap.content); }catch(e){ rows = []; } }
+  const backDone = backlogDoneCount(rows);
   // Same denominator as the hero and the tab badge: the backlog (Later) is shown in its own box, never here.
   rows = rows.filter(r => statusBucket(r.status) !== "outOfScope" && !isBacklogRow(r));
   const allRows = rows;
@@ -1464,7 +1467,7 @@ relOrder(groupByRelease(rows)).forEach(g => {
   const scope = '<div class="kchips">' + [["all", "All releases · " + allRows.filter(isOpenT).length + " open"], ["cur", escH(curName) + " · " + curRows.filter(isOpenT).length + " open"], ["me", "Waiting for you · " + allRows.filter(isMine).length]].map(x => '<button type="button" class="kchip' + (KS === x[0] ? " on" : "") + '" onclick="setKS(\'' + x[0] + '\')">' + x[1] + '</button>').join("") + '</div>';
   const chips = '<div class="kchips">' + ["all"].concat(Object.keys(KINDS)).map(k => '<button type="button" class="kchip' + (KF === k ? " on" : "") + '" onclick="setKF(\'' + k + '\')">' + (k === "all" ? "All kinds" : KINDS[k]) + ' ' + cnt(k) + '</button>').join("") + '</div>';
   const bkt = {active: 0, blocked: 0, todo: 0, done: 0}; scopeRows.forEach(r => { const bb = statusBucket(r.status); if (bb in bkt) bkt[bb]++; });
-  const sumLine = '<div style="margin:6px 0;color:var(--dim);font-size:12.5px;"><b style="color:var(--text);">' + (KS === "cur" ? escH(curName) : KS === "me" ? "Waiting for you" : "All releases") + '</b>: <span style="color:var(--green,#4ade80);">▶ ' + bkt.active + ' running</span> · <span style="color:var(--amber);">⏸ ' + bkt.blocked + ' blocked</span> · ○ ' + bkt.todo + ' to do · ✔ ' + bkt.done + ' done. The numbers on the type buttons below count what is still open (running + blocked + to do) in the same scope.</div>';
+  const sumLine = '<div style="margin:6px 0;color:var(--dim);font-size:12.5px;"><b style="color:var(--text);">' + (KS === "cur" ? escH(curName) : KS === "me" ? "Waiting for you" : "All releases") + '</b>: <span style="color:var(--green,#4ade80);">▶ ' + bkt.active + ' running</span> · <span style="color:var(--amber);">⏸ ' + bkt.blocked + ' blocked</span> · ○ ' + bkt.todo + ' to do · ✔ ' + bkt.done + ' done' + (KS === "all" && backDone ? ' (+' + backDone + ' in Backlog)' : '') + '. The numbers on the type buttons below count what is still open (running + blocked + to do) in the same scope.</div>';
   let outside = ""; try{ const L = lastSt || {}; const openT = allRows.filter(r => statusBucket(r.status) !== "done").map(r => JSON.stringify(r)).join(" ");
     const nb = parseBugsBacklog(L.bugsRaw || "").filter(isBugOpen).filter(b => { const id = String(b.id || b[Object.keys(b)[0]] || "").trim(); return id && openT.indexOf(id) < 0; }).length;
     const na = L.auditExists ? Math.max(0, (L.auditOpen || 0) - allRows.filter(r => taskKind(r) === "audit" && statusBucket(r.status) !== "done").length) : 0;
