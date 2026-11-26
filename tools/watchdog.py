@@ -194,11 +194,20 @@ def router_mode(lab):
     return t.splitlines()[0][:40] if t else ""
 
 
-def start_run(cmd_template, pkg_path, cwd):
+def start_run(cmd_template, pkg_path, cwd, log_dir=None):
     pid = os.path.splitext(os.path.basename(pkg_path))[0]
     do = package_do(pkg_path)
     argv = [tok.replace("{do}", do).replace("{loop}", LOOP_SUFFIX).replace("{id}", pid).replace("{file}", pkg_path) for tok in shlex.split(cmd_template)]
     kw = {"cwd": cwd, "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if log_dir:   # a run that dies at once must leave its output somewhere (it used to vanish into DEVNULL: owner 2026-11-25 23:27)
+        try:
+            os.makedirs(log_dir, exist_ok=True)
+            lf = open(os.path.join(log_dir, "cod-run.log"), "ab", buffering=0)
+            lf.write(("\n[%s] START %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), pid)).encode("utf-8"))
+            kw["stdout"] = lf
+            kw["stderr"] = subprocess.STDOUT
+        except OSError:
+            pass
     if os.name == "nt":
         kw["creationflags"] = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
     else:
@@ -430,7 +439,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
         else:
             try:
                 pkg_path = claim_package(lab, name)
-                pid = start_run(run_cmd, pkg_path, os.path.dirname(os.path.abspath(lab)))
+                pid = start_run(run_cmd, pkg_path, os.path.dirname(os.path.abspath(lab)), log_dir=os.path.join(lab, "logs"))
                 if relay_lease:
                     relay_lease.claim(lab, name, "cod", pid=getattr(start_run, "last_pid", 0), now=now)
                 part = "started %s (free slot, %d running of %d)" % (pid, len(running) + 1, slots)
