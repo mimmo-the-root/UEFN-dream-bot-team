@@ -90,13 +90,35 @@ VOLATILE = ("Claude/logs/", "project-template/Claude/logs/", "plan/telemetry/", 
 TRANSIENT_FAILURE = ("target ", "checked out in ", "with local changes; not touched")
 
 
-def dirty(holder):
-    """True when the checked-out target has local changes that matter (untracked files and volatile logs do not)."""
+def dirty_paths(holder):
+    """Tracked local changes on the checked-out target (untracked files and volatile logs do not count)."""
+    paths = []
     for ln in out(holder, "status", "--porcelain", "--untracked-files=no").splitlines():
         path = ln[2:].strip().strip('"')
         if not path.startswith(VOLATILE):
-            return True
-    return False
+            paths.append(path)
+    return paths
+
+
+def eol_only(holder, path):
+    """True when a dirty path differs from HEAD only by CR-at-EOL bytes."""
+    return not out(holder, "diff", "--ignore-cr-at-eol", "HEAD", "--", path)
+
+
+def dirty(holder):
+    """True when the checked-out target has local changes that matter; EOL-only rewrites do not."""
+    return any(not eol_only(holder, path) for path in dirty_paths(holder))
+
+
+def normalize_eol_only(holder, log):
+    """Restore only EOL-only local changes so a fast-forward leaves a clean target."""
+    for path in dirty_paths(holder):
+        if eol_only(holder, path):
+            p = git(holder, "restore", "--source=HEAD", "--staged", "--worktree", "--", path)
+            if p.returncode != 0:
+                return "could not normalize EOL-only file %s: %s" % (path, p.stderr.strip()[:120])
+            log("ignore EOL-only local change in %s (normalized to HEAD; other local changes untouched)" % path)
+    return ""
 
 
 def discover(repo, target, min_pkg=0):
@@ -381,6 +403,9 @@ def integrate_one(repo, target, branch, tip, args, lab, log):
             if dirty(holder):
                 set_status(lab, ids, "In progress", "merged %s; blocked: target worktree dirty" % short, 80, "", log)
                 return fail("target %s is checked out in %s with local changes; not touched" % (target, holder))
+            err = normalize_eol_only(holder, log)
+            if err:
+                return fail(err)
             f = git(holder, "merge", "--ff-only", sha)
             if f.returncode != 0:
                 return fail("fast-forward of checked-out target failed: %s" % f.stderr.strip()[:200])
@@ -410,6 +435,7 @@ def main(argv=None):
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--test-cmd", default="python tests/run_all.py")
     ap.add_argument("--min-pkg", type=int, default=0, help="only r*/pkg-N branches with N >= this number (older branches were integrated by hand)")
+    ap.add_argument("--only", default="", help="comma-separated branch names to integrate; all other discovered branches are ignored")
     ap.add_argument("--batch", type=int, default=1, help="merge up to N branches in one worktree and run the suite once (default 1 = one branch at a time); a red batch is bisected")
     ap.add_argument("--trial", action="store_true", help="trial mode: --target is the STABLE branch (never written); merge into --trial-branch instead")
     ap.add_argument("--trial-branch", default=TRIAL_BRANCH, help="trial branch (default %s), created from the stable tip if missing" % TRIAL_BRANCH)
@@ -501,7 +527,7 @@ def setup_trial(repo, args, log):
     elif not args.dry_run:
         old, new = out(repo, "rev-parse", tb), out(repo, "rev-parse", stable)
         if old != new and git(repo, "merge-base", "--is-ancestor", old, new).returncode == 0:
-            e = advance_target(repo, tb, new, old, "trial follows stable")
+            e = advance_target(repo, tb, new, old, "trial follows stable", log)
             if e:
                 return e
             log("trial branch %s moved up to stable %s" % (tb, new[:9]))
@@ -523,12 +549,15 @@ def requeue_trial_failures(repo, args, lab, results, log):
     lint(lab, log)
 
 
-def advance_target(repo, target, sha, old, label):
+def advance_target(repo, target, sha, old, label, log):
     """Move the target to sha (ff of the checked-out copy, else update-ref). Returns an error text or ""."""
     holder = next((p for p, b in worktrees(repo) if b == target), None)
     if holder:
         if dirty(holder):
             return "target %s is checked out in %s with local changes; not touched" % (target, holder)
+        err = normalize_eol_only(holder, log)
+        if err:
+            return err
         f = git(holder, "merge", "--ff-only", sha)
         if f.returncode != 0:
             return "fast-forward of checked-out target failed: %s" % f.stderr.strip()[:200]
@@ -631,7 +660,7 @@ class Batch:
                     self.results[br] = record_failure(repo, target, br, lab, why, detail, log, merged[br][:9])
                     return None
                 return (why, detail)
-            err = advance_target(repo, target, sha, old, "batch of %d" % len(merged))
+            err = advance_target(repo, target, sha, old, "batch of %d" % len(merged), log)
             for br, msha in merged.items():
                 if err:
                     self.results[br] = record_failure(repo, target, br, lab, err, "", log, msha[:9])
@@ -651,6 +680,15 @@ class Batch:
             git(repo, "worktree", "prune")
 
 
+def selected(repo, args):
+    """Discovered branches narrowed by --only; unknown names are ignored."""
+    branches = discover(repo, args.target, args.min_pkg)
+    if args.only:
+        wanted = set(b.strip() for b in args.only.split(",") if b.strip())
+        branches = [b for b in branches if b in wanted]
+    return branches
+
+
 def oldest_first(repo, branches):
     def key(b):
         t = out(repo, "log", "-1", "--format=%ct", b)
@@ -660,7 +698,7 @@ def oldest_first(repo, branches):
 
 def run_batches(repo, args, lab, log, finish):
     results, code, todo = [], 0, []
-    for br in oldest_first(repo, discover(repo, args.target, args.min_pkg)):
+    for br in oldest_first(repo, selected(repo, args)):
         tip = out(repo, "rev-parse", "--short=9", br)
         if already_failed(lab, br, tip):
             results.append({"branch": br, "tip": tip, "status": "skipped", "sha": "",
@@ -699,7 +737,7 @@ def run_all(repo, args, lab, log, finish):
     if args.batch > 1 and not args.dry_run:
         return run_batches(repo, args, lab, log, finish)
     results, code = [], 0
-    for br in discover(repo, args.target, args.min_pkg):
+    for br in selected(repo, args):
         tip = out(repo, "rev-parse", "--short=9", br)
         if args.dry_run:
             results.append({"branch": br, "tip": tip, "status": "would-merge", "sha": "", "reason": ""})

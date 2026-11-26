@@ -1,10 +1,12 @@
 """mcp_heavy_guard.py refuses the known huge UEFN MCP reads and lets the filtered ones through."""
-import json, os, subprocess, sys
+import json, os, subprocess, sys, tempfile, uuid
 H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "project-template", "Claude", "hooks")
 G = os.path.join(H, "mcp_heavy_guard.py")
+STATE_DIR = tempfile.mkdtemp(prefix="heavy-guard-test-")
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
 def run(tool, args, env=None, raw=None):
     e = dict(os.environ); e.update(env or {})
+    e["UEFN_MCP_PREFLIGHT_STATE"] = os.path.join(STATE_DIR, uuid.uuid4().hex + ".json")
     p = raw if raw is not None else json.dumps({"tool_input": {"toolset_name": "x", "tool_name": tool, "arguments": args}})
     r = subprocess.run([sys.executable, G], input=p, capture_output=True, text=True, env=e)
     return r.returncode, (json.loads(r.stdout)["hookSpecificOutput"] if r.stdout.strip() else None)

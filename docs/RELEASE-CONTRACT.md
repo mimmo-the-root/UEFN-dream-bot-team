@@ -69,8 +69,8 @@ Every release has these seven parts. `python project-template/Claude/hooks/docs_
 
 ## IN
 
-Done and integrated (R13 Integrity): T-128, T-129, T-130 (Lab telemetry hooks ported), T-131 (console and planner hooks ported), T-133 (branch ledger), T-135 (roadmap and lint hardening), T-136 (gate regression wall).
-Done and integrated (R14 Skills): T-139 (tiers regenerated from the filesystem), T-140 (skill integrity test), T-142 (update-my-profile skill copy test), T-144 (console Skills page).
+Done and integrated (R13 Integrity): T-128, T-129, T-130 (Lab telemetry hooks ported), T-131 (console and planner hooks ported), T-133 (branch ledger), T-135 (roadmap and lint hardening), T-136 (gate regression wall), T-161 (Done-task reachability check), T-163 (pipeline guardian lock), T-164 (branch ledger records), T-166 (roadmap lint hardening), T-167 (gate regression wall), T-168 (lab-kit parity check), T-171 (release gate ratchet), T-172 (safe tagged kit-sync), T-173 (router call log), T-177 (settings ships with hooks), T-183 (Lab telemetry ported).
+Done and integrated (R14 Skills): T-139 (tiers regenerated from the filesystem), T-140 (skill integrity test), T-142 (update-my-profile skill copy test), T-144 (console Skills page), T-169 (daily real-use log), T-170 (failure scenarios), T-174 (skill read log), T-176 (console strip counts), T-181 (second brain vault).
 
 ## OUT
 
