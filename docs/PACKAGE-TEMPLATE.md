@@ -22,7 +22,12 @@ These optional fields follow:
 - `approved:`    `yes | no` — whether the owner has approved this package to run
 - `parallel:`    `yes | no` — whether this package may run in parallel with others
 - `after:`       comma-separated list of package ids that must run before this one (empty allowed); a real wait also names the crossing artifact in `artifact:` on the producer and `needs:` on this package, otherwise `tools/check_edges.py` reports a false wait
-- `agent:`       which agent type should carry the package out
+- `agent:`      which agent type should carry the package out
+- `lane:`       for an MCP lane package, exactly one of `L-assets`, `L-level`, `L-material`, `L-verse-ui`, `L-seq-anim`, `L-misc`
+- `toolsets:`   comma-separated toolsets owned only by this package while it runs
+- `model:`      provider/model pinned by `router_select`, then kept for the package
+- `output:`     manifest or classification file; never a recipe write
+
 
 ## Output path
 
