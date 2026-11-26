@@ -35,6 +35,8 @@ The long explanation of every animation is folded under **How to read this page*
 **Why it is there.** To answer one question without reading a log: is my team working, on what, and is something stuck? The ring shows who is busy, the rail shows how far the task has come, and the red light warns about an agent that has been running for suspiciously long.
 
 ![The Console page while a task runs (demo data)](shot-console.png)
+- **Queue depth** (1.124.60): the Cod and OpenCode cards each show how many commands wait, how many run, how many are ready to start and how many finished today. When commands wait and nothing runs, the card also says since when, so a stuck queue is visible at a glance.
+- **Backlog in the summary line** (1.124.60): when the summary counts the whole plan, tasks already finished that sit in the Backlog are counted as `+N in Backlog` instead of being lost from the total.
 
 ## Stats
 
