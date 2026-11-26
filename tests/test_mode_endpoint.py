@@ -27,15 +27,15 @@ def call(method, obj=None, headers=None):
     h = {"Content-Type": "application/json"}
     h.update(headers or {})
     body = json.dumps(obj).encode() if obj is not None else None
-    for attempt in range(2):
+    for attempt in (1, 2):  # T-227: a rejected POST (403) is answered before its body is read; on Windows the close can reset the socket. Retry once, on a reset only.
         rq = urllib.request.Request(R + "/router/mode", body, headers=h, method=method)
         try:
             with urllib.request.urlopen(rq, timeout=10) as r:
                 return r.status, json.loads(r.read().decode())
         except urllib.error.HTTPError as e:
             return e.code, json.loads(e.read().decode() or "{}")
-        except ConnectionResetError:
-            if attempt:
+        except (ConnectionResetError, ConnectionAbortedError, urllib.error.URLError) as e:
+            if attempt == 2 or not isinstance(getattr(e, "reason", e), (ConnectionResetError, ConnectionAbortedError)):
                 raise
 
 
