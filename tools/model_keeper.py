@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import model_health as mh  # noqa: E402
 
 KEYLESS_PROVIDERS = {"pollinations"}
-PAID_PROVIDERS = {"claude-plan", "anthropic"}
+PAID_PROVIDERS = {"claude-plan", "anthropic", "deepseek", "zenmux"}  # T-238: same paid set as the router catalog
 MINI_TASK = (
     "Reply on three lines, nothing else.\n"
     "1) Say OK.\n"
@@ -114,12 +114,12 @@ def is_free(provider, model, entry=None, paid_ids=None):
     ident = mh.key_of(provider, model)
     if ident in paid_ids or model in paid_ids:
         return False, "paid: marked paid by a previous 402"
+    if str(provider).lower() in PAID_PROVIDERS:  # T-238: a paid provider is never free, whatever the model name says
+        return False, "paid: paid provider"
     if str(model).lower().endswith(":free"):
         return True, ":free suffix"
     if str(provider).lower() in KEYLESS_PROVIDERS:
         return True, "keyless provider"
-    if str(provider).lower() in PAID_PROVIDERS:
-        return False, "paid: paid provider"
     entry = entry if isinstance(entry, dict) else {}
     if entry.get("free") is True:
         return True, "catalog: known free tier"
