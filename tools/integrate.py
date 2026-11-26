@@ -23,6 +23,8 @@ import time
 
 PREFIXES = ("r1/", "r2/")
 TRIAL_BRANCH = "release/auto-trial"
+GIT_TIMEOUT = 30
+HELPER_TIMEOUT = 30
 _CHILD = [None]  # test process currently running, killed if this run is terminated
 TID = re.compile(r"\bT-\d{1,4}\b")
 
@@ -32,8 +34,12 @@ def now():
 
 
 def git(repo, *args, check=False):
-    p = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
+    cmd = ["git", "-C", repo] + list(args)
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=GIT_TIMEOUT, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        p = subprocess.CompletedProcess(cmd, -1, "", "git timed out after %s s" % GIT_TIMEOUT)
     if check and p.returncode != 0:
         raise RuntimeError("git %s failed: %s" % (" ".join(args), (p.stderr or p.stdout).strip()))
     return p
@@ -121,9 +127,14 @@ def kill_group(proc):
         if os.name != "nt":
             os.killpg(proc.pid, signal.SIGKILL)
         else:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True,
+                           timeout=10, stdin=subprocess.DEVNULL)
             proc.kill()
-    except OSError:
-        pass
+    except (OSError, subprocess.TimeoutExpired):
+        try:
+            proc.kill()
+        except OSError:
+            pass
 
 
 def pid_alive(pid):
@@ -147,12 +158,16 @@ def pid_alive(pid):
     return True
 
 
-def acquire_lock(repo):
-    """Create <git-common-dir>/integrate.lock holding our pid. Returns lock path, or None when
-    another live run holds it. A lock whose pid is dead is taken over."""
-    gd = out(repo, "rev-parse", "--git-common-dir")
-    gd = gd if os.path.isabs(gd) else os.path.join(repo, gd)
-    path = os.path.join(gd, "integrate.lock")
+def acquire_lock(repo, path=None):
+    """Create the lock holding our pid. Returns its path, or None when another live run holds it.
+    A lock whose pid is dead is taken over. Tests pass their own path inside a temp folder."""
+    if path:
+        path = os.path.abspath(path)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+    else:
+        gd = out(repo, "rev-parse", "--git-common-dir")
+        gd = gd if os.path.isabs(gd) else os.path.join(repo, gd)
+        path = os.path.join(gd, "integrate.lock")
     for _ in range(3):
         try:
             fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
@@ -285,9 +300,12 @@ def set_status(lab, ids, status, note, pct, gate, log):
                 for i in ids:
                     f.write("%s|%s|%s|%s|%s\n" % (i, status, note, pct, gate))
             try:
-                p = subprocess.run([sys.executable, ts, "--batch", tmp], cwd=lab, capture_output=True, text=True)
+                p = subprocess.run([sys.executable, ts, "--batch", tmp], cwd=lab, capture_output=True, text=True,
+                                   timeout=HELPER_TIMEOUT, stdin=subprocess.DEVNULL)
                 if p.returncode != 0:
                     log("status batch failed: %s" % (p.stderr or p.stdout).strip()[:200])
+            except subprocess.TimeoutExpired:
+                log("status batch timed out after %s s" % HELPER_TIMEOUT)
             finally:
                 os.unlink(tmp)
             return
@@ -316,7 +334,12 @@ def set_status(lab, ids, status, note, pct, gate, log):
 def lint(lab, log):
     lp = os.path.join(lab, "hooks", "docs_lint.py") if lab else ""
     if lp and os.path.exists(lp):
-        p = subprocess.run([sys.executable, lp], cwd=lab, capture_output=True, text=True)
+        try:
+            p = subprocess.run([sys.executable, lp], cwd=lab, capture_output=True, text=True,
+                               timeout=HELPER_TIMEOUT, stdin=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:
+            log("docs_lint timed out after %s s" % HELPER_TIMEOUT)
+            return
         if p.returncode != 0:
             log("docs_lint reported problems: %s" % (p.stdout or p.stderr).strip()[:300])
 
@@ -407,6 +430,7 @@ def main(argv=None):
     ap.add_argument("--repo", required=True)
     ap.add_argument("--target", required=True)
     ap.add_argument("--lab")
+    ap.add_argument("--lock-path", help="use this lock file instead of <git-common-dir>/integrate.lock (tests only)")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--test-cmd", default="python tests/run_all.py")
     ap.add_argument("--min-pkg", type=int, default=0, help="only r*/pkg-N branches with N >= this number (older branches were integrated by hand)")
@@ -451,7 +475,7 @@ def main(argv=None):
         return finish([], 1)
     lock = None
     if not args.dry_run:
-        lock = acquire_lock(repo)
+        lock = acquire_lock(repo, args.lock_path)
         _LOCK_PATH[0] = lock
         if lock is None:
             print("integrate: another run is active")

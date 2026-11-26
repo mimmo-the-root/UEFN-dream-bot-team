@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Run every tests/test_*.py, then the repo checks. Prints one line per step; details only on failure."""
-import glob, os, subprocess, sys, tempfile
+import glob, os, signal, subprocess, sys, tempfile
+
+TIMEOUT_KEY = "UEFN_TEST_TIMEOUT"
+DEFAULT_TIMEOUT = 180
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 steps = [(os.path.basename(f), [sys.executable, f]) for f in sorted(glob.glob(os.path.join(root, "tests", "test_*.py")))]
 steps += [("privacy_scan", [sys.executable, os.path.join(root, "tools", "privacy_scan.py")]),
@@ -8,22 +11,65 @@ steps += [("privacy_scan", [sys.executable, os.path.join(root, "tools", "privacy
           ("token_budget", [sys.executable, os.path.join(root, "tools", "token_budget.py")])]
 bad = 0
 _calls = os.path.join(tempfile.mkdtemp(), "router-calls.jsonl")  # tests never write a live router log (T-220)
-timeout = int(os.environ.get("UEFN_TEST_TIMEOUT", "300"))
+timeout = int(os.environ.get(TIMEOUT_KEY, str(DEFAULT_TIMEOUT)))
+env = dict(os.environ, UEFN_KIT_NO_CONSOLE="1", DREAM_ROUTER_CALLS=_calls)
+
+
+def kill_tree(proc):
+    try:
+        if os.name != "nt":
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                proc.kill()
+        else:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True,
+                           timeout=10, stdin=subprocess.DEVNULL)
+            proc.kill()
+    except (OSError, subprocess.TimeoutExpired):
+        try:
+            proc.kill()
+        except OSError:
+            pass
+
+
+def read_tail(out, err):
+    text = ((out or "") + "\n" + (err or "")).strip().splitlines()
+    return "\n".join(text[-25:])
+
+
 for name, cmd in steps:
     print("RUN  " + name, flush=True)
     try:
-        r = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout, env=dict(os.environ, UEFN_KIT_NO_CONSOLE="1", DREAM_ROUTER_CALLS=_calls), encoding="utf-8", errors="replace")
-    except subprocess.TimeoutExpired:
-        print("TIMEOUT  %s after %d s" % (name, timeout), flush=True)
-        bad += 1
-        continue
-    ok = r.returncode == 0
+        proc = subprocess.Popen(cmd, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                text=True, encoding="utf-8", errors="replace", env=env,
+                                start_new_session=(os.name != "nt"),
+                                creationflags=(subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0))
+        try:
+            out, err = proc.communicate(timeout=timeout)
+            rc = proc.returncode
+        except subprocess.TimeoutExpired as e:
+            kill_tree(proc)
+            try:
+                rest_out, rest_err = proc.communicate(timeout=10)
+            except subprocess.TimeoutExpired:
+                rest_out, rest_err = "", ""
+            out = (e.output or "") + (rest_out or "")
+            err = (e.stderr or "") + (rest_err or "")
+            rc = -1
+            print("FAIL  %s after %d s (TIMEOUT)" % (name, timeout), flush=True)
+            print("TIMEOUT  %s after %d s" % (name, timeout), flush=True)
+            bad += 1
+            continue
+    except OSError as e:
+        out, err, rc = "", "step could not start: %s" % e, -1
+    ok = rc == 0
     print(("ok    " if ok else "FAIL  ") + name)
     if not ok:
         bad += 1
-        print("\n".join((r.stdout + r.stderr).strip().splitlines()[-25:]))
-        err = (r.stderr or "").strip().splitlines()
-        if err:
-            print("STDERR: " + " / ".join(err[:15]))
+        print(read_tail(out, err))
+        lines = (err or "").strip().splitlines()
+        if lines:
+            print("STDERR: " + " / ".join(lines[:15]))
 print("%d/%d steps passed" % (len(steps) - bad, len(steps)))
 sys.exit(1 if bad else 0)
