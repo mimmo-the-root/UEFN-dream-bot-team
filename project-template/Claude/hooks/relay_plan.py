@@ -243,5 +243,12 @@ if __name__ == "__main__":
                 lane = _lane(value)
             else:
                 lanes = _lane(value)
-    print(json.dumps(plan(os.path.join(args[0] if args else ROOT, "Claude", "relay"), worker=who,
-                          lane=lane, lanes=lanes)))
+    out = plan(os.path.join(args[0] if args else ROOT, "Claude", "relay"), worker=who,
+               lane=lane, lanes=lanes)
+    try:   # T-219: the Architecture page sees the hand-out planner > orchestrator > relay > worker (once per package)
+        import package_events
+        for _n in out.get("start", []) + ([out["run_now"]] if out.get("run_now") else []):
+            package_events.emit(os.path.join(args[0] if args else ROOT, "Claude"), "assigned", num(_n), who)
+    except Exception:
+        pass
+    print(json.dumps(out))

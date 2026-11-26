@@ -187,7 +187,7 @@ def _call_track(req, headers):
     meta = req.get("metadata") if isinstance(req, dict) and isinstance(req.get("metadata"), dict) else {}
     key = (headers.get("X-Package-ID") or headers.get("x-package-id") or headers.get("X-Session-ID") or
            headers.get("x-session-id") or meta.get("package_id") or meta.get("session_id") or
-           meta.get("task_id") or meta.get("track") or "")
+           meta.get("task_id") or meta.get("track") or os.environ.get("DREAM_PACKAGE_ID") or "")
     key = str(key).strip()
     if re.match(r"^T-\d+$", key, re.I):
         return "task-" + key.upper()
@@ -205,7 +205,7 @@ def record_call(req, headers, routed):
         meta = req.get("metadata") if isinstance(req, dict) and isinstance(req.get("metadata"), dict) else {}
         row = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
                "event": "router_call", "track": _call_track(req, headers),
-               "model": str(routed or "?")[:160], "agent": str(meta.get("agent") or "")[:80]}
+               "model": str(routed or "?")[:160], "agent": str(meta.get("agent") or os.environ.get("DREAM_AGENT") or "")[:80]}
         with open(p, "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(row, separators=(",", ":"), sort_keys=True) + "\n")
     except (OSError, TypeError, ValueError):
