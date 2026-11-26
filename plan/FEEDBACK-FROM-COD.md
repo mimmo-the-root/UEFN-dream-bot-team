@@ -76,3 +76,4 @@ DECISION OpenCode pkg-352: check_edges scans inbox/later/running and calls an af
 COMMITTED pkg-352 r1/pkg-352 ebbf957 tests 248/248
 DECISION: pkg-396 T-174 already fully met by pkg-373/385 (Claude/mcp-scripts 5 async scripts, tools/mcp_script.py, tests/test_mcp_scripts.py 14 PASS fake execute_tool, <=20 rows); no new code, tests 252/252.
 COMMITTED pkg-396 r1/pkg-396 3577504 tests 252/252
+COMMITTED pkg-398 r1/pkg-398 8ca2d3a tests 272/272
