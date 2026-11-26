@@ -86,3 +86,5 @@ DECISION pkg-408: T1/T2 always use the free route; T3 uses the paid plan only wh
 DECISION pkg-408: model choice is per package and survives restarts through logs/router-assignments.json while the model stays healthy; parallel starts rotate over healthy providers and skip providers already running, but a 429 is skipped only until its next_test reset and is not marked failed by the router.
 DECISION pkg-408: a selected model reaches the command only through the explicit {model} placeholder (as --model provider/model); the plan provider is the paid CLI itself and gets no --model flag, so legacy/fake commands without the placeholder run exactly as before.
 COMMITTED pkg-408 r1/pkg-408 ce732964db71a5c5e07fc9d0d0afbcac95fa57ba tests 292/292
+COMMITTED pkg-419 r1/pkg-419 3c4f36e7dcd5b9c30feab99891b0c14ced38448c tests 303/303
+COMMITTED pkg-436 r1/pkg-436-report 2f54c0b73c134d46c972b3d5abcbaf98d10da4d7 tests 303/303
