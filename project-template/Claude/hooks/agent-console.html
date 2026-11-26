@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- kit-console-rev: 11 -->
+<!-- kit-console-rev: 12 -->
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -459,6 +459,22 @@ p,.hint,.desc,.sub{max-width:65ch;}
 .top nav,.view-switch,.vs{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:2px!important;max-width:100%!important;border-radius:16px!important}
 body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a.on,body .top nav a.on{padding:5px 12px!important;font-size:10px!important;letter-spacing:.5px!important;min-height:0!important}
 </style>
+<style id="kit-console-palette-look">
+:root[data-console-palette="light"]{color-scheme:light;accent-color:#0b7285}
+:root[data-console-palette="dark"]{color-scheme:dark;accent-color:#8b7cf6}
+:root[data-console-palette="contrast"]{color-scheme:dark;accent-color:#00ffff}
+</style>
+<script id="kit-console-language">
+(function(){
+ var lang=document.documentElement.getAttribute("data-console-language")||"en";
+ if(lang!=="it")return;
+ var M={"Console":"Console","Stats":"Statistiche","Roadmap":"Piano","Flow":"Flusso","Knowledge":"Conoscenze","What's new":"Novità","Score":"Punteggio","Models":"Modelli","Settings":"Impostazioni","All commands":"Tutti i comandi","Commands here:":"Comandi qui:","Island:":"Isola:","Nothing here.":"Niente qui.","Nothing waiting here.":"Niente in attesa.","Approve":"Approva","Reject":"Rifiuta","Prev":"Indietro","Next":"Avanti","All":"Tutti","page":"pagina","of":"di","in the list":"nell'elenco"};
+ function walk(n){if(n.nodeType===3){var t=n.nodeValue;if(!t||!t.trim())return;var r=t.trim();if(Object.prototype.hasOwnProperty.call(M,r))n.nodeValue=t.replace(r,M[r]);return;}if(n.nodeType!==1)return;if(n.nodeName==="SCRIPT"||n.nodeName==="STYLE")return;for(var i=0,c=n.childNodes;i<c.length;i++)walk(c[i]);}
+ function apply(){walk(document.body);}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply);else apply();
+ setTimeout(apply,1200);
+})();
+</script>
 </head>
 <body>
 <div class="wrap">

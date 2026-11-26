@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- kit-console-rev: 12 -->
+<!-- kit-console-rev: 13 -->
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -78,6 +78,22 @@ p,.hint,.desc,.sub{max-width:65ch;}
 .top nav,.view-switch,.vs{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:2px!important;max-width:100%!important;border-radius:16px!important}
 body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a.on,body .top nav a.on{padding:5px 12px!important;font-size:10px!important;letter-spacing:.5px!important;min-height:0!important}
 </style>
+<style id="kit-console-palette-look">
+:root[data-console-palette="light"]{color-scheme:light;accent-color:#0b7285}
+:root[data-console-palette="dark"]{color-scheme:dark;accent-color:#8b7cf6}
+:root[data-console-palette="contrast"]{color-scheme:dark;accent-color:#00ffff}
+</style>
+<script id="kit-console-language">
+(function(){
+ var lang=document.documentElement.getAttribute("data-console-language")||"en";
+ if(lang!=="it")return;
+ var M={"Console":"Console","Stats":"Statistiche","Roadmap":"Piano","Flow":"Flusso","Knowledge":"Conoscenze","What's new":"Novità","Score":"Punteggio","Models":"Modelli","Settings":"Impostazioni","All commands":"Tutti i comandi","Commands here:":"Comandi qui:","Island:":"Isola:","Nothing here.":"Niente qui.","Nothing waiting here.":"Niente in attesa.","Approve":"Approva","Reject":"Rifiuta","Prev":"Indietro","Next":"Avanti","All":"Tutti","page":"pagina","of":"di","in the list":"nell'elenco"};
+ function walk(n){if(n.nodeType===3){var t=n.nodeValue;if(!t||!t.trim())return;var r=t.trim();if(Object.prototype.hasOwnProperty.call(M,r))n.nodeValue=t.replace(r,M[r]);return;}if(n.nodeType!==1)return;if(n.nodeName==="SCRIPT"||n.nodeName==="STYLE")return;for(var i=0,c=n.childNodes;i<c.length;i++)walk(c[i]);}
+ function apply(){walk(document.body);}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply);else apply();
+ setTimeout(apply,1200);
+})();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -410,7 +426,7 @@ function editWording(g, id){
 /* Patterns list: filtered + paginated so it stays readable and light as it grows (v1.88.1).
    Default view "Relevant" hides official reference lessons nobody has tested yet (0 support, 0 against):
    they are the kit's starting knowledge, one click away under "Reference", not noise. */
-var _KCS = (window.__KIT_CONSOLE_SETTINGS && window.__KIT_CONSOLE_SETTINGS.console) || {}; var PG = {page:0, filter:"relevant", q:"", size:Math.max(5, Math.min(200, parseInt(_KCS.page_size,10)||8))};
+var _KCS = (window.__KIT_CONSOLE_SETTINGS && window.__KIT_CONSOLE_SETTINGS.console) || {}; var PGSIZE=Math.max(5, Math.min(200, parseInt(_KCS.page_size,10)||5)); var CAP=Math.max(20,PGSIZE); var PG = {page:0, filter:"relevant", q:"", size:PGSIZE};
 var TIER_ORDER = {contested:0, proven:1, confirmed:2, hypothesis:3, reference:4};
 function ptier(p){ return p.status === "contested" ? "contested" : p.tier; }
 function untestedRef(p){ return p.tier === "reference" && !(p.support || 0) && !(p.against || 0) && p.status !== "contested"; }
@@ -730,10 +746,10 @@ function renderKit(){
   '<div class="khc"><div class="k">Lesson confidence</div><div class="n">'+t.patterns+' <small>lesson'+(t.patterns===1?"":"s")+'</small></div>'+stack(t)+'<div class="s">'+esc(counts(t))+'</div></div>'+
   '<div class="khc"><div class="k">Used by coder — last 7 days</div><div class="n">'+SD.usage_week_total+' <small>consultation'+(SD.usage_week_total===1?"":"s")+'</small></div><div class="kspark">'+SD.usage_week.map(function(v){return '<i style="height:'+Math.max(8,Math.round(100*v/mx))+'%"></i>';}).join("")+'</div><div class="s">'+(SD.privacy.checked?(SD.privacy.ok?'<span style="color:var(--green)">✓ privacy check passed</span>':'<span style="color:var(--red)">✗ privacy check FAILED</span>'):'privacy check not run yet')+' · '+SD.never_used+' genre'+(SD.never_used===1?"":"s")+' never used</div></div>';
  var GM=stMaps(),gsr=((SD&&SD.genres)||[]).map(function(g){return [g,skillSt(GM,g)];}),gl=gsr.filter(function(x){return GF==="all"||(GF.indexOf("st:")===0&&x[1].st===GF.slice(3));}),gitems=gsr.map(function(x){return {kind:"skill",key:x[0].slug,st:x[1].st};});
- var _gp=Math.max(0,Math.ceil(gl.length/5)-1);if(GPAGE>_gp)GPAGE=_gp;
+ var _gp=Math.max(0,Math.ceil(gl.length/PGSIZE)-1);if(GPAGE>_gp)GPAGE=_gp;
  var cur=(LD&&LD.genre_state&&LD.genre_state.genre)||"";
  $("kGenres").innerHTML='<div class="kcard"><div class="klabel">Genre skills — what the kit has learned</div><div class="kfilters" id="gfbar">'+fil("gf",GF,[["all","All",gsr.length]].concat(stFilters("st",GF,gitems)))+'<span class="grow"></span>'+bulkBtns()+'</div><table class="ktable"><tr><th>Genre</th><th>Maps</th><th>Lessons</th><th>State</th><th></th><th>Used by coder</th></tr>'+
-  gl.slice(GPAGE*5,GPAGE*5+5).map(function(gx){var g=gx[0],gs=gx[1],n=g.patterns.length;return '<tr'+(g.slug===cur?' style="background:rgba(185,139,255,.07)"':'')+'><td><b>'+esc(g.slug)+'</b>'+(g.variants.filter(function(v){return v!=="*";}).length?'<div style="font-size:10px;color:var(--dim)">types: '+esc(g.variants.filter(function(v){return v!=="*";}).join(", "))+'</div>':'')+'<div style="font-size:10px;color:var(--dim)">'+(g.last_learned?"updated "+esc(ago(g.last_learned)):"no maps yet")+'</div></td><td>'+g.maps+'</td><td>'+(n?stack(g.counts)+'<div style="font-size:10px;color:var(--dim)">'+esc(counts(g.counts))+'</div>':'<span style="color:var(--dim)">— nothing learned yet</span>')+'</td><td>'+stChip(gs,GM.m.mt)+'</td><td class="kact">'+stBtns(gs,"skill",g.slug)+'</td><td>'+(g.consulted?g.consulted+"×":"—")+'</td></tr>';}).join("")+'</table>'+(gl.length>5?'<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><button class="kbtn" id="gPrev"'+(GPAGE?'':' disabled')+'>Prev</button><span class="ksub">page '+(GPAGE+1)+' of '+Math.ceil(gl.length/5)+'</span><button class="kbtn" id="gNext"'+((GPAGE+1)*5<gl.length?'':' disabled')+'>Next</button></div>':'')+'</div>';
+  gl.slice(GPAGE*PGSIZE,GPAGE*PGSIZE+PGSIZE).map(function(gx){var g=gx[0],gs=gx[1],n=g.patterns.length;return '<tr'+(g.slug===cur?' style="background:rgba(185,139,255,.07)"':'')+'><td><b>'+esc(g.slug)+'</b>'+(g.variants.filter(function(v){return v!=="*";}).length?'<div style="font-size:10px;color:var(--dim)">types: '+esc(g.variants.filter(function(v){return v!=="*";}).join(", "))+'</div>':'')+'<div style="font-size:10px;color:var(--dim)">'+(g.last_learned?"updated "+esc(ago(g.last_learned)):"no maps yet")+'</div></td><td>'+g.maps+'</td><td>'+(n?stack(g.counts)+'<div style="font-size:10px;color:var(--dim)">'+esc(counts(g.counts))+'</div>':'<span style="color:var(--dim)">— nothing learned yet</span>')+'</td><td>'+stChip(gs,GM.m.mt)+'</td><td class="kact">'+stBtns(gs,"skill",g.slug)+'</td><td>'+(g.consulted?g.consulted+"×":"—")+'</td></tr>';}).join("")+'</table>'+(gl.length>PGSIZE?'<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><button class="kbtn" id="gPrev"'+(GPAGE?'':' disabled')+'>Prev</button><span class="ksub">page '+(GPAGE+1)+' of '+Math.ceil(gl.length/PGSIZE)+'</span><button class="kbtn" id="gNext"'+((GPAGE+1)*PGSIZE<gl.length?'':' disabled')+'>Next</button></div>':'')+'</div>';
  bindCommon($("gfbar"),renderKit);bindKp($("kGenres"),function(){return gl.map(function(x){return {kind:"skill",key:x[0].slug,st:x[1].st};});});
  var gp=$("gPrev"),gn=$("gNext");if(gp)gp.onclick=function(){GPAGE--;renderKit();};if(gn)gn.onclick=function(){GPAGE++;renderKit();};
  var other=SD.pending.filter(function(p){return p.kind==="pack_update"||p.genre!==cur;});
@@ -824,7 +840,7 @@ var SECS=["run-loop","architecture","devices","progression","death-strategies","
 function chipB(t,c){return '<span class="kchip2 '+(c||"")+'">'+esc(t)+'</span>';}
 function rg(p,col,txt,size){p=Math.max(0,Math.min(100,Math.round(p)||0));var C=2*Math.PI*26,cl={green:"#39ff88",amber:"#ffb454",violet:"#b98bff",blue:"#4d8dff",red:"#ff5c5c",gray:"#8fa5c0"}[col]||"#4d8dff";
  return '<svg class="rg" viewBox="0 0 64 64"'+(size?' style="width:'+size+'px;height:'+size+'px"':'')+'><circle cx="32" cy="32" r="26" fill="none" stroke="#1d2b47" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="'+cl+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*p/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 32 32)"/><text x="32" y="33">'+(txt==null?p+"%":esc(txt))+'</text></svg>';}
-function pgr(id,pg,n,per){per=per||5;var pages=Math.max(1,Math.ceil(n/per));return n>per?'<div class="kpager"><button class="kbtn" data-pg="'+id+'" data-d="-1"'+(pg?'':' disabled')+'>Prev</button><span>page '+(pg+1)+' of '+pages+' &middot; '+n+' in the list</span><button class="kbtn" data-pg="'+id+'" data-d="1"'+((pg+1)*per<n?'':' disabled')+'>Next</button></div>':'<div class="kpager"><span>'+n+' in the list</span></div>';}
+function pgr(id,pg,n,per){per=per||PGSIZE;var pages=Math.max(1,Math.ceil(n/per));return n>per?'<div class="kpager"><button class="kbtn" data-pg="'+id+'" data-d="-1"'+(pg?'':' disabled')+'>Prev</button><span>page '+(pg+1)+' of '+pages+' &middot; '+n+' in the list</span><button class="kbtn" data-pg="'+id+'" data-d="1"'+((pg+1)*per<n?'':' disabled')+'>Next</button></div>':'<div class="kpager"><span>'+n+' in the list</span></div>';}
 function fil(id,cur,opts){return opts.map(function(o){return '<button class="kf'+(cur===o[0]?" on":"")+'" data-f="'+id+'" data-v="'+o[0]+'">'+esc(o[1])+(o[2]!=null?' '+o[2]:'')+'</button>';}).join("");}
 function inboxL(){return (RI&&RI.pending)||[];}
 function lessonsP(){return (SD&&SD.pending||[]).filter(function(p){return p.kind!=="pack_update";});}
@@ -937,13 +953,13 @@ function renderApprove(){
  var box=$("kQApprove");if(!box)return;if(!SD||SD.error){box.innerHTML='<div class="kempty">Reading…</div>';return;}
  var all=approveRows(),cnt=function(k){return all.filter(function(r){return r.k===k;}).length;};
  var list=all.filter(function(r){return AF==="all"||(AF==="les"&&r.k==="les")||(AF==="pack"&&r.k==="pack")||(AF==="rin"&&r.k==="rin")||(AF==="fab"&&r.k==="fab");});
- var pg=Math.min(APG,Math.max(0,Math.ceil(list.length/5)-1));APG=pg;
+ var pg=Math.min(APG,Math.max(0,Math.ceil(list.length/PGSIZE)-1));APG=pg;
  var bulk=list.filter(function(r){return r.k==="rin"||r.k==="fab"||(r.k==="les"&&r.p.kind!=="contradiction")||(r.k==="pack"&&!(r.p.conflicts||[]).length);});  /* a pack with a conflict is reviewed by hand */
  var h='<div class="kfilters">'+fil("af",AF,[["all","All",all.length],["les","My lessons",cnt("les")],["rin","Community recipes",cnt("rin")],["pack","Community lesson packs",cnt("pack")]].concat(isFab()||cnt("fab")?[["fab","Fab lessons",cnt("fab")]]:[]))+
   '<span class="grow"></span>'+(bulk.length>1?'<button class="kbtn ok" id="kApprAll">&#10003; Approve all '+bulk.length+'</button>':'')+'<span id="kApprMsg" class="ksub"></span></div>';
  h+='<table class="ktable"><tr><th>What</th><th>Text</th><th>Where from</th><th></th></tr>';
  if(!list.length)h+='<tr><td colspan="4" class="kempty">Nothing waiting here. Lessons appear after a playtest or when the agent learns a map or a Fab product; recipes arrive with kit updates or from the community. Nothing is used until you approve it, and an approved item leaves this list.</td></tr>';
- list.slice(pg*5,pg*5+5).forEach(function(r,i){var id=pg*5+i;
+ list.slice(pg*PGSIZE,pg*PGSIZE+PGSIZE).forEach(function(r,i){var id=pg*PGSIZE+i;
   if(r.k==="les"){var p=r.p,con=p.kind==="contradiction";
    h+='<tr><td>'+chipB(con?"Contradiction":"Lesson",con?"r":"b")+'</td><td id="say-'+esc(p.id)+'">'+esc(p.say)+'<div class="ksub">'+esc((p.tasks||[]).join(", "))+'</div></td><td class="ksub">my work: '+esc(p.map_name||"")+'<br>skill '+esc(p.genre)+' / '+esc(p.variant||"")+'</td><td class="kact"><button class="kbtn ok" data-ls="approve" data-g="'+esc(p.genre)+'" data-id="'+esc(p.id)+'">'+(con?"Mark contested":"Approve")+'</button>'+(p.kind==="new_pattern"?'<button class="kbtn" data-ls="edit" data-g="'+esc(p.genre)+'" data-id="'+esc(p.id)+'">Edit</button>':'')+'<button class="kbtn no" data-ls="reject" data-g="'+esc(p.genre)+'" data-id="'+esc(p.id)+'">Reject</button><div class="kerr" id="err-'+esc(p.id)+'"></div></td></tr>';}
   else if(r.k==="pack"){var p2=r.p,nn=(p2.new||[]).length,kn=(p2.known||[]).length,cf=(p2.conflicts||[]).length;
@@ -985,7 +1001,7 @@ function renderShare(){
  var m=shareModel(),rows=m.rows.filter(function(x){return (SK==="all"||x.kind===SK)&&(SF==="all"||(SF===x.st));});
  var order={ready:0,collected:1,done:2,"private":3};rows.sort(function(a,b){return order[a.st]-order[b.st];});
  var c=function(f){return m.rows.filter(function(x){return f(x);}).length;};
- var pg=Math.min(SPG,Math.max(0,Math.ceil(rows.length/5)-1));SPG=pg;
+ var pg=Math.min(SPG,Math.max(0,Math.ceil(rows.length/PGSIZE)-1));SPG=pg;
  var h='';
  if(!m.on)h+='<div class="knote">Contribute to the community is off, so nothing is offered to send. Turn it on in the Community tab.</div>';
  h+='<div id="kcResult"></div><div class="kfilters">'+fil("sf",SF,[["all","All",m.rows.length],["collected","Collected",c(function(x){return x.st==="collected";})],["ready","Ready",c(function(x){return x.st==="ready";})],["done","Shared",c(function(x){return x.st==="done";})],["private","Private",c(function(x){return x.st==="private";})],])+
@@ -993,7 +1009,7 @@ function renderShare(){
  h+='<table class="ktable"><tr><th>What</th><th>Text</th><th>State</th><th></th></tr>';
  if(!rows.length)h+='<tr><td colspan="4" class="kempty">Nothing here.</td></tr>';
  var chipSt={collected:["collected","d"],ready:[m.mt?"ready: next release":"ready to send","g"],done:["shared","b"],"private":["private","v"]};
- rows.slice(pg*5,pg*5+5).forEach(function(x){var st=(x.st==="done"&&x.done)?[x.done,"b"]:(chipSt[x.st]||["",""]),act="",txt="",what="";
+ rows.slice(pg*PGSIZE,pg*PGSIZE+PGSIZE).forEach(function(x){var st=(x.st==="done"&&x.done)?[x.done,"b"]:(chipSt[x.st]||["",""]),act="",txt="",what="";
   if(x.kind==="lesson"){var g=x.g,p=x.p;what=chipB("Lesson","b");txt=esc(p.statement)+'<div class="ksub">skill '+esc(g)+'</div>';
    if(x.why)txt+='<div class="ksub" style="color:var(--amber)">waiting: '+esc(x.why)+'</div>';
    act=(x.st==="ready"&&!m.mt?'<button class="kbtn ok" data-g="'+esc(g)+'" data-id="'+esc(p.id)+'">Contribute</button>':'')+stBtns(x,"lesson",p.id);}
@@ -1028,8 +1044,8 @@ function renderLessons(){
   '<span class="grow"></span>'+bulkBtns()+'<input id="lq" class="kq" type="search" placeholder="search&hellip;" value="'+esc(LQ)+'"></div></div><div id="lsTbl"></div>';
  var draw=function(){var q=LQ.trim().toLowerCase(),list=all.filter(function(x){var p=x[1],t=tier(p);return (LF==="all"||(LF==="relevant"&&t!=="reference")||(LF.indexOf("st:")===0&&x[2].st===LF.slice(3))||t===LF)&&(!q||(x[0]+" "+p.statement+" "+p.condition+" "+p.action+" "+p.variant).toLowerCase().indexOf(q)>=0);});
   var order={contested:0,proven:1,confirmed:2,hypothesis:3,reference:4};list.sort(function(a,b){return (order[tier(a[1])]-order[tier(b[1])])||((b[1].support||0)-(a[1].support||0));});
-  var pg=Math.min(LPG,Math.max(0,Math.ceil(list.length/5)-1));LPG=pg;
-  var h='<table class="ktable"><tr><th>Lesson</th><th>Skill</th><th>Confidence</th><th>Support</th><th>State</th><th></th></tr>'+(list.length?list.slice(pg*5,pg*5+5).map(function(x){var p=x[1],r=x[2];return '<tr><td>'+esc(p.statement)+'<div class="ksub">['+esc(p.variant)+'] when '+esc(String(p.condition||"").replace(/^when\s+/i,""))+' &rarr; '+esc(p.action)+'</div></td><td>'+esc(x[0])+'</td><td>'+tierPill(p)+'</td><td class="ksub">'+(p.support||0)+' for'+(p.against?' &middot; '+p.against+' against':'')+(p.community_support?' &middot; community '+p.community_support:'')+'</td><td>'+stChip(r,M.m.mt)+'</td><td class="kact">'+stBtns(r,"lesson",p.id)+'</td></tr>';}).join(""):'<tr><td colspan="6" class="kempty">'+(all.length?"Nothing matches this filter.":"No approved lessons yet.")+'</td></tr>')+'</table>'+pgr("lp",pg,list.length);
+  var pg=Math.min(LPG,Math.max(0,Math.ceil(list.length/PGSIZE)-1));LPG=pg;
+  var h='<table class="ktable"><tr><th>Lesson</th><th>Skill</th><th>Confidence</th><th>Support</th><th>State</th><th></th></tr>'+(list.length?list.slice(pg*PGSIZE,pg*PGSIZE+PGSIZE).map(function(x){var p=x[1],r=x[2];return '<tr><td>'+esc(p.statement)+'<div class="ksub">['+esc(p.variant)+'] when '+esc(String(p.condition||"").replace(/^when\s+/i,""))+' &rarr; '+esc(p.action)+'</div></td><td>'+esc(x[0])+'</td><td>'+tierPill(p)+'</td><td class="ksub">'+(p.support||0)+' for'+(p.against?' &middot; '+p.against+' against':'')+(p.community_support?' &middot; community '+p.community_support:'')+'</td><td>'+stChip(r,M.m.mt)+'</td><td class="kact">'+stBtns(r,"lesson",p.id)+'</td></tr>';}).join(""):'<tr><td colspan="6" class="kempty">'+(all.length?"Nothing matches this filter.":"No approved lessons yet.")+'</td></tr>')+'</table>'+pgr("lp",pg,list.length);
   $("lsTbl").innerHTML=h;bindCommon($("lsTbl"),draw);bindKp($("lsTbl"),function(){return list.map(function(x){return {kind:"lesson",key:x[1].id,st:x[2].st};});});};
  draw();bindCommon($("lfbar"),renderLessons);bindKp(box,function(){var q=LQ.trim().toLowerCase();return all.filter(function(x){var p=x[1],t=tier(p);return (LF==="all"||(LF==="relevant"&&t!=="reference")||(LF.indexOf("st:")===0&&x[2].st===LF.slice(3))||t===LF)&&(!q||(x[0]+" "+p.statement+" "+p.condition+" "+p.action+" "+p.variant).toLowerCase().indexOf(q)>=0);}).map(function(x){return {kind:"lesson",key:x[1].id,st:x[2].st};});});
  $("lq").oninput=function(){LQ=this.value;LPG=0;draw();};
@@ -1045,9 +1061,9 @@ function renderRecipes(){
  var draw=function(){var q=RQ.trim().toLowerCase(),filtered=RF!=="all"||q;
   var list=all.filter(match);
   list=list.map(function(r,i){return [r,i];}).sort(function(x,y){return (y[0][0].added||"").localeCompare(x[0][0].added||"")||x[1]-y[1];}).map(function(x){return x[0];});
-  var total=list.length;if(!filtered)list=list.slice(0,20);
-  var pg=Math.min(RPAGE,Math.max(0,Math.ceil(list.length/5)-1));RPAGE=pg;
-  var h='<table class="ktable"><tr><th>Recipe</th><th>Skill</th><th>State</th><th>Steps</th><th>Used in</th><th></th></tr>'+(list.length?list.slice(pg*5,pg*5+5).map(function(x){var r=x[0];return '<tr><td><b>'+esc(r.name)+'</b>'+(r.use?'<div class="ksub">'+esc(r.use)+'</div>':'')+'<div class="ksub">'+(r.kind?esc(r.kind)+" &middot; ":"")+(r.parent?"starts from "+esc(r.parent)+" &middot; ":"")+(r.source==="yours"?(r.tier==="confirmed"?"confirmed":"hypothesis: used by the agents, confirmed when a second project uses it"):"")+(r.added?" &middot; "+esc(r.added):"")+'</div></td><td>'+esc(r.skill)+'</td><td>'+stChip(x[1],M.m.mt)+'</td><td>'+r.steps+'</td><td>'+r.maps+' project(s)</td><td class="kact">'+(r.source==="yours"?stBtns(x[1],"recipe",r.name,r.skill,r.name):"")+'</td></tr>';}).join(""):'<tr><td colspan="6" class="kempty">'+(all.length?"Nothing matches.":"No recipes yet: the kit prepares them from your Verse code.")+'</td></tr>')+'</table>'+pgr("rp",pg,list.length)+(!filtered&&total>20?'<div class="ksub">latest 20 of '+total+' &middot; use the filters or the search to see the others</div>':'');
+  var total=list.length;if(!filtered)list=list.slice(0,CAP);
+  var pg=Math.min(RPAGE,Math.max(0,Math.ceil(list.length/PGSIZE)-1));RPAGE=pg;
+  var h='<table class="ktable"><tr><th>Recipe</th><th>Skill</th><th>State</th><th>Steps</th><th>Used in</th><th></th></tr>'+(list.length?list.slice(pg*PGSIZE,pg*PGSIZE+PGSIZE).map(function(x){var r=x[0];return '<tr><td><b>'+esc(r.name)+'</b>'+(r.use?'<div class="ksub">'+esc(r.use)+'</div>':'')+'<div class="ksub">'+(r.kind?esc(r.kind)+" &middot; ":"")+(r.parent?"starts from "+esc(r.parent)+" &middot; ":"")+(r.source==="yours"?(r.tier==="confirmed"?"confirmed":"hypothesis: used by the agents, confirmed when a second project uses it"):"")+(r.added?" &middot; "+esc(r.added):"")+'</div></td><td>'+esc(r.skill)+'</td><td>'+stChip(x[1],M.m.mt)+'</td><td>'+r.steps+'</td><td>'+r.maps+' project(s)</td><td class="kact">'+(r.source==="yours"?stBtns(x[1],"recipe",r.name,r.skill,r.name):"")+'</td></tr>';}).join(""):'<tr><td colspan="6" class="kempty">'+(all.length?"Nothing matches.":"No recipes yet: the kit prepares them from your Verse code.")+'</td></tr>')+'</table>'+pgr("rp",pg,list.length)+(!filtered&&total>CAP?'<div class="ksub">latest '+CAP+' of '+total+' &middot; use the filters or the search to see the others</div>':'');
   $("rcTbl").innerHTML=h;bindCommon($("rcTbl"),draw);bindKp($("rcTbl"),function(){return all.filter(match).filter(function(x){return x[0].source==="yours";}).map(function(x){return {kind:"recipe",skill:x[0].skill,name:x[0].name,key:x[0].name,st:x[1].st};});});};
  draw();bindCommon($("rfbar"),renderRecipes);bindKp(box,function(){return all.filter(match).filter(function(x){return x[0].source==="yours";}).map(function(x){return {kind:"recipe",skill:x[0].skill,name:x[0].name,key:x[0].name,st:x[1].st};});});$("rq").oninput=function(){RQ=this.value;RPAGE=0;draw();};
 }
@@ -1057,8 +1073,8 @@ function renderMaps(){
  var all=SD.projects||[],cur=(SD.current_project||window.__kitProject||"").toLowerCase();
  box.innerHTML='<div class="kfilters" id="mfbar">'+fil("mf",MF,[["all","All",all.length],["map","Maps",all.filter(function(p){return p.kind==="map";}).length],["fab","Fab products",all.filter(function(p){return p.kind==="fab";}).length]])+'<span class="grow"></span><input id="mq" class="kq" type="search" placeholder="search&hellip;" value="'+esc(MQ)+'"></div><div id="mpTbl"></div><div class="khint">Every project the kit has learned from or is learning from. A map teaches lessons, a blueprint and recipes; a Fab product teaches recipes and the how-to of its editor work. The bar is how much of the learning is done.</div>';
  var draw=function(){var q=MQ.trim().toLowerCase(),list=all.slice().sort(function(x,y){var mx=x.name.toLowerCase()===cur,my=y.name.toLowerCase()===cur;return mx!==my?(mx?-1:1):x.name.toLowerCase().localeCompare(y.name.toLowerCase());}).filter(function(p){return (MF==="all"||p.kind===MF)&&(!q||(p.name+" "+p.genre).toLowerCase().indexOf(q)>=0);});
-  var pg=Math.min(MPG,Math.max(0,Math.ceil(list.length/5)-1));MPG=pg;
-  $("mpTbl").innerHTML='<table class="ktable"><tr><th>Project</th><th>Type</th><th>Skill</th><th>Lessons</th><th>Recipes</th><th>Learning</th></tr>'+(list.length?list.slice(pg*5,pg*5+5).map(function(p){var me=p.name.toLowerCase()===cur;return '<tr'+(me?' class="kme"':'')+'><td><b>'+esc(p.name)+'</b>'+(me?' '+chipB("this one","a"):'')+(p.first_seen?'<div class="ksub">first seen '+esc(p.first_seen)+'</div>':'')+'</td><td>'+chipB(p.kind==="fab"?"Fab product":"map",p.kind==="fab"?"v":"b")+'</td><td>'+((p.skills&&p.skills.length)?p.skills.map(function(x){return esc(x);}).join(", "):(p.genre?esc(p.genre):'<span class="ksub">nothing learned yet</span>'))+'</td><td>'+p.lessons+'</td><td>'+p.recipes+'</td><td style="min-width:120px"><div class="pbar" style="margin:2px 0"><i style="width:'+p.pct+'%;background:'+(p.pct>=100?'var(--green)':'var(--amber)')+'"></i></div><div class="ksub">'+p.pct+'%</div></td></tr>';}).join(""):'<tr><td colspan="6" class="kempty">'+(all.length?"Nothing matches.":"No project yet.")+'</td></tr>')+'</table>'+pgr("mp",pg,list.length);
+  var pg=Math.min(MPG,Math.max(0,Math.ceil(list.length/PGSIZE)-1));MPG=pg;
+  $("mpTbl").innerHTML='<table class="ktable"><tr><th>Project</th><th>Type</th><th>Skill</th><th>Lessons</th><th>Recipes</th><th>Learning</th></tr>'+(list.length?list.slice(pg*PGSIZE,pg*PGSIZE+PGSIZE).map(function(p){var me=p.name.toLowerCase()===cur;return '<tr'+(me?' class="kme"':'')+'><td><b>'+esc(p.name)+'</b>'+(me?' '+chipB("this one","a"):'')+(p.first_seen?'<div class="ksub">first seen '+esc(p.first_seen)+'</div>':'')+'</td><td>'+chipB(p.kind==="fab"?"Fab product":"map",p.kind==="fab"?"v":"b")+'</td><td>'+((p.skills&&p.skills.length)?p.skills.map(function(x){return esc(x);}).join(", "):(p.genre?esc(p.genre):'<span class="ksub">nothing learned yet</span>'))+'</td><td>'+p.lessons+'</td><td>'+p.recipes+'</td><td style="min-width:120px"><div class="pbar" style="margin:2px 0"><i style="width:'+p.pct+'%;background:'+(p.pct>=100?'var(--green)':'var(--amber)')+'"></i></div><div class="ksub">'+p.pct+'%</div></td></tr>';}).join(""):'<tr><td colspan="6" class="kempty">'+(all.length?"Nothing matches.":"No project yet.")+'</td></tr>')+'</table>'+pgr("mp",pg,list.length);
   bindCommon($("mpTbl"),draw);};
  draw();bindCommon($("mfbar"),renderMaps);$("mq").oninput=function(){MQ=this.value;MPG=0;draw();};
 }
