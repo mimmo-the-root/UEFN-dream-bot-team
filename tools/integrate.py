@@ -2,7 +2,7 @@
 """Auto-integrator: merge r1/* and r2/* branches into a target branch when the suite passes.
 
 Usage: python tools/integrate.py --repo REPO --target release/ibrido-0 [--lab LABDIR]
-       [--timeout 600] [--test-cmd "python tests/run_all.py"] [--dry-run] [--json]
+       [--timeout 600] [--batch N] [--test-cmd "python tests/run_all.py"] [--dry-run] [--json]
 
 For each local branch r1/* or r2/* with commits not in the target: temp detached worktree,
 merge --no-ff, run the test command, and only on a pass move the target to the merge commit.
@@ -406,6 +406,7 @@ def main(argv=None):
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--test-cmd", default="python tests/run_all.py")
     ap.add_argument("--min-pkg", type=int, default=0, help="only r*/pkg-N branches with N >= this number (older branches were integrated by hand)")
+    ap.add_argument("--batch", type=int, default=1, help="merge up to N branches in one worktree and run the suite once (default 1 = one branch at a time); a red batch is bisected")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--json", action="store_true")
     try:
@@ -427,8 +428,8 @@ def main(argv=None):
                               "results": results, "messages": msgs}, indent=2))
         return code
 
-    if args.timeout <= 0 or not os.path.isdir(repo) or git(repo, "rev-parse", "--git-dir").returncode != 0:
-        print("integrate: --repo must be a git repository and --timeout positive", file=sys.stderr)
+    if args.timeout <= 0 or args.batch < 1 or not os.path.isdir(repo) or git(repo, "rev-parse", "--git-dir").returncode != 0:
+        print("integrate: --repo must be a git repository, --timeout and --batch positive", file=sys.stderr)
         return 2
     if git(repo, "rev-parse", "--verify", "--quiet", "refs/heads/" + args.target).returncode != 0:
         print("integrate: target branch %s not found" % args.target, file=sys.stderr)
@@ -468,7 +469,175 @@ def main(argv=None):
         _LOCK_PATH[0] = None
 
 
+def advance_target(repo, target, sha, old, label):
+    """Move the target to sha (ff of the checked-out copy, else update-ref). Returns an error text or ""."""
+    holder = next((p for p, b in worktrees(repo) if b == target), None)
+    if holder:
+        if dirty(holder):
+            return "target %s is checked out in %s with local changes; not touched" % (target, holder)
+        f = git(holder, "merge", "--ff-only", sha)
+        if f.returncode != 0:
+            return "fast-forward of checked-out target failed: %s" % f.stderr.strip()[:200]
+        return ""
+    u = git(repo, "update-ref", "-m", "integrate %s" % label, "refs/heads/" + target, sha, old)
+    return "" if u.returncode == 0 else "update-ref failed: %s" % u.stderr.strip()[:200]
+
+
+def record_failure(repo, target, br, lab, reason, detail, log, short=""):
+    """Failure of one branch inside a batch, written exactly as integrate_one writes it."""
+    res = {"branch": br, "tip": out(repo, "rev-parse", "--short=9", br), "status": "failed", "sha": "", "reason": reason}
+    if isinstance(detail, (list, tuple)):
+        detail = " / ".join(detail)
+    if detail:
+        res["reason"] += " | STDERR: " + detail
+    if lab:
+        line = "%s | integrate | %s | %s (tip %s)" % (now(), br, reason, res["tip"])
+        if detail:
+            line += " | STDERR: " + detail
+        append_line(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md"), line)
+        if short:
+            set_status(lab, task_ids(repo, target, br), "In progress",
+                       "integration of %s failed: %s" % (short, reason[:80]), 80, "", log)
+            lint(lab, log)
+    return res
+
+
+class Batch:
+    """Merge a group in ONE temp worktree, run the suite once; on red split in two halves (bisect)."""
+
+    def __init__(self, repo, target, args, lab, log):
+        self.repo, self.target, self.args, self.lab, self.log = repo, target, args, lab, log
+        self.runs = 0
+        self.results = {}
+
+    def solve(self, group, red=None):
+        """red: (why, detail) when this exact group is already known to fail the suite (no rerun)."""
+        if not group:
+            return
+        if len(group) == 1:
+            br = group[0]
+            if red is None:
+                tip = out(self.repo, "rev-parse", "--short=9", br)
+                self.runs += 1
+                self.results[br] = integrate_one(self.repo, self.target, br, tip, self.args, self.lab, self.log)
+            else:
+                self.results[br] = record_failure(self.repo, self.target, br, self.lab, red[0], red[1], self.log, "batch")
+            return
+        if red is None:
+            red = self.try_group(group)
+            if red is None:
+                return
+            group = [b for b in group if b not in self.results]
+        if len(group) == 1:
+            return self.solve(group, red)
+        half = len(group) // 2
+        left, right = group[:half], group[half:]
+        self.solve(left)
+        # right on top of a fully merged left is the very tree that just failed: do not run it again
+        self.solve(right, red if all(self.results.get(b, {}).get("status") == "merged" for b in left) else None)
+
+    def try_group(self, group):
+        """Merge all, one suite run, advance on green. Returns None when settled, else (why, detail) of the red run."""
+        repo, target, args, lab, log = self.repo, self.target, self.args, self.lab, self.log
+        base = tempfile.mkdtemp(prefix="integrate-")
+        wt = os.path.join(base, "wt")
+        added = False
+        try:
+            old = out(repo, "rev-parse", target)
+            p = git(repo, "worktree", "add", "--detach", wt, target)
+            if p.returncode != 0:
+                for br in group:
+                    self.results[br] = record_failure(repo, target, br, lab, "worktree add failed: %s" % p.stderr.strip()[:200], "", log)
+                return None
+            added = True
+            ident = []
+            if not out(wt, "config", "user.name"):
+                ident += ["-c", "user.name=integrator"]
+            if not out(wt, "config", "user.email"):
+                ident += ["-c", "user.email=integrator@localhost"]
+            merged = {}
+            for br in group:
+                m = git(wt, *(ident + ["merge", "--no-ff", "-m", "Merge %s (auto-integrate)" % br, br]))
+                if m.returncode != 0:
+                    git(wt, "merge", "--abort")
+                    self.results[br] = record_failure(repo, target, br, lab, "merge failed: %s" % " ".join((m.stdout + m.stderr).split())[:200], "", log)
+                    continue
+                merged[br] = out(wt, "rev-parse", "HEAD")
+            if not merged:
+                return None
+            sha = out(wt, "rev-parse", "HEAD")
+            ids = {br: task_ids(repo, target, br) for br in merged}
+            for br in merged:
+                set_status(lab, ids[br], "In progress", "merged %s; suite running (batch)" % merged[br][:9], 80, "", log)
+            self.runs += 1
+            okk, why, detail = run_tests(args.test_cmd, wt, args.timeout)
+            if not okk:
+                if len(merged) == 1:
+                    br = next(iter(merged))
+                    self.results[br] = record_failure(repo, target, br, lab, why, detail, log, merged[br][:9])
+                    return None
+                return (why, detail)
+            err = advance_target(repo, target, sha, old, "batch of %d" % len(merged))
+            for br, msha in merged.items():
+                if err:
+                    self.results[br] = record_failure(repo, target, br, lab, err, "", log, msha[:9])
+                    continue
+                set_status(lab, ids[br], "Done", "merged %s, suite ok" % msha[:9], 100, "pass", log)
+                if lab:
+                    append_line(os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md"),
+                                "%s | PLANNER-AUTO: COMMITTED %s %s tests ok" % (now(), br, msha[:9]))
+                self.results[br] = {"branch": br, "tip": out(repo, "rev-parse", "--short=9", br),
+                                    "status": "merged", "sha": msha, "reason": ""}
+            lint(lab, log)
+            return None
+        finally:
+            if added:
+                git(repo, "worktree", "remove", "--force", wt)
+            shutil.rmtree(base, ignore_errors=True)
+            git(repo, "worktree", "prune")
+
+
+def oldest_first(repo, branches):
+    def key(b):
+        t = out(repo, "log", "-1", "--format=%ct", b)
+        return (int(t) if t.isdigit() else 0, b)
+    return sorted(branches, key=key)
+
+
+def run_batches(repo, args, lab, log, finish):
+    results, code, todo = [], 0, []
+    for br in oldest_first(repo, discover(repo, args.target, args.min_pkg)):
+        tip = out(repo, "rev-parse", "--short=9", br)
+        if already_failed(lab, br, tip):
+            results.append({"branch": br, "tip": tip, "status": "skipped", "sha": "",
+                            "reason": "already failed at this tip"})
+            log("skip %s: already failed at tip %s" % (br, tip))
+        else:
+            todo.append(br)
+    for i in range(0, len(todo), args.batch):
+        group = todo[i:i + args.batch]
+        t0 = time.time()
+        b = Batch(repo, args.target, args, lab, log)
+        b.solve(group)
+        for br in group:
+            r = b.results[br]
+            results.append(r)
+            if r["status"] == "merged":
+                log("merged %s -> %s %s" % (br, args.target, r["sha"][:9]))
+            else:
+                code = 1
+                log("FAILED %s: %s" % (br, r["reason"]))
+        n_ok = sum(b.results[br]["status"] == "merged" for br in group)
+        log("batch: branches=%s result=%d merged, %d failed suite_runs=%d minutes=%.1f" % (
+            ",".join(group), n_ok, len(group) - n_ok, b.runs, (time.time() - t0) / 60.0))
+    if not results:
+        log("nothing to integrate")
+    return finish(results, code)
+
+
 def run_all(repo, args, lab, log, finish):
+    if args.batch > 1 and not args.dry_run:
+        return run_batches(repo, args, lab, log, finish)
     results, code = [], 0
     for br in discover(repo, args.target, args.min_pkg):
         tip = out(repo, "rev-parse", "--short=9", br)
