@@ -417,41 +417,6 @@ def _get_agent_inuse_window(claude_dir):
     return 180
 
 STALL_ALERT_SECONDS = 600   # a worker silent this long while the roadmap still has work gets a red alert
-OPENCODE_HEARTBEAT_STALE_SECONDS = 600
-
-
-def opencode_heartbeat(claude_dir, now, window=OPENCODE_HEARTBEAT_STALE_SECONDS):
-    """Read relay/outbox/HEARTBEAT-opencode.md (state, last_poll, current) -> badge for the OpenCode node.
-    'running 450, 451' and 'working 451' both mean alive; an old last_poll is 'stale N min'."""
-    path = os.path.join(claude_dir, "relay", "outbox", "HEARTBEAT-opencode.md")
-    txt = _read(path)
-    if not txt.strip():
-        return {}
-    h = {}
-    for ln in txt.splitlines():
-        if ":" in ln:
-            k, v = ln.split(":", 1)
-            if re.match(r"^[a-z_]+$", k.strip()):
-                h[k.strip()] = v.strip()
-    m = re.match(r"^\s*(working|running|idle|paused|blocked|stopped)\b(.*)$", h.get("state", ""), re.I)
-    if not m:
-        return {}
-    state = m.group(1).lower()
-    ids = m.group(2).strip() or h.get("current", "")
-    t = _epoch_local(h.get("last_poll", "")) or 0
-    if not t:
-        try:
-            t = int(os.path.getmtime(path))
-        except OSError:
-            t = 0
-    age = max(0, int(now - t)) if t else 0
-    if age > window:
-        badge = "stale %d min" % (age // 60)
-    elif state in ("working", "running"):
-        badge = "working" + (" " + ids if ids else "")
-    else:
-        badge = state
-    return {"state": state, "ids": ids, "t": t, "age": age, "badge": badge}
 
 
 def activity_now(claude_dir, now, window=300):
@@ -629,9 +594,6 @@ def node_badges(claude_dir, reg, ev, now):
     if sk_live:
         b["skills"] += " · %d active now" % len(sk_live)
     b["opencode"] = ("working %s · %s" % (oc[0]["cmd"], oc[0]["model"].split("/")[-1][:24])) if oc else ""
-    hb = opencode_heartbeat(claude_dir, now)
-    if hb and not oc:
-        b["opencode"] = hb["badge"]
     if fr:
         b["free"] = "%d in use now" % len(fr)
     res = {}
@@ -655,10 +617,6 @@ def node_badges(claude_dir, reg, ev, now):
             res[w]["last"] = max(res[w].get("last", 0), pb)
             res[w]["active"] = True
             res[w]["alert"] = ""
-    if hb and hb["state"] in ("working", "running") and hb["age"] <= OPENCODE_HEARTBEAT_STALE_SECONDS:
-        res["opencode"]["last"] = max(res["opencode"].get("last", 0), hb["t"])
-        res["opencode"]["active"] = True
-        res["opencode"]["alert"] = ""
     # OpenCode in an interactive session writes no heartbeat file: its own storage (newest message, token counters) is the proof of work
     prog = opencode_last_progress(claude_dir)
     if prog:
