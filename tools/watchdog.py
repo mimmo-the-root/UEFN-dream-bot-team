@@ -22,9 +22,11 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import time
+import uuid
 
 try:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
@@ -65,6 +67,9 @@ DEFAULT_RUN_CMD = "claude -p {do}{loop} --permission-mode acceptEdits {model}"  
 DEFAULT_FREE_CMD = "opencode run {do}{loop} {model}"   # T-213: free route; T-218: with the selected free model when known
 LIMIT_RE = re.compile(r"usage limit reached|rate[ _-]?limit(?:ed| reached| exceeded)?|limit (?:will )?reset|you.ve hit your (?:usage )?limit|out of extra usage|429 too many", re.I)
 LIMIT_FALLBACK_MIN = 30   # DECISION: a limit message with no readable reset time holds paid starts for this long
+OC_FROZEN_MIN = 20
+OC_FAIL_LIMIT = 2
+OC_BRIEF_LINES = 20
 
 
 def now_str(t=None):
@@ -440,6 +445,100 @@ def requeue_abandoned(lab, now, st, rows, quiet_min, dry_run=False):
     return out
 
 
+def read_worker_states(lab):
+    """Worker states from relay/outbox/WORKERS.md (`opencode: down` means its lane may be taken over)."""
+    states = {}
+    for ln in read_text(os.path.join(lab, "relay", "outbox", "WORKERS.md")).splitlines():
+        m = re.match(r"^\s*([a-z_]+)\s*:\s*(up|down)\s*$", ln, re.I)
+        if m:
+            states[m.group(1).lower()] = m.group(2).lower()
+    return states
+
+
+def set_worker_state(lab, worker, state):
+    path = os.path.join(lab, "relay", "outbox", "WORKERS.md")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    lines = read_text(path).splitlines()
+    for i, ln in enumerate(lines):
+        if ln.strip().lower().startswith(worker.lower() + ":"):
+            lines[i] = "%s: %s" % (worker, state)
+            break
+    else:
+        lines.append("%s: %s" % (worker, state))
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+    os.replace(tmp, path)
+
+
+def oc_registry(lab, st):
+    """Who owns the current OpenCode wake: {worker, pid, session, log, cursor:{moved_at}}."""
+    reg = st.get("oc_wake") or {}
+    if not reg and relay_lease:
+        reg = relay_lease.read_lease(lab, "oc-wake")
+    return reg if str(reg.get("worker", "opencode")).lower() == "opencode" else {}
+
+
+def save_oc_registry(lab, st, reg):
+    st["oc_wake"] = reg
+    if relay_lease:
+        relay_lease._write_json(relay_lease.lease_path(lab, "oc-wake"), reg)
+
+
+def pid_is_alive(pid):
+    return bool(relay_lease and relay_lease.pid_alive(pid))
+
+
+def kill_owned_pid(pid, alive=None, killer=None):
+    """Terminate ONLY the pid recorded by our own wake; never a UEFN editor or a guessed process."""
+    if not isinstance(pid, int) or pid <= 0 or pid in (os.getpid(), os.getppid()):
+        return False
+    if (alive or pid_is_alive)(pid) is False:
+        return False
+    try:
+        if killer:
+            killer(pid)
+        else:
+            os.kill(pid, signal.SIGTERM)
+        return True
+    except Exception:
+        return False
+
+
+def log_brief(path, lines=OC_BRIEF_LINES):
+    tail = read_text(path).splitlines()[-lines:]
+    return "\n".join(tail)
+
+
+def wake_failed(lab, st, now, why):
+    """One failure is retried; the second marks OpenCode down, alerts once, and frees its parallel lane for Cod."""
+    st["oc_fail_streak"] = int(st.get("oc_fail_streak", 0) or 0) + 1
+    if st["oc_fail_streak"] < OC_FAIL_LIMIT:
+        return "opencode wake failed (%s), retry allowed" % why[:80]
+    set_worker_state(lab, "opencode", "down")
+    if now - float(st.get("oc_down_alert", 0) or 0) > 3600:
+        st["oc_down_alert"] = now
+        append(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md"),
+               "%s | watchdog | opencode wake failed twice (%s): marked down; Cod may take its parallel packages | "
+               "none, watchdog only reports | restart OpenCode and clear opencode: down in relay/outbox/WORKERS.md" % (now_str(now), why[:120]))
+    return "opencode DOWN after %d wake failures (%s)" % (OC_FAIL_LIMIT, why[:80])
+
+
+def requeue_oc_running(lab, now, reason):
+    """Requeue the OpenCode packages still in running/ so the fresh wake can pick one up."""
+    out = []
+    for name in list_pkgs(os.path.join(lab, "relay", "running")):
+        path = os.path.join(lab, "relay", "running", name)
+        if pkg_worker(path) != "opencode" or os.path.isfile(os.path.join(lab, "relay", "outbox", os.path.splitext(name)[0] + ".result.md")):
+            continue
+        if relay_lease:
+            out.append(relay_lease._requeue(lab, name, relay_lease.read_lease(lab, name), now, reason))
+        else:
+            os.replace(path, os.path.join(lab, "relay", "inbox", name))
+            out.append("requeued %s (%s)" % (os.path.splitext(name)[0], reason))
+    return out
+
+
 def beat_opencode(lab, storage=None):
     """While OpenCode has a package in relay/running, write one worker_heartbeat (provider, model, tokens read from OpenCode's own
     storage) into plan/telemetry/events.jsonl, so the Architecture page shows the model in use in real time. '' when nothing to do."""
@@ -449,23 +548,46 @@ def beat_opencode(lab, storage=None):
         import opencode_telemetry as ot
         if not running and time.time() - ot.collect(storage).get("last_ts", 0) > 900:   # no package of its own and no message for 15 min: nothing to report
             return ""
-        row = ot.beat(os.path.splitext(running[0])[0] if running else "(session)", storage, os.path.join(lab, "plan", "telemetry", "events.jsonl"))
+        row = ot.beat(os.path.splitext(running[0])[0] if running else "(session)", storage, os.path.join(lab, "plan", "telemetry", "events.jsonl"), source="watchdog")
         return "heartbeat opencode %s/%s" % (row.get("provider"), row.get("model"))
     except Exception as e:
         return "heartbeat opencode FAILED: %s" % str(e)[:80]
 
 
-def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run):
-    """OpenCode has no loop of its own once it ends a turn: when packages for it wait in inbox and its heartbeat file has not been
-    touched for idle_min minutes, start one non-interactive run. At most one wake per 15 minutes. Returns a log fragment or ''."""
+def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=None):
+    """Wake OpenCode, and replace only our OWN frozen wake. A live pid with a moving cursor is never woken twice.
+
+    T-236: the wake records pid/session/log in its lease and in watchdog-state.json. When the cursor has not
+    moved for 20 min the pid is killed (never a UEFN editor), its package requeued, and a fresh run starts with
+    the last 20 log lines. Two failures mark the worker down; relay_plan then gives its parallel packages to Cod."""
     if not oc_cmd:
         return ""
     inbox = [n for n in list_pkgs(os.path.join(lab, "relay", "inbox")) if pkg_worker(os.path.join(lab, "relay", "inbox", n)) == "opencode"]
     if not inbox:
         return ""
+    brief, replaced = "", ""
+    reg = oc_registry(lab, st)
+    if reg:
+        moved = float((reg.get("cursor") or {}).get("moved_at", reg.get("started_at", 0)) or 0)
+        frozen_min = (now - moved) / 60.0
+        live = bool(reg.get("pid")) and bool((alive or pid_is_alive)(reg["pid"]))
+        if live and frozen_min < OC_FROZEN_MIN:
+            return ""
+        if frozen_min >= OC_FROZEN_MIN:
+            if dry_run:
+                return "would replace frozen opencode pid %s (cursor %d min old)" % (reg.get("pid"), int(frozen_min))
+            brief = log_brief(reg.get("log", ""))
+            if live and not kill_owned_pid(reg["pid"], alive=alive, killer=killer):
+                return "opencode frozen pid %s could not be killed" % reg.get("pid")
+            save_oc_registry(lab, st, {})
+            parts = requeue_oc_running(lab, now, "frozen wake replaced")
+            replaced = "; ".join(parts)
+            inbox = [n for n in list_pkgs(os.path.join(lab, "relay", "inbox")) if pkg_worker(os.path.join(lab, "relay", "inbox", n)) == "opencode"]
+            if not inbox:
+                return "replaced frozen opencode wake pid %s; no package left to restart" % reg.get("pid")
     hb = mtime(os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md"))
     age = (now - hb) / 60.0 if hb else 9999.0
-    if age < idle_min or (now - float(st.get("oc_last_start", 0) or 0)) < 15 * 60:
+    if not brief and (age < idle_min or (now - float(st.get("oc_last_start", 0) or 0)) < 15 * 60):
         return ""
     p = plan_for(lab, "opencode")
     if p is not None and not (p.get("start") or p.get("run_now")):
@@ -473,30 +595,39 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run):
         if not dry_run:
             note_no_start(lab, now, st, "opencode", why)
         return "no opencode wake: relay_plan starts nothing (%s)" % why
-    argv = [tok.replace("{do}", OC_PROMPT) for tok in shlex.split(oc_cmd)]
-    if not shutil.which(argv[0]):
-        if now - float(st.get("oc_missing_logged", 0) or 0) > 3600:
-            st["oc_missing_logged"] = now
-            return "opencode wake: '%s' not found on PATH" % argv[0]
-        return ""
+    prompt = OC_PROMPT + ("\n\nLast %d lines of the replaced run:\n%s" % (OC_BRIEF_LINES, brief) if brief else "")
+    argv = [tok.replace("{do}", prompt) for tok in shlex.split(oc_cmd)]
     if dry_run:
-        return "would wake opencode (%d waiting, heartbeat %d min old)" % (len(inbox), min(int(age), 9999))
+        prefix = "would replace frozen opencode and wake" if brief else "would wake"
+        return "%s opencode (%d waiting, heartbeat %d min old)" % (prefix, len(inbox), min(int(age), 9999))
     try:
         os.makedirs(os.path.join(lab, "logs"), exist_ok=True)
-        out = open(os.path.join(lab, "logs", "opencode-run.log"), "a", encoding="utf-8", errors="replace")   # no console window: output goes here
+        log_path = os.path.join(lab, "logs", "opencode-run.log")
+        out = open(log_path, "a", encoding="utf-8", errors="replace")   # no console window: output goes here
         out.write("\n--- %s wake ---\n" % time.strftime("%Y-%m-%d %H:%M:%S"))
+        if brief:
+            out.write(brief + "\n")
         out.flush()
         kw = {"cwd": os.path.dirname(os.path.abspath(lab)), "stdin": subprocess.DEVNULL, "stdout": out, "stderr": subprocess.STDOUT}
         if os.name == "nt":
             kw["creationflags"] = 0x08000000 | 0x00000200   # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
         else:
             kw["start_new_session"] = True
-        subprocess.Popen(argv, **kw)
+        proc = subprocess.Popen(argv, **kw)
     except Exception as e:
-        return "opencode wake FAILED: %s" % str(e)[:100]
+        return wake_failed(lab, st, now, "spawn: %s" % str(e)[:90])
+    session = uuid.uuid4().hex[:12]
+    save_oc_registry(lab, st, {"worker": "opencode", "pid": proc.pid, "session": session,
+                               "log": log_path, "started_at": now, "attempt": int(st.get("oc_fail_streak", 0) or 0) + 1,
+                               "cursor": {"calls": 0, "commit": "", "moved_at": now}})
     st["oc_last_start"] = now
+    st["oc_fail_streak"] = 0
+    set_worker_state(lab, "opencode", "up")
     mode, why, _r, _d = budget_gate(lab, now)   # T-213: OpenCode is a free route; log what the governor said and which provider ran
-    return "woke opencode (%d waiting, heartbeat %d min old) provider=free:opencode budget=%s/%s" % (len(inbox), min(int(age), 9999), mode, why)
+    prefix = "replaced frozen wake and woke" if brief else "woke"
+    result = "%s opencode (%d waiting, heartbeat %d min old) pid=%s session=%s log=%s provider=free:opencode budget=%s/%s" % (
+        prefix, len(inbox), min(int(age), 9999), proc.pid, session, log_path, mode, why)
+    return result + ("; " + replaced if replaced else "")
 
 
 def claimable(lab, inbox, p):

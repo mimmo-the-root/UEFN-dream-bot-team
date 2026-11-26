@@ -103,17 +103,18 @@ def append_jsonl(path, row):
         handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def heartbeat_row(cmd, snapshot, ts=None):
+def heartbeat_row(cmd, snapshot, ts=None, source="worker"):
     return {"ts": _iso(time.time() if ts is None else ts), "event": "worker_heartbeat",
-            "worker": WORKER, "cmd": cmd, "session": snapshot["session"],
+            "worker": WORKER, "cmd": cmd, "session": snapshot["session"], "source": source,
             "provider": snapshot["provider"], "model": snapshot["model"],
             "tokens_in": snapshot["tokens_in"], "tokens_out": snapshot["tokens_out"], "tokens_cache": snapshot["tokens_cache"],
             "last_msg_ts": snapshot.get("last_ts", 0), "detail": cmd, "who": WORKER}
 
 
-def beat(cmd, storage=None, events=None, ts=None):
-    """Write ONE heartbeat row (no worker_end, no run row): what the watchdog calls every cycle while OpenCode has a package running."""
-    row = heartbeat_row(cmd, collect(storage), ts)
+def beat(cmd, storage=None, events=None, ts=None, source="worker"):
+    """Write ONE heartbeat row (no worker_end, no run row): what the watchdog calls every cycle while OpenCode has a package running.
+    Rows written by the watchdog carry source=watchdog and never prove worker progress."""
+    row = heartbeat_row(cmd, collect(storage), ts, source)
     append_jsonl(events or EVENTS, row)
     return row
 

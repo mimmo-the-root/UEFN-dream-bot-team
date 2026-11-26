@@ -12,9 +12,11 @@ Three things, all driven by files in the lab (LAB = the project's Claude/ folder
      A package in running/ with no lease at all has no owner: it is requeued after the same limit (requeue_orphans).
 Only this module moves a package out of running/ because of silence; the orchestrator and the planner only ask (they never move it).
 """
+import argparse
 import json
 import os
 import re
+import sys
 import time
 import uuid
 
@@ -342,3 +344,24 @@ def enter_cycle(lab):
     if _read_json(cycle_lock_path(lab)).get("pid") == os.getpid():
         os.environ["UEFN_CYCLE_LOCK_PID"] = str(os.getpid())
     return True
+
+
+def main(argv=None):
+    """`relay_lease.py beat --lab DIR --pkg NNN --worker opencode [--commit SHA]` moves the worker's own cursor."""
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] != "beat":
+        print("usage: relay_lease.py beat --lab DIR --pkg NNN --worker opencode [--commit SHA]")
+        return 2
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lab", required=True)
+    ap.add_argument("--pkg", required=True)
+    ap.add_argument("--worker", default="opencode")
+    ap.add_argument("--commit", default="")
+    a = ap.parse_args(argv[1:])
+    lease = renew(a.lab, a.pkg, a.worker, commit=a.commit or None)
+    print(json.dumps({"pkg": os.path.splitext(os.path.basename(a.pkg))[0], "cursor": lease.get("cursor", {})}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
