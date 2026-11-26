@@ -32,3 +32,4 @@ DECISION pkg-328: the suite writes live telemetry into three tracked log files; 
 COMMITTED pkg-328 r1/pkg-328 7c22857 tests 225/225
 COMMITTED pkg-373 r1/pkg-373 2d894df tests 252/252
 DECISION: pkg-396 T-174 already fully met by pkg-373/385 (Claude/mcp-scripts 5 async scripts, tools/mcp_script.py, tests/test_mcp_scripts.py 14 PASS fake execute_tool, <=20 rows); no new code, tests 252/252.
+COMMITTED pkg-396 r1/pkg-396 3577504 tests 252/252
