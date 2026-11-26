@@ -59,11 +59,18 @@ assert log(lab).count("started") == 1
 st = open(os.path.join(lab, "plan", "STATUS.md")).read()
 assert len(st.splitlines()) <= 15 and "cod:" in st
 
-# 2. busy (something in running): does nothing
+# 2. busy (all max_parallel slots in running): does nothing. T-214: with a free slot a ready package now starts at once
+# (this case used to assert 'something in running: does nothing', i.e. the 60-minute gate; adapted on purpose)
 lab = mklab(); m = os.path.join(lab, "marker.txt")
-pkg(lab, "inbox", "250-a.md"); pkg(lab, "running", "249-r.md")
+pkg(lab, "inbox", "250-a.md")
+for i in range(5):
+    pkg(lab, "running", "24%d-r.md" % i)
 watchdog(lab, m); time.sleep(0.5)
 assert not os.path.exists(m) and "none (Cod busy)" in log(lab)
+lab = mklab(); m = os.path.join(lab, "marker.txt")
+pkg(lab, "inbox", "250-a.md"); pkg(lab, "running", "249-r.md")
+watchdog(lab, m)
+assert wait_marker(m) and "free slot, 2 running of 5" in log(lab), log(lab)
 
 # 3. recent activity: does nothing; old activity: starts
 lab = mklab(); m = os.path.join(lab, "marker.txt")

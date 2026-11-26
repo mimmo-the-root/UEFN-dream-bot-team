@@ -241,6 +241,31 @@ def _abandon(lab, name, lease, now, why):
     _write_json(lease_path(lab, name), lease)
 
 
+def unmet_after(lab, name):
+    """Package numbers named in the `after:` header of a running/inbox package that are not in relay/done yet."""
+    path = None
+    for d in ("running", "inbox", "later"):
+        p = os.path.join(lab, "relay", d, name)
+        if os.path.isfile(p):
+            path = p
+            break
+    if not path:
+        return []
+    after = ""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for ln in f.read().splitlines()[:20]:
+                if ln.lower().startswith("after:"):
+                    after = ln.split(":", 1)[1]
+    except OSError:
+        return []
+    try:
+        done = {pkg_key(n) for n in os.listdir(os.path.join(lab, "relay", "done"))}
+    except OSError:
+        done = set()
+    return [x for x in re.findall(r"\d{3}", after) if x not in done]
+
+
 def _requeue(lab, name, lease, now, why):
     """Running -> inbox, or -> abandoned/ on the third attempt. Returns a log fragment."""
     relay = os.path.join(lab, "relay")
@@ -249,13 +274,15 @@ def _requeue(lab, name, lease, now, why):
     if attempt >= MAX_ATTEMPTS:
         _abandon(lab, name, lease, now, why)
         return "abandoned %s (%s, attempt %d)" % (base, why, attempt)
-    os.replace(os.path.join(relay, "running", name), os.path.join(relay, "inbox", name))
-    lease = dict(lease or {"worker": _header_worker(os.path.join(relay, "inbox", name)), "attempt": attempt})
+    dest = "later" if unmet_after(lab, name) else "inbox"   # T-238: a package whose `after:` is unmet goes back to later/, never to inbox/
+    os.makedirs(os.path.join(relay, dest), exist_ok=True)
+    os.replace(os.path.join(relay, "running", name), os.path.join(relay, dest, name))
+    lease = dict(lease or {"worker": _header_worker(os.path.join(relay, dest, name)), "attempt": attempt})
     lease["state"] = "requeued"
     lease["attempt"] = attempt
     lease["requeued_at"] = now
     _write_json(lease_path(lab, name), lease)
-    return "requeued %s (%s, attempt %d -> %d)" % (base, why, attempt, attempt + 1)
+    return "requeued %s to %s (%s, attempt %d -> %d)" % (base, dest, why, attempt, attempt + 1)
 
 
 def expire_leases(lab, now=None, dry_run=False):
