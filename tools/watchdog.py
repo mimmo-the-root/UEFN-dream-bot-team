@@ -343,7 +343,7 @@ def claimable(lab, inbox, p):
     return [n for n in inbox if n not in held]
 
 
-def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stall_min=60, max_parallel=3, oc_cmd=DEFAULT_OC_CMD, oc_storage=None):
+def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stall_min=60, max_parallel=5, oc_cmd=DEFAULT_OC_CMD, oc_storage=None):
     now = time.time() if now is None else now
     closed = [] if dry_run else close_finished(lab)
     inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
@@ -376,7 +376,15 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     # A package that is only slow must be left alone (it may still finish). When Cod shows no activity for stall_min minutes,
     # keep it in running/ and start the NEXT package in a fresh run in parallel (at most max_parallel Cod packages at once).
     slow = bool(running) and stall_quiet >= stall_min and not recent_block
-    parallel_ok = slow and bool(inbox) and len(running) < max_parallel and since_start >= idle_min
+    # T-214: a free slot is enough. With a Cod package running, a ready package (relay_plan does not hold it back) and fewer than
+    # max_parallel running, the next one starts without waiting for the first to go quiet; slow only decides the SLOW report line.
+    plan_now = plan_for(lab, "cod")
+    slots = max_parallel
+    if plan_now and isinstance(plan_now.get("max_parallel"), int):
+        slots = plan_now["max_parallel"]
+    parallel_ok = bool(running) and bool(claimable(lab, inbox, plan_now)) and len(running) < slots and since_start >= idle_min and not recent_block
+    if parallel_ok and bool(rows) and rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min < min(idle_min, PARK_MIN):
+        parallel_ok = False   # a Stop only minutes old: the session may be about to continue (existing guard, unchanged)
     stalled = ""
     if slow:
         stalled = "SLOW %s quiet %d min, kept running" % (os.path.splitext(running[0])[0], int(stall_quiet))
@@ -385,7 +393,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     # The last session event is a Stop for at least idle_min minutes: Cod ended its turn and is waiting, even if its package is
     # still in running/ (no result file yet). It must not hold the queue for the whole stall time (owner 2026-11-25).
     parked = bool(rows) and rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min >= min(idle_min, PARK_MIN) and not recent_block and len(running) < max_parallel
-    if (running and not parallel_ok and not parked) or (quiet_min < idle_min and not parked):
+    if (running and not parallel_ok and not parked) or (quiet_min < idle_min and not parked and not parallel_ok):
         cod = "blocked" if recent_block else "busy"
     else:
         cod = "idle"
@@ -425,7 +433,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                 pid = start_run(run_cmd, pkg_path, os.path.dirname(os.path.abspath(lab)))
                 if relay_lease:
                     relay_lease.claim(lab, name, "cod", pid=getattr(start_run, "last_pid", 0), now=now)
-                part = "started %s" % pid
+                part = "started %s (free slot, %d running of %d)" % (pid, len(running) + 1, slots)
                 action = (action + "; " if action else "") + part
                 st["last_start"] = now
                 st["last_pkg"] = pid

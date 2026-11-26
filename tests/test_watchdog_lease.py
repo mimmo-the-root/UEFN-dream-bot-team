@@ -61,9 +61,9 @@ rl.claim(lab, "341-live.md", "cod", pid=1, now=NOW - 120)
 rl.claim(lab, "342-frozen.md", "cod", pid=1, now=NOW - 1500)
 action, cod = W.run(lab, run_cmd=PY + " -c pass", now=NOW)
 check("run: live lease stays in running", where(lab, "341-live.md") == ["running"], action)
-check("run: frozen lease is requeued", "requeued 342-frozen" in action and "342-frozen.md" not in os.listdir(os.path.join(lab, "relay", "running")), action)
-st = json.load(open(os.path.join(lab, "logs", "watchdog-state.json"), encoding="utf-8"))
-check("run: requeue marked in the lease (attempt kept)", rl.read_lease(lab, "342-frozen.md").get("attempt") == 1)
+check("run: frozen lease is requeued", "requeued 342-frozen" in action, action)
+# T-214: the requeued package has a free slot, so it is started again in the same cycle (new lease, attempt 2)
+check("run: requeued package restarted with attempt 2", rl.read_lease(lab, "342-frozen.md").get("attempt") == 2, str(rl.read_lease(lab, "342-frozen.md")))
 
 # 3. the 2026-11-25 16:36 case: started by the watchdog, the lease is alive, so a requeue pass does not touch it
 lab = mklab()
