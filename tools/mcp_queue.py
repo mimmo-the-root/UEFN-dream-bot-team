@@ -234,6 +234,26 @@ def _slot_helper(hooks=None):
     return module if hasattr(module, "acquire_slot") and hasattr(module, "release_slot") else None
 
 
+def _retire_stale_lock(path):
+    """Remove a stale executor lock; when removal is denied, rename it aside instead of spinning."""
+    try:
+        os.unlink(path)
+        return True
+    except OSError:
+        stamp = int(time.time())
+        stale = "%s.stale-%d" % (path, stamp)
+        n = 1
+        while os.path.exists(stale):
+            stale = "%s.stale-%d-%d" % (path, stamp, n)
+            n += 1
+        try:
+            os.rename(path, stale)
+        except OSError:
+            return False
+        print("executor lock could not be removed; renamed to %s" % os.path.basename(stale), flush=True)
+        return True
+
+
 @contextlib.contextmanager
 def executor_lock(root, timeout=3600):
     ensure(root)
@@ -251,14 +271,13 @@ def executor_lock(root, timeout=3600):
             except OSError:
                 age = 0
             if age > timeout:
-                try:
-                    os.unlink(path)
-                except OSError:
-                    pass
-            elif time.time() >= deadline:
-                raise TimeoutError("another executor holds %s" % path)
-            else:
+                if not _retire_stale_lock(path) and time.time() >= deadline:
+                    raise TimeoutError("another executor holds %s" % path)
                 time.sleep(0.1)
+                continue
+            if time.time() >= deadline:
+                raise TimeoutError("another executor holds %s" % path)
+            time.sleep(0.1)
     try:
         yield path
     finally:

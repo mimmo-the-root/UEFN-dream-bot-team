@@ -14,7 +14,17 @@ try:
         json.dump([{"pid": 1, "ppid": 0, "started": "2026-11-26 00:00:00", "cmd": "python pipeline_guardian.py supervise --lab /lab"}], f)
     os.environ["UEFN_KIT_DOCTOR_PROCESSES"] = fake
     sys.path.insert(0, os.path.join(tplsrc, "Claude", "hooks"))
-    import kit_doctor
+    import kit_doctor, kit_sync
+    # speed only: hash each file once per (path, mtime, size); KIT-VERSION is always re-read. Same hashes, same asserts.
+    _real_hash, _hc = kit_sync._norm_hash, {}
+    def _cached_hash(path):
+        if os.path.basename(path) == "KIT-VERSION":
+            return _real_hash(path)
+        st = os.stat(path); k = (path, st.st_mtime_ns, st.st_size)
+        if k not in _hc:
+            _hc[k] = _real_hash(path)
+        return _hc[k]
+    kit_sync._norm_hash = _cached_hash
     def status(res, key):
         return [s for s, t in res if key in t]
     # healthy

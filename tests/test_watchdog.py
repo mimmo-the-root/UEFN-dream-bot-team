@@ -150,6 +150,8 @@ open(os.path.join(lab, "relay", "running", "317-c.md"), "w").write("id: 317\ndo:
 open(os.path.join(lab, "relay", "done", "331-oc.md"), "w").write("id: 331\nworker: opencode\ndo: y\n") if os.path.isdir(os.path.join(lab, "relay", "done")) else None
 open(os.path.join(lab, "relay", "outbox", "331-oc.result.md"), "w").write("Status: done\n")
 open(os.path.join(lab, "logs", "agent-console-session.json"), "w").write("{}"); old(os.path.join(lab, "logs", "agent-console-session.json"), 300)
+# T-270: hb is fallback only when activity log is missing or has no row in 24h; recent OpenCode-only rows must not count as Cod.
+open(os.path.join(lab, "logs", "cod-activity.jsonl"), "w").write(json.dumps({"ts": int(time.time()), "event": "PostToolUse", "pkg": "331-oc"}) + "\n")
 watchdog(lab, os.path.join(lab, "m.txt"))
 import re as _re
 assert int(_re.search(r"quiet_min=(\d+)", log(lab)).group(1)) >= 250, log(lab)
@@ -351,3 +353,54 @@ open(act, "w").write(json.dumps({"ts": int(time.time()), "event": "PostToolUse",
 watchdog(lab, m); time.sleep(0.3)
 assert not os.path.exists(m) and "none (Cod busy)" in log(lab), "recent Cod activity must still block a start: " + log(lab)
 print("test_watchdog: ok")
+
+# 28. T-270: OpenCode-only activity (hb fresh, no Cod rows) must not make Cod look busy
+lab = mklab(); m = os.path.join(lab, "m28.txt")
+pkg(lab, "inbox", "468-cod.md", "cod job")
+for n in ("agent-console-session.json", "agent-console-tokens.json"):
+    pth = os.path.join(lab, "logs", n); open(pth, "w").write("{}")  # fresh shared hb
+# cod-activity has recent rows but only for OpenCode-owned pkg
+act = os.path.join(lab, "logs", "cod-activity.jsonl")
+open(act, "w").write(json.dumps({"ts": int(time.time()), "event": "PostToolUse", "pkg": "467-oc"}) + "\n")
+open(os.path.join(lab, "relay", "running", "467-oc.md"), "w").write("id: 467\nworker: opencode\ndo: oc\n")
+watchdog(lab, m)
+assert wait_marker(m) and "started 468-cod" in log(lab), "fresh hb from OpenCode-only rows must not block Cod: " + log(lab)
+
+# 29. T-270: interactive Cod idle (no tool call for >5 min) is idle even if window/session exists
+lab = mklab(); m = os.path.join(lab, "m29.txt")
+pkg(lab, "inbox", "469-cod.md", "cod job")
+act = os.path.join(lab, "logs", "cod-activity.jsonl")
+open(act, "w").write(json.dumps({"ts": int(time.time()) - 6*60, "event": "PostToolUse", "pkg": "469-prev", "blocked": False}) + "\n")
+old(act, 6)
+for n in ("agent-console-session.json", "agent-console-tokens.json"):
+    pth = os.path.join(lab, "logs", n); open(pth, "w").write("{}"); old(pth, 6)
+watchdog(lab, m)
+assert wait_marker(m) and "started 469-cod" in log(lab), "interactive Cod idle 6 min must start: " + log(lab)
+
+# 30. T-270: real Cod activity means busy
+lab = mklab(); m = os.path.join(lab, "m30.txt")
+pkg(lab, "inbox", "470-cod.md", "cod job")
+act = os.path.join(lab, "logs", "cod-activity.jsonl")
+open(act, "w").write(json.dumps({"ts": int(time.time()) - 30, "event": "PostToolUse", "pkg": "470-prev", "blocked": False}) + "\n")
+watchdog(lab, m); time.sleep(0.5)
+assert not os.path.exists(m) and "Cod busy" in log(lab), "real recent Cod activity must block: " + log(lab)
+
+# 31. T-270: two starts in a row - second start guard blocks immediate second run
+lab = mklab(); m = os.path.join(lab, "m31.txt")
+pkg(lab, "inbox", "471-a.md", "first"); pkg(lab, "inbox", "472-b.md", "second")
+watchdog(lab, m)
+assert wait_marker(m), "first start missing"
+os.remove(m)
+watchdog(lab, m); time.sleep(0.5)
+assert not os.path.exists(m), "second start must be blocked by guard"
+assert log(lab).count("started 471-a") == 1, log(lab)
+
+# 32. T-270: OpenCode stale heartbeat >10 min, startable packages, no live pid -> restarted
+lab = mklab(); m = os.path.join(lab, "m32.txt")
+oc_pkg(lab, "473-oc.md"); oc_heartbeat(lab, 20)
+# force stale oc_last_start but no live pid
+stp = os.path.join(lab, "logs", "watchdog-state.json")
+json.dump({"oc_last_start": time.time() - 3600, "oc_wake": {"worker":"opencode","pid": 99999999, "session":"s","cursor":{"moved_at": time.time()-3600}}}, open(stp, "w"))
+watchdog_oc(lab, m)
+assert wait_marker(m) or "woke opencode" in log(lab) or "replaced frozen opencode" in log(lab), "stale OpenCode heartbeat with dead pid must restart: " + log(lab)
+print("test_watchdog T-270: ok")
