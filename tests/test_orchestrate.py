@@ -13,14 +13,19 @@ def row(n, status, rel="P0-R1", extra=""):
     return "| T-%03d | task %d %s | %s | acc | P1 | %s | feature | src |\n" % (n, n, extra, status, rel)
 
 
-def make_lab(rows, later, inbox=(), running=(), done=(), parallel=None):
+def make_lab(rows, later, inbox=(), running=(), done=(), parallel=None, queue_depth=None):
     lab = tempfile.mkdtemp()
     os.makedirs(os.path.join(lab, "docs"))
-    if parallel is not None:
+    if parallel is not None or queue_depth is not None:
         cfg = os.path.join(lab, "Claude", "config")
         os.makedirs(cfg)
+        agents = {}
+        if parallel is not None:
+            agents["max_parallel"] = parallel
+        if queue_depth is not None:
+            agents["queue_depth"] = queue_depth
         with open(os.path.join(cfg, "kit-settings.json"), "w", newline="\n") as f:
-            json.dump({"agents": {"max_parallel": parallel}}, f)
+            json.dump({"agents": agents}, f)
     with open(os.path.join(lab, "docs", "ROADMAP.md"), "w", newline="\n") as f:
         f.write(HEAD + "".join(rows))
     for sub, names in (("later", later), ("inbox", inbox), ("running", running), ("done", done)):
@@ -104,19 +109,24 @@ def snap(lab):
 
 
 class T(unittest.TestCase):
-    def test_refill_in_roadmap_order_and_limit(self):
+    def test_refill_in_roadmap_order_and_depth(self):
         rows = [row(2, "To do"), row(1, "To do"), row(3, "To do"), row(4, "To do"), row(5, "To do", "P0-R2")]
         lab = make_lab(rows, ["100-t-001-a.md", "101-t-002-b.md", "102-t-003-c.md", "103-t-004-d.md", "104-t-005-e.md"])
         self.assertEqual(run(lab).returncode, 0)
-        self.assertEqual(ls(lab, "inbox"), ["100-t-001-a.md", "101-t-002-b.md", "102-t-003-c.md"])
-        # roadmap order: T-002 before T-001, so inbox is the first three rows: T-002, T-001, T-003
-        self.assertEqual(ls(lab, "later"), ["103-t-004-d.md", "104-t-005-e.md"])
+        self.assertEqual(ls(lab, "inbox"), ["100-t-001-a.md", "101-t-002-b.md", "102-t-003-c.md",
+                                            "103-t-004-d.md", "104-t-005-e.md"])
+        self.assertEqual(ls(lab, "later"), [])
+        plan = O.plan_run(make_lab(rows, ["100-t-001-a.md", "101-t-002-b.md", "102-t-003-c.md",
+                                          "103-t-004-d.md", "104-t-005-e.md"]))
+        self.assertEqual([m[2] for m in plan["moves"] if m[1] == "inbox"],
+                         ["101-t-002-b.md", "100-t-001-a.md", "102-t-003-c.md", "103-t-004-d.md", "104-t-005-e.md"])
 
     def test_order_follows_roadmap_not_filename(self):
         rows = [row(9, "To do"), row(1, "To do")]
         lab = make_lab(rows, ["100-t-001-a.md", "101-t-009-b.md"], inbox=["050-t-050-x.md", "051-t-051-y.md"])
         run(lab)
-        self.assertEqual(ls(lab, "inbox"), ["050-t-050-x.md", "051-t-051-y.md", "101-t-009-b.md"])
+        self.assertEqual(ls(lab, "inbox"), ["050-t-050-x.md", "051-t-051-y.md",
+                                            "100-t-001-a.md", "101-t-009-b.md"])
 
     def test_finished_moved_to_done(self):
         rows = [row(1, "Done"), row(2, "To do"), row(3, "To do")]
@@ -147,11 +157,14 @@ class T(unittest.TestCase):
         run(lab2)
         self.assertEqual(ls(lab2, "inbox"), ["101-t-002-b.md"])
 
-    def test_active_release_in_progress_wins(self):
+    def test_active_release_in_progress_is_fed_first(self):
         rows = [row(1, "To do", "P0-R1"), row(2, "In progress", "P0-R2"), row(3, "To do", "P0-R2")]
         lab = make_lab(rows, ["100-t-001-a.md", "101-t-003-c.md"])
+        plan = O.plan_run(lab)
+        self.assertEqual([m[2] for m in plan["moves"] if m[1] == "inbox"],
+                         ["101-t-003-c.md", "100-t-001-a.md"])
         run(lab)
-        self.assertEqual(ls(lab, "inbox"), ["101-t-003-c.md"])
+        self.assertEqual(ls(lab, "inbox"), ["100-t-001-a.md", "101-t-003-c.md"])
 
     def test_release_ready_line(self):
         rows = [row(1, "Done", "P0-R1"), row(2, "Done", "P0-R1"), row(3, "To do", "P0-R2")]
@@ -243,13 +256,13 @@ class T(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(lab, "plan", "RESUME-opencode.md")))
         self.assertNotIn("stale", open(os.path.join(lab, "logs", "orchestrator.log"), encoding="utf-8").read())
 
-    def test_eight_packages_five_slots_and_one_log_line(self):
+    def test_eight_packages_fill_to_depth_and_one_log_line(self):
         rows = [row(n, "To do") for n in range(1, 9)]
         names = ["%03d-t-%03d-p%d.md" % (100 + n, n, n) for n in range(1, 9)]
         lab = make_lab(rows, names, parallel=5)
         self.assertEqual(run(lab).returncode, 0)
-        self.assertEqual(len(ls(lab, "inbox")), 5)
-        self.assertEqual(len(ls(lab, "later")), 3)
+        self.assertEqual(len(ls(lab, "inbox")), 8)
+        self.assertEqual(len(ls(lab, "later")), 0)
         self.assertEqual(len(log_lines(lab)), 1)
         before = snap(lab)
         self.assertEqual(run(lab).returncode, 0)
@@ -337,27 +350,110 @@ class IdleWorkerFeeding(unittest.TestCase):
         self.assertEqual(run(lab).returncode, 0)
         self.assertIn("010-t-010-x.md", ls(lab, "inbox"))
 
-    def test_worker_with_its_own_queue_does_not_pull_ahead(self):
+    def test_worker_below_depth_pulls_ahead_from_a_later_release(self):
         lab = make_lab(self.rows(), later=[("010-t-010-x.md", "", "no", self.COD)],
                        inbox=[("001-t-001-x.md", "", "no", self.COD)], parallel=3)
         run(lab)
-        self.assertNotIn("010-t-010-x.md", ls(lab, "inbox"))
+        self.assertIn("010-t-010-x.md", ls(lab, "inbox"))
 
-    def test_mcp_package_waits_for_the_non_mcp_ones(self):
+    def test_mcp_package_is_promoted_after_the_non_mcp_ones(self):
         lab = make_lab(self.rows(), later=[("010-t-010-x.md", "", "no", self.COD_MCP), ("011-t-011-x.md", "", "no", self.COD)], parallel=3)
+        plan = O.plan_run(lab)
+        self.assertEqual([m[2] for m in plan["moves"] if m[1] == "inbox"][:2],
+                         ["011-t-011-x.md", "010-t-010-x.md"])
         run(lab)
-        self.assertEqual(ls(lab, "inbox"), ["011-t-011-x.md"])
+        self.assertIn("011-t-011-x.md", ls(lab, "inbox"))
+        self.assertIn("010-t-010-x.md", ls(lab, "inbox"))
 
     def test_package_name_without_a_slug_is_still_recognised(self):
         # 352-t-194.md (no words after the task number) was ignored for hours and OpenCode sat idle (owner 2026-11-25)
         lab = make_lab(self.rows(), later=[("010-t-010.md", "", "no", self.OC)], parallel=3)
         run(lab)
-        self.assertEqual(ls(lab, "inbox"), ["010-t-010.md"])
+        self.assertIn("010-t-010.md", ls(lab, "inbox"))
 
     def test_mcp_package_goes_when_nothing_else_is_left(self):
         lab = make_lab(self.rows(), later=[("010-t-010-x.md", "", "no", self.COD_MCP)], parallel=3)
+        plan = O.plan_run(lab)
+        self.assertEqual([m[2] for m in plan["moves"] if m[1] == "inbox"], ["010-t-010-x.md"])
         run(lab)
-        self.assertEqual(ls(lab, "inbox"), ["010-t-010-x.md"])
+        self.assertIn("010-t-010-x.md", ls(lab, "inbox"))
+
+
+class QueueDepthTarget(unittest.TestCase):
+    def counts(self, lab):
+        out = {"cod": 0, "opencode": 0}
+        for name in ls(lab, "inbox"):
+            w = O.header(os.path.join(lab, "relay", "inbox", name), "worker").lower()
+            if w in out:
+                out[w] += 1
+        return out
+
+    def tasks(self, lab):
+        return [O.tid(n) for n in ls(lab, "inbox")]
+
+    def text(self, path):
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+
+    def test_queue_two_refilled_to_ten_per_worker(self):
+        rows = [row(n, "To do") for n in range(1, 21)]
+        lab = make_lab(rows, [], inbox=[("001-t-001-a.md", "", "no", "cod"),
+                                        ("002-t-002-b.md", "", "no", "opencode")])
+        r = run(lab)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.counts(lab), {"cod": 10, "opencode": 10})
+        self.assertEqual(len(self.tasks(lab)), 20)
+        self.assertEqual(len(set(self.tasks(lab))), 20)
+        log = self.text(os.path.join(lab, "logs", "orchestrator.log"))
+        self.assertIn("refill", log)
+        self.assertIn("target=10", log)
+        self.assertIn("refill reason=below target", log)
+
+    def test_queue_depth_config_key_overrides_default(self):
+        rows = [row(n, "To do") for n in range(1, 13)]
+        lab = make_lab(rows, [], inbox=[("001-t-001-a.md", "", "no", "cod"),
+                                        ("002-t-002-b.md", "", "no", "opencode")], queue_depth=4)
+        self.assertEqual(run(lab).returncode, 0)
+        self.assertEqual(self.counts(lab), {"cod": 4, "opencode": 4})
+
+    def test_later_packages_are_promoted_before_new_ones(self):
+        rows = [row(n, "To do") for n in range(1, 7)]
+        lab = make_lab(rows, later=[("100-t-003-a.md", "", "no", "cod"),
+                                    ("101-t-004-b.md", "", "no", "opencode")],
+                       inbox=[("001-t-001-a.md", "", "no", "cod"),
+                              ("002-t-002-b.md", "", "no", "opencode")])
+        self.assertEqual(run(lab).returncode, 0)
+        self.assertIn("100-t-003-a.md", ls(lab, "inbox"))
+        self.assertIn("101-t-004-b.md", ls(lab, "inbox"))
+        self.assertEqual(sorted(self.tasks(lab)), [1, 2, 3, 4, 5, 6])
+        self.assertEqual(len(set(self.tasks(lab))), 6)
+
+    def test_package_with_result_is_not_promoted_or_recreated(self):
+        rows = [row(1, "To do"), row(2, "To do")]
+        lab = make_lab(rows, later=[("100-t-001-a.md", "", "no", "cod"),
+                                    ("101-t-002-b.md", "", "no", "opencode")])
+        artifact(lab, 100)
+        self.assertEqual(run(lab).returncode, 0)
+        self.assertIn("100-t-001-a.md", ls(lab, "later"))
+        self.assertNotIn("100-t-001-a.md", ls(lab, "inbox"))
+        self.assertIn("101-t-002-b.md", ls(lab, "inbox"))
+        self.assertNotIn(1, self.tasks(lab))
+        self.assertIn("skip_result=1", self.text(os.path.join(lab, "logs", "orchestrator.log")))
+
+    def test_no_candidates_writes_one_line_note(self):
+        rows = [row(1, "To do"), row(2, "To do")]
+        lab = make_lab(rows, [], inbox=[("001-t-001-a.md", "", "no", "cod"),
+                                        ("002-t-002-b.md", "", "no", "opencode")])
+        self.assertEqual(run(lab).returncode, 0)
+        self.assertEqual(self.counts(lab), {"cod": 1, "opencode": 1})
+        note = os.path.join(lab, "plan", "QUEUE-EMPTY.md")
+        self.assertTrue(os.path.isfile(note))
+        lines = self.text(note).splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertIn("cod", lines[0])
+        self.assertIn("opencode", lines[0])
+        self.assertIn("no candidates", lines[0])
+        self.assertIn("queue empty", self.text(os.path.join(lab, "logs", "orchestrator.log")))
 
 
 if __name__ == "__main__":
