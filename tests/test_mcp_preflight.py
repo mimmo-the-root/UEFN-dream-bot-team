@@ -80,6 +80,11 @@ def test_replay_acceptance_if_ledger_present():
     except OSError: pass
     os.environ["UEFN_MCP_PREFLIGHT_TOOL_BRAKE"] = "1"
     pf = load_pf(sp)
+    # speed only: keep the brake state in memory (same JSON round trip, no disk write per call); file persistence is covered above
+    _mem = {}
+    pf._save_state = lambda state: _mem.__setitem__("s", json.dumps(state))
+    _disk_load = pf._load_state
+    pf._load_state = lambda: json.loads(_mem["s"]) if "s" in _mem else _disk_load()
     rows = [json.loads(l) for l in open(ledger, encoding="utf-8-sig") if l.strip()]
     work = [r for r in rows if r.get("src") == "work"]
     rej = [r for r in work if r.get("r") == "rejected"]
