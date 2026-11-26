@@ -68,3 +68,4 @@ DECISION pkg-376: T-145 trace uses neutral source labels (as docs/SOURCE-AUDIT.m
 COMMITTED pkg-376 r1/pkg-376 072dcd5 tests 251/251
 DECISION OpenCode pkg-337: the command's T-167 ground rule is a typo for this package's T-170 (set In progress); the shared .active-task stays on another package's T-148 and the task_status.py row is this package's plan-first record.
 COMMITTED pkg-337 r1/pkg-337 e7cbbea tests 235/235
+COMMITTED pkg-382 r1/pkg-382 79307c8 tests 267/267
