@@ -88,7 +88,7 @@ def _identity(row):
 
 def _free_names(routing):
     names = set()
-    for key in ("free_tier", "free_providers", "free", "providers_free"):
+    for key in ("free_names", "free_tier", "free_providers", "free", "providers_free"):
         value = routing.get(key)
         if isinstance(value, dict):
             for name, flag in value.items():
@@ -139,7 +139,7 @@ def compute(project=None, now=None, runs=None, ledger=None, routing=None, lane_t
     now = now or datetime.now(timezone.utc)
     runs = runs if runs is not None else os.path.join(project, "Claude", "plan", "telemetry", "runs.jsonl")
     ledger = ledger if ledger is not None else os.path.join(project, "Claude", "logs", "token-ledger.json")
-    routing = routing if routing is not None else os.path.join(os.path.expanduser("~"), ".dream-router", "routing.json")
+    routing = routing if routing is not None else os.path.join(project, "Claude", "logs", "current-route.json")
     lane_tokens = lane_tokens if lane_tokens is not None else os.path.join(project, "Claude", "logs", "mcp-lane-tokens.jsonl")
     free_names = _free_names(_load_json(routing))
     rows = _load_jsonl(runs)

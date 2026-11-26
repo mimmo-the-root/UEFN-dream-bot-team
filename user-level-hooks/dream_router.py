@@ -307,6 +307,22 @@ def _write_json(name, data):
     os.replace(tmp, _path(name))
 
 
+def current_route_view():
+    lab = os.environ.get("UEFN_LAB") or os.environ.get("DREAM_ROUTER_LAB") or ""
+    if lab and os.path.basename(os.path.normpath(lab)).lower() != "claude":
+        lab = os.path.join(lab, "Claude")
+    path = os.path.join(lab, "logs", "current-route.json") if lab else _path("current-route.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            route = json.load(f)
+        if isinstance(route, dict):
+            return route
+    except (OSError, ValueError):
+        pass
+    return {"mode": settings().get("mode", "auto"), "provider": "", "model": "", "source": "router-settings",
+            "reason": "no route decision yet", "stale": True}
+
+
 def settings():
     s = dict(DEFAULT_SETTINGS)
     raw = _read_json("routing.json", {})
@@ -2286,6 +2302,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, state_view())
         if p == "/router/mode":   # T-060: read the mode (local origins only, like /router/state)
             return self._json(200, {"mode": settings()["mode"], "modes": list(MODES)})
+        if p == "/router/current-route":
+            return self._json(200, current_route_view())
         if p == "/router/candidates":
             q = re.search(r"[?&]n=(\d+)", self.path)
             return self._json(200, {"models": candidates(int(q.group(1)) if q else 20)})

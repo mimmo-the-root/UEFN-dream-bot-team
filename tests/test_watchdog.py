@@ -85,7 +85,7 @@ os.remove(os.path.join(lab, "logs", "watchdog.log")) if os.path.exists(os.path.j
 watchdog(lab, m)
 assert wait_marker(m)
 
-# 4. empty inbox: logs IDLE, writes STATUS with last COMMITTED and router mode
+# 4. empty inbox: logs IDLE, writes STATUS with last COMMITTED and the current route
 lab = mklab(); m = os.path.join(lab, "marker.txt")
 open(os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md"), "w").write("# h\nCOMMITTED 224 r1/t063 abc\n")
 old(os.path.join(lab, "plan", "FEEDBACK-FROM-COD.md"))
@@ -93,7 +93,7 @@ open(os.path.join(lab, "logs", "routing.json"), "w").write('{"mode": "free"}')
 out = watchdog(lab, m)
 assert "IDLE" in log(lab) and not os.path.exists(m)
 st = open(os.path.join(lab, "plan", "STATUS.md")).read()
-assert "COMMITTED 224" in st and "router mode: free" in st and "cod: idle" in st, st
+assert "COMMITTED 224" in st and "current route:" in st and "mode=free" in st and "cod: idle" in st, st
 
 # 5. 3 blocks in one hour: one line in PROBLEMS-FROM-COD.md, only once
 lab = mklab(); m = os.path.join(lab, "marker.txt")
