@@ -1,0 +1,47 @@
+# How the release runs
+
+Who does what between a roadmap row and a released version, which file each role reads and which it writes.
+Every role below is plain code, run by the pipeline guardian (one cycle every few minutes) or by a command; none of them is an agent or a skill, so the Architecture page shows them as nodes.
+
+## The roles
+
+| Role | Code | Reads | Writes |
+|---|---|---|---|
+| Director's Cut | `tools/dc_auto.py`, `tools/dc_rows.py`, rules in `docs/DIRECTORS-CUT-RULES.md` | `plan/analysis-rows.json`, `scratch/T-028-proposal.md`, `plan/intake/*`, the roadmap | up to five new roadmap rows (after a `.bak-DC-<stamp>` copy), `plan/DC-LOG.md`, `plan/QUEUE.json` through the PM |
+| Auditor | `tools/auditor.py` | `plan.json`, the proposed `QUEUE.json` | a result file `{approved, reasons}`; exit 0 approves, 1 rejects |
+| Product Manager | `tools/pm_queue.py` (builds the queue), `tools/pm_routine.py` (one pass) | `plan.json`, `relay/inbox`, `relay/running`, `relay/done`, `relay/later`, `logs/orchestrator.log`, `logs/cod-activity.jsonl` | `QUEUE.json`; with `--apply` it only moves files from `relay/later` to `relay/inbox` |
+| Orchestrator | `tools/orchestrate.py` | the roadmap, `relay/*` | moves finished packages to `relay/done`, refills `relay/inbox`, one line in `logs/orchestrator.log`, the ORCHESTRATOR block in `plan/STATUS.md` |
+| Gate | `tools/gate.py` | `plan.json`, the package state | PASS, FAIL or BLOCKED per task (second identical failure = BLOCKED) |
+| Integration | `tools/integrate.py` | local branches `r1/*` and `r2/*` | merges a branch into the release branch only when the suite passes; never pushes, tags or bumps |
+| Guardian | `tools/pipeline_guardian.py` | `pipeline.*` in `Claude/config/kit-settings.json` | `logs/pipeline-guardian.log`, the heartbeat `logs/pipeline-guardian.json` |
+
+## The order of one cycle
+
+1. The guardian wakes and runs the components of `pipeline.components` in order: `orchestrate`, `watchdog`, `pm_routine`, `dc_auto`, `brain_hot_update`.
+2. The Orchestrator moves what finished and asks Integration to merge the branches whose suite is green.
+3. The PM (`pm_routine.py`) counts `relay/inbox` plus `relay/running` against the parallel cap (3), reports a package started three times as LOOP, and moves the next parked package from `relay/later` to `relay/inbox`.
+4. The Director's Cut (`dc_auto.py`) turns new ideas into at most five roadmap rows. A row only enters if the Auditor approves the replan; owner-only items and duplicates are dropped.
+5. A worker picks the package from `relay/inbox`, the Gate checks the acceptance, the planner marks the row Done.
+
+A step that is not installed is skipped with one line in the guardian log; it never stops the cycle.
+
+## Where the tools live
+
+The tools of the PM, the Director's Cut and the Auditor are shipped to every project in `Claude/tools/` (`pm_routine.py`, `pm_queue.py`, `auditor.py`, `dc_auto.py`, `dc_rows.py`, `plan_json.py`). The guardian looks in the project first and in the kit second. The pipeline settings of a project hold step names, never an absolute path; a path outside the project and the kit is ignored with one line in the log and the kit tool is used instead.
+
+The Orchestrator, Gate, Integration and Guardian stay in the kit (`tools/`): they work on the kit repository and its branches, not on one island.
+
+## What the Architecture page shows
+
+Three nodes with a live badge, read from `logs/pipeline-guardian.log` and the relay folders:
+
+- Product Manager: result of the last pass and how many packages wait in `relay/later`.
+- Director's Cut: result of the last pass, or "not installed".
+- Auditor: installed or not, and the result of the last Director's Cut pass it took part in.
+
+The badge turns active when the last pass is younger than the page's activity window.
+
+## Check it
+
+- `python tests/test_release_wiring.py` exits 0.
+- `python tools/pm_routine.py <Claude folder>` prints the PM report without changing anything (no `--apply`).
