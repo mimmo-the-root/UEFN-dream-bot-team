@@ -87,12 +87,12 @@ Each line is a pointer; the full text of every rule is in `Claude/reference/rule
 - **A new player understands the game in ten seconds**: goal line, how line, counter and time on screen; a playtest that was not understood is a defect Claude fixes. Full: hard-rules.md.
 <!-- KIT:END player-clarity -->
 <!-- KIT:BEGIN check-and-gate -->
-- **Same failure twice: stop and ask.** Gate by the price of undo (`docs/manual/how-the-kit-thinks.md`); dead ends in `Claude/docs/NEVER.md`. Full: hard-rules.md.
+- **Same failure twice: stop and ask.** Gate by the price of undo, see the undo-price table in `docs/manual/how-the-kit-thinks.md`: one-click ships on green, cleanup needs green plus trace plus second opinion, no-undo needs the owner; dead ends in `Claude/docs/NEVER.md`. Full: hard-rules.md.
 <!-- KIT:END check-and-gate -->
 <!-- KIT:BEGIN no-delete -->
 - **Cannot delete a file? Park it** in `_to_delete/<yyyymmdd-hhmmss>/` and tell the owner in one line. Full: hard-rules.md.
 <!-- KIT:END no-delete -->
 - **Never close or kill a RUNNING UEFN editor.** Restart only with `python Claude/hooks/uefn_session.py recover` after a crash and with the owner's opt-in (`auto-recover: yes` in `Claude/LAB-PROJECT.txt`). Full: hard-rules.md.
 <!-- KIT:BEGIN debug-flags -->
-- **Obey the debug flags**: read `Claude/config/kit-settings.json` (`debug`) at session start; write each debug file only if its flag is on, via `tools/debug_log.py`. Formats: `docs/DEBUG-EXCHANGE.md`.
+- **Obey the debug flags**: read `Claude/config/kit-settings.json` (`debug`) at session start; write each debug file (`exchange_log`, `problems_log`, `pending_tests`, `task_status_log`, `router_error_log`, `safety_samples`) only if its flag is on, via `tools/debug_log.py`. Formats: `docs/DEBUG-EXCHANGE.md`.
 <!-- KIT:END debug-flags -->
