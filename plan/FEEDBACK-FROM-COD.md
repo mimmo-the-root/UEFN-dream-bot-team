@@ -80,3 +80,4 @@ COMMITTED pkg-398 r1/pkg-398 8ca2d3a tests 272/272
 COMMITTED pkg-399 r1/pkg-399 0b35572 tests 273/273
 COMMITTED pkg-395 r1/pkg-395 c28822e tests 273/273
 DECISION pkg-417: the named base release/stable-1.124.60 resolves to 77b48f3 while this worktree and the package pin are 98c5ff5, so the branch keeps the pinned SHA as base; the catalog makes a :free suffix free for every provider, paid patterns and free rules decide the rest, and keyless status alone is not a price (unknown stays not free).
+DECISION pkg-416: a package whose task id is not a To do/Planned roadmap row does not consume a refill slot, and a source label that merely begins with the product name is not a live UEFN need; only owner/editor work is skipped.
