@@ -9,6 +9,12 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import model_health as mh  # noqa: E402
 
+REAL_PATH = mh.default_path()
+_real_stamp = None
+if os.path.exists(REAL_PATH):
+    _st = os.stat(REAL_PATH)
+    _real_stamp = (_st.st_mtime_ns, _st.st_size)
+
 fails = []
 
 
@@ -124,7 +130,11 @@ mh.save(p, s)
 check("save/load round trip", mh.load(p) == s)
 check("missing file loads as empty", mh.load(os.path.join(d, "nope.json")) == {})
 real = mh.default_path()
-check("default path is data/model-health.json and the tests never wrote it", real.endswith(os.path.join("data", "model-health.json")) and not os.path.exists(real))
+_stamp = None
+if os.path.exists(real):
+    _st = os.stat(real)
+    _stamp = (_st.st_mtime_ns, _st.st_size)
+check("default path is data/model-health.json and the tests never wrote it", real.endswith(os.path.join("data", "model-health.json")) and _stamp == _real_stamp)
 
 print("test_model_health: %s" % ("FAIL " + ", ".join(fails) if fails else "ok"))
 sys.exit(1 if fails else 0)
