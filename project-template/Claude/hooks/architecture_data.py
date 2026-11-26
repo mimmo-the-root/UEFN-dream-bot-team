@@ -273,8 +273,37 @@ def events(claude_dir, now, since):
         seen_paths.add(rp)
         for r in _jsonl(rp, 2000):
             model = str(r.get("model") or r.get("agent") or "?")
-            add(_epoch_iso(str(r.get("ts", ""))), "router", str(r.get("track") or "session"),
-                "router call via " + model[:100], model[:80], "Router")
+            rtr = str(r.get("track") or "")
+            if rtr in ("", "session") and r.get("pkg"):
+                rtr = "cmd-" + str(r["pkg"])
+            add(_epoch_iso(str(r.get("ts", ""))), "router", rtr or "session",
+                "router call via " + model[:100] + (" (agent %s)" % r["agent"] if r.get("agent") and r.get("agent") != model else ""), model[:80], "Router")
+    # T-219: the package path (assigned > worker heartbeat provider > gate > integration > release) from plan/telemetry/events.jsonl
+    for r in _jsonl(os.path.join(claude_dir, "plan", "telemetry", "events.jsonl"), 1500):
+        t, kind = _epoch_iso(str(r.get("ts", ""))), r.get("event")
+        pkg = str(r.get("pkg") or r.get("cmd") or "").lower().replace("pkg-", "").replace("cmd-", "")
+        if t is None or not pkg:
+            continue
+        tr, w = "cmd-" + pkg, ("opencode" if r.get("worker") == "opencode" else "cod")
+        ex = {"opencode": "OpenCode", "cod": "Cod"}[w]
+        if kind == "assigned":
+            add(t - 0.3, "planner", tr, "the planner writes package " + pkg, "", ex)
+            add(t - 0.2, "orchestrator", tr, "the orchestrator assigns package %s to %s" % (pkg, ex), "", ex)
+            add(t - 0.1, "relay", tr, "relay hands package " + pkg + " out", "", ex)
+            add(t, w, tr, "%s takes package %s" % (ex, pkg), "", ex)
+        elif kind == "worker_heartbeat" and r.get("provider"):
+            prov, model = str(r.get("provider")), str(r.get("model") or "?")
+            add(t - 0.2, w, tr, "working", "", ex)
+            if prov in ("router", "dream-router"):
+                add(t - 0.1, "router", tr, "router call via " + model[:100], "", ex)
+            free = r.get("free") is not False and prov not in ("anthropic", "claude-plan")
+            add(t, "free" if free else "paid", tr, "%s / %s" % (prov, model[:80]), "", ex)
+        elif kind == "gate":
+            add(t, "gate", tr, "gate passed for package " + pkg, "", ex)
+        elif kind == "integration":
+            add(t, "integ", tr, "package %s integrated %s" % (pkg, str(r.get("sha") or "")[:12]), "", ex)
+        elif kind == "release":
+            add(t, "release_notes", tr, "package %s released %s" % (pkg, str(r.get("sha") or "")[:12]), "", ex)
     # pipeline: orchestrator + guardian (collapse repeated lines)
     for fn, node in (("orchestrator.log", "orchestrator"), ("pipeline-guardian.log", "orchestrator")):
         prev = None
