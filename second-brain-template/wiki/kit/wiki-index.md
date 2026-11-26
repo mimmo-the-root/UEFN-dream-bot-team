@@ -18,6 +18,7 @@ How the Dream Bot Team kit works, in the kit's own words. Rebuilt from the manua
 - [[quick-start|Quick start]]
 - [[skill-catalog|Skills catalog]]
 - [[skills-and-lessons|Skills and lessons]]
+- [[spending-fewer-tokens-with-mcp|Spending fewer tokens with MCP]]
 - [[the-console|The console]]
 - [[the-second-brain|The second brain]]
 - [[troubleshooting|Troubleshooting]]
