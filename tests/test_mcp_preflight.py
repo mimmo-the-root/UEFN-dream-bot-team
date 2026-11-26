@@ -5,6 +5,14 @@ hooks = os.path.join(root, "project-template", "Claude", "hooks")
 sys.path.insert(0, hooks)
 
 
+_TMP = tempfile.TemporaryDirectory(prefix="pf-test-", ignore_cleanup_errors=True)
+
+
+def _tmp(name):
+    # private folder per run: parallel suites never share or lock the same file
+    return os.path.join(_TMP.name, name)
+
+
 def load_pf(state_path):
     for m in list(sys.modules.keys()):
         if m.startswith("mcp_preflight"):
@@ -15,14 +23,14 @@ def load_pf(state_path):
 
 
 def test_missing_required():
-    pf = load_pf(os.path.join(tempfile.gettempdir(), "pf-test-missing.json"))
+    pf = load_pf(_tmp("pf-test-missing.json"))
     msg = pf.check({"toolset":"ValkyrieToolset.VerseToolset","tool":"ListFiles","args":{},"full":"ValkyrieToolset.VerseToolset.ListFiles"})
     assert "missing" in msg.lower()
     assert len(msg) <= 200
 
 
 def test_retry_brake_same_call():
-    sp = os.path.join(tempfile.gettempdir(), "pf-test-brake.json")
+    sp = _tmp("pf-test-brake.json")
     try: os.remove(sp)
     except OSError: pass
     pf = load_pf(sp)
@@ -36,7 +44,7 @@ def test_retry_brake_same_call():
 
 
 def test_tool_brake_after_reject_changes_args():
-    sp = os.path.join(tempfile.gettempdir(), "pf-test-toolbrake.json")
+    sp = _tmp("pf-test-toolbrake.json")
     try: os.remove(sp)
     except OSError: pass
     os.environ["UEFN_MCP_PREFLIGHT_TOOL_BRAKE"] = "1"
@@ -67,7 +75,7 @@ def test_replay_acceptance_if_ledger_present():
     if not os.path.exists(ledger):
         print("SKIP replay acceptance: ledger not present")
         return
-    sp = os.path.join(tempfile.gettempdir(), "pf-replay-accept.json")
+    sp = _tmp("pf-replay-accept.json")
     try: os.remove(sp)
     except OSError: pass
     os.environ["UEFN_MCP_PREFLIGHT_TOOL_BRAKE"] = "1"
@@ -109,3 +117,4 @@ if __name__ == "__main__":
         t()
         print("ok", t.__name__)
     print("%d/%d passed" % (len(tests), len(tests)))
+    _TMP.cleanup()
