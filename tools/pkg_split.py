@@ -13,7 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-from orchestrate import parse_roadmap, rel_key
+from orchestrate import header, parse_roadmap, rel_key
 
 FOLDERS = ("inbox", "running", "later", "done")
 PKG_RE = re.compile(r"^(\d+)-t-(\d+)-[^\s]+\.md$", re.I)
@@ -22,6 +22,11 @@ CREATE_RE = re.compile(r"\b(add|adds|write|writes|create|creates|generate|genera
 USE_RE = re.compile(r"\b(use|uses|using|read|reads|from|with|input|depends on|based on|run|runs|test|tests)\b", re.I)
 CMD_RE = re.compile(r"^\s*(?:python3?|py|pytest|node)\b", re.I)
 DEFAULT_ACCEPT = "python tests/run_all.py"
+DOCS_TASK = 207
+DOCS_FILES = ("CHANGELOG.md", "README.md", "docs/manual/commands.md", "docs/PHILOSOPHY.md", "Claude/KIT-VERSION")
+DOCS_REPORT = "max 5 lines: what changed and classes; files updated; checks and results; what the owner must do; what is still open"
+DOCS_GOAL = ("Update the release docs for %s with the docs-librarian skill (classes A to F: console, commands/agents/skills/hooks, "
+             "philosophy, manual/build, version/release, lab state). The planner never writes release docs; it only checks the five-line report.")
 
 
 def cells(row):
@@ -205,6 +210,66 @@ def generate(lab, max_files=5, start_id=0, dry_run=False, release=None):
             "nofit": nofits, "written": bool(plans) and not dry_run}
 
 
+def closed_release(rows):
+    releases = sorted({r["release"] for r in rows if r["release"]}, key=rel_key)
+    for rel in reversed(releases):
+        if all(r["status"].lower() == "done" for r in rows if r["release"] == rel):
+            return rel
+    return ""
+
+
+def docs_release_package(lab, release=None, dry_run=False):
+    """Create one standing docs package when a release closes (T-207). Never duplicate it."""
+    lab = os.path.abspath(lab)
+    rows = parse_roadmap(os.path.join(lab, "docs", "ROADMAP.md"))
+    release = release or closed_release(rows)
+    if not release:
+        return {"tool": "docs_release_package", "release": "", "created": False, "reason": "no closed release"}
+    _, top, names = existing_packages(lab)
+    for sub in FOLDERS + ("outbox",):
+        d = os.path.join(lab, "relay", sub)
+        if not os.path.isdir(d):
+            continue
+        for name in os.listdir(d):
+            if not name.endswith(".md") or name.endswith(".result.md"):
+                continue
+            if "t-%d" % DOCS_TASK not in name.lower() or "docs" not in name.lower():
+                continue
+            if header(os.path.join(d, name), "release") == release:
+                return {"tool": "docs_release_package", "release": release, "created": False,
+                        "reason": "docs package already exists", "package": name}
+    num = top + 1
+    name = "%03d-t-%d-docs-%s.md" % (num, DOCS_TASK, slug(release))
+    while name in names:
+        num += 1
+        name = "%03d-t-%d-docs-%s.md" % (num, DOCS_TASK, slug(release))
+    text = "\n".join([
+        "id: pkg-%d" % num,
+        "title: T-%d [OpenCode] Standing docs package for release %s" % (DOCS_TASK, release),
+        "risk: low",
+        "needs_owner: no",
+        "needs_mcp: no",
+        "do: One goal: %s Files (at most 5): %s. Acceptance command: %s." % (
+            DOCS_GOAL % release, ", ".join(DOCS_FILES), DEFAULT_ACCEPT),
+        "report: %s" % DOCS_REPORT,
+        "approved: yes",
+        "parallel: no",
+        "after: ",
+        "worker: opencode",
+        "executor: opencode",
+        "agent: docs-librarian",
+        "kind: docs",
+        "release: %s" % release,
+    ]) + "\n"
+    if not dry_run:
+        path = os.path.join(lab, "relay", "inbox", name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+    return {"tool": "docs_release_package", "release": release, "created": not dry_run,
+            "package": name, "path": "relay/inbox/%s" % name}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("lab")
@@ -213,9 +278,13 @@ def main(argv=None):
     ap.add_argument("--max-files", type=int, default=5)
     ap.add_argument("--start-id", type=int, default=0)
     ap.add_argument("--release", default="")
+    ap.add_argument("--docs-release", default=None)
     a = ap.parse_args(argv)
     try:
-        rep = generate(a.lab, a.max_files, a.start_id, a.dry_run, a.release or None)
+        if a.docs_release is not None:
+            rep = docs_release_package(a.lab, a.docs_release or None, a.dry_run)
+        else:
+            rep = generate(a.lab, a.max_files, a.start_id, a.dry_run, a.release or None)
     except (OSError, ValueError) as e:
         print("FAIL %s" % e)
         return 2

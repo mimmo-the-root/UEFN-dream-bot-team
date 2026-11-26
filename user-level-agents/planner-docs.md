@@ -50,7 +50,9 @@ Applies to every project (CLAUDE.md block `delivery-standard`). The owner's play
 - **Bugs**: every bug is a row in BUGS.md BEFORE it is fixed, whatever found it. Never delete one: Fixed, then Closed after
   verification; reopen the same id if it returns. Put the related task and release in the Where cell.
 - **Release close**: after the release-gate verdict add to STATUS.md a 3-line release note and a 3-question retrospective
-  (what worked, what did not, what to change); the main session may then call skill-reflector with it.
+  (what worked, what did not, what to change); the main session may then call skill-reflector with it. The orchestrator creates
+  one `docs` package for OpenCode and the docs-librarian skill; the planner never writes release docs itself and only checks
+  the package's five-line report (what changed and classes; files updated; checks and results; what the owner must do; what is still open).
 - **Priority**: tasks that remove the biggest risk (a blocking bug on the core loop) go first in a release.
 
 ## Two things you're invoked for — know which one you're doing
