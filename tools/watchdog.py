@@ -121,6 +121,26 @@ def other_worker_ids(lab):
     return ids
 
 
+def foreign_worker_ids(lab):
+    """Package numbers whose activity rows belong to another worker, including outbox/later headers."""
+    ids = other_worker_ids(lab)
+    for d in ("outbox", "later"):
+        folder = os.path.join(lab, "relay", d)
+        for n in list_pkgs(folder):
+            if pkg_worker(os.path.join(folder, n)) != "cod":
+                m = re.match(r"\d+", n)
+                ids.add(m.group(0) if m else n)
+    return ids
+
+
+def foreign_activity(row, foreign):
+    """True when an activity row names a package of another worker; unknown packages are Cod's."""
+    pkg = str(row.get("pkg") or "")
+    m = re.match(r"(\d+)", pkg)
+    key = m.group(1) if m else pkg
+    return bool(key and key in foreign)
+
+
 def claim_package(lab, name):
     inbox = os.path.join(lab, "relay", "inbox")
     running = os.path.join(lab, "relay", "running")
@@ -483,26 +503,27 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     log_path = os.path.join(lab, "logs", "watchdog.log")
     state_path = os.path.join(lab, "logs", "watchdog-state.json")
     st = load_state(state_path)
+    foreign = foreign_worker_ids(lab)
     rows = read_activity(act_path)
+    cod_rows = [r for r in rows if not foreign_activity(r, foreign)]
     # Cod also answers in relay/outbox with NNN-feedback.md, NNN-*.blocked.md, NNN-*.analysis.md:
     # any such file (not the OpenCode heartbeat) counts as Cod activity.
     ob = os.path.join(lab, "relay", "outbox")
-    foreign = other_worker_ids(lab)
     ob_acts = [mtime(os.path.join(ob, n)) for n in (os.listdir(ob) if os.path.isdir(ob) else [])
                if n[:1].isdigit() and not n.startswith("HEARTBEAT") and re.match(r"\d+", n).group(0) not in foreign]
     # PostToolUse hooks that are already wired in every running session write these two files after EVERY tool call, so a session
     # started before cod_activity.py was wired still shows a heartbeat. FEEDBACK-FROM-COD.md is not used: other workers append to it.
     hb = [mtime(os.path.join(lab, "logs", "agent-console-session.json")), mtime(os.path.join(lab, "logs", "agent-console-tokens.json"))]
-    last_act = max([mtime(act_path)] + hb + ob_acts[-400:] + [float(r.get("ts", 0) or 0) for r in rows[-1:]])
+    last_act = max(hb + ob_acts[-400:] + [float(r.get("ts", 0) or 0) for r in cod_rows[-1:]])
     quiet_min = (now - last_act) / 60.0 if last_act else 9999.0
     stall_quiet = (now - max(last_act, float(st.get("last_start", 0) or 0))) / 60.0 if last_act else 0.0
     limit_seen = "" if dry_run else scan_cod_limit(lab, now, st)
-    requeued = requeue_abandoned(lab, now, st, rows, quiet_min, dry_run)
+    requeued = requeue_abandoned(lab, now, st, cod_rows, quiet_min, dry_run)
     if requeued:
         inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
         running = cod_pkgs(os.path.join(lab, "relay", "running"))
-    blocks_1h = sum(1 for r in rows if r.get("blocked") and now - float(r.get("ts", 0) or 0) <= 3600)
-    recent_block = bool(rows) and bool(rows[-1].get("blocked")) and now - float(rows[-1].get("ts", 0) or 0) <= idle_min * 60
+    blocks_1h = sum(1 for r in cod_rows if r.get("blocked") and now - float(r.get("ts", 0) or 0) <= 3600)
+    recent_block = bool(cod_rows) and bool(cod_rows[-1].get("blocked")) and now - float(cod_rows[-1].get("ts", 0) or 0) <= idle_min * 60
     since_start = (now - float(st.get("last_start", 0) or 0)) / 60.0
     # A package that is only slow must be left alone (it may still finish). When Cod shows no activity for stall_min minutes,
     # keep it in running/ and start the NEXT package in a fresh run in parallel (at most max_parallel Cod packages at once).
@@ -514,7 +535,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     if plan_now and isinstance(plan_now.get("max_parallel"), int):
         slots = plan_now["max_parallel"]
     parallel_ok = bool(running) and bool(claimable(lab, inbox, plan_now)) and len(running) < slots and since_start >= idle_min and not recent_block
-    if parallel_ok and bool(rows) and rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min < min(idle_min, PARK_MIN):
+    if parallel_ok and bool(cod_rows) and cod_rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min < min(idle_min, PARK_MIN):
         parallel_ok = False   # a Stop only minutes old: the session may be about to continue (existing guard, unchanged)
     stalled = ""
     if slow:
@@ -523,7 +544,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
             stalled += ", nothing queued"
     # The last session event is a Stop for at least idle_min minutes: Cod ended its turn and is waiting, even if its package is
     # still in running/ (no result file yet). It must not hold the queue for the whole stall time (owner 2026-11-25).
-    parked = bool(rows) and rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min >= min(idle_min, PARK_MIN) and not recent_block and len(running) < max_parallel
+    parked = bool(cod_rows) and cod_rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min >= min(idle_min, PARK_MIN) and not recent_block and len(running) < max_parallel
     if (running and not parallel_ok and not parked) or (quiet_min < idle_min and not parked and not parallel_ok):
         cod = "blocked" if recent_block else "busy"
     else:
