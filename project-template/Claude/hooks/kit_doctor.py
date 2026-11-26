@@ -5,7 +5,7 @@ Usage (from the project folder): python Claude/hooks/kit_doctor.py [--fix] [--pr
 Prints one line per check: OK / FIXED / PROBLEM / NOT ASSESSED (a check that could not run), then a one-line summary. Never deletes anything.
 Env UEFN_KIT_TEMPLATE and UEFN_HOME (profile dir, default ~/.claude) exist for tests.
 """
-import json, os, re, sys
+import json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -49,6 +49,130 @@ def debug_flags_check(project):
     else:
         note = " (no settings file, defaults shown)"
     return ("NOTE" if "broken" in note else "OK", "Debug flags: " + ", ".join("%s=%s" % (k, "on" if flags[k] else "off") for k in DEBUG_FLAGS) + note)
+
+
+PROCESS_MATCH = "pipeline_guardian|agent-console-server|watchdog"
+PS_BODY = ("Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '%s' } | "
+           "Select-Object @{n='pid';e={$_.ProcessId}}, @{n='ppid';e={$_.ParentProcessId}}, "
+           "@{n='started';e={$_.CreationDate.ToString('s')}}, @{n='cmd';e={$_.CommandLine}} | ConvertTo-Json -Compress" % PROCESS_MATCH)
+_SUPERVISOR_CACHE = None
+
+
+def process_inspect_command():
+    if os.name == "nt":
+        return 'powershell -NoProfile -Command "%s"' % PS_BODY
+    return "ps -eo pid=,ppid=,lstart=,args= | grep -E '%s'" % PROCESS_MATCH
+
+
+def anonymize(text):
+    text = str(text or "")
+    home = os.path.expanduser("~")
+    if home and len(home) > 3:
+        text = re.sub(re.escape(home), "***anonymized***", text, flags=re.I)
+    return re.sub(r"[\w.+-]+@[\w.-]+\.\w+", "***anonymized***", text)
+
+
+def normalize_processes(rows):
+    out = []
+    for row in rows or []:
+        if not isinstance(row, dict):
+            continue
+        cmd = " ".join(str(row.get("cmd") or row.get("CommandLine") or row.get("args") or "").split())
+        if "Get-CimInstance Win32_Process" in cmd or "ps -eo pid" in cmd:
+            continue
+        cmd = anonymize(cmd)
+        low = cmd.lower()
+        if not any(k in low for k in ("pipeline_guardian", "agent-console-server", "watchdog")):
+            continue
+        out.append({"pid": row.get("pid") or row.get("ProcessId") or "?",
+                    "ppid": row.get("ppid") or row.get("ParentProcessId") or "",
+                    "started": row.get("started") or row.get("created") or row.get("CreationDate") or "?",
+                    "cmd": cmd})
+    return out
+
+
+def supervisor_processes():
+    global _SUPERVISOR_CACHE
+    fake = os.environ.get("UEFN_KIT_DOCTOR_PROCESSES")
+    if fake:
+        try:
+            with open(fake, encoding="utf-8") as f:
+                raw = json.load(f)
+            if isinstance(raw, dict):
+                raw = raw.get("processes") or raw.get("procs") or []
+            return normalize_processes(raw)
+        except (OSError, ValueError, TypeError):
+            return []
+    if _SUPERVISOR_CACHE is not None:
+        return _SUPERVISOR_CACHE
+    try:
+        if os.name == "nt":
+            out = subprocess.run(["powershell", "-NoProfile", "-Command", PS_BODY], capture_output=True, text=True, timeout=60).stdout.strip()
+            data = json.loads(out) if out else []
+            if isinstance(data, dict):
+                data = [data]
+        else:
+            out = subprocess.run(["ps", "-eo", "pid=,ppid=,lstart=,args="], capture_output=True, text=True, timeout=30).stdout
+            data = []
+            for line in out.splitlines():
+                parts = line.split(None, 7)
+                if len(parts) >= 8:
+                    data.append({"pid": parts[0], "ppid": parts[1], "started": " ".join(parts[2:7]), "cmd": parts[7]})
+        _SUPERVISOR_CACHE = normalize_processes(data)
+    except Exception:
+        _SUPERVISOR_CACHE = []
+    return _SUPERVISOR_CACHE
+
+
+def is_guardian(proc):
+    cmd = str(proc.get("cmd") or "").lower()
+    return "pipeline_guardian" in cmd and "supervise" in cmd
+
+
+def guardian_roots(procs):
+    guardians = [p for p in procs if is_guardian(p)]
+    ids = {str(p["pid"]) for p in guardians}
+    return [p for p in guardians if str(p.get("ppid") or "") not in ids]
+
+
+def supervisor_check(project):
+    procs = supervisor_processes()
+    roots = guardian_roots(procs)
+    consoles = [p for p in procs if "agent-console-server" in str(p.get("cmd") or "").lower()]
+    watchdogs = [p for p in procs if "watchdog" in str(p.get("cmd") or "").lower() and not is_guardian(p)]
+    rows = []
+    for p in procs:
+        kind = "guardian" if is_guardian(p) else ("console" if p in consoles else "watchdog")
+        rows.append("%s pid %s started %s: %s" % (kind, p["pid"], p["started"], p["cmd"]))
+    text = "Supervisory processes (%d guardian, %d console, %d watchdog): %s" % (
+        len(roots), len(consoles), len(watchdogs), "; ".join(rows) or "none")
+    if len(roots) > 1:
+        text += " MORE THAN ONE GUARDIAN."
+    text += " Inspect with: %s" % process_inspect_command()
+    if len(roots) > 1:
+        text += " Owner command if you want the kit to keep the newest: python tools/guardian_watch.py --lab <lab> --apply"
+    return ("PROBLEM" if len(roots) > 1 else "OK"), text
+
+
+def temp_worktree_check(project):
+    base = os.path.join(project, ".git", "worktrees")
+    stale = []
+    if os.path.isdir(base):
+        for name in sorted(os.listdir(base)):
+            if not (name.startswith("integrate-") or name.startswith("tmp-")):
+                continue
+            target = ""
+            try:
+                with open(os.path.join(base, name, "gitdir"), encoding="utf-8", errors="replace") as f:
+                    target = f.read().strip()
+            except OSError:
+                pass
+            if not target or not os.path.exists(target):
+                stale.append(name)
+    if stale:
+        return "PROBLEM", ("Temp worktrees: leftover %s under .git/worktrees. Owner command from the project folder: git worktree prune"
+                           % ", ".join(stale))
+    return "OK", "Temp worktrees: none under .git/worktrees. Owner command to review: git worktree list"
 
 
 def check(project, fix=False):
@@ -228,6 +352,8 @@ def check(project, fix=False):
     except Exception:  # never break the doctor
         pass
     add(*debug_flags_check(project))
+    add(*supervisor_check(project))
+    add(*temp_worktree_check(project))
     return out
 
 
