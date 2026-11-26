@@ -9,6 +9,9 @@ for p in (HERE, os.path.join(HERE, "..", "user-level-hooks")):
 home = tempfile.mkdtemp()
 os.environ["DREAM_ROUTER_HOME"] = home
 os.environ["DREAM_ROUTER_CLAUDE_SETTINGS"] = os.path.join(home, "claude-settings.json")  # never the real profile
+for _k in ("DREAM_ROUTER_LAB", "UEFN_LAB", "CLAUDE_PROJECT_DIR"):  # never log into a real project (T-220)
+    os.environ.pop(_k, None)
+os.environ["DREAM_ROUTER_CALLS"] = os.path.join(home, "router-calls.jsonl")
 PLAN = {"status": 200, "seen": []}
 import dream_router as dr
 dr.DEFAULT_SETTINGS["explore"] = 0  # deterministic tests: exploration is tested on its own (section 28)
@@ -575,12 +578,10 @@ except dr.ProviderError as e:
     assert e.kind == "no_keys", "a missing key is not waited for"
 dr.route = real_route
 # 35. one line per routed call: time, track key and chosen model, in the log the Architecture page reads
-external_log = bool(os.environ.get("DREAM_ROUTER_CALLS"))
-calls_log = os.environ.get("DREAM_ROUTER_CALLS") or os.path.join(home, "router-calls.jsonl")
+calls_log = os.path.join(home, "router-calls.jsonl")  # always a temp file: an env var pointing at a live log is ignored (T-220)
 os.environ["DREAM_ROUTER_CALLS"] = calls_log
-if not external_log:
-    open(calls_log, "w").close()
-start = sum(1 for ln in open(calls_log, encoding="utf-8") if ln.strip()) if external_log else 0
+open(calls_log, "w").close()
+start = 0
 dr.record_call({"metadata": {"package_id": "323", "agent": "OpenCode"}}, {"X-Package-ID": "323"}, "ok/good-coder-model")
 dr.record_call({"metadata": {"task_id": "T-159"}}, {}, "claude-plan/claude")
 dr.record_call({"messages": []}, {}, "ok/good-coder-model")
