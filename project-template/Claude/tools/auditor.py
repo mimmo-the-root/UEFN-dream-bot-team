@@ -10,12 +10,22 @@ Writes a result JSON {"approved": bool, "reasons": [...]}; exit 0 approved, 1 re
 import argparse
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pm_queue import MAX_PARALLEL, is_owner_only  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+
+def reject_fields(reason):
+    """Five fields per rejected unit; the unit is the item id in the reason, else the queue."""
+    m = re.search(r"([A-Z]+-[0-9]+)", reason)
+    unit = m.group(1) if m else "QUEUE"
+    return {"UNIT": unit, "VERDICT": "REJECTED", "REASON": reason,
+            "EVIDENCE": "auditor rule on plan.json vs QUEUE.json: " + reason,
+            "SCOPE": "fix %s only" % unit}
 
 
 def audit(plan, queue):
@@ -38,7 +48,7 @@ def audit(plan, queue):
     for w, ids in sorted(waves.items(), key=lambda kv: str(kv[0])):
         if w is not None and len(ids) > MAX_PARALLEL:
             reasons.append("wave %s has %d parallel packages (max %d)" % (w, len(ids), MAX_PARALLEL))
-    return {"approved": not reasons, "reasons": reasons or ["ok"]}
+    return {"approved": not reasons, "reasons": reasons or ["ok"], "rejects": [reject_fields(r) for r in reasons]}
 
 
 def main(argv=None):
@@ -56,6 +66,8 @@ def main(argv=None):
         json.dump(res, f, indent=2)
         f.write("\n")
     print("%s: %s" % ("APPROVED" if res["approved"] else "REJECTED", "; ".join(res["reasons"])))
+    for r in res["rejects"]:
+        print("UNIT: %(UNIT)s | VERDICT: %(VERDICT)s | REASON: %(REASON)s | EVIDENCE: %(EVIDENCE)s | SCOPE: %(SCOPE)s" % r)
     return 0 if res["approved"] else 1
 
 
