@@ -360,5 +360,95 @@ class IdleWorkerFeeding(unittest.TestCase):
         self.assertEqual(ls(lab, "inbox"), ["010-t-010-x.md"])
 
 
+class QueueRefillFromRoadmap(unittest.TestCase):
+    def rows_active(self):
+        return [row(1, "In progress", "P0-R13"), row(2, "In progress", "P0-R14")]
+
+    def generated(self, lab, exclude=()):
+        return [n for n in ls(lab, "inbox") if n not in exclude]
+
+    def test_generates_from_every_active_release(self):
+        rows = self.rows_active() + [row(3, "To do", "P0-R13", "[Cod] tools/a.py"),
+                                     row(4, "To do", "P0-R14", "[OpenCode] docs/b.md")]
+        lab = make_lab(rows, [])
+        r = run(lab, "--dry-run")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("would create: relay/inbox/", r.stdout)
+        self.assertIn("worker=cod task=T-003", r.stdout)
+        self.assertIn("worker=opencode task=T-004", r.stdout)
+
+    def test_fake_inbox_of_one_fills_the_free_slots(self):
+        rows = self.rows_active() + [row(n, "To do", "P0-R13", "[Cod] tools/f%d.py" % n) for n in range(3, 10)]
+        lab = make_lab(rows, [], inbox=["050-t-003-existing.md"], parallel=3)
+        r = run(lab)
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        self.assertEqual(len(self.generated(lab, ("050-t-003-existing.md",))), 2)
+        self.assertIn("050-t-003-existing.md", ls(lab, "inbox"))
+
+    def test_orphan_package_does_not_take_a_refill_slot(self):
+        rows = self.rows_active() + [row(n, "To do", "P0-R13", "[Cod] tools/%d.py" % n) for n in range(3, 7)]
+        lab = make_lab(rows, [], inbox=["050-t-999-orphan.md"], parallel=3)
+        r = run(lab)
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        self.assertEqual(len(self.generated(lab, ("050-t-999-orphan.md",))), 3)
+
+    def test_claude_rows_become_cod_for_code_and_docs(self):
+        rows = self.rows_active() + [row(3, "To do", "P0-R13", "[Claude] docs/guide.md"),
+                                     row(4, "To do", "P0-R13", "[Claude] tools/guard.py"),
+                                     row(5, "To do", "P0-R13", "[Claude] choose the vision"),
+                                     row(6, "To do", "P0-R13", "[Claude] traceability from UEFN-SAMPLE docs/x.md")]
+        lab = make_lab(rows, [])
+        r = run(lab, "--dry-run")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("worker=cod task=T-003", r.stdout)
+        self.assertIn("worker=cod task=T-004", r.stdout)
+        self.assertIn("worker=cod task=T-006", r.stdout)
+        self.assertIn("skip: T-005", r.stdout)
+        self.assertNotIn("skip: T-006", r.stdout)
+        self.assertIn("Claude", r.stdout)
+
+    def test_owner_and_uefn_rows_are_skipped_and_listed(self):
+        rows = self.rows_active() + [row(3, "To do", "P0-R13", "[Owner] plan/ANSWERS.md"),
+                                     row(4, "To do", "P0-R13", "[Cod] live check on UEFN with the editor open tools/x.py"),
+                                     row(5, "To do", "P0-R13", "[Cod] tools/ok.py")]
+        lab = make_lab(rows, [])
+        before = snap(lab)
+        r = run(lab, "--dry-run")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("skip: T-003", r.stdout)
+        self.assertIn("owner", r.stdout.lower())
+        self.assertIn("skip: T-004", r.stdout)
+        self.assertIn("UEFN", r.stdout)
+        self.assertEqual(snap(lab), before)
+        self.assertEqual(run(lab).returncode, 0)
+        names = self.generated(lab)
+        self.assertEqual(len(names), 1)
+        self.assertIn("t-005", names[0])
+        log = open(os.path.join(lab, "logs", "orchestrator.log"), encoding="utf-8").read()
+        self.assertIn("skip: T-003", log)
+        self.assertIn("skip: T-004", log)
+
+    def test_generated_packages_validate_and_run_is_idempotent(self):
+        rows = self.rows_active() + [row(n, "To do", "P0-R13", "[Cod] tools/g%d.py" % n) for n in range(3, 7)]
+        lab = make_lab(rows, [])
+        self.assertEqual(run(lab).returncode, 0)
+        names = self.generated(lab)
+        self.assertEqual(len(names), 3)
+        for name in names:
+            path = os.path.join(lab, "relay", "inbox", name)
+            text = open(path, encoding="utf-8").read()
+            self.assertIn("worker: cod", text)
+            self.assertIn("executor: cod", text)
+            self.assertIn("Acceptance command:", text)
+            ok = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "pkg_validate.py"), path],
+                                capture_output=True, text=True)
+            self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+        before = snap(lab)
+        log1 = len(log_lines(lab))
+        self.assertEqual(run(lab).returncode, 0)
+        self.assertEqual(snap(lab), before)
+        self.assertEqual(len(log_lines(lab)), log1)
+
+
 if __name__ == "__main__":
     unittest.main()

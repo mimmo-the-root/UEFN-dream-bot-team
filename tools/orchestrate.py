@@ -40,6 +40,13 @@ PKG_RE = re.compile(r"^(\d+)-")
 SKIP_RE = re.compile(r"(?<![a-z])(frozen|later|owner-stop)(?![a-z])", re.I)
 OUT_OF_TIME_RE = re.compile(r"out[\s_-]*of[\s_-]*time", re.I)
 CARRIED_RE = re.compile(r"carried over from ", re.I)
+EXECUTOR_RE = re.compile(r"\[(Cod|OpenCode|Claude|Owner)\]", re.I)
+OWNER_NEED_RE = re.compile(r"\[owner\]|needs? (?:the )?owner|owner (?:decision|confirm|confirmation|step|approval|works|writes)|ask(?:s|ing)? the owner", re.I)
+UEFN_NEED_RE = re.compile(r"\bUEFN\b(?![-/])|editor open|open editor|with the editor|play[- ]in[- ]editor|live (?:check|test) (?:on|in|with)", re.I)
+FILE_RE = re.compile(r"(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.(?:py|md|json|verse|ini|js|ts|html|css|cmd|ps1|txt|yaml|yml|toml)\b", re.I)
+CODE_HINT_RE = re.compile(r"\.(?:py|verse|js|ts|html|css|ini|json|yaml|yml|toml|ps1|cmd)\b|\b(?:tools?|tests?|code|script|bug)\b", re.I)
+DOC_HINT_RE = re.compile(r"\.md\b|\b(?:docs?|document|report|manual|changelog|whats-new|spec|audit|trace|guide|plan)\b", re.I)
+ACCEPT_CMD_RE = re.compile(r"^\s*(?:python3?|py|pytest|node)\b", re.I)
 SECTION = "## ORCHESTRATOR"
 LOCKS = ("ROADMAP.md.lock", "ROADMAP.lock", ".ROADMAP.md.lock", ".ROADMAP.lock")
 
@@ -247,6 +254,182 @@ def is_out_of_time(name):
 def tid(name):
     m = NAME_RE.match(name)
     return int(m.group(2)) if m else None
+
+
+def row_cells(row):
+    return [c.strip() for c in row["text"].strip().strip("|").split("|")]
+
+
+def active_releases(rows, active=None):
+    releases = sorted({r["release"] for r in rows if r["release"]}, key=rel_key)
+    result = [rel for rel in releases
+              if any(r["release"] == rel and r["status"].lower() == "in progress" for r in rows)]
+    if not result and active:
+        result = [active]
+    return result
+
+
+def row_files(row):
+    cells = row_cells(row)
+    text = (cells[1] if len(cells) > 1 else "") + " " + (cells[3] if len(cells) > 3 else "")
+    files = []
+    for m in FILE_RE.finditer(text):
+        path = m.group(0).strip(".,;:")
+        if path not in files:
+            files.append(path)
+    return files[:5]
+
+
+def row_executor(row):
+    goal = row_cells(row)[1] if len(row_cells(row)) > 1 else ""
+    m = EXECUTOR_RE.search(goal)
+    return m.group(1).lower() if m else ""
+
+
+def row_scope(row):
+    cells = row_cells(row)
+    text = (cells[1] if len(cells) > 1 else "") + " " + (cells[3] if len(cells) > 3 else "")
+    files = row_files(row)
+    code = bool(CODE_HINT_RE.search(text)) or any(not f.lower().endswith(".md") for f in files)
+    doc = bool(DOC_HINT_RE.search(text)) or any(f.lower().endswith(".md") for f in files)
+    if code and not doc:
+        return "code"
+    if doc and not code:
+        return "docs"
+    return "code" if code else ""
+
+
+def acceptance_command(text):
+    parts = re.split(r";\s*|\s+and\s+(?=(?:python3?|py|pytest|node)\b)", text or "", flags=re.I)
+    for part in parts:
+        cmd = part.strip(" .;:")
+        if ACCEPT_CMD_RE.match(cmd):
+            return cmd
+    return "python tests/run_all.py"
+
+
+def short(text, limit=72):
+    flat = " ".join(str(text).split())
+    return flat if len(flat) <= limit else flat[:limit - 3].rstrip() + "..."
+
+
+def slug(text):
+    words = re.findall(r"[a-z0-9]+", str(text).lower())
+    return "-".join(words[:5])[:48] or "task"
+
+
+def refill_render(plan):
+    title = "T-%03d [%s] %s" % (plan["task_id"], "Cod" if plan["worker"] == "cod" else "OpenCode",
+                                short(plan["goal"]))
+    lines = [
+        "id: pkg-%d" % plan["num"],
+        "title: %s" % title,
+        "risk: low",
+        "needs_owner: no",
+        "needs_mcp: no",
+        "do: One goal: %s. Files (at most 5): %s. Acceptance command: %s."
+        % (plan["goal"].rstrip("."), ", ".join(plan["files"]), plan["command"]),
+        "report: max 2 lines: what changed, exact acceptance command output",
+        "approved: yes",
+        "parallel: yes",
+        "after: ",
+        "worker: %s" % plan["worker"],
+        "executor: %s" % plan["worker"],
+        "agent: coder",
+        "kind: %s" % plan["kind"],
+    ]
+    if plan["reassigned"]:
+        lines.append("reassigned_from: claude")
+    return "\n".join(lines) + "\n"
+
+
+def ready_inbox_later(relay, worker, artifacts, open_ids):
+    count = 0
+    for sub in ("inbox", "later"):
+        for name in pkg_files(os.path.join(relay, sub)):
+            path = os.path.join(relay, sub, name)
+            task = tid(name)
+            if task is None or task not in open_ids:
+                continue
+            if header(path, "worker").lower() != worker or SKIP_RE.search(name) or is_out_of_time(name):
+                continue
+            if header(path, "needs_owner").lower() == "yes":
+                continue
+            if any(dep not in artifacts for dep in re.findall(r"\d+", header(path, "after"))):
+                continue
+            count += 1
+    return count
+
+
+def refill_from_roadmap(lab, rows, active, limit, artifacts, dry_run=False):
+    relay = os.path.join(lab, "relay")
+    open_ids = {r["id"] for r in rows if r["status"].lower() in ("to do", "planned")}
+    known_ids, names, top = set(), set(), 0
+    for sub in ("inbox", "running", "later", "done", "outbox"):
+        for name in pkg_files(os.path.join(relay, sub)):
+            m = NAME_RE.match(name) or re.match(r"^(\d+)-t-(\d+)", name)
+            if m:
+                known_ids.add(int(m.group(2)))
+            num = re.match(r"^(\d+)-", name)
+            if num:
+                top = max(top, int(num.group(1)))
+            names.add(name)
+    free = {w: max(0, limit - ready_inbox_later(relay, w, artifacts, open_ids)) for w in ("cod", "opencode")}
+    created, skipped = [], []
+    for rel in active_releases(rows, active):
+        for row in rows:
+            if row["release"] != rel or row["status"].lower() not in ("to do", "planned"):
+                continue
+            tid_text = "T-%03d" % row["id"]
+            cells = row_cells(row)
+            goal = cells[1] if len(cells) > 1 else ""
+            accept = cells[3] if len(cells) > 3 else ""
+            if OWNER_NEED_RE.search(goal + " " + accept):
+                skipped.append("%s: owner task" % tid_text)
+                continue
+            if UEFN_NEED_RE.search(goal + " " + accept):
+                skipped.append("%s: needs UEFN" % tid_text)
+                continue
+            if row["id"] in known_ids or any(c["task_id"] == row["id"] for c in created):
+                continue
+            executor = row_executor(row)
+            reassigned = False
+            if executor == "claude":
+                kind = row_scope(row)
+                if not kind:
+                    skipped.append("%s: executor Claude without code or document scope" % tid_text)
+                    continue
+                worker, reassigned = "cod", True
+            elif executor in ("cod", "opencode"):
+                worker = executor
+                kind = row_scope(row) or "code"
+            else:
+                skipped.append("%s: no Cod or OpenCode executor" % tid_text)
+                continue
+            files = row_files(row)
+            if not files:
+                skipped.append("%s: names no file artifact" % tid_text)
+                continue
+            if free[worker] <= 0:
+                continue
+            num = top + 1
+            name = "%03d-t-%03d-%s.md" % (num, row["id"], slug(goal))
+            while name in names:
+                num += 1
+                name = "%03d-t-%03d-%s.md" % (num, row["id"], slug(goal))
+            top, names = num + 1, names | {name}
+            plan = {"num": num, "name": name, "task_id": row["id"], "worker": worker,
+                    "goal": goal, "files": files, "command": acceptance_command(accept),
+                    "kind": kind, "reassigned": reassigned}
+            if not dry_run:
+                path = os.path.join(relay, "inbox", name)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                write(path, refill_render(plan))
+            created.append({"name": name, "path": "relay/inbox/%s" % name, "worker": worker,
+                            "task_id": row["id"], "reassigned": reassigned})
+            free[worker] -= 1
+            known_ids.add(row["id"])
+    return created, skipped
 
 
 def header(path, key):
@@ -510,6 +693,12 @@ def plan_run(lab, repo=None, now_ts=None, logline=None, dry_run=False):
                 break
             moves.append(("later", "inbox", f))
             active_now.append(f)
+    created, skipped = refill_from_roadmap(lab, rows, active, limit, artifacts, dry_run=dry_run)
+    active_now.extend(c["name"] for c in created)
+    if created and logline:
+        logline("refill: created %s" % ", ".join("%s worker=%s T-%03d" % (c["name"], c["worker"], c["task_id"]) for c in created))
+    if skipped and logline:
+        logline("refill: %s" % "; ".join("skip: %s" % s for s in skipped))
     counts = {"To do": 0, "Planned": 0, "In progress": 0, "Done": 0}
     for r in rows:
         for k in counts:
@@ -524,7 +713,8 @@ def plan_run(lab, repo=None, now_ts=None, logline=None, dry_run=False):
     if cand and all(r["status"].lower() == "done" for r in rows if r["release"] == cand):
         ready = cand
     return {"active": active, "counts": counts, "moves": carry_moves + moves, "problems": problems,
-            "ready": ready, "queue": [f for f in active_now], "carried": [m[2] for m in carry_moves]}
+            "ready": ready, "queue": [f for f in active_now], "carried": [m[2] for m in carry_moves],
+            "created": created, "skipped": skipped}
 
 
 def run_integrate(args, lab):
@@ -584,6 +774,7 @@ def section_body(p, now, integ, release="", op_stall=""):
              "- To do %d / Planned %d / In progress %d / Done %d" % (p["counts"]["To do"], p["counts"]["Planned"], p["counts"]["In progress"], p["counts"]["Done"]),
              "- queue (inbox+running): %s" % (", ".join(p["queue"]) or "empty"),
              "- moved: %s" % ("; ".join(mv) or "nothing"),
+             "- skipped: %s" % ("; ".join(p.get("skipped", [])) or "nothing"),
              "- %s" % integ,
              "- problems: %s" % ("; ".join(p["problems"]) or "none")]
     if release:
@@ -664,6 +855,10 @@ def _main_locked(args, lab, kit, repo, now, log, events, logline):
     if args.dry_run:
         for s, d, f in p["moves"]:
             print("would move %s: %s -> %s" % (f, s, d))
+        for c in p["created"]:
+            print("would create: %s worker=%s task=T-%03d" % (c["path"], c["worker"], c["task_id"]))
+        for s in p["skipped"]:
+            print("skip: %s" % s)
         print("would run integrate" if (args.integrate_cmd or (args.integrate_cmd is None and os.path.isfile(os.path.join(kit, "integrate.py")))) else "integrate: not installed")
         if p["ready"]:
             print("would rebuild kit wiki, append a forced consumption snapshot and protect the vault raw folder")

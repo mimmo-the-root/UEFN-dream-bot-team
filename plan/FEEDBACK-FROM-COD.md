@@ -78,3 +78,4 @@ DECISION: pkg-396 T-174 already fully met by pkg-373/385 (Claude/mcp-scripts 5 a
 COMMITTED pkg-396 r1/pkg-396 3577504 tests 252/252
 COMMITTED pkg-398 r1/pkg-398 8ca2d3a tests 272/272
 COMMITTED pkg-399 r1/pkg-399 0b35572 tests 273/273
+DECISION pkg-416: a package whose task id is not a To do/Planned roadmap row does not consume a refill slot, and a source label that merely begins with the product name is not a live UEFN need; only owner/editor work is skipped.
