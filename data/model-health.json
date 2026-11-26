@@ -1,0 +1,192 @@
+{
+ "airforce/grok-4.1-mini:free": {
+  "context_ok": null,
+  "error_class": "other",
+  "fail_streak": 1,
+  "last_test": 1795680767.0627072,
+  "latencies": [
+   59.8
+  ],
+  "median_latency_ms": 59.8,
+  "model": "grok-4.1-mini:free",
+  "next_test": 1795684367.0627072,
+  "permanent": false,
+  "provider": "airforce",
+  "state": "failing",
+  "success_rate": 0.0,
+  "successes": 0,
+  "tests_count": 1,
+  "tool_call_ok": null
+ },
+ "cloudflare/@cf/openai/gpt-oss-120b": {
+  "block_reason": "unresolved_base_url",
+  "context_ok": null,
+  "error_class": "",
+  "fail_streak": 0,
+  "last_checked": 1795680767.0627072,
+  "last_test": null,
+  "latencies": [],
+  "median_latency_ms": null,
+  "model": "@cf/openai/gpt-oss-120b",
+  "next_test": 0,
+  "permanent": false,
+  "provider": "cloudflare",
+  "state": "untested",
+  "success_rate": 0.0,
+  "successes": 0,
+  "tests_count": 0,
+  "tool_call_ok": null
+ },
+ "cohere/command-a-03-2025": {
+  "context_ok": null,
+  "error_class": "quota_429",
+  "fail_streak": 1,
+  "last_test": 1795680767.0627072,
+  "latencies": [
+   186.6
+  ],
+  "median_latency_ms": 186.6,
+  "model": "command-a-03-2025",
+  "next_test": 1796083200.0,
+  "permanent": false,
+  "provider": "cohere",
+  "state": "failing",
+  "success_rate": 0.0,
+  "successes": 0,
+  "tests_count": 1,
+  "tool_call_ok": null
+ },
+ "groq/openai/gpt-oss-120b": {
+  "context_ok": null,
+  "error_class": "other",
+  "fail_streak": 1,
+  "last_test": 1795680767.0627072,
+  "latencies": [
+   46.7
+  ],
+  "median_latency_ms": 46.7,
+  "model": "openai/gpt-oss-120b",
+  "next_test": 1795684367.0627072,
+  "permanent": false,
+  "provider": "groq",
+  "state": "failing",
+  "success_rate": 0.0,
+  "successes": 0,
+  "tests_count": 1,
+  "tool_call_ok": null
+ },
+ "kilo/qwen/qwen3-coder:free": {
+  "context_ok": null,
+  "error_class": "quota_429",
+  "fail_streak": 1,
+  "last_test": 1795680767.0627072,
+  "latencies": [
+   143.0
+  ],
+  "median_latency_ms": 143.0,
+  "model": "qwen/qwen3-coder:free",
+  "next_test": 1795737600.0,
+  "permanent": false,
+  "provider": "kilo",
+  "state": "failing",
+  "success_rate": 0.0,
+  "successes": 0,
+  "tests_count": 1,
+  "tool_call_ok": null
+ },
+ "llm7/deepseek-v3.1": {
+  "context_ok": null,
+  "error_class": "other",
+  "fail_streak": 1,
+  "last_test": 1795680767.0627072,
+  "latencies": [
+   1561.4
+  ],
+  "median_latency_ms": 1561.4,
+  "model": "deepseek-v3.1",
+  "next_test": 1795684367.0627072,
+  "permanent": false,
+  "provider": "llm7",
+  "state": "failing",
+  "success_rate": 0.0,
+  "successes": 0,
+  "tests_count": 1,
+  "tool_call_ok": null
+ },
+ "nvidia/qwen/qwen3-coder-480b-a35b-instruct": {
+  "context_ok": null,
+  "error_class": "other",
+  "fail_streak": 1,
+  "last_test": 1795680767.0627072,
+  "latencies": [
+   147.0
+  ],
+  "median_latency_ms": 147.0,
+  "model": "qwen/qwen3-coder-480b-a35b-instruct",
+  "next_test": 1795684367.0627072,
+  "permanent": false,
+  "provider": "nvidia",
+  "state": "failing",
+  "success_rate": 0.0,
+  "successes": 0,
+  "tests_count": 1,
+  "tool_call_ok": null
+ },
+ "openrouter/qwen/qwen3-coder:free": {
+  "context_ok": null,
+  "error_class": "gone_404",
+  "fail_streak": 1,
+  "last_test": 1795680767.0627072,
+  "latencies": [
+   61.9
+  ],
+  "median_latency_ms": 61.9,
+  "model": "qwen/qwen3-coder:free",
+  "next_test": 1796285567.0627072,
+  "permanent": false,
+  "provider": "openrouter",
+  "state": "failing",
+  "success_rate": 0.0,
+  "successes": 0,
+  "tests_count": 1,
+  "tool_call_ok": null
+ },
+ "orcarouter/orcarouter/free": {
+  "context_ok": null,
+  "error_class": "paid_402",
+  "fail_streak": 1,
+  "last_test": 1795680767.0627072,
+  "latencies": [
+   227.8
+  ],
+  "median_latency_ms": 227.8,
+  "model": "orcarouter/free",
+  "next_test": null,
+  "permanent": true,
+  "provider": "orcarouter",
+  "state": "failing",
+  "success_rate": 0.0,
+  "successes": 0,
+  "tests_count": 1,
+  "tool_call_ok": null
+ },
+ "zai/glm-4.7-flash": {
+  "context_ok": null,
+  "error_class": "quota_429",
+  "fail_streak": 1,
+  "last_test": 1795680767.0627072,
+  "latencies": [
+   286.8
+  ],
+  "median_latency_ms": 286.8,
+  "model": "glm-4.7-flash",
+  "next_test": 1795737600.0,
+  "permanent": false,
+  "provider": "zai",
+  "state": "failing",
+  "success_rate": 0.0,
+  "successes": 0,
+  "tests_count": 1,
+  "tool_call_ok": null
+ }
+}

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Model health table (T-216): one record per provider/model in data/model-health.json. Stdlib only; never calls a model.
+"""Model health table (T-216/T-248): one record per provider/model in data/model-health.json. Stdlib only.
+
+Read-only by default: `main()` only loads and prints the table. The explicit `probe` command runs one tiny
+prompt per catalog-free model, with a hard free-only guard, a first-429 stop per provider and no key values in
+any output. Real blocked models stay untested with a block_reason; nothing is fabricated as a pass.
 
 Record fields: provider, model, state (untested | working | failing), error_class (quota_429, paid_402, gone_404, server_5xx,
 timeout, other, or "" when working), last_test, next_test, success_rate, median_latency_ms, tool_call_ok, context_ok,
@@ -19,11 +23,17 @@ The store is a plain dict {"provider/model": record}; tests pass temp paths, the
 """
 import json
 import os
+import re
 import statistics
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import model_catalog as mc  # noqa: E402
 
 STATES = ("untested", "working", "failing")
 ERROR_CLASSES = ("quota_429", "paid_402", "gone_404", "server_5xx", "timeout", "other")
@@ -39,6 +49,11 @@ PROVIDER_WINDOWS = {
 }
 DEFAULT_WINDOW = {"reset": "daily", "hour_utc": 0}
 LATENCY_SAMPLES = 20
+TINY_PROMPT = "Reply with OK."
+PROBE_TIMEOUT = 20
+NETWORK_BLOCK_MARKERS = ("name or service not known", "name resolution", "getaddrinfo", "gaierror",
+                         "network is unreachable", "no route to host", "connection refused",
+                         "tunnel connection failed", "proxy error", "unable to resolve", "nodename nor servname")
 
 
 def default_path():
@@ -200,8 +215,342 @@ def record_from_check(store, results, now=None):
     return n
 
 
+def catalog_data(catalog=None):
+    """Accept a dict, a catalog path or None (the shipped catalog). Never includes key values in output."""
+    if isinstance(catalog, dict):
+        return catalog
+    if catalog is None:
+        return mc.load()
+    try:
+        with open(os.fspath(catalog), encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError, TypeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def is_free_target(provider, model, catalog=None):
+    name = str(model or "").strip()
+    return bool(name) and bool(mc.is_free(provider, name, catalog_data(catalog)))
+
+
+def assert_free(provider, model, catalog=None):
+    """Hard guard before any network call: paid and unknown-price ids are refused."""
+    if not is_free_target(provider, model, catalog):
+        raise ValueError("refusing non-free model %s/%s" % (provider, model))
+
+
+def free_targets(catalog=None):
+    data = catalog_data(catalog)
+    rows = []
+    for provider, meta in data.items():
+        entry = meta if isinstance(meta, dict) else {}
+        models = entry.get("models")
+        if not isinstance(models, list):
+            continue
+        auth = entry.get("auth") if isinstance(entry.get("auth"), dict) else {}
+        for model in models:
+            name = str(model)
+            if is_free_target(provider, name, data):
+                rows.append({"provider": str(provider), "model": name, "entry": entry,
+                             "base_url": str(entry.get("base_url") or ""),
+                             "key_env": str(auth.get("key_env") or entry.get("key_env") or ""),
+                             "auth": str(auth.get("type") or "bearer_env")})
+    return rows
+
+
+def read_key(key_env, key_reader=None):
+    """Read one key only into an HTTP header; the value is never printed, logged or stored."""
+    name = str(key_env or "")
+    if not name:
+        return ""
+    if key_reader is not None:
+        return str(key_reader(name) or "")
+    value = os.environ.get(name, "")
+    if value:
+        return value
+    path = os.path.join(os.path.expanduser("~"), ".dream-router", "keys.env")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            for line in handle:
+                if line.strip().startswith(name + "="):
+                    return line.split("=", 1)[1].strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return ""
+
+
+def mark_blocked(store, provider, model, reason, now=None):
+    """A missing key or unreachable network is a real block, not a failing model: keep it untested."""
+    record = ensure(store, provider, model)
+    record.update(state="untested", error_class="", block_reason=str(reason), last_checked=now)
+    return record
+
+
+def http_probe(target, prompt=TINY_PROMPT, timeout=PROBE_TIMEOUT, key_reader=None):
+    """One tiny chat prompt to one catalog-free model. Never returns or prints key material."""
+    base = str(target.get("base_url") or "")
+    if not base:
+        return {"ok": False, "error": "other", "detail": "no base_url"}
+    headers = {"Content-Type": "application/json"}
+    key_env = target.get("key_env") or ""
+    if str(target.get("auth") or "") != "keyless" and key_env:
+        key = read_key(key_env, key_reader)
+        if key:
+            headers["Authorization"] = "Bearer " + key
+    payload = json.dumps({"model": target["model"],
+                          "messages": [{"role": "user", "content": prompt}],
+                          "max_tokens": 8, "temperature": 0}).encode()
+    req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=payload,
+                                 headers=headers, method="POST")
+    started = time.monotonic()
+
+    def elapsed():
+        return round((time.monotonic() - started) * 1000, 1)
+
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            body = json.loads(response.read().decode("utf-8", errors="replace"))
+    except urllib.error.HTTPError as exc:
+        return {"ok": False, "status": int(exc.code), "latency_ms": elapsed()}
+    except Exception as exc:
+        detail = str(exc).lower()
+        if type(exc).__name__ in ("TimeoutError", "socket.timeout") or "timed out" in detail or "timeout" in detail:
+            return {"ok": False, "error": "timeout", "latency_ms": elapsed()}
+        if any(marker in detail for marker in NETWORK_BLOCK_MARKERS):
+            return {"ok": False, "blocked": "network_unreachable", "detail": type(exc).__name__}
+        return {"ok": False, "error": "other", "detail": type(exc).__name__}
+    text = ""
+    if isinstance(body, dict):
+        choices = body.get("choices") or []
+        if choices and isinstance(choices[0], dict):
+            first = choices[0]
+            message = first.get("message")
+            text = (message.get("content") if isinstance(message, dict) else None) or first.get("text") or ""
+    return {"ok": True, "text": str(text), "latency_ms": elapsed()}
+
+
+def keeper_plan(store, catalog=None, now=None):
+    """Report only: what the keeper would do. It is not enabled and writes no keeper state."""
+    allowed = {(row["provider"], row["model"]) for row in free_targets(catalog)}
+    waiting = [row for row in due(store, now) if (row["provider"], row["model"]) in allowed]
+    return {"enabled": False, "due_count": len(waiting),
+            "due": ["%s/%s" % (row["provider"], row["model"]) for row in waiting[:10]],
+            "spacing_min": 2, "daily_calls_cap": 100, "busy_min": 10}
+
+
+def _write_json(path, payload):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        json.dump(payload, handle, indent=1, sort_keys=True)
+
+
+def store_view(store, targets, calls=None):
+    """The report rows and the three counts, taken only from real records."""
+    counts = {"total": len(targets), "working": 0, "failing": 0, "untested": 0}
+    rows = []
+    latency_by_model = {"%s/%s" % (c["provider"], c["model"]): c.get("latency_ms") for c in (calls or [])}
+    for row in targets:
+        record = store[key_of(row["provider"], row["model"])]
+        state = record.get("state") if record.get("state") in STATES else "untested"
+        counts[state] += 1
+        ident = key_of(row["provider"], row["model"])
+        rows.append({"provider": row["provider"], "model": row["model"], "state": state,
+                     "error_class": record.get("error_class") or record.get("block_reason") or "",
+                     "latency_ms": record.get("median_latency_ms") or latency_by_model.get(ident),
+                     "block_reason": record.get("block_reason") or ""})
+    return {"counts": counts, "rows": rows}
+
+
+def reclassify_log(log, store):
+    """Re-derive classes from HTTP statuses already recorded. No new call, no change to test counts."""
+    changed = []
+    for call in log.get("calls") or []:
+        status = call.get("http")
+        if not call.get("free") or call.get("blocked") or not status:
+            continue
+        ok, err, _ = classify({"ok": False, "status": status})
+        if ok or err == "other" or call.get("error_class") == err:
+            continue
+        call["error_class"] = err
+        record = store.get(key_of(call["provider"], call["model"]))
+        if record and record.get("state") == "failing":
+            record["error_class"] = err
+            last = record.get("last_test") or 0
+            if err == "paid_402":
+                record.update(permanent=True, next_test=None)
+            elif err == "gone_404":
+                record["next_test"] = last + 7 * DAY
+            elif err == "quota_429":
+                record["next_test"] = next_reset(call["provider"], last)
+            elif err in ("server_5xx", "timeout"):
+                streak = max(1, int(record.get("fail_streak") or 1))
+                record["next_test"] = last + min(HOUR * (2 ** (streak - 1)), BACKOFF_CAP)
+        changed.append("%s/%s:%s" % (call["provider"], call["model"], err))
+    return changed
+
+
+def probe_catalog(catalog=None, store=None, caller=None, log=None, path=None, log_path=None,
+                  now=None, prompt=TINY_PROMPT, key_present=None, key_reader=None, timeout=PROBE_TIMEOUT):
+    """One tiny prompt per catalog-free model. First 429 stops that provider. Real states only."""
+    now = time.time() if now is None else float(now)
+    data = catalog_data(catalog)
+    targets = free_targets(data)
+    by_provider = {}
+    for row in targets:
+        by_provider.setdefault(row["provider"], []).append(row)
+    store = store if store is not None else {}
+    log = log if log is not None else {}
+    calls, blocked, stops = [], [], []
+    log.update(date=time.strftime("%Y-%m-%d", time.gmtime(now)), prompt=prompt, free_only=True,
+               paid_calls=0, calls=calls, blocked=blocked, provider_stops=stops)
+    for provider in sorted(by_provider):
+        for index, row in enumerate(by_provider[provider]):
+            model = row["model"]
+            assert_free(provider, model, data)
+            ensure(store, provider, model)
+            if re.search(r"\{[^}]+\}", row["base_url"]):
+                reason = "unresolved_base_url"
+                mark_blocked(store, provider, model, reason, now)
+                audit = {"provider": provider, "model": model, "free": True, "blocked": reason}
+                blocked.append(audit)
+                calls.append(audit)
+                continue
+            need_key = str(row["auth"]) != "keyless" and bool(row["key_env"])
+            if need_key:
+                present = key_present(row["key_env"]) if key_present is not None else bool(read_key(row["key_env"], key_reader))
+                if not present:
+                    reason = "no_key"
+                    mark_blocked(store, provider, model, reason, now)
+                    audit = {"provider": provider, "model": model, "free": True, "blocked": reason,
+                             "auth_env": row["key_env"]}
+                    blocked.append(audit)
+                    calls.append(audit)
+                    continue
+            audit = {"provider": provider, "model": model, "free": True,
+                     "auth_env": row["key_env"] if need_key else "", "auth": "present" if need_key else "keyless"}
+            try:
+                response = caller(provider, model, prompt) if caller is not None else http_probe(row, prompt, timeout, key_reader)
+            except Exception as exc:
+                response = {"ok": False, "error": type(exc).__name__}
+            latency = response.get("latency_ms") if isinstance(response, dict) else None
+            audit["latency_ms"] = latency
+            if isinstance(response, dict) and response.get("blocked"):
+                reason = str(response["blocked"])
+                mark_blocked(store, provider, model, reason, now)
+                audit["blocked"] = reason
+                blocked.append(audit)
+                calls.append(audit)
+                continue
+            status = response.get("status") if isinstance(response, dict) else None
+            if status in (429, 402):
+                reason = "quota_429" if status == 429 else "paid_402"
+                record_result(store, provider, model, {"ok": False, "status": int(status), "latency_ms": latency}, now)
+                stops.append({"provider": provider, "reason": reason, "after": model})
+                audit.update(http=status, state="failing", error_class=reason)
+                calls.append(audit)
+                for rest in by_provider[provider][index + 1:]:
+                    ident = key_of(provider, rest["model"])
+                    previous = store.get(ident)
+                    if not previous or previous.get("state") == "untested":
+                        mark_blocked(store, provider, rest["model"], "provider_stopped:" + reason, now)
+                break
+            if isinstance(response, dict) and response.get("ok") is True:
+                outcome = {"ok": True, "latency_ms": latency}
+            elif status is not None:
+                outcome = {"ok": False, "status": status, "latency_ms": latency}
+            else:
+                err = response.get("error") if isinstance(response, dict) else None
+                outcome = {"ok": False, "error": str(err or "other"), "latency_ms": latency}
+            record = record_result(store, provider, model, outcome, now)
+            audit.update(state=record["state"], error_class=record["error_class"], http=status or "")
+            calls.append(audit)
+    result = {"calls": calls, "blocked": blocked, "provider_stops": stops, "paid_calls": 0,
+              "keeper": keeper_plan(store, data, now), "log": log}
+    result.update(store_view(store, targets, calls))
+    log["counts"] = result["counts"]
+    log["keeper"] = result["keeper"]
+    if path:
+        save(path, store)
+    if log_path:
+        _write_json(log_path, log)
+    return result
+
+
+def write_report(path, result, catalog=None):
+    """Short markdown table: model, state, error class, latency, plus real counts and the keeper plan."""
+    date = result.get("log", {}).get("date") or time.strftime("%Y-%m-%d", time.gmtime())
+    counts = result["counts"]
+    lines = ["# Free models pass — %s" % date, "",
+             "Only catalog-free ids were called, one tiny prompt each. Paid calls: 0.", "",
+             "| Model | State | Error class | Latency (ms) |",
+             "|---|---|---|---|"]
+    for row in result["rows"]:
+        latency = row.get("latency_ms")
+        shown = ("%.1f" % latency) if isinstance(latency, (int, float)) else "—"
+        lines.append("| %s/%s | %s | %s | %s |" % (row["provider"], row["model"], row["state"],
+                                                   row["error_class"] or "—", shown))
+    lines += ["", "Counts: working %d, failing %d, untested %d (total %d)." %
+              (counts["working"], counts["failing"], counts["untested"], counts["total"]), ""]
+    if result["provider_stops"]:
+        lines.append("Provider stops: " + "; ".join("%s after %s (%s)" %
+                     (s["provider"], s["after"], s["reason"]) for s in result["provider_stops"]))
+        lines.append("")
+    if result["blocked"]:
+        lines.append("Blocked (not tested): " + "; ".join("%s/%s (%s)" %
+                     (b["provider"], b["model"], b.get("blocked") or b.get("reason")) for b in result["blocked"]))
+        lines.append("")
+    keeper = result["keeper"]
+    due = ", ".join(keeper["due"]) or "none"
+    lines += ["## Keeper", "",
+              "Not enabled; nothing was written or enabled for it. It would probe one due free model per run "
+              "(%d due now: %s), spacing providers by %d minutes and capping at %d calls a day; it would skip "
+              "paid, permanent and non-free ids." % (keeper["due_count"], due, keeper["spacing_min"],
+                                                     keeper["daily_calls_cap"]), ""]
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("\n".join(lines))
+    return path
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "refresh":
+        def flag(name, default):
+            return argv[argv.index(name) + 1] if name in argv and argv.index(name) + 1 < len(argv) else default
+
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        catalog = flag("--catalog", None)
+        health = flag("--health", default_path())
+        log_path = flag("--log", os.path.join(root, "data", "model-health-pass.json"))
+        report = flag("--report", os.path.join(root, "plan", "FREE-MODELS-PASS-2026-11-26.md"))
+        store, log = load(health), load(log_path)
+        changed = reclassify_log(log, store)
+        result = {"calls": log.get("calls") or [], "blocked": log.get("blocked") or [],
+                  "provider_stops": log.get("provider_stops") or [], "paid_calls": 0,
+                  "keeper": keeper_plan(store, catalog), "log": log}
+        result.update(store_view(store, free_targets(catalog), log.get("calls")))
+        save(health, store)
+        _write_json(log_path, log)
+        write_report(report, result, catalog)
+        print(json.dumps({"reclassified": changed, "counts": result["counts"], "paid_calls": 0}, indent=1))
+        return 0
+    if argv and argv[0] == "probe":
+        def flag(name, default):
+            return argv[argv.index(name) + 1] if name in argv and argv.index(name) + 1 < len(argv) else default
+
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        catalog = flag("--catalog", None)
+        health = flag("--health", default_path())
+        log_path = flag("--log", os.path.join(root, "data", "model-health-pass.json"))
+        report = flag("--report", os.path.join(root, "plan", "FREE-MODELS-PASS-2026-11-26.md"))
+        store = load(health)
+        result = probe_catalog(catalog, store=store, path=health, log_path=log_path)
+        write_report(report, result, catalog)
+        print(json.dumps({"counts": result["counts"], "paid_calls": 0,
+                          "provider_stops": result["provider_stops"], "keeper": result["keeper"],
+                          "health": health, "log": log_path, "report": report}, indent=1))
+        return 0
     path = argv[1] if len(argv) > 1 else None
     store = load(path)
     if argv and argv[0] == "due":
