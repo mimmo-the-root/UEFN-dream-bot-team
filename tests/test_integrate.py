@@ -241,6 +241,27 @@ try:
     pr3 = open(os.path.join(lab3, "plan", "PROBLEMS-FROM-COD.md")).read()
     ok("line0" in pr3 and "line14" in pr3 and "line19" not in pr3, "only the first 15 stderr lines are kept: %s" % pr3[-300:])
 
+    repo4 = os.path.join(base, "repo4")
+    lab4 = os.path.join(base, "lab4")
+    os.makedirs(repo4)
+    subprocess.run(["git", "init", "-q", "-b", "main", repo4], check=True)
+    write(os.path.join(repo4, "a.txt"), "a\n")
+    git(repo4, "add", "-A")
+    git(repo4, "commit", "-q", "-m", "init")
+    commit_on(repo4, "r1/pkg-blocked", "blocked.txt", "b\n", "T-801: blocked by dirty target")
+    commit_on(repo4, "r1/pkg-red", "BAD", "x\n", "T-802: red package")
+    tip_blocked = git(repo4, "rev-parse", "--short=9", "r1/pkg-blocked")
+    tip_red = git(repo4, "rev-parse", "--short=9", "r1/pkg-red")
+    write(os.path.join(lab4, "plan", "PROBLEMS-FROM-COD.md"),
+          "2026-11-26 00:00 | integrate | r1/pkg-blocked | target release/stable-1.124.60 is checked out in /tmp/main with local changes; not touched (tip %s)\n"
+          "2026-11-26 00:00 | integrate | r1/pkg-red | tests failed (exit 1) (tip %s)\n" % (tip_blocked, tip_red))
+    p = run(repo4, lab4, "--json")
+    res4 = {r["branch"]: r["status"] for r in json.loads(p.stdout)["results"]}
+    ok(res4 == {"r1/pkg-blocked": "merged", "r1/pkg-red": "skipped"},
+       "dirty-target block is retried, real test failure still skips: %r" % res4)
+    ok(os.path.exists(os.path.join(repo4, "blocked.txt")) and not os.path.exists(os.path.join(repo4, "BAD")),
+       "retried branch merges, red branch stays out")
+
     p = subprocess.run([sys.executable, TOOL, "--bogus"], capture_output=True, text=True)
     ok(p.returncode == 2, "usage error exits 2")
 finally:

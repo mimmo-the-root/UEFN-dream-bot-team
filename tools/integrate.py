@@ -86,6 +86,7 @@ def unfinished_merge(repo):
 PKG_BRANCH = re.compile(r"^r\d/pkg-(\d+)")
 # tracked files that tests and hooks rewrite on every run: they never block the fast-forward of a checked-out target
 VOLATILE = ("Claude/logs/", "project-template/Claude/logs/", "plan/telemetry/", "logs/")
+TRANSIENT_FAILURE = ("target ", "checked out in ", "with local changes; not touched")
 
 
 def dirty(holder):
@@ -320,12 +321,14 @@ def lint(lab, log):
 
 
 def already_failed(lab, branch, tip):
+    """True for a real failure at this tip; a dirty checked-out target is retryable."""
     path = os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md") if lab else ""
     if not path or not os.path.exists(path):
         return False
     key = "| integrate | %s |" % branch
     with open(path, encoding="utf-8", errors="replace") as f:
-        return any(key in l and "tip %s" % tip in l for l in f)
+        return any(key in l and "tip %s" % tip in l
+                   and not all(part in l for part in TRANSIENT_FAILURE) for l in f)
 
 
 def integrate_one(repo, target, branch, tip, args, lab, log):
