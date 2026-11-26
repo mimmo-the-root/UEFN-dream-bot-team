@@ -15,6 +15,14 @@
 - [feature] Release 1.124.59 contract: docs/RELEASE-CONTRACT.md lists IN, OUT, NEXT and Verification for R13 and R14 (T-147).
 - [feature] Integrity (R13): Lab telemetry, console and planner hooks ported into the kit, a branch ledger, stricter roadmap lint and a gate regression wall (T-128..T-131, T-133, T-135, T-136).
 - [feature] Skills (R14): tiers regenerated from the filesystem, a skill integrity test, a skill-copy test for update-my-profile and a console Skills page (T-139, T-140, T-142, T-144).
+- [feature] Lab-kit parity check with an allow-list so known differences no longer block (T-129).
+- [feature] Daily real-use log: tools/realuse_log.py appends one row per date to plan/REALUSE-LOG.md with six numbers and a short note (T-153).
+- [feature] Failure scenarios the model must survive: tests/test_resilience_scenarios.py covers five cases (429, empty usage, missing hook, corrupted script, rate limit), with a never-list (T-154).
+- [feature] Release gate with ratchet: tools/release_gate.py runs the full suite before and after a cherry-pick and fails if passing checks go down versus plan/gate-baseline.json (T-157).
+- [feature] Safe tagged kit-sync and owner PC smoke: kit-sync copies only from a tagged stable (refuses dirty/untagged), Cod runs a smoke on the owner PC after every release (T-158).
+- [feature] Router call log: the router writes one line per call with track key (cmd id, task or session), chosen model/agent and time in logs/router-calls.jsonl (T-159).
+- [feature] Skill read log: a PostToolUse hook records every SKILL.md read (skill name, track key, time) in logs/skill-reads.jsonl; architecture_data.py reads it for the skills node (T-160).
+- [feature] OpenCode as a first-class kit worker: live telemetry (heartbeat with provider/model, token totals per command), solo mode when Cod absent, parallel mode with Cod, documentation and tests (T-165).
 
 ## v1.124.58 — Ibrido-0: router, telemetry and pipeline guardian
 
