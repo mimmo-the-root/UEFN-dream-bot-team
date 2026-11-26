@@ -8,10 +8,10 @@ Every role below is plain code, run by the pipeline guardian (one cycle every fe
 | Role | Code | Reads | Writes |
 |---|---|---|---|
 | Director's Cut | `tools/dc_auto.py`, `tools/dc_rows.py`, rules in `docs/DIRECTORS-CUT-RULES.md` | `plan/analysis-rows.json`, `scratch/T-028-proposal.md`, `plan/intake/*`, the roadmap | up to five new roadmap rows (after a `.bak-DC-<stamp>` copy), `plan/DC-LOG.md`, `plan/QUEUE.json` through the PM |
-| Auditor | `tools/auditor.py` | `plan.json`, the proposed `QUEUE.json` | a result file `{approved, reasons}`; exit 0 approves, 1 rejects |
+| Auditor | `tools/auditor.py` | `plan.json`, the proposed `QUEUE.json` | a result file `{approved, reasons, rejects}`; exit 0 approves, 1 rejects; each reject has UNIT, VERDICT, REASON, EVIDENCE, SCOPE |
 | Product Manager | `tools/pm_queue.py` (builds the queue), `tools/pm_routine.py` (one pass) | `plan.json`, `relay/inbox`, `relay/running`, `relay/done`, `relay/later`, `logs/orchestrator.log`, `logs/cod-activity.jsonl` | `QUEUE.json`; with `--apply` it only moves files from `relay/later` to `relay/inbox` |
 | Orchestrator | `tools/orchestrate.py` | the roadmap, `relay/*` | moves finished packages to `relay/done`, refills `relay/inbox`, one line in `logs/orchestrator.log`, the ORCHESTRATOR block in `plan/STATUS.md` |
-| Gate | `tools/gate.py` | `plan.json`, the package state | PASS, FAIL or BLOCKED per task (second identical failure = BLOCKED) |
+| Gate | `tools/gate.py` | `plan.json`, the package state | PASS, FAIL or BLOCKED per task (second identical failure = BLOCKED); a reject prints UNIT, VERDICT, REASON, EVIDENCE and SCOPE (fix this unit only), a batch check returns only the rejected units, three failed corrections go back to the planner as a plan problem |
 | Integration | `tools/integrate.py` | local branches `r1/*` and `r2/*` | merges a branch into the release branch only when the suite passes; never pushes, tags or bumps |
 | Guardian | `tools/pipeline_guardian.py` | `pipeline.*` in `Claude/config/kit-settings.json` | `logs/pipeline-guardian.log`, the heartbeat `logs/pipeline-guardian.json` |
 

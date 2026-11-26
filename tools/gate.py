@@ -12,6 +12,8 @@ BLOCKED (exit 2). A failing contract reports EXPECTED, SAW and DEAD ENDS; the
 second identical result returns BLOCKED and a blocked package is never run
 again: the rework history lives in the STATE json file.
 --dry-run only prints the command.
+A rejection prints UNIT, VERDICT, REASON, EVIDENCE and SCOPE (fix this unit only); check_batch
+returns only the rejected units, and a unit BLOCKED after three failures goes back to the planner.
 """
 import argparse
 import json
@@ -98,6 +100,32 @@ def save_state(path, state):
         f.write("\n")
 
 
+def reject_fields(contract, verdict, reason, detail=""):
+    """The five fields of a rejection: one unit, never the batch it came in."""
+    unit = contract["id"]
+    scope = "fix %s only" % unit
+    if verdict == "BLOCKED":
+        scope += "; do not resend accepted units; plan problem, back to the planner"
+    return {"UNIT": unit, "VERDICT": verdict, "REASON": reason,
+            "EVIDENCE": detail or feedback(contract, reason), "SCOPE": scope}
+
+
+def format_reject(fields):
+    return "\n".join("%s: %s" % (k, fields[k]) for k in ("UNIT", "VERDICT", "REASON", "EVIDENCE", "SCOPE"))
+
+
+def check_batch(contracts, state_path, dry_run=False, cwd=None, timeout=120):
+    """Gate every unit; return only the rejected ones (FAIL/BLOCKED), as five-field dicts.
+    Accepted units are never in the answer. A unit BLOCKED after MAX_FAILS is a plan problem."""
+    rejected = []
+    for c in contracts:
+        verdict, detail = gate(c, state_path, dry_run, cwd, timeout)
+        if verdict in ("FAIL", "BLOCKED"):
+            reason = detail.split(" | SAW: ", 1)[-1].split(" | DEAD ENDS", 1)[0]
+            rejected.append(reject_fields(c, verdict, reason, detail))
+    return rejected
+
+
 def gate(contract, state_path, dry_run=False, cwd=None, timeout=120):
     """Return (verdict, detail). Updates the state file unless dry_run."""
     state = load_state(state_path)
@@ -162,6 +190,9 @@ def main(argv=None):
         return 1
     verdict, detail = gate(match[0], a.state, a.dry_run, a.cwd)
     print("%s %s %s" % (verdict, a.task, detail))
+    if verdict in ("FAIL", "BLOCKED"):
+        reason = detail.split(" | SAW: ", 1)[-1].split(" | DEAD ENDS", 1)[0]
+        print(format_reject(reject_fields(match[0], verdict, reason, detail)))
     return {"PASS": 0, "DRY-RUN": 0, "FAIL": 1, "BLOCKED": 2}[verdict]
 
 
