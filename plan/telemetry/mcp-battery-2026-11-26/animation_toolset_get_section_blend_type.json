@@ -1,0 +1,10 @@
+{
+ "tool": "animation_toolset/get_section_blend_type",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_section_blend_type",
+ "class": "read",
+ "sec": 1.69,
+ "chars": 212,
+ "result": "Tool error: Function \"get_section_blend_type\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

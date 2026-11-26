@@ -1,0 +1,9 @@
+{
+ "tool": "ValkyrieToolset/ListComponentClasses",
+ "live_name": "ValkyrieToolset.EntityToolset.ListComponentClasses",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 29337,
+ "result": "{\"returnValue\":[{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Entity.content_scope_component\"},\"className\":\"content_scope_component\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Entity.icon_component\"},\"className\":\"icon_component\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Entity.rarity_component\"},\"className\":\"rarity_component\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Entity.replication_component\"},\"className\":\"replication_component\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Entity.basic_stackable_component\"},\"className\":\"basic_stackable_component\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Entity.transform_component\"},\"className\":\"transform_component\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Component.damageable_component\"},\"className\":\"damageable_component\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Component.decal_component\"},\"className\":\"decal_component\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Component.capsule_mesh_component\"},\"className\":\"capsule_mesh_component\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Component.map_ready_component\"},\"className\":\"map_ready_component\",\"bIsPrefab\":false},{\"classPath\":{\"refPath\":\"/EntityFramework/_Verse/VNI/Component.text_display_component\"},\"className\":\"text_display_",
+ "status": "ok"
+}

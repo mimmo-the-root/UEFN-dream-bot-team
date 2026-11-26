@@ -1,0 +1,9 @@
+{
+ "tool": "animation_toolset/get_sequence_lock_state",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_sequence_lock_state",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 21,
+ "result": "{\"returnValue\":false}",
+ "status": "ok"
+}

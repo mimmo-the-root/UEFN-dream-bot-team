@@ -1,0 +1,10 @@
+{
+ "tool": "MVVMToolset/ListWidgetViewEventBindings",
+ "live_name": "MVVMToolset.MVVMToolset.ListWidgetViewEventBindings",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 212,
+ "result": "Tool error: Function \"ListWidgetViewEventBindings\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properti",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

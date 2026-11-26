@@ -1,0 +1,10 @@
+{
+ "tool": "animation_toolset/get_custom_binding_objects",
+ "live_name": "animation_toolset.toolsets.custom_bindings.SequencerCustomBindingTools.get_custom_binding_objects",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 212,
+ "result": "Tool error: Function \"get_custom_binding_objects\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"propertie",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

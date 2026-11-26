@@ -1,0 +1,9 @@
+{
+ "tool": "animation_toolset/get_selected_channels",
+ "live_name": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.get_selected_channels",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 18,
+ "result": "{\"returnValue\":[]}",
+ "status": "ok"
+}

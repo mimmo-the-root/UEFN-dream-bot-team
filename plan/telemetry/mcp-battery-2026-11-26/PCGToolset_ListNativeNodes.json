@@ -1,0 +1,9 @@
+{
+ "tool": "PCGToolset/ListNativeNodes",
+ "live_name": "PCGToolset.PCGToolset.ListNativeNodes",
+ "class": "read",
+ "sec": 1.76,
+ "chars": 4352,
+ "result": "{\"returnValue\":[\"Get Graph Parameter\",\"Copy Attributes\",\"Create Complex Constant\",\"Generate Landscape Textures\",\"Get Asset List\",\"Metadata Array Operation\",\"Offset Spline\",\"Custom HLSL\",\"Wait\",\"Replace Data By Tag\",\"Apply Spline To Component\",\"Get Editor Cameras\",\"Get Editor Selection\",\"Remove Actors From World\",\"Teleport Actors And Components\",\"Print Grammar\",\"Select Grammar\",\"Spline to Segment\",\"Data View To String\",\"Export Selected Attributes\",\"Load PCG Data Asset\",\"Save PCG Data Asset\",\"Save Data View\",\"Wait Until Landscape Is Ready\",\"Attribute Cast\",\"Extract Attribute at Index\",\"Extract Member From Struct\",\"Attribute Partition\",\"Attribute Rename\",\"Add Component\",\"Add Tags\",\"Align Points\",\"Apply Hierarchy\",\"Apply On Object\",\"Apply Scale To Bounds\",\"Attract\",\"Filter Attribute Elements\",\"Filter Attribute Elements by Range\",\"Get Attribute Set from Index\",\"Get Attribute From Point Index\",\"Attribute Noise\",\"Attribute Reduce\",\"Attribute Remove Duplicates\",\"Attribute Select\",\"Bake Static Mesh Attributes\",\"Blur\",\"Bounds From Mesh\",\"Bounds Modifier\",\"Clean Spline\",\"Cluster\",\"To Point\",\"Collapse Points\",\"Combine Points\",\"Find Concave Hull 2D\",\"Point To Attribute Set\",\"Data Tags To Attribute Set\",\"To Data View\",\"Find Convex Hull 2D\",\"Copy Points\",\"Copy to Render Target\",\"Add Attribute\",\"Create Constant\",\"Create Collision Data\",\"Create Points\",\"Create Points Grid\",\"Create Points Sphere\",\"Create Spline\",\"Create Surface From Spline\",\"Create Target Actor\",\"Cull Points Outside Actor Boun",
+ "status": "ok"
+}

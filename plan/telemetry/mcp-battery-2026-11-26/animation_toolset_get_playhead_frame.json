@@ -1,0 +1,7 @@
+{
+ "tool": "animation_toolset/get_playhead_frame",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_playhead_frame",
+ "class": "read",
+ "result": "skipped: heavy or state-changing name",
+ "status": "skipped"
+}

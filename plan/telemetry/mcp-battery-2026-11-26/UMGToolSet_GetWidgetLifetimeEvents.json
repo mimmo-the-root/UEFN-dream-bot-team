@@ -1,0 +1,9 @@
+{
+ "tool": "UMGToolSet/GetWidgetLifetimeEvents",
+ "live_name": "UMGToolSet.UMGDebugToolSet.GetWidgetLifetimeEvents",
+ "class": "read",
+ "sec": 1.68,
+ "chars": 18,
+ "result": "{\"returnValue\":[]}",
+ "status": "ok"
+}

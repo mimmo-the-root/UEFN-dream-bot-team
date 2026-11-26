@@ -1,0 +1,9 @@
+{
+ "tool": "animation_toolset/get_actor_transform_at_frame",
+ "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_actor_transform_at_frame",
+ "class": "read",
+ "sec": 1.37,
+ "chars": 421,
+ "result": "Refused by the kit's guard: Refused by the kit: animation_toolset/get_actor_transform_at_frame stopped the editor before (the editor crashed (crash reporter dialog) right after this call with made-up arguments (SequencerControlRigTools.get_actor_transform_at_frame, 2026-11-04, validation 044)). Ask the owner, who can try it in a throwaway project and then remove it from mcp-avoid.json. Do not work around this refusal.",
+ "status": "ok"
+}

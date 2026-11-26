@@ -1,0 +1,9 @@
+{
+ "tool": "ValkyrieToolset/IsPythonReadyForMainProject",
+ "live_name": "ValkyrieToolset.ValkyriePythonToolset.IsPythonReadyForMainProject",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 20,
+ "result": "{\"returnValue\":true}",
+ "status": "ok"
+}

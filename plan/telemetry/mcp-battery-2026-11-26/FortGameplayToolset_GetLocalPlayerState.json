@@ -1,0 +1,7 @@
+{
+ "tool": "FortGameplayToolset/GetLocalPlayerState",
+ "live_name": "FortGameplayToolset.FortPlayerToolset.GetLocalPlayerState",
+ "class": "read",
+ "result": "skipped: heavy or state-changing name",
+ "status": "skipped"
+}

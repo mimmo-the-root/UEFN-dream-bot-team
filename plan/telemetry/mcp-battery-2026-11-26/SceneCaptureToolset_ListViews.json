@@ -1,0 +1,9 @@
+{
+ "tool": "SceneCaptureToolset/ListViews",
+ "live_name": "SceneCaptureToolset.SceneCaptureToolset.ListViews",
+ "class": "read",
+ "sec": 1.37,
+ "chars": 372,
+ "result": "Refused by the kit's guard: Refused by the kit: SceneCaptureToolset/ListViews stopped the editor before (the editor connection was reset when it was called with made-up arguments in the 43.00 deep test (2026-11-03); the editor stopped answering). Ask the owner, who can try it in a throwaway project and then remove it from mcp-avoid.json. Do not work around this refusal.",
+ "status": "ok"
+}

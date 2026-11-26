@@ -1,0 +1,10 @@
+{
+ "tool": "EditorToolset/GetActorsInFolder",
+ "live_name": "EditorToolset.LevelToolset.GetActorsInFolder",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 212,
+ "result": "Tool error: Function \"GetActorsInFolder\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"fold",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

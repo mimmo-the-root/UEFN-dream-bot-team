@@ -1,0 +1,9 @@
+{
+ "tool": "SpatialProfilerToolset/ListSources",
+ "live_name": "SpatialProfilerToolset.ProfilerToolset.ListSources",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 665,
+ "result": "{\"returnValue\":[{\"handle\":{\"sessionIndex\":0,\"sourceIndex\":0,\"serialNumber\":2},\"label\":\"Publish\",\"bIsRemote\":false,\"bIsAlive\":false,\"state\":\"Ready\",\"bHasValidSignature\":true,\"bIsReadyForSampling\":true,\"bHasQuantityData\":true,\"bHasLocationData\":true,\"locationCellSize\":25601,\"numLocationSamples\":1,\"bHasSampledBounds\":true,\"sampledBoundsMin\":{\"x\":-12800.000000000005,\"y\":-12800.000000000007,\"z\":0},\"sampledBoundsMax\":{\"x\":12800.999999999995,\"y\":12800.999999999993,\"z\":25601},\"numAvailableQuantityMetrics\":10,\"numEnabledQuantityMetrics\":10,\"locationMetric\":{\"refPath\":\"/Script/ValkyrieFortniteEditor.ValkyrieFortniteEditorSampleLocation\"},\"activeProfileName\":\"None\"}]}",
+ "status": "ok"
+}

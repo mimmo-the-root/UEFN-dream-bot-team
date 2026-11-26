@@ -1,0 +1,9 @@
+{
+ "tool": "editor_toolset/read_me",
+ "live_name": "editor_toolset.toolsets.python_scripting.PythonScriptingTools.read_me",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 3114,
+ "result": "{\"returnValue\":\"The `unreal` module is preimported into the script's namespace, and each call\\nruns in a fresh namespace with full interpreter access and no sandbox.\\n\\nThe script runs asynchronously and may use `await` at the top level. During\\nlong or expensive work, yield control back to the editor periodically with\\n`await asyncio.sleep(0)` (`asyncio` is already available), for example once\\nper iteration of a loop that compiles assets or spawns actors. Yielding\\nkeeps the editor responsive and lets the run be interrupted between chunks.\\nKeep any single call short; split a large job across several calls rather\\nthan running one long script.\\n\\nTo invoke another registered tool, `import toolset_registry` and await\\n`toolset_registry.execute_tool(toolset_name, tool_name, args)`. `toolset_name`\\nis the toolset's dotted name and `tool_name` is the tool's name within it,\\nwithout the toolset prefix. Pass `args` as a dict keyed by parameter name, not\\na JSON string. The result is a dict with the tool's return value under\\n`returnValue`. For example:\\n\\n    result = await toolset_registry.execute_tool(\\n        'EditorToolset.AssetToolset', 'ListFolders',\\n        {'rootPath': '/Game/', 'bRecursive': False})\\n    folder_paths = result['returnValue']\\n\\nThe editor is currently displaying spatial values in LUF (Left-Up-Forward,\\nthe Verse/UEFN convention) rather than the engine's native FRU\\n(Forward-Right-Up). `unreal.Vector`, `unreal.Rotator`, and `unreal.Transform`\\nalways rea",
+ "status": "ok"
+}

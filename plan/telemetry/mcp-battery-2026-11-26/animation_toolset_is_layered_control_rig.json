@@ -1,0 +1,10 @@
+{
+ "tool": "animation_toolset/is_layered_control_rig",
+ "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.is_layered_control_rig",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 212,
+ "result": "Tool error: Function \"is_layered_control_rig\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

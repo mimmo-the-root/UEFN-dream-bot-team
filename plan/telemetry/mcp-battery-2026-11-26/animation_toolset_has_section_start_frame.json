@@ -1,0 +1,7 @@
+{
+ "tool": "animation_toolset/has_section_start_frame",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.has_section_start_frame",
+ "class": "read",
+ "result": "skipped: heavy or state-changing name",
+ "status": "skipped"
+}

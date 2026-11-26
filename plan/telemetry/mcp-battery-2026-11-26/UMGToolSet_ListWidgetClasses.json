@@ -1,0 +1,9 @@
+{
+ "tool": "UMGToolSet/ListWidgetClasses",
+ "live_name": "UMGToolSet.UMGToolSet.ListWidgetClasses",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 5001,
+ "result": "{\"returnValue\":[{\"widgetClass\":{\"refPath\":\"/Script/UMG.CanvasPanel\"},\"bIsPanel\":true,\"category\":\"Panel\",\"description\":\"The canvas panel is a designer friendly panel that allows widgets to be laid out at arbitrary\\nlocations, anchored and z-ordered with other children of the canvas.  The canvas is a great widget\\nfor manual layout, but bad when you want to procedurally just generate widgets and place them in a\\ncontainer (unless you want absolute layout).\\n\\n* Many Children\\n* Absolute Layout\\n* Anchors\"},{\"widgetClass\":{\"refPath\":\"/Script/UMG.GridPanel\"},\"bIsPanel\":true,\"category\":\"Panel\",\"description\":\"A table-like panel that retains the width of every column throughout the table.\"},{\"widgetClass\":{\"refPath\":\"/Script/UMG.Image\"},\"bIsPanel\":false,\"category\":\"Common\",\"description\":\"The image widget allows you to display a Slate Brush, or texture or material in the UI.\\n\\n* No Children\"},{\"widgetClass\":{\"refPath\":\"/Script/UMG.NamedSlot\"},\"bIsPanel\":true,\"category\":\"Common\",\"description\":\"Allows you to expose an external slot for your user widget.  When others reuse your user control,\\nthey can put whatever they want in this named slot.\"},{\"widgetClass\":{\"refPath\":\"/Script/UMG.Overlay\"},\"bIsPanel\":true,\"category\":\"Panel\",\"description\":\"Allows widgets to be stacked on top of each other, uses simple flow layout for content on each layer.\"},{\"widgetClass\":{\"refPath\":\"/Script/UMG.SafeZone\"},\"bIsPanel\":true,\"category\":\"Panel\",\"description\":\"The Safe-Zone widget is an essential part o",
+ "status": "ok"
+}

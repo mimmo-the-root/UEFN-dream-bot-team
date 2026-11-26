@@ -1,0 +1,9 @@
+{
+ "tool": "animation_toolset/get_selected_bindings",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_selected_bindings",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 18,
+ "result": "{\"returnValue\":[]}",
+ "status": "ok"
+}

@@ -1,0 +1,9 @@
+{
+ "tool": "ToolsetRegistry/ListSkills",
+ "live_name": "ToolsetRegistry.AgentSkillToolset.ListSkills",
+ "class": "read",
+ "sec": 1.76,
+ "chars": 9039,
+ "result": "{\"returnValue\":{\"/Script/ChaosClothAssetToolset.ChaosClothAssetConversionSkill\":\"Convert a legacy UClothingAssetCommon on a SkeletalMesh into a new UChaosClothAsset, then bind it to skeletal mesh sections.\",\"/Script/DataflowAgent.DataflowGraphEditingSkill\":\"Creating or editing a Dataflow graph, or creating a Dataflow-hosting asset from a template (cloth, geometry collection, flesh, groom).\",\"/Script/GenMediaToolset.GenMediaCoreSkill\":\"GenMedia core: the shared rules every GenMedia task needs - authentication, choosing a model from the catalog (never invent one), the recent-media catalog helpers, and provenance. Open this first, then open the skill for the modality you need (image, mesh, audio, or video).\",\"/Script/GenMediaToolset.GenMediaImageSkill\":\"GenMedia image: turn a text prompt into a concept image and import it as a Texture2D. Assumes the GenMedia core skill (auth, model catalog, provenance).\",\"/Script/GenMediaToolset.GenMediaMeshSkill\":\"GenMedia mesh: turn text or an image into a 3D mesh and retopologize it to a game-cosmetic budget, imported as a Static Mesh. Assumes the GenMedia core skill (auth, model catalog, provenance).\",\"/Script/GenMediaToolset.GenMediaAudioSkill\":\"GenMedia audio: turn text into spoken audio and import it as a Sound Wave. Text-to-speech only - no sound effects, music, or ambient. Assumes the GenMedia core skill (auth, model catalog, provenance).\",\"/Script/GenMediaToolset.GenMediaVideoSkill\":\"GenMedia video: turn a text or image prompt into a v",
+ "status": "ok"
+}

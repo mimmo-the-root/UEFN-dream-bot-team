@@ -1,0 +1,10 @@
+{
+ "tool": "animation_toolset/find_bindings_by_tag",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.find_bindings_by_tag",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 212,
+ "result": "Tool error: Function \"find_bindings_by_tag\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"s",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

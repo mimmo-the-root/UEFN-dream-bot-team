@@ -1,0 +1,10 @@
+{
+ "tool": "EditorToolset/GetMaterial",
+ "live_name": "EditorToolset.SkeletalMeshToolset.GetMaterial",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 212,
+ "result": "Tool error: Function \"GetMaterial\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"mesh\":{\"ty",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

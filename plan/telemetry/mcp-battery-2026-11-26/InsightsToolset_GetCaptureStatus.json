@@ -1,0 +1,7 @@
+{
+ "tool": "InsightsToolset/GetCaptureStatus",
+ "live_name": "InsightsToolset.TimingProfilerToolset.GetCaptureStatus",
+ "class": "read",
+ "result": "skipped: heavy or state-changing name",
+ "status": "skipped"
+}

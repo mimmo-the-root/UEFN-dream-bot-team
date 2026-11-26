@@ -1,0 +1,9 @@
+{
+ "tool": "EditorToolset/GetPivotLocation",
+ "live_name": "EditorToolset.EditorAppToolset.GetPivotLocation",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 35,
+ "result": "{\"returnValue\":{\"x\":0,\"y\":0,\"z\":0}}",
+ "status": "ok"
+}

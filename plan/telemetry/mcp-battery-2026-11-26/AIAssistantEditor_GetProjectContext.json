@@ -1,0 +1,9 @@
+{
+ "tool": "AIAssistantEditor/GetProjectContext",
+ "live_name": "AIAssistantEditor.AIAssistantToolset.GetProjectContext",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 1142,
+ "result": "{\"returnValue\":{\"unrealContext\":\"Folder paths always need to end in /\\n100 units is 1 meter\\nScreen space coordinates are normalized coordinates where 0, 0 is the upper left corner and 1, 1 is the lower right corner.\\nColors with a max of 1 are LDR. No max means HDR.\\nIf you aren't sure what the user is referring to, try to see what they have selected.\\nClass refPath is the full soft class path e.g. /Script/Engine.Actor.\\nFor questions about a material's performance, cost, complexity or optimization (Fortnite runs on mobile devices), read the skill /Script/MaterialCostTools.MaterialCostOptimizationSkill first, and use MaterialCostTools.MaterialCostToolset: GetCost measures a material and compares it with the open map's materials, GetGraph returns its whole graph in one call.\\nThe editor is displaying positions and rotations to the user in LUF (Left-Up-Forward, the Verse/UEFN coordinate convention), but tool calls do not convert: they still take and return the engine's native XYZ (Forward-Right-Up) coordinates directly, so translate to/from LUF yourself when describing them to the user.\",\"projectContext\":\"\",\"userContext\":\"\"}}",
+ "status": "ok"
+}

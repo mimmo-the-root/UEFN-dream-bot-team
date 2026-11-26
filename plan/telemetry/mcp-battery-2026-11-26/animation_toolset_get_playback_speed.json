@@ -1,0 +1,7 @@
+{
+ "tool": "animation_toolset/get_playback_speed",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_playback_speed",
+ "class": "read",
+ "result": "skipped: heavy or state-changing name",
+ "status": "skipped"
+}

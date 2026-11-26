@@ -1,0 +1,10 @@
+{
+ "tool": "EditorToolset/GetAssetThumbnails",
+ "live_name": "EditorToolset.EditorAppToolset.GetAssetThumbnails",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 212,
+ "result": "Tool error: Function \"GetAssetThumbnails\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"ass",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

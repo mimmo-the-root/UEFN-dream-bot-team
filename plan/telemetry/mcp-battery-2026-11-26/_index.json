@@ -1,0 +1,2885 @@
+{
+ "date": "2026-11-26 00:29:59",
+ "read_tools": 358,
+ "status": {
+  "ok": 69,
+  "needs-args": 253,
+  "skipped": 20,
+  "error": 10,
+  "missing": 6
+ },
+ "rows": [
+  {
+   "tool": "AIAssistantEditor/GetDockedContext",
+   "live_name": "AIAssistantEditor.AIAssistantToolset.GetDockedContext",
+   "status": "ok",
+   "chars": 88,
+   "sec": 1.56,
+   "failed_argument": null
+  },
+  {
+   "tool": "AIAssistantEditor/GetProjectContext",
+   "live_name": "AIAssistantEditor.AIAssistantToolset.GetProjectContext",
+   "status": "ok",
+   "chars": 1142,
+   "sec": 1.66,
+   "failed_argument": null
+  },
+  {
+   "tool": "ConsoleToolset/GetLogCategories",
+   "live_name": "ConsoleToolset.LogsToolset.GetLogCategories",
+   "status": "ok",
+   "chars": 132788,
+   "sec": 1.68,
+   "failed_argument": null
+  },
+  {
+   "tool": "ConsoleToolset/GetLogEntries",
+   "live_name": "ConsoleToolset.LogsToolset.GetLogEntries",
+   "status": "ok",
+   "chars": 627,
+   "sec": 1.75,
+   "failed_argument": null
+  },
+  {
+   "tool": "ConsoleToolset/GetVerbosity",
+   "live_name": "ConsoleToolset.LogsToolset.GetVerbosity",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.56,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/Diff",
+   "live_name": "EditorToolset.ActorToolset.Diff",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/DiffFunction",
+   "live_name": "EditorToolset.MaterialToolset.DiffFunction",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/DiffMaterial",
+   "live_name": "EditorToolset.MaterialToolset.DiffMaterial",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/Exists",
+   "live_name": "EditorToolset.AssetToolset.Exists",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/FindActors",
+   "live_name": "EditorToolset.LevelToolset.FindActors",
+   "status": "ok",
+   "chars": 93453,
+   "sec": 1.66,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/FindAssets",
+   "live_name": "EditorToolset.AssetToolset.FindAssets",
+   "status": "ok",
+   "chars": 351,
+   "sec": 1.37,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetActiveEditorModes",
+   "live_name": "EditorToolset.EditorAppToolset.GetActiveEditorModes",
+   "status": "ok",
+   "chars": 58,
+   "sec": 1.63,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetActorAssetPath",
+   "live_name": "EditorToolset.LevelToolset.GetActorAssetPath",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetActorBounds",
+   "live_name": "EditorToolset.ActorToolset.GetActorBounds",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetActorTransform",
+   "live_name": "EditorToolset.ActorToolset.GetActorTransform",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetActorsInDataLayer",
+   "live_name": "EditorToolset.LevelToolset.GetActorsInDataLayer",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetActorsInFolder",
+   "live_name": "EditorToolset.LevelToolset.GetActorsInFolder",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetAlphaStops",
+   "live_name": "EditorToolset.CurveAtlasToolset.GetAlphaStops",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetAssetClass",
+   "live_name": "EditorToolset.AssetToolset.GetAssetClass",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetAssetContentRoots",
+   "live_name": "EditorToolset.AssetToolset.GetAssetContentRoots",
+   "status": "ok",
+   "chars": 223,
+   "sec": 1.68,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetAssetEditorSelection",
+   "live_name": "EditorToolset.EditorAppToolset.GetAssetEditorSelection",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetAssetTags",
+   "live_name": "EditorToolset.AssetToolset.GetAssetTags",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetAssetThumbnails",
+   "live_name": "EditorToolset.EditorAppToolset.GetAssetThumbnails",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetBoneChildren",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetBoneChildren",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetBoneNames",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetBoneNames",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetBoneParent",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetBoneParent",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetBounds",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetBounds",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetCameraTransform",
+   "live_name": "EditorToolset.EditorAppToolset.GetCameraTransform",
+   "status": "ok",
+   "chars": 203,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetCanonicalActorState",
+   "live_name": "EditorToolset.ActorToolset.GetCanonicalActorState",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetChannelKeys",
+   "live_name": "EditorToolset.CurveAtlasToolset.GetChannelKeys",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetClass",
+   "live_name": "EditorToolset.ObjectToolset.GetClass",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetCollectionAssets",
+   "live_name": "EditorToolset.EditorAppToolset.GetCollectionAssets",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetCollisionChannels",
+   "live_name": "EditorToolset.LevelToolset.GetCollisionChannels",
+   "status": "ok",
+   "chars": 268,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetCollisionComplexity",
+   "live_name": "EditorToolset.StaticMeshToolset.GetCollisionComplexity",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetColorStops",
+   "live_name": "EditorToolset.CurveAtlasToolset.GetColorStops",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetComponentActor",
+   "live_name": "EditorToolset.ActorToolset.GetComponentActor",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetComponentTransform",
+   "live_name": "EditorToolset.ActorToolset.GetComponentTransform",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetComponents",
+   "live_name": "EditorToolset.ActorToolset.GetComponents",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.68,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetContentBrowserPath",
+   "live_name": "EditorToolset.EditorAppToolset.GetContentBrowserPath",
+   "status": "ok",
+   "chars": 55,
+   "sec": 1.65,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetCurrentLevel",
+   "live_name": "EditorToolset.LevelToolset.GetCurrentLevel",
+   "status": "ok",
+   "chars": 67,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetDataLayers",
+   "live_name": "EditorToolset.LevelToolset.GetDataLayers",
+   "status": "ok",
+   "chars": 168,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetDependencies",
+   "live_name": "EditorToolset.AssetToolset.GetDependencies",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetExpressionInputNames",
+   "live_name": "EditorToolset.MaterialToolset.GetExpressionInputNames",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetExpressionInputs",
+   "live_name": "EditorToolset.MaterialToolset.GetExpressionInputs",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetExpressionOutputNames",
+   "live_name": "EditorToolset.MaterialToolset.GetExpressionOutputNames",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.68,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetExpressions",
+   "live_name": "EditorToolset.MaterialToolset.GetExpressions",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetFolders",
+   "live_name": "EditorToolset.LevelToolset.GetFolders",
+   "status": "ok",
+   "chars": 288,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetGradients",
+   "live_name": "EditorToolset.CurveAtlasToolset.GetGradients",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetKeys",
+   "live_name": "EditorToolset.CurveTableToolset.GetKeys",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetLabel",
+   "live_name": "EditorToolset.ActorToolset.GetLabel",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetLodCount",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetLodCount",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetLodThresholds",
+   "live_name": "EditorToolset.StaticMeshToolset.GetLodThresholds",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetMaterial",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetMaterial",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetMaterialSlots",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetMaterialSlots",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetMetadataTags",
+   "live_name": "EditorToolset.AssetToolset.GetMetadataTags",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.68,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetMorphTargetNames",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetMorphTargetNames",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetOpenAssets",
+   "live_name": "EditorToolset.EditorAppToolset.GetOpenAssets",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetParentComponent",
+   "live_name": "EditorToolset.ActorToolset.GetParentComponent",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetPhysicsAsset",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetPhysicsAsset",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetPivotLocation",
+   "live_name": "EditorToolset.EditorAppToolset.GetPivotLocation",
+   "status": "ok",
+   "chars": 35,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetProperties",
+   "live_name": "EditorToolset.ObjectToolset.GetProperties",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetPropertyInput",
+   "live_name": "EditorToolset.MaterialToolset.GetPropertyInput",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetQualityLevelMinLod",
+   "live_name": "EditorToolset.StaticMeshToolset.GetQualityLevelMinLod",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetQualityLevelMinLodDefault",
+   "live_name": "EditorToolset.StaticMeshToolset.GetQualityLevelMinLodDefault",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetReferencers",
+   "live_name": "EditorToolset.AssetToolset.GetReferencers",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetReferencingMaterials",
+   "live_name": "EditorToolset.MaterialToolset.GetReferencingMaterials",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetRootComponent",
+   "live_name": "EditorToolset.ActorToolset.GetRootComponent",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetRows",
+   "live_name": "EditorToolset.DataTableToolset.GetRows",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetScalarParameter",
+   "live_name": "EditorToolset.MaterialInstanceToolset.GetScalarParameter",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetSchema",
+   "live_name": "EditorToolset.DataTableToolset.GetSchema",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetSectionCount",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetSectionCount",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetSelectedActors",
+   "live_name": "EditorToolset.EditorAppToolset.GetSelectedActors",
+   "status": "ok",
+   "chars": 120,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetSelectedAssets",
+   "live_name": "EditorToolset.EditorAppToolset.GetSelectedAssets",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.66,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetSelectedOutlinerFolders",
+   "live_name": "EditorToolset.EditorAppToolset.GetSelectedOutlinerFolders",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.66,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/GetShowFlag",
+   "live_name": "EditorToolset.EditorAppToolset.GetShowFlag",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetSize",
+   "live_name": "EditorToolset.TextureToolset.GetSize",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetSkeleton",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetSkeleton",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetSocketBone",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetSocketBone",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetSocketNames",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetSocketNames",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetSocketTransform",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetSocketTransform",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetStaticSwitchParameter",
+   "live_name": "EditorToolset.MaterialInstanceToolset.GetStaticSwitchParameter",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetStatistics",
+   "live_name": "EditorToolset.MaterialToolset.GetStatistics",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetTags",
+   "live_name": "EditorToolset.ActorToolset.GetTags",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetTextureParameter",
+   "live_name": "EditorToolset.MaterialInstanceToolset.GetTextureParameter",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetTriangleCount",
+   "live_name": "EditorToolset.StaticMeshToolset.GetTriangleCount",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetUserAssetTags",
+   "live_name": "EditorToolset.AssetToolset.GetUserAssetTags",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetVectorParameter",
+   "live_name": "EditorToolset.MaterialInstanceToolset.GetVectorParameter",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetVertexCount",
+   "live_name": "EditorToolset.SkeletalMeshToolset.GetVertexCount",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetVirtualPaths",
+   "live_name": "EditorToolset.AssetToolset.GetVirtualPaths",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/GetVisibleActors",
+   "live_name": "EditorToolset.EditorAppToolset.GetVisibleActors",
+   "status": "ok",
+   "chars": 17562,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/HasTag",
+   "live_name": "EditorToolset.ActorToolset.HasTag",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/IsActorHidden",
+   "live_name": "EditorToolset.LevelToolset.IsActorHidden",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/IsDirty",
+   "live_name": "EditorToolset.AssetToolset.IsDirty",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/IsNaniteMesh",
+   "live_name": "EditorToolset.StaticMeshToolset.IsNaniteMesh",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/ListCollections",
+   "live_name": "EditorToolset.EditorAppToolset.ListCollections",
+   "status": "ok",
+   "chars": 106,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/ListEditorModes",
+   "live_name": "EditorToolset.EditorAppToolset.ListEditorModes",
+   "status": "ok",
+   "chars": 533,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/ListExpressionClasses",
+   "live_name": "EditorToolset.MaterialToolset.ListExpressionClasses",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/ListFolders",
+   "live_name": "EditorToolset.AssetToolset.ListFolders",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/ListParameterGroups",
+   "live_name": "EditorToolset.MaterialToolset.ListParameterGroups",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/ListParameters",
+   "live_name": "EditorToolset.MaterialInstanceToolset.ListParameters",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/ListProperties",
+   "live_name": "EditorToolset.ObjectToolset.ListProperties",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/ListRows",
+   "live_name": "EditorToolset.CurveTableToolset.ListRows",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/ListShowFlags",
+   "live_name": "EditorToolset.EditorAppToolset.ListShowFlags",
+   "status": "ok",
+   "chars": 20821,
+   "sec": 1.69,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/ReadTexture",
+   "live_name": "EditorToolset.TextureToolset.ReadTexture",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/SampleGradient",
+   "live_name": "EditorToolset.CurveAtlasToolset.SampleGradient",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/ScreenCoordsToWorld",
+   "live_name": "EditorToolset.EditorAppToolset.ScreenCoordsToWorld",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/SearchRowStructs",
+   "live_name": "EditorToolset.DataTableToolset.SearchRowStructs",
+   "status": "ok",
+   "chars": 186202,
+   "sec": 1.68,
+   "failed_argument": null
+  },
+  {
+   "tool": "EditorToolset/SearchSubclasses",
+   "live_name": "EditorToolset.ObjectToolset.SearchSubclasses",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.64,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/TraceWorld",
+   "live_name": "EditorToolset.LevelToolset.TraceWorld",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.68,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/ValidateAssets",
+   "live_name": "EditorToolset.AssetToolset.ValidateAssets",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "EditorToolset/WorldPosToScreenCoords",
+   "live_name": "EditorToolset.EditorAppToolset.WorldPosToScreenCoords",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "FortGameplayToolset/GetLocalPlayerState",
+   "live_name": "FortGameplayToolset.FortPlayerToolset.GetLocalPlayerState",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "GameplayTagsToolset/FindReferencersByTag",
+   "live_name": "GameplayTagsToolset.GameplayTagsToolset.FindReferencersByTag",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "GameplayTagsToolset/GetTagInfo",
+   "live_name": "GameplayTagsToolset.GameplayTagsToolset.GetTagInfo",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "GameplayTagsToolset/ListTags",
+   "live_name": "GameplayTagsToolset.GameplayTagsToolset.ListTags",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "GameplayTagsToolset/ListTagsInSource",
+   "live_name": "GameplayTagsToolset.GameplayTagsToolset.ListTagsInSource",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.7,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "InsightsToolset/CanCapture",
+   "live_name": "InsightsToolset.TimingProfilerToolset.CanCapture",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "InsightsToolset/CanSnapshot",
+   "live_name": "InsightsToolset.MemorySnapshotToolset.CanSnapshot",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.63,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "InsightsToolset/GetCaptureStatus",
+   "live_name": "InsightsToolset.TimingProfilerToolset.GetCaptureStatus",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "InsightsToolset/GetRecordedChannels",
+   "live_name": "InsightsToolset.TimingProfilerToolset.GetRecordedChannels",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "InsightsToolset/ListCaptures",
+   "live_name": "InsightsToolset.InsightsTargetToolset.ListCaptures",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "InsightsToolset/ListSavedCaptures",
+   "live_name": "InsightsToolset.InsightsTargetToolset.ListSavedCaptures",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "InsightsToolset/ListTargets",
+   "live_name": "InsightsToolset.InsightsTargetToolset.ListTargets",
+   "status": "error",
+   "chars": 107,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "MVVMToolset/GetWidgetViewConfig",
+   "live_name": "MVVMToolset.MVVMToolset.GetWidgetViewConfig",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "MVVMToolset/ListBindableWidgetProperties",
+   "live_name": "MVVMToolset.MVVMToolset.ListBindableWidgetProperties",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "MVVMToolset/ListBindingConversionOptions",
+   "live_name": "MVVMToolset.MVVMToolset.ListBindingConversionOptions",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "MVVMToolset/ListClassBindableFields",
+   "live_name": "MVVMToolset.MVVMToolset.ListClassBindableFields",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "MVVMToolset/ListConversionFunctions",
+   "live_name": "MVVMToolset.MVVMToolset.ListConversionFunctions",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "MVVMToolset/ListPropertyPathBindableFields",
+   "live_name": "MVVMToolset.MVVMToolset.ListPropertyPathBindableFields",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "MVVMToolset/ListViewConditions",
+   "live_name": "MVVMToolset.MVVMToolset.ListViewConditions",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "MVVMToolset/ListViewModels",
+   "live_name": "MVVMToolset.MVVMToolset.ListViewModels",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "MVVMToolset/ListWidgetViewBindings",
+   "live_name": "MVVMToolset.MVVMToolset.ListWidgetViewBindings",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "MVVMToolset/ListWidgetViewEventBindings",
+   "live_name": "MVVMToolset.MVVMToolset.ListWidgetViewEventBindings",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "MVVMToolset/ListWidgetViewEvents",
+   "live_name": "MVVMToolset.MVVMToolset.ListWidgetViewEvents",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "MVVMToolset/ListWidgetViewModels",
+   "live_name": "MVVMToolset.MVVMToolset.ListWidgetViewModels",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "MetaSoundToolset/FindMetaSoundAssets",
+   "live_name": "MetaSoundToolset.MetaSoundAuthoringToolset.FindMetaSoundAssets",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/FindNiagaraScripts",
+   "live_name": "NiagaraToolsets.NiagaraToolset_Assets.FindNiagaraScripts",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetAssetDiscoveryInfo",
+   "live_name": "NiagaraToolsets.NiagaraToolset_Assets.GetAssetDiscoveryInfo",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.68,
+   "failed_argument": null
+  },
+  {
+   "tool": "NiagaraToolsets/GetAvailableDynamicInputs",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetAvailableDynamicInputs",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetDataInterfaceSchema",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetDataInterfaceSchema",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetDynamicInputChain",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetDynamicInputChain",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetDynamicInputSchema",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetDynamicInputSchema",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetDynamicInputSchemaFromAsset",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetDynamicInputSchemaFromAsset",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetEmitterData",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetEmitterData",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetEmitterInputValues",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetEmitterInputValues",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetEmitterSchema",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetEmitterSchema",
+   "status": "ok",
+   "chars": 13696,
+   "sec": 1.74,
+   "failed_argument": null
+  },
+  {
+   "tool": "NiagaraToolsets/GetEmitterSummary",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetEmitterSummary",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.59,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetEmitterTopology",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetEmitterTopology",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetModuleInputValues",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetModuleInputValues",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetModuleSchema",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetModuleSchema",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetModuleSchemaFromAsset",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetModuleSchemaFromAsset",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetModuleTopology",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetModuleTopology",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetNiagaraScriptDigest",
+   "live_name": "NiagaraToolsets.NiagaraToolset_Assets.GetNiagaraScriptDigest",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetRendererData",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetRendererData",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "NiagaraToolsets/GetRendererSchema",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetRendererSchema",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "NiagaraToolsets/GetScriptStackInputValues",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetScriptStackInputValues",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetScriptStackTopology",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetScriptStackTopology",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetStackInputData",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetStackInputData",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetStackInputSchema",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetStackInputSchema",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetStackInputTopology",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetStackInputTopology",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetStackIssues",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetStackIssues",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetSystemCompileState",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetSystemCompileState",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.68,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetSystemData",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetSystemData",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetSystemDependencies",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetSystemDependencies",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetSystemSchema",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetSystemSchema",
+   "status": "ok",
+   "chars": 26347,
+   "sec": 1.7,
+   "failed_argument": null
+  },
+  {
+   "tool": "NiagaraToolsets/GetSystemSummary",
+   "live_name": "NiagaraToolsets.NiagaraToolset_System.GetSystemSummary",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.63,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetUserVariables",
+   "live_name": "NiagaraToolsets.NiagaraToolset_Component.GetUserVariables",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "NiagaraToolsets/GetVariable",
+   "live_name": "NiagaraToolsets.NiagaraToolset_Component.GetVariable",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "PCGToolset/GetGraphDescription",
+   "live_name": "PCGToolset.PCGToolset.GetGraphDescription",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "PCGToolset/GetGraphInstanceParams",
+   "live_name": "PCGToolset.PCGToolset.GetGraphInstanceParams",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "PCGToolset/GetGraphSchema",
+   "live_name": "PCGToolset.PCGToolset.GetGraphSchema",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "PCGToolset/GetGraphStructure",
+   "live_name": "PCGToolset.PCGToolset.GetGraphStructure",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.68,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "PCGToolset/GetNativeNodeSchema",
+   "live_name": "PCGToolset.PCGToolset.GetNativeNodeSchema",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "PCGToolset/GetNodeDataView",
+   "live_name": "PCGToolset.PCGToolset.GetNodeDataView",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "PCGToolset/GetNodeInfo",
+   "live_name": "PCGToolset.PCGToolset.GetNodeInfo",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "PCGToolset/ListAvailableSubgraphs",
+   "live_name": "PCGToolset.PCGToolset.ListAvailableSubgraphs",
+   "status": "ok",
+   "chars": 5835,
+   "sec": 1.69,
+   "failed_argument": null
+  },
+  {
+   "tool": "PCGToolset/ListGraphInstances",
+   "live_name": "PCGToolset.PCGToolset.ListGraphInstances",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.65,
+   "failed_argument": null
+  },
+  {
+   "tool": "PCGToolset/ListNativeNodes",
+   "live_name": "PCGToolset.PCGToolset.ListNativeNodes",
+   "status": "ok",
+   "chars": 4352,
+   "sec": 1.76,
+   "failed_argument": null
+  },
+  {
+   "tool": "PhysicsToolsets/GetBodyMassScale",
+   "live_name": "PhysicsToolsets.PhysicsAssetToolset.GetBodyMassScale",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.56,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "PhysicsToolsets/GetBodyNames",
+   "live_name": "PhysicsToolsets.PhysicsAssetToolset.GetBodyNames",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "PhysicsToolsets/GetBodyPhysicsMode",
+   "live_name": "PhysicsToolsets.PhysicsAssetToolset.GetBodyPhysicsMode",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "PhysicsToolsets/GetBodyShapes",
+   "live_name": "PhysicsToolsets.PhysicsAssetToolset.GetBodyShapes",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "PhysicsToolsets/GetConstraints",
+   "live_name": "PhysicsToolsets.PhysicsAssetToolset.GetConstraints",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "SceneCaptureToolset/DescribeMode",
+   "live_name": "SceneCaptureToolset.SceneCaptureToolset.DescribeMode",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "SceneCaptureToolset/GetActiveEditorView",
+   "live_name": "SceneCaptureToolset.SceneCaptureToolset.GetActiveEditorView",
+   "status": "ok",
+   "chars": 499,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "SceneCaptureToolset/ListModes",
+   "live_name": "SceneCaptureToolset.SceneCaptureToolset.ListModes",
+   "status": "ok",
+   "chars": 8148,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "SceneCaptureToolset/ListViews",
+   "live_name": "SceneCaptureToolset.SceneCaptureToolset.ListViews",
+   "status": "ok",
+   "chars": 372,
+   "sec": 1.37,
+   "failed_argument": null
+  },
+  {
+   "tool": "SceneCaptureToolset/ListWorlds",
+   "live_name": "SceneCaptureToolset.SceneCaptureToolset.ListWorlds",
+   "status": "ok",
+   "chars": 357,
+   "sec": 1.62,
+   "failed_argument": null
+  },
+  {
+   "tool": "SpatialProfilerToolset/GetMetricHotspots",
+   "live_name": "SpatialProfilerToolset.ProfilerToolset.GetMetricHotspots",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "SpatialProfilerToolset/GetMetricStats",
+   "live_name": "SpatialProfilerToolset.ProfilerToolset.GetMetricStats",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "SpatialProfilerToolset/GetMonitorPerformanceEnabled",
+   "live_name": "SpatialProfilerToolset.ProfilerToolset.GetMonitorPerformanceEnabled",
+   "status": "ok",
+   "chars": 20,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "SpatialProfilerToolset/GetSamplingStatus",
+   "live_name": "SpatialProfilerToolset.ProfilerToolset.GetSamplingStatus",
+   "status": "ok",
+   "chars": 117,
+   "sec": 1.66,
+   "failed_argument": null
+  },
+  {
+   "tool": "SpatialProfilerToolset/ListClients",
+   "live_name": "SpatialProfilerToolset.ProfilerToolset.ListClients",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "SpatialProfilerToolset/ListMetrics",
+   "live_name": "SpatialProfilerToolset.ProfilerToolset.ListMetrics",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "SpatialProfilerToolset/ListSources",
+   "live_name": "SpatialProfilerToolset.ProfilerToolset.ListSources",
+   "status": "ok",
+   "chars": 665,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "ToolsetRegistry/GetSkills",
+   "live_name": "ToolsetRegistry.AgentSkillToolset.GetSkills",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ToolsetRegistry/ListSkills",
+   "live_name": "ToolsetRegistry.AgentSkillToolset.ListSkills",
+   "status": "ok",
+   "chars": 9039,
+   "sec": 1.76,
+   "failed_argument": null
+  },
+  {
+   "tool": "UMGToolSet/GetContainerWidgetNavigationDoc",
+   "live_name": "UMGToolSet.UMGToolSet.GetContainerWidgetNavigationDoc",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.57,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "UMGToolSet/GetNamedSlots",
+   "live_name": "UMGToolSet.UMGToolSet.GetNamedSlots",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "UMGToolSet/GetWidgetClassInfo",
+   "live_name": "UMGToolSet.UMGToolSet.GetWidgetClassInfo",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "UMGToolSet/GetWidgetLifetimeEvents",
+   "live_name": "UMGToolSet.UMGDebugToolSet.GetWidgetLifetimeEvents",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.68,
+   "failed_argument": null
+  },
+  {
+   "tool": "UMGToolSet/GetWidgetLifetimeLogStatus",
+   "live_name": "UMGToolSet.UMGDebugToolSet.GetWidgetLifetimeLogStatus",
+   "status": "ok",
+   "chars": 142,
+   "sec": 1.66,
+   "failed_argument": null
+  },
+  {
+   "tool": "UMGToolSet/GetWidgets",
+   "live_name": "UMGToolSet.UMGToolSet.GetWidgets",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "UMGToolSet/ListWidgetBlueprints",
+   "live_name": "UMGToolSet.UMGToolSet.ListWidgetBlueprints",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "UMGToolSet/ListWidgetClasses",
+   "live_name": "UMGToolSet.UMGToolSet.ListWidgetClasses",
+   "status": "ok",
+   "chars": 5001,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "ValkyrieFortniteToolset/GetBindingOptions",
+   "live_name": "ValkyrieFortniteToolset.DeviceToolset.GetBindingOptions",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieFortniteToolset/GetClassicDeviceOptionValues",
+   "live_name": "ValkyrieFortniteToolset.DeviceToolset.GetClassicDeviceOptionValues",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieFortniteToolset/GetClientLogEntries",
+   "live_name": "ValkyrieFortniteToolset.SessionToolset.GetClientLogEntries",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieFortniteToolset/GetDeviceProperties",
+   "live_name": "ValkyrieFortniteToolset.DeviceToolset.GetDeviceProperties",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieFortniteToolset/GetGameState",
+   "live_name": "ValkyrieFortniteToolset.SessionToolset.GetGameState",
+   "status": "ok",
+   "chars": 29,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "ValkyrieFortniteToolset/GetSessionStatus",
+   "live_name": "ValkyrieFortniteToolset.SessionToolset.GetSessionStatus",
+   "status": "ok",
+   "chars": 30,
+   "sec": 1.66,
+   "failed_argument": null
+  },
+  {
+   "tool": "ValkyrieFortniteToolset/GetVerseOutput",
+   "live_name": "ValkyrieFortniteToolset.SessionToolset.GetVerseOutput",
+   "status": "ok",
+   "chars": 154,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "ValkyrieFortniteToolset/ListClassicDeviceOptions",
+   "live_name": "ValkyrieFortniteToolset.DeviceToolset.ListClassicDeviceOptions",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieFortniteToolset/ListClients",
+   "live_name": "ValkyrieFortniteToolset.BeaconClientsToolset.ListClients",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "ValkyrieFortniteToolset/ListDeviceAssets",
+   "live_name": "ValkyrieFortniteToolset.DeviceToolset.ListDeviceAssets",
+   "status": "ok",
+   "chars": 77178,
+   "sec": 1.71,
+   "failed_argument": null
+  },
+  {
+   "tool": "ValkyrieFortniteToolset/ListDeviceProperties",
+   "live_name": "ValkyrieFortniteToolset.DeviceToolset.ListDeviceProperties",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.61,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieFortniteToolset/ListEventBindings",
+   "live_name": "ValkyrieFortniteToolset.DeviceToolset.ListEventBindings",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.68,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieToolset/FindEntities",
+   "live_name": "ValkyrieToolset.EntityToolset.FindEntities",
+   "status": "ok",
+   "chars": 325,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "ValkyrieToolset/GetComponentProperty",
+   "live_name": "ValkyrieToolset.EntityToolset.GetComponentProperty",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieToolset/GetComponents",
+   "live_name": "ValkyrieToolset.EntityToolset.GetComponents",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieToolset/GetEntityTransform",
+   "live_name": "ValkyrieToolset.EntityToolset.GetEntityTransform",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieToolset/GetPrefab",
+   "live_name": "ValkyrieToolset.PrefabToolset.GetPrefab",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieToolset/GetPrefabForEntity",
+   "live_name": "ValkyrieToolset.PrefabToolset.GetPrefabForEntity",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieToolset/GetPrefabOverrides",
+   "live_name": "ValkyrieToolset.PrefabToolset.GetPrefabOverrides",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieToolset/IsPythonReadyForMainProject",
+   "live_name": "ValkyrieToolset.ValkyriePythonToolset.IsPythonReadyForMainProject",
+   "status": "ok",
+   "chars": 20,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "ValkyrieToolset/ListComponentClasses",
+   "live_name": "ValkyrieToolset.EntityToolset.ListComponentClasses",
+   "status": "ok",
+   "chars": 29337,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "ValkyrieToolset/ListComponentProperties",
+   "live_name": "ValkyrieToolset.EntityToolset.ListComponentProperties",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "ValkyrieToolset/ListEntityClasses",
+   "live_name": "ValkyrieToolset.EntityToolset.ListEntityClasses",
+   "status": "ok",
+   "chars": 240597,
+   "sec": 1.7,
+   "failed_argument": null
+  },
+  {
+   "tool": "VerseFieldsToolset/GetSupportedVerseFieldTypes",
+   "live_name": "VerseFieldsToolset.VerseFieldsToolset.GetSupportedVerseFieldTypes",
+   "status": "ok",
+   "chars": 168,
+   "sec": 1.65,
+   "failed_argument": null
+  },
+  {
+   "tool": "VerseFieldsToolset/ListVerseFields",
+   "live_name": "VerseFieldsToolset.VerseFieldsToolset.ListVerseFields",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "VerseToolset/FileTree",
+   "live_name": "VerseToolset.VerseToolset.FileTree",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "VerseToolset/Grep",
+   "live_name": "VerseToolset.VerseToolset.Grep",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "VerseToolset/ListFiles",
+   "live_name": "VerseToolset.VerseToolset.ListFiles",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "VerseToolset/ReadFile",
+   "live_name": "VerseToolset.VerseToolset.ReadFile",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "WidgetAnimationToolset/FindWidgetAnimation",
+   "live_name": "WidgetAnimationToolset.WidgetAnimationToolset.FindWidgetAnimation",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "WidgetAnimationToolset/GetWidgetAnimationBindings",
+   "live_name": "WidgetAnimationToolset.WidgetAnimationToolset.GetWidgetAnimationBindings",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "WidgetAnimationToolset/ListWidgetAnimations",
+   "live_name": "WidgetAnimationToolset.WidgetAnimationToolset.ListWidgetAnimations",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "WidgetStaticAnalysisToolset/DescribeWidget",
+   "live_name": "WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset.DescribeWidget",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.68,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "WidgetStaticAnalysisToolset/GetViewModelConnectionMap",
+   "live_name": "WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset.GetViewModelConnectionMap",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "WidgetStaticAnalysisToolset/GetWidgetConnectionMap",
+   "live_name": "WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset.GetWidgetConnectionMap",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "WidgetStaticAnalysisToolset/GetWidgetTreeDepth",
+   "live_name": "WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset.GetWidgetTreeDepth",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "WidgetStaticAnalysisToolset/TraceWidgetPropertyOverrides",
+   "live_name": "WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset.TraceWidgetPropertyOverrides",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/find_binding_by_name",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.find_binding_by_name",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/find_binding_by_tag",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.find_binding_by_tag",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/find_bindings_by_tag",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.find_bindings_by_tag",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/find_marked_frame_by_label",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.find_marked_frame_by_label",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/find_tracks_by_type",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.find_tracks_by_type",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_actor_transform_at_frame",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_actor_transform_at_frame",
+   "status": "ok",
+   "chars": 421,
+   "sec": 1.37,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_all_binding_tags",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_all_binding_tags",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.62,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_anim_layers",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_anim_layers",
+   "status": "ok",
+   "chars": 20,
+   "sec": 1.68,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_anim_mode_gizmo_scale",
+   "live_name": null,
+   "status": "missing",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_anim_mode_hide_manips",
+   "live_name": null,
+   "status": "missing",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_anim_mode_hierarchy",
+   "live_name": null,
+   "status": "missing",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_anim_mode_local_spaces",
+   "live_name": null,
+   "status": "missing",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_anim_mode_nulls",
+   "live_name": null,
+   "status": "missing",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_anim_mode_only_rig_sel",
+   "live_name": null,
+   "status": "missing",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_binding_id",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_binding_id",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.63,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_binding_name",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_binding_name",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_binding_tags",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_binding_tags",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_bindings",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_bindings",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_bool",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_bool",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_bound_objects",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_bound_objects",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_channel_names",
+   "live_name": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.get_channel_names",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_child_possessables",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_child_possessables",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_clock_source",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_clock_source",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_control_rigs",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_control_rigs",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_controls_info",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_controls_info",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_controls_mask",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_controls_mask",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_current_sequence",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_current_sequence",
+   "status": "ok",
+   "chars": 20,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_curve_editor_selected_keys",
+   "live_name": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.get_curve_editor_selected_keys",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_custom_binding_objects",
+   "live_name": "animation_toolset.toolsets.custom_bindings.SequencerCustomBindingTools.get_custom_binding_objects",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_custom_binding_type",
+   "live_name": "animation_toolset.toolsets.custom_bindings.SequencerCustomBindingTools.get_custom_binding_type",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_custom_bindings_of_type",
+   "live_name": "animation_toolset.toolsets.custom_bindings.SequencerCustomBindingTools.get_custom_bindings_of_type",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_deactivated_nodes",
+   "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_deactivated_nodes",
+   "status": "error",
+   "chars": 61,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_default_value",
+   "live_name": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.get_default_value",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_display_rate",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_display_rate",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_euler_transform",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_euler_transform",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.64,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_evaluation_type",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_evaluation_type",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_float",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_float",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_focused_sequence",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_focused_sequence",
+   "status": "ok",
+   "chars": 20,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_folder_contents",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_folder_contents",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_int",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_int",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_keys",
+   "live_name": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.get_keys",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_keys_by_index",
+   "live_name": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.get_keys_by_index",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_linked_anim_sequences",
+   "live_name": "animation_toolset.toolsets.import_export.SequencerImportExportTools.get_linked_anim_sequences",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_linked_level_sequence",
+   "live_name": "animation_toolset.toolsets.import_export.SequencerImportExportTools.get_linked_level_sequence",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_locked_nodes",
+   "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_locked_nodes",
+   "status": "error",
+   "chars": 61,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_loop_mode",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_loop_mode",
+   "status": "ok",
+   "chars": 21,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_marked_frames",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_marked_frames",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_muted_nodes",
+   "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_muted_nodes",
+   "status": "error",
+   "chars": 61,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_node_label",
+   "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_node_label",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_outliner_children",
+   "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_outliner_children",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_outliner_paths",
+   "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_outliner_paths",
+   "status": "error",
+   "chars": 45,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_outliner_selection",
+   "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_outliner_selection",
+   "status": "error",
+   "chars": 61,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_outliner_tree",
+   "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_outliner_tree",
+   "status": "error",
+   "chars": 61,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_pinned_nodes",
+   "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_pinned_nodes",
+   "status": "error",
+   "chars": 61,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_playback_range",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_playback_range",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_playback_speed",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_playback_speed",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_playhead_frame",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_playhead_frame",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_position",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_position",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_priority_order",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_priority_order",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_root_folders",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_root_folders",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_rotator",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_rotator",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_scale",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_scale",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_section_blend_type",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_section_blend_type",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.69,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_section_completion_mode",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_section_completion_mode",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_section_condition",
+   "live_name": "animation_toolset.toolsets.conditions.SequencerConditionTools.get_section_condition",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_section_ease_in",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_section_ease_in",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_section_ease_out",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_section_ease_out",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_section_post_roll_frames",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_section_post_roll_frames",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_section_pre_roll_frames",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_section_pre_roll_frames",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_section_properties",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_section_properties",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_section_range",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_section_range",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_section_row_index",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_section_row_index",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_section_to_key",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_section_to_key",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_sections",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_sections",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_sections_for_nodes",
+   "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_sections_for_nodes",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_selected_bindings",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_selected_bindings",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_selected_channels",
+   "live_name": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.get_selected_channels",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.66,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_selected_controls",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_selected_controls",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_selected_folders",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_selected_folders",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_selected_key_channels",
+   "live_name": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.get_selected_key_channels",
+   "status": "error",
+   "chars": 80,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_selected_sections",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_selected_sections",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.68,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_selected_tracks",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_selected_tracks",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.66,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_selection_range",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_selection_range",
+   "status": "ok",
+   "chars": 44,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_sequence_lock_state",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_sequence_lock_state",
+   "status": "ok",
+   "chars": 21,
+   "sec": 1.66,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_soloed_nodes",
+   "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_soloed_nodes",
+   "status": "error",
+   "chars": 61,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_sub_sequence_hierarchy",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_sub_sequence_hierarchy",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_tick_resolution",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_tick_resolution",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.69,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_track_condition",
+   "live_name": "animation_toolset.toolsets.conditions.SequencerConditionTools.get_track_condition",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.64,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_track_display_name",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_track_display_name",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_track_filter_names",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_track_filter_names",
+   "status": "ok",
+   "chars": 18,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/get_track_row_condition",
+   "live_name": "animation_toolset.toolsets.conditions.SequencerConditionTools.get_track_row_condition",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_tracks_on_binding",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_tracks_on_binding",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_tracks_on_sequence",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_tracks_on_sequence",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_transform",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_transform",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_vector2d",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_vector2d",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_view_range",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_view_range",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_work_range",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_work_range",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/get_world_transform",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_world_transform",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/has_section_end_frame",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.has_section_end_frame",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.71,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/has_section_start_frame",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.has_section_start_frame",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/is_camera_cut_locked",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.is_camera_cut_locked",
+   "status": "ok",
+   "chars": 21,
+   "sec": 1.63,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/is_curve_editor_open",
+   "live_name": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.is_curve_editor_open",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/is_curve_shown",
+   "live_name": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.is_curve_shown",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.65,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/is_fk_control_rig",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.is_fk_control_rig",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/is_layered_control_rig",
+   "live_name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.is_layered_control_rig",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/is_node_expanded",
+   "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.is_node_expanded",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/is_node_expanded_by_path",
+   "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.is_node_expanded_by_path",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.7,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "animation_toolset/is_playback_range_locked",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.is_playback_range_locked",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/is_playing",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.is_playing",
+   "status": "skipped",
+   "chars": null,
+   "sec": null,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/is_sequence_locked",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.is_sequence_locked",
+   "status": "ok",
+   "chars": 21,
+   "sec": 1.63,
+   "failed_argument": null
+  },
+  {
+   "tool": "animation_toolset/is_track_filter_active",
+   "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.is_track_filter_active",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "editor_toolset/get_execution_environment",
+   "live_name": "editor_toolset.toolsets.programmatic.ProgrammaticToolset.get_execution_environment",
+   "status": "ok",
+   "chars": 2744,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "editor_toolset/get_symbol",
+   "live_name": "editor_toolset.toolsets.python_scripting.PythonScriptingTools.get_symbol",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.67,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "editor_toolset/grep_stubs",
+   "live_name": "editor_toolset.toolsets.python_scripting.PythonScriptingTools.grep_stubs",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  },
+  {
+   "tool": "editor_toolset/read_me",
+   "live_name": "editor_toolset.toolsets.python_scripting.PythonScriptingTools.read_me",
+   "status": "ok",
+   "chars": 3114,
+   "sec": 1.67,
+   "failed_argument": null
+  },
+  {
+   "tool": "editor_toolset/search_symbols",
+   "live_name": "editor_toolset.toolsets.python_scripting.PythonScriptingTools.search_symbols",
+   "status": "needs-args",
+   "chars": 212,
+   "sec": 1.66,
+   "failed_argument": "(none named; call was {})"
+  }
+ ],
+ "golden_rerun_at_end": {
+  "calls": 30,
+  "rejected": 10,
+  "pass": 21,
+  "note": "identical to plan/telemetry/mcp-baseline-before.json (names-fixed pass): same 10 known rejects, nothing new failed"
+ },
+ "write_tools": "NOT RUN: 336 write + 75 scratch + 38 dangerous tools were not called; needs argument schemas the server truncates in its errors (about 200 characters) and a scratch level - see SPLIT in the result file",
+ "how_read_tools_were_called": "each read-only tool once with {} (safe by class); 253 answered 'needs args' naming the missing input, so they were NOT exercised with valid arguments; 20 skipped by name (capture/snapshot/render/open/start/...) ; 6 not in the live list (animation_toolset get_anim_mode_*)"
+}

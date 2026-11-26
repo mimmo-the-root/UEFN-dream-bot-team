@@ -1,0 +1,7 @@
+{
+ "tool": "EditorToolset/GetColorStops",
+ "live_name": "EditorToolset.CurveAtlasToolset.GetColorStops",
+ "class": "read",
+ "result": "skipped: heavy or state-changing name",
+ "status": "skipped"
+}

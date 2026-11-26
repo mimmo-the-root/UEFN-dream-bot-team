@@ -1,0 +1,9 @@
+{
+ "tool": "PCGToolset/ListAvailableSubgraphs",
+ "live_name": "PCGToolset.PCGToolset.ListAvailableSubgraphs",
+ "class": "read",
+ "sec": 1.69,
+ "chars": 5835,
+ "result": "{\"returnValue\":[\"/PCGPrimitives/Primitives/Assign/Assign_Assets.Assign_Assets\",\"/PCGPrimitives/Primitives/Assign/Assign_Rule.Assign_Rule\",\"/PCGPrimitives/Primitives/Assign/Assign_ShapeGrammarDefinition.Assign_ShapeGrammarDefinition\",\"/PCGPrimitives/Primitives/Capture/Capture_Scene_withPoints.Capture_Scene_withPoints\",\"/PCGPrimitives/Primitives/Compose/Compose_Areas_Exclusion.Compose_Areas_Exclusion\",\"/PCGPrimitives/Primitives/Compose/Compose_Areas_Intersection.Compose_Areas_Intersection\",\"/PCGPrimitives/Primitives/Compose/Compose_Areas_Union.Compose_Areas_Union\",\"/PCGPrimitives/Primitives/Compose/Compose_Enclose.Compose_Enclose\",\"/PCGPrimitives/Primitives/Compose/Compose_NearbyArea.Compose_NearbyArea\",\"/PCGPrimitives/Primitives/Compose/Compose_Points_Difference.Compose_Points_Difference\",\"/PCGPrimitives/Primitives/Compose/Compose_Spline_Cut.Compose_Spline_Cut\",\"/PCGPrimitives/Primitives/Copy/CopyToPoints.CopyToPoints\",\"/PCGPrimitives/Primitives/Create/Create_ActorBounds.Create_ActorBounds\",\"/PCGPrimitives/Primitives/Create/Create_Mesh_Extrude.Create_Mesh_Extrude\",\"/PCGPrimitives/Primitives/Create/Create_Mesh_Planar.Create_Mesh_Planar\",\"/PCGPrimitives/Primitives/Create/Create_Point.Create_Point\",\"/PCGPrimitives/Primitives/Create/Create_Spline_line.Create_Spline_line\",\"/PCGPrimitives/Primitives/Create/Create_Spline_Shape.Create_Spline_Shape\",\"/PCGPrimitives/Primitives/Debug/Debug_PrimitiveData.Debug_PrimitiveData\",\"/PCGPrimitives/Primitives/Extract/Extract_Bounds.Extract_Bounds",
+ "status": "ok"
+}

@@ -1,0 +1,7 @@
+{
+ "tool": "animation_toolset/get_track_display_name",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_track_display_name",
+ "class": "read",
+ "result": "skipped: heavy or state-changing name",
+ "status": "skipped"
+}

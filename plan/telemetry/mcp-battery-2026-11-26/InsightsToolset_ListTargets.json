@@ -1,0 +1,10 @@
+{
+ "tool": "InsightsToolset/ListTargets",
+ "live_name": "InsightsToolset.InsightsTargetToolset.ListTargets",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 107,
+ "result": "Tool error: Target discovery has just started, so processes are still reporting in. Call ListTargets again.",
+ "status": "error",
+ "failed_argument": "(none named; call was {})"
+}

@@ -1,0 +1,10 @@
+{
+ "tool": "UMGToolSet/GetWidgets",
+ "live_name": "UMGToolSet.UMGToolSet.GetWidgets",
+ "class": "read",
+ "sec": 1.65,
+ "chars": 212,
+ "result": "Tool error: Function \"GetWidgets\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"widgetBluep",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

@@ -1,0 +1,9 @@
+{
+ "tool": "editor_toolset/get_execution_environment",
+ "live_name": "editor_toolset.toolsets.programmatic.ProgrammaticToolset.get_execution_environment",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 2744,
+ "result": "{\"returnValue\":{\"instructions\":\"\\nUse `await execute_tool(tool_name, json_input)` to call any registered tool.\\n``tool_name`` is the tool name exactly as it appears in your tool list. It\\nreturns the result directly as a dict-like object. It raises RuntimeError on\\nfailure - no error checking is needed.\\n\\nThe script must define an `async def run():` function that returns a\\n`Dict[str, Any]`. execute_tool() is itself async, so it and any helper\\nfunction that calls it must be defined with `async def` and called with\\n`await`. Unhandled exceptions will be returned when the tool is executed.\\n\\nSTOP. Before composing the script: the schemas in your tool list describe\\neach tool's INPUTS only, not what it returns. To parse return values in the\\nscript, look up the output schema (if available) for each tool the script\\nwill call, unless you have already received that tool's return value in\\nthis conversation.\\n\\nIMPORTANT: At the top of the script, define short async helper functions\\nthat wrap each execute_tool call you plan to use. This keeps the rest of the\\nscript readable and avoids repeating the verbose execute_tool invocation.\\nFor example:\\n\\n    import json\\n\\n    async def get_selected_actors():\\n        result = await execute_tool(\\n            \\\"EditorToolset.EditorAppToolset.GetSelectedActors\\\",\\n            \\\"{}\\\")\\n        return result[\\\"returnValue\\\"]\\n\\n    async def set_actor_transform(actor, xform, worldspace=True):\\n        return await execute_tool(\\n       ",
+ "status": "ok"
+}

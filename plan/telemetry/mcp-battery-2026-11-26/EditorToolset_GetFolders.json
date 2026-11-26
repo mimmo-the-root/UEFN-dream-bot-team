@@ -1,0 +1,9 @@
+{
+ "tool": "EditorToolset/GetFolders",
+ "live_name": "EditorToolset.LevelToolset.GetFolders",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 288,
+ "result": "{\"returnValue\":[\"DemoDisplay\",\"DemoDisplay/RoundManager\",\"Devices\",\"Devices/Pen\",\"Devices/Players\",\"Devices/Round\",\"Devices/Spawners\",\"Environment\",\"Environment/Barn\",\"Environment/Boundary\",\"Environment/Ground\",\"Environment/Pen\",\"Environment/Props\",\"Environment/Sky\",\"Environment/Sound\"]}",
+ "status": "ok"
+}

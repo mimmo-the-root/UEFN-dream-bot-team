@@ -1,0 +1,9 @@
+{
+ "tool": "NiagaraToolsets/GetAssetDiscoveryInfo",
+ "live_name": "NiagaraToolsets.NiagaraToolset_Assets.GetAssetDiscoveryInfo",
+ "class": "read",
+ "sec": 1.68,
+ "chars": 18,
+ "result": "{\"returnValue\":[]}",
+ "status": "ok"
+}

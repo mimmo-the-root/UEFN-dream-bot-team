@@ -1,0 +1,10 @@
+{
+ "tool": "animation_toolset/get_outliner_paths",
+ "live_name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_outliner_paths",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 45,
+ "result": "Tool error: No sequence is open in Sequencer.",
+ "status": "error",
+ "failed_argument": "(none named; call was {})"
+}

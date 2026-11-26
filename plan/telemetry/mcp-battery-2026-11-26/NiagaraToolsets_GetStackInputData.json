@@ -1,0 +1,10 @@
+{
+ "tool": "NiagaraToolsets/GetStackInputData",
+ "live_name": "NiagaraToolsets.NiagaraToolset_System.GetStackInputData",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 212,
+ "result": "Tool error: Function \"GetStackInputData\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"stac",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

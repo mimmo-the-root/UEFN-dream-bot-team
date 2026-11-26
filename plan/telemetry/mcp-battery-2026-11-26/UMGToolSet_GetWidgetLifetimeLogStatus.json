@@ -1,0 +1,9 @@
+{
+ "tool": "UMGToolSet/GetWidgetLifetimeLogStatus",
+ "live_name": "UMGToolSet.UMGDebugToolSet.GetWidgetLifetimeLogStatus",
+ "class": "read",
+ "sec": 1.66,
+ "chars": 142,
+ "result": "{\"returnValue\":{\"bRecording\":false,\"bCapturingInvalidations\":false,\"recordCount\":0,\"droppedCount\":0,\"firstTimeSeconds\":0,\"lastTimeSeconds\":0}}",
+ "status": "ok"
+}

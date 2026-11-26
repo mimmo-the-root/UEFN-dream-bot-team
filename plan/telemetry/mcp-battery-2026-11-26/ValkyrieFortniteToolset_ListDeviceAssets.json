@@ -1,0 +1,9 @@
+{
+ "tool": "ValkyrieFortniteToolset/ListDeviceAssets",
+ "live_name": "ValkyrieFortniteToolset.DeviceToolset.ListDeviceAssets",
+ "class": "read",
+ "sec": 1.71,
+ "chars": 77178,
+ "result": "{\"returnValue\":[{\"displayName\":\"Devices_creative_device\",\"assetPath\":{\"refPath\":\"/VerseDevices/_Verse/VNI/VerseDevices.Devices_creative_device\"},\"category\":\"\",\"bIsVerseDevice\":true},{\"displayName\":\"NexusFramework-nexus_test_device\",\"assetPath\":{\"refPath\":\"/VerseInternalTesting/_Verse.NexusFramework-nexus_test_device\"},\"category\":\"\",\"bIsVerseDevice\":true},{\"displayName\":\"NexusFramework-nexus_test_runner\",\"assetPath\":{\"refPath\":\"/VerseInternalTesting/_Verse.NexusFramework-nexus_test_runner\"},\"category\":\"\",\"bIsVerseDevice\":true},{\"displayName\":\"VerseFramework-test_runner_device\",\"assetPath\":{\"refPath\":\"/VerseInternalTesting/_Verse.VerseFramework-test_runner_device\"},\"category\":\"\",\"bIsVerseDevice\":true},{\"displayName\":\"NexusFramework-example_nexus_device\",\"assetPath\":{\"refPath\":\"/VerseInternalTesting/_Verse.NexusFramework-example_nexus_device\"},\"category\":\"\",\"bIsVerseDevice\":true},{\"displayName\":\"VerseFramework-test_device\",\"assetPath\":{\"refPath\":\"/VerseInternalTesting/_Verse.VerseFramework-test_device\"},\"category\":\"\",\"bIsVerseDevice\":true},{\"displayName\":\"custom_verse-chicken_roundup_manager\",\"assetPath\":{\"refPath\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/_Verse.custom_verse-chicken_roundup_manager\"},\"category\":\"\",\"bIsVerseDevice\":true},{\"displayName\":\"PID_019_PC_Device_Radio\",\"assetPath\":{\"refPath\":\"/CR_Legacy/Playsets/PID_019_PC_Device_Radio.PID_019_PC_Device_Radio\"},\"category\":\"Devices\",\"bIsVerseDevice\":false},{\"displayName\":\"PID_019_PG_Props_S_GameplayProps\",\"assetPath\":{\"refP",
+ "status": "ok"
+}

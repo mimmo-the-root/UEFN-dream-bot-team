@@ -1,0 +1,9 @@
+{
+ "tool": "EditorToolset/GetActiveEditorModes",
+ "live_name": "EditorToolset.EditorAppToolset.GetActiveEditorModes",
+ "class": "read",
+ "sec": 1.63,
+ "chars": 58,
+ "result": "{\"returnValue\":[\"EM_Default\",\"EditMode.SubTrackEditMode\"]}",
+ "status": "ok"
+}

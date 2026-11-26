@@ -1,0 +1,9 @@
+{
+ "tool": "SceneCaptureToolset/ListWorlds",
+ "live_name": "SceneCaptureToolset.SceneCaptureToolset.ListWorlds",
+ "class": "read",
+ "sec": 1.62,
+ "chars": 357,
+ "result": "{\"returnValue\":[{\"world\":{\"refPath\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab\"},\"worldType\":\"Editor\",\"mapPath\":\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab\",\"pIEInstance\":-1,\"bCanCapture\":true},{\"world\":{\"refPath\":\"/Engine/Transient.World_0\"},\"worldType\":\"Game\",\"mapPath\":\"/Engine/Transient\",\"pIEInstance\":-1,\"bCanCapture\":true}]}",
+ "status": "ok"
+}

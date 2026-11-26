@@ -1,0 +1,9 @@
+{
+ "tool": "EditorToolset/ListCollections",
+ "live_name": "EditorToolset.EditorAppToolset.ListCollections",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 106,
+ "result": "{\"returnValue\":[{\"name\":\"MCPTestCollection\",\"shareType\":\"Local\"},{\"name\":\"Cover_98\",\"shareType\":\"Local\"}]}",
+ "status": "ok"
+}

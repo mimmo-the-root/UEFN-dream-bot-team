@@ -1,0 +1,9 @@
+{
+ "tool": "VerseFieldsToolset/GetSupportedVerseFieldTypes",
+ "live_name": "VerseFieldsToolset.VerseFieldsToolset.GetSupportedVerseFieldTypes",
+ "class": "read",
+ "sec": 1.65,
+ "chars": 168,
+ "result": "{\"returnValue\":{\"fieldTypes\":[\"bool\",\"int\",\"float\",\"string\",\"message\",\"color\",\"color_alpha\",\"texture\",\"material\",\"event\"],\"eventParameterTypes\":[\"bool\",\"int\",\"float\"]}}",
+ "status": "ok"
+}

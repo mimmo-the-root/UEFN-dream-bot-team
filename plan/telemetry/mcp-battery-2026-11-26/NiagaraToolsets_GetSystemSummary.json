@@ -1,0 +1,10 @@
+{
+ "tool": "NiagaraToolsets/GetSystemSummary",
+ "live_name": "NiagaraToolsets.NiagaraToolset_System.GetSystemSummary",
+ "class": "read",
+ "sec": 1.63,
+ "chars": 212,
+ "result": "Tool error: Function \"GetSystemSummary\", input params are required by the function input schema Json, but incoming function input params Json is empty.\nFunction schema Json -\n{\"type\":\"object\",\"properties\":{\"syste",
+ "status": "needs-args",
+ "failed_argument": "(none named; call was {})"
+}

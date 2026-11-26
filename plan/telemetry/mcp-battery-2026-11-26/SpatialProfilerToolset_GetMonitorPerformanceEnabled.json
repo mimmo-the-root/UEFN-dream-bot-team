@@ -1,0 +1,9 @@
+{
+ "tool": "SpatialProfilerToolset/GetMonitorPerformanceEnabled",
+ "live_name": "SpatialProfilerToolset.ProfilerToolset.GetMonitorPerformanceEnabled",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 20,
+ "result": "{\"returnValue\":true}",
+ "status": "ok"
+}

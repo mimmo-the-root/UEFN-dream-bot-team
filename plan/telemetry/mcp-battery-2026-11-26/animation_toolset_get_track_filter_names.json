@@ -1,0 +1,9 @@
+{
+ "tool": "animation_toolset/get_track_filter_names",
+ "live_name": "animation_toolset.toolsets.sequencer.SequencerTools.get_track_filter_names",
+ "class": "read",
+ "sec": 1.67,
+ "chars": 18,
+ "result": "{\"returnValue\":[]}",
+ "status": "ok"
+}
