@@ -58,6 +58,10 @@ import mcp_lab as L
 L.MARKER = marker; L.LEDGER = os.path.join(tmp, "ledger.jsonl"); L.LOGS = tmp
 import mcp_cover as C
 C.OUT = os.path.join(tmp, "mcp")
+# speed only: the polling pauses are 20x shorter; loops still end on the server's answer, every assert is unchanged
+_real_time = time
+C.time = types.SimpleNamespace(**{n: getattr(_real_time, n) for n in dir(_real_time) if not n.startswith("__")})
+C.time.sleep = lambda s: _real_time.sleep(s / 20.0)
 
 b = C.Battery("/lab/Cover")
 ok(b.load() == 8, "catalog read from the server")
