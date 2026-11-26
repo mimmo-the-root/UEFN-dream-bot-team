@@ -71,3 +71,4 @@ COMMITTED pkg-337 r1/pkg-337 e7cbbea tests 235/235
 
 COMMITTED pkg-380 r1/pkg-380 f09ba63 tests 268/268
 COMMITTED pkg-382 r1/pkg-382 79307c8 tests 267/267
+COMMITTED pkg-346 r1/pkg-346 aa915e9 tests 243/244 (pre-existing test_robustness_report.py failure unchanged)

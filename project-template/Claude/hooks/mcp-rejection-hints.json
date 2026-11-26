@@ -1,0 +1,54 @@
+{
+  "editor_toolset.toolsets.programmatic.ProgrammaticToolset.execute_tool_script": [
+    "instance"
+  ],
+  "editor_toolset.toolsets.object.ObjectTools.get_properties": [
+    "properties"
+  ],
+  "ValkyrieToolset.VerseToolset.Grep": [
+    "pathGlob"
+  ],
+  "ValkyrieToolset.VerseToolset.WriteFile": [
+    "bCreateIfMissing"
+  ],
+  "ConsoleToolset.GetVerbosity": [
+    "logCategory"
+  ],
+  "EditorToolset.SearchSubclasses": [
+    "baseClass"
+  ],
+  "EditorToolset.GetReferencers": [
+    "assetPath"
+  ],
+  "EditorToolset.GetSchema": [
+    "dataTable"
+  ],
+  "EditorToolset.ListFolders": [
+    "rootPath"
+  ],
+  "EditorToolset.GetReferencingMaterials": [
+    "materialFunction"
+  ],
+  "MVVMToolset.ListBindableWidgetProperties": [
+    "widget"
+  ],
+  "VerseToolset.ListFiles": [
+    "bRecursive",
+    "path"
+  ],
+  "EditorToolset.GetActorTransform": [
+    "actor"
+  ],
+  "EditorToolset.Exists": [
+    "path"
+  ],
+  "EditorToolset.ListParameters": [
+    "material"
+  ],
+  "NiagaraToolsets.GetScriptStackTopology": [
+    "scriptRef"
+  ],
+  "WidgetAnimationToolset.FindWidgetAnimation": [
+    "widgetBlueprint"
+  ]
+}
