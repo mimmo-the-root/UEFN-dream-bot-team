@@ -88,13 +88,35 @@ PKG_BRANCH = re.compile(r"^r\d/pkg-(\d+)")
 VOLATILE = ("Claude/logs/", "project-template/Claude/logs/", "plan/telemetry/", "logs/")
 
 
-def dirty(holder):
-    """True when the checked-out target has local changes that matter (untracked files and volatile logs do not)."""
+def dirty_paths(holder):
+    """Tracked local changes on the checked-out target (untracked files and volatile logs do not count)."""
+    paths = []
     for ln in out(holder, "status", "--porcelain", "--untracked-files=no").splitlines():
         path = ln[2:].strip().strip('"')
         if not path.startswith(VOLATILE):
-            return True
-    return False
+            paths.append(path)
+    return paths
+
+
+def eol_only(holder, path):
+    """True when a dirty path differs from HEAD only by CR-at-EOL bytes."""
+    return not out(holder, "diff", "--ignore-cr-at-eol", "HEAD", "--", path)
+
+
+def dirty(holder):
+    """True when the checked-out target has local changes that matter; EOL-only rewrites do not."""
+    return any(not eol_only(holder, path) for path in dirty_paths(holder))
+
+
+def normalize_eol_only(holder, log):
+    """Restore only EOL-only local changes so a fast-forward leaves a clean target."""
+    for path in dirty_paths(holder):
+        if eol_only(holder, path):
+            p = git(holder, "restore", "--source=HEAD", "--staged", "--worktree", "--", path)
+            if p.returncode != 0:
+                return "could not normalize EOL-only file %s: %s" % (path, p.stderr.strip()[:120])
+            log("ignore EOL-only local change in %s (normalized to HEAD; other local changes untouched)" % path)
+    return ""
 
 
 def discover(repo, target, min_pkg=0):
@@ -377,6 +399,9 @@ def integrate_one(repo, target, branch, tip, args, lab, log):
             if dirty(holder):
                 set_status(lab, ids, "In progress", "merged %s; blocked: target worktree dirty" % short, 80, "", log)
                 return fail("target %s is checked out in %s with local changes; not touched" % (target, holder))
+            err = normalize_eol_only(holder, log)
+            if err:
+                return fail(err)
             f = git(holder, "merge", "--ff-only", sha)
             if f.returncode != 0:
                 return fail("fast-forward of checked-out target failed: %s" % f.stderr.strip()[:200])
@@ -469,12 +494,15 @@ def main(argv=None):
         _LOCK_PATH[0] = None
 
 
-def advance_target(repo, target, sha, old, label):
+def advance_target(repo, target, sha, old, label, log):
     """Move the target to sha (ff of the checked-out copy, else update-ref). Returns an error text or ""."""
     holder = next((p for p, b in worktrees(repo) if b == target), None)
     if holder:
         if dirty(holder):
             return "target %s is checked out in %s with local changes; not touched" % (target, holder)
+        err = normalize_eol_only(holder, log)
+        if err:
+            return err
         f = git(holder, "merge", "--ff-only", sha)
         if f.returncode != 0:
             return "fast-forward of checked-out target failed: %s" % f.stderr.strip()[:200]
@@ -577,7 +605,7 @@ class Batch:
                     self.results[br] = record_failure(repo, target, br, lab, why, detail, log, merged[br][:9])
                     return None
                 return (why, detail)
-            err = advance_target(repo, target, sha, old, "batch of %d" % len(merged))
+            err = advance_target(repo, target, sha, old, "batch of %d" % len(merged), log)
             for br, msha in merged.items():
                 if err:
                     self.results[br] = record_failure(repo, target, br, lab, err, "", log, msha[:9])

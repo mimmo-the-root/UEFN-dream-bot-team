@@ -241,6 +241,38 @@ try:
     pr3 = open(os.path.join(lab3, "plan", "PROBLEMS-FROM-COD.md")).read()
     ok("line0" in pr3 and "line14" in pr3 and "line19" not in pr3, "only the first 15 stderr lines are kept: %s" % pr3[-300:])
 
+    # T-269: a tracked file whose only local difference is EOL must not block the integrator
+    repo5 = os.path.join(base, "repo5")
+    lab5 = os.path.join(base, "lab5")
+    os.makedirs(repo5)
+    subprocess.run(["git", "init", "-q", "-b", "main", repo5], check=True)
+    git(repo5, "config", "core.autocrlf", "false")
+    write(os.path.join(repo5, "a.txt"), "a\n")
+    write(os.path.join(repo5, "eol.txt"), "one\ntwo\n")
+    git(repo5, "add", "-A")
+    git(repo5, "commit", "-q", "-m", "init")
+    commit_on(repo5, "r1/pkg-eol", "eol-branch.txt", "e\n", "T-804: eol package")
+    p5 = os.path.join(repo5, "eol.txt")
+    open(p5, "wb").write(b"one\r\ntwo\r\n")
+    p = run(repo5, lab5, "--json")
+    data5 = json.loads(p.stdout)
+    res5 = {r["branch"]: r["status"] for r in data5["results"]}
+    ok(p.returncode == 0 and res5 == {"r1/pkg-eol": "merged"}, "EOL-only dirty file is treated as clean: %r" % res5)
+    ok(any("EOL-only" in m for m in data5["messages"]), "integrator logs the EOL-only file")
+    ok(open(p5, "rb").read() == b"one\ntwo\n" and git(repo5, "status", "--porcelain") == "",
+       "EOL-only file is normalized and the target stays clean")
+    commit_on(repo5, "r1/pkg-real", "real-branch.txt", "r\n", "T-805: real package")
+    open(p5, "wb").write(b"one\r\ntwo\r\n")
+    pb = os.path.join(repo5, "a.txt")
+    write(pb, "a changed\n")
+    p = run(repo5, lab5, "--json")
+    data5b = json.loads(p.stdout)
+    res5b = {r["branch"]: r["status"] for r in data5b["results"]}
+    ok(res5b == {"r1/pkg-real": "failed"} and not os.path.exists(os.path.join(repo5, "real-branch.txt")),
+       "a real dirty file still blocks the merge: %r" % res5b)
+    ok(open(p5, "rb").read() == b"one\r\ntwo\r\n" and open(pb).read() == "a changed\n",
+       "other dirty files are not touched")
+
     p = subprocess.run([sys.executable, TOOL, "--bogus"], capture_output=True, text=True)
     ok(p.returncode == 2, "usage error exits 2")
 finally:

@@ -1,2 +1,10 @@
 plan/FEEDBACK-FROM-COD.md merge=union
 plan/PROBLEMS-FROM-COD.md merge=union
+docs/RELEASE-CONTRACT.md text eol=lf
+docs/RELEASE-POLICY.md text eol=lf
+docs/RELEASE-LESSONS.md text eol=lf
+docs/GATE-STATS.md text eol=lf
+docs/PLAN-PARITY.md text eol=lf
+docs/CHANGELOG-DRAFT-*.md text eol=lf
+docs/manual/commands.md text eol=lf
+docs/manual/mcp-tool-reference.md text eol=lf
