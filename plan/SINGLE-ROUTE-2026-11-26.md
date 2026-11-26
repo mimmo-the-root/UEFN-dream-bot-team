@@ -21,3 +21,7 @@
 ## Proof
 - `python tests/test_model_route.py` covers free mode, governor flip and reset, paid mode, failing health, stale fallback and the single-reader grep check.
 - `python tests/run_all.py` passed 310/310 steps on branch `r1/pkg-472`.
+- After the last release merge, `python tests/test_model_route.py` passed 11/11 and `python tests/test_run_all_kill.py` passed 4/4 on `r1/pkg-478`.
+- The full suite then passed 312/312 steps on the merged release tip `1d41a0e945cc7dc83acb4b665f174f65799d9935`.
+- The one decision file was refreshed during the automatic cycle: the watchdog woke OpenCode at 19:14 local with `route.source=model_route`, and `logs/current-route.json` was rewritten again at 19:35 local.
+- With 60 percent of the weekly credit used, the route stayed free-only in the test and the live decision file contained no paid model id.
