@@ -12,6 +12,9 @@
 - [other] Release policy: one numbered branch and tag per release, protected files, and package worktrees under `.par` inside the kit; parity, gate-rule and docs checks from the overnight workers are in the suite (216 test files).
 - [fix] Only one pipeline guardian can supervise a project: the second process exits and a stale lock from a dead process is reclaimed (T-162).
 - [fix] The pipeline uses the kit pm_routine instead of an absolute path left by an old worktree; a bad script is reported once, and the watchdog says idle when no package is running (T-162).
+- [feature] Release 1.124.59 contract: docs/RELEASE-CONTRACT.md lists IN, OUT, NEXT and Verification for R13 and R14 (T-147).
+- [feature] Integrity (R13): Lab telemetry, console and planner hooks ported into the kit, a branch ledger, stricter roadmap lint and a gate regression wall (T-128..T-131, T-133, T-135, T-136).
+- [feature] Skills (R14): tiers regenerated from the filesystem, a skill integrity test, a skill-copy test for update-my-profile and a console Skills page (T-139, T-140, T-142, T-144).
 
 ## v1.124.58 — Ibrido-0: router, telemetry and pipeline guardian
 
