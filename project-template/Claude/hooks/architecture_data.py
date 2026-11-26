@@ -475,6 +475,35 @@ def agents_inuse(ev, now, window=1800, has_open_task=False):
     return out
 
 
+def pipeline_roles(claude_dir, now):
+    """The PM, Director's Cut and Auditor have no process of their own: the pipeline guardian runs them
+    (pm_routine, dc_auto; the Auditor is called by dc_auto). Their live state is the last guardian line per step
+    plus the files the roles use. Returns {node: {"badge", "last"}}; every key always has a badge."""
+    claude_dir = os.path.abspath(claude_dir)
+    tools = os.path.join(claude_dir, "tools")
+    last = {}
+    for ln in _tail_lines(os.path.join(claude_dir, "logs", "pipeline-guardian.log"), 800):
+        m = re.match(r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?)\s+cycle \d+ \| (pm_routine|dc_auto) \| (.*)", ln)
+        if m:
+            last[m.group(2)] = (_epoch_local(m.group(1)) or 0, m.group(3).strip())
+
+    def word(res):
+        return "ok" if res.startswith("ok") else ("skipped" if res.startswith("skipped") else "failed")
+    later = len(glob.glob(os.path.join(claude_dir, "relay", "later", "*.md")))
+    out = {}
+    pm = last.get("pm_routine")
+    out["pm"] = {"badge": ("last pass %s · %d waiting" % (word(pm[1]), later)) if pm
+                 else ("no pass yet · %d waiting" % later), "last": pm[0] if pm else 0}
+    dc = last.get("dc_auto")
+    out["directors_cut"] = {"badge": ("last pass " + word(dc[1])) if dc
+                            else ("no pass yet" if os.path.isfile(os.path.join(tools, "dc_auto.py")) else "not installed"),
+                            "last": dc[0] if dc else 0}
+    aud = os.path.isfile(os.path.join(tools, "auditor.py"))
+    out["auditor"] = {"badge": ("installed · runs inside Director's Cut" + (" · last " + word(dc[1]) if dc else "")) if aud else "not installed",
+                      "last": dc[0] if dc else 0}
+    return out
+
+
 def node_badges(claude_dir, reg, ev, now):
     rl = os.path.join(claude_dir, "relay")
     window = _get_agent_inuse_window(claude_dir)
@@ -531,6 +560,8 @@ def node_badges(claude_dir, reg, ev, now):
         res[k] = {"badge": b.get(k, ""), "last": last.get(k, 0), "active": bool(last.get(k)) and now - last.get(k, 0) < window}
     for k in ("cod", "opencode", "agents", "skills", "free"):
         res.setdefault(k, {"badge": b.get(k, ""), "last": 0, "active": False})
+    for k, v in pipeline_roles(claude_dir, now).items():
+        res[k] = {"badge": v["badge"], "last": v["last"], "active": bool(v["last"]) and now - v["last"] < window}
     res["free"]["live"] = fr
     res["opencode"]["live"] = oc
     res["agents"]["live"] = ag_live

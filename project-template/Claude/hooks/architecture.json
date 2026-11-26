@@ -27,7 +27,7 @@
    "label": "MCP, UEFN and kit"
   }
  ],
- "rows": 5,
+ "rows": 6,
  "nodes": [
   {
    "id": "owner",
@@ -289,6 +289,33 @@
    "col": 5,
    "row": 4,
    "source": null
+  },
+  {
+   "id": "pm",
+   "label": "Product Manager",
+   "sub": "queue · parallel cap · loops",
+   "kind": "ctrl",
+   "col": 1,
+   "row": 5,
+   "source": "pm"
+  },
+  {
+   "id": "auditor",
+   "label": "Auditor",
+   "sub": "approves or rejects a replan",
+   "kind": "hook",
+   "col": 2,
+   "row": 5,
+   "source": "auditor"
+  },
+  {
+   "id": "directors_cut",
+   "label": "Director’s Cut",
+   "sub": "parking lot · freeze · regret log",
+   "kind": "orch",
+   "col": 3,
+   "row": 5,
+   "source": "directors_cut"
   }
  ],
  "flows": [
@@ -298,6 +325,7 @@
    "sub": "Planner → relay → agent → gate → release",
    "steps": [
     "planner",
+    "pm",
     "relay",
     "hook_pre",
     "agents",
@@ -383,10 +411,23 @@
    "sub": "Orchestrator → relay → worker → gate",
    "steps": [
     "orchestrator",
+    "pm",
     "relay",
     "cod",
     "opencode",
     "gate"
+   ]
+  },
+  {
+   "id": "dcut",
+   "title": "Director’s Cut and the Auditor",
+   "sub": "Roadmap → Director’s Cut → Auditor → PM → relay",
+   "steps": [
+    "plan",
+    "directors_cut",
+    "auditor",
+    "pm",
+    "relay"
    ]
   }
  ]
