@@ -24,7 +24,8 @@ MINI_TASK = (
     "2) What is 2+3? Give only the number.\n"
     "3) Sort 3,1,2 ascending as comma-separated digits.\n"
 )
-DEFAULT_SETTINGS = {"spacing_min": 2, "daily_quota": 1000, "quota_share": 0.10, "busy_min": 10}
+DEFAULT_SETTINGS = {"spacing_min": 2, "daily_quota": 1000, "quota_share": 0.10, "busy_min": 10, "interval_min": 10}
+MAX_DAILY_CALLS = 100
 
 
 def _num(value, default=0.0):
@@ -57,6 +58,7 @@ def _paths(lab=None, paths=None):
         "catalog": os.path.join(data, "provider-catalog.json"),
         "activity": os.path.join(lab, "logs", "cod-activity.jsonl"),
         "heartbeat": os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md"),
+        "decision": os.path.join(lab, "logs", "model-keeper.jsonl"),
     }
     if paths:
         out.update({k: v for k, v in paths.items() if v is not None})
@@ -98,7 +100,8 @@ def catalog_entries(catalog):
     elif isinstance(catalog, list):
         for item in catalog:
             if isinstance(item, dict) and item.get("provider") and (item.get("model") or item.get("id")):
-                pairs.append((item["provider"], item.get("model") or item.get("id"), item))
+                meta = item.get("entry") if isinstance(item.get("entry"), dict) else item
+                pairs.append((item["provider"], item.get("model") or item.get("id"), meta))
     for provider, model, meta in pairs:
         entry = dict(meta) if isinstance(meta, dict) else {}
         if isinstance(model, dict):
@@ -117,9 +120,18 @@ def is_free(provider, model, entry=None, paid_ids=None):
     ident = mh.key_of(provider, model)
     if ident in paid_ids or model in paid_ids:
         return False, "paid: marked paid by a previous 402"
-    if mc.is_free(provider, model):
-        return True, mc.free_reason(provider, model)
     entry = entry if isinstance(entry, dict) else {}
+    for pattern in entry.get("paid_patterns") or ():
+        try:
+            if re.search(str(pattern), str(model), re.I):
+                return False, "paid: catalog paid pattern"
+        except re.error:
+            continue
+    if mc.is_free(provider, model) or mc.is_free(provider, model, {provider: entry}):
+        reason = mc.free_reason(provider, model)
+        if reason.startswith("unknown"):
+            reason = mc.free_reason(provider, model, {provider: entry})
+        return True, reason
     if entry.get("free") is True:
         return True, "catalog: known free tier"
     price = entry.get("price")
@@ -132,6 +144,20 @@ def is_free(provider, model, entry=None, paid_ids=None):
     if price not in (None, ""):
         return False, "paid: catalog price is not free"
     return False, "unknown: price not in the free allowlist"
+
+
+def key_status(provider, entry, providers=None, keys=None):
+    """Check the real router provider table; a catalog entry is only a fallback for test/fake providers."""
+    if provider in mh.router_table(providers):
+        return mh.router_key_status(provider, providers, keys)
+    meta = entry if isinstance(entry, dict) else {}
+    auth = meta.get("auth") if isinstance(meta.get("auth"), dict) else {}
+    env = str(meta.get("key_env") or auth.get("key_env") or "")
+    keyless = (meta.get("keyless") is True or str(auth.get("type") or meta.get("auth") or "").lower() == "keyless"
+               or not env)
+    ok = True if keyless else bool(mh.router_keys(keys).get(env) or mh.read_key(env))
+    return {"provider": provider, "keyless": keyless, "key_env": env, "keys_hint": mh.KEYS_HINT,
+            "ok": ok, "reason": "" if ok else "no_key"}
 
 
 def score_answer(text):
@@ -232,7 +258,8 @@ def _call_state(state, provider, now):
     return len(todays), last
 
 
-def probe(store, state, catalog, caller, now=None, settings=None, lab=None, paths=None):
+def probe(store, state, catalog, caller, now=None, settings=None, lab=None, paths=None,
+          providers=None, keys=None):
     now = time.time() if now is None else float(now)
     caller = caller or (lambda provider, model, prompt: {"ok": False, "error": "other"})
     entries = catalog_entries(catalog)
@@ -242,28 +269,55 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
     if lab and workers_busy(lab, now, paths=paths, settings=settings):
         return {"probe": None, "reason": "workers_busy", "diff": diff, "skipped": skipped}
     paid_ids = set(state["paid"])
+    by_model = {(row["provider"], row["model"]): row["entry"] for row in entries}
     free = []
     for row in entries:
         allowed, reason = is_free(row["provider"], row["model"], row["entry"], paid_ids)
-        if allowed:
-            free.append(row)
-        else:
+        if not allowed:
             skipped.append({"provider": row["provider"], "model": row["model"], "reason": reason})
-    for row in free:
+            continue
+        info = key_status(row["provider"], row["entry"], providers, keys)
+        if not info["ok"]:
+            mh.mark_blocked(store, row["provider"], row["model"], info["reason"] or "no_key", now,
+                            {"provider": row["provider"], "key_env": info["key_env"], "keys_hint": info["keys_hint"]})
+            skipped.append({"provider": row["provider"], "model": row["model"],
+                            "reason": "needs key: %s in %s" % (info["key_env"] or "provider key", info["keys_hint"])})
+            continue
+        free.append(row)
         mh.ensure(store, row["provider"], row["model"])
     spacing_s = _num(setting(settings, "spacing_min", 2), 2) * 60
-    cap = max(0, int(_num(setting(settings, "daily_quota", 1000), 1000) * _num(setting(settings, "quota_share", 0.10), 0.10)))
+    cap = min(MAX_DAILY_CALLS, max(0, int(_num(setting(settings, "daily_quota", 1000), 1000)
+                                          * _num(setting(settings, "quota_share", 0.10), 0.10))))
+    day = _day(now)
+    day_calls = sum(1 for c in state.get("calls", []) if c.get("day") == day)
+    stops = state.setdefault("provider_stops", {})
+    for provider in list(stops):
+        if _num(stops[provider].get("until"), 0) <= now:
+            stops.pop(provider, None)
     for record in mh.due(store, now):
         provider, model = record["provider"], record["model"]
-        allowed, reason = is_free(provider, model, None, paid_ids)
+        entry = by_model.get((provider, model))
+        allowed, reason = is_free(provider, model, entry, paid_ids)
         if not allowed:
             skipped.append({"provider": provider, "model": model, "reason": reason})
+            continue
+        info = key_status(provider, entry, providers, keys)
+        if not info["ok"]:
+            mh.mark_blocked(store, provider, model, info["reason"] or "no_key", now,
+                            {"provider": provider, "key_env": info["key_env"], "keys_hint": info["keys_hint"]})
+            skipped.append({"provider": provider, "model": model,
+                            "reason": "needs key: %s in %s" % (info["key_env"] or "provider key", info["keys_hint"])})
+            continue
+        stop = stops.get(provider)
+        if stop:
+            skipped.append({"provider": provider, "model": model,
+                            "reason": "provider stopped after %s until reset %s" % (stop.get("reason"), int(_num(stop.get("until"))))})
             continue
         count, last = _call_state(state, provider, now)
         if last is not None and now - last < spacing_s:
             skipped.append({"provider": provider, "model": model, "reason": "spaced: provider called less than %s minutes ago" % (spacing_s / 60)})
             continue
-        if count >= cap:
+        if count >= cap or day_calls >= cap:
             skipped.append({"provider": provider, "model": model, "reason": "quota: daily cap %s reached" % cap})
             continue
         try:
@@ -271,29 +325,34 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
         except Exception as exc:
             response = {"ok": False, "error": type(exc).__name__, "detail": str(exc)}
         status = response.get("status") or response.get("http") if isinstance(response, dict) else None
+        latency = response.get("latency_ms") if isinstance(response, dict) else None
         if status == 402:
             ident = mh.key_of(provider, model)
             if ident not in state["paid"]:
                 state["paid"].append(ident)
             mh.record_result(store, provider, model, 402, now)
-            state.setdefault("calls", []).append({"provider": provider, "model": model, "ts": now, "day": _day(now), "status": 402})
+            state.setdefault("calls", []).append({"provider": provider, "model": model, "ts": now, "day": day, "status": 402})
             return {"probe": {"provider": provider, "model": model, "score": 0, "status": 402}, "diff": diff, "skipped": skipped}
+        if status == 429:
+            stops[provider] = {"reason": "quota_429", "until": mh.next_reset(provider, now)}
+            mh.record_result(store, provider, model, 429, now)
+            state.setdefault("calls", []).append({"provider": provider, "model": model, "ts": now, "day": day, "status": 429})
+            return {"probe": {"provider": provider, "model": model, "score": 0, "status": 429}, "diff": diff, "skipped": skipped}
         if isinstance(response, dict):
             text = response.get("text") or response.get("content") or ""
-            latency = response.get("latency_ms")
         else:
-            text, latency = response, None
+            text = response
         score = score_answer(text)
         outcome = {"ok": score == 3, "latency_ms": latency, "tool_call_ok": score >= 1, "context_ok": score >= 2}
         if isinstance(response, dict) and response.get("ok") is False and not text:
-            outcome = {"ok": False, "error": "other", "latency_ms": latency}
+            outcome = {"ok": False, "status": status or response.get("error") or "other", "latency_ms": latency}
         mh.record_result(store, provider, model, outcome, now)
-        state.setdefault("calls", []).append({"provider": provider, "model": model, "ts": now, "day": _day(now), "score": score})
+        state.setdefault("calls", []).append({"provider": provider, "model": model, "ts": now, "day": day, "score": score})
         return {"probe": {"provider": provider, "model": model, "score": score, "text": str(text)}, "diff": diff, "skipped": skipped}
     return {"probe": None, "reason": "no_due_model", "diff": diff, "skipped": skipped}
 
 
-def http_caller(entries, timeout=20):
+def http_caller(entries, timeout=20, providers=None, keys=None):
     by_model = {(row["provider"], row["model"]): row["entry"] for row in entries}
 
     def call(provider, model, prompt):
@@ -301,14 +360,13 @@ def http_caller(entries, timeout=20):
         base = entry.get("base_url")
         if not base:
             return {"ok": False, "error": "other", "detail": "no base_url for provider %s" % provider}
+        info = key_status(provider, entry, providers, keys)
+        if not info["ok"]:
+            return {"ok": False, "error": "auth_401_403", "detail": "needs key: %s" % info["key_env"]}
         headers = {"Content-Type": "application/json"}
-        key_env = entry.get("key_env")
-        if not key_env and isinstance(entry.get("auth"), dict):
-            key_env = entry["auth"].get("key_env")
-        if key_env:
-            key = os.environ.get(str(key_env), "")
-            if key:
-                headers["Authorization"] = "Bearer " + key
+        key = mh.router_key_value(provider, providers, keys)
+        if key and not info["keyless"]:
+            headers["Authorization"] = "Bearer " + key
         payload = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 64, "temperature": 0}).encode()
         req = urllib.request.Request(str(base).rstrip("/") + "/chat/completions", data=payload, headers=headers, method="POST")
         started = time.monotonic()
@@ -329,15 +387,48 @@ def http_caller(entries, timeout=20):
     return call
 
 
-def run_once(lab=None, paths=None, settings=None, catalog=None, caller=None, now=None):
+def decision_line(paths, decision):
+    path = paths["decision"]
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "a", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(decision, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def run_once(lab=None, paths=None, settings=None, catalog=None, caller=None, now=None,
+             providers=None, keys=None):
     paths = _paths(lab, paths)
+    now = time.time() if now is None else float(now)
     store = mh.load(paths["health"])
     state = load_state(paths["state"])
+    state["last_run"] = now
     entries = catalog_entries(catalog if catalog is not None else paths["catalog"])
-    result = probe(store, state, entries, caller, now=now, settings=settings, lab=lab, paths=paths)
+    result = probe(store, state, entries, caller, now=now, settings=settings, lab=lab, paths=paths,
+                   providers=providers, keys=keys)
     mh.save(paths["health"], store)
     save_state(paths["state"], state)
+    picked = result.get("probe") or {}
+    calls_today = sum(1 for c in state.get("calls", []) if c.get("day") == _day(now))
+    decision_line(paths, {"ts": now, "event": "model_keeper_decision",
+                          "decision": "probe" if picked else "skip",
+                          "reason": result.get("reason") or ("status %s" % picked["status"] if picked.get("status") else "probed"),
+                          "provider": picked.get("provider", ""), "model": picked.get("model", ""),
+                          "calls_today": calls_today, "cap": MAX_DAILY_CALLS})
     return result
+
+
+def status(lab=None, paths=None, settings=None, now=None):
+    """One plain line for the Models and Architecture pages; reads files only, never probes."""
+    paths = _paths(lab, paths)
+    now = time.time() if now is None else float(now)
+    state = load_state(paths["state"])
+    last = _num(state.get("last_run"), 0)
+    interval = max(1, _num(setting(settings, "interval_min", 10), 10))
+    calls = sum(1 for c in state.get("calls", []) if c.get("day") == _day(now))
+    fmt = lambda t: time.strftime("%H:%M", time.localtime(t)) if t else "never"
+    nxt = last + interval * 60 if last else now
+    return {"text": "keeper: last run %s, next %s, calls today %d/%d" %
+            (fmt(last), fmt(nxt), calls, MAX_DAILY_CALLS),
+            "last_run": last or None, "next_run": nxt, "calls_today": calls, "cap": MAX_DAILY_CALLS}
 
 
 def main(argv=None):
@@ -360,7 +451,11 @@ def main(argv=None):
         except Exception:
             pass
     entries = catalog_entries(paths.get("catalog") or _paths(lab)["catalog"])
-    result = run_once(lab=lab, paths=paths, settings=settings, catalog=entries, caller=http_caller(entries))
+    providers = mh.router_table()
+    keys = mh.router_keys()
+    result = run_once(lab=lab, paths=paths, settings=settings, catalog=entries,
+                      caller=http_caller(entries, providers=providers, keys=keys),
+                      providers=providers, keys=keys)
     print(json.dumps(result, indent=1))
     return 0
 

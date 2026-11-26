@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- kit-console-rev: 14 -->
+<!-- kit-console-rev: 15 -->
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -251,15 +251,20 @@ function load(){fetch(R+"/router/state").then(function(r){return r.json()}).then
     renderErrors(st.errors||[])})
   .catch(function(e){if(S&&e&&!(e instanceof TypeError&&/fetch/i.test(String(e)))){console.error(e);return}$("dot").className="md-dot md-bad";$("stat").textContent="The free router is not running.";$("off").hidden=false})}
 $("provFold").onclick=function(){PFOLD=!PFOLD;try{localStorage.setItem("md-prov-fold",PFOLD?"1":"0")}catch(e){}applyFold()};applyFold();
-var ERRW={quota_429:"at its limit",paid_402:"needs payment",gone_404:"model gone",server_5xx:"provider error",timeout:"too slow",other:"other"};
+var ERRW={quota_429:"at its limit",paid_402:"needs payment",gone_404:"model gone",server_5xx:"provider error",timeout:"too slow",auth_401_403:"needs a working key",other:"other"};
 function healthWhen(t){if(t===null||t===undefined)return"never (needs payment)";if(t<=Date.now()/1000)return"now";var m=Math.round((t-Date.now()/1000)/60);return m<90?"in "+m+" min":m<2880?"in "+Math.round(m/60)+" h":"in "+Math.round(m/1440)+" days"}
 function renderHealth(d){var el=$("healthTbl");if(!el)return;var ps=(d&&d.providers)||[];
-  if(!ps.length){el.innerHTML="Model health: no test recorded yet. Press Test keys; the slow tester fills the rest.";return}
+  var keeper=esc((d&&d.keeper)||"keeper: last run never, next now, calls today 0/100");
+  var needs=(d&&d.needs_key)||[],queued=(d&&d.queued)||[];
+  if(!ps.length){el.innerHTML="Model health: no test recorded yet. Press Test keys; the slow tester fills the rest.<br>"+keeper;return}
   var s=d.summary||{};
-  el.innerHTML='<b>Model health</b> <span class="md-chip"><i>'+(s.working||0)+'</i> working</span> <span class="md-chip"><i>'+(s.failing||0)+'</i> failing</span> <span class="md-chip"><i>'+(s.untested||0)+'</i> untested</span> <span class="md-chip">next retest <i>'+esc(healthWhen(d.next_retest))+'</i></span>'+
-  '<table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px"><tr style="text-align:left"><th>Provider</th><th>Working</th><th>Failing</th><th>Untested</th><th>Next retest</th></tr>'+
+  var needTxt=needs.map(function(x){return esc(x.provider)+"/"+esc(x.model)+": "+esc(x.key_env)+" in "+esc(x.keys_hint)}).join("; ");
+  var queuedTxt=queued.map(function(x){return esc(x.provider)+"/"+esc(x.model)}).join(", ");
+  el.innerHTML='<b>Model health</b> <span class="md-chip"><i>'+(s.working||0)+'</i> working</span> <span class="md-chip"><i>'+(s.failing||0)+'</i> failing</span> <span class="md-chip"><i>'+(s.needs_key||0)+'</i> needs key</span> <span class="md-chip"><i>'+(s.untested||0)+'</i> untested</span> <span class="md-chip">next retest <i>'+esc(healthWhen(d.next_retest))+'</i></span><div class="md-note">'+keeper+'</div>'+
+  (needTxt?'<div class="md-note">Needs key: '+needTxt+'</div>':'')+(queuedTxt?'<div class="md-note">queued for the keeper: '+queuedTxt+'</div>':'')+
+  '<table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px"><tr style="text-align:left"><th>Provider</th><th>Working</th><th>Failing</th><th>Needs key</th><th>Untested</th><th>Next retest</th></tr>'+
   ps.map(function(p){var er=Object.keys(p.errors||{}).map(function(k){return p.errors[k]+" "+(ERRW[k]||k)}).join(", ");
-    return '<tr><td>'+esc(p.provider)+'</td><td>'+p.working+'</td><td>'+p.failing+(er?' <span class="md-note">('+esc(er)+')</span>':'')+'</td><td>'+p.untested+'</td><td>'+esc(healthWhen(p.next_retest))+'</td></tr>'}).join("")+'</table>'}
+    return '<tr><td>'+esc(p.provider)+'</td><td>'+p.working+'</td><td>'+p.failing+(er?' <span class="md-note">('+esc(er)+')</span>':'')+'</td><td>'+(p.needs_key||0)+'</td><td>'+p.untested+'</td><td>'+esc(healthWhen(p.next_retest))+'</td></tr>'}).join("")+'</table>'}
 function loadHealth(){fetch("/model-health",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d)renderHealth(d)}).catch(function(){})}
 $("testKeys").onclick=function(){var b=this;b.disabled=true;$("testMsg").textContent="Testing every key (no tokens are spent)…";
   post("/router/check",{}).then(function(r){CHECK={};var good=0,tot=0;(r.results||[]).forEach(function(x){if(x.why==="no key")return;tot++;if(x.ok)good++;CHECK[x.provider]=x});
@@ -779,7 +784,7 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
     "agents.max_parallel","agents.inuse_window","agents.tier_by_task_kind","agents.tier_by_task_kind.default","agents.tier_by_task_kind.plan","agents.tier_by_task_kind.code","agents.tier_by_task_kind.test","agents.tier_by_task_kind.docs","agents.tier_by_task_kind.review","agents.tier_by_task_kind.research","agents.lab_permission_block",
     "console.language","console.palette","console.page_size",
     "skills.enabled","skills.disabled","skills.learn_mode","skills.second_brain",
-    "pipeline.enabled","pipeline.interval_min","pipeline.components","pipeline.component_examples.model_keeper.enabled","pipeline.component_examples.model_keeper.cmd"];
+    "pipeline.enabled","pipeline.interval_min","pipeline.components","pipeline.component_examples.model_keeper.enabled","pipeline.component_examples.model_keeper.interval_min","pipeline.component_examples.model_keeper.cmd"];
   var TIER="agents.tier_by_task_kind.";
   var OWNER="budget.weekly_used_pct";
   var ENUM={

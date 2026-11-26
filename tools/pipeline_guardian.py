@@ -414,6 +414,9 @@ def resolve_component(component, lab):
         if name == "brain_hot_update":
             hot = brain_hot_script(lab)
             return name, [sys.executable, hot, "--lab", lab] if hot else None
+        if name == "model_keeper":
+            script = os.path.join(TOOLS_DIR, "model_keeper.py")
+            return name, [sys.executable, script, "once", "--lab", lab]
         return name, None
     if isinstance(component, dict):
         name = str(component.get("name") or "custom")
@@ -458,15 +461,47 @@ def safe_component(component, lab):
     return name, cmd, None
 
 
-def run_cycle(lab, cycle, components, logger=None):
+def component_interval(component, lab):
+    """Minutes between runs for one component; 0 means every cycle. The keeper default lives in kit settings."""
+    data = component if isinstance(component, dict) else {"name": component}
+    raw = data.get("interval_min")
+    if raw is None and str(data.get("name")) == "model_keeper":
+        try:
+            if TOOLS_DIR not in sys.path:
+                sys.path.insert(0, TOOLS_DIR)
+            import kit_config
+            raw = kit_config.get("pipeline.component_examples.model_keeper.interval_min", project_dir(lab), None)
+        except Exception:
+            raw = None
+    try:
+        minutes = int(raw)
+    except (TypeError, ValueError):
+        return 0
+    return minutes if 1 <= minutes <= 60 else 0
+
+
+def run_cycle(lab, cycle, components, logger=None, now=None, last=None):
     log = logger or (lambda m: append_log(lab, m))
+    now = time.time() if now is None else float(now)
+    if last is None:
+        last = read_heartbeat(lab).get("component_last") or {}
     results = []
     for component in components:
         name, cmd, warning = safe_component(component, lab)
         if cmd is None:
-            if name not in OPTIONAL and name != "unknown":
+            if name not in OPTIONAL and name != "unknown" and name != "model_keeper":
                 log("cycle %d | %s | skipped (%s)" % (cycle, name, warning or "not installed"))
             continue
+        interval = component_interval(component, lab)
+        if interval:
+            try:
+                previous = float(last.get(name))
+            except (TypeError, ValueError):
+                previous = None
+            if previous is not None and now - previous < interval * 60:
+                log("cycle %d | %s | waiting (runs every %d min)" % (cycle, name, interval))
+                continue
+            last[name] = now
         if warning:
             log("cycle %d | %s | %s" % (cycle, name, warning))
         try:
@@ -549,10 +584,11 @@ def once(lab):
     if not enabled:
         print("Pipeline is disabled (pipeline.enabled is false).")
         return 0
-    results = run_cycle(lab, 1, components)
+    last = read_heartbeat(lab).get("component_last") or {}
+    results = run_cycle(lab, 1, components, last=last)
     stall = check_stall(lab, 1, results)
     heartbeat = {"pid": os.getpid(), "cycle": 1, "interval_min": interval,
-                 "status": "idle", "steps": results}
+                 "status": "idle", "steps": results, "component_last": last}
     if stall:
         heartbeat.update({"status": "stalled", "stall": stall["reason"], "requeued": stall["requeued"]})
     write_heartbeat(lab, heartbeat)
@@ -587,13 +623,14 @@ def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, cl
                 write_heartbeat(lab, {"pid": os.getpid(), "cycle": cycle, "status": "disabled", "steps": []})
                 return "disabled"
             cycle += 1
+            last = read_heartbeat(lab).get("component_last") or {}
             try:
                 if relay_lease and not relay_lease.enter_cycle(lab):
                     results = []
                     append_log(lab, "cycle %d | locked: another process holds the lab cycle lock, skipped" % cycle)
                 else:
                     try:
-                        results = run_cycle(lab, cycle, components)
+                        results = run_cycle(lab, cycle, components, last=last)
                     finally:
                         if relay_lease:
                             relay_lease.release_cycle_lock(lab)
@@ -602,7 +639,7 @@ def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, cl
                 append_log(lab, "cycle %d error: %s" % (cycle, type(e).__name__))
             stall = check_stall(lab, cycle, results, now=clock(), logger=lambda m: append_log(lab, m))
             heartbeat = {"pid": os.getpid(), "cycle": cycle, "interval_min": interval,
-                         "status": "idle", "steps": results}
+                         "status": "idle", "steps": results, "component_last": last}
             if stall:
                 heartbeat.update({"status": "stalled", "stall": stall["reason"], "requeued": stall["requeued"]})
             write_heartbeat(lab, heartbeat)
