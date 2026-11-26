@@ -1,5 +1,5 @@
 """T-174: the 5 script-library scripts run with a fake execute_tool and stay under 20 rows."""
-import json, os, subprocess, sys
+import asyncio, json, os, subprocess, sys
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(R, "tools"))
 import mcp_script as S
@@ -7,13 +7,13 @@ fails = []
 def check(n, c):
     print(("PASS " if c else "FAIL ") + n)
     if not c: fails.append(n)
-def fake(name, args):
+async def fake(name, args):
     a = json.loads(args)
-    if name.endswith("AssetTools.exists"): v = a["path"].endswith("ok")
-    elif name.endswith("find_actors"): v = ["/L/A%d" % i for i in range(50)]
-    elif name.endswith("get_label"): v = "lbl"
-    elif name.endswith("get_tags"): v = ["t"]
-    elif name.endswith("get_actor_transform"): v = {"x": 1}
+    if name.endswith("AssetToolset.Exists"): v = a["path"].endswith("ok")
+    elif name.endswith("FindActors"): v = ["/L/A%d" % i for i in range(50)]
+    elif name.endswith("GetLabel"): v = "lbl"
+    elif name.endswith("GetTags"): v = ["t"]
+    elif name.endswith("GetActorTransform"): v = {"x": 1}
     elif name.endswith("ListFiles"): v = ["f%d.verse" % i for i in range(60)]
     elif name.endswith("ListDeviceAssets"): v = ["d%d" % i for i in range(60)]
     else: v = {"k%d" % i: i for i in range(40)}
@@ -21,7 +21,7 @@ def fake(name, args):
 def runs(script, **args):
     env = {"execute_tool": fake}
     exec(S.render(script, args), env)
-    return env["run"]()
+    return asyncio.run(env["run"]())
 def rows(x):
     if isinstance(x, dict): return sum(rows(v) for v in x.values()) if x else 1
     if isinstance(x, list): return sum(rows(v) for v in x) if x else 1

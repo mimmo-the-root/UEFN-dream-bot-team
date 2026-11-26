@@ -1,0 +1,187 @@
+{
+ "task": "T-178",
+ "baseline_file": "plan/telemetry/mcp-baseline-before.json (names-fixed pass; the 10 known rejects kept in both sides)",
+ "method": "live on root_ai_lab: 5 scripts vs direct calls (A/B, same answers asked both ways) + one unfiltered vs filtered ListTags call; tokens = characters / 4 (estimate, console delta is shared by all sessions)",
+ "A_B_scripts_vs_direct": {
+  "direct": {
+   "calls": 52,
+   "rejected": 0,
+   "answer_chars": 185086,
+   "sent_chars": 0
+  },
+  "script": {
+   "calls": 5,
+   "rejected": 0,
+   "answer_chars": 6177,
+   "sent_chars": 3481
+  }
+ },
+ "A_B_pairs": {
+  "verse_files": {
+   "direct": {
+    "calls": 1,
+    "rejected": 0,
+    "answer_chars": 88135,
+    "sent_chars": 0
+   },
+   "script": {
+    "calls": 1,
+    "rejected": 0,
+    "answer_chars": 1691,
+    "sent_chars": 593,
+    "head": "{\"returnValue\":\"{\\\"files\\\": [{\\\"name\\\": \\\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/--help\\\", \\\"type\\\": \\\"Directory\\\"}, {\\\"n"
+   }
+  },
+  "device_inventory": {
+   "direct": {
+    "calls": 1,
+    "rejected": 0,
+    "answer_chars": 610,
+    "sent_chars": 0
+   },
+   "script": {
+    "calls": 1,
+    "rejected": 0,
+    "answer_chars": 715,
+    "sent_chars": 517,
+    "head": "{\"returnValue\":\"{\\\"devices\\\": [{\\\"displayName\\\": \\\"PID_CP_Devices_CreativeButton\\\", \\\"assetPath\\\": {\\\"refPath\\\": \\\"/CR_L"
+   }
+  },
+  "widget_class_info": {
+   "direct": {
+    "calls": 1,
+    "rejected": 0,
+    "answer_chars": 218,
+    "sent_chars": 0
+   },
+   "script": {
+    "calls": 1,
+    "rejected": 0,
+    "answer_chars": 343,
+    "sent_chars": 695,
+    "head": "{\"returnValue\":\"{\\\"keys\\\": [\\\"widgetClass\\\", \\\"bIsPanel\\\", \\\"category\\\", \\\"description\\\"], \\\"info\\\": {\\\"widgetClass\\\": {"
+   }
+  },
+  "assets_exist": {
+   "direct": {
+    "calls": 3,
+    "rejected": 0,
+    "answer_chars": 61,
+    "sent_chars": 0
+   },
+   "script": {
+    "calls": 1,
+    "rejected": 0,
+    "answer_chars": 263,
+    "sent_chars": 746,
+    "head": "{\"returnValue\":\"{\\\"exists\\\": {\\\"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab\\\": true, \\\"/09e4e8d3-83f9-"
+   }
+  },
+  "actor_summary": {
+   "direct": {
+    "calls": 46,
+    "rejected": 0,
+    "answer_chars": 96062,
+    "sent_chars": 0
+   },
+   "script": {
+    "calls": 1,
+    "rejected": 0,
+    "answer_chars": 3165,
+    "sent_chars": 930,
+    "head": "{\"returnValue\":\"{\\\"actors\\\": [{\\\"label\\\": \\\"FortWorldSettings-1\\\", \\\"tags\\\": [], \\\"at\\\": {\\\"location\\\": {\\\"x\\\": 0, \\\"y\\\""
+   }
+  }
+ },
+ "golden_set": {
+  "before": {
+   "calls": 30,
+   "chars": 3070008,
+   "tokens_est": 767502
+  },
+  "after": {
+   "calls": 27,
+   "chars": 33574,
+   "tokens_est": 8393
+  },
+  "reduction_pct": 98.9,
+  "table": [
+   {
+    "change": "actor_summary",
+    "replaces": [
+     "G16",
+     "G19",
+     "G20",
+     "G21"
+    ],
+    "calls_before": 4,
+    "calls_after": 1,
+    "chars_before": 93635,
+    "chars_after": 4095
+   },
+   {
+    "change": "verse_files",
+    "replaces": [
+     "G25"
+    ],
+    "calls_before": 1,
+    "calls_after": 1,
+    "chars_before": 88135,
+    "chars_after": 2284
+   },
+   {
+    "change": "device_inventory",
+    "replaces": [
+     "G22"
+    ],
+    "calls_before": 1,
+    "calls_after": 1,
+    "chars_before": 610,
+    "chars_after": 1232
+   },
+   {
+    "change": "widget_class_info",
+    "replaces": [
+     "G28"
+    ],
+    "calls_before": 1,
+    "calls_after": 1,
+    "chars_before": 218,
+    "chars_after": 1038
+   },
+   {
+    "change": "assets_exist",
+    "replaces": [
+     "G04"
+    ],
+    "calls_before": 1,
+    "calls_after": 1,
+    "chars_before": 21,
+    "chars_after": 1009
+   },
+   {
+    "change": "ListTags filtered (parentTag)",
+    "replaces": [
+     "G30"
+    ],
+    "calls_before": 1,
+    "calls_after": 1,
+    "chars_before": 2871529,
+    "chars_after": 8056
+   }
+  ]
+ },
+ "real_task_both_ways": {
+  "task": "summarise 15 actors (label, tags, transform)",
+  "direct": {
+   "calls": 46,
+   "chars": 96062
+  },
+  "script": {
+   "calls": 1,
+   "chars": 4095
+  }
+ },
+ "pre_flight": "NOT measured: T-173 (pre-flight hook, OpenCode) is not built; rules T-176 (OpenCode) not merged yet",
+ "verdict": "tokens fall >=30% (see reduction_pct) and every answered call still passes; keep scripts + the filter rule; the script library had to be fixed first (it was written without the live tool names: sync run(), snake_case arguments, legacy names)"
+}
