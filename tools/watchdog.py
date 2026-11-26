@@ -55,6 +55,7 @@ OC_ABANDON_MIN = 45   # OpenCode's heartbeat untouched this long with a package 
 MAX_REQUEUES = 3      # after this many returns to inbox a package is left alone and logged
 START_GUARD_MIN = 3   # minutes between two starts of Cod (a run that ended must not block the next one for 10 minutes)
 PARK_MIN = 3   # minutes after a Stop event before Cod counts as waiting (owner 2026-11-25: it must not sit idle)
+COD_INTERACTIVE_IDLE_MIN = 5  # T-270: interactive Cod with no tool call for N minutes is idle even if window open
 DEFAULT_OC_CMD = "opencode run {do}"
 OC_PROMPT = ("You are the relay worker for opencode. Read Claude/relay/OPENCODE-WORKER.md and follow it: run "
              "python Claude/hooks/relay_plan.py --worker opencode, take the next package from Claude/relay/inbox and keep working "
@@ -149,6 +150,40 @@ def foreign_activity(row, foreign):
     m = re.match(r"(\d+)", pkg)
     key = m.group(1) if m else pkg
     return bool(key and key in foreign)
+
+
+def cod_attributed_rows(rows, lab, foreign=None):
+    """Activity rows attributable to Cod. Ignore rows without pkg and rows from OpenCode runs
+    (pkg owned by another worker via relay headers, or pkg in the OpenCode registry/session)."""
+    foreign = foreign_worker_ids(lab) if foreign is None else foreign
+    oc_reg = {}
+    try:
+        st = load_state(os.path.join(lab, "logs", "watchdog-state.json"))
+        oc_reg = oc_registry(lab, st) or {}
+    except Exception:
+        oc_reg = {}
+    oc_pkg = str((oc_reg.get("cursor") or {}).get("pkg") or oc_reg.get("pkg") or "")
+    oc_key = re.match(r"(\d+)", oc_pkg).group(1) if re.match(r"(\d+)", oc_pkg) else ""
+    out = []
+    for r in rows:
+        pkg = str(r.get("pkg") or "").strip()
+        if not pkg:
+            continue
+        if foreign_activity(r, foreign):
+            continue
+        m = re.match(r"(\d+)", pkg)
+        key = m.group(1) if m else pkg
+        if oc_key and key == oc_key:
+            continue
+        # rows emitted by a known OpenCode agent/session marker
+        agent = str(r.get("agent") or "").lower()
+        session = str(r.get("session") or "")
+        if "opencode" in agent:
+            continue
+        if oc_reg.get("session") and session and session == str(oc_reg.get("session")):
+            continue
+        out.append(r)
+    return out
 
 
 def claim_package(lab, name):
@@ -587,8 +622,14 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
                 return "replaced frozen opencode wake pid %s; no package left to restart" % reg.get("pid")
     hb = mtime(os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md"))
     age = (now - hb) / 60.0 if hb else 9999.0
-    if not brief and (age < idle_min or (now - float(st.get("oc_last_start", 0) or 0)) < 15 * 60):
-        return ""
+    live_reg = bool(reg.get("pid")) and bool((alive or pid_is_alive)(reg.get("pid")))
+    # T-270: OpenCode freshness comes only from HEARTBEAT-opencode.md. Stale heartbeat >10 min
+    # with startable packages and no live pid restarts it (do not block on 15-min start guard).
+    if not brief:
+        if age < idle_min:
+            return ""
+        if (now - float(st.get("oc_last_start", 0) or 0)) < min(idle_min, 10) * 60:
+            return ""
     p = plan_for(lab, "opencode")
     if p is not None and not (p.get("start") or p.get("run_now")):
         why = why_nothing_starts(p)
@@ -653,25 +694,46 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     st = load_state(state_path)
     foreign = foreign_worker_ids(lab)
     rows = read_activity(act_path)
-    cod_rows = [r for r in rows if not foreign_activity(r, foreign)]
+    cod_rows = cod_attributed_rows(rows, lab, foreign)
+    # Rows without pkg cannot be attributed for counts, but for liveness treat as Cod unless
+    # clearly OpenCode-marked; this keeps existing Cod heartbeat behavior.
+    unknown_rows = []
+    for r in rows:
+        pkg = str(r.get("pkg") or "").strip()
+        if pkg:
+            continue
+        agent = str(r.get("agent") or "").lower()
+        session = str(r.get("session") or "")
+        if "opencode" in agent:
+            continue
+        unknown_rows.append(r)
     # Cod also answers in relay/outbox with NNN-feedback.md, NNN-*.blocked.md, NNN-*.analysis.md:
     # any such file (not the OpenCode heartbeat) counts as Cod activity.
     ob = os.path.join(lab, "relay", "outbox")
     ob_acts = [mtime(os.path.join(ob, n)) for n in (os.listdir(ob) if os.path.isdir(ob) else [])
                if n[:1].isdigit() and not n.startswith("HEARTBEAT") and re.match(r"\d+", n).group(0) not in foreign]
-    # PostToolUse hooks that are already wired in every running session write these two files after EVERY tool call, so a session
-    # started before cod_activity.py was wired still shows a heartbeat. FEEDBACK-FROM-COD.md is not used: other workers append to it.
+    # T-270: hb (agent-console-session/tokens mtime) is shared with OpenCode and must be used ONLY
+    # as fallback when cod-activity.jsonl is missing or has no row in the last 24 h.
+    # Otherwise last_act comes only from Cod rows and Cod's own outbox files.
     hb = [mtime(os.path.join(lab, "logs", "agent-console-session.json")), mtime(os.path.join(lab, "logs", "agent-console-tokens.json"))]
-    last_act = max(hb + ob_acts[-400:] + [float(r.get("ts", 0) or 0) for r in cod_rows[-1:]])
+    act_exists = os.path.isfile(act_path)
+    has_recent_any = act_exists and any(now - float(r.get("ts", 0) or 0) <= 86400 for r in rows)
+    hb_fallback = (not act_exists) or (not has_recent_any)
+    act_sources = ob_acts[-400:] + [float(r.get("ts", 0) or 0) for r in cod_rows[-1:]] + [float(r.get("ts", 0) or 0) for r in unknown_rows[-1:]]
+    if hb_fallback:
+        act_sources += hb
+    last_act = max(act_sources) if act_sources else 0.0
     quiet_min = (now - last_act) / 60.0 if last_act else 9999.0
     stall_quiet = (now - max(last_act, float(st.get("last_start", 0) or 0))) / 60.0 if last_act else 0.0
+    interactive_idle = quiet_min >= COD_INTERACTIVE_IDLE_MIN
     limit_seen = "" if dry_run else scan_cod_limit(lab, now, st)
     requeued = requeue_abandoned(lab, now, st, cod_rows, quiet_min, dry_run)
     if requeued:
         inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
         running = cod_pkgs(os.path.join(lab, "relay", "running"))
-    blocks_1h = sum(1 for r in cod_rows if r.get("blocked") and now - float(r.get("ts", 0) or 0) <= 3600)
-    recent_block = bool(cod_rows) and bool(cod_rows[-1].get("blocked")) and now - float(cod_rows[-1].get("ts", 0) or 0) <= idle_min * 60
+    cod_block_rows = cod_rows + unknown_rows
+    blocks_1h = sum(1 for r in cod_block_rows if r.get("blocked") and now - float(r.get("ts", 0) or 0) <= 3600)
+    recent_block = bool(cod_block_rows) and bool(cod_block_rows[-1].get("blocked")) and now - float(cod_block_rows[-1].get("ts", 0) or 0) <= idle_min * 60
     since_start = (now - float(st.get("last_start", 0) or 0)) / 60.0
     # A package that is only slow must be left alone (it may still finish). When Cod shows no activity for stall_min minutes,
     # keep it in running/ and start the NEXT package in a fresh run in parallel (at most max_parallel Cod packages at once).
@@ -693,7 +755,8 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     # The last session event is a Stop for at least idle_min minutes: Cod ended its turn and is waiting, even if its package is
     # still in running/ (no result file yet). It must not hold the queue for the whole stall time (owner 2026-11-25).
     parked = bool(cod_rows) and cod_rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min >= min(idle_min, PARK_MIN) and not recent_block and len(running) < max_parallel
-    if (running and not parallel_ok and not parked) or (quiet_min < idle_min and not parked and not parallel_ok):
+    active_window = COD_INTERACTIVE_IDLE_MIN
+    if (running and not parallel_ok and not parked) or (quiet_min < active_window and not parked and not parallel_ok):
         cod = "blocked" if recent_block else "busy"
     else:
         cod = "idle"
