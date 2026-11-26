@@ -8,12 +8,14 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.join(HERE, "..", "tools", "integrate.py")
+GIT_TIMEOUT = 30
+RUN_TIMEOUT = 60
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
 
 
 def git(repo, *a):
     p = subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t"] + list(a),
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, timeout=GIT_TIMEOUT, stdin=subprocess.DEVNULL)
     assert p.returncode == 0, (a, p.stderr)
     return p.stdout.strip()
 
@@ -37,7 +39,8 @@ def fixture(base, name, specs):
     repo, lab = os.path.join(base, name, "repo"), os.path.join(base, name, "lab")
     os.makedirs(repo)
     os.makedirs(os.path.join(lab, "plan"))
-    subprocess.run(["git", "init", "-q", "-b", "main", repo], check=True)
+    subprocess.run(["git", "init", "-q", "-b", "main", repo], check=True,
+                   timeout=GIT_TIMEOUT, stdin=subprocess.DEVNULL)
     write(os.path.join(repo, "a.txt"), "a\n")
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "init")
@@ -52,9 +55,12 @@ def run(repo, lab, counter, *extra):
     write(helper, "import os,sys\n"
                   "open(sys.argv[1], 'a').write('x\\n')\n"
                   "sys.exit(1 if os.path.exists('BAD') else 0)\n")
+    lock = os.path.join(os.path.dirname(counter), "batch.lock")
     cmd = [sys.executable, TOOL, "--repo", repo, "--target", "main", "--lab", lab,
+           "--lock-path", lock,
            "--test-cmd", '"%s" "%s" "%s"' % (sys.executable, helper, counter), "--json"] + list(extra)
-    p = subprocess.run(cmd, capture_output=True, text=True)
+    p = subprocess.run(cmd, capture_output=True, text=True, timeout=RUN_TIMEOUT,
+                       stdin=subprocess.DEVNULL)
     data = json.loads(p.stdout)
     runs = len(open(counter).read().split()) if os.path.exists(counter) else 0
     return p, {r["branch"]: r for r in data["results"]}, data, runs
