@@ -29,6 +29,8 @@ import json, os, re, sys, time
 MAX_PARALLEL = 5  # legacy fallback when agents.max_parallel is not configured
 SOLO_FILE = "OPENCODE-SOLO"
 SOLO_IDLE_SECONDS = 600
+_BLOCK_RANK = {"parallel limit": 0, "needs_owner": 1, "after: not done": 2,
+               "already has a result": 3, "worker mismatch": 4, "header error": 5}
 _AGENT_KIND = {
     "coder": "code", "coder-prep": "code", "planner-docs": "plan", "qa-regression": "test",
     "intent-reviewer": "review", "compliance-reviewer": "review", "second-brain-librarian": "research",
@@ -155,7 +157,14 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
     out = {"close": close, "start": [], "run_now": None, "waiting": [], "active": active,
            "max_parallel": max_parallel, "lab_permission_block": cfg["lab_permission_block"], "tiers": {},
            "worker": worker, "other_workers": {}, "solo": solo,
-           "solo_marker": marker, "solo_idle_s": cod_idle, "lane": lane, "lanes": lanes, "release_lessons": release_lessons(project)}
+           "solo_marker": marker, "solo_idle_s": cod_idle, "lane": lane, "lanes": lanes, "release_lessons": release_lessons(project),
+           "blocked_by": {n: "already has a result" for n in close}}
+    blocked_by = out["blocked_by"]
+
+    def mark(name, kind):
+        if name not in blocked_by or _BLOCK_RANK[kind] >= _BLOCK_RANK[blocked_by[name]]:
+            blocked_by[name] = kind
+
     for stop in ("STOP", "STOP-" + worker):
         if os.path.isfile(os.path.join(relay, stop)):
             out["waiting"].append("%s: nothing starts" % stop)
@@ -170,22 +179,28 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
     def blocked(h, name):
         need = [x for x in re.findall(r"\d{3}", h.get("after", "")) if x not in done]
         if need:
-            return "%s: after %s" % (name, ",".join(need))
+            return ("%s: after %s" % (name, ",".join(need)), "after: not done")
         if h.get("approved") != "yes" and (h.get("risk") == "high" or h.get("needs_owner", "no").startswith("yes")):
-            return "%s: waits for the owner's approved: yes" % name
+            return ("%s: waits for the owner's approved: yes" % name, "needs_owner")
         if cfg["lab_permission_block"] and h.get("lab_permission", "").lower() in ("off", "remove", "false", "no") and h.get("approved") != "yes":
-            return "%s: lab permission block is on, needs the owner's approved: yes" % name
+            return ("%s: lab permission block is on, needs the owner's approved: yes" % name, "needs_owner")
         return None
 
     for n in ls("inbox"):
         h = header(os.path.join(relay, "inbox", n))
         other = _worker(h)
+        if not h:
+            mark(n, "header error")
+        if num(n) is not None and num(n) in results:
+            mark(n, "already has a result")
         if other != worker:
+            mark(n, "worker mismatch")
             if solo and other == "cod" and h.get("parallel", "no") == "yes":
                 out["tiers"][n] = _tier(h, project)
                 reason = blocked(h, n)
                 if reason:
-                    out["waiting"].append(reason)
+                    out["waiting"].append(reason[0])
+                    mark(n, reason[1])
                 else:
                     cod_candidates.append(n)
             else:
@@ -194,7 +209,8 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
         out["tiers"][n] = _tier(h, project)
         reason = blocked(h, n)
         if reason:
-            out["waiting"].append(reason)
+            out["waiting"].append(reason[0])
+            mark(n, reason[1])
             continue
         if h.get("parallel", "no") == "yes":
             mine = (parallel_index % lanes) + 1 == lane
@@ -206,6 +222,7 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
                 free -= 1
             else:
                 out["waiting"].append("%s: %d running, slots full" % (n, max_parallel))
+                mark(n, "parallel limit")
         else:
             mine = (serial_index % lanes) + 1 == lane
             serial_index += 1
@@ -215,6 +232,7 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
                 out["run_now"] = n   # the worker runs it itself; the background agents go on meanwhile
             else:
                 out["waiting"].append("%s: serial, one at a time" % n)
+                mark(n, "parallel limit")
     for n in cod_candidates:
         mine = (parallel_index % lanes) + 1 == lane
         parallel_index += 1
@@ -225,6 +243,7 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
             free -= 1
         else:
             out["waiting"].append("%s: %d running, slots full" % (n, max_parallel))
+            mark(n, "parallel limit")
     return out
 
 

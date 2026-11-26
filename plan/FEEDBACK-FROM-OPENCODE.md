@@ -1,0 +1,1 @@
+DECISION OpenCode pkg-443: `blocked_by` is one new top-level JSON key, a map from package file name to a plain-words reason; the six labels are `after: not done`, `worker mismatch`, `parallel limit`, `needs_owner`, `already has a result` and `header error`, the most specific reason wins, and every existing key keeps its name, shape and value.
