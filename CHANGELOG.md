@@ -23,6 +23,100 @@
 - [feature] Router call log: the router writes one line per call with track key (cmd id, task or session), chosen model/agent and time in logs/router-calls.jsonl (T-159).
 - [feature] Skill read log: a PostToolUse hook records every SKILL.md read (skill name, track key, time) in logs/skill-reads.jsonl; architecture_data.py reads it for the skills node (T-160).
 - [feature] OpenCode as a first-class kit worker: live telemetry (heartbeat with provider/model, token totals per command), solo mode when Cod absent, parallel mode with Cod, documentation and tests (T-165).
+- [feature] T-034: label unreported cache reads instead of zero
+- [feature] T-128: pkg-389 initial commit to stable-1.124.59
+- [feature] T-129: port telemetry hooks and tests to the kit
+- [feature] T-130: port telemetry hooks and tests to the kit (repeated for parity)
+- [feature] T-131: (part of T-128..T-131 batch)
+- [feature] T-133: (part of R14 skills batch)
+- [feature] T-135: (part of R14 skills batch)
+- [feature] T-136: (part of R13 integrity wall)
+- [feature] T-139: Skills (R14): tiers regenerated from the filesystem, a skill integrity test, a skill-copy test for update-my-profile and a console Skills page
+- [feature] T-140: Skills (R14): tiers regenerated from the filesystem, a skill integrity test, a skill-copy test for update-my-profile and a console Skills page
+- [feature] T-142: Skills (R14): tiers regenerated from the filesystem, a skill integrity test, a skill-copy test for update-my-profile and a console Skills page
+- [feature] T-144: Skills (R14): tiers regenerated from the filesystem, a skill integrity test, a skill-copy test for update-my-profile and a console Skills page
+- [feature] T-145: skills trace and check script
+- [feature] T-146: feedback line for pkg-363
+- [feature] T-148: full six-number robustness report from real telemetry
+- [feature] T-149: record resilience events
+- [feature] T-150: robustness targets file, schema test, report reads targets
+- [feature] T-152: console home page Robustness card: reader, /api/robustness, card with six rows
+- [feature] T-155: independent audit of R13, R14, R15
+- [feature] T-156: link RELEASE-POLICY from RELAY-README, test protected-files list
+- [feature] T-157: Release gate with ratchet: tools/release_gate.py runs the full suite before and after a cherry-pick and fails if passing checks go down versus plan/gate-baseline.json
+- [feature] T-158: Safe tagged kit-sync and owner PC smoke: kit-sync copies only from a tagged stable (refuses dirty/untagged), Cod runs a smoke on the owner PC after every release
+- [feature] T-159: Router call log: the router writes one line per call with track key (cmd id, task or session), chosen model/agent and time in logs/router-calls.jsonl
+- [feature] T-160: Skill read log: a PostToolUse hook records every SKILL.md read (skill name, track key, time) in logs/skill-reads.jsonl; architecture_data.py reads it for the skills node
+- [feature] T-161: register agents.inuse_window in the console settings pages
+- [feature] T-162: Only one pipeline guardian can supervise a project: the second process exits and a stale lock from a dead process is reclaimed; The pipeline uses the kit pm_routine instead of an absolute path left by an old worktree; a bad script is reported once, and the watchdog says idle when no package is running
+- [feature] T-163: (part of pkg-459 batch)
+- [feature] T-164: PM, Director's Cut and Auditor wiring: ship tools, how-the-release-runs, DC contract, Architecture nodes
+- [feature] T-165: OpenCode as a first-class kit worker: live telemetry (heartbeat with provider/model, token totals per command), solo mode when Cod absent, parallel mode with Cod, documentation and tests (already listed)
+- [feature] T-167: meter free tokens by provider
+- [feature] T-170: measure MCP answer size and caller, report cost from a ledger
+- [feature] T-171: golden MCP safe set (30 read-only recipes, offline runner) and T-174 script library (5 scripts, mcp_script.py)
+- [feature] T-172: MCP baseline BEFORE (golden set run live, 30 calls x2 passes)
+- [feature] T-174: already met, DECISION note
+- [feature] T-175: recipe search find/show/schema and skill entry point
+- [feature] T-176: 3+ identical calls become one script; keep output short and save reusable recipes
+- [feature] T-178: AFTER measure - scripts fixed to live names (async, camelCase), A/B vs direct calls, comparison file
+- [feature] T-180: record pkg-347 commit and suite result
+- [feature] T-181: record pkg-348 commit and suite result
+- [feature] T-182: repair_recipes.py maps renamed/retyped arguments after an MCP diff, queues live re-checks, marks hopeless recipes
+- [feature] T-183: feedback line
+- [feature] T-184: inventory of open MCP tests and battery design (docs/MCP-OPEN-TESTS.md)
+- [feature] T-185: record pkg-349 commit and suite result
+- [feature] T-186: read-only battery run live (358 tools, one result file each); tool classification carried from r1/pkg-358
+- [feature] T-190: goal spec per release in RELEASE-CONTRACT (R13..R18) and docs_lint check
+- [feature] T-191: record pkg-350 commit and suite result
+- [feature] T-192: sync template auditor.py with the kit tool
+- [feature] T-193: promote rejection reasons seen twice into release lessons and enforce their gate rules
+- [feature] T-194: record package commit
+- [feature] T-195: ship auditor.py to the template
+- [feature] T-196: review page is not an agent-console-* page (shared page tests)
+- [feature] T-197: keep flag names and undo-price phrases in the map
+- [feature] T-198: record package result
+- [feature] T-199: router benches providers above 50% errors; SLA in Models page and Architecture Free providers box
+- [feature] T-200: split active-release tasks into small validated relay packages
+- [feature] T-201: orchestrator fills queue from agents.max_parallel, gates after on artifacts, logs once per change
+- [feature] T-202: integrate.py --min-pkg and a dirty check that ignores logs and telemetry, so the guardian can advance the release alone
+- [feature] T-204: continuous consumption snapshots and worker run attribution
+- [feature] T-205: neutralise changelog, plan and audit wording; regenerate whats-new
+- [feature] T-206: install docs-librarian skill and update generated skill counts
+- [feature] T-208: Cod liveness from the heartbeat files the wired PostToolUse hooks already write (hot, no session restart)
+- [feature] T-210: new roadmap status Planned (package queued in the relay, waiting for a slot)
+- [feature] T-211: carry-over no longer sends back a package the watchdog just started or Cod is working on (file date alone said stale) (Merge r1/pkg-355)
+- [feature] T-212: (part of pkg-355 batch)
+- [feature] T-213: watchdog asks the budget governor before a paid run (free start or hold), logs provider, writes LIMIT.json on a limit message
+- [feature] T-214: watchdog starts the next Cod package by ready packages and free slots (max 5), not after 60 quiet minutes
+- [feature] T-215: integrate r1/pkg-352 keeping both sides
+- [feature] T-216: model health table (tools/model_health.py): retest rules per error class, due(), summary(), record_from_check
+- [feature] T-217: OpenCode seen from its own storage (newest message) even without a package in running/ or a heartbeat file
+- [feature] T-218: watchdog writes OpenCode's heartbeat (provider, model, tokens) while it has a package running; Architecture free-models box live
+- [feature] T-219: make Windows-only red tests pass in headless runs
+- [feature] T-220: tests never write live router log; add clean_router_log tool and guard tests
+- [feature] T-221: carry-over no longer sends back a package the watchdog just started or Cod is working on (file date alone said stale)
+- [feature] T-222: integrate r1/pkg-406
+- [feature] T-223: cod_activity files Cod's activity under Cod's package, not OpenCode's
+- [feature] T-224: package id ignores non-md files; OpenCode alert waits 30 min while a package is running
+- [feature] T-225: alert when OpenCode's token counters are frozen for 20 min while a package runs
+- [feature] T-226: watchdog requeues abandoned packages (Cod idle 20 min with packages in running; OpenCode silent 45 min), max 3 times
+- [feature] T-227: Architecture shows only real activity (no 'working' for packages sitting in running/, frozen OpenCode counters are not live)
+- [feature] T-228: watchdog lock (two concurrent runs requeued a package the other had just started)
+- [feature] T-229: OpenCode seen from its own storage (newest message) even without a package in running/ or a heartbeat file
+- [feature] T-230: OpenCode wake without a console window (output in logs/opencode-run.log); problems_summary in the hooks folder; arrow router in free channels
+- [feature] T-231: Architecture lines fade after the activity ends and disappear after 15 minutes
+- [feature] T-232: headless Cod run is a loop (relay_plan until nothing is left); failed tool calls keep their error as reason
+- [feature] T-234: queue keeper - watchdog/orchestrate/guardian use leases and one lab-wide cycle lock; hook renews leases
+- [feature] T-235: name slow and failing steps in integration reports
+- [feature] T-238: watchdog claims only what relay_plan allows, says why a wake starts nothing, unmet-after packages go to later/; guardian-integrate test
+- [feature] T-239: read live Claude/plan in console Problems endpoints
+- [feature] T-240: document progress_beat wrap in OPENCODE-WORKER
+- [feature] T-242: progress_probe (per-worker verdict: cod, opencode)
+- [feature] T-244: cleanup keeps fresh worktrees and those of running packages
+- [feature] T-245: probe names a crashing component (errors field), guardian WARN on START FAILED, py_compile test for tools
+- [feature] T-246: headless Cod run writes its output to logs/cod-run.log (a run that died at once left no trace)
+- [feature] T-247: integrate.py --batch N (merge N branches in one worktree, one suite run, bisect on red)
 
 ## v1.124.58 — Ibrido-0: router, telemetry and pipeline guardian
 
