@@ -86,8 +86,9 @@ def _load_state():
         return {}
 
 
-def _reset_passed(state):
-    """True if the limit's reset time has already passed (now >= resets_at)."""
+def _reset_passed(state, now=None):
+    """True if the limit's reset time has already passed (now >= resets_at). `now` (epoch seconds) is a fake clock for tests."""
+    now = _now_ts() if now is None else now
     limit = state.get("limit") or {}
     resets_at = limit.get("resets_at")
     if resets_at is None:
@@ -97,16 +98,16 @@ def _reset_passed(state):
             dt = datetime.fromisoformat(resets_at.replace("Z", "+00:00"))
             if dt.tzinfo is None:
                 dt = dt.replace(tzinfo=timezone.utc)
-            return dt.timestamp() <= _now_ts()
+            return dt.timestamp() <= now
         except ValueError:
             return True
     try:
-        return float(resets_at) <= _now_ts()
+        return float(resets_at) <= now
     except (TypeError, ValueError):
         return True
 
 
-def decision(state=None, project=None):
+def decision(state=None, project=None, now=None):
     """Return the full budget decision as a dict.
 
     mode:   "free" or "plan" (what governor() and the router consume)
@@ -122,7 +123,7 @@ def decision(state=None, project=None):
     cfg = settings(project)
     limit = state.get("limit") or {}
     budget = state.get("budget") or {}
-    passed = _reset_passed(state)
+    passed = _reset_passed(state, now)
     pct = _number(budget.get("weekly_used_pct"), None)
     cfg["pct_source"] = "state" if pct is not None else ("settings" if cfg["weekly_used_pct"] is not None else None)
     if pct is None:
@@ -163,11 +164,14 @@ def governor_mode(state=None, project=None):
     return governor(state, project)
 
 
-def flip(project_dir, routing_path, log_path=None, state=None):
+def flip(project_dir, routing_path, log_path=None, state=None, now=None):
     """Read LIMIT.json + budget.json (budget_read), decide plan or free (the decision above, which also returns to plan once
     the reset time has passed) and write the mode into routing.json: the other keys are kept, the file is written to a temp
     file and renamed. Only a routing.json that is already on "plan" or "free" is flipped: "auto" (plan, then free) and
-    "safe" are the owner's choice and are left alone. Appends one log line per flip. Never prints or logs a key or token.
+    "safe" are the owner's choice and are left alone. T-239: a flip to free remembers the mode it left in
+    routing.json["governor"]["prev_mode"]; the way back restores only that remembered mode, so a "free" the owner chose by
+    hand stays free. Every flip, and every change of action or reason inside one mode, appends one log line with its reason.
+    `now` (epoch seconds) is a fake clock for tests. Never prints or logs a key or token.
     Returns (old_mode, new_mode, flipped)."""
     import os
     import sys
@@ -177,7 +181,7 @@ def flip(project_dir, routing_path, log_path=None, state=None):
     if state is None:
         from budget_read import read_budget_and_limit
         state = read_budget_and_limit(project_dir)
-    verdict = decision(state, project_dir)
+    verdict = decision(state, project_dir, now)
     new = verdict["mode"]
     try:
         with open(routing_path, encoding="utf-8") as f:
@@ -187,20 +191,35 @@ def flip(project_dir, routing_path, log_path=None, state=None):
     if not isinstance(cfg, dict):
         return None, new, False
     old = cfg.get("mode")
-    if old not in ("plan", "free") or old == new:
+    if old not in ("plan", "free"):
         return old, new, False
-    cfg["mode"] = new
+    gov = cfg.get("governor") if isinstance(cfg.get("governor"), dict) else {}
+    flipped = old != new
+    if flipped and new == "plan" and gov.get("prev_mode") != "plan":
+        return old, old, False  # a free chosen by the owner is not the governor's to undo
+    if flipped:
+        if new == "free":
+            gov["prev_mode"] = old
+        else:
+            gov.pop("prev_mode", None)
+        cfg["mode"] = new
+    seen = (gov.get("action", "none"), gov.get("reason", "ok"))  # nothing recorded = the quiet state
+    gov["action"], gov["reason"] = verdict["action"], verdict["reason"]
+    if not flipped and seen == (gov["action"], gov["reason"]):
+        return old, new, False
+    cfg["governor"] = gov
     tmp = str(routing_path) + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=1)
     os.replace(tmp, routing_path)
     if log_path:
         os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
+        stamp = datetime.fromtimestamp(_now_ts() if now is None else now, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        what = "mode %s -> %s" % (old, new) if flipped else "mode %s action %s -> %s" % (old, seen[0], verdict["action"])
         with open(log_path, "a", encoding="utf-8") as f:
-            f.write("%s mode %s -> %s (limit=%s weekly_used_pct=%s action=%s)\n" % (
-                datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"), old, new,
-                (state.get("limit") or {}).get("state"), verdict["weekly_used_pct"], verdict["action"]))
-    return old, new, True
+            f.write("%s %s reason=%s (limit=%s weekly_used_pct=%s action=%s)\n" % (
+                stamp, what, verdict["reason"], (state.get("limit") or {}).get("state"), verdict["weekly_used_pct"], verdict["action"]))
+    return old, new, flipped
 
 
 if __name__ == "__main__":
