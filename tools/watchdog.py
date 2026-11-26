@@ -31,6 +31,17 @@ try:
     import relay_lease
 except ImportError:
     relay_lease = None
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import budget_governor
+    import budget_read
+except ImportError:
+    budget_governor = budget_read = None
+try:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
+    import limit_resume
+except ImportError:
+    limit_resume = None
 
 ABANDON_MIN = 20      # Cod's last event is a Stop this long ago and its package is still in running/: nobody is working on it
 OC_ABANDON_MIN = 45   # OpenCode's heartbeat untouched this long with a package of its own in running/
@@ -46,6 +57,9 @@ LOOP_SUFFIX = ("\n\nWhen this package is finished and its result is written, run
                "if it names a next package (run_now), take it from Claude/relay/inbox and do it too. Keep going until it says nothing is left for Cod. "
                "Never ask the owner; write a DECISION line when unclear.")
 DEFAULT_RUN_CMD = "claude -p {do}{loop} --permission-mode acceptEdits"
+DEFAULT_FREE_CMD = "opencode run {do}{loop}"   # T-213: free route used when the budget governor says "free"
+LIMIT_RE = re.compile(r"usage limit reached|rate[ _-]?limit(?:ed| reached| exceeded)?|limit (?:will )?reset|you.ve hit your (?:usage )?limit|out of extra usage|429 too many", re.I)
+LIMIT_FALLBACK_MIN = 30   # DECISION: a limit message with no readable reset time holds paid starts for this long
 
 
 def now_str(t=None):
@@ -194,25 +208,40 @@ def router_mode(lab):
     return t.splitlines()[0][:40] if t else ""
 
 
-def start_run(cmd_template, pkg_path, cwd, log_dir=None):
+def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None):
     pid = os.path.splitext(os.path.basename(pkg_path))[0]
     do = package_do(pkg_path)
     argv = [tok.replace("{do}", do).replace("{loop}", LOOP_SUFFIX).replace("{id}", pid).replace("{file}", pkg_path) for tok in shlex.split(cmd_template)]
     kw = {"cwd": cwd, "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
-    if log_dir:   # a run that dies at once must leave its output somewhere (it used to vanish into DEVNULL: owner 2026-11-25 23:27)
+    out = None
+    if log_dir:   # a run that dies at once must leave its output somewhere (T-215 keep this side)
         try:
             os.makedirs(log_dir, exist_ok=True)
             lf = open(os.path.join(log_dir, "cod-run.log"), "ab", buffering=0)
             lf.write(("\n[%s] START %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), pid)).encode("utf-8"))
             kw["stdout"] = lf
             kw["stderr"] = subprocess.STDOUT
+            out = lf
         except OSError:
-            pass
+            out = None
+    if log_path:   # T-213: keep the run output so a usage-limit message can be seen (scan_cod_limit)
+        try:
+            os.makedirs(os.path.dirname(log_path), exist_ok=True)
+            out = open(log_path, "a", encoding="utf-8", errors="replace")
+            out.write("\n--- %s %s %s ---\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), pid, label))
+            out.flush()
+            kw["stdout"], kw["stderr"] = out, subprocess.STDOUT
+        except OSError:
+            out = None
     if os.name == "nt":
         kw["creationflags"] = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
     else:
         kw["start_new_session"] = True
-    proc = subprocess.Popen(argv, **kw)
+    try:
+        proc = subprocess.Popen(argv, **kw)
+    finally:
+        if out:
+            out.close()
     start_run.last_pid = proc.pid
     return pid
 
@@ -243,6 +272,97 @@ def note_no_start(lab, now, st, who, reason):
     append(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md"),
            "%s | watchdog | %s has packages in inbox but relay_plan starts nothing: %s | none, watchdog only reports | "
            "finish the package named in the reason or lift its after:" % (now_str(now), who, reason))
+def provider_label(cmd_template, tier):
+    """'tier:tool/model' of a run command, for the log (model is 'default' when the command does not name one)."""
+    try:
+        toks = shlex.split(cmd_template)
+    except ValueError:
+        toks = (cmd_template or "").split()
+    tool = os.path.splitext(os.path.basename(toks[0]))[0] if toks else "?"
+    model = "default"
+    for i, t in enumerate(toks):
+        if t == "--model" and i + 1 < len(toks):
+            model = toks[i + 1]
+        elif t.startswith("--model="):
+            model = t.split("=", 1)[1]
+    return "%s:%s/%s" % (tier, tool, model)
+
+
+def budget_gate(lab, now):
+    """T-213: ask the budget governor whether a PAID run may start. Returns (mode, reason, resets_at_epoch_or_None, detail).
+    mode 'plan' = go on as before; 'free' = block_pct/throttle reached, release budget used up, or a limit hit with a reset still ahead.
+    A governor that cannot be imported or fails never blocks (old behaviour kept)."""
+    if not budget_governor or not budget_read:
+        return "plan", "no governor", None, ""
+    try:
+        project = os.path.dirname(os.path.abspath(lab))
+        state = budget_read.read_budget_and_limit(project)
+        lim = state.get("limit") or {}
+        if lim.get("state") == "waiting":   # limit_resume.py's own record of a limit that is still ahead
+            lim = dict(lim, state="hit")
+            state["limit"] = lim
+        d = budget_governor.decision(state, project)
+        resets = lim.get("resets_at") if lim.get("state") == "hit" else None
+        if not isinstance(resets, (int, float)):
+            resets = None
+        detail = "weekly_used_pct=%s block_pct=%s action=%s" % (d.get("weekly_used_pct"), d.get("block_pct"), d.get("action"))
+        return d.get("mode", "plan"), d.get("reason", ""), resets, detail
+    except Exception as e:
+        return "plan", "governor error %s" % str(e)[:60], None, ""
+
+
+def scan_cod_limit(lab, now, st):
+    """T-213: look at the output a Cod run wrote since the last look; when it holds a usage-limit message, write
+    relay/outbox/LIMIT.json (state hit, kind limit, hit_at, resets_at) so the governor holds paid starts until the reset.
+    Returns a log fragment or ''."""
+    path = os.path.join(lab, "logs", "cod-run.log")
+    try:
+        size = os.path.getsize(path)
+    except OSError:
+        return ""
+    off = int(st.get("run_log_off", 0) or 0)
+    if off > size:
+        off = 0
+    if size == off:
+        return ""
+    try:
+        with open(path, "rb") as f:
+            f.seek(off)
+            text = f.read().decode("utf-8", "replace")
+    except OSError:
+        return ""
+    st["run_log_off"] = size
+    if not LIMIT_RE.search(text):
+        return ""
+    reset = None
+    if limit_resume:
+        try:
+            reset = limit_resume.parse_reset_text(text[-4000:], now)
+        except Exception:
+            reset = None
+    guessed = reset is None
+    if guessed:
+        reset = now + LIMIT_FALLBACK_MIN * 60
+    lp = os.path.join(lab, "relay", "outbox", "LIMIT.json")
+    try:
+        with open(lp, encoding="utf-8") as f:
+            prev = json.load(f)
+        if prev.get("state") == "hit" and isinstance(prev.get("resets_at"), (int, float)) and prev["resets_at"] > now:
+            return ""   # a limit is already recorded
+    except (OSError, ValueError, AttributeError):
+        pass
+    rec = {"state": "hit", "kind": "limit", "hit_at": now, "hit_at_text": now_str(now), "resets_at": reset,
+           "resets_at_text": now_str(reset) + (" (guessed)" if guessed else ""), "source": "watchdog run log"}
+    try:
+        os.makedirs(os.path.dirname(lp), exist_ok=True)
+        tmp = lp + ".tmp"
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(rec, f, indent=2)
+            f.write("\n")
+        os.replace(tmp, lp)
+    except OSError as e:
+        return "limit seen but LIMIT.json FAILED: %s" % str(e)[:80]
+    return "limit message in Cod run: LIMIT.json written, resets %s" % rec["resets_at_text"]
 
 
 def requeue_abandoned(lab, now, st, rows, quiet_min, dry_run=False):
@@ -339,7 +459,8 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run):
     except Exception as e:
         return "opencode wake FAILED: %s" % str(e)[:100]
     st["oc_last_start"] = now
-    return "woke opencode (%d waiting, heartbeat %d min old)" % (len(inbox), min(int(age), 9999))
+    mode, why, _r, _d = budget_gate(lab, now)   # T-213: OpenCode is a free route; log what the governor said and which provider ran
+    return "woke opencode (%d waiting, heartbeat %d min old) provider=free:opencode budget=%s/%s" % (len(inbox), min(int(age), 9999), mode, why)
 
 
 def claimable(lab, inbox, p):
@@ -352,7 +473,7 @@ def claimable(lab, inbox, p):
     return [n for n in inbox if n not in held]
 
 
-def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stall_min=60, max_parallel=5, oc_cmd=DEFAULT_OC_CMD, oc_storage=None):
+def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stall_min=60, max_parallel=5, oc_cmd=DEFAULT_OC_CMD, oc_storage=None, free_cmd=DEFAULT_FREE_CMD):
     now = time.time() if now is None else now
     closed = [] if dry_run else close_finished(lab)
     inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
@@ -375,6 +496,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     last_act = max([mtime(act_path)] + hb + ob_acts[-400:] + [float(r.get("ts", 0) or 0) for r in rows[-1:]])
     quiet_min = (now - last_act) / 60.0 if last_act else 9999.0
     stall_quiet = (now - max(last_act, float(st.get("last_start", 0) or 0))) / 60.0 if last_act else 0.0
+    limit_seen = "" if dry_run else scan_cod_limit(lab, now, st)
     requeued = requeue_abandoned(lab, now, st, rows, quiet_min, dry_run)
     if requeued:
         inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
@@ -414,6 +536,8 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     action = "closed " + ", ".join(closed) if closed else ""
     if requeued:
         action = (action + "; " if action else "") + "; ".join(requeued)
+    if limit_seen:
+        action = (action + "; " if action else "") + limit_seen
     if stalled:
         action = (action + "; " if action else "") + stalled
     if not inbox:
@@ -437,21 +561,34 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
             part = "would start %s" % os.path.splitext(name)[0]
             action = (action + "; " if action else "") + part
         else:
-            try:
-                pkg_path = claim_package(lab, name)
-                pid = start_run(run_cmd, pkg_path, os.path.dirname(os.path.abspath(lab)), log_dir=os.path.join(lab, "logs"))
-                if relay_lease:
-                    relay_lease.claim(lab, name, "cod", pid=getattr(start_run, "last_pid", 0), now=now)
-                part = "started %s (free slot, %d running of %d)" % (pid, len(running) + 1, slots)
+            mode, why, resets, detail = budget_gate(lab, now)
+            use_cmd, tier = run_cmd, "paid"
+            if mode == "free":
+                use_cmd, tier = free_cmd, "free"
+                if not free_cmd or not shutil.which((shlex.split(free_cmd) or [""])[0]):
+                    use_cmd = None
+            if use_cmd is None:
+                until = (" until " + now_str(resets)) if resets else ""
+                part = "held %s%s: budget %s (%s), no free route configured" % (os.path.splitext(name)[0], until, why, detail)
                 action = (action + "; " if action else "") + part
-                st["last_start"] = now
-                st["last_pkg"] = pid
-                cod = "busy"
-                inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
-                running = cod_pkgs(os.path.join(lab, "relay", "running"))
-            except Exception as e:
-                part = "START FAILED %s: %s" % (name, str(e)[:100])
-                action = (action + "; " if action else "") + part
+            else:
+                try:
+                    pkg_path = claim_package(lab, name)
+                    pid = start_run(use_cmd, pkg_path, os.path.dirname(os.path.abspath(lab)), os.path.join(lab, "logs", "cod-run.log"), provider_label(use_cmd, tier))
+                    if relay_lease:
+                        relay_lease.claim(lab, name, "cod", pid=getattr(start_run, "last_pid", 0), now=now)
+                    part = "started %s provider=%s (free slot, %d running of %d)" % (pid, provider_label(use_cmd, tier), len(running) + 1, slots)
+                    if tier == "free":
+                        part += " (budget %s: %s)" % (why, detail)
+                    action = (action + "; " if action else "") + part
+                    st["last_start"] = now
+                    st["last_pkg"] = pid
+                    cod = "busy"
+                    inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
+                    running = cod_pkgs(os.path.join(lab, "relay", "running"))
+                except Exception as e:
+                    part = "START FAILED %s: %s" % (name, str(e)[:100])
+                    action = (action + "; " if action else "") + part
 
     oc_part = wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run)
     if not dry_run:
@@ -506,6 +643,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Starts one non-interactive Cod run when work is queued and Cod is idle.")
     ap.add_argument("--lab", default=os.environ.get("UEFN_LAB") or os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), "Claude"))
     ap.add_argument("--run-cmd", default=DEFAULT_RUN_CMD, help="command line; {do}, {id}, {file} are replaced")
+    ap.add_argument("--free-cmd", default=DEFAULT_FREE_CMD, help="command used when the budget governor says free ({do}, {loop}, {id}, {file}); empty = hold paid starts until the reset")
     ap.add_argument("--idle-min", type=int, default=10)
     ap.add_argument("--oc-storage", default=None, help="OpenCode storage folder (default ~/.local/share/opencode)")
     ap.add_argument("--oc-cmd", default=DEFAULT_OC_CMD, help="command that wakes OpenCode, {do} is the prompt; empty = never wake it")
@@ -526,7 +664,7 @@ def main(argv=None):
     except OSError:
         pass
     try:
-        action, cod = run(a.lab, a.run_cmd, a.idle_min, a.dry_run, stall_min=a.stall_min, oc_cmd=a.oc_cmd, oc_storage=a.oc_storage)
+        action, cod = run(a.lab, a.run_cmd, a.idle_min, a.dry_run, stall_min=a.stall_min, oc_cmd=a.oc_cmd, oc_storage=a.oc_storage, free_cmd=a.free_cmd)
         print("%s | cod=%s" % (action, cod))
     except Exception as e:
         print("watchdog error: %s" % str(e)[:200])
