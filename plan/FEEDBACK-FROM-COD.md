@@ -87,3 +87,4 @@ DECISION pkg-408: model choice is per package and survives restarts through logs
 DECISION pkg-408: a selected model reaches the command only through the explicit {model} placeholder (as --model provider/model); the plan provider is the paid CLI itself and gets no --model flag, so legacy/fake commands without the placeholder run exactly as before.
 COMMITTED pkg-408 r1/pkg-408 ce732964db71a5c5e07fc9d0d0afbcac95fa57ba tests 292/292
 OpenCode: DECISION: required LOOP-DESIGN-2026-11-25.md, LOOP-ANALYSIS-opencode.md and r1/pkg-299 are absent in this checkout; used plan/LOOP-ANALYSIS-cod.md items 3/4 plus the package command as the spec, and kept the pinned r1/pkg-302 base.
+COMMITTED pkg-467 r1/pkg-467 3a143f5717552e89805d5aaef06434d263f1ecfd tests 303/303
