@@ -20,6 +20,7 @@
             commands are given to lanes in turn, so two worktrees polling together never claim the same command.
 - solo: with relay/OPENCODE-SOLO and no Cod heartbeat for 10 minutes, opencode may also take Cod's `parallel: yes`
         commands; `parallel: no` stays Cod-only and the marker never lets either worker take the other's serial lane.
+        When outbox/WORKERS.md says `opencode: down`, Cod takes OpenCode's `parallel: yes` commands instead.
 - waiting: commands held back and why (after: / slots full / a serial command waits for the others / lab permission block).
 - release_lessons: the promoted lessons from Claude/docs/RELEASE-LESSONS.md, so the planner reads them before cutting a release.
 The worker starts every `start` command in the SAME message (several Agent calls side by side, run_in_background).
@@ -118,6 +119,19 @@ def _heartbeat_age(path, now):
         return None
 
 
+def worker_down(relay, worker):
+    """True when relay/outbox/WORKERS.md declares this worker down after two failed wakes."""
+    try:
+        with open(os.path.join(relay, "outbox", "WORKERS.md"), encoding="utf-8-sig") as f:
+            for line in f.read().splitlines()[:40]:
+                m = re.match(r"^\s*([a-z_]+)\s*:\s*(up|down)\s*$", line, re.I)
+                if m and m.group(1).lower() == worker.lower():
+                    return m.group(2).lower() == "down"
+    except OSError:
+        pass
+    return False
+
+
 def release_lessons(project):
     """Promoted rejection lessons the planner reads before cutting a release."""
     path = os.path.join(project, "Claude", "docs", "RELEASE-LESSONS.md")
@@ -152,9 +166,10 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
     marker = os.path.isfile(os.path.join(relay, SOLO_FILE))
     cod_idle = _heartbeat_age(os.path.join(outbox, "HEARTBEAT-cod.md"), clock)
     solo = worker == "opencode" and marker and (cod_idle is None or cod_idle >= SOLO_IDLE_SECONDS)
+    opencode_down = worker == "cod" and worker_down(relay, "opencode")
     out = {"close": close, "start": [], "run_now": None, "waiting": [], "active": active,
            "max_parallel": max_parallel, "lab_permission_block": cfg["lab_permission_block"], "tiers": {},
-           "worker": worker, "other_workers": {}, "solo": solo,
+           "worker": worker, "other_workers": {}, "solo": solo, "opencode_down": opencode_down,
            "solo_marker": marker, "solo_idle_s": cod_idle, "lane": lane, "lanes": lanes, "release_lessons": release_lessons(project)}
     for stop in ("STOP", "STOP-" + worker):
         if os.path.isfile(os.path.join(relay, stop)):
@@ -181,7 +196,7 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
         h = header(os.path.join(relay, "inbox", n))
         other = _worker(h)
         if other != worker:
-            if solo and other == "cod" and h.get("parallel", "no") == "yes":
+            if ((solo and other == "cod") or (opencode_down and other == "opencode")) and h.get("parallel", "no") == "yes":
                 out["tiers"][n] = _tier(h, project)
                 reason = blocked(h, n)
                 if reason:

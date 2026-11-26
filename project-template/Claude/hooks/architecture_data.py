@@ -164,7 +164,7 @@ def opencode_last_progress(claude_dir):
     """Epoch of the last time OpenCode's token counters moved (heartbeats written by the watchdog repeat the same numbers while it is frozen), 0 = never."""
     last, prev = 0, None
     for r in _jsonl(os.path.join(claude_dir, "plan", "telemetry", "events.jsonl"), 1500):
-        if r.get("event") != "worker_heartbeat" or r.get("worker") != "opencode":
+        if r.get("event") != "worker_heartbeat" or r.get("worker") != "opencode" or r.get("source") == "watchdog":
             continue
         t, cur = _epoch_iso(r.get("ts", "")), (r.get("tokens_in"), r.get("tokens_out"), r.get("last_msg_ts"))
         if t and (prev is None or cur != prev or cur == (None, None, None)):
@@ -373,7 +373,7 @@ def live_models(claude_dir, now, window=600):
     latest, moved, prevtok = {}, {}, {}
     for r in _jsonl(os.path.join(claude_dir, "plan", "telemetry", "events.jsonl"), 1500):
         ev, t = r.get("event"), _epoch_iso(r.get("ts", ""))
-        if not t:
+        if not t or r.get("source") == "watchdog":
             continue
         if ev == "worker_end":
             for k in [k for k, v in latest.items() if v["worker"] == r.get("worker") and v["cmd"] == str(r.get("cmd", ""))]:
