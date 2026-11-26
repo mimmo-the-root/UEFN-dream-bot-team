@@ -325,6 +325,18 @@ def tracks(ev, now, window=180, has_open_task=None):
     return out[:12]
 
 
+def sla_benched(now):
+    """T-199: free providers the router benched for a high error rate (sla-bench.json in the router home), with their rate."""
+    router_home = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
+    try:
+        with open(os.path.join(router_home, "sla-bench.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        return sorted(({"provider": p, "rate": v.get("rate"), "requests": v.get("requests"), "left_s": int(float(v.get("until", 0)) - now)}
+                       for p, v in data.items() if isinstance(v, dict) and float(v.get("until", 0)) > now), key=lambda r: r["provider"])
+    except (OSError, ValueError, TypeError, AttributeError):
+        return []
+
+
 def live_models(claude_dir, now, window=600):
     """Providers and models really in use right now, from the worker heartbeats in plan/telemetry/events.jsonl.
     Row: {"event":"worker_heartbeat","ts":ISO,"worker":"opencode","cmd":"330","provider":"nvidia","model":"minimax-m3.1","free":true,"tokens_in":N,"tokens_out":N,"tokens_cache":N};
@@ -563,6 +575,7 @@ def node_badges(claude_dir, reg, ev, now):
     for k, v in pipeline_roles(claude_dir, now).items():
         res[k] = {"badge": v["badge"], "last": v["last"], "active": bool(v["last"]) and now - v["last"] < window}
     res["free"]["live"] = fr
+    res["free"]["benched"] = sla_benched(now)
     res["opencode"]["live"] = oc
     res["agents"]["live"] = ag_live
     res["skills"]["live"] = sk_live
