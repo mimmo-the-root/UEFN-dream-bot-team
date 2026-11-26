@@ -69,6 +69,7 @@ DOCS_HTML_PATH = os.path.join(ROOT, "agent-console-docs.html")
 FLOW_HTML_PATH = os.path.join(ROOT, "agent-console-flow.html")
 SKILLS_HTML_PATH = os.path.join(ROOT, "agent-console-skills.html")
 NEWS_HTML_PATH = os.path.join(ROOT, "agent-console-news.html")
+REVIEW_HTML_PATH = os.path.join(ROOT, "console-review.html")
 SCORE_HTML_PATH = os.path.join(ROOT, "agent-console-score.html")
 MODELS_HTML_PATH = os.path.join(ROOT, "agent-console-models.html")  # v1.124.0: free routing (Dream Router)
 FAB_HTML_PATH = os.path.join(ROOT, "agent-console-fab.html")  # v1.110: the Checklist page, served only for a Fab product (UEFN_FAB_LAB set)
@@ -1225,6 +1226,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._serve_music()
         elif self.path == "/manual" or self.path.startswith("/manual/") or self.path.startswith("/manual?"):
             self._serve_manual()
+        elif self.path.startswith("/review-queue"):
+            self._review_queue_get()
+        elif self.path.startswith("/review") or self.path.startswith("/console-review.html"):
+            self._serve_html_file(REVIEW_HTML_PATH)
         elif self.path.startswith("/news") or self.path.startswith("/agent-console-news.html"):
             self._serve_html_file(NEWS_HTML_PATH)
         elif self.path.startswith("/score") or self.path.startswith("/agent-console-score.html"):
@@ -1323,6 +1328,36 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "closed": result.get("closed", 0),
             "items": result.get("items", [])
         }).encode("utf-8"))
+
+    def _review_queue_get(self):
+        """T-196: finished packages grouped by kind with the diff, the reviews so far and the numbers."""
+        try:
+            import review_queue
+            relay = os.path.join(os.path.dirname(ROOT), "relay")
+            pk = review_queue.load_packages(relay)
+            self._send_json_bytes(json.dumps({"groups": review_queue.group_by_kind(pk), "stats": review_queue.stats(relay),
+                                              "reason_codes": review_queue.REASON_CODES}).encode("utf-8"))
+        except Exception as e:
+            self._send_json_status(500, {"ok": False, "error": "could not read the review queue: %s" % e})
+
+    def _review_decision_post(self):
+        """T-196: one tap approve or reject (+ reason code); a reject lands in the lessons file through the T-193 promoter."""
+        port = self.server.server_address[1]
+        if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
+            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 65536:
+            return self._send_json_status(413, {"ok": False, "error": "body too large"})
+        try:
+            body = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+            import review_queue
+            relay = os.path.join(os.path.dirname(ROOT), "relay")
+            row = review_queue.record_decision(relay, str(body.get("id") or ""), body.get("decision"), body.get("reason_code") or "",
+                                               body.get("seconds") or 0, body.get("edit") or "")
+            added = review_queue.promote(relay, os.path.join(os.path.dirname(ROOT), "docs", "RELEASE-LESSONS.md")) if row["decision"] == "reject" else []
+        except (ValueError, TypeError) as e:
+            return self._send_json_status(400, {"ok": False, "error": str(e)})
+        self._send_json_status(200, {"ok": True, "promoted": added})
 
     def _problems_handled_post(self):
         """T-093: POST /problems/handled — marks a problem line as handled via problems_summary.mark_handled()."""
@@ -1438,6 +1473,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._config_reset_post()
         if self.path.split("?")[0] == "/debug-bundle":
             return self._debug_bundle_post()
+        if path == "/review-decision":
+            return self._review_decision_post()
         if self.path.split("?")[0] == "/problems/handled":
             return self._problems_handled_post()
         if self.path.startswith("/quit"):  # v1.110: lets a newer fab_lab.py replace an out-of-date console of the same product

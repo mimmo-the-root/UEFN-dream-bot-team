@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DREAM BOT TEAM AGENT CONSOLE FOR UEFN - Review</title>
+<style>
+:root{--bg:#0c0820;--panel:#16123a;--panel2:#110d2c;--line:#2b2468;--text:#e8e6ff;--dim:#8f8ab8;--green:#5be0a0;--red:#ff6b7a;--blue:#4b8bff}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 50px}a{color:var(--blue)}
+h1{font-size:17px;letter-spacing:1px;color:var(--blue);margin:16px 0 4px}p.note{color:var(--dim);font-size:13px;margin:0 0 12px}
+nav a{margin-right:12px;font-size:12px}
+.hero{display:flex;gap:14px;margin:12px 0}.hc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:150px}
+.hc .k{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}.hc .n{font-size:24px;font-weight:bold}
+h2{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--blue);border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.card.done{opacity:.6}.card h3{margin:0 0 4px;font-size:14px}
+pre{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px;max-height:220px;overflow:auto;font-size:11.5px;white-space:pre-wrap}
+.btn{font:inherit;font-size:12px;padding:5px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;margin-right:8px}
+.btn.ok{color:var(--green);border-color:var(--green)}.btn.no{color:var(--red);border-color:var(--red)}
+select,input{font:inherit;font-size:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.empty{color:var(--dim);padding:20px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="agent-console.html">Console</a><a href="agent-console-docs.html">Docs</a><a href="agent-console-news.html">What's new</a></nav>
+<h1>REVIEW</h1>
+<p class="note">Finished packages grouped by kind. One tap approves or rejects (a rejection needs a reason). You approve only the merge and the publish.</p>
+<div class="hero" id="hero"></div>
+<div id="groups"><div class="empty">Loading...</div></div>
+</div>
+<script>
+var CODES={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(){
+  fetch('/review-queue').then(function(r){return r.json()}).then(render).catch(function(e){document.getElementById('groups').innerHTML='<div class="empty">Could not read the review queue.</div>'});
+}
+function render(d){
+  CODES=d.reason_codes||{};
+  var s=d.stats||{};
+  document.getElementById('hero').innerHTML=
+    '<div class="hc"><div class="k">Reviewed</div><div class="n">'+(s.reviewed||0)+'</div></div>'+
+    '<div class="hc"><div class="k">seconds per review</div><div class="n">'+(s.avg_seconds||0)+'</div></div>'+
+    '<div class="hc"><div class="k">Rejects with a reason</div><div class="n">'+Math.round((s.reject_with_reason_share||0)*100)+'%</div></div>';
+  var kinds=d.groups||{},out='',k;
+  for(k in kinds){
+    out+='<h2 data-kind="'+esc(k)+'">'+esc(k)+' ('+kinds[k].length+')</h2>';
+    kinds[k].forEach(function(p){
+      var rv=p.review;
+      out+='<div class="card'+(rv?' done':'')+'" data-id="'+esc(p.id)+'" data-t0="'+Date.now()+'"><h3>'+esc(p.title)+'</h3><div>'+esc(p.status)+'</div>'+
+        '<pre>'+esc(p.diff||p.result)+'</pre>';
+      if(rv){out+='<div>Reviewed: '+esc(rv.decision)+(rv.reason_code?' ('+esc(rv.reason_code)+')':'')+'</div>';}
+      else{
+        out+='<button class="btn ok" data-act="approve">Approve</button> <select class="reason"><option value="">reason...</option>';
+        for(var c in CODES){out+='<option value="'+esc(c)+'">'+esc(CODES[c])+'</option>';}
+        out+='</select> <input class="edit" placeholder="your edit (optional)"> <button class="btn no" data-act="reject">Reject</button>';
+      }
+      out+='</div>';
+    });
+  }
+  document.getElementById('groups').innerHTML=out||'<div class="empty">No finished packages to review.</div>';
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('button[data-act]');if(!b)return;
+  var card=b.closest('.card'),act=b.getAttribute('data-act'),code=card.querySelector('.reason');
+  code=code?code.value:'';
+  if(act==='reject'&&!code){alert('Pick a reason first.');return;}
+  var body={id:card.getAttribute('data-id'),decision:act,reason_code:code,edit:card.querySelector('.edit').value,seconds:(Date.now()-Number(card.getAttribute('data-t0')))/1000};
+  fetch('/review-decision',{method:'POST',headers:{'Content-Type':'application/json','X-Router-Action':'1'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(){load()});
+});
+load();
+</script>
+</body>
+</html>
