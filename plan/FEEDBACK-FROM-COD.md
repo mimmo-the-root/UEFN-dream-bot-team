@@ -78,3 +78,7 @@ DECISION: pkg-396 T-174 already fully met by pkg-373/385 (Claude/mcp-scripts 5 a
 COMMITTED pkg-396 r1/pkg-396 3577504 tests 252/252
 COMMITTED pkg-398 r1/pkg-398 8ca2d3a tests 272/272
 COMMITTED pkg-399 r1/pkg-399 0b35572 tests 273/273
+DECISION pkg-408: tier routing applies only to packages that explicitly declare tier:/agent:/skill: (or a known tier table name); a package without one keeps the old budget-governor route, so the T-213 governor rules and its tests stay authoritative rather than guessing a tier from prose.
+DECISION pkg-408: T1/T2 always use the free route; T3 uses the paid plan only while the budget allows, falls back to a healthy free model only when no paid one is healthy, and is parked (never failed, never written to the health table) at the paid limit.
+DECISION pkg-408: model choice is per package and survives restarts through logs/router-assignments.json while the model stays healthy; parallel starts rotate over healthy providers and skip providers already running, but a 429 is skipped only until its next_test reset and is not marked failed by the router.
+DECISION pkg-408: a selected model reaches the command only through the explicit {model} placeholder (as --model provider/model); the plan provider is the paid CLI itself and gets no --model flag, so legacy/fake commands without the placeholder run exactly as before.
