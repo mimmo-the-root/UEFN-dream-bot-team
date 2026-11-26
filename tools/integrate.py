@@ -22,6 +22,7 @@ import tempfile
 import time
 
 PREFIXES = ("r1/", "r2/")
+TRIAL_BRANCH = "release/auto-trial"
 _CHILD = [None]  # test process currently running, killed if this run is terminated
 TID = re.compile(r"\bT-\d{1,4}\b")
 
@@ -407,6 +408,8 @@ def main(argv=None):
     ap.add_argument("--test-cmd", default="python tests/run_all.py")
     ap.add_argument("--min-pkg", type=int, default=0, help="only r*/pkg-N branches with N >= this number (older branches were integrated by hand)")
     ap.add_argument("--batch", type=int, default=1, help="merge up to N branches in one worktree and run the suite once (default 1 = one branch at a time); a red batch is bisected")
+    ap.add_argument("--trial", action="store_true", help="trial mode: --target is the STABLE branch (never written); merge into --trial-branch instead")
+    ap.add_argument("--trial-branch", default=TRIAL_BRANCH, help="trial branch (default %s), created from the stable tip if missing" % TRIAL_BRANCH)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--json", action="store_true")
     try:
@@ -434,6 +437,11 @@ def main(argv=None):
     if git(repo, "rev-parse", "--verify", "--quiet", "refs/heads/" + args.target).returncode != 0:
         print("integrate: target branch %s not found" % args.target, file=sys.stderr)
         return 2
+    if args.trial:
+        err = setup_trial(repo, args, log)
+        if err:
+            print("integrate: " + err, file=sys.stderr)
+            return 2
     blocked = unfinished_merge(repo)
     if blocked:
         log("unfinished merge in %s: resolve or abort it first; nothing done" % blocked)
@@ -467,6 +475,49 @@ def main(argv=None):
             except OSError:
                 pass
         _LOCK_PATH[0] = None
+
+
+def setup_trial(repo, args, log):
+    """Trial mode: args.stable stays read-only; args.target becomes the trial branch, created from the
+    stable tip when missing and fast-forwarded to it when stable moved ahead (planner fast-forwarded it).
+    Returns an error text or "". A dry run creates and moves nothing."""
+    stable, tb = args.target, args.trial_branch
+    args.stable = stable
+    if not tb or tb == stable or tb.lstrip("/") != tb:
+        return "--trial-branch must be a branch other than the stable branch %s" % stable
+    if git(repo, "check-ref-format", "--branch", tb).returncode != 0:
+        return "invalid trial branch name %s" % tb
+    if git(repo, "rev-parse", "--verify", "--quiet", "refs/heads/" + tb).returncode != 0:
+        if args.dry_run:
+            log("trial branch %s missing: would be created from %s" % (tb, stable))
+            return ""
+        c = git(repo, "branch", tb, stable)
+        if c.returncode != 0:
+            return "could not create %s: %s" % (tb, c.stderr.strip()[:200])
+        log("created trial branch %s from %s" % (tb, stable))
+    elif not args.dry_run:
+        old, new = out(repo, "rev-parse", tb), out(repo, "rev-parse", stable)
+        if old != new and git(repo, "merge-base", "--is-ancestor", old, new).returncode == 0:
+            e = advance_target(repo, tb, new, old, "trial follows stable")
+            if e:
+                return e
+            log("trial branch %s moved up to stable %s" % (tb, new[:9]))
+    args.target = tb
+    return ""
+
+
+def requeue_trial_failures(repo, args, lab, results, log):
+    """Trial mode: a failed branch goes back to To do with the reason; a merged one waits for the planner."""
+    if not lab:
+        return
+    for r in results:
+        ids = task_ids(repo, args.stable, r["branch"])
+        if r["status"] == "failed":
+            set_status(lab, ids, "To do", "requeued: %s" % r["reason"].split(" | ")[0][:80], 0, "", log)
+        elif r["status"] == "merged":
+            set_status(lab, ids, "In progress", "merged on %s %s; planner fast-forwards %s" % (
+                args.target, r["sha"][:9], args.stable), 90, "pass", log)
+    lint(lab, log)
 
 
 def advance_target(repo, target, sha, old, label):
@@ -636,6 +687,12 @@ def run_batches(repo, args, lab, log, finish):
 
 
 def run_all(repo, args, lab, log, finish):
+    if getattr(args, "trial", False) and not args.dry_run:
+        fin = finish
+
+        def finish(results, code):  # noqa: F811 - wrap: requeue/mark after the run, then report
+            requeue_trial_failures(repo, args, lab, results, log)
+            return fin(results, code)
     if args.batch > 1 and not args.dry_run:
         return run_batches(repo, args, lab, log, finish)
     results, code = [], 0
