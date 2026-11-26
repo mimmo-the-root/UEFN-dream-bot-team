@@ -473,6 +473,8 @@ def run_cycle(lab, cycle, components, logger=None):
             r = subprocess.run(cmd, cwd=lab, capture_output=True, text=True, timeout=STEP_TIMEOUT,
                                encoding="utf-8", errors="replace")
             result = "ok" if r.returncode == 0 else "failed (rc=%d)" % r.returncode
+            if r.returncode == 0 and "START FAILED" in ((r.stdout or "") + (r.stderr or "")):
+                result = "WARN"   # T-245: exit 0 but the component says it could not start
         except Exception as e:
             result = "failed (%s)" % type(e).__name__
         log("cycle %d | %s | %s" % (cycle, name, result))

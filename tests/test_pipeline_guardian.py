@@ -94,6 +94,11 @@ class Guardian(unittest.TestCase):
         self.assertEqual(hb["cycle"], 3)
         self.assertEqual([s["result"] for s in hb["steps"]], ["ok", "failed (rc=1)", "failed (FileNotFoundError)", "ok"])
 
+    def test_start_failed_output_is_a_warning_not_ok(self):
+        self.configure_raw([{"name": "watchdog", "cmd": [sys.executable, "-c", "print('START FAILED 379: boom')"]}])
+        self.assertEqual(pg.once(self.lab), 0)
+        self.assertIn("cycle 1 | watchdog | WARN", self.guardian_log())
+
     def test_stop_file_stops_the_loop(self):
         self.configure(["one"])
         self.assertEqual(pg.stop(self.lab), 0)
