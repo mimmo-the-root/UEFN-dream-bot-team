@@ -53,6 +53,7 @@ import socketserver
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.request
@@ -186,6 +187,23 @@ try:
         KIT_VERSION_AT_START = _kv.read().strip()
 except OSError:
     KIT_VERSION_AT_START = ""
+
+
+def _console_build_id():
+    try:
+        p = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short=8", "HEAD"],
+                           capture_output=True, text=True, timeout=2)
+        if p.returncode == 0 and p.stdout.strip():
+            return p.stdout.strip()
+    except Exception:
+        pass
+    try:
+        return time.strftime("%Y%m%d-%H%M%S", time.localtime(os.path.getmtime(__file__)))
+    except OSError:
+        return "unknown"
+
+
+BUILD_ID = _console_build_id()
 LOGS_DIR = os.path.join(_DATA, "logs")
 LOG_FILE = os.path.join(LOGS_DIR, "agent-console.jsonl")
 TOKENS_FILE = os.path.join(LOGS_DIR, "agent-console-tokens.json")
@@ -494,14 +512,19 @@ def _inject_console_settings(html_bytes):
     )
     h = re.sub(
         r'<html\b([^>]*)>',
-        lambda m: '<html%s data-console-language="%s" data-console-palette="%s" data-console-page-size="%s">' % (
-            re.sub(r'\sdata-console-(language|palette|page-size)="[^"]*"', '', m.group(1)),
-            lang, pal, ps),
+        lambda m: '<html%s data-console-language="%s" data-console-palette="%s" data-console-page-size="%s" data-console-build="%s">' % (
+            re.sub(r'\sdata-console-(language|palette|page-size|build)="[^"]*"', '', m.group(1)),
+            lang, pal, ps, BUILD_ID),
         h, count=1, flags=re.I)
     if "</head>" in h:
         h = h.replace("</head>", snippet + "</head>", 1)
     else:
         h = snippet + h
+    build_line = '<div id="consoleBuild" style="padding:4px 4px 0;font-size:10px;color:var(--dim);opacity:.75">build %s</div>' % BUILD_ID
+    if "</body>" in h:
+        h = h.replace("</body>", build_line + "</body>", 1)
+    else:
+        h = h + build_line
     return h.encode("utf-8")
 
 
@@ -990,6 +1013,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def _send_json_bytes(self, body):
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
         _cors = cors_origin(self.headers.get("Origin"), self.server.server_address[1])
         if _cors:
             self.send_header("Access-Control-Allow-Origin", _cors)
@@ -1037,6 +1061,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body = text.encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
             _cors = cors_origin(self.headers.get("Origin"), self.server.server_address[1])
             if _cors:
                 self.send_header("Access-Control-Allow-Origin", _cors)
@@ -1080,6 +1105,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body = text.encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
             _cors = cors_origin(self.headers.get("Origin"), self.server.server_address[1])
             if _cors:
                 self.send_header("Access-Control-Allow-Origin", _cors)
@@ -1088,8 +1114,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(body)
         elif self.path.startswith("/kit-status"):
             self._send_json_bytes(json.dumps(_kit_status()).encode("utf-8"))
+        elif self.path.split("?")[0] == "/health":
+            self._send_json_bytes(json.dumps({"ok": True, "build_id": BUILD_ID, "started_at": SERVER_STARTED_AT, "kit_version": KIT_VERSION_AT_START}, ensure_ascii=False).encode("utf-8"))
         elif self.path.startswith("/whoami"):
-            self._send_json_bytes(json.dumps({"project": PROJECT_DIR, "started_at": SERVER_STARTED_AT, "kit_version": KIT_VERSION_AT_START, "fab": bool(FAB_LAB), "caps": ["quit", "fab_product"]}).encode("utf-8"))
+            self._send_json_bytes(json.dumps({"project": PROJECT_DIR, "started_at": SERVER_STARTED_AT, "kit_version": KIT_VERSION_AT_START, "build_id": BUILD_ID, "fab": bool(FAB_LAB), "caps": ["quit", "fab_product"]}).encode("utf-8"))
         elif self.path.startswith("/island-metrics"):
             self._send_json_bytes(json.dumps(_get_island_metrics()).encode("utf-8"))
         elif self.path.startswith("/island-info"):
@@ -1218,7 +1246,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 import architecture_data
                 _q = parse_qs(urlparse(self.path).query)
                 _w = int((_q.get("window") or ["21600"])[0])
-                self._send_json_bytes(json.dumps(architecture_data.payload(os.path.dirname(ROOT), since=max(60, min(_w, 604800))), ensure_ascii=False).encode("utf-8"))
+                _arch = architecture_data.payload(os.path.dirname(ROOT), since=max(60, min(_w, 604800)))
+                _arch["build_id"] = BUILD_ID
+                self._send_json_bytes(json.dumps(_arch, ensure_ascii=False).encode("utf-8"))
             except Exception as e:
                 self._send_json_bytes(json.dumps({"error": "architecture data failed: %s" % e}).encode("utf-8"))
         elif self.path.startswith("/flow") or self.path.startswith("/agent-console-flow.html"):
@@ -1643,6 +1673,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body = f.read()
         self.send_response(200)
         self.send_header("Content-Type", "text/css; charset=utf-8" if name.endswith(".css") else "image/png" if name.endswith(".png") else "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -1668,8 +1699,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 body = body[:m.end()] + real + body[m.end():]
         body = _inject_console_settings(body)
         self.send_response(200)
-        if FAB_LAB:
-            self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()

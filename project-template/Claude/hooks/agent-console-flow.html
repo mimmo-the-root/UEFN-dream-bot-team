@@ -326,6 +326,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
 @media (prefers-reduced-motion:reduce){html:not(.motion-full) .arch .a-ri .dot.on,html:not(.motion-full) .arch .a-ctl .live,html:not(.motion-full) .arch .a-node{animation:none;transition:none}}
 </style>
 <div id="arch" class="arch">
+  <div id="archBuildBanner" style="display:none;margin:8px 12px 0;padding:8px 12px;border:1px solid var(--amber);border-radius:8px;background:rgba(183,121,31,.12);color:var(--amber);font-size:12px">new version: press Ctrl+F5</div>
   <div class="a-top">
     <div class="a-title">Architecture <span class="a-sub" id="aSub">loading…</span></div>
     <div class="a-kpis" id="aKpis"></div>
@@ -599,6 +600,8 @@ function poll(){
   fetch("/architecture?window="+win,{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
     var d;try{d=JSON.parse(t);}catch(e){d=null;}
     if(!d||d.error||!d.map||!d.map.nodes){$("aSub").textContent=d&&d.error?d.error:"the console server has no /architecture yet: restart it with /riavvia-server (or console-restart.cmd)";return;}
+    var banner=document.getElementById("archBuildBanner"),loaded=document.documentElement.getAttribute("data-console-build");
+    if(banner)banner.style.display=(d.build_id&&loaded&&d.build_id!==loaded)?"block":"none";
     P=d;M=d.map;if(!built)buildStatic();render();renderReg();
   }).catch(function(){$("aSub").textContent="console not reachable";});
 }
