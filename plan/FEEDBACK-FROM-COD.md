@@ -70,3 +70,4 @@ DECISION OpenCode pkg-337: the command's T-167 ground rule is a typo for this pa
 COMMITTED pkg-337 r1/pkg-337 e7cbbea tests 235/235
 
 COMMITTED pkg-380 r1/pkg-380 f09ba63 tests 268/268
+COMMITTED pkg-398 r1/pkg-398 8ca2d3a tests 272/272
