@@ -67,7 +67,7 @@ def test_replay_acceptance_if_ledger_present():
     if not os.path.exists(ledger):
         print("SKIP replay acceptance: ledger not present")
         return
-    sp = os.path.join(tempfile.gettempdir(), "pf-replay-accept.json")
+    sp = os.path.join(tempfile.mkdtemp(prefix="pf-replay-"), "pf-replay-accept.json")  # T-227: private folder, parallel runs shared one fixed temp file
     try: os.remove(sp)
     except OSError: pass
     os.environ["UEFN_MCP_PREFLIGHT_TOOL_BRAKE"] = "1"
