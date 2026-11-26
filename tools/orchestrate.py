@@ -861,6 +861,7 @@ def _main_locked(args, lab, kit, repo, now, log, events, logline):
             print("skip: %s" % s)
         print("would run integrate" if (args.integrate_cmd or (args.integrate_cmd is None and os.path.isfile(os.path.join(kit, "integrate.py")))) else "integrate: not installed")
         if p["ready"]:
+            print("would create one docs package for release %s" % p["ready"])
             print("would rebuild kit wiki, append a forced consumption snapshot and protect the vault raw folder")
         else:
             print("would append a consumption snapshot if the last one is older than 1 hour")
@@ -881,6 +882,18 @@ def _main_locked(args, lab, kit, repo, now, log, events, logline):
     seen = bool(p["ready"]) and ("RELEASE %s READY" % p["ready"]) in (read(fb0).split("\n") if os.path.isfile(fb0) else [])
     release_force = bool(p["ready"]) and not seen
     release = release_step(repo, lab, logline) if release_force else ""
+    docs_pkg = ""
+    if release_force:
+        try:
+            from pkg_split import docs_release_package
+            rep = docs_release_package(lab, release=p["ready"])
+            docs_pkg = rep.get("package", "")
+            if rep.get("reason"):
+                logline("docs package: %s" % rep["reason"])
+        except Exception as e:
+            logline("docs package failed: %s" % e)
+    if docs_pkg:
+        release += "; docs package: %s" % docs_pkg
     consumption_step(lab, repo, logline, label=(p["ready"] if release_force else p["active"]), force=release_force)
     body = section_body(p, now, integ, release, op_stall)
     status_changed = update_status(os.path.join(lab, "plan", "STATUS.md"), body)
