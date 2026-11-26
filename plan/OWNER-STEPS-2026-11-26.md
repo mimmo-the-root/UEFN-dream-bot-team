@@ -7,7 +7,8 @@
 5. Check the live usage log first, then remove only the lines that tests wrote into it: result — the first command prints how many test lines were found; the second moves them into a separate file and keeps a backup, and the Models page lists only real providers.
 6. Check the automatic cycle with a short watch: result — the plan prints the steps, the check passes, and the watch ends with no failed sample.
 7. Confirm the release notes and manual are already up to date: result — the drafts and pages written in packages 454 and 462 are present in the release; there is nothing to write again.
-8. Publish 1.124.60 yourself only after steps 1 to 7 are green: result — the published island uses the same commit that passed step 2.
+8. Check that the model route still behaves after the last release merge: result — the full suite passed 312 of 312 steps, the one decision file was refreshed during the automatic cycle, and with 60 percent of the week used no paid model was chosen quietly.
+9. Publish 1.124.60 yourself only after steps 1 to 8 are green: result — the published island uses the same commit that passed step 2.
 
 Technical:
 - Commands in steps 1 to 4 run from `C:\UEFNDreamTeamBot` with the release branch checked out:
@@ -27,5 +28,6 @@ Technical:
   - `python tools\reboot_test.py --lab "C:\UEFN_Progetti\root_ai_lab\Content\Claude" --check`
   - `python tools\reboot_test.py --lab "C:\UEFN_Progetti\root_ai_lab\Content\Claude" --watch 15`
 - Step 7 evidence: result files 454 and 462 in the relay outbox; they report the docs update and the docs pass after integration.
-- Step 8 has no agent command: the owner alone publishes. No agent pushes, tags, bumps or publishes.
-- Which tracked item each step closes: step 2 is the T-134 Windows suite, step 3 the release checks, step 4 the T-137 main fast-forward, step 5 the T-220 live log clean, step 6 the reboot test from package 456, step 7 the docs already written in packages 454 and 462. Step 1 is the owner's save or commit of open files before those checks.
+- Step 8 evidence: `python tests/run_all.py` 312/312 on `1d41a0e945cc7dc83acb4b665f174f65799d9935`; `test_model_route.py` 11/11; `current-route.json` rewritten in the automatic cycle with `weekly_used_pct=60.0`, no provider or model id and `status: unrouted`.
+- Step 9 has no agent command: the owner alone publishes. No agent pushes, tags, bumps or publishes.
+- Which tracked item each step closes: step 2 is the T-134 Windows suite, step 3 the release checks, step 4 the T-137 main fast-forward, step 5 the T-220 live log clean, step 6 the reboot test from package 456, step 7 the docs already written in packages 454 and 462, step 8 the post-merge route check from package 478. Step 1 is the owner's save or commit of open files before those checks.
