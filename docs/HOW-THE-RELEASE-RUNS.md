@@ -25,6 +25,15 @@ Every role below is plain code, run by the pipeline guardian (one cycle every fe
 
 A step that is not installed is skipped with one line in the guardian log; it never stops the cycle.
 
+The cycle also has these rules (all in 1.124.60 except the batch merge, which was already there and was not described):
+
+- **Several branches in one go.** Integration can merge up to N branches in one temporary worktree and run the suite once (`integrate.py --batch N`; the default 1 keeps one branch at a time). If the batch is red it is split in halves until the bad branch is found, so one broken branch does not block the others.
+- **The queue refills itself.** When the inbox is empty the Orchestrator takes the next packages from the active roadmap releases, so it no longer stays empty overnight.
+- **Free models by tier and health.** Each ready package is given a model from its tier and from the model health table; the same package keeps its model across restarts, parallel runs rotate over healthy providers, and the paid plan is used only for the hardest tier (a package waiting for the plan limit is parked, never marked failed).
+- **The watchdog explains itself.** Every decision of the watchdog is one line in its log (what it saw and what it did). The OpenCode wake keeps a lease with its process, session and log, so a wake that died is replaced instead of left hanging, and a package is put back in the queue when its lease is lost.
+- **MCP jobs in order.** MCP jobs from free models go through one queue, one at a time, in order; after a crash the running job goes back to the front.
+- **Architecture end to end.** The Architecture page follows a package from the relay through the router and the worker to the gate, from the package events the tools now write.
+
 ## Where the tools live
 
 The tools of the PM, the Director's Cut and the Auditor are shipped to every project in `Claude/tools/` (`pm_routine.py`, `pm_queue.py`, `auditor.py`, `dc_auto.py`, `dc_rows.py`, `plan_json.py`). The guardian looks in the project first and in the kit second. The pipeline settings of a project hold step names, never an absolute path; a path outside the project and the kit is ignored with one line in the log and the kit tool is used instead.
