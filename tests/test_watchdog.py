@@ -333,4 +333,21 @@ assert not os.path.exists(os.path.join(lab, "plan", "telemetry", "events.jsonl")
 
 # 25. the default headless Cod run is a loop: its prompt tells it to ask relay_plan for the next package until nothing is left
 assert "{loop}" in wdmod.DEFAULT_RUN_CMD and "relay_plan.py" in wdmod.LOOP_SUFFIX and "nothing is left" in wdmod.LOOP_SUFFIX, (wdmod.DEFAULT_RUN_CMD, wdmod.LOOP_SUFFIX)
+
+# 26. OpenCode's tool events are not Cod activity: a fresh OpenCode row must not block a ready Cod package
+lab = mklab(); m = os.path.join(lab, "m26.txt")
+open(os.path.join(lab, "relay", "running", "410-t-222.md"), "w").write("id: x\nworker: opencode\ndo: oc job\n")
+pkg(lab, "inbox", "411-cod.md", "cod job")
+act = os.path.join(lab, "logs", "cod-activity.jsonl")
+open(act, "w").write(json.dumps({"ts": int(time.time()), "event": "PostToolUse", "pkg": "410-t-222"}) + "\n")
+watchdog(lab, m)
+assert wait_marker(m) and "started 411-cod" in log(lab), "OpenCode activity must not keep Cod busy: " + log(lab)
+
+# 27. a recent Cod row still means Cod is busy (unchanged behaviour)
+lab = mklab(); m = os.path.join(lab, "m27.txt")
+pkg(lab, "inbox", "412-cod.md", "cod job")
+act = os.path.join(lab, "logs", "cod-activity.jsonl")
+open(act, "w").write(json.dumps({"ts": int(time.time()), "event": "PostToolUse", "pkg": "412-cod.md"}) + "\n")
+watchdog(lab, m); time.sleep(0.3)
+assert not os.path.exists(m) and "none (Cod busy)" in log(lab), "recent Cod activity must still block a start: " + log(lab)
 print("test_watchdog: ok")
