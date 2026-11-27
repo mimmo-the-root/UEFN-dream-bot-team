@@ -54,6 +54,26 @@ def stop(pid):
         W.kill_owned_pid(pid)
 
 
+def wait_brief(path, seconds=5):
+    end = time.time() + seconds
+    while time.time() < end:
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as f:
+                if "frozen output line" in f.read():
+                    return True
+        time.sleep(0.1)
+    return False
+
+
+def wait_for(fn, timeout=10.0):
+    end = time.time() + timeout
+    while time.time() < end:
+        if fn():
+            return True
+        time.sleep(0.05)
+    return False
+
+
 def test_frozen_wake_is_replaced_once():
     lab = mklab()
     now = time.time()
@@ -65,26 +85,18 @@ def test_frozen_wake_is_replaced_once():
     first = W.wake_opencode(lab, now, st, cmd, 0, False)
     old = W.oc_registry(lab, st).get("pid")
     check("frozen: first wake started a process", bool(old) and "woke opencode" in first, first)
-    first_log = os.path.join(lab, "logs", "opencode-run.log")
-    deadline = time.time() + 10
-    while time.time() < deadline and not (os.path.isfile(first_log) and "frozen output line" in open(first_log, encoding="utf-8", errors="replace").read()):
-        time.sleep(0.1)
     reg = W.oc_registry(lab, st)
+    wait_for(lambda: "frozen output line" in W.read_text(reg.get("log", "")))
     reg["cursor"]["moved_at"] = now - 1500
     W.save_oc_registry(lab, st, reg)
     second = W.wake_opencode(lab, now + 1500, st, cmd, 0, False)
-    time.sleep(0.3)
+    wait_for(lambda: os.path.isfile(brief) and "frozen output line" in open(brief, encoding="utf-8").read())
     new = W.oc_registry(lab, st).get("pid")
     check("frozen: killed and replaced once", new != old and "replaced frozen wake" in second, second)
     check("frozen: old pid is gone", not W.pid_is_alive(old) if old else False, str(old))
     check("frozen: live pid is recorded", bool(new) and W.pid_is_alive(new), str(new))
     check("frozen: package requeued once", where(lab, "405-frozen.md") == ["inbox"], where(lab, "405-frozen.md"))
-    deadline = time.time() + 5
-    while time.time() < deadline and not (os.path.isfile(brief) and "frozen output line" in open(brief, encoding="utf-8").read()):
-        time.sleep(0.1)
-    brief_text = open(brief, encoding="utf-8", errors="replace").read() if os.path.isfile(brief) else ""
-    check("frozen: fresh run got the 20-line brief", "frozen output line" in brief_text,
-          "%s exists=%s len=%d head=%r" % (brief, os.path.isfile(brief), len(brief_text), brief_text[:80]))
+    check("frozen: fresh run got the 20-line brief", wait_brief(brief), brief)
     stop(new)
 
 
