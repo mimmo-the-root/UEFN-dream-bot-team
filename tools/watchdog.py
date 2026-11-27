@@ -17,6 +17,7 @@ LAB defaults to $UEFN_LAB, else $CLAUDE_PROJECT_DIR/Claude, else ./Claude. Exit 
 Stdlib only.
 """
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -301,11 +302,26 @@ def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None
     return pid
 
 
-def plan_for(lab, worker):
-    """relay_plan's verdict for one worker (the same blocked() rules the worker itself obeys), or None when it cannot be read."""
+def relay_plan_for_lab(lab):
+    """relay_plan this lab actually uses: its hooks copy when it defines start_decision, else the imported module."""
+    path = os.path.join(lab, "hooks", "relay_plan.py")
     try:
-        import relay_plan
-        return relay_plan.plan(os.path.join(lab, "relay"), worker=worker)
+        if os.path.isfile(path):
+            spec = importlib.util.spec_from_file_location("relay_plan_for_lab_" + str(abs(hash(path))), path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            if hasattr(module, "start_decision"):
+                return module
+    except Exception:
+        pass
+    import relay_plan
+    return relay_plan
+
+
+def plan_for(lab, worker):
+    """relay_plan's verdict for one worker, from that lab's relay_plan, or None when it cannot be read."""
+    try:
+        return relay_plan_for_lab(lab).plan(os.path.join(lab, "relay"), worker=worker)
     except Exception:
         return None
 

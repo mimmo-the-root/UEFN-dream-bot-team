@@ -425,3 +425,20 @@ r = subprocess.run([sys.executable, wd, "--lab", lab, "--oc-cmd", "true", "--run
 assert r.returncode == 0, r.stderr
 assert "woke opencode" in r.stdout, "12-min stale heartbeat must wake even with idle-min 5: " + r.stdout
 print("test_watchdog T-270: ok")
+
+# 35. T-294: the watchdog reads this lab's relay_plan when it defines start_decision
+lab = mklab(); hooks = os.path.join(lab, "hooks"); os.makedirs(hooks, exist_ok=True)
+stub_rp = os.path.join(hooks, "relay_plan.py")
+open(stub_rp, "w", newline="\n").write(
+    "def start_decision(lab, worker='cod'):\n    return 'stub-' + worker\n\n"
+    "def plan(relay, worker='cod'):\n    return {'source': 'lab-stub', 'worker': worker}\n")
+rp = wdmod.relay_plan_for_lab(lab)
+assert rp.start_decision(lab, "cod") == "stub-cod", rp
+stub_plan = wdmod.plan_for(lab, "cod")
+assert stub_plan == {"source": "lab-stub", "worker": "cod"}, stub_plan
+
+# 36. T-294: without a lab relay_plan with start_decision, the imported module is used
+lab = mklab()
+rp = wdmod.relay_plan_for_lab(lab)
+assert hasattr(rp, "plan"), rp
+print("test_watchdog T-294: ok")
