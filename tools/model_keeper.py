@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Model keeper (T-217): slow, free-only, rule-scored probes into data/model-health.json.
 
-One probe per run. The next model comes from model_health.due(); providers are spaced, capped
-per UTC day and checked for busy workers. A paid or unknown-price model is refused before a
-network call. No LLM judge: the fixed three-level mini task is scored by rules. Stdlib only.
+One probe per run. The next model comes from model_health.due(); providers are spaced. A paid
+or unknown-price model is refused before a network call. No LLM judge: the fixed three-level
+mini task is scored by rules. Stdlib only.
 """
 import datetime
 import json
@@ -28,7 +28,7 @@ MINI_TASK = (
     "2) What is 2+3? Give only the number.\n"
     "3) Sort 3,1,2 ascending as comma-separated digits.\n"
 )
-DEFAULT_SETTINGS = {"spacing_min": 2, "daily_quota": 1000, "quota_share": 0.10, "busy_min": 10}
+DEFAULT_SETTINGS = {"spacing_min": 5, "busy_min": 10}
 
 
 def _num(value, default=0.0):
@@ -114,6 +114,16 @@ def catalog_entries(catalog):
             continue
         rows.append({"provider": str(provider), "model": str(name), "entry": entry})
     return rows
+
+
+def catalog_for(paths, catalog=None):
+    """The lab catalog when present, otherwise the provider catalog shipped with the kit."""
+    if catalog is not None:
+        return catalog_entries(catalog)
+    target = (paths or {}).get("catalog")
+    if not target or not os.path.isfile(target):
+        target = mc.CATALOG_PATH
+    return catalog_entries(target)
 
 
 def is_free(provider, model, entry=None, paid_ids=None):
@@ -243,8 +253,6 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
     diff = diff_models(state, entries, now)
     state.setdefault("paid", [])
     skipped = []
-    if lab and workers_busy(lab, now, paths=paths, settings=settings):
-        return {"probe": None, "reason": "workers_busy", "diff": diff, "skipped": skipped}
     paid_ids = set(state["paid"])
     free = []
     for row in entries:
@@ -255,8 +263,14 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
             skipped.append({"provider": row["provider"], "model": row["model"], "reason": reason})
     for row in free:
         mh.ensure(store, row["provider"], row["model"])
-    spacing_s = _num(setting(settings, "spacing_min", 2), 2) * 60
-    cap = max(0, int(_num(setting(settings, "daily_quota", 1000), 1000) * _num(setting(settings, "quota_share", 0.10), 0.10)))
+    spacing_s = _num(setting(settings, "spacing_min", 5), 5) * 60
+    explicit = settings if isinstance(settings, dict) else {}
+    nested = explicit.get("model_keeper") if isinstance(explicit.get("model_keeper"), dict) else explicit
+    capped = ("daily_quota" in nested or "quota_share" in nested or
+              "model_keeper.daily_quota" in explicit or "model_keeper.quota_share" in explicit)
+    quota = nested.get("daily_quota", explicit.get("model_keeper.daily_quota"))
+    share = nested.get("quota_share", explicit.get("model_keeper.quota_share"))
+    cap = max(0, int(_num(quota, 0) * _num(share, 0))) if capped else None
     for record in mh.due(store, now):
         provider, model = record["provider"], record["model"]
         allowed, reason = is_free(provider, model, None, paid_ids)
@@ -267,7 +281,7 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
         if last is not None and now - last < spacing_s:
             skipped.append({"provider": provider, "model": model, "reason": "spaced: provider called less than %s minutes ago" % (spacing_s / 60)})
             continue
-        if count >= cap:
+        if cap is not None and count >= cap:
             skipped.append({"provider": provider, "model": model, "reason": "quota: daily cap %s reached" % cap})
             continue
         try:
@@ -337,31 +351,17 @@ def run_once(lab=None, paths=None, settings=None, catalog=None, caller=None, now
     paths = _paths(lab, paths)
     store = mh.load(paths["health"])
     state = load_state(paths["state"])
-    entries = catalog_entries(catalog if catalog is not None else paths["catalog"])
+    entries = catalog_for(paths, catalog)
     route = {}
     if mr and lab:
-        route = mr.current_route(lab, "keeper", None, now=now, health_path=paths["health"], require_cli=False)
-        if str(route.get("status") or "") in ("parked", "held"):
-            result = {"probe": None, "reason": "route_%s" % route["status"], "route_source": route.get("source"),
-                      "route_reason": route.get("reason"), "diff": {}}
-        elif str(route.get("mode") or "") != "free" and str(route.get("route_tier") or "") != "free":
-            result = {"probe": None, "reason": "route_not_free", "route_source": route.get("source"),
-                      "route_reason": route.get("reason"), "diff": {}}
-        else:
-            provider = str(route.get("provider") or "")
-            model = str(route.get("model") or "")
-            names = set(route.get("free_names") or [])
-            if provider and model:
-                entries = [row for row in entries if row["provider"] == provider and row["model"] == model]
-            elif names:
-                entries = [row for row in entries if row["provider"] in names]
-            else:
-                entries = []
-            result = probe(store, state, entries, caller, now=now, settings=settings, lab=lab, paths=paths)
-            result["route_source"] = route.get("source")
-            result["route_reason"] = route.get("reason")
-    else:
-        result = probe(store, state, entries, caller, now=now, settings=settings, lab=lab, paths=paths)
+        try:
+            route = mr.current_route(lab, "keeper", None, now=now, health_path=paths["health"], require_cli=False) or {}
+        except Exception:
+            route = {}
+    result = probe(store, state, entries, caller, now=now, settings=settings, lab=lab, paths=paths)
+    if route:
+        result["route_source"] = route.get("source")
+        result["route_reason"] = route.get("reason")
     mh.save(paths["health"], store)
     save_state(paths["state"], state)
     return result
@@ -386,7 +386,7 @@ def main(argv=None):
             settings, _ = kit_config.load(os.path.dirname(lab))
         except Exception:
             pass
-    entries = catalog_entries(paths.get("catalog") or _paths(lab)["catalog"])
+    entries = catalog_for(paths)
     result = run_once(lab=lab, paths=paths, settings=settings, catalog=entries, caller=http_caller(entries))
     print(json.dumps(result, indent=1))
     return 0
