@@ -214,6 +214,14 @@ def fingerprint(lab, repo):
             "git": _git_tips(repo)}
 
 
+def _hot_age_min(lab, now):
+    path = os.path.join(lab, "plan", "HOT.md")
+    try:
+        return max(0.0, (now - os.path.getmtime(path)) / 60.0)
+    except OSError:
+        return None
+
+
 def probe(lab, repo, now=None, stall_min=10, apply=False):
     now = time.time() if now is None else now
     state_path = os.path.join(lab, "logs", "probe-state.json")
@@ -240,9 +248,11 @@ def probe(lab, repo, now=None, stall_min=10, apply=False):
         workers[w] = {"verdict": v, "waiting": n, "moved": own, "quiet_min": round(quiet, 1)}
     verdicts = [x["verdict"] for x in workers.values()]
     verdict = "STALLED" if "STALLED" in verdicts else ("OK" if "OK" in verdicts else "IDLE")
+    hot_age = _hot_age_min(lab, now)
+    hot_stale = hot_age is not None and hot_age > 15
     res = {"verdict": verdict, "waiting": sum(len(v) for v in waiting.values()), "moved": moved,
            "quiet_min": max([x["quiet_min"] for x in workers.values() if x["verdict"] != "IDLE"] or [0.0]),
-           "workers": workers, "requeued": []}
+           "workers": workers, "requeued": [], "hot_age_min": (round(hot_age, 1) if hot_age is not None else None), "hot_stale": hot_stale}
     if apply:
         lease_mod = _lease_module(lab)
         for w in WORKERS:
@@ -284,6 +294,17 @@ def probe(lab, repo, now=None, stall_min=10, apply=False):
                     f.write(line)
             except OSError:
                 pass
+    if apply and hot_age is not None and hot_age > 15 and st.get("hot_alerted") != "stale":
+        st["hot_alerted"] = "stale"
+        line = "%s | probe | HOT.md stale: %.1f min old (>15) while guardian should refresh it | planner runs hot_update.py / checks pipeline guardian | NONE\n" % (
+            time.strftime("%Y-%m-%d %H:%M", time.localtime(now)), hot_age)
+        try:
+            with open(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md"), "a", encoding="utf-8", newline="") as f:
+                f.write(line)
+        except OSError:
+            pass
+    if hot_age is not None and hot_age <= 15:
+        st["hot_alerted"] = ""
     st["last_error"] = err
     st["fp"] = fp
     try:
@@ -292,7 +313,6 @@ def probe(lab, repo, now=None, stall_min=10, apply=False):
     except OSError:
         pass
     return res
-
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
