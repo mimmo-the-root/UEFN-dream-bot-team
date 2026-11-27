@@ -65,7 +65,23 @@ def package_id(lab):
     return ""
 
 
+def package_worker(lab, pkg):
+    """C2: who produced this row. The env var wins (headless wake); the package header is the fallback."""
+    worker = (os.environ.get("UEFN_WORKER") or "").strip().lower()
+    if worker:
+        return worker
+    if pkg:
+        for d in ("running", "inbox", "later", "done"):
+            path = os.path.join(lab, "relay", d, pkg + ".md")
+            if os.path.isfile(path):
+                if relay_lease and hasattr(relay_lease, "_header_worker"):
+                    return relay_lease._header_worker(path)
+                return "opencode" if _is_opencode(path) else "cod"
+    return "cod"
+
+
 def text_of(v):
+
     if v is None:
         return ""
     if isinstance(v, str):
@@ -101,8 +117,10 @@ def build_row(p, lab, now=None):
         msg = text_of(p.get("message"))
         if "permission" in msg.lower():
             reason = msg
+    pkg = package_id(lab)
     row = {"time": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now)), "ts": int(now), "event": ev, "tool": tool,
-           "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": package_id(lab)}
+           "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": pkg,
+           "worker": package_worker(lab, pkg)}
     # which sub-agent / skill was used, so the Architecture page can show them live
     ti = p.get("tool_input") if isinstance(p.get("tool_input"), dict) else {}
     if ev == "PostToolUse" and tool in ("Task", "Agent") and ti.get("subagent_type"):
@@ -153,11 +171,17 @@ def kit_commit(pkg):
 
 
 def renew_leases(lab, row):
-    """T-234: a tool call is progress. Move the cursor of every Cod package in running/ (adopt the ones without a lease), so the
-    queue keeper (tools/watchdog.py) sees a live lease. Stop/Notification events are not progress. Never raises."""
+    """T-234 + C2: a tool call is progress. Move the cursor of the worker's running packages and of the oc-wake lease.
+    Stop/Notification events are not progress. Never raises."""
     try:
         if relay_lease and row.get("event") in ("PostToolUse", "PostToolUseFailure"):
-            relay_lease.renew_running(lab, "cod", commit=kit_commit(row.get("pkg", "")) or None)
+            worker = row.get("worker") or "cod"
+            commit = kit_commit(row.get("pkg", "")) or None
+            if worker == "opencode":
+                relay_lease.renew(lab, "oc-wake", "opencode", commit=commit)
+                relay_lease.renew_running(lab, "opencode", commit=commit)
+            else:
+                relay_lease.renew_running(lab, "cod", commit=commit)
     except Exception:
         pass
 

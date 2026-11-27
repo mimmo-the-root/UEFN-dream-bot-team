@@ -560,33 +560,33 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
         return ""
     brief, replaced = "", ""
     reg = oc_registry(lab, st)
-    if reg:
-        moved = float((reg.get("cursor") or {}).get("moved_at", reg.get("started_at", 0)) or 0)
-        frozen_min = (now - moved) / 60.0
-        live = bool(reg.get("pid")) and bool((alive or pid_is_alive)(reg["pid"]))
-        if live and frozen_min < OC_FROZEN_MIN:
-            return ""
-        if frozen_min >= OC_FROZEN_MIN:
-            if dry_run:
-                return "would replace frozen opencode pid %s (cursor %d min old)" % (reg.get("pid"), int(frozen_min))
-            brief = log_brief(reg.get("log", ""))
-            if live and not kill_owned_pid(reg["pid"], alive=alive, killer=killer):
-                return "opencode frozen pid %s could not be killed" % reg.get("pid")
-            save_oc_registry(lab, st, {})
-            parts = requeue_oc_running(lab, now, "frozen wake replaced")
-            replaced = "; ".join(parts)
-            inbox = [n for n in list_pkgs(os.path.join(lab, "relay", "inbox")) if pkg_worker(os.path.join(lab, "relay", "inbox", n)) == "opencode"]
-            if not inbox:
-                return "replaced frozen opencode wake pid %s; no package left to restart" % reg.get("pid")
     hb = mtime(os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md"))
     age = (now - hb) / 60.0 if hb else 9999.0
-    # T-270: OpenCode freshness comes only from HEARTBEAT-opencode.md. A heartbeat older than 10 min
-    # with startable packages and no live pid restarts it; a cursor that is still moving was already kept above.
-    if not brief:
-        if age < OC_STALE_HB_MIN:
+    if reg:
+        if relay_lease and hasattr(relay_lease, "oc_wake_fresh"):
+            fresh, why = relay_lease.oc_wake_fresh(lab, now)
+        else:
+            moved = float((reg.get("cursor") or {}).get("moved_at", reg.get("started_at", 0)) or 0)
+            fresh, why = (now - moved) / 60.0 < OC_FROZEN_MIN, "cursor age"
+        if fresh:
             return ""
-        if (now - float(st.get("oc_last_start", 0) or 0)) < OC_STALE_HB_MIN * 60:
+        if dry_run:
+            return "would replace frozen opencode pid %s (%s)" % (reg.get("pid"), why)
+        brief = log_brief(reg.get("log", ""))
+        live = bool(reg.get("pid")) and bool((alive or pid_is_alive)(reg["pid"]))
+        if live and not kill_owned_pid(reg["pid"], alive=alive, killer=killer):
+            return "opencode frozen pid %s could not be killed" % reg.get("pid")
+        save_oc_registry(lab, st, {})
+        parts = requeue_oc_running(lab, now, "frozen wake replaced")
+        replaced = "; ".join(parts)
+        inbox = [n for n in list_pkgs(os.path.join(lab, "relay", "inbox")) if pkg_worker(os.path.join(lab, "relay", "inbox", n)) == "opencode"]
+        if not inbox:
+            return "replaced frozen opencode wake pid %s; no package left to restart" % reg.get("pid")
+    elif not brief:
+        if hb and age < OC_STALE_HB_MIN:
             return ""
+    if not brief and (now - float(st.get("oc_last_start", 0) or 0)) < OC_STALE_HB_MIN * 60:
+        return ""
     p = plan_for(lab, "opencode")
     if p is not None and not (p.get("start") or p.get("run_now")):
         why = why_nothing_starts(p)
