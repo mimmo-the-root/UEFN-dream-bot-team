@@ -25,3 +25,4 @@
 - The full suite then passed 312/312 steps on the merged release tip `1d41a0e945cc7dc83acb4b665f174f65799d9935`.
 - The one decision file was refreshed during the automatic cycle: the watchdog woke OpenCode at 19:14 local with `route.source=model_route`, and `logs/current-route.json` was rewritten again at 19:35 local.
 - With 60 percent of the weekly credit used, the route stayed free-only in the test and the live decision file contained no paid model id.
+- The roadmap now records T-274 as Done with this evidence; only that row was added.
