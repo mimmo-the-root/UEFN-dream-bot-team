@@ -9,6 +9,7 @@ def mklab():
     lab = os.path.join(tempfile.mkdtemp(), "Claude")
     for d in ("relay/inbox", "relay/running", "relay/outbox", "relay/done", "logs", "plan"):
         os.makedirs(os.path.join(lab, d))
+    open(os.path.join(lab, "logs", "routing.json"), "w").write('{"mode": "paid"}')
     return lab
 
 

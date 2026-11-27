@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mode "safe" of the Dream Router (T-081, T-083): the work goes to free models, only the auto-mode safety check may use the paid plan
+"""Mode "mixed" of the Dream Router (T-081, T-083): the work goes to free models, only the auto-mode safety check may use the paid plan
 (login kept, plan has credit); with no credit or no login the safety check gets a LOCAL fail-closed verdict, never a blind allow.
 Fake Claude behind the plan, no network, never the owner's router or settings."""
 import json
@@ -54,7 +54,7 @@ WORK = {"model": "claude-x", "max_tokens": 64, "tools": [{"name": "Read", "descr
 
 
 def setmode(**kw):
-    cfg = {"mode": "safe", "chain": ["ok"]}
+    cfg = {"mode": "mixed", "chain": ["ok"]}
     cfg.update(kw)
     with open(os.path.join(home, "routing.json"), "w") as f:
         json.dump(cfg, f)
@@ -72,8 +72,8 @@ def post(obj, token="login-abc"):
 
 
 def test_mode_and_env():
-    assert "safe" in dr.MODES
-    assert "ANTHROPIC_AUTH_TOKEN" not in dr.router_env("safe") and dr.router_env("safe")["CLAUDE_CODE_AUTO_MODE_SERVER"] == "0"
+    assert "mixed" in dr.MODES
+    assert "ANTHROPIC_AUTH_TOKEN" not in dr.router_env("mixed") and dr.router_env("mixed")["CLAUDE_CODE_AUTO_MODE_SERVER"] == "0"
     assert "ANTHROPIC_AUTH_TOKEN" in dr.router_env("free")
 
 

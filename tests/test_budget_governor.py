@@ -2,9 +2,9 @@
 """T-055 pkg-215 / T-099: tests for tools/budget_governor.governor() and decision().
 
 Decision matrix with the shipped settings (warn 70, throttle 85, block 95):
-  limit hit + no reset -> free/block; limit hit + reset -> plan/none;
+  limit hit + no reset -> free/block; limit hit + reset -> paid/none;
   release budget used up -> free/block; weekly >= block -> free/block;
-  weekly >= throttle -> free/throttle; weekly >= warn -> plan/warn; else plan/none.
+  weekly >= throttle -> free/throttle; weekly >= warn -> paid/warn; else paid/none.
 With no budget.* setting configured the legacy 50% rule is kept.
 """
 
@@ -57,9 +57,9 @@ def test_hit_before_reset_free():
     assert verdict(mkstate("hit", now + 3600, 10), None)[1:] == ("block", "limit")
 
 
-def test_hit_after_reset_plan():
+def test_hit_after_reset_paid():
     now = int(time.time())
-    assert governor(mkstate("hit", now - 3600, 10)) == "plan", "limit hit after reset => plan"
+    assert governor(mkstate("hit", now - 3600, 10)) == "paid", "limit hit after reset => paid"
     assert verdict(mkstate("hit", now - 3600, 10), None)[1:] == ("none", "reset")
 
 
@@ -68,13 +68,13 @@ def test_weekly_over_50_free():
     assert governor(mkstate(None, None, 99)) == "free", "weekly 99 => free"
 
 
-def test_weekly_under_50_plan():
-    assert governor(mkstate(None, None, 49)) == "plan", "weekly 49 => plan"
-    assert governor(mkstate(None, None, 0)) == "plan", "weekly 0 => plan"
+def test_weekly_under_50_paid():
+    assert governor(mkstate(None, None, 49)) == "paid", "weekly 49 => paid"
+    assert governor(mkstate(None, None, 0)) == "paid", "weekly 0 => paid"
 
 
-def test_default_plan():
-    assert governor(mkstate()) == "plan", "no state => plan"
+def test_default_paid():
+    assert governor(mkstate()) == "paid", "no state => paid"
     assert settings()["warn_pct"] == 50.0, "no settings => legacy thresholds"
 
 
@@ -82,8 +82,8 @@ def test_warn_pct_setting_changes_decision():
     low = project({"warn_pct": 60, "throttle_pct": 85, "block_pct": 95})
     high = project({"warn_pct": 80, "throttle_pct": 85, "block_pct": 95})
     state = mkstate(None, None, 60)
-    assert verdict(state, low) == ("plan", "warn", "warn_pct"), decision(state, low)
-    assert verdict(state, high) == ("plan", "none", "ok"), decision(state, high)
+    assert verdict(state, low) == ("paid", "warn", "warn_pct"), decision(state, low)
+    assert verdict(state, high) == ("paid", "none", "ok"), decision(state, high)
 
 
 def test_throttle_pct_setting_changes_decision():
@@ -91,7 +91,7 @@ def test_throttle_pct_setting_changes_decision():
     high = project({"warn_pct": 50, "throttle_pct": 80, "block_pct": 95})
     state = mkstate(None, None, 60)
     assert verdict(state, low) == ("free", "throttle", "throttle_pct"), decision(state, low)
-    assert verdict(state, high) == ("plan", "warn", "warn_pct"), decision(state, high)
+    assert verdict(state, high) == ("paid", "warn", "warn_pct"), decision(state, high)
 
 
 def test_block_pct_setting_changes_decision():
@@ -108,19 +108,19 @@ def test_release_token_budget_setting_changes_decision():
     unlimited = project({"release_token_budget": 0})
     state = mkstate(None, None, 10, used=1000)
     assert verdict(state, small) == ("free", "block", "release_budget"), decision(state, small)
-    assert verdict(state, large) == ("plan", "none", "ok"), decision(state, large)
-    assert verdict(state, unlimited) == ("plan", "none", "ok"), "0 = no limit"
+    assert verdict(state, large) == ("paid", "none", "ok"), decision(state, large)
+    assert verdict(state, unlimited) == ("paid", "none", "ok"), "0 = no limit"
 
 
 def test_weekly_used_pct_from_owner_setting_and_state():
     thresholds = {"warn_pct": 50, "throttle_pct": 85, "block_pct": 95}
     low = project(dict(thresholds, weekly_used_pct=10))
     high = project(dict(thresholds, weekly_used_pct=90))
-    assert verdict(mkstate(), low) == ("plan", "none", "ok"), decision(mkstate(), low)
+    assert verdict(mkstate(), low) == ("paid", "none", "ok"), decision(mkstate(), low)
     assert verdict(mkstate(), high) == ("free", "throttle", "throttle_pct"), decision(mkstate(), high)
     assert decision(mkstate(), high)["pct_source"] == "settings"
     fresh = decision(mkstate(None, None, 10), high)
-    assert fresh["mode"] == "plan" and fresh["pct_source"] == "state", fresh
+    assert fresh["mode"] == "paid" and fresh["pct_source"] == "state", fresh
 
 
 def test_flip_both_ways_on_a_temp_copy():
@@ -128,18 +128,18 @@ def test_flip_both_ways_on_a_temp_copy():
     d = tempfile.mkdtemp()
     routing = os.path.join(d, "routing.json")
     log = os.path.join(d, "budget-governor.log")
-    json.dump({"mode": "plan", "spread": True, "chain": ["a", "b"], "KEEP": 1}, open(routing, "w"))
+    json.dump({"mode": "paid", "spread": True, "chain": ["a", "b"], "KEEP": 1}, open(routing, "w"))
     now = int(time.time())
     hit = {"limit": {"state": "hit", "resets_at": now + 3600}, "budget": {"weekly_used_pct": 10}}
-    assert flip(d, routing, log, hit) == ("plan", "free", True)
+    assert flip(d, routing, log, hit) == ("paid", "free", True)
     cfg = json.load(open(routing))
     assert cfg["mode"] == "free" and cfg["KEEP"] == 1 and cfg["chain"] == ["a", "b"], cfg
     assert flip(d, routing, log, hit) == ("free", "free", False), "no change = no flip and no log line"
     reset = {"limit": {"state": "hit", "resets_at": now - 60}, "budget": {"weekly_used_pct": 10}}
-    assert flip(d, routing, log, reset) == ("free", "plan", True), "back to plan at the reset"
+    assert flip(d, routing, log, reset) == ("free", "paid", True), "back to paid at the reset"
     lines = open(log).read().strip().split("\n")
-    assert len(lines) == 2 and "plan -> free" in lines[0] and "free -> plan" in lines[1], lines
-    for mode in ("safe", "auto"):  # the owner's choice is never overridden
+    assert len(lines) == 2 and "paid -> free" in lines[0] and "free -> paid" in lines[1], lines
+    for mode in ("mixed",):  # the owner's choice is never overridden
         json.dump({"mode": mode}, open(routing, "w"))
         assert flip(d, routing, log, hit)[2] is False
         assert json.load(open(routing))["mode"] == mode
@@ -149,10 +149,10 @@ def test_flip_both_ways_on_a_temp_copy():
 if __name__ == "__main__":
     test_flip_both_ways_on_a_temp_copy()
     test_hit_before_reset_free()
-    test_hit_after_reset_plan()
+    test_hit_after_reset_paid()
     test_weekly_over_50_free()
-    test_weekly_under_50_plan()
-    test_default_plan()
+    test_weekly_under_50_paid()
+    test_default_paid()
     test_warn_pct_setting_changes_decision()
     test_throttle_pct_setting_changes_decision()
     test_block_pct_setting_changes_decision()

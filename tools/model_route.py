@@ -9,6 +9,32 @@ import tempfile
 import time
 from datetime import datetime, timezone
 
+MODES = ("paid", "mixed", "free")
+MODE_MIGRATION = {"plan": "paid", "auto": "mixed", "safe": "mixed", "hybrid": "mixed"}
+
+def migrate_mode(mode, log_path=None):
+    old = str(mode or "").strip().lower()
+    if old in MODES:
+        return old
+    known = old in MODE_MIGRATION
+    new = MODE_MIGRATION.get(old, "mixed")
+    if log_path:
+        line = "mode migration: %s -> %s" % (old if known else "unknown", new)
+        if known and new == "mixed":
+            line += " (mixed is the cheaper side)"
+        try:
+            lines = []
+            if os.path.isfile(log_path):
+                lines = open(log_path, encoding="utf-8").read().splitlines()
+            if not any(l.endswith(line) for l in lines):
+                os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
+                with open(log_path, "a", encoding="utf-8", newline="\n") as f:
+                    f.write(_stamp(time.time()) + " " + line + "\n")
+        except OSError:
+            pass
+    return new
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
@@ -42,19 +68,20 @@ def read_route(lab):
 
 
 def mode_from_lab(lab):
+    log = os.path.join(lab, "logs", "mode-migration.log")
     for name in MODE_FILES:
         d = _json(os.path.join(lab, "logs", name))
         mode = str(d.get("mode") or "").strip().lower()
         if mode:
-            return mode
+            return migrate_mode(mode, log)
     try:
         with open(os.path.join(lab, "logs", "router-mode.txt"), encoding="utf-8") as f:
             line = f.readline().strip()
         if line:
-            return line[:40].lower()
+            return migrate_mode(line[:40], log)
     except OSError:
         pass
-    return "plan"
+    return migrate_mode("", log)
 
 
 def governor(view, project, now, func=None):
@@ -66,7 +93,7 @@ def governor(view, project, now, func=None):
     d = (func or budget_governor.decision)(state, project, now)
     reset = limit.get("resets_at") if str(limit.get("state") or "").lower() == "hit" else None
     detail = "weekly_used_pct=%s block_pct=%s action=%s" % (d.get("weekly_used_pct"), d.get("block_pct"), d.get("action"))
-    return str(d.get("mode") or "plan").lower(), str(d.get("reason") or ""), reset, detail
+    return str(d.get("mode") or MODES[0]).lower(), str(d.get("reason") or ""), reset, detail
 
 
 def _busy(lab, assignments_path):
@@ -141,16 +168,14 @@ def current_route(lab, worker, pkg=None, now=None, health_path=None, tiers_path=
             detail = "%s reason=%s" % (detail, str(gov_reason).replace("|", "/"))
         raw_mode = mode_from_lab(lab)
         if raw_mode == "free":
-            mode, budget_mode = "free", "free"
+            mode, free = "free", True
+        elif raw_mode == "mixed":
+            mode, free = "mixed", True
         elif gov_mode == "free":
-            mode, budget_mode = "free", "free"
-        elif raw_mode in ("auto", "safe", "hybrid"):
-            mode, budget_mode = "hybrid", "plan"
-        elif raw_mode in ("plan", "paid"):
-            mode, budget_mode = "paid", "plan"
+            mode, free = "free", True
         else:
-            mode, budget_mode = "hybrid", "plan"
-        free = budget_mode != "plan"
+            mode, free = "paid", False
+        budget_mode = "free" if free else "paid"
 
         health = router_select.load_health(health_path) if health_path else model_health.load()
         if free:

@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Turns the kit-settings 'routing' keys into the payload of the router POST /router/settings (T-098).
 
-Pure: no network, no file writes. The router accepts: mode (auto/plan/free/safe/paid), free_accept_edits (bool),
+Pure: no network, no file writes. The router accepts: mode (paid/mixed/free), free_accept_edits (bool),
 spread (bool), safety_check ("short" | "full") and chain (list of str).
 safety_check mapping (the router has no 'off'): short -> short; off and mixed-safe -> full (the safety check is
-not shrunk; mixed-safe routing itself is the 'safe' mode, set through routing.mode).
+not shrunk; mixed routing itself is set through routing.mode).
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit_config  # noqa: E402
+from model_route import migrate_mode  # noqa: E402
 
 _SAFETY_TO_ROUTER = {"off": "full", "short": "short", "mixed-safe": "full"}
 
@@ -27,6 +28,7 @@ def build_payload(routing):
         if "routing." + k in bad:
             v = d[k]
         out[k] = list(v) if k == "chain" else v
+    out["mode"] = migrate_mode(out["mode"])
     out["safety_check"] = _SAFETY_TO_ROUTER[out["safety_check"]]
     return out
 

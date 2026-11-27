@@ -142,7 +142,8 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
   <div class="md-row"><div class="md-t"><b>Free models</b><span>Router on or off.</span></div><label class="md-sw"><input type="checkbox" id="enabled"><i></i></label></div>
   <div class="md-row"><div class="md-t"><b>Spread the load</b><span>Working providers take turns.</span></div><label class="md-sw"><input type="checkbox" id="spread"><i></i></label></div>
   <div class="md-row"><div class="md-t"><b>Accept edits (Free only)</b><span>No safety checks, but asks before unlisted commands.</span></div><label class="md-sw"><input type="checkbox" id="acceptEdits"><i></i></label></div>
-  <div class="md-row" style="flex-wrap:wrap"><div class="md-t"><b>How Cod works</b><span id="modeHelp"></span></div><div class="md-seg" id="def"><button data-v="free" title="Free models only: the plan is never used">Free</button><button data-v="paid" title="Your Claude plan only">Paid (plan)</button><button data-v="mixed" title="Plan first, then free models at the limit">Mixed (plan then free)</button><button data-v="safe" title="Work on free models, only the safety check uses your plan" style="font-size:10px;opacity:.8">Safe</button></div><span class="md-note" id="modeRemoteNote">Remote Control needs a plan login (Auto/Safe/Paid keep it; Free does not); --plan bypasses the router.</span></div>
+  <div class="md-row" style="flex-wrap:wrap"><div class="md-t"><b>How Cod works</b><span id="modeHelp"></span></div><div class="md-seg" id="def"><button data-v="free" title="Free models only: the plan is never used">Free</button><button data-v="paid" title="Work on the paid plan; when the weekly budget passes the limit the router switches to free by itself">Paid</button><button data-v="mixed" title="The work goes to free models; the paid plan is used only for the safety check while login and budget allow, otherwise a local verdict">Mixed</button></div><span class="md-note" id="modeRemoteNote">Remote Control needs a plan login (Paid/Mixed keep it; Free does not); Paid still uses the router.</span>
+</div>
   <div class="md-row" style="flex-wrap:wrap"><div class="md-t"><b>Safety check</b><span>Short: your messages + recent steps only.</span></div><div class="md-seg" id="safe"><button data-v="short">Short</button><button data-v="full">Full</button></div></div>
   <div class="md-msg" id="msg"></div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px"><button class="md-fold" id="provFold" aria-expanded="true" aria-controls="provBody"><span class="md-caret">&#9662;</span><h2 style="margin:0">Providers and keys</h2></button><button class="md-btn md-pri" id="testKeys">Test keys</button></div><div id="provBody"><div class="md-msg" id="testMsg"></div><div id="provs"></div><div id="healthTbl" class="md-note"></div>
@@ -165,7 +166,7 @@ function post(path,body){return fetch(R+path,{method:"POST",headers:{"Content-Ty
 function say(t){$("msg").textContent=t;setTimeout(function(){if($("msg").textContent===t)$("msg").textContent=""},4000)}
 function setSettings(b){busy=true;post("/router/settings",b).then(function(){say("Saved.");busy=false;load()}).catch(function(){say("The router did not answer.");busy=false})}
 $("enabled").onchange=function(){setSettings({enabled:this.checked})};
-var HELP={auto:"Plan first, free models at the limit (same session).",plan:"Paid: Claude plan only, no router.",paid:"Paid: Claude plan only, no router.",free:"Free models only: the plan is never used.",safe:"Safe: all work on free models, only the short safety check of each action goes to your plan. Keeps your login, so Cod is never blocked."};
+var HELP={paid:"Paid: work on your Claude plan; when the weekly budget passes the limit the router switches to free by itself.",mixed:"Mixed: work goes to free models; the paid plan is used only for the safety check while login and budget allow, otherwise a local verdict.",free:"Free: free models only; your plan is never used."};
 Array.prototype.forEach.call(document.querySelectorAll("#def button"),function(b){b.onclick=function(){busy=true;khSetMode(R,b.dataset.v,fetch).then(function(x){say(x.ok?"Saved.":"Mode not changed: "+x.error);busy=false;load()})}});
 Array.prototype.forEach.call(document.querySelectorAll("#safe button"),function(b){b.onclick=function(){setSettings({safety_check:b.dataset.v})}});
 $("acceptEdits").onchange=function(){setSettings({free_accept_edits:this.checked})};
@@ -233,8 +234,8 @@ function load(){fetch(R+"/router/state").then(function(r){return r.json()}).then
       $("spread").checked=st.settings.spread!==false;
       Array.prototype.forEach.call(document.querySelectorAll("#safe button"),function(b){b.classList.toggle("md-on",b.dataset.v===(st.settings.safety_check||"short"))});
       $("modeHelp").textContent=(HELP[st.settings.mode]||"")+" Applies to the next request."}
-    if(st.plan&&st.plan.login_seen===false&&st.settings.mode==="auto"){$("stat").textContent="Your Claude plan login does not reach the router: in this mode the work is going to free models.";$("dot").className="md-dot md-bad"}
-    else if(st.plan&&!st.plan.available&&st.settings.mode==="auto"){$("stat").textContent="Your plan is paused ("+st.plan.why+"): free models are working, Claude is tried again in "+Math.ceil(st.plan.resume_in/60)+" min."}
+    if(st.plan&&st.plan.login_seen===false&&(st.settings.mode==="paid"||st.settings.mode==="mixed")){$("stat").textContent="Your Claude plan login does not reach the router: Paid work stops at the limit and Mixed safety checks use a local verdict.";$("dot").className="md-dot md-bad"}
+    else if(st.plan&&!st.plan.available&&(st.settings.mode==="paid"||st.settings.mode==="mixed")){$("stat").textContent="Your plan is paused ("+st.plan.why+"): Paid switches to free at the budget limit, Mixed uses a local safety verdict; Claude is tried again in "+Math.ceil(st.plan.resume_in/60)+" min."}
     renderProviders(st.providers||[]);renderAvail(st.providers||[]);var LN=st.learned;if(LN&&LN.tried&&$("avail")){$("avail").innerHTML+=' <span class="md-chip" title="free-provider models the router has tried and how many answered; about 1 request in 20 goes to a model never tried">learned: <i>'+LN.answering+'</i> answering of <i>'+LN.tried+'</i> tried (free providers only)</span>&nbsp;<a class="md-chip" href="#" id="histLink">history</a>';var HL=$("histLink");if(HL)HL.onclick=function(ev){ev.preventDefault();fetch(R+"/router/history?weeks=4",{method:"POST",headers:{"X-Router-Action":"1","Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json()}).then(function(d){if(!d||!d.text)return;var h=$("hist");if(!h){h=document.createElement("pre");h.id="hist";h.style.cssText="white-space:pre-wrap;overflow:auto;max-height:300px;margin-top:6px";$("avail").appendChild(h)}h.innerHTML=d.text}).catch(function(){})};}renderModels(st);
     var Z=st.sizes;if(Z){var T=Z.system+Z.tools+Z.messages||1,pc=function(v){return Math.round(100*v/T)+"%"},cut=function(a,b){return "−"+Math.round(100-100*b/Math.max(1,a))+"%"};
       $("sizes").className="";var TT=(st.models||[]).reduce(function(a,m){return a+m.input+m.output},0),TR=(st.models||[]).reduce(function(a,m){return a+m.requests},0);
@@ -245,7 +246,7 @@ function load(){fetch(R+"/router/state").then(function(r){return r.json()}).then
         '<div class="md-box md-tile pc"><b>'+pc(Z.system)+'</b><span>instructions</span></div><div class="md-box md-tile pc"><b>'+pc(Z.tools)+'</b><span>tools ('+Z.n_tools+')</span></div>'+
         '<div class="md-box md-tile pc"><b>'+pc(Z.messages)+'</b><span>conversation</span></div></div>';
       var L=[],SD=Z.side,SF=st.safety,TH=st.trim;
-      if(SD)L.push('Safety checks of auto mode: <b>'+SD.requests+'</b>, ~'+fmt(SD.avg)+' tokens each'+(SF&&SF.checks?' (session text '+cut(SF.chars_before,SF.chars_after)+')':'')+', not in the tiles');
+      if(SD)L.push('Safety checks: <b>'+SD.requests+'</b>, ~'+fmt(SD.avg)+' tokens each'+(SF&&SF.checks?' (session text '+cut(SF.chars_before,SF.chars_after)+')':'')+', not in the tiles');
       if(TH&&TH.requests)L.push('Old tool results cleared: <b>'+TH.requests+'</b> conversations, '+cut(TH.chars_before,TH.chars_after));
       if(L.length)$("sizes").innerHTML+='<div class="md-shape">'+L.join(' · ')+'</div>'}
     renderErrors(st.errors||[])})
@@ -531,9 +532,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
    Numbers come from the router (GET /router/state, models of the last 72 h); per-task numbers are the change of those totals while the task is In progress
    and are measured only while a console page is open. Paid tokens include cache reads (the router counts them as input). */
 /*kh-mode:begin*/
-var KH_UI2R={free:"free",paid:"paid",mixed:"auto",safe:"safe"};
+var KH_UI2R={free:"free",paid:"paid",mixed:"mixed"};
 function khModeToRouter(ui){return Object.prototype.hasOwnProperty.call(KH_UI2R,ui)?KH_UI2R[ui]:null;}
-function khModeToUi(m){return m==="free"?"free":m==="auto"?"mixed":(m==="paid"||m==="plan")?"paid":m==="safe"?"safe":null;}
+function khModeToUi(m){return m==="free"?"free":m==="mixed"?"mixed":m==="paid"?"paid":null;}
 function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promise.resolve({ok:false,error:"Unknown mode"});
   return fetchFn(base+"/router/settings",{method:"POST",headers:{"Content-Type":"application/json","X-Router-Action":"1"},body:JSON.stringify({mode:m})}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||(j&&j.error))return {ok:false,error:String((j&&j.error)||("HTTP "+r.status))};return {ok:true,mode:m};});}).catch(function(){return {ok:false,error:"The router did not answer."};});}
 /*kh-mode:end*/
@@ -544,7 +545,7 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
   function load(){try{return JSON.parse(localStorage.getItem(K))||{};}catch(e){return {};}}
   function save(o){try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}}
   var box=document.createElement("div");box.id="khRoute";box.className="khr";
-  box.innerHTML='<span class="khp" id="khPaid"><span class="d"></span>PAID <b id="khPaidN">0</b></span><span class="khp" id="khFree"><span class="d"></span>FREE <b id="khFreeN">0</b></span><span class="khm" id="khMode">router: reading&hellip;</span><span class="khm" id="khCurrent">route: reading&hellip;</span><span class="khs" id="khSeg"><button type="button" data-v="free" title="Free models only">Free</button><button type="button" data-v="paid" title="Your Claude plan only">Paid</button><button type="button" data-v="mixed" title="Plan first, then free">Mixed</button><button type="button" data-v="safe" title="Free work, plan safety checks" style="font-size:10px;opacity:.8">Safe</button></span><span class="khrnote" id="khRemote" style="font-size:10px;color:var(--dim)">Remote Control needs a plan login (Auto/Safe/Paid keep it; Free does not); --plan bypasses the router.</span><span id="khSince"></span><button type="button" id="khReset" title="Start the count again from now">&#8634; restart count</button>';
+  box.innerHTML='<span class="khp" id="khPaid"><span class="d"></span>PAID <b id="khPaidN">0</b></span><span class="khp" id="khFree"><span class="d"></span>FREE <b id="khFreeN">0</b></span><span class="khm" id="khMode">router: reading&hellip;</span><span class="khm" id="khCurrent">route: reading&hellip;</span><span class="khs" id="khSeg"><button type="button" data-v="free" title="Free models only">Free</button><button type="button" data-v="paid" title="Work on the paid plan">Paid</button><button type="button" data-v="mixed" title="Free work, paid safety checks">Mixed</button></span><span class="khrnote" id="khRemote" style="font-size:10px;color:var(--dim)">Remote Control needs a plan login (Paid/Mixed keep it; Free does not); Paid still uses the router.</span><span id="khSince"></span><button type="button" id="khReset" title="Start the count again from now">&#8634; restart count</button>';
   /* kit-header-unify: the route strip always sits right under the island strip (kitHead), which sits right under the header.
      It waits for kitHead (up to 10 s) instead of jumping to the top of the page when it is not built yet. */
   var rTries=0;
@@ -591,8 +592,8 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
     var mode=(S.settings&&S.settings.mode)||"?",L=S.last||{},live=L.at&&(Date.now()/1000-L.at)<90,paid=L.provider==="claude-plan";
     pd.className="khp"+(live&&paid?" live":"");fr.className="khp"+(live&&!paid?" live":"");
     if(mode==="free"){m.className="khm free";m.textContent="mode: FREE only";}
-    else if(mode==="auto"){m.className="khm mixed";m.textContent="mode: MIXED (paid first, then free)";}
-    else if(mode==="plan"){m.className="khm paid";m.textContent="mode: PAID only (router not in the path)";}else if(mode==="safe"){m.className="khm mixed";m.textContent="mode: SAFE (free work, plan checks)";}
+    else if(mode==="mixed"){m.className="khm mixed";m.textContent="mode: MIXED (free, paid for checks)";}
+    else if(mode==="paid"){m.className="khm paid";m.textContent="mode: PAID only (router not in the path)";}
     else{m.className="khm";m.textContent="mode: "+mode;}
     var u=khModeToUi(mode);Array.prototype.forEach.call(document.querySelectorAll("#khSeg button"),function(b){b.className=b.getAttribute("data-v")===u?"on":"";});
     CUR=cur;o.last=cur;tasks(o,cur);save(o);
@@ -784,7 +785,7 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
   var TIER="agents.tier_by_task_kind.";
   var OWNER="budget.weekly_used_pct";
   var ENUM={
-    "routing.mode":["auto","plan","free","safe","paid"],
+    "routing.mode":["paid","mixed","free"],
     "routing.safety_check":["off","short","mixed-safe"],
     "routing.free_accept_edits":["false","true"],
     "routing.spread":["false","true"],
