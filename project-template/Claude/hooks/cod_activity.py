@@ -50,6 +50,19 @@ def _is_opencode(path):
     return False
 
 
+def worker_of(lab, pkg):
+    """Which worker produced this call: an explicit env marker, else the running package's header."""
+    for k in ("UEFN_WORKER", "COD_WORKER", "CLAUDE_WORKER"):
+        v = (os.environ.get(k) or "").strip().lower()
+        if v in ("cod", "opencode"):
+            return v
+    if pkg:
+        path = os.path.join(lab, "relay", "running", pkg + ".md")
+        if os.path.isfile(path):
+            return "opencode" if _is_opencode(path) else "cod"
+    return "cod"
+
+
 def package_id(lab):
     for k in ("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID"):
         if os.environ.get(k):
@@ -101,8 +114,10 @@ def build_row(p, lab, now=None):
         msg = text_of(p.get("message"))
         if "permission" in msg.lower():
             reason = msg
+    pkg = package_id(lab)
     row = {"time": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now)), "ts": int(now), "event": ev, "tool": tool,
-           "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": package_id(lab)}
+           "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": pkg,
+           "worker": worker_of(lab, pkg)}
     # which sub-agent / skill was used, so the Architecture page can show them live
     ti = p.get("tool_input") if isinstance(p.get("tool_input"), dict) else {}
     if ev == "PostToolUse" and tool in ("Task", "Agent") and ti.get("subagent_type"):
@@ -153,11 +168,15 @@ def kit_commit(pkg):
 
 
 def renew_leases(lab, row):
-    """T-234: a tool call is progress. Move the cursor of every Cod package in running/ (adopt the ones without a lease), so the
-    queue keeper (tools/watchdog.py) sees a live lease. Stop/Notification events are not progress. Never raises."""
+    """A tool call is progress for its own worker: Cod packages renew their leases, OpenCode renews the oc-wake cursor.
+    Stop/Notification events are not progress. Never raises."""
     try:
         if relay_lease and row.get("event") in ("PostToolUse", "PostToolUseFailure"):
-            relay_lease.renew_running(lab, "cod", commit=kit_commit(row.get("pkg", "")) or None)
+            commit = kit_commit(row.get("pkg", "")) or None
+            if row.get("worker") == "opencode":
+                relay_lease.renew(lab, "oc-wake", worker="opencode", commit=commit)
+            else:
+                relay_lease.renew_running(lab, "cod", commit=commit)
     except Exception:
         pass
 

@@ -594,10 +594,10 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
             inbox = [n for n in list_pkgs(os.path.join(lab, "relay", "inbox")) if pkg_worker(os.path.join(lab, "relay", "inbox", n)) == "opencode"]
             if not inbox:
                 return "replaced frozen opencode wake pid %s; no package left to restart" % reg.get("pid")
-    hb = mtime(os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md"))
-    age = (now - hb) / 60.0 if hb else 9999.0
-    # T-270: OpenCode freshness comes only from HEARTBEAT-opencode.md. A heartbeat older than 10 min
-    # with startable packages and no live pid restarts it; a cursor that is still moving was already kept above.
+    moved = float((reg.get("cursor") or {}).get("moved_at", reg.get("started_at", 0)) or 0) if reg else 0.0
+    age = (now - moved) / 60.0 if moved else 9999.0
+    # C2: OpenCode freshness comes only from the oc-wake lease cursor, renewed by the activity hook.
+    # HEARTBEAT-opencode.md is for the console; it never restarts a live worker.
     if not brief:
         if age < OC_STALE_HB_MIN:
             return ""
@@ -613,7 +613,7 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
     if dry_run:
         argv = [tok.replace("{do}", prompt) for tok in shlex.split(oc_cmd)]
         prefix = "would replace frozen opencode and wake" if brief else "would wake"
-        return "%s opencode (%d waiting, heartbeat %d min old)" % (prefix, len(inbox), min(int(age), 9999))
+        return "%s opencode (%d waiting, wake cursor %d min old)" % (prefix, len(inbox), min(int(age), 9999))
     hp = health_path or os.path.join(lab, "logs", "model-health.json")
     if hp and not os.path.isfile(hp):
         hp = None

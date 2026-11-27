@@ -130,5 +130,39 @@ rl.claim(lab, "100-t-001-stuck.md", "cod", pid=1, now=NOW - 3 * 3600)
 moves, problems = O.carry_over_stale(lab, os.path.join(lab, "no-repo"), rows, ["P0-R1", "P0-R2"], NOW, None, True)
 check("orchestrate: a dead lease falls back to the old 2 h rule", len(moves) == 1, str((moves, problems)))
 
+# 8. C2: an OpenCode tool call renews the wake lease and names its worker in the activity row
+lab = mklab()
+pkg(lab, "running", "348-oc.md", worker="opencode")
+env = dict(os.environ, UEFN_LAB=lab, UEFN_COD_SAY="0", UEFN_WORKER="opencode")
+payload = json.dumps({"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_response": {}})
+for _ in range(2):
+    subprocess.run([sys.executable, os.path.join(HOOKS, "cod_activity.py")], input=payload, text=True, env=env, timeout=30)
+wake = rl.read_lease(lab, "oc-wake")
+check("C2 hook: oc-wake cursor advanced twice", wake.get("cursor", {}).get("calls") == 2, str(wake))
+rowpath = os.path.join(lab, "logs", "cod-activity.jsonl")
+row = json.loads(open(rowpath, encoding="utf-8").read().splitlines()[-1])
+check("C2 hook: activity row names the worker", row.get("worker") == "opencode", str(row))
+check("C2 hook: OpenCode call does not renew Cod packages", rl.read_lease(lab, "348-oc.md") == {}, str(rl.read_lease(lab, "348-oc.md")))
+
+# 9. C2: wake freshness comes from the lease cursor, not the heartbeat file
+lab = mklab()
+pkg(lab, "inbox", "349-oc.md", worker="opencode")
+hb = os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md")
+with open(hb, "w", newline="\n") as f:
+    f.write("state: idle\nlast_poll: now\n")
+W.save_oc_registry(lab, {}, {"worker": "opencode", "pid": os.getpid(), "cursor": {"moved_at": NOW - 60}})
+r = W.wake_opencode(lab, NOW, {}, PY + " -c pass", 5, True)
+check("C2 wake: a moving cursor keeps the live wake", r == "", r)
+W.save_oc_registry(lab, {}, {"worker": "opencode", "pid": os.getpid(), "cursor": {"moved_at": NOW - 1500}})
+r = W.wake_opencode(lab, NOW, {}, PY + " -c pass", 5, True)
+check("C2 wake: a frozen cursor is replaced", "would replace frozen" in r, r)
+lab3 = mklab()
+pkg(lab3, "inbox", "350-oc.md", worker="opencode")
+hb3 = os.path.join(lab3, "relay", "outbox", "HEARTBEAT-opencode.md")
+with open(hb3, "w", newline="\n") as f:
+    f.write("state: idle\nlast_poll: now\n")
+r = W.wake_opencode(lab3, NOW, {}, PY + " -c pass", 5, True)
+check("C2 wake: a fresh heartbeat alone never blocks a wake", "would wake" in r, r)
+
 print("test_watchdog_lease: %s" % ("FAIL " + ", ".join(fails) if fails else "ok"))
 sys.exit(1 if fails else 0)

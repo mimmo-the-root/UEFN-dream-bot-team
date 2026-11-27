@@ -207,7 +207,7 @@ for n_ in ("agent-console-session.json", "agent-console-tokens.json"):
 watchdog(lab, m)
 assert wait_marker(m) and open(m).read() == "mcp job", "run ended 4 min ago: the next package must start: " + log(lab)
 
-# 12-15. OpenCode is woken the same way: packages for it wait in inbox, its heartbeat is stale -> one non-interactive `opencode run`
+# 12-15. OpenCode is woken the same way: packages for it wait in inbox, its wake cursor is stale -> one non-interactive `opencode run`
 def oc_pkg(lab, name="352-t-194.md"):
     open(os.path.join(lab, "relay", "inbox", name), "w").write("id: x\nworker: opencode\nneeds_mcp: no\ndo: oc job\n")
 
@@ -215,6 +215,15 @@ def oc_pkg(lab, name="352-t-194.md"):
 def oc_heartbeat(lab, minutes):
     hb = os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md")
     open(hb, "w").write("state: idle\nlast_poll: 2026-11-25 15:47:44\n"); old(hb, minutes)
+
+
+def oc_cursor(lab, minutes):
+    d = os.path.join(lab, "relay", "lease")
+    os.makedirs(d, exist_ok=True)
+    moved = time.time() - minutes * 60
+    json.dump({"worker": "opencode", "pid": 99999991, "session": "s", "log": "", "started_at": moved,
+               "cursor": {"calls": 1, "commit": "", "moved_at": moved}, "state": "running"},
+              open(os.path.join(d, "oc-wake.json"), "w", newline="\n"))
 
 
 def watchdog_oc(lab, marker):
@@ -225,7 +234,7 @@ def watchdog_oc(lab, marker):
 
 
 lab = mklab(); m = os.path.join(lab, "oc.txt")
-oc_pkg(lab); oc_heartbeat(lab, 25)
+oc_pkg(lab); oc_cursor(lab, 25)
 watchdog_oc(lab, m)
 assert wait_marker(m) and "OPENCODE-WORKER" in open(m).read(), "OpenCode asleep with work in inbox must be woken: " + log(lab)
 assert "woke opencode" in log(lab), log(lab)
@@ -234,9 +243,9 @@ os.remove(m); watchdog_oc(lab, m); time.sleep(0.5)
 assert not os.path.exists(m), "second wake right after the first (start guard)"
 
 lab = mklab(); m = os.path.join(lab, "oc2.txt")
-oc_pkg(lab); oc_heartbeat(lab, 2)
+oc_pkg(lab); oc_cursor(lab, 2)
 watchdog_oc(lab, m); time.sleep(0.5)
-assert not os.path.exists(m), "OpenCode with a fresh heartbeat must not be woken"
+assert not os.path.exists(m), "OpenCode with a moving wake cursor must not be woken"
 
 lab = mklab(); m = os.path.join(lab, "oc3.txt")
 pkg(lab, "inbox", "353-t-198-a.md"); oc_heartbeat(lab, 25)
