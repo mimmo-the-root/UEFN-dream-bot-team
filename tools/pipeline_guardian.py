@@ -309,36 +309,30 @@ def check_stall(lab, cycle, results, now=None, logger=None):
 
 
 def acquire_lock(lab):
+    """Exclusive fail-closed lock: returns True only if no lock exists or our own pid holds it.
+    If another process holds the lock (alive or dead), FAIL - do not reclaim stale locks."""
     path = lock_path(lab)
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
     except OSError:
         return False
-    for _ in range(2):
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        return False  # fail-closed: never reclaim another process's lock
+    except OSError:
+        return False
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"pid": os.getpid(), "time": datetime.datetime.now().isoformat(timespec="seconds")}, f)
+            f.write("\n")
+    except OSError:
         try:
-            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            if pid_alive(read_lock(lab).get("pid")):
-                return False
-            try:
-                os.remove(path)
-            except OSError:
-                return False
-            continue
+            os.remove(path)
         except OSError:
-            return False
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
-                json.dump({"pid": os.getpid(), "time": datetime.datetime.now().isoformat(timespec="seconds")}, f)
-                f.write("\n")
-        except OSError:
-            try:
-                os.remove(path)
-            except OSError:
-                pass
-            return False
-        return True
-    return False
+            pass
+        return False
+    return True
 
 
 def release_lock(lab):
@@ -601,6 +595,8 @@ def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, cl
                 results = []
                 append_log(lab, "cycle %d error: %s" % (cycle, type(e).__name__))
             stall = check_stall(lab, cycle, results, now=clock(), logger=lambda m: append_log(lab, m))
+            # C4: one watchdog log line per cycle
+            append_log(lab, "cycle %d | watchdog: guardian cycle ran %d step(s)" % (cycle, len(results)))
             heartbeat = {"pid": os.getpid(), "cycle": cycle, "interval_min": interval,
                          "status": "idle", "steps": results}
             if stall:
