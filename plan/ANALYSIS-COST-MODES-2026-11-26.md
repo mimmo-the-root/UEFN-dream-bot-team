@@ -1,133 +1,132 @@
-# Analisi sovrapposizione modalità di costo (T-283)
+# Analysis: cost modes (paid / hybrid / free / safe)
 
-Data: 2026-11-27
-Autore: Cod (analisi di sola lettura, nessuna modifica al kit)
+`pkg-481 / T-283` · OpenCode · 2026-11-26
 
----
+## Scope and method
 
-## Mappa del codice: dove ogni modalità viene letta/scritta
+- Analysis only: no `tools/`, `hooks/`, `config/`, `tests/`, `docs/`, `README`, or other kit file changed.
+- Code read: mode definitions, kit settings, router settings sync, watchdog route call, budget governor/read/decide, model route/select, router HTTP dispatch, console pages, CLI helpers, docs.
+- Route dry runs: isolated copy of the route modules outside the worktree; no lab file or kit file used for the test was modified. `require_cli=False` so local executable availability cannot mask mode semantics.
+- Dry-run inputs: healthy `groq/g-fast` (free) and `plan/claude-plan` (paid); no budget thresholds configured, so the governor's legacy fallback is `warn_pct = throttle_pct = block_pct = 50`.
+- Truth-table states: `low` = `weekly_used_pct 10`; `high` = `98` (block threshold hit); `hit` = `LIMIT.json` state `hit` with a future reset. `T2`/`T3` are declared package tiers.
 
-| File/Funzione | Modalità lette | Modalità scritte | Note |
+## Code map — every place a cost mode is read or written
+
+| Where | Read / write | Modes understood | Role |
 |---|---|---|---|
-| `tools/model_route.py` | `free`, `hybrid`, `safe`, `auto`, `plan` | `mode` (free/hybrid/paid/plan), `budget_mode` (free/plan) | Logica principale di routing (linee 142-165) |
-| `tools/budget_governor.py` | `plan`, `free` | `mode` (free/plan) | Solo due stati: `free` o `plan` (linee 110-155) |
-| `tools/router_select.py` | `plan`, `free` | `budget_mode` passato a `select_model` | Filtra per `plan` (a pagamento) o `free` |
-| `tools/model_keeper.py` | `paid` vs `free` | `is_free()` restituisce bool | `is_free()` usa `model_catalog.is_free()` + lista `paid_ids` |
-| `tools/watchdog.py` | `paid`, `free`, `plan` | `paid:claude/default` nel log | Logica `wake_opencode` legge `route.mode` |
-| `tools/model_route.py` | `free`, `hybrid`, `safe`, `auto`, `plan` | `mode` + `budget_mode` | Logica principale decisione (righe 142-165) |
-| Console HTML (`agent-console-*.html`) | `auto`, `plan`, `free`, `safe`, `paid` | Display `mode` in UI | 5 valori visualizzati: `auto`, `plan`, `free`, `safe`, `paid` |
-| `tools/model_route.py:mode_from_lab()` | Legge da `router-mode.txt`, `MODE_FILES` | Ritorna stringa mode | Default "plan" |
+| `tools/kit_config.py:28,45,53,166-215` | Writes/validates `Claude/config/kit-settings.json` | `auto`, `plan`, `free`, `safe`, `paid` | `routing.mode` default `auto`; `budget.weekly_used_pct` is owner-only and never written by the kit. |
+| `project-template/Claude/hooks/agent-console-server.py:862-921` | Reads/writes kit settings via `/config` | Leaves validation to `kit_config.py` | Rejects writes to `budget.weekly_used_pct`; no mode logic of its own. |
+| `tools/router_settings_sync.py:18-42` | Reads kit settings, builds `POST /router/settings` payload | Same five; `safety_check` mapped `off→full`, `short→short`, `mixed-safe→full` | Invalid values fall back to defaults; no file writes. |
+| `user-level-hooks/dream_router.py:157-161,326-338` | Reads router home `routing.json` | `auto`, `plan`, `free`, `safe`, `paid` | `settings()`; unknown mode falls back to `auto`; legacy `default: free` still recognized. |
+| `user-level-hooks/dream_router.py:1943-2010` | Writes Claude Code settings/env | Same five | `free` uses placeholder token; `auto`/`safe`/`paid` keep the plan login; `plan` blanks router env (direct path). |
+| `user-level-hooks/dream_router.py:2343-2380` | Writes router home `routing.json` | Same five | `POST /router/settings` and `POST /router/mode`; unknown mode rejected; `GET /router/mode` reads. |
+| `user-level-hooks/dream_router.py:2444-2470` | Reads current mode per request | Same five | `safe` = free work + plan safety check while login/budget allow, else local verdict; `paid` = plan only, 401 without login; `auto`/`plan` = plan first, free at limit; `free` = free only. |
+| `user-level-hooks/dream_router.py:2057-2069` | Reads router home `budget_state.json` | Budget only (`plan`/`free`) | `budget_allows_plan()`; missing file or error means plan allowed. |
+| `user-level-hooks/dream_router.py:310-323` | Reads `lab/logs/current-route.json` | Display only | Console "route" line; falls back to router settings when no route decision exists. |
+| `tools/model_route.py:26-44,133-214` | Reads `lab/logs/routing.json`, `router-mode.json`, `router-state.json`, `router-mode.txt`; writes `lab/logs/current-route.json` | `auto`, `safe`, `hybrid`, `free`, `plan`, `paid`, unknown | Single watchdog decision point. Maps `auto|safe|hybrid|unknown → hybrid`, `plan|paid → paid`, `free → free`; governor `free` overrides everything except explicit `free`. |
+| `tools/budget_governor.py:55-73,110-159,167-222` | Reads kit settings + `LIMIT.json`/`budget.json`; writes `plan`/`free` into a `routing.json` only when already `plan`/`free` | `plan`, `free` only | Decision order: limit hit, release budget, `block_pct`, `throttle_pct`, `warn_pct`. Remembers `governor.prev_mode` on flip; leaves `auto`/`safe`/`hybrid` alone. |
+| `tools/budget_read.py:5,34-47` | Reads `Claude/relay/outbox/budget.json` and `LIMIT.json` | Budget state | `weekly_used_pct` is read only; owner-written by hand. |
+| `tools/budget_decide.py:5,32-34` | Computes legacy decision | Budget only | `free` on limit hit or `weekly_used_pct >= 50`; not called by `model_route.py` (test enforces one decision point). |
+| `tools/router_select.py` | Receives `budget_mode` from `model_route.py` | No mode names | Picks free/paid provider by tier, health, assignments and `budget_mode`; emits `plan/claude-plan` for paid tier. |
+| `tools/watchdog.py` | Calls `model_route.current_route()` for `cod` and `opencode`; writes `LIMIT.json` | Passes worker name only | Worker does not select the model; route output is logged and used as the CLI command. |
+| `tools/remote_control_check.py:5,17-27` | Checks a mode name or env | `free`, `paid`, `auto`, `safe`, `plan` | Reports whether the plan login survives; `free` does not. |
+| `tools/mode_cost.py:2,96-140` | Reads usage ledgers | No mode names | Reports paid/free token totals, not mode behavior. |
+| `project-template/Claude/hooks/agent-console-models.html:533-547`; `agent-console-docs.html:2618-2645` | Reads router state, writes `POST /router/settings` | UI: `free`, `paid`, `mixed`, `safe` | `mixed→auto`, `paid→paid`, `safe→safe`, `free→free`; router `auto` shown as Mixed, `plan` also shown as Paid. |
+| `user-level-hooks/cod.cmd:7-18` | Session-only flags | `--auto`, `--plan`, `--free`, `--safe` | Writes a temporary `claude --settings` file; does not change the saved mode. |
+| `docs/HOW-TO-HYBRID.md:8-34`; `docs/manual/free-models.md`; `docs/MCP-OPEN-TESTS.md:42` | Documentation | Free, Paid, Mixed (safe), auto, plan | Owner-facing description; `docs/HOW-TO-HYBRID.md` already calls `safe` "Mixed (safe)". |
 
----
+`hybrid` appears only in `tools/model_route.py:147,148,152`. It is not accepted by `kit_config.py`, not in `dream_router.MODES`, not in the console, not in `cod.cmd`, and not documented as a choosable mode.
 
-## Tabella verità: modalità x budget / behavior
+## What the four requested modes really do
 
-| Modalità | Cosa fa nel codice | Input che cambiano outcome | Budget mode risultante | Stesso outcome di un'altra modalità? |
+| Mode | In `model_route.py` (watchdog CLI decision) | In `dream_router.py` (real HTTP path) | Inputs changing the outcome | Another mode gives the same outcome in every case? |
 |---|---|---|---|---|
-| **paid** | Router usa solo provider a pagamento (claude-plan); niente router, niente modelli gratuiti | `mode_from_lab() == "paid"` OPPURE `settings.mode == "paid"` | `plan` | **NO** - unica modalità che forza solo provider a pagamento |
-| **plan** | Router usa solo provider a pagamento (stesso di `paid`); sinonimo storico | `settings.mode == "plan"` | `plan` | **SÌ** - **identica a `paid`** in ogni caso (stesso branch nel codice) |
-| **free** | Router usa solo modelli gratuiti; salta provider a pagamento; budget_governor restituisce `free` | `mode == "free"` OPPURE governor returns `free` (block/throttle/budget) | `free` | **PARZIALE** - sovrapponibile a `budget_mode == "free"` da governor |
-| **hybrid** | Router prova prima modelli a pagamento, poi cade su gratuiti se budget/fallimento | `raw_mode == "auto"` OPPURE `("safe", "hybrid")` con budget OK | `plan` (se budget OK) o `free` (se block/throttle) | **SÌ** - outcome identico a `auto` |
-| **auto** | Alias di `hybrid` (stesso branch `raw_mode in ("auto", "safe", "hybrid")`) | `raw_mode == "auto"` | `plan` (se budget OK) o `free` | **SÌ** - identica a `hybrid` |
-| **safe** | Alias di `hybrid` (stesso branch) — nome ingannevole | `raw_mode == "safe"` | `plan` (se budget OK) o `free` | **SÌ** - identica a `hybrid`/`auto` |
+| `paid` | Output label `paid`, `budget_mode=plan`. With budget plan: T2 → free model, T3 → `plan/claude-plan`. With governor free: output `free`, T3 parked. | Router stays in path and forwards only to the paid plan; 401 without session login; never free models. | Session login, plan availability, governor (`budget_state.json`), package tier. | Same as `plan` and as `auto/safe/hybrid` in `model_route.py`; not same in the router (`plan` bypasses it, `auto/safe` allow free work). |
+| `hybrid` | Same as `auto`, `safe`, and unknown: output label `hybrid`, `budget_mode=plan`; route identical to `paid` for the same tier/budget. | Not a mode. Invalid value falls back to `auto`; `POST /router/mode` rejects it; console never sends it. | Same as `auto` after fallback. | Yes — in `model_route.py` it is identical to `auto`, `safe` and unknown in every tested case; as an input it is redundant everywhere. |
+| `free` | Output `free`, `budget_mode=free`; governor ignored. T2 → free model at every budget state; T3 → parked at every budget state. | Free models only; placeholder token; Remote Control unavailable. | Health/assignments of free providers; tier. | Same *route* as other modes when the governor says free, but not the same *policy*: explicit `free` can never return to plan after reset. |
+| `safe` | Output label `hybrid`, `budget_mode=plan`; route identical to `auto`, `hybrid`, `paid` for the same tier/budget. | Work goes to free models; only the safety check may use the plan while login and budget allow; otherwise a local verdict. | Session login, governor budget, whether the request is a safety check, free-provider health. | Same as `auto`/`hybrid` in `model_route.py`; not same in the router — `auto` sends the *work* to plan first, `safe` does not. |
 
----
+## Truth table — read-only `model_route` dry runs
 
-## Matrice di sovrapposizione (mode × outcome)
+Notation: `mode → route_tier provider/model`; `parked` means no provider/model and no CLI. Both worker rows are shown; they are identical apart from the `worker` label.
 
-| Modalità | Budget mode | Provider usati | Quando si attiva |
-|---|---|---|---|
-| `paid` | `plan` | Solo a pagamento | `mode == "paid"` |
-| `plan` | `plan` | Solo a pagamento | `mode == "plan"` |
-| `auto` | `plan` o `free` | Prima paid, poi free se budget/fallimento | `mode == "auto"` (default) |
-| `hybrid` | `plan` o `free` | Identico a `auto` | `mode == "hybrid"` |
-| `safe` | `plan` o `free` | Identico a `auto` | `mode == "safe"` |
-| `free` | `free` | Solo gratuiti | `mode == "free"` OPPURE governor → `free` |
-
----
-
-## Verdetti di sovrapposizione
-
-| Confronto | Verdetto | Dettaglio |
-|---|---|---|
-| `paid` vs `plan` | **IDENTICHE** | Stesso branch in `model_route.py:143-144`, stesso `budget_mode="plan"`, stessi provider. Due nomi per la stessa cosa. |
-| `auto` vs `hybrid` vs `safe` | **IDENTICHE** | Stesso branch `raw_mode in ("auto", "safe", "hybrid")` (riga 147). Stesso fallback logic. Tre nomi per la stessa cosa. |
-| `free` (modo esplicito) vs `free` (da governor) | **PARZIALE** | Stesso `budget_mode="free"` risultato, ma trigger diversi: esplicito vs governor (block/throttle/budget). Outcome identico. |
-| `free` (modo esplicito) vs `free` (governor block) | **PARZIALE** | Stesso outcome, trigger diverso. Il governor scrive `mode: "free"` nel risultato. |
-
-**Conclusione:** 6 nomi → **3 comportamenti distinti** reali:
-1. **Solo paid** (`paid`, `plan`) 
-2. **Hybrid con fallback** (`auto`, `hybrid`, `safe`)
-3. **Solo free** (`free` esplicito o da governor)
-
----
-
-## Mappa decisioni: chi decide cosa (file:function)
-
-| Decision point | File:funzione | Responsabile UNICO? | Note |
-|---|---|---|---|
-| Legge mode da lab/config | `model_route.py:mode_from_lab()` | **SÌ** - unico punto lettura | Legge `router-mode.txt`, `MODE_FILES`, default "plan" |
-| Decide mode + budget_mode | `model_route.py:current_route()` | **SÌ** - unico punto decisione | Logica righe 142-165 |
-| Budget decision (free/plan) | `budget_governor.decision()` | **SÌ** - unica autorità budget | Ritorna `mode: "free" \| "plan"` |
-| Filtra provider per price | `router_select.select_model()` | **SÌ** - unico filtro price | Usa `budget_mode` da governor |
-| `is_free()` check | `model_keeper.is_free()` | **SÌ** - unica definizione free | Usa `model_catalog.is_free()` + `paid_ids` |
-| Console display mode | `agent-console-*.html` (JS) | **NO** - solo display | 5 valori UI: `auto`, `plan`, `free`, `safe`, `paid` |
-
-**Problema:** La console espone 5 valori (`auto`, `plan`, `free`, `safe`, `paid`) ma il codice ne implementa solo 3. L'utente vede 5 opzioni, il codice ne gestisce 3.
-
----
-
-## Proposta set minimo (3 modalità)
-
-| Nuova modalità | Copre le vecchie | Comportamento |
-|---|---|---|
-| **paid** | `paid`, `plan` | Solo provider a pagamento (claude-plan), niente router |
-| **hybrid** | `auto`, `hybrid`, `safe` | Paid first, fallback a free su budget/fallimento |
-| **free** | `free` | Solo modelli gratuiti, router salta paid |
-
-**Cambi minimi:**
-1. `model_route.py`: ridurre a 3 branch (`paid`/`plan` → `paid`; `auto`/`hybrid`/`safe` → `hybrid`; `free` → `free`)
-2. Console HTML: ridurre dropdown a 3 valori (`paid`, `hybrid`, `free`)
-3. Docs: aggiornare terminologia
-4. `MODE_FILES`: accettare i 3 nomi + alias deprecati con warning
-
----
-
-## Score table (0-100 per area)
-
-| Area | Score | Note |
-|---|---|---|
-| Chiarezza naming | 40 | 6 nomi per 3 comportamenti; `paid`/`plan` identici; `auto`/`hybrid`/`safe` identici |
-| Separazione responsabilità | 85 | Punti decisionali ben separati (route, budget, keeper, router) |
-| Test coverage | 70 | `test_model_route.py` copre i casi base; mancano test per `safe`/`hybrid` equivalenza |
-| Documentazione | 50 | Console mostra 5 modalità, codice ne ha 3; docs non allineate |
-| Estendibilità | 75 | Architettura a singolo punto per decisione permette cambi facili |
-| **Overall** | **64/100** | **Principale problema: naming confusion** |
-
----
-
-## Proposte classificate per value/effort
-
-| # | Proposta | Value | Effort | Note |
+| Mode | Budget state | Worker | T2 route | T3 route |
 |---|---|---|---|---|
-| 1 | Rinominare `plan` → `paid` (deprecate `plan`) | 90 | 1 giorno | Impatto alto: elimina confusione `paid`/`plan` |
-| 2 | Unificare `auto`/`hybrid`/`safe` → `hybrid` | 85 | 1 giorno | Elimina 2 alias inutili |
-| 3 | Aggiornare console UI a 3 modalità | 80 | 0.5 giorni | UI allineata al codice |
-| 4 | Deprecare `safe` con warning log | 60 | 0.5 giorni | Migrazione soft |
-| 5 | Documentare 3 modalità reali in README/docs | 50 | 0.5 giorni | Allinea docs a realtà |
+| paid | low | cod | paid → free `groq/g-fast` | paid → paid `plan/claude-plan` |
+| paid | low | opencode | paid → free `groq/g-fast` | paid → paid `plan/claude-plan` |
+| paid | high | cod | free → free `groq/g-fast` | free → parked |
+| paid | high | opencode | free → free `groq/g-fast` | free → parked |
+| paid | limit hit | cod | free → free `groq/g-fast` | free → parked |
+| paid | limit hit | opencode | free → free `groq/g-fast` | free → parked |
+| hybrid | low | cod | hybrid → free `groq/g-fast` | hybrid → paid `plan/claude-plan` |
+| hybrid | low | opencode | hybrid → free `groq/g-fast` | hybrid → paid `plan/claude-plan` |
+| hybrid | high | cod | free → free `groq/g-fast` | free → parked |
+| hybrid | high | opencode | free → free `groq/g-fast` | free → parked |
+| hybrid | limit hit | cod | free → free `groq/g-fast` | free → parked |
+| hybrid | limit hit | opencode | free → free `groq/g-fast` | free → parked |
+| free | low | cod | free → free `groq/g-fast` | free → parked |
+| free | low | opencode | free → free `groq/g-fast` | free → parked |
+| free | high | cod | free → free `groq/g-fast` | free → parked |
+| free | high | opencode | free → free `groq/g-fast` | free → parked |
+| free | limit hit | cod | free → free `groq/g-fast` | free → parked |
+| free | limit hit | opencode | free → free `groq/g-fast` | free → parked |
+| safe | low | cod | hybrid → free `groq/g-fast` | hybrid → paid `plan/claude-plan` |
+| safe | low | opencode | hybrid → free `groq/g-fast` | hybrid → paid `plan/claude-plan` |
+| safe | high | cod | free → free `groq/g-fast` | free → parked |
+| safe | high | opencode | free → free `groq/g-fast` | free → parked |
+| safe | limit hit | cod | free → free `groq/g-fast` | free → parked |
+| safe | limit hit | opencode | free → free `groq/g-fast` | free → parked |
 
----
+Extra verified equivalences from the same run:
 
-## Verdetti finali
+- `auto` is byte-for-byte the same route as `hybrid` and `safe` in all 24 cells.
+- `plan` and a missing mode file are the same route as `paid` in all 24 cells (missing → `mode_from_lab()` default `plan`).
+- `high` and `limit hit` collapse every mode to the same `free` route.
+- Worker `cod` vs `opencode` changes only the `worker` field (and the synthetic package name used in the temp run); real watchdog calls pass the same inbox package file for both, so the worker never affects provider, model, tier or CLI choice.
 
-| Task | Stato |
-|---|---|
-| T-283 (mappa modalità) | **Done** — analisi completa |
-| T-283 (truth table) | **Done** — tabella sopra |
-| T-283 (single-owner map) | **Done** — tabella "decision point" sopra |
-| T-283 (proposte ranked) | **Done** — 5 proposte classificate sopra |
-| **T-283 acceptance** | **Met** — documento esiste con tutte le sezioni richieste |
+## Overlap verdict
 
----
+- `hybrid`: remove as an input/name. It is an internal label, not a mode; every place that accepts a mode already treats it as `auto` (or rejects it).
+- `safe`: overlaps with `auto` only in `model_route.py`. It is not redundant overall: the router's safety-check-only path is a distinct behavior. Keep it if that behavior matters; the consent form says it does ("free work, plan checks").
+- `paid`: not redundant overall. It is the only saved mode that keeps the router in the path while forcing plan-only; `plan` is plan-only by bypassing the router. The two are identical only at the `model_route.py` label/model level.
+- `free`: not redundant. It is the only mode that ignores the governor and cannot be moved back to plan after a reset.
+- `auto` and `plan`: distinct in the router (plan-first-then-free vs direct plan); identical to `hybrid`/`safe` and `paid` respectively in `model_route.py`.
 
-*Analisi completata. Nessun file del kit modificato. Report scritto in `plan/ANALYSIS-COST-MODES-2026-11-26.md`.*
+## Minimal set proposal
+
+Recommended minimal set with zero behavior loss, exact saved names:
+
+1. `free` — unchanged.
+2. `auto` — unchanged in config and code; already displayed to the owner as "Mixed".
+3. `safe` — unchanged; keep the safety-check-only path.
+4. `plan` — unchanged; direct plan path, `cod.cmd --plan`.
+5. `paid` — unchanged; router plan-only path with the session login.
+
+Removal/merge:
+
+- Remove `hybrid` from any config/UI/docs vocabulary. Keep the string `hybrid` internally only as the `model_route.py` output label, or rename that label to `mixed` for clarity; it is not a selectable mode.
+- Do not merge `safe` into `auto` unless the owner accepts losing "free work, plan safety checks" and sending the work itself to plan first.
+- Do not merge `plan` into `paid` unless the owner accepts losing the router-bypass path.
+- Console should stop showing both `plan` and `paid` as one "Paid" state if the distinction is kept: display `plan` as "Direct plan" and `paid` as "Paid via router".
+
+Migration of existing values:
+
+| Existing value | New value | Where |
+|---|---|---|
+| `hybrid` | `auto` | `Claude/config/kit-settings.json` `routing.mode`, lab `logs/routing.json` / `router-mode.json` / `router-state.json` / `router-mode.txt`, router home `routing.json`, docs/UI strings. |
+| `auto` | `auto` | No change; UI keeps "Mixed". |
+| `safe` | `safe` | No change. |
+| `free` | `free` | No change. |
+| `plan` | `plan` | No change; keep as CLI/session mode and saved mode. |
+| `paid` | `paid` | No change. |
+
+Optional smaller set (behavior change, not recommended): `free`, `mixed`, `safe`, `paid`, mapping `auto|hybrid → mixed` and `plan → paid`. This drops the direct-plan path and makes `plan` users go through the router; it should only be chosen together with an explicit decision to remove router bypass.
+
+## Acceptance evidence
+
+- Report: `plan/ANALYSIS-COST-MODES-2026-11-26.md` (this file).
+- Code map: 20 rows above, covering budget.json, router-mode files, governor, model route, router select, watchdog, both console pages, docs and kit settings.
+- Truth table: 24 rows for `paid|hybrid|free|safe` × `low|high|limit hit` × `cod|opencode`, plus four equivalence notes, from read-only dry runs in a temp copy.
+- Overlap verdict: one verdict per requested mode.
+- Minimal set: exact names, removals, non-merges and migration table.
+- Verification: no kit file changed; privacy scan clean; commit SHA recorded in the relay result, not in this report.

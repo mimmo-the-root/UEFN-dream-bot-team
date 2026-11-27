@@ -2,23 +2,97 @@
 """The planner's own liveness check, built on OUTCOMES (not heartbeats, not the shape of the queue).
 
 The verdict is PER WORKER (cod, opencode; a package names its worker in its "worker:" line, default cod). Work is "waiting" when relay/inbox or relay/running holds a package. Something "moved" when any of these changed since the last probe:
-new rows in logs/cod-activity.jsonl, new rows in logs/progress.jsonl, growth of logs/opencode-run.log, the tips of the r1/* branches or the
+the newest ts and tail of logs/cod-activity.jsonl (never its line count: that file is capped at 2000 rows), the worker's relay/lease
+cursor (moved_at / calls), new rows in logs/progress.jsonl, growth of logs/opencode-run.log, the tips of the r1/* branches or the
 release branch, or the number of result files in relay/outbox. Waiting and not moved for stall_min minutes = STALLED.
-With --apply a stall puts every package of running/ back into inbox (nobody owns it), and writes ONE line for the owner in
-plan/PROBLEMS-FROM-COD.md per stall. Never kills a process, never pushes.
+With --apply a stall asks relay_lease._requeue() to move packages (one mover, with claim grace and attempt limits), and writes ONE
+line for the owner in plan/PROBLEMS-FROM-COD.md per stall. Never kills a process, never pushes.
 
 Usage: python tools/progress_probe.py --lab LAB --repo REPO [--stall-min 10] [--apply]   (prints one JSON line)
 """
-import argparse, hashlib, json, os, shutil, subprocess, sys, time
-import argparse, hashlib, json, os, re, shutil, subprocess, sys, time
+import argparse, hashlib, importlib.util, json, os, re, shutil, subprocess, sys, time
+
+HOOKS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "project-template", "Claude", "hooks"))
+GRACE_SEC = 10 * 60
 
 
-def _lines(path):
+def _activity_sig(path):
+    """Newest row ts + hash of the tail: a capped or rotated file still changes when new rows arrive."""
     try:
         with open(path, "rb") as f:
-            return sum(1 for _ in f)
+            tail = f.readlines()[-20:]
     except OSError:
-        return 0
+        return ""
+    if not tail:
+        return ""
+    newest = ""
+    for raw in reversed(tail):
+        try:
+            row = json.loads(raw.decode("utf-8", "replace"))
+        except (ValueError, AttributeError):
+            continue
+        if isinstance(row, dict) and row.get("ts") not in (None, ""):
+            newest = str(row["ts"])
+            break
+    return "%s:%s" % (newest, hashlib.sha1(b"".join(tail)).hexdigest())
+
+
+def _lease_module(lab):
+    """The lab's relay_lease when it has one, else this checkout's (pkg-493 reads lab hooks the same way)."""
+    path = os.path.join(lab, "hooks", "relay_lease.py")
+    if not os.path.isfile(path):
+        path = os.path.join(HOOKS, "relay_lease.py")
+    try:
+        spec = importlib.util.spec_from_file_location("probe_relay_lease_" + str(abs(hash(path))), path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception:
+        return None
+
+
+def _lease_sigs(lab):
+    """Signature per worker of every lease cursor (moved_at / calls), so a capped activity file is not the only signal."""
+    out = {w: [] for w in WORKERS}
+    try:
+        names = sorted(n for n in os.listdir(os.path.join(lab, "relay", "lease")) if n.endswith(".json"))
+    except OSError:
+        return {w: "" for w in WORKERS}
+    for name in names:
+        lease = _read_json(os.path.join(lab, "relay", "lease", name))
+        worker = str(lease.get("worker", "cod")).lower()
+        if worker not in out:
+            continue
+        cur = lease.get("cursor") or {}
+        moved_at, calls = str(cur.get("moved_at", "")), str(cur.get("calls", ""))
+        if not moved_at and calls in ("", "0"):
+            continue   # a requeue receipt is not worker movement; a fresh claim has moved_at
+        out[worker].append((os.path.splitext(name)[0], moved_at, calls))
+    return {w: hashlib.sha1(json.dumps(rows, sort_keys=True).encode()).hexdigest() if rows else ""
+            for w, rows in out.items()}
+
+
+def _read_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _grace_for(lease, worker, mod):
+    """Claim grace from the lease's own ttl (fallback: the worker limit), never shorter than 10 minutes."""
+    try:
+        ttl = float(lease.get("lease_until", 0)) - float(lease.get("claimed_at", 0))
+    except (TypeError, ValueError):
+        ttl = 0
+    if ttl <= 0 and mod is not None:
+        try:
+            ttl = float(mod.limit_min(worker)) * 60
+        except Exception:
+            ttl = 0
+    return max(GRACE_SEC, ttl)
 
 
 def _size(path):
@@ -48,7 +122,8 @@ def _git_tips(repo):
 WORKERS = ("cod", "opencode")
 # Own signals per worker. git tips and result counts are global (the orchestrator merges and writes them): they are reported in
 # "moved" but never count as movement of a worker, which is what used to hide an idle worker.
-OWN = {"cod": ("cod_rows", "progress_cod"), "opencode": ("oc_log", "oc_poll", "progress_opencode")}
+OWN = {"cod": ("cod_rows", "progress_cod", "lease_cod"),
+       "opencode": ("oc_log", "oc_poll", "progress_opencode", "lease_opencode")}
 
 
 def _progress_rows(path):
@@ -129,12 +204,22 @@ def _errors(lab, tail=40):
 def fingerprint(lab, repo):
     logs = os.path.join(lab, "logs")
     prog = _progress_rows(os.path.join(logs, "progress.jsonl"))
-    return {"cod_rows": _lines(os.path.join(logs, "cod-activity.jsonl")),
+    leases = _lease_sigs(lab)
+    return {"cod_rows": _activity_sig(os.path.join(logs, "cod-activity.jsonl")),
             "progress_cod": prog["cod"], "progress_opencode": prog["opencode"],
+            "lease_cod": leases["cod"], "lease_opencode": leases["opencode"],
             "oc_log": _size(os.path.join(logs, "opencode-run.log")),
             "oc_poll": _last_poll(lab),
             "results": _count(os.path.join(lab, "relay", "outbox"), ".result.md"),
             "git": _git_tips(repo)}
+
+
+def _hot_age_min(lab, now):
+    path = os.path.join(lab, "plan", "HOT.md")
+    try:
+        return max(0.0, (now - os.path.getmtime(path)) / 60.0)
+    except OSError:
+        return None
 
 
 def probe(lab, repo, now=None, stall_min=10, apply=False):
@@ -163,18 +248,29 @@ def probe(lab, repo, now=None, stall_min=10, apply=False):
         workers[w] = {"verdict": v, "waiting": n, "moved": own, "quiet_min": round(quiet, 1)}
     verdicts = [x["verdict"] for x in workers.values()]
     verdict = "STALLED" if "STALLED" in verdicts else ("OK" if "OK" in verdicts else "IDLE")
+    hot_age = _hot_age_min(lab, now)
+    hot_stale = hot_age is not None and hot_age > 15
     res = {"verdict": verdict, "waiting": sum(len(v) for v in waiting.values()), "moved": moved,
            "quiet_min": max([x["quiet_min"] for x in workers.values() if x["verdict"] != "IDLE"] or [0.0]),
-           "workers": workers, "requeued": []}
+           "workers": workers, "requeued": [], "hot_age_min": (round(hot_age, 1) if hot_age is not None else None), "hot_stale": hot_stale}
     if apply:
+        lease_mod = _lease_module(lab)
         for w in WORKERS:
             if workers[w]["verdict"] != "STALLED":
                 continue
             mine = []
             for sub, n in waiting[w]:
-                if sub == "running":
-                    shutil.move(os.path.join(lab, "relay", "running", n), os.path.join(lab, "relay", "inbox", n))
-                    mine.append(n)
+                if sub != "running" or lease_mod is None or lease_mod._has_result(lab, n):
+                    continue
+                lease = lease_mod.read_lease(lab, n)
+                try:
+                    claimed = float((lease or {}).get("claimed_at", 0) or 0)
+                except (TypeError, ValueError):
+                    claimed = 0.0
+                if claimed and now - claimed < _grace_for(lease, w, lease_mod):
+                    continue   # a just-claimed package gets its grace period, no matter how quiet the logs are
+                lease_mod._requeue(lab, n, lease, now, "probe stall %d min" % int(workers[w]["quiet_min"]))
+                mine.append(n)
             res["requeued"] += mine
             if not wst[w].get("alerted"):
                 wst[w]["alerted"] = True
@@ -198,6 +294,17 @@ def probe(lab, repo, now=None, stall_min=10, apply=False):
                     f.write(line)
             except OSError:
                 pass
+    if apply and hot_age is not None and hot_age > 15 and st.get("hot_alerted") != "stale":
+        st["hot_alerted"] = "stale"
+        line = "%s | probe | HOT.md stale: %.1f min old (>15) while guardian should refresh it | planner runs hot_update.py / checks pipeline guardian | NONE\n" % (
+            time.strftime("%Y-%m-%d %H:%M", time.localtime(now)), hot_age)
+        try:
+            with open(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md"), "a", encoding="utf-8", newline="") as f:
+                f.write(line)
+        except OSError:
+            pass
+    if hot_age is not None and hot_age <= 15:
+        st["hot_alerted"] = ""
     st["last_error"] = err
     st["fp"] = fp
     try:
@@ -206,7 +313,6 @@ def probe(lab, repo, now=None, stall_min=10, apply=False):
     except OSError:
         pass
     return res
-
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
