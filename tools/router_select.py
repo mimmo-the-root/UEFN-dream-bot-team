@@ -27,9 +27,6 @@ except ImportError:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TIERS = os.path.join(ROOT, "data", "tiers.json")
 PAID_PROVIDERS = {"plan", "anthropic", "claude", "deepseek", "zenmux"}
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from model_route import MODES  # noqa: E402
-
 HEADER = re.compile(r"^([a-z_]+):\s*(.*)$")
 TIER = re.compile(r"^T[123]$", re.I)
 DEFAULT_PROVIDER_LIMITS = {"groq": 1, "openrouter": 2, "google": 2, "gemini": 2, "cohere": 1}
@@ -195,7 +192,7 @@ def _identity(item):
 
 
 def select(store=None, ready=(), assignments_path=None, assignments=None, now=None, tiers=None, tiers_path=None,
-           budget_mode=MODES[0], busy=(), health_path=None):
+           budget_mode="plan", busy=(), health_path=None):
     """Choose one model for every ready package. Returns one dict per package:
     {id, path, tier, declared, status, provider, model, plan, reason}, status = selected | kept | parked | unrouted.
     `busy` holds providers of packages already running, so a parallel start rotates to another provider."""
@@ -211,7 +208,7 @@ def select(store=None, ready=(), assignments_path=None, assignments=None, now=No
         tier, declared = package_tier(path, tiers)
         choice = {"id": pid, "path": path, "tier": tier, "declared": declared, "status": "unrouted",
                   "provider": "", "model": "", "plan": "free", "reason": ""}
-        if tier == "T3" and budget_mode != MODES[0]:
+        if tier == "T3" and budget_mode != "plan":
             choice.update(status="parked", reason="paid limit (%s): T3 needs the paid plan; parked, not failed" % budget_mode)
             out.append(choice)
             continue
@@ -278,8 +275,7 @@ def catalog_free(provider, model, catalog_path=None):
 
 
 def select_lanes(ready, store=None, assignments_path=None, assignments=None, now=None, tiers=None, tiers_path=None,
-                  budget_mode=MODES[0], busy=(), health_path=None, limits=None, catalog_path=None):
-
+                 budget_mode="plan", busy=(), health_path=None, limits=None, catalog_path=None):
     assign = load_assignments(assignments_path) if assignments is None else assignments
     choices = select(store, ready, assignments_path=None, assignments=assign, now=now, tiers=tiers,
                      tiers_path=tiers_path, budget_mode=budget_mode, busy=busy, health_path=health_path)

@@ -33,6 +33,11 @@ The cycle also has these rules (all in 1.124.60 except the batch merge, which wa
 - **The watchdog explains itself.** Every decision of the watchdog is one line in its log (what it saw and what it did). The OpenCode wake keeps a lease with its process, session and log, so a wake that died is replaced instead of left hanging, and a package is put back in the queue when its lease is lost.
 - **MCP jobs in order.** MCP jobs from free models go through one queue, one at a time, in order; after a crash the running job goes back to the front.
 - **Architecture end to end.** The Architecture page follows a package from the relay through the router and the worker to the gate, from the package events the tools now write.
+- **Progress probe no longer requeues started packages (499).** The progress probe checks the health of running work and only reports; it does not requeue packages that have already started.
+- **Model keeper fix (489).** The model keeper refuses paid/unknown-price models before any request is made; the allowed free-provider catalog lives in a file; parallel jobs spread over healthy providers.
+- **Hot cache fix (496).** The hot cache is rebuilt on every pipeline cycle instead of once, so model health and package state are current when the PM picks the next package.
+- **Guardian / watchdog repair (493, 500).** The guardian's heartbeat and the watchdog's lease are now consistent; a dead wake is replaced, not left hanging. The watchdog log line format is stable.
+- **Single model decision point (472).** One place chooses the model for a package (tier + health + mode), instead of separate choices scattered in the PM, the router and the worker.
 
 ## Where the tools live
 

@@ -129,9 +129,9 @@ assert "ok" not in dr.STATE["bad"], "a new key clears the failure"
 assert dr.keys()["OK_KEY"] == "new-key-abcdef12" and dr.keys()["BUSY_KEY"] == "busy-key-123456"
 post("/router/keys", {"provider": "busy", "key": ""}, {"X-Router-Action": "1"})
 assert "BUSY_KEY" not in dr.keys()
-# 9. mode paid uses the plan; mode mixed keeps the work on free models when the plan is not available
-post("/router/settings", {"mode": "paid"}, {"X-Router-Action": "1"})
-assert dr.settings()["mode"] == "paid"
+# 9. mode auto: the plan request passes through untouched; at the plan limit the SAME request goes to the free models
+post("/router/settings", {"mode": "auto"}, {"X-Router-Action": "1"})
+assert dr.settings()["mode"] == "auto"
 post("/router/settings", {"safety_samples": True}, {"X-Router-Action": "1"})  # T-081: the debug flag can be turned on from the console
 assert dr.settings()["safety_samples"] is True
 post("/router/settings", {"safety_samples": False}, {"X-Router-Action": "1"})
@@ -139,28 +139,19 @@ assert dr.settings()["safety_samples"] is False
 out, h = post("/v1/messages?beta=true", {"model": "claude-sonnet", "max_tokens": 10, "stream": True, "messages": [{"role": "user", "content": "hi"}]}, {"Authorization": "Bearer plan-login-abc"})
 assert h["X-Routed-Via"] == "claude-plan/claude-sonnet" and "message_delta" in out and PLAN["seen"][-1] == "Bearer plan-login-abc", h
 PLAN["status"] = 429
-post("/router/settings", {"mode": "mixed"}, {"X-Router-Action": "1"})
 out, h = post("/v1/messages", {"model": "claude-sonnet", "max_tokens": 10, "messages": [{"role": "user", "content": "hi"}]}, {"Authorization": "Bearer plan-login-abc"})
 assert h["X-Routed-Via"].startswith("ok/") and json.loads(out)["content"][0]["text"] == "Hello from the free model"
 n = len(PLAN["seen"])
 post("/v1/messages", {"model": "claude-sonnet", "max_tokens": 10, "messages": [{"role": "user", "content": "hi"}]}, {"Authorization": "Bearer plan-login-abc"})
 assert len(PLAN["seen"]) == n, "while the plan is paused it is not asked again"
-post("/router/settings", {"mode": "paid"}, {"X-Router-Action": "1"})
-try:
-    post("/v1/messages", {"model": "claude-sonnet", "max_tokens": 10, "messages": [{"role": "user", "content": "hi"}]}, {"Authorization": "Bearer plan-login-abc"})
-    raise SystemExit("paid mode answered while the plan is at its limit")
-except urllib.error.HTTPError as e:
-    assert e.code == 503
 st = json.loads(urllib.request.urlopen(R + "/router/state").read())
 assert not st["plan"]["available"] and st["plan"]["resume_in"] > 200
-post("/router/settings", {"mode": "mixed"}, {"X-Router-Action": "1"})
 dr.STATE["plan_until"] = 0; PLAN["status"] = 200
-n = len(PLAN["seen"])
 post("/v1/messages", {"model": "claude-sonnet", "max_tokens": 10, "messages": [{"role": "user", "content": "hi"}]}, {"Authorization": "Bearer dream-router-local"})
 assert len(PLAN["seen"]) == n, "the free-mode token is never sent to Claude"
 use = json.load(open(os.path.join(home, "usage.json")))["models"]
 assert use["claude-plan/claude-sonnet"]["input"] == 40 and use["claude-plan/claude-sonnet"]["output"] == 7, use
-# other Claude Code calls (safety check...): passed to Claude with the plan login, refused with a reason in free mode
+# other Claude Code calls (auto-mode safety check...): passed to Claude with the plan login, refused with a reason in free mode
 out, h = post("/v1/some/classifier", {"x": 1}, {"Authorization": "Bearer plan-login-abc"})
 assert "classifier" in out, "forwarded upstream with the plan login"
 post("/router/settings", {"enabled": False, "mode": "free"}, {"X-Router-Action": "1"})
@@ -184,22 +175,22 @@ sp = os.path.join(home, "settings.json")
 json.dump({"model": "opus", "env": {"MY_VAR": "x"}}, open(sp, "w"))
 assert dr.apply_mode_to_claude("free", True, sp).startswith("written")
 d = json.load(open(sp)); assert d["model"] == "opus" and d["env"]["MY_VAR"] == "x" and d["env"]["ANTHROPIC_AUTH_TOKEN"] == "dream-router-local" and d["env"]["ANTHROPIC_BASE_URL"].startswith("http://127.0.0.1")
-dr.apply_mode_to_claude("mixed", True, sp); d = json.load(open(sp)); assert "ANTHROPIC_AUTH_TOKEN" not in d["env"] and "ANTHROPIC_BASE_URL" in d["env"] and d["env"]["CLAUDE_CODE_AUTO_MODE_SERVER"] == "0"
-dr.apply_mode_to_claude("paid", True, sp); d = json.load(open(sp)); assert "ANTHROPIC_AUTH_TOKEN" not in d["env"] and d["env"]["ANTHROPIC_BASE_URL"].startswith("http://127.0.0.1"), d
-assert dr.apply_mode_to_claude("paid", True, sp) == "unchanged" and os.path.isfile(sp + ".dream-router.bak")
+dr.apply_mode_to_claude("auto", True, sp); d = json.load(open(sp)); assert "ANTHROPIC_AUTH_TOKEN" not in d["env"] and "ANTHROPIC_BASE_URL" in d["env"] and d["env"]["CLAUDE_CODE_AUTO_MODE_SERVER"] == "0"
+dr.apply_mode_to_claude("plan", True, sp); d = json.load(open(sp)); assert d["env"] == {"MY_VAR": "x"}, d
+assert dr.apply_mode_to_claude("plan", True, sp) == "unchanged" and os.path.isfile(sp + ".dream-router.bak")
 json.dump({"env": {"ANTHROPIC_BASE_URL": "https://my-company-gateway"}}, open(sp, "w"))
-dr.apply_mode_to_claude("paid", True, sp); assert json.load(open(sp))["env"]["ANTHROPIC_BASE_URL"].startswith("http://127.0.0.1"), "a router mode always points Claude Code at the router"
-# 10b. Free only + accept edits: Cod starts in accept-edits mode (no safety check); the owner's own mode comes back
-assert dr.settings()["free_accept_edits"] is False, "mixed mode stays the default"
+dr.apply_mode_to_claude("plan", True, sp); assert json.load(open(sp))["env"]["ANTHROPIC_BASE_URL"] == "https://my-company-gateway", "never removes the owner's own values"
+# 10b. Free only + accept edits: Cod starts in accept-edits mode (no auto-mode safety check); the owner's own mode comes back
+assert dr.settings()["free_accept_edits"] is False, "auto mode stays the default"
 dr._write_json("routing.json", dict(dr._read_json("routing.json", {}), free_accept_edits=True))
 json.dump({"permissions": {"defaultMode": "auto", "allow": ["Read"]}}, open(sp, "w"))
 dr.apply_mode_to_claude("free", True, sp); d = json.load(open(sp)); assert d["permissions"] == {"defaultMode": "acceptEdits", "allow": ["Read"]}, d
-dr.apply_mode_to_claude("mixed", True, sp); d = json.load(open(sp)); assert d["permissions"]["defaultMode"] == "auto", d
+dr.apply_mode_to_claude("auto", True, sp); d = json.load(open(sp)); assert d["permissions"]["defaultMode"] == "auto", d
 dr._write_json("routing.json", dict(dr._read_json("routing.json", {}), free_accept_edits=False))
 dr.apply_mode_to_claude("free", True, sp); assert json.load(open(sp))["permissions"]["defaultMode"] == "auto", "switch off: not touched"
 dr._write_json("routing.json", dict(dr._read_json("routing.json", {}), free_accept_edits=True))
 json.dump({}, open(sp, "w")); dr.apply_mode_to_claude("free", True, sp); assert json.load(open(sp))["permissions"]["defaultMode"] == "acceptEdits"
-dr.apply_mode_to_claude("paid", True, sp); assert "permissions" not in json.load(open(sp)), json.load(open(sp))
+dr.apply_mode_to_claude("plan", True, sp); assert "permissions" not in json.load(open(sp)), json.load(open(sp))
 assert json.load(open(dr.session_settings("free")))["permissions"]["defaultMode"] == "acceptEdits"
 # 11. Gemini 3 thought signatures go back with the tool call; unknown ones get the documented placeholder
 resp = {"choices": [{"message": {"content": None, "tool_calls": [{"id": "c9", "type": "function", "function": {"name": "Read", "arguments": "{}"},
@@ -286,12 +277,14 @@ dr.STATE["lockout"].pop("xx/only-one")
 # 17b. every provider says how many models it offers (Models page counter)
 st = json.loads(urllib.request.urlopen(R + "/router/state").read())
 assert any(isinstance(p.get("models_count"), int) and p["models_count"] >= 1 for p in st["providers"]), st["providers"]
-# 18. cod.cmd --paid/--mixed/--free: a per-session settings file that outranks the env written in settings.json
-f = dr.session_settings("paid"); e = json.load(open(f))["env"]
-assert e["ANTHROPIC_BASE_URL"].startswith("http://127.0.0.1") and e["ANTHROPIC_AUTH_TOKEN"] == "" and f.endswith("cod-paid.json")
+# 18. cod.cmd --plan/--free: a per-session settings file that outranks the env written in settings.json
+f = dr.session_settings("plan"); e = json.load(open(f))["env"]
+# plan mode: BASE_URL points at Anthropic, AUTH_TOKEN key is ABSENT (not empty-string: an empty string
+# falls back to settings.json which would leak the router token into the plan request — issue #1 of test 060)
+assert e["ANTHROPIC_BASE_URL"] == dr.UPSTREAM and "ANTHROPIC_AUTH_TOKEN" not in e and f.endswith("cod-plan.json")
 e = json.load(open(dr.session_settings("free")))["env"]
 assert e["ANTHROPIC_BASE_URL"].startswith("http://127.0.0.1") and e["ANTHROPIC_AUTH_TOKEN"] == dr.FREE_TOKEN
-e = json.load(open(dr.session_settings("mixed")))["env"]
+e = json.load(open(dr.session_settings("auto")))["env"]
 assert e["ANTHROPIC_AUTH_TOKEN"] == "" and e["ANTHROPIC_BASE_URL"].startswith("http://127.0.0.1")
 # 19. a piece can be pinned to one provider/model (dream:<provider>/<model>); candidates lists models across providers
 post("/router/settings", {"enabled": True, "mode": "free"}, {"X-Router-Action": "1"}); dr.STATE["cooldown"].clear(); dr.STATE["breaker"].clear()

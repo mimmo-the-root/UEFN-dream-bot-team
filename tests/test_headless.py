@@ -1,4 +1,4 @@
-"""One-shot runs (claude -p, pieces, tests) get no session-start chores; cod.cmd --paid skips the user settings."""
+"""One-shot runs (claude -p, pieces, tests) get no session-start chores; cod.cmd --plan skips the user settings."""
 import os, sys
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(root, "project-template", "Claude", "hooks"))

@@ -126,7 +126,7 @@ check("retested 429 model is back in rotation", "groq" in [x["provider"] for x i
 # 6. the paid plan is only for T3, and at the limit T3 is parked, not failed
 s = health()
 p = os.path.join(tempfile.mkdtemp(prefix="t218-assign-"), "paid.json")
-t3 = rs.select(s, queue(1, "tier: T3"), assignments_path=p, now=NOW, tiers_path=t, budget_mode="paid")
+t3 = rs.select(s, queue(1, "tier: T3"), assignments_path=p, now=NOW, tiers_path=t, budget_mode="plan")
 check("T3 uses the paid plan when the budget allows", t3[0]["provider"] == "plan" and t3[0]["plan"] == "paid", str(t3))
 p2 = os.path.join(tempfile.mkdtemp(prefix="t218-assign-"), "limit.json")
 before = copy.deepcopy(s)
@@ -138,7 +138,7 @@ only_plan = {"plan/claude-plan": mh.record_result({}, "plan", "claude-plan", {"o
 parked2 = rs.select(only_plan, queue(1, "tier: T3"), assignments_path=p2, now=NOW, tiers_path=t, budget_mode="free")
 check("T3 with no free model at the limit is parked", parked2[0]["status"] == "parked", str(parked2))
 free_no_plan = rs.select({"groq/g-fast": mh.record_result({}, "groq", "g-fast", {"ok": True}, NOW)},
-                         queue(1, "tier: T3"), assignments_path=p2, now=NOW, tiers_path=t, budget_mode="paid")
+                         queue(1, "tier: T3"), assignments_path=p2, now=NOW, tiers_path=t, budget_mode="plan")
 check("T3 can use a free model when no paid one is healthy", free_no_plan[0]["provider"] == "groq", str(free_no_plan))
 
 # 7. if rotation has nothing healthy, free work is unrouted (never paid, never failed)

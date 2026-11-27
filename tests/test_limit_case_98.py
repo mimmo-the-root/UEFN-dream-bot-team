@@ -62,16 +62,16 @@ def step(now, pct, limit=None):
     return verdict, flip, mode
 
 
-json.dump({"mode": "paid", "KEEP": 1}, open(routing, "w"))
+json.dump({"mode": "plan", "KEEP": 1}, open(routing, "w"))
 hit = {"state": "hit", "resets_at": RESET}
 
-# 00:30 pct 50: normal, paid, nothing logged
+# 00:30 pct 50: normal, plan, nothing logged
 v, f, mode = step(utc(0, 30), 50)
-assert (v["mode"], v["action"], f[2], mode) == ("paid", "none", False, "paid"), (v, f)
+assert (v["mode"], v["action"], f[2], mode) == ("plan", "none", False, "plan"), (v, f)
 assert not os.path.exists(log)
 # 00:50 pct 90: throttle -> free fallback, logged with the reason
 v, f, mode = step(utc(0, 50), 90)
-assert (v["mode"], v["action"], v["reason"], f, mode) == ("free", "throttle", "throttle_pct", ("paid", "free", True), "free"), (v, f)
+assert (v["mode"], v["action"], v["reason"], f, mode) == ("free", "throttle", "throttle_pct", ("plan", "free", True), "free"), (v, f)
 # 00:52 pct 98: blocked (block_pct), mode stays free, the action change is logged
 v, f, mode = step(utc(0, 52), 98)
 assert (v["mode"], v["action"], v["reason"], mode) == ("free", "block", "block_pct", "free"), v
@@ -86,9 +86,9 @@ assert oc["status"] == "selected" and oc["plan"] == "free" and oc["provider"] !=
 # 00:59:59 one second before the window edge: still blocked
 v, f, mode = step(utc(0, 59, 59), 98, hit)
 assert (v["mode"], v["reason"], mode) == ("free", "limit", "free"), v
-# 01:00:00 window edge: back to the previous mode (paid), even with the stale 98% still in budget.json
+# 01:00:00 window edge: back to the previous mode (plan), even with the stale 98% still in budget.json
 v, f, mode = step(utc(1, 0), 98, hit)
-assert (v["mode"], v["action"], v["reason"], f, mode) == ("paid", "none", "reset", ("free", "paid", True), "paid"), (v, f)
+assert (v["mode"], v["action"], v["reason"], f, mode) == ("plan", "none", "reset", ("free", "plan", True), "plan"), (v, f)
 cod = pick("T3", v["mode"], utc(1, 0))
 oc = pick("T1", v["mode"], utc(1, 0))
 assert cod["status"] == "selected" and cod["plan"] == "paid", cod
@@ -97,20 +97,20 @@ assert json.load(open(routing))["KEEP"] == 1 and not os.path.exists(routing + ".
 
 # every transition is logged once, with its reason and the fake-clock time
 lines = open(log).read().strip().split("\n")
-want = [("00:50:00", "mode paid -> free", "reason=throttle_pct"),
+want = [("00:50:00", "mode plan -> free", "reason=throttle_pct"),
         ("00:52:00", "action throttle -> block", "reason=block_pct"),
         ("00:54:00", "action block -> block", "reason=limit"),
-        ("01:00:00", "mode free -> paid", "reason=reset")]
+        ("01:00:00", "mode free -> plan", "reason=reset")]
 assert len(lines) == len(want), lines
 for line, (clock, what, why) in zip(lines, want):
     assert clock in line and what in line and why in line, (line, clock, what, why)
 
-# a mode the owner chose is never taken over: "free" chosen by hand stays free after the reset, "mixed" stays mixed
-for owner_mode in ("free", "mixed"):
+# a mode the owner chose is never taken over: "free" chosen by hand stays free after the reset, "auto" stays auto
+for owner_mode in ("free", "auto", "safe"):
     json.dump({"mode": owner_mode}, open(routing, "w"))
     step(utc(0, 54), 98, hit)
     v, f, mode = step(utc(1, 0), 98, hit)
-    assert mode == owner_mode and v["mode"] == "paid", (owner_mode, mode)
+    assert mode == owner_mode and v["mode"] == "plan", (owner_mode, mode)
 
 # nothing written outside the temp folders: the live router log is untouched, only temp files exist
 assert snap(LIVE_CALLS) == live_before, "live logs/router-calls.jsonl changed"

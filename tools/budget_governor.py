@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""T-025 / pkg-215 / T-099: budget_governor.py — flip routing mode between "paid" and "free" based on budget state.
+"""T-025 / pkg-215 / T-099: budget_governor.py — flip routing mode between "plan" and "free" based on budget state.
 
 The router (dream_router.py) calls governor() to ask which mode to use for the next request.
 This keeps the budget decision in one place and makes it testable without touching the router.
@@ -15,9 +15,6 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from model_route import MODES, migrate_mode  # noqa: E402
 
 # Budget state file (written by budget_read.py / budget_decide.py consumers)
 BUDGET_FILE = Path(__file__).resolve().parent.parent / "budget_state.json"
@@ -113,7 +110,7 @@ def _reset_passed(state, now=None):
 def decision(state=None, project=None, now=None):
     """Return the full budget decision as a dict.
 
-    mode:   "free" or "paid" (what governor() and the router consume)
+    mode:   "free" or "plan" (what governor() and the router consume)
     action: "none" | "warn" | "throttle" | "block", from the configured thresholds
     The settings used (warn_pct, throttle_pct, block_pct, release_token_budget,
     weekly_used_pct) are included so a caller can explain the decision.
@@ -144,7 +141,7 @@ def decision(state=None, project=None, now=None):
     if limit_state == "hit" and not passed:
         return result("free", "block", "limit")
     if limit_state == "hit" and passed:
-        return result(MODES[0], "none", "reset")
+        return result("plan", "none", "reset")
     if used is not None and cfg["release_token_budget"] > 0 and used >= cfg["release_token_budget"]:
         return result("free", "block", "release_budget")
     if pct is not None:
@@ -153,12 +150,12 @@ def decision(state=None, project=None, now=None):
         if pct >= cfg["throttle_pct"]:
             return result("free", "throttle", "throttle_pct")
         if pct >= cfg["warn_pct"]:
-            return result(MODES[0], "warn", "warn_pct")
-    return result(MODES[0], "none", "ok")
+            return result("plan", "warn", "warn_pct")
+    return result("plan", "none", "ok")
 
 
 def governor(state=None, project=None):
-    """Return "free" or the first mode for the current budget state."""
+    """Return "free" or "plan" for the current budget state."""
     return decision(state, project)["mode"]
 
 
@@ -168,12 +165,12 @@ def governor_mode(state=None, project=None):
 
 
 def flip(project_dir, routing_path, log_path=None, state=None, now=None):
-    """Read LIMIT.json + budget.json (budget_read), decide paid or free (the decision above, which also returns to paid once
+    """Read LIMIT.json + budget.json (budget_read), decide plan or free (the decision above, which also returns to plan once
     the reset time has passed) and write the mode into routing.json: the other keys are kept, the file is written to a temp
-    file and renamed. Only a routing.json already on a budget mode is flipped; an owner-chosen mixed mode is left alone.
-    T-239: a flip to free remembers the mode it left in routing.json["governor"]["prev_mode"]; the way back restores only
-    that remembered mode, so a "free" the owner chose by hand stays free. Every flip, and every change of action or reason
-    inside one mode, appends one log line with its reason.
+    file and renamed. Only a routing.json that is already on "plan" or "free" is flipped: "auto" (plan, then free) and
+    "safe" are the owner's choice and are left alone. T-239: a flip to free remembers the mode it left in
+    routing.json["governor"]["prev_mode"]; the way back restores only that remembered mode, so a "free" the owner chose by
+    hand stays free. Every flip, and every change of action or reason inside one mode, appends one log line with its reason.
     `now` (epoch seconds) is a fake clock for tests. Never prints or logs a key or token.
     Returns (old_mode, new_mode, flipped)."""
     import os
@@ -193,12 +190,12 @@ def flip(project_dir, routing_path, log_path=None, state=None, now=None):
         return None, new, False
     if not isinstance(cfg, dict):
         return None, new, False
-    old = migrate_mode(cfg.get("mode"))
-    if old not in (MODES[0], "free"):
+    old = cfg.get("mode")
+    if old not in ("plan", "free"):
         return old, new, False
     gov = cfg.get("governor") if isinstance(cfg.get("governor"), dict) else {}
     flipped = old != new
-    if flipped and new == MODES[0] and gov.get("prev_mode") != MODES[0]:
+    if flipped and new == "plan" and gov.get("prev_mode") != "plan":
         return old, old, False  # a free chosen by the owner is not the governor's to undo
     if flipped:
         if new == "free":

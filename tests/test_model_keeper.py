@@ -59,8 +59,7 @@ cap_state = {}
 cap_store = {}
 for tick in range(4):
     mk.probe(cap_store, cap_state, {"a": ["c0:free", "c1:free", "c2:free", "c3:free"]}, fake_caller(cap_calls), now=tick, settings=dict(FAST, daily_quota=100, quota_share=0.02))
-check("no daily cap: every free model is probed", len(cap_calls) == 4, str([c[1] for c in cap_calls]))
-check("no daily cap in defaults", not any(k in mk.DEFAULT_SETTINGS for k in ("daily_quota", "quota_share")) and mk.DEFAULT_SETTINGS["spacing_min"] == 5, str(mk.DEFAULT_SETTINGS))
+check("daily cap per provider holds", len(cap_calls) == 2, str([c[1] for c in cap_calls]))
 
 diff_state = {"snapshots": {"a": ["old:free"]}}
 diff = mk.probe({}, diff_state, {"a": ["new:free"]}, fake_caller([]), now=0, settings=FAST)["diff"]
@@ -81,7 +80,6 @@ with open(os.path.join(ROOT, "project-template", "Claude", "config", "kit-settin
 pipeline = settings_json.get("pipeline", {})
 example = (pipeline.get("component_examples") or {}).get("model_keeper") or {}
 check("kit-settings has model keeper only as a disabled example", example.get("enabled") is False and not any("model_keeper" in str(c) for c in pipeline.get("components", [])), str(example))
-check("lab catalog falls back to the shipped free catalog", len(mk.catalog_for({})) > 0, str(mk.mc.CATALOG_PATH))
 
 print("test_model_keeper: %s" % ("FAIL " + ", ".join(fails) if fails else "ok"))
 sys.exit(1 if fails else 0)

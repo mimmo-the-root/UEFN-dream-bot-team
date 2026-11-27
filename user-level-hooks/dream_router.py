@@ -4,9 +4,9 @@
 Claude Code talks to it exactly as it talks to Claude (Anthropic Messages API, streaming included) when started with
 ANTHROPIC_BASE_URL=http://127.0.0.1:<port>. The router turns each request into the OpenAI chat format that the free
 providers speak, tries the providers in order and moves on to the next one when a provider is at its limit or fails.
-Mode paid: work goes through the router to the paid plan, switching to free models on its own at the budget threshold.
-Mode mixed (default): work goes to free models; the paid plan is used only for the safety check while login and budget allow.
-Mode free: only free models are used, never a paid id.
+Mode auto (default): Claude Code's own login and request pass through untouched to Claude; when Claude answers that the plan is
+at its limit, the same request goes to the free models and the session never stops; the router goes back to Claude after the reset.
+Mode free: the plan is never used. Mode plan: Cod is started without the router (cod.cmd).
 
 What it aggregates (ideas and logic rewritten in Python; licences and credits in THIRD-PARTY-NOTICES.md):
   * Anthropic <-> OpenAI translation, fallback loop, error classes, tool-call rescue, usage ledger, "routed via" header.
@@ -15,12 +15,12 @@ What it aggregates (ideas and logic rewritten in Python; licences and credits in
 
 Files (all outside any project and outside the kit repo), in %USERPROFILE%/.dream-router/ (override: DREAM_ROUTER_HOME):
   keys.env        OPENROUTER_API_KEY=..., GEMINI_API_KEY=..., GROQ_API_KEY=..., NVIDIA_API_KEY=...  (never logged)
-  routing.json    {"enabled": true, "mode": "paid" | "mixed" | "free", "chain": [...]}
-                  paid = the owner's plan through the router; mixed = free work with a paid safety check; free = free only
+  routing.json    {"enabled": true, "mode": "auto" | "plan" | "free" | "safe" | "paid", "chain": [...]}
+                  auto = the owner's plan, passed through untouched, and free models in the SAME session when the plan is at its limit
   providers.json  optional: extra or changed providers (same shape as PROVIDERS below)
   usage.json      tokens per model, written by the router; read by the console page "Models"
 
-Usage: dream_router.py serve [--port 8787] | status | check (tests every key, spends no tokens) | mode (free or paid, for cod.cmd)
+Usage: dream_router.py serve [--port 8787] | status | check (tests every key, spends no tokens) | mode (free or plan, for cod.cmd)
 Endpoints: POST /v1/messages, POST /v1/messages/count_tokens, GET /v1/models, GET /router/state, POST /router/settings,
 POST /router/keys (add, change or remove one key), POST /router/check (test every key, no tokens spent).
 Standard library only."""
@@ -39,14 +39,6 @@ try:  # console skill switches: optional, a router installed without the kit sti
     import kit_config
 except Exception:
     kit_config = None
-try:
-    from model_route import MODES, migrate_mode
-except Exception:
-    MODES = ("paid", "mixed", "free")
-    MODE_MIGRATION = {"plan": "paid", "auto": "mixed", "safe": "mixed", "hybrid": "mixed"}
-    def migrate_mode(mode, log_path=None):
-        old = str(mode or "").strip().lower()
-        return old if old in MODES else MODE_MIGRATION.get(old, "mixed")
 try:  # bandit routing (T-036): optional, a router without it still starts
     import bandit_routing
 except Exception:
@@ -162,7 +154,10 @@ PROVIDERS = {
 }
 UPSTREAM = os.environ.get("DREAM_ROUTER_UPSTREAM", "https://api.anthropic.com")
 FREE_TOKEN = "dream-router-local"
-DEFAULT_SETTINGS = {"enabled": True, "mode": "mixed", "safety_check": "short", "spread": True, "pinning": True, "explore": 0.05, "free_accept_edits": False, "trim_history": True, "safety_samples": False, "bandit": False, "shadow_sampling": False, "shadow_rate": 0.10, "shadow_daily_cap": 20, "router_v2": False, "scan_dir": "", "race_oracle": False, "race_oracle_models": 2, "race_oracle_timeout": 45,
+MODES = ("auto", "plan", "free", "safe", "paid")  # paid (T-059) = stays in the path, forwards ONLY to the paid plan with the session login, never free models;
+# auto = my plan, then free models at the limit (same session); plan = plan only; free = free only;
+# safe (T-083) = the work goes to free models, only the auto-mode safety check goes to the plan (while it has credit), else a local verdict
+DEFAULT_SETTINGS = {"enabled": True, "mode": "auto", "safety_check": "short", "spread": True, "pinning": True, "explore": 0.05, "free_accept_edits": False, "trim_history": True, "safety_samples": False, "bandit": False, "shadow_sampling": False, "shadow_rate": 0.10, "shadow_daily_cap": 20, "router_v2": False, "scan_dir": "", "race_oracle": False, "race_oracle_models": 2, "race_oracle_timeout": 45,
                     "chain": ["gemini", "zai", "nvidia", "openrouter", "kilo", "llm7", "groq", "ollama", "cohere", "airforce", "orcarouter", "cloudflare", "deepseek", "zenmux"]}
 LOCK = threading.Lock()
 STATE = {"cooldown": {}, "breaker": {}, "lockout": {}, "models": {}, "bad": {}, "checked": {}, "sigs": {}, "last": None, "started": time.time(), "pinned": {}}  # pinned[package_key] = (provider, model)
@@ -324,7 +319,7 @@ def current_route_view():
             return route
     except (OSError, ValueError):
         pass
-    return {"mode": settings().get("mode", "mixed"), "provider": "", "model": "", "source": "router-settings",
+    return {"mode": settings().get("mode", "auto"), "provider": "", "model": "", "source": "router-settings",
             "reason": "no route decision yet", "stale": True}
 
 
@@ -334,7 +329,8 @@ def settings():
     s.update({k: v for k, v in raw.items() if k in DEFAULT_SETTINGS})
     if "mode" not in raw and raw.get("default") == "free":  # settings written by 1.124.0/1.124.1
         s["mode"] = "free"
-    s["mode"] = migrate_mode(s.get("mode"), _path("mode-migration.log"))
+    if s.get("mode") not in MODES:
+        s["mode"] = "auto"
     if raw.get("chain"):  # 1.124.44: names that are not providers (a test that wrote here by mistake) never empty the chain
         known = set(providers())
         chain = [n for n in s["chain"] if n in known]
@@ -1946,11 +1942,12 @@ def trace_headers(routed):
 
 def router_env(mode, enabled=True):
     """What Claude Code needs in each mode. Ideas and licences in THIRD-PARTY-NOTICES.md:
-    CLAUDE_CODE_AUTO_MODE_SERVER=0 makes the safety check an ordinary request through the router; the watchdogs are off
-    and the timeout long because the router may try several providers before the first byte."""
-    mode = migrate_mode(mode)
-    if not enabled:
+    CLAUDE_CODE_AUTO_MODE_SERVER=0 makes auto mode send its safety check as an ordinary request (through the router),
+    instead of asking Anthropic's server check that only Claude can answer; the watchdogs are off and the timeout long
+    because the router waits for a whole free answer and may try several providers before the first byte."""
+    if not enabled or mode == "plan":
         return {}
+    # "paid" (T-059) gets the same env as auto/safe (router in the path, login kept), so switching modes needs no restart
     env = {"ANTHROPIC_BASE_URL": "http://127.0.0.1:%d" % PORT, "CLAUDE_CODE_AUTO_MODE_SERVER": "0", "ENABLE_TOOL_SEARCH": "true",
            "CLAUDE_ENABLE_STREAM_WATCHDOG": "0", "CLAUDE_ENABLE_BYTE_WATCHDOG": "0", "API_TIMEOUT_MS": "900000"}
     if mode == "free":
@@ -1959,13 +1956,17 @@ def router_env(mode, enabled=True):
 
 
 def session_settings(mode):
-    """For cod.cmd --paid/--mixed/--free: a settings file passed with `claude --settings`, which outranks the "env" the
-    router wrote in the user's settings.json. A forced mode wins for this one session, without changing the Models page.
-    Free blanks every value the router may have set, except ANTHROPIC_AUTH_TOKEN which is set to the local placeholder."""
-    mode = migrate_mode(mode)
-    want = router_env(mode, True)
+    """For cod.cmd --auto/--plan/--free: a settings file passed with `claude --settings`, which outranks the "env" the router
+    wrote in the user's settings.json. So a forced mode wins for this one session, without changing the Models page.
+    Plan blanks every value the router may have set (an empty value means "not set" for Claude Code), except
+    ANTHROPIC_AUTH_TOKEN which is OMITTED entirely (an empty string is treated as "not set" and falls back to
+    settings.json, which would leak the router's auth token into the plan request — issue #1 of test 060)."""
+    want = router_env(mode if mode in MODES else "auto", True)
     env = {k: "" for k in router_env("free", True)}
     env.update(want)
+    if not want:  # plan only: talk to Claude directly, whatever the router wrote in settings.json
+        env["ANTHROPIC_BASE_URL"] = UPSTREAM
+        env.pop("ANTHROPIC_AUTH_TOKEN", None)  # omit, not blank: empty string falls back to settings.json
     path = _path("cod-%s.json" % mode)
     out = {"env": env}
     if mode == "free" and settings().get("free_accept_edits", False):
@@ -2311,9 +2312,9 @@ class Handler(BaseHTTPRequestHandler):
         self._other(None)
 
     def _other(self, raw):
-        """Any other Claude Code call (for example the safety check): with the plan login it goes to Claude untouched;
-        with free models only there is nothing to answer it, so the reason is logged and returned."""
-        if plan_credentials(self.headers) and settings()["mode"] in (MODES[0], MODES[1]):
+        """Any other Claude Code call (for example the server-side safety check of auto mode): with the plan's own login it
+        goes to Claude untouched; with free models only there is nothing to answer it, so the reason is logged and returned."""
+        if plan_credentials(self.headers) and settings()["mode"] in ("auto", "plan", "paid"):
             if forward_plan(self, raw, "") == "done":
                 return
         log_error("claude-code", self.path.split("?")[0], ProviderError("not_served", 404, "Claude Code asked for %s %s, which only Claude itself can answer (free mode has no plan login)" % (self.command, self.path.split("?")[0])), {})
@@ -2443,10 +2444,10 @@ class Handler(BaseHTTPRequestHandler):
         mode = settings()["mode"]
         if p == "/v1/messages":
             note_size(req)
-        if p == "/v1/messages" and mode in (MODES[0], MODES[1]):
+        if p == "/v1/messages" and mode in ("auto", "safe", "paid"):
             STATE["plan_login_seen"] = plan_credentials(self.headers)
         local_msg = None
-        if mode == "mixed" and p == "/v1/messages" and is_safety_check(req):   # only the safety check may use the plan
+        if mode == "safe" and p == "/v1/messages" and is_safety_check(req):   # T-083: only the safety check may use the plan
             _save_safety_sample(req)
             if plan_credentials(self.headers) and plan_available() and budget_allows_plan():
                 if forward_plan(self, raw, req.get("model", "")) == "done":
@@ -2460,6 +2461,13 @@ class Handler(BaseHTTPRequestHandler):
                 record_call(req, self.headers, "claude-plan/" + str(req.get("model") or "claude"))
                 return
             return self._json(503, {"type": "error", "error": {"type": "api_error", "message": "Your Claude plan is not reachable through the router (" + STATE.get("plan_why", "") + ") and the mode is Paid."}})
+        if p in ("/v1/messages", "/v1/messages/count_tokens") and mode in ("auto", "plan") and plan_credentials(self.headers) and not pinned(req):
+            if mode == "plan" or plan_available():
+                if forward_plan(self, raw, req.get("model", "")) == "done":
+                    record_call(req, self.headers, "claude-plan/" + str(req.get("model") or "claude"))
+                    return
+            if mode == "plan":
+                return self._json(503, {"type": "error", "error": {"type": "api_error", "message": "Your Claude plan is not reachable through the router (" + STATE.get("plan_why", "") + ") and the mode is Plan only."}})
         if p == "/v1/messages/count_tokens":
             n = len(json.dumps(req.get("messages", []))) + len(json.dumps(req.get("system", ""))) + len(json.dumps(req.get("tools", [])))
             return self._json(200, {"input_tokens": n // 4})
@@ -2685,8 +2693,9 @@ if __name__ == "__main__":
     elif a[0] == "supervise":
         supervise()
     elif a[0] == "mode":
+        # for cod.cmd: "free" when Cod must start on the free router, else "plan"
         st = settings()
-        print(st["mode"] if st.get("enabled") else MODES[0])
+        print(st["mode"] if st.get("enabled") else "plan")
     elif a[0] == "session-settings":
         print(session_settings(a[1] if len(a) > 1 else settings()["mode"]))
     elif a[0] == "check":

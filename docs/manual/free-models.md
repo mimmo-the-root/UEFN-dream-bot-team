@@ -8,15 +8,13 @@ Choose one on the console page **Models**. It applies to the next Cod session, h
 
 | Mode | What happens | Your Claude plan |
 |---|---|---|
-| **Paid** | Cod works on your plan; when the weekly budget passes the limit, the same session goes on with free models | Used first; the router passes Claude Code's own request and login to Claude untouched |
-| **Mixed** (default) | Work goes to free models; the plan is used only for the safety check while login and budget allow, otherwise a local verdict | Used sparingly, only for the safety check |
-| **Free only** | Only free models | Never used |
-
-Old names move once when the kit starts: Plan then free becomes Paid, Safe/Auto/Hybrid become Mixed (the cheaper side), and Plan only becomes Paid. One line is written to the migration log.
+| **Plan, then free (PAID)** (default) | Cod works on your plan; when the block percentage threshold is reached, switches to free models for that session. Tier 3 tasks wait (parked) | Used first; the router passes Claude Code's own request and login to Claude untouched |
+| **Mixed (MIXED)** | Work on free models, paid plan used only for safety checks, else local verdict | Paid plan only for safety check |
+| **Free only (FREE)** | Only free models used | Never used |
 
 The router writes the chosen mode into the `env` of your Claude Code settings (`%USERPROFILE%\.claude\settings.json`): only the values it needs, a copy is kept as `settings.json.dream-router.bak`, and anything you set yourself is left alone.
 
-Paid and Mixed send your plan's login through a program on your PC. Claude's plan terms limit the use of its credentials outside Anthropic's apps: the choice is yours.
+Plan, then free (PAID) sends your plan's login through a program on your PC. Claude's plan terms limit the use of its credentials outside Anthropic's apps: the choice is yours.
 
 ## What you need
 
@@ -54,18 +52,19 @@ Open the console, page **Models**, paste each key in its box and press **Save** 
 - **Last errors**: which provider and model failed, the provider's own message and how big the request was.
 - **Model health** (1.124.60): a table with one row per free model: working, failing or not tested yet, why it failed (limit reached, not free, gone, server trouble, too slow), when it is tested next and how often it answered well. **Test keys** records its results here too. A model that turned out to be paid is marked permanent and is never tried again.
 
-A small helper, the **model keeper**, checks the free models slowly in the background, one at a time, with spacing between providers and a daily cap. It refuses a paid or unknown-price model before any request is made, so the check never costs money. The list of allowed free providers (addresses and prices) lives in a catalog file. When the team sends work to a free model, it picks one that is healthy and spreads parallel jobs over different providers so they do not all hit the same limit.
+A small helper, the **model keeper**, checks the free models slowly in the background, one at a time, with spacing between providers. It refuses a paid or unknown-price model before any request is made, so the check never costs money. The list of allowed free providers (addresses and prices) lives in a catalog file. When the team sends work to a free model, it picks one that is healthy and spreads parallel jobs over different providers so they do not all hit the same limit.
 
 ## How the router saves tokens and keeps Cod working
 
 - **When every free model is busy at once** (all quotas used for a while), the router does not give up: it keeps the request and tries every provider again every 3 minutes (sooner when one's pause ends). If Claude Code gives up anyway after its own retries, a hook types a short "continue" into the session every 3 minutes until a model answers: Cod never stops to wait for you.
 - When a provider is at its limit, slow or refuses a request, the router moves to the next one by itself. A model that is not free for your account is set aside for 6 hours, even across restarts.
+- **Plan, then free (PAID)** sends your plan's login through a program on your PC. Claude's plan terms limit the use of its credentials outside Anthropic's apps: the choice is yours.
 - Tool outputs going to a free model are shrunk the same way every time: colours and repeated lines out, very long outputs kept as their beginning and end with a note. Requests on your plan are passed through untouched, so Claude's prompt cache keeps working.
 - **Clear old tool results** (on by default): in a long conversation the router replaces tool results older than the last 5 with a one-line note (the tool name and how much was cut), and keeps only the last copy of a long text that appears twice. What you wrote is never touched, and the recent work stays whole. The Models page shows how much was saved.
 - The UEFN tools reach the free models: the router loads them the way Claude does, only when tool search asks for them, and shortens tool names longer than free providers accept (64 characters), then gives the real name back.
 - **Spread the load** (on by default): the providers that answered in the last 30 minutes take turns, so no single free quota runs out first. With it off, the provider that answered last is tried first. A provider that hangs or has used its daily quota is left alone for 10 minutes (remembered across restarts); a model that hangs twice in a row is set aside for 30 minutes.
 - Auto permission mode works on free models: its safety check is sent as an ordinary request through the router. That check re-sends the whole session for every action (about 45k tokens): with **Safety check on free models: Short** (the default) the router sends only your messages and the recent part of the session, a fraction of the tokens. Full sends everything, as Claude would.
-- **Accept edits on free models** (off by default): with Free only, Cod starts in accept-edits permission mode, so that safety check never runs at all, but Cod asks before every command that is not already allowed. Off, Cod stays in auto mode and the safety check is sent short. Your own permission mode comes back when you leave Free only.
+- **Accept edits on free models** (off by default): with Free only (FREE), Cod starts in accept-edits permission mode, so that safety check never runs at all, but Cod asks before every command that is not already allowed. Off, Cod stays in auto mode and the safety check is sent short. Your own permission mode comes back when you leave Free only (FREE).
 
 ## Big tasks: small pieces
 
@@ -119,9 +118,9 @@ A small link **"history"** next to the **learned** chip on the Models page opens
 
 | What you see | What to do |
 |---|---|
-| `cod.cmd --paid` still uses free models | Fixed in 1.124.21: update your profile (`update-my-profile.cmd`) |
+| `cod.cmd --plan` still uses free models | Fixed in 1.124.21: update your profile (`update-my-profile.cmd`) |
 | Cod: "Connection refused" | The router is not running: run `dream-router.cmd`; the guardian keeps it running from then on. Look at `%USERPROFILE%\.dream-router\guardian.log` and `router.log` |
 | A provider is red | Read the reason next to it: a wrong key, a firewall, a model that is not free. Paste a new key or leave it |
 | LLM7 shows "no key" | LLM7 now needs a free token from dash.llm7.io: paste it, or leave LLM7 out |
 | Every provider paused | Free quotas are used up; they come back by themselves (the page says when) |
-| In Paid or Mixed, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Free only |
+| In Plan, then free, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Plan only or Free only |

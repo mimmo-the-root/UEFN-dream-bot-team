@@ -97,7 +97,7 @@ def test_mode_and_env():
     assert "paid" in dr.MODES
     env = dr.router_env("paid")
     assert "ANTHROPIC_AUTH_TOKEN" not in env and env["ANTHROPIC_BASE_URL"].startswith("http://127.0.0.1:")
-    assert dr.router_env("paid") == dr.router_env("mixed")   # same session env: no restart to switch modes
+    assert dr.router_env("paid") == dr.router_env("auto")   # same session env: no restart to switch modes
 
 
 def test_paid_goes_only_to_plan_with_session_login():
@@ -123,8 +123,8 @@ def test_paid_never_falls_back_to_free_when_plan_limited():
     assert not FREE_CALLS, FREE_CALLS
 
 
-def test_paid_and_free_unchanged():
-    setmode("paid")
+def test_auto_and_free_unchanged():
+    setmode("auto")
     code, body = post(WORK)
     assert code == 200 and "from the plan" in body and not FREE_CALLS, (code, body)
     setmode("free")
@@ -133,7 +133,7 @@ def test_paid_and_free_unchanged():
 
 
 def test_mode_change_affects_next_request_without_restart():
-    setmode("paid")
+    setmode("auto")
     code, body = post(WORK)
     assert code == 200 and "from the plan" in body and not FREE_CALLS, (code, body, FREE_CALLS)
     code, st = change_mode("free")

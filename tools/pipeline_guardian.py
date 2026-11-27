@@ -14,9 +14,8 @@ guardian at the next cycle; pipeline.enabled false turns the pipeline off. A new
 file on disk makes the guardian exit after the current cycle so ensure-pipeline.ps1 starts the new
 one. Only one guardian per lab can supervise: a lock file with the pid is created at LAB/logs/pipeline-guardian.lock
 and a second supervisor exits at once; a stale lock from a dead pid is reclaimed. Built-in component commands that point
-at an absolute .py in a stale folder outside the project or a real kit tools folder are ignored in favour of the kit
-tool; an absolute path from a real kit tools folder is used as configured. The settings file is re-read every cycle.
-A missing script is reported as one clear skipped line naming the configured path instead of a failing rc=2 cycle.
+at an absolute .py outside the project or the kit are ignored in favour of the kit tool, and a missing script is
+reported as one clear skipped line instead of a failing rc=2 cycle.
 A stalled package (in running for more than 60 minutes, the same failure twice with nothing changed, or a flat
 progress metric for three cycles) is moved back to inbox with a stall_note line; the guardian stops with status
 "stalled" and reports the reason instead of staying silent.
@@ -350,27 +349,16 @@ def release_lock(lab):
         pass
 
 
-def settings(lab):
-    """One fresh read of kit-settings.json for this lab (no cached components)."""
+def config(lab):
     try:
         if TOOLS_DIR not in sys.path:
             sys.path.insert(0, TOOLS_DIR)
         import kit_config
-        return kit_config.load(project_dir(lab))
+        enabled = kit_config.get("pipeline.enabled", project_dir(lab), True)
+        interval = kit_config.get("pipeline.interval_min", project_dir(lab), 5)
+        components = kit_config.get("pipeline.components", project_dir(lab), DEFAULT_COMPONENTS)
     except Exception:
-        return {}, "settings unreadable"
-
-
-def config(lab):
-    data, note = settings(lab)
-    if note:
-        append_log(lab, "settings: %s" % note)
-    section = data.get("pipeline", {}) if isinstance(data, dict) else {}
-    if not isinstance(section, dict):
-        section = {}
-    enabled = section.get("enabled", True)
-    interval = section.get("interval_min", 5)
-    components = section.get("components", DEFAULT_COMPONENTS)
+        enabled, interval, components = True, 5, DEFAULT_COMPONENTS
     if not isinstance(interval, int) or isinstance(interval, bool) or not 1 <= interval <= 60:
         interval = 5
     if not isinstance(components, list):
@@ -450,15 +438,6 @@ def path_inside(path, roots):
     return False
 
 
-def kit_script_dir(path):
-    """True when an absolute script lives in a real kit tools folder, not a stale one-off copy."""
-    folder = os.path.dirname(os.path.abspath(path))
-    if os.path.basename(os.path.normpath(folder)).lower() != "tools":
-        return False
-    markers = ("pipeline_guardian.py", "kit_config.py", "orchestrate.py", "watchdog.py")
-    return sum(1 for name in markers if os.path.isfile(os.path.join(folder, name))) >= 2
-
-
 def safe_component(component, lab):
     """Return (name, command, warning). Bad absolute or missing scripts never reach subprocess."""
     name, cmd = resolve_component(component, lab)
@@ -471,8 +450,7 @@ def safe_component(component, lab):
         script = os.path.join(project_dir(lab), script)
     if not os.path.isfile(script):
         return name, None, "missing script: %s" % script
-    if (os.path.isabs(script) and name in DEFAULT_COMPONENTS
-            and not path_inside(script, (project_dir(lab), ROOT)) and not kit_script_dir(script)):
+    if os.path.isabs(script) and name in DEFAULT_COMPONENTS and not path_inside(script, (project_dir(lab), ROOT)):
         fallback = resolve_component(name, lab)[1]
         if fallback:
             return name, fallback, ("ignored absolute path outside project/kit (%s), using kit %s.py" % (script, name))

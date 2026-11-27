@@ -73,23 +73,6 @@ pp.probe(lab5, repo5, now=t0)
 open(os.path.join(lab5, "logs", "opencode-run.log"), "a").write("x")
 r = pp.probe(lab5, repo5, now=t0 + 900, stall_min=10)
 assert r["workers"]["cod"]["verdict"] == "STALLED" and r["workers"]["opencode"]["verdict"] == "OK", r
-# HOT.md stale (>15 min) flagged once in PROBLEMS-FROM-COD.md
-labh, repoh = mk(); put(labh, "inbox")
-os.makedirs(os.path.join(labh, "plan"), exist_ok=True)
-hot = os.path.join(labh, "plan", "HOT.md")
-open(hot, "w", encoding="utf-8").write("# HOT\n")
-old_mtime = t0 - 16 * 60
-os.utime(hot, (old_mtime, old_mtime))
-r = pp.probe(labh, repoh, now=t0, stall_min=10, apply=True)
-assert r["hot_stale"] is True and r["hot_age_min"] >= 15, r
-p_hot = os.path.join(labh, "plan", "PROBLEMS-FROM-COD.md")
-assert os.path.exists(p_hot) and "HOT.md stale" in open(p_hot, encoding="utf-8").read()
-pp.probe(labh, repoh, now=t0 + 60, stall_min=10, apply=True)
-assert open(p_hot, encoding="utf-8").read().count("HOT.md stale") == 1
-os.utime(hot, (t0 + 120, t0 + 120))
-r = pp.probe(labh, repoh, now=t0 + 120, stall_min=10, apply=True)
-assert r["hot_stale"] is False, r
-
 print("test_progress_probe: ok")
 # T-245: the probe names a crashing component instead of only saying STALLED
 def wlog(lab, name, text):

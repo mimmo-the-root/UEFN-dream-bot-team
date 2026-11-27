@@ -48,7 +48,7 @@ def test_read():
 
 
 def test_set_and_read_back():
-    for m in ("paid", "free", "mixed"):
+    for m in ("paid", "free", "auto"):
         code, b = call("POST", {"mode": m}, ACT)
         assert code == 200 and b["mode"] == m, (code, b)
         assert call("GET")[1]["mode"] == m
@@ -56,9 +56,9 @@ def test_set_and_read_back():
 
 
 def test_reject_unknown_mode():
-    call("POST", {"mode": "mixed"}, ACT)
+    call("POST", {"mode": "auto"}, ACT)
     code, b = call("POST", {"mode": "nonsense"}, ACT)
-    assert code == 400 and call("GET")[1]["mode"] == "mixed", (code, b)
+    assert code == 400 and call("GET")[1]["mode"] == "auto", (code, b)
 
 
 def test_reject_non_local_origin_and_missing_header():
@@ -66,7 +66,7 @@ def test_reject_non_local_origin_and_missing_header():
     assert code == 403, code
     code, _ = call("POST", {"mode": "paid"})
     assert code == 403, code
-    assert call("GET")[1]["mode"] == "mixed"
+    assert call("GET")[1]["mode"] == "auto"
 
 
 def test_retry_once_on_connection_reset():

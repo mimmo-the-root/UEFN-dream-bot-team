@@ -15,7 +15,7 @@ def check(cond, msg):
         fails.append(msg)
 
 
-check(rs.build_payload(None) == {"mode": "mixed", "safety_check": "short", "free_accept_edits": False, "spread": True, "chain": []}, "defaults payload")
+check(rs.build_payload(None) == {"mode": "auto", "safety_check": "short", "free_accept_edits": False, "spread": True, "chain": []}, "defaults payload")
 check(rs.build_payload({"mode": "paid", "safety_check": "off", "chain": ["a", "b"], "spread": False, "free_accept_edits": True})
       == {"mode": "paid", "safety_check": "full", "free_accept_edits": True, "spread": False, "chain": ["a", "b"]}, "valid payload")
 check(rs.build_payload({"safety_check": "mixed-safe"})["safety_check"] == "full", "mixed-safe maps to full")
@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory() as d:
     with open(p, "w", encoding="utf-8") as f:
         json.dump({"routing": {"mode": "bogus", "chain": "x"}}, f)
     cfg, note = kc.load(d)
-    check(cfg["routing"]["mode"] == "mixed" and cfg["routing"]["chain"] == [] and note, "invalid file values fall back with a note")
+    check(cfg["routing"]["mode"] == "auto" and cfg["routing"]["chain"] == [] and note, "invalid file values fall back with a note")
 
 shipped = json.load(open(os.path.join(ROOT, "project-template", kc.REL), encoding="utf-8"))
 check(shipped == kc.defaults() and not kc.validate(shipped), "template in step with defaults")

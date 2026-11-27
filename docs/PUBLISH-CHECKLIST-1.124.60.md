@@ -16,7 +16,7 @@ Where a path starts with the user folder, it is written `***anonymized***`.
    - Models (the model routing and its mode): `/models`
    - Knowledge (skills): `/skills`
    (DECISION: the request named "the 5 pages" without listing them; these are five of the console pages the 1.124.59 and 1.124.60 changes touch. Swap them if you prefer others.)
-5. Do one test mode switch. On the Models page change the mode (the choices are paid, mixed, free) to another one, check that the status line under it changes, then set it back to what it was. Fine = the page shows the new mode and then the old one again with no error. Not fine = leave the mode as it was and tell the planner.
+5. Do one test mode switch. On the Models page change the mode (the choices are auto, plan, free, safe, paid) to another one, check that the status line under it changes, then set it back to what it was. Fine = the page shows the new mode and then the old one again with no error. Not fine = leave the mode as it was and tell the planner.
 6. Check the budget file. `Claude/relay/outbox/budget.json` is written by you by hand and holds one number, `weekly_used_pct` (0 to 100): your weekly use of the Claude plan. If it is missing or old, write the real value now. A broken or missing file is read as "no information", it never stops a publish.
 
 ## B. Commands, in order

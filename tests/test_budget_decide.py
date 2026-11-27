@@ -24,30 +24,30 @@ def test_weekly_used_pct_above_50_returns_free():
     assert decide(state) == "free"
 
 
-def test_weekly_used_pct_below_50_returns_paid():
+def test_weekly_used_pct_below_50_returns_plan():
     state = {"limit": {"state": "ok"}, "budget": {"weekly_used_pct": 49.9}}
-    assert decide(state) == "paid"
+    assert decide(state) == "plan"
 
     state = {"limit": {"state": "ok"}, "budget": {"weekly_used_pct": 0.0}}
-    assert decide(state) == "paid"
+    assert decide(state) == "plan"
 
 
-def test_weekly_used_pct_none_returns_paid():
+def test_weekly_used_pct_none_returns_plan():
     state = {"limit": {"state": "ok"}, "budget": {"weekly_used_pct": None}}
-    assert decide(state) == "paid"
+    assert decide(state) == "plan"
 
     state = {"limit": {"state": "ok"}, "budget": {}}
-    assert decide(state) == "paid"
+    assert decide(state) == "plan"
 
 
-def test_limit_ok_and_low_usage_returns_paid():
+def test_limit_ok_and_low_usage_returns_plan():
     state = {"limit": {"state": "ok"}, "budget": {"weekly_used_pct": 30.0}}
-    assert decide(state) == "paid"
+    assert decide(state) == "plan"
 
 
-def test_empty_state_returns_paid():
+def test_empty_state_returns_plan():
     state = {}
-    assert decide(state) == "paid"
+    assert decide(state) == "plan"
 
 
 def test_limit_hit_overrides_low_usage():
@@ -55,11 +55,11 @@ def test_limit_hit_overrides_low_usage():
     assert decide(state) == "free"
 
 
-def test_after_reset_returns_paid():
-    """After reset time with limit ok -> paid."""
+def test_after_reset_returns_plan():
+    """After reset time with limit ok -> plan."""
     past = int(time.time()) - 3600  # 1 hour ago
     state = {"limit": {"state": "ok", "resets_at": past}, "budget": {"weekly_used_pct": 10.0}}
-    assert decide(state) == "paid"
+    assert decide(state) == "plan"
 
 
 def test_before_reset_with_hit_returns_free():
@@ -69,11 +69,11 @@ def test_before_reset_with_hit_returns_free():
     assert decide(state) == "free"
 
 
-def test_before_reset_with_ok_and_low_usage_returns_paid():
-    """Before reset time but limit ok and low usage -> paid (in between)."""
+def test_before_reset_with_ok_and_low_usage_returns_plan():
+    """Before reset time but limit ok and low usage -> plan (in between)."""
     future = int(time.time()) + 3600  # 1 hour from now
     state = {"limit": {"state": "ok", "resets_at": future}, "budget": {"weekly_used_pct": 10.0}}
-    assert decide(state) == "paid"
+    assert decide(state) == "plan"
 
 
 def test_iso_format_reset_time():
@@ -81,7 +81,7 @@ def test_iso_format_reset_time():
     from datetime import datetime, timezone, timedelta
     past = datetime.now(timezone.utc) - timedelta(hours=1)
     state = {"limit": {"state": "ok", "resets_at": past.isoformat()}, "budget": {"weekly_used_pct": 10.0}}
-    assert decide(state) == "paid"
+    assert decide(state) == "plan"
 
 
 def test_after_reset_with_hit_still_free():

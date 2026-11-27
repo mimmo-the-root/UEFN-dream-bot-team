@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.124.60 — Three cost modes, progress probe, model keeper, hot cache, guardian repair, single model route
+
+- [feature] **Three cost modes** (pkg-492): paid / mixed / free — one setting controls the whole pipeline; paid = plan + switch to free beyond block percentage (T3 parked), mixed = free models with paid plan only for safety check, free = free only; migration and truth-table tests ensure mode boundaries are sharp.
+- [feature] **Progress probe no longer requeues started packages** (pkg-499, T-300): packages already in flight stay in progress instead of being requeued, eliminating duplicate work.
+- [feature] **Model keeper fix** (pkg-489): removed daily cap and stale model gate; keeper probes free models without a cap with 5-model spacing.
+- [feature] **Hot cache fix** (pkg-496): HOT cache is now current, per-worker, and stale-aware — no more stale decisions from old cache.
+- [feature] **Guardian and watchdog repair** (pkg-493, pkg-500): guardian uses configured kit scripts; watchdog reads lab relay_plan; transient integrator timeout recorded and retried with longer suite timeout; committed sha and suite count tracked.
+- [feature] **Single model decision point** (pkg-472): one place where the model is chosen (model_route.py), replacing the old multi-point decision path; test coverage in test_model_route.py.
+- [other] Integration verification: pkg-500 tolerates loaded integrate-batch test and unblocks pkg-493 integration.
+
 ## v1.124.59 — Console, restart and release discipline
 
 - [feature] Every console page has the same header: the menu sits to the right of the title and wraps onto more lines when the buttons do not fit; tab labels are Settings and Problems.

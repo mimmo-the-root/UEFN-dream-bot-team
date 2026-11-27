@@ -74,7 +74,10 @@ Order: `seq` ascending; read-only jobs may be grouped but never run in parallel;
 - One model per package, kept for the whole package and across restarts: `router_select.select()` stores it in `logs/router-assignments.json` (status `kept`).
 - Parallel packages go to different providers (round robin over healthy ones), at most 5 at a time, so five runs do not hit one 429.
 - A model whose health record is `failing` leaves the rotation until `next_test`; a `quota_429` model is skipped until the provider window resets.
-- `paid_402` models are never used for lanes. The paid plan is for T3 packages only and a T3 package at the limit is `parked`, never failed.
+- **PAID mode (Plan, then free):** paid plan used until block percentage reached, then free models; T3 packages wait (parked).
+- **MIXED mode:** work on free models, paid plan only for safety check, else local verdict.
+- **FREE mode:** free models only, no paid plan used.
+- `paid_402` models are never used for lanes. In PAID mode, the paid plan is for T3 packages only and a T3 package at the limit is `parked`, never failed.
 - NOFIT: a package that cannot fit (needs two lanes, needs a toolset held by another package, schema unreadable) answers `NOFIT: <reason> | SPLIT: <smaller packages>`, read by `tools/parse_nofit.py`. A NOFIT is not a failure and costs no retry.
 
 ## 7. Limits per provider

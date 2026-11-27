@@ -119,7 +119,6 @@ check("parking does not fail a model", open(hp, "rb").read() == before)
 
 # 4. T3 with budget available uses the paid plan, never a free model
 lab = mklab()
-open(os.path.join(lab, "logs", "routing.json"), "w").write('{"mode": "paid"}')
 hp, tp, s = fixture(lab)
 ap = os.path.join(lab, "logs", "fake-assign.json")
 pkg(lab, "412-t218-c.md", "tier: T3")

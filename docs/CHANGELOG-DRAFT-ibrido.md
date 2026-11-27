@@ -15,7 +15,7 @@ Sources: git log of release/ibrido-0 and the roadmap rows marked Done in the Lab
 
 ## Budget
 
-- The governor reads LIMIT.json and the owner's weekly_used_pct, decides paid or free, and flips routing.json with one log line per flip (T-025, T-053, T-054, T-055).
+- The governor reads LIMIT.json and the owner's weekly_used_pct, decides plan or free, and flips routing.json with one log line per flip (T-025, T-053, T-054, T-055).
 
 ## Work packages
 
@@ -24,7 +24,7 @@ Sources: git log of release/ibrido-0 and the roadmap rows marked Done in the Lab
 ## Router modes and safety
 
 - Router mode paid forwards only to the plan without changing the session. GET /router/mode reads the mode and POST /router/mode sets it locally (T-059, T-060).
-- The Models page and the console header have Free / Paid / Mixed controls. `cod.cmd --mixed` starts Cod with the plan login kept for the safety check while work goes through the router (T-061, T-062, T-084).
+- The Models page and the console header have Free / Paid / Mixed controls. `cod.cmd --safe` starts Cod with the plan login while work goes through the router (T-061, T-062, T-084).
 - The Lab-only permission block is opt-in with `lab-permissions: prudent` (T-085).
 - Cloudflare Workers AI gets a plain string body and skips models with too small a context window. No live Cloudflare test yet (T-104).
 - docs/REMOTE-CONTROL.md says which modes keep Remote Control, and a checker prints one line for the current mode (T-107).
