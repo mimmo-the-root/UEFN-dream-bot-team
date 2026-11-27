@@ -22,4 +22,5 @@ Draft for the planner and the owner. No version bump: CHANGELOG.md, KIT-VERSION 
 
 - Trial branch: `integrate.py --trial` is on r1/pkg-444 and not merged.
 - Free routing and the never-paid guarantee are on r1/pkg-431 and not merged.
+- Three cost modes only: paid, mixed, free; old names move once with one log line (plan to paid, auto/safe/hybrid to the cheaper mixed, unknown to mixed) on r1/pkg-492 and not merged.
 - The write half of the MCP battery and the live check of the five scripts run after 1.124.60 closes.

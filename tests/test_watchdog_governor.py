@@ -12,6 +12,7 @@ def mklab():
     for d in ("relay/inbox", "relay/running", "relay/outbox", "relay/done", "logs", "plan"):
         os.makedirs(os.path.join(lab, d))
     open(os.path.join(lab, "relay", "inbox", "301-a.md"), "w").write("id: x\ntitle: t\ndo: job one\nrisk: low\n")
+    open(os.path.join(lab, "logs", "routing.json"), "w").write('{"mode": "paid"}')
     return lab
 
 

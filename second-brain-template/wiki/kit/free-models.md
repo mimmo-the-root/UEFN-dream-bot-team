@@ -16,13 +16,15 @@ Choose one on the console page **Models**. It applies to the next Cod session, h
 
 | Mode | What happens | Your Claude plan |
 |---|---|---|
-| **Plan, then free** (default) | Cod works on your plan; when the plan is at its limit, the same session goes on with free models, and goes back to Claude after the reset | Used first; the router passes Claude Code's own request and login to Claude untouched |
-| **Plan only** | As before the router existed | Used |
+| **Paid** | Cod works on your plan; when the weekly budget passes the limit, the same session goes on with free models | Used first; the router passes Claude Code's own request and login to Claude untouched |
+| **Mixed** (default) | Work goes to free models; the plan is used only for the safety check while login and budget allow, otherwise a local verdict | Used sparingly, only for the safety check |
 | **Free only** | Only free models | Never used |
+
+Old names move once when the kit starts: Plan then free becomes Paid, Safe/Auto/Hybrid become Mixed (the cheaper side), and Plan only becomes Paid. One line is written to the migration log.
 
 The router writes the chosen mode into the `env` of your Claude Code settings (`%USERPROFILE%\.claude\settings.json`): only the values it needs, a copy is kept as `settings.json.dream-router.bak`, and anything you set yourself is left alone.
 
-Plan, then free sends your plan's login through a program on your PC. Claude's plan terms limit the use of its credentials outside Anthropic's apps: the choice is yours.
+Paid and Mixed send your plan's login through a program on your PC. Claude's plan terms limit the use of its credentials outside Anthropic's apps: the choice is yours.
 
 ## What you need
 
@@ -125,12 +127,12 @@ A small link **"history"** next to the **learned** chip on the Models page opens
 
 | What you see | What to do |
 |---|---|
-| `cod.cmd --plan` still uses free models | Fixed in 1.124.21: update your profile (`update-my-profile.cmd`) |
+| `cod.cmd --paid` still uses free models | Fixed in 1.124.21: update your profile (`update-my-profile.cmd`) |
 | Cod: "Connection refused" | The router is not running: run `dream-router.cmd`; the guardian keeps it running from then on. Look at `%USERPROFILE%\.dream-router\guardian.log` and `router.log` |
 | A provider is red | Read the reason next to it: a wrong key, a firewall, a model that is not free. Paste a new key or leave it |
 | LLM7 shows "no key" | LLM7 now needs a free token from dash.llm7.io: paste it, or leave LLM7 out |
 | Every provider paused | Free quotas are used up; they come back by themselves (the page says when) |
-| In Plan, then free, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Plan only or Free only |
+| In Paid or Mixed, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Free only |
 
 ## Sources
 - The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.59. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 """Budget decision function.
 
-Given the state from budget_read.py, returns 'plan' or 'free':
+Given the state from budget_read.py, returns 'paid' or 'free':
 - 'free' when limit is hit OR weekly_used_pct >= 50
-- 'plan' again after the reset time (when limit is no longer hit)
+- 'paid' again after the reset time (when limit is no longer hit)
 """
 
+import os
+import sys
 from datetime import datetime, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from model_route import MODES  # noqa: E402
 
 
 def decide(state: dict) -> str:
-    """Decide whether to use plan or free models.
+    """Decide whether to use paid or free models.
 
     Args:
         state: Dict with keys 'limit' and 'budget' from read_budget_and_limit().
@@ -18,7 +23,7 @@ def decide(state: dict) -> str:
                budget: dict with weekly_used_pct (float 0-100 or None)
 
     Returns:
-        'plan' or 'free'
+        'paid' or 'free'
     """
     limit = state.get("limit", {})
     budget = state.get("budget", {})
@@ -33,7 +38,7 @@ def decide(state: dict) -> str:
     if weekly_used_pct is not None and weekly_used_pct >= 50.0:
         return "free"
 
-    # If limit was hit but has reset (resets_at in the past), go back to plan
+    # If limit was hit but has reset (resets_at in the past), go back to paid
     resets_at = limit.get("resets_at")
     if resets_at:
         try:
@@ -47,12 +52,12 @@ def decide(state: dict) -> str:
             if reset_time and datetime.now(timezone.utc) > reset_time:
                 # Limit has reset, check if still hit
                 if limit_state != "hit":
-                    return "plan"
+                    return MODES[0]
         except (ValueError, TypeError):
             pass
 
-    # Default: plan
-    return "plan"
+    # Default: paid
+    return MODES[0]
 
 
 if __name__ == "__main__":
@@ -60,9 +65,9 @@ if __name__ == "__main__":
     test_cases = [
         ({"limit": {"state": "hit"}, "budget": {}}, "free"),
         ({"limit": {"state": "ok"}, "budget": {"weekly_used_pct": 60.0}}, "free"),
-        ({"limit": {"state": "ok"}, "budget": {"weekly_used_pct": 30.0}}, "plan"),
+        ({"limit": {"state": "ok"}, "budget": {"weekly_used_pct": 30.0}}, MODES[0]),
         ({"limit": {"state": "hit", "resets_at": "2020-01-01T00:00:00Z"}, "budget": {}}, "free"),
-        ({"limit": {"state": "ok", "resets_at": "2020-01-01T00:00:00Z"}, "budget": {}}, "plan"),
+        ({"limit": {"state": "ok", "resets_at": "2020-01-01T00:00:00Z"}, "budget": {}}, MODES[0]),
     ]
 
     for state, expected in test_cases:

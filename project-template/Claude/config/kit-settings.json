@@ -11,8 +11,8 @@
     "max_lines": 2000
   },
   "routing": {
-    "description": "Model routing, pushed to the router (POST /router/settings). mode = auto | plan | free | safe | paid. safety_check = off | short | mixed-safe (RISKY: changing it needs confirm). free_accept_edits = true lets free models apply edits. spread = true spreads load over the free models. chain = ordered list of provider names ([] = router default). Invalid values fall back to the default with a note.",
-    "mode": "auto",
+    "description": "Model routing, pushed to the router (POST /router/settings). mode = paid | mixed | free (mixed is the cheaper side). safety_check = off | short | mixed-safe (RISKY: changing it needs confirm). free_accept_edits = true lets free models apply edits. spread = true spreads load over the free models. chain = ordered list of provider names ([] = router default). Invalid values fall back to the default with a note.",
+    "mode": "mixed",
     "safety_check": "short",
     "free_accept_edits": false,
     "spread": true,

@@ -15,10 +15,13 @@ next pieces, which are told what was skipped. The run never stops on a failure: 
   python Claude/hooks/pieces.py next T-012              the brief of the next piece (to do it by hand in a fresh session)
   python Claude/hooks/pieces.py done T-012 2.1 --note "what changed, where, what the next piece must know"
   python Claude/hooks/pieces.py fail T-012 2.1 --note "exact error"
-  python Claude/hooks/pieces.py run T-012 [--mode free|auto|plan] [--max 40] [--timeout 900] [--models 12]
+  python Claude/hooks/pieces.py run T-012 [--mode paid|mixed|free] [--max 40] [--timeout 900] [--models 12]
 
 Pieces live in Claude/docs/pieces/<task>.json; every try is recorded in the piece (model, result). Standard library only."""
 import json, os, re, subprocess, sys, time, urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit_config import MODES  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DIR = os.path.join(ROOT, "Claude", "docs", "pieces")
@@ -174,7 +177,7 @@ def run(task, mode=None, max_pieces=40, timeout=900, n_models=12, claude="claude
     """Run the pieces until none is left to try. runner(prompt, cmd) -> output and models(n) -> list are replaceable in tests.
     Returns [(piece, result)]: done / split into N / done on <model> / skipped."""
     sf = session_settings(mode)
-    get_models = models or (router_candidates if mode != "plan" else (lambda n: []))
+    get_models = models or (router_candidates if mode != MODES[0] else (lambda n: []))
     call = (lambda prompt, model: (lambda c: (c, runner(prompt, c)))([claude, "-p", prompt] + (["--model", "dream:" + model] if model else []))) if runner \
         else (lambda prompt, model: _claude(prompt, sf, model, claude, timeout))
     log, started = [], 0

@@ -17,6 +17,31 @@ CLI: python tools/kit_config.py [get KEY | set KEY VALUE [--global] [--confirm] 
 """
 import copy, json, os, sys, time
 
+MODES = ("paid", "mixed", "free")
+MODE_MIGRATION = {"plan": "paid", "auto": "mixed", "safe": "mixed", "hybrid": "mixed"}
+
+
+def migrate_mode(mode, log_path=None):
+    old = str(mode or "").strip().lower()
+    if old in MODES:
+        return old
+    new = MODE_MIGRATION.get(old, "mixed")
+    if log_path:
+        line = "mode migration: %s -> %s" % (old or "unknown", new)
+        if new == "mixed":
+            line += " (mixed is the cheaper side)"
+        try:
+            lines = []
+            if os.path.isfile(log_path):
+                lines = open(log_path, encoding="utf-8").read().splitlines()
+            if line not in lines:
+                os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
+                with open(log_path, "a", encoding="utf-8", newline="\n") as f:
+                    f.write(time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime()) + " " + line + "\n")
+        except OSError:
+            pass
+    return new
+
 REL = os.path.join("Claude", "config", "kit-settings.json")
 LOG_REL = os.path.join("Claude", "logs", "config-changes.log")
 RISKY_KEYS = ("permissions", "safety_check")
@@ -25,7 +50,7 @@ TIERS = ("T0", "T1", "T2", "T3")
 LANGUAGES = ("it", "en")
 PALETTES = ("dark", "light", "contrast")
 LEARN_MODES = ("every-change", "gated")
-ROUTER_MODES = ("auto", "plan", "free", "safe", "paid")
+ROUTER_MODES = MODES
 SAFETY_CHECK_MODES = ("off", "short", "mixed-safe")
 BUDGET_PCT_KEYS = ("warn_pct", "throttle_pct", "block_pct")
 DEBUG_FLAGS = ["exchange_log", "problems_log", "pending_tests", "task_status_log", "router_error_log", "safety_samples"]
@@ -42,8 +67,8 @@ _DEFAULTS = {
         "max_lines": 2000,
     },
     "routing": {
-        "description": "Model routing, pushed to the router (POST /router/settings). mode = auto | plan | free | safe | paid. safety_check = off | short | mixed-safe (RISKY: changing it needs confirm). free_accept_edits = true lets free models apply edits. spread = true spreads load over the free models. chain = ordered list of provider names ([] = router default). Invalid values fall back to the default with a note.",
-        "mode": "auto",
+        "description": "Model routing, pushed to the router (POST /router/settings). mode = paid | mixed | free. safety_check = off | short | mixed-safe (RISKY: changing it needs confirm). free_accept_edits = true lets free models apply edits. spread = true spreads load over the free models. chain = ordered list of provider names ([] = router default). Invalid values fall back to the default with a note.",
+        "mode": "mixed",
         "safety_check": "short",
         "free_accept_edits": False,
         "spread": True,
@@ -196,7 +221,7 @@ def _bad_keys(data):
             bad["console.page_size"] = "console.page_size must be a whole number from 5 to 200"
     r = data.get("routing")
     if isinstance(r, dict):
-        if "mode" in r and r["mode"] not in ROUTER_MODES:
+        if "mode" in r and migrate_mode(r["mode"]) not in ROUTER_MODES:
             bad["routing.mode"] = "routing.mode must be one of: " + ", ".join(ROUTER_MODES)
         if "safety_check" in r and r["safety_check"] not in SAFETY_CHECK_MODES:
             bad["routing.safety_check"] = "routing.safety_check must be one of: " + ", ".join(SAFETY_CHECK_MODES)
@@ -269,6 +294,14 @@ def load(project=None):
     if data is None and not note.startswith("settings file"):
         note = ""  # no project file but a global one: nothing to complain about
     cfg = _merge(_merge(_DEFAULTS, g or {}), data or {})
+    routing = cfg.get("routing")
+    if isinstance(routing, dict) and "mode" in routing:
+        old = str(routing["mode"]).strip().lower()
+        log = os.path.join(project, "logs", "mode-migration.log") if project else None
+        new = migrate_mode(old, log)
+        if new != old:
+            routing["mode"] = new
+            note = (note + "; " if note else "") + "routing.mode migrated once to " + new
     probs = validate(cfg)
     if probs:
         d = defaults()

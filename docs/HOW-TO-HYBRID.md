@@ -8,11 +8,10 @@ Anything marked (planned) is not shipped yet.
 | Mode | Router name | What happens | Cost |
 |---|---|---|---|
 | Free | `free` | Only free models. Your Claude plan is never used. | 0 plan tokens. Free models are weaker. |
-| Paid | `paid` | Only your Claude plan. Never a free model. | Plan tokens only. |
-| Mixed (safe) | `safe` | Work goes to free models. Only the safety check uses the plan, while it has credit. | A few plan tokens. |
+| Paid | `paid` | Work on your Claude plan; when the weekly budget passes the limit the router switches to free by itself. T3 work that needs the paid plan is parked while free. | Plan tokens, then free. |
+| Mixed | `mixed` | Work goes to free models; the paid plan is used only for the safety check while login and budget allow, otherwise a local verdict. | A few plan tokens at most. |
 
-Two more modes exist. `auto` is the default: plan first, free models at the limit.
-`plan` is plan only. Remote Control does not work in Free (see docs/REMOTE-CONTROL.md).
+Only these three names exist. Old saved values move once, with one log line: `plan` becomes `paid`; `auto`, `safe` and `hybrid` become `mixed` (the cheaper side); anything unknown becomes `mixed`. Remote Control does not work in Free (see docs/REMOTE-CONTROL.md).
 
 `python tools/mode_cost.py` prints tokens per day, paid vs free, for 7 days. Use `--days N` or `--json`.
 
@@ -20,24 +19,24 @@ Two more modes exist. `auto` is the default: plan first, free models at the limi
 
 - Console: page Models, box "How Cod works". It applies to the next Cod session.
 - Console: page Configurazione is shipped. It holds the settings (debug, routing, budget, agents, console, skills). Cards show where a value comes from and offer reset and undo. The owner still needs to see it in a browser.
-- cod.cmd: `cod.cmd --free`, `cod.cmd --plan`, `cod.cmd --safe`. No flag means the saved mode. See docs/START-COD.md. There is no `--paid` flag: use the Models page.
+- cod.cmd: `cod.cmd --paid`, `cod.cmd --mixed`, `cod.cmd --free`. No flag means the saved mode. See docs/START-COD.md.
 - Local router address: `POST /router/mode` with `{"mode": "..."}`. `GET /router/mode` reads it.
 
 ## The budget
 
-The budget governor (tools/budget_governor.py) answers plan or free:
+The budget governor (tools/budget_governor.py) answers paid or free:
 - limit hit and reset not passed: free
 - weekly use at 50% or more: free
-- otherwise: plan
+- otherwise: paid
 
 Mixed mode asks it before using the plan for the safety check. If the plan has no credit, a local check answers.
-It can also flip `plan` and `free` in routing.json. It never changes `auto` or `safe`. Starting it by itself on a timer is (planned).
+It can also flip `paid` and `free` in routing.json. It never changes `mixed`. Starting it by itself on a timer is (planned).
 
 ## A free model fails, or a provider answers 429
 
 You do nothing. The router moves to the next provider by itself. A provider at its limit is paused, and the Models page says when it comes back.
 If every free model is busy, the router retries every 3 minutes and Cod keeps waiting.
-If it never recovers, switch to Paid or auto on the Models page.
+If it never recovers, switch to Paid or Mixed on the Models page.
 
 ## Keys
 

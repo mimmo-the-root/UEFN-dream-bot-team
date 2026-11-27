@@ -2,8 +2,12 @@
 """T-108: cost of the modes — read usage.json and usage-72h.json, return per-day tokens on paid models vs free models."""
 import json
 import os
+import sys
 from datetime import datetime, timedelta, timezone
 from collections import defaultdict
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from model_route import MODES  # noqa: E402,F401
 
 LEDGER_POLL_SECONDS = 5
 ROUTER_STATE_URL = "http://127.0.0.1:8765/models"

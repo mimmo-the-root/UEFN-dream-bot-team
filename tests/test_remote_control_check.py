@@ -17,27 +17,27 @@ import remote_control_check as rcc  # noqa: E402
 
 class TestModes(unittest.TestCase):
     def test_modes_with_login_are_ok(self):
-        for mode in ("auto", "safe", "paid", "plan"):
+        for mode in ("paid", "mixed"):
             works, _ = rcc.check(mode)
             self.assertTrue(works, "%s should keep the plan login" % mode)
 
     def test_free_is_not_ok(self):
         works, fix = rcc.check("free")
         self.assertFalse(works)
-        self.assertIn("auto", fix)
+        self.assertIn("mixed", fix)
 
-    def test_unknown_mode_is_not_ok(self):
+    def test_unknown_mode_migrates_to_mixed(self):
         works, fix = rcc.check("nope")
-        self.assertFalse(works)
-        self.assertTrue(fix)
+        self.assertTrue(works)
+        self.assertEqual(fix, "")
 
     def test_case_insensitive(self):
-        self.assertTrue(rcc.check("AUTO")[0])
+        self.assertTrue(rcc.check("MIXED")[0])
 
 
 class TestEnv(unittest.TestCase):
     def test_settings_dict_with_mode(self):
-        self.assertTrue(rcc.check_env({"mode": "safe"})[0])
+        self.assertTrue(rcc.check_env({"mode": "mixed"})[0])
         self.assertFalse(rcc.check_env({"mode": "free"})[0])
 
     def test_placeholder_token_env(self):
@@ -76,7 +76,7 @@ class TestCli(unittest.TestCase):
         self.assertTrue(p.stdout.startswith("OK keeps login"))
 
     def test_cli_env_json(self):
-        p = self.run_tool(["--env", json.dumps({"mode": "auto"})])
+        p = self.run_tool(["--env", json.dumps({"mode": "mixed"})])
         self.assertEqual(p.returncode, 0)
         self.assertTrue(p.stdout.startswith("OK keeps login"))
 
@@ -86,7 +86,7 @@ class TestCli(unittest.TestCase):
         self.assertTrue(p.stdout.startswith("NO uses the placeholder token"))
 
     def test_cli_one_line_only(self):
-        p = self.run_tool(["auto"])
+        p = self.run_tool(["mixed"])
         self.assertEqual(len(p.stdout.strip().splitlines()), 1)
 
 
@@ -94,9 +94,9 @@ class TestDoc(unittest.TestCase):
     def test_doc_exists(self):
         self.assertTrue(DOC.exists(), "docs/REMOTE-CONTROL.md is missing")
 
-    def test_doc_has_all_four_modes(self):
+    def test_doc_has_all_three_modes(self):
         text = DOC.read_text(encoding="utf-8").lower()
-        for mode in ("free", "paid", "auto", "safe"):
+        for mode in ("free", "paid", "mixed"):
             self.assertIn(mode, text, "mode %s missing from the table" % mode)
 
     def test_doc_under_40_lines(self):
