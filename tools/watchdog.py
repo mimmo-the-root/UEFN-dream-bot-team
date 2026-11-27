@@ -305,9 +305,19 @@ def plan_for(lab, worker):
     """relay_plan's verdict for one worker (the same blocked() rules the worker itself obeys), or None when it cannot be read."""
     try:
         import relay_plan
-        return relay_plan.plan(os.path.join(lab, "relay"), worker=worker)
+        return relay_plan.start_decision(lab, worker=worker, quiet_min=10)
     except Exception:
         return None
+
+
+def start_decision(lab, worker, now=None, max_parallel=None):
+    """C1: the single 'may run now' decider. Returns the package to start or None with reason."""
+    try:
+        import relay_plan
+        relay = os.path.join(lab, "relay")
+        return relay_plan.start_decision(relay, worker=worker, now=now, max_parallel=max_parallel)
+    except Exception:
+        return {"run_now": None, "blocked_reason": "error", "active": []}
 
 
 def why_nothing_starts(p):
