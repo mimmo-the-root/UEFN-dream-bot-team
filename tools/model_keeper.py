@@ -264,25 +264,15 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
     for row in free:
         mh.ensure(store, row["provider"], row["model"])
     spacing_s = _num(setting(settings, "spacing_min", 5), 5) * 60
-    explicit = settings if isinstance(settings, dict) else {}
-    nested = explicit.get("model_keeper") if isinstance(explicit.get("model_keeper"), dict) else explicit
-    capped = ("daily_quota" in nested or "quota_share" in nested or
-              "model_keeper.daily_quota" in explicit or "model_keeper.quota_share" in explicit)
-    quota = nested.get("daily_quota", explicit.get("model_keeper.daily_quota"))
-    share = nested.get("quota_share", explicit.get("model_keeper.quota_share"))
-    cap = max(0, int(_num(quota, 0) * _num(share, 0))) if capped else None
     for record in mh.due(store, now):
         provider, model = record["provider"], record["model"]
         allowed, reason = is_free(provider, model, None, paid_ids)
         if not allowed:
             skipped.append({"provider": provider, "model": model, "reason": reason})
             continue
-        count, last = _call_state(state, provider, now)
+        _, last = _call_state(state, provider, now)
         if last is not None and now - last < spacing_s:
             skipped.append({"provider": provider, "model": model, "reason": "spaced: provider called less than %s minutes ago" % (spacing_s / 60)})
-            continue
-        if cap is not None and count >= cap:
-            skipped.append({"provider": provider, "model": model, "reason": "quota: daily cap %s reached" % cap})
             continue
         try:
             response = caller(provider, model, MINI_TASK)
