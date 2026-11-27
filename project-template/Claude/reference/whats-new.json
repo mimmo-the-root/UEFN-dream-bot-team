@@ -1,6 +1,20 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.60": {
+   "title": "Three cost modes, progress probe, model keeper, hot cache, guardian repair, single model route",
+   "features": 6,
+   "fixes": 1,
+   "other": 1,
+   "headlines": [
+    "**Three cost modes** (paid/mixed/free): one setting controls the whole pipeline; migration and truth-table tests ensure mode boundaries are sharp",
+    "Progress probe no longer requeues started packages: packages already in flight stay in progress instead of duplicate work",
+    "Model keeper uncapped: probes free models without a daily cap, 5-model spacing between providers",
+    "Hot cache per-worker and stale-aware: no more stale decisions from old cache",
+    "Guardian and watchdog repair: guardian uses configured kit scripts; watchdog reads lab relay_plan; transient timeouts recorded and retried",
+    "Single model decision route: model_route.py replaces multi-point decision path; test coverage added in test_model_route.py"
+   ]
+  },
   "1.124.59": {
    "title": "Console, restart and release discipline",
    "features": 15,
