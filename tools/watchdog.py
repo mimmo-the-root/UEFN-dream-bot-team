@@ -305,7 +305,7 @@ def plan_for(lab, worker):
     """relay_plan's verdict for one worker (the same blocked() rules the worker itself obeys), or None when it cannot be read."""
     try:
         import relay_plan
-        return relay_plan.start_decision(lab, worker=worker, quiet_min=10)
+        return relay_plan.plan(os.path.join(lab, "relay"), worker=worker)
     except Exception:
         return None
 
@@ -597,9 +597,10 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
             return ""
         if (now - float(st.get("oc_last_start", 0) or 0)) < OC_STALE_HB_MIN * 60:
             return ""
-    p = plan_for(lab, "opencode")
-    if p is not None and not (p.get("start") or p.get("run_now")):
-        why = why_nothing_starts(p)
+    # C1: start_decision() is the single 'may run now' decider - the watchdog executes what it says.
+    dec = start_decision(lab, "opencode", now=now)
+    if dec is not None and not dec.get("run_now"):
+        why = dec.get("blocked_reason") or "relay_plan starts nothing"
         if not dry_run:
             note_no_start(lab, now, st, "opencode", why)
         return "no opencode wake: relay_plan starts nothing (%s)" % why
@@ -784,6 +785,17 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
             note_no_start(lab, now, st, "cod", why)
     else:
         name = claimable(lab, inbox, plan_now)[0]
+        # C1: start_decision() is the single 'may run now' decider - the watchdog executes what it says.
+        dec = start_decision(lab, "cod", now=now, max_parallel=slots)
+        if not dec.get("run_now"):
+            decision_reason = "relay_plan_holds"
+            why = dec.get("blocked_reason") or "relay_plan starts nothing"
+            part = "none (relay_plan starts nothing: %s)" % why
+            action = (action + "; " if action else "") + part
+            if not dry_run:
+                note_no_start(lab, now, st, "cod", why)
+        else:
+            name = dec["run_now"]
         if dry_run:
             part = "would start %s" % os.path.splitext(name)[0]
             action = (action + "; " if action else "") + part
