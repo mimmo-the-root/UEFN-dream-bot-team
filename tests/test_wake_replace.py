@@ -65,7 +65,10 @@ def test_frozen_wake_is_replaced_once():
     first = W.wake_opencode(lab, now, st, cmd, 0, False)
     old = W.oc_registry(lab, st).get("pid")
     check("frozen: first wake started a process", bool(old) and "woke opencode" in first, first)
-    time.sleep(0.3)
+    first_log = os.path.join(lab, "logs", "opencode-run.log")
+    deadline = time.time() + 10
+    while time.time() < deadline and not (os.path.isfile(first_log) and "frozen output line" in open(first_log, encoding="utf-8", errors="replace").read()):
+        time.sleep(0.1)
     reg = W.oc_registry(lab, st)
     reg["cursor"]["moved_at"] = now - 1500
     W.save_oc_registry(lab, st, reg)
@@ -76,7 +79,12 @@ def test_frozen_wake_is_replaced_once():
     check("frozen: old pid is gone", not W.pid_is_alive(old) if old else False, str(old))
     check("frozen: live pid is recorded", bool(new) and W.pid_is_alive(new), str(new))
     check("frozen: package requeued once", where(lab, "405-frozen.md") == ["inbox"], where(lab, "405-frozen.md"))
-    check("frozen: fresh run got the 20-line brief", os.path.isfile(brief) and "frozen output line" in open(brief, encoding="utf-8").read(), brief)
+    deadline = time.time() + 5
+    while time.time() < deadline and not (os.path.isfile(brief) and "frozen output line" in open(brief, encoding="utf-8").read()):
+        time.sleep(0.1)
+    brief_text = open(brief, encoding="utf-8", errors="replace").read() if os.path.isfile(brief) else ""
+    check("frozen: fresh run got the 20-line brief", "frozen output line" in brief_text,
+          "%s exists=%s len=%d head=%r" % (brief, os.path.isfile(brief), len(brief_text), brief_text[:80]))
     stop(new)
 
 

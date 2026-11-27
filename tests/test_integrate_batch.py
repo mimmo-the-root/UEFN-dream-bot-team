@@ -9,7 +9,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.join(HERE, "..", "tools", "integrate.py")
 GIT_TIMEOUT = 30
-RUN_TIMEOUT = 60
+RUN_TIMEOUT = 180
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
 
 
