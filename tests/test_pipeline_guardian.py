@@ -170,6 +170,51 @@ class Guardian(unittest.TestCase):
         self.assertIn("cycle 1 | custom | skipped (missing script", log)
         self.assertNotIn("rc=2", log)
 
+    def make_kit_copy(self, name):
+        tools = os.path.join(self.tmp, "kit-copy", "tools")
+        os.makedirs(tools, exist_ok=True)
+        for marker in ("pipeline_guardian.py", "kit_config.py"):
+            with open(os.path.join(tools, marker), "w", encoding="utf-8", newline="\n") as f:
+                f.write("")
+        script = os.path.join(tools, name + ".py")
+        with open(script, "w", encoding="utf-8", newline="\n") as f:
+            f.write(STEP)
+        return script
+
+    def test_configured_absolute_script_runs(self):
+        script = self.make_kit_copy("watchdog")
+        component = {"name": "watchdog", "cmd": [sys.executable, script, "watchdog", self.step_log]}
+        name, cmd, warning = pg.safe_component(component, self.lab)
+        self.assertEqual(name, "watchdog")
+        self.assertEqual(cmd[1], script)
+        self.assertIsNone(warning)
+        self.configure_raw([component])
+        self.assertEqual(pg.once(self.lab), 0)
+        self.assertEqual(self.steps(), ["watchdog"])
+        log = self.guardian_log()
+        self.assertIn("cycle 1 | watchdog | ok", log)
+        self.assertNotIn("ignored absolute path", log)
+
+    def test_missing_configured_script_names_the_configured_path_once(self):
+        script = self.make_kit_copy("watchdog")
+        missing = os.path.join(os.path.dirname(script), "absent.py")
+        component = {"name": "watchdog", "cmd": [sys.executable, missing]}
+        name, cmd, warning = pg.safe_component(component, self.lab)
+        self.assertEqual((name, cmd), ("watchdog", None))
+        self.assertEqual(warning, "missing script: " + missing)
+        self.configure_raw([component])
+        self.assertEqual(pg.once(self.lab), 0)
+        log = self.guardian_log()
+        self.assertEqual(log.count("skipped (missing script"), 1)
+        self.assertIn("cycle 1 | watchdog | skipped (missing script: %s)" % missing, log)
+
+    def test_settings_reload_each_cycle(self):
+        self.configure(["one"])
+        def between(seconds):
+            self.configure(["two"])
+        pg.supervise(self.lab, sleep=between, max_cycles=2)
+        self.assertEqual(self.steps(), ["one", "two"])
+
     def test_status_uses_plain_words(self):
         self.configure(["one"])
         r = subprocess.run([sys.executable, os.path.join(TOOLS, "pipeline_guardian.py"), "status", "--lab", self.lab],
