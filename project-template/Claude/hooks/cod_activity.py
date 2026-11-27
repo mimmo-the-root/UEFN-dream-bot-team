@@ -103,6 +103,17 @@ def build_row(p, lab, now=None):
             reason = msg
     row = {"time": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now)), "ts": int(now), "event": ev, "tool": tool,
            "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": package_id(lab)}
+    # Determine worker from running package if possible
+    try:
+        run_dir = os.path.join(lab_dir(), "relay", "running")
+        files = [os.path.join(run_dir, n) for n in os.listdir(run_dir) if n.endswith('.md')]
+        if files:
+            latest = max(files, key=os.path.getmtime)
+            row["worker"] = "opencode" if _is_opencode(latest) else "cod"
+        else:
+            row["worker"] = "cod"
+    except Exception:
+        row["worker"] = "cod"
     # which sub-agent / skill was used, so the Architecture page can show them live
     ti = p.get("tool_input") if isinstance(p.get("tool_input"), dict) else {}
     if ev == "PostToolUse" and tool in ("Task", "Agent") and ti.get("subagent_type"):
@@ -153,11 +164,29 @@ def kit_commit(pkg):
 
 
 def renew_leases(lab, row):
-    """T-234: a tool call is progress. Move the cursor of every Cod package in running/ (adopt the ones without a lease), so the
-    queue keeper (tools/watchdog.py) sees a live lease. Stop/Notification events are not progress. Never raises."""
+    """T-234: a tool call is progress. Move the cursor of every package in running/ that belongs to the worker
+    making the call (row["worker"], from the running package itself), and of the OpenCode wake lease when the call
+    comes from OpenCode. Stop/Notification events are not progress. Never raises."""
     try:
-        if relay_lease and row.get("event") in ("PostToolUse", "PostToolUseFailure"):
-            relay_lease.renew_running(lab, "cod", commit=kit_commit(row.get("pkg", "")) or None)
+        if not relay_lease or row.get("event") not in ("PostToolUse", "PostToolUseFailure"):
+            return
+        worker = row.get("worker", "cod")
+        commit = kit_commit(row.get("pkg", "")) or None
+        if worker == "opencode":
+            try:
+                relay_lease.renew_running(lab, "opencode", commit=commit, cursor_moved=True)
+            except TypeError:
+                relay_lease.renew_running(lab, "opencode", commit=commit)
+            # the OpenCode wake itself: a tool call is progress even without a commit
+            try:
+                relay_lease.renew(lab, "oc-wake.md", "opencode", commit=commit, moved=True)
+            except Exception:
+                pass
+        else:
+            try:
+                relay_lease.renew_running(lab, "cod", commit=commit, cursor_moved=True)
+            except TypeError:
+                relay_lease.renew_running(lab, "cod", commit=commit)
     except Exception:
         pass
 
