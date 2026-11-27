@@ -172,8 +172,11 @@ def _header_worker(path):
     return "cod"
 
 
-def renew_running(lab, worker="cod", now=None, commit=None):
-    """One live session proves all its packages: renew every package of this worker in running/ (adopt the ones without a lease)."""
+def renew_running(lab, worker="cod", now=None, commit=None, cursor_moved=False):
+    """One live session proves all its packages: renew every package of this worker in running/ (adopt the ones without a lease).
+
+    cursor_moved=True (pkg-505): the caller saw a tool call, so the cursor moves even without a new commit. Without it the
+    cursor only moves on a new commit, and a worker that is busy but has not committed yet looks frozen to the queue keeper."""
     run = os.path.join(lab, "relay", "running")
     try:
         names = [n for n in os.listdir(run) if n.endswith(".md") and n != "README.md"]
@@ -182,7 +185,7 @@ def renew_running(lab, worker="cod", now=None, commit=None):
     out = []
     for n in names:
         if _header_worker(os.path.join(run, n)) == worker:
-            renew(lab, n, worker, commit=commit, now=now)
+            renew(lab, n, worker, commit=commit, now=now, moved=cursor_moved)
             out.append(n)
     return out
 

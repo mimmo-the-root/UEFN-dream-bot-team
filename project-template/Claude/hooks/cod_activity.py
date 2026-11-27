@@ -157,7 +157,7 @@ def renew_leases(lab, row):
     queue keeper (tools/watchdog.py) sees a live lease. Stop/Notification events are not progress. Never raises."""
     try:
         if relay_lease and row.get("event") in ("PostToolUse", "PostToolUseFailure"):
-            relay_lease.renew_running(lab, "cod", commit=kit_commit(row.get("pkg", "")) or None)
+            relay_lease.renew_running(lab, "cod", commit=kit_commit(row.get("pkg", "")) or None, cursor_moved=True)
     except Exception:
         pass
 
