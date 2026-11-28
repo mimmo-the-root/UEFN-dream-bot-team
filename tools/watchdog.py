@@ -49,7 +49,6 @@ MAX_REQUEUES = 3      # after this many returns to inbox a package is left alone
 START_GUARD_MIN = 3   # minutes between two starts of Cod (a run that ended must not block the next one for 10 minutes)
 PARK_MIN = 3   # minutes after a Stop event before Cod counts as waiting (owner 2026-11-25: it must not sit idle)
 COD_INTERACTIVE_IDLE_MIN = 5  # T-270: interactive Cod with no tool call for N minutes is idle even if window open
-OC_STALE_HB_MIN = 10          # T-270: OpenCode heartbeat older than this with startable work and no live pid may be restarted
 DEFAULT_OC_CMD = "opencode run {do}"
 OC_PROMPT = ("You are the relay worker for opencode. Read Claude/relay/OPENCODE-WORKER.md and follow it: run "
              "python Claude/hooks/relay_plan.py --worker opencode, take the next package from Claude/relay/inbox and keep working "
@@ -258,7 +257,12 @@ def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None
     pid = os.path.splitext(os.path.basename(pkg_path))[0]
     do = package_do(pkg_path)
     argv = []
-    for tok in shlex.split(cmd_template):
+    # T-318 (pkg-518): shlex.split on Windows with posix=True treats backslashes as
+    # shell escapes, destroying paths like C:\Foo\bar.exe. On nt use posix=False so
+    # quotes still split but backslashes survive.
+    for tok in shlex.split(cmd_template, posix=(os.name != "nt")):
+        if tok.startswith('"') and tok.endswith('"'):
+            tok = tok[1:-1]
         if tok == "{model}":
             if model:   # T-218: only a command that asks for {model} receives --model (fake/legacy commands stay unchanged)
                 argv.extend(["--model", model])
@@ -304,10 +308,27 @@ def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None
 def plan_for(lab, worker):
     """relay_plan's verdict for one worker (the same blocked() rules the worker itself obeys), or None when it cannot be read."""
     try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
         import relay_plan
-        return relay_plan.plan(os.path.join(lab, "relay"), worker=worker)
+        return relay_plan.start_decision(lab, worker=worker, quiet_min=10)
     except Exception:
         return None
+
+
+def start_decision(lab, worker, now=None, max_parallel=None):
+    """C1: the single 'may run now' decider. Returns the package to start or None with reason.
+
+    T-318 (pkg-518): relay_plan.start_decision() takes the LAB directory and joins 'relay'
+    itself; passing lab/relay made it look in lab/relay/relay/inbox and always returned
+    action='none'. It also returns {"action", "name", "reason"} - not run_now/blocked_reason -
+    so the callers read the right keys now.
+    """
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
+        import relay_plan
+        return relay_plan.start_decision(lab, worker=worker, now=now, max_parallel=max_parallel)
+    except Exception:
+        return {"action": "none", "name": None, "reason": "error", "active": []}
 
 
 def why_nothing_starts(p):
@@ -400,41 +421,37 @@ def scan_cod_limit(lab, now, st):
 
 
 def requeue_abandoned(lab, now, st, rows, quiet_min, dry_run=False):
-    """A package can sit in running/ with nobody working on it (the headless run ended, or OpenCode froze on a prompt) and the queue
-    looks 'busy' for hours (owner 2026-11-25 18:45). Put it back in inbox so the normal start/wake logic takes it again; at most
-    MAX_REQUEUES times per package. Returns log fragments."""
+    """C3: every running→inbox/later/abandoned move goes through relay_lease._requeue.
+    The watchdog is a thin caller; relay_lease owns the move and the attempt count."""
     out = []
-    rq = st.setdefault("requeues", {})
     relay = os.path.join(lab, "relay")
     if relay_lease:
         # T-234: the lease (a cursor that must move) decides; a package with no lease has no owner
         out += relay_lease.expire_leases(lab, now, dry_run)
         out += relay_lease.requeue_orphans(lab, now, st.setdefault("seen_running", {}), dry_run)
 
-    def back(name, who):
-        n = int(rq.get(name, 0))
-        if n >= MAX_REQUEUES:
-            if not st.setdefault("gave_up", {}).get(name):
-                st["gave_up"][name] = now
-                out.append("gave up requeueing %s (%d times)" % (os.path.splitext(name)[0], n))
-            return
-        if not dry_run:
-            os.replace(os.path.join(relay, "running", name), os.path.join(relay, "inbox", name))
-        rq[name] = n + 1
-        out.append("requeued %s (%s)" % (os.path.splitext(name)[0], who))
+        # C3: Cod idle packages - delegate to relay_lease._requeue (it handles attempt tracking)
+        cod_quiet_stop = bool(rows) and rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min >= ABANDON_MIN
+        if cod_quiet_stop:
+            for name in cod_pkgs(os.path.join(relay, "running")):
+                if relay_lease.is_alive(relay_lease.read_lease(lab, name), now):
+                    continue
+                if not os.path.isfile(os.path.join(relay, "outbox", os.path.splitext(name)[0] + ".result.md")):
+                    if not dry_run:
+                        out.append(relay_lease._requeue(lab, name, relay_lease.read_lease(lab, name), now, "Cod idle %d min" % int(quiet_min)))
+                    else:
+                        out.append("would requeue %s (Cod idle %d min)" % (os.path.splitext(name)[0], int(quiet_min)))
 
-    cod_quiet_stop = bool(rows) and rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min >= ABANDON_MIN
-    if cod_quiet_stop:
-        for name in cod_pkgs(os.path.join(relay, "running")):
-            if relay_lease and relay_lease.is_alive(relay_lease.read_lease(lab, name), now):
-                continue
-            if not os.path.isfile(os.path.join(relay, "outbox", os.path.splitext(name)[0] + ".result.md")):
-                back(name, "Cod idle %d min" % int(quiet_min))
-    hb = mtime(os.path.join(relay, "outbox", "HEARTBEAT-opencode.md"))
-    if hb and (now - hb) / 60.0 >= OC_ABANDON_MIN:
-        for name in list_pkgs(os.path.join(relay, "running")):
-            if pkg_worker(os.path.join(relay, "running", name)) == "opencode" and not os.path.isfile(os.path.join(relay, "outbox", os.path.splitext(name)[0] + ".result.md")):
-                back(name, "OpenCode silent %d min" % int((now - hb) / 60))
+        # C2 + C3: OpenCode silent packages - the oc-wake lease cursor decides (not the heartbeat
+        # file), and relay_lease._requeue does the move.
+        oc_fresh, oc_why = relay_lease.oc_wake_fresh(lab, now)
+        if not oc_fresh:
+            for name in list_pkgs(os.path.join(relay, "running")):
+                if pkg_worker(os.path.join(relay, "running", name)) == "opencode" and not os.path.isfile(os.path.join(relay, "outbox", os.path.splitext(name)[0] + ".result.md")):
+                    if not dry_run:
+                        out.append(relay_lease._requeue(lab, name, relay_lease.read_lease(lab, name), now, "OpenCode %s" % oc_why))
+                    else:
+                        out.append("would requeue %s (OpenCode %s)" % (os.path.splitext(name)[0], oc_why))
     return out
 
 
@@ -578,18 +595,14 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
             inbox = [n for n in list_pkgs(os.path.join(lab, "relay", "inbox")) if pkg_worker(os.path.join(lab, "relay", "inbox", n)) == "opencode"]
             if not inbox:
                 return "replaced frozen opencode wake pid %s; no package left to restart" % reg.get("pid")
-    hb = mtime(os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md"))
-    age = (now - hb) / 60.0 if hb else 9999.0
-    # T-270: OpenCode freshness comes only from HEARTBEAT-opencode.md. A heartbeat older than 10 min
-    # with startable packages and no live pid restarts it; a cursor that is still moving was already kept above.
-    if not brief:
-        if age < OC_STALE_HB_MIN:
-            return ""
-        if (now - float(st.get("oc_last_start", 0) or 0)) < OC_STALE_HB_MIN * 60:
-            return ""
-    p = plan_for(lab, "opencode")
-    if p is not None and not (p.get("start") or p.get("run_now")):
-        why = why_nothing_starts(p)
+    # C2: heartbeat no longer decides liveness. The oc-wake lease cursor (renewed by OpenCode's own
+    # tool calls) is the only signal. A live pid with a moving cursor was already kept above
+    # (frozen_min < OC_FROZEN_MIN); here the cursor is frozen or there is no live pid, so we proceed
+    # to wake based on startable packages — not on the age of HEARTBEAT-opencode.md.
+    # C1: start_decision() is the single 'may run now' decider — the watchdog executes it.
+    dec_oc = start_decision(lab, "opencode", now=now)
+    if dec_oc.get("action") != "start":
+        why = dec_oc.get("reason") or "relay_plan holds"
         if not dry_run:
             note_no_start(lab, now, st, "opencode", why)
         return "no opencode wake: relay_plan starts nothing (%s)" % why
@@ -597,7 +610,7 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
     if dry_run:
         argv = [tok.replace("{do}", prompt) for tok in shlex.split(oc_cmd)]
         prefix = "would replace frozen opencode and wake" if brief else "would wake"
-        return "%s opencode (%d waiting, heartbeat %d min old)" % (prefix, len(inbox), min(int(age), 9999))
+        return "%s opencode (%d waiting, frozen cursor %d min old)" % (prefix, len(inbox), int(frozen_min) if frozen_min else 0)
     hp = health_path or os.path.join(lab, "logs", "model-health.json")
     if hp and not os.path.isfile(hp):
         hp = None
@@ -653,8 +666,8 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
     route_model = route.get("model") or ""
     route_label = "free:%s" % (route_model if "/" in route_model else
                                ("%s/%s" % (route_provider, route_model) if route_model else route_provider))
-    result = "%s opencode (%d waiting, heartbeat %d min old) pid=%s session=%s log=%s provider=%s route.source=%s route.reason=%s" % (
-        prefix, len(inbox), min(int(age), 9999), proc.pid, session, log_path, route_label, route_source, route_reason)
+    result = "%s opencode (%d waiting, frozen cursor %d min old) pid=%s session=%s log=%s provider=%s route.source=%s route.reason=%s" % (
+        prefix, len(inbox), int(frozen_min) if frozen_min else 0, proc.pid, session, log_path, route_label, route_source, route_reason)
     return result + ("; " + replaced if replaced else "")
 
 
@@ -753,6 +766,8 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
         action = (action + "; " if action else "") + limit_seen
     if stalled:
         action = (action + "; " if action else "") + stalled
+    dec = {"action": "none", "name": None, "reason": "not_checked", "active": []}
+    checked = False
     if not inbox:
         decision_reason = "inbox_empty"
         part = "IDLE (inbox empty)"
@@ -765,15 +780,20 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
         decision_reason = "start_guard"
         part = "none (start guard %d min, running empty)" % max(1, int(round(idle_min - since_start)))
         action = (action + "; " if action else "") + part
-    elif not claimable(lab, inbox, plan_for(lab, "cod")):
+        # start_guard blocks the start even if start_decision says "start"
+        dec = {"action": "none", "name": None, "reason": "start_guard", "active": []}
+    else:
+        # C1: start_decision() is the single 'may run now' decider — the watchdog does not recheck.
+        dec = start_decision(lab, "cod", now=now, max_parallel=slots)
+    if dec.get("action") != "start":
         decision_reason = "relay_plan_holds"
-        why = why_nothing_starts(plan_for(lab, "cod"))
+        why = dec.get("reason") or why_nothing_starts(plan_for(lab, "cod"))
         part = "none (relay_plan starts nothing: %s)" % why
         action = (action + "; " if action else "") + part
-        if not dry_run:
+        if not dry_run and dec.get("reason") != "not_checked":
             note_no_start(lab, now, st, "cod", why)
     else:
-        name = claimable(lab, inbox, plan_now)[0]
+        name = dec.get("name")
         if dry_run:
             part = "would start %s" % os.path.splitext(name)[0]
             action = (action + "; " if action else "") + part
@@ -919,8 +939,10 @@ def main(argv=None):
         action, cod = run(a.lab, a.run_cmd, a.idle_min, a.dry_run, stall_min=a.stall_min, oc_cmd=a.oc_cmd, oc_storage=a.oc_storage, free_cmd=a.free_cmd,
                           health_path=a.health_file, tiers_path=a.tiers_file, assign_path=a.assign_file)
         print("%s | cod=%s" % (action, cod))
+        return 0
     except Exception as e:
         print("watchdog error: %s" % str(e)[:200])
+        return 1
     finally:
         try:
             os.remove(lock)
@@ -928,7 +950,6 @@ def main(argv=None):
             pass
         if relay_lease and not a.dry_run:
             relay_lease.release_cycle_lock(a.lab)
-    return 0
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ def mklab():
 
 
 def pkg(lab, folder, name, do="do the thing"):
-    open(os.path.join(lab, "relay", folder, name), "w").write("id: x\ntitle: t\ndo: %s\nrisk: low\n" % do)
+    open(os.path.join(lab, "relay", folder, name), "w").write("id: x\ntitle: t\ndo: %s\nrisk: low\nworker: cod\n" % do)
 
 
 def old(p, minutes=60):
@@ -22,12 +22,12 @@ def old(p, minutes=60):
 
 
 def watchdog(lab, marker, result=None):
-    py = sys.executable.replace("\\", "/")
-    if result is None:
-        fake = '%s -c "import sys;open(sys.argv[1],\'w\').write(sys.argv[2])" %s {do}' % (py, marker.replace("\\", "/"))
-    else:
-        fake = '%s -c "import sys;open(sys.argv[1],\'w\').write(sys.argv[2]);open(sys.argv[3],\'w\').write(\'done \'+sys.argv[4])" %s {do} %s {id}' % (
-            py, marker.replace("\\", "/"), result.replace("\\", "/"))
+    # T-318 (pkg-518): the fake run is a script, not an inline 'python -c "..."'.
+    # watchdog.start_run() splits the command with shlex.split(), which mangles the
+    # quotes of an inline -c command on Windows (the run then dies with WinError 2).
+    fake = '%s "%s" "%s" {do}' % (sys.executable, os.path.join(root, "tests", "fake_run.py"), marker)
+    if result is not None:
+        fake = '%s "%s" "%s" {do} "%s" "done"' % (sys.executable, os.path.join(root, "tests", "fake_run.py"), marker, result)
     r = subprocess.run([sys.executable, wd, "--lab", lab, "--run-cmd", fake], capture_output=True, text=True, timeout=30)
     assert r.returncode == 0, r.stderr
     return r.stdout
@@ -217,8 +217,7 @@ def oc_heartbeat(lab, minutes):
 
 
 def watchdog_oc(lab, marker):
-    py = sys.executable.replace("\\", "/")
-    fake = '%s -c "import sys;open(sys.argv[1],\'w\').write(sys.argv[2])" %s {do}' % (py, marker.replace("\\", "/"))
+    fake = '%s "%s" "%s" {do}' % (sys.executable, os.path.join(root, "tests", "fake_run.py"), marker)
     r = subprocess.run([sys.executable, wd, "--lab", lab, "--oc-cmd", fake, "--run-cmd", "true"], capture_output=True, text=True, timeout=30)
     assert r.returncode == 0, r.stderr
 
@@ -425,3 +424,31 @@ r = subprocess.run([sys.executable, wd, "--lab", lab, "--oc-cmd", "true", "--run
 assert r.returncode == 0, r.stderr
 assert "woke opencode" in r.stdout, "12-min stale heartbeat must wake even with idle-min 5: " + r.stdout
 print("test_watchdog T-270: ok")
+
+# 35. C1 (T-305): relay_plan.start_decision(worker) is the ONLY 'may run now' decider.
+# The watchdog must ask that function and execute what it says - it must not decide on its own.
+HOOKS = os.path.join(root, "project-template", "Claude", "hooks")
+sys.path.insert(0, HOOKS)
+import relay_plan as rp_c1
+assert hasattr(rp_c1, "start_decision"), "relay_plan.start_decision(worker) is missing"
+
+_lab = mklab()
+pkg(_lab, "inbox", "900-c1.md", "c1 job")
+_dec = rp_c1.start_decision(_lab, worker="cod", quiet_min=10)
+assert isinstance(_dec, dict), "start_decision must return a decision dict: %r" % (_dec,)
+assert "action" in _dec and "name" in _dec and "reason" in _dec, "decision must have action/name/reason: %r" % (_dec,)
+assert _dec["action"] == "start" and _dec["name"] == "900-c1.md", "should start the claimable package: %r" % (_dec,)
+
+# The watchdog's own plan reader must go through start_decision, not through plan() alone.
+_src = open(wd, encoding="utf-8").read()
+assert "relay_plan.start_decision(" in _src, "watchdog must call relay_plan.start_decision(): it is the only 'may run now' decider"
+assert "relay_plan.plan(" not in _src, "watchdog must not read the verdict through relay_plan.plan(): start_decision owns that"
+
+# C1 requires the lab hooks copy and the project-template copy to be byte-identical.
+LAB_COPY = os.path.join(root, "Claude", "hooks", "relay_plan.py")
+TEMPLATE_COPY = os.path.join(root, "project-template", "Claude", "hooks", "relay_plan.py")
+assert os.path.isfile(TEMPLATE_COPY), "template copy missing: %s" % TEMPLATE_COPY
+if os.path.isfile(LAB_COPY):
+    assert open(LAB_COPY, "rb").read() == open(TEMPLATE_COPY, "rb").read(), (
+        "lab relay_plan.py and template relay_plan.py must be byte-identical")
+print("test_watchdog C1: ok")

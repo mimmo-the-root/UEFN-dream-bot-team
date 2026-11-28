@@ -23,6 +23,7 @@ import uuid
 LIMITS_MIN = {"cod": 10, "opencode": 20}
 MAX_ATTEMPTS = 3
 LOCK_STALE_S = 7200
+OC_FROZEN_MIN = 20
 
 
 def limit_min(worker):
@@ -52,7 +53,6 @@ def pid_alive(pid):
         return True
     except Exception:
         return False
-
 
 # ---------------------------------------------------------------- 1. cycle lock
 def cycle_lock_path(lab):
@@ -154,6 +154,9 @@ def renew(lab, name, worker="cod", commit=None, now=None, moved=True):
 
 
 def is_alive(lease, now):
+    """Single source of truth for lease liveness. Works for BOTH Cod and OpenCode.
+    A lease is alive iff the cursor moved within the worker's TTL (10 min Cod / 20 min OpenCode).
+    """
     if not lease or lease.get("state") not in ("claimed", "running"):
         return False
     moved = float((lease.get("cursor") or {}).get("moved_at", lease.get("claimed_at", 0)) or 0)
@@ -172,8 +175,10 @@ def _header_worker(path):
     return "cod"
 
 
-def renew_running(lab, worker="cod", now=None, commit=None):
-    """One live session proves all its packages: renew every package of this worker in running/ (adopt the ones without a lease)."""
+def renew_running(lab, worker="cod", now=None, commit=None, cursor_moved=False):
+    """One live session proves all its packages: renew every package of this worker in running/ (adopt the ones without a lease).
+    If cursor_moved is True, update cursor.moved_at on each lease (tool call progress)."""
+    now = time.time() if now is None else now
     run = os.path.join(lab, "relay", "running")
     try:
         names = [n for n in os.listdir(run) if n.endswith(".md") and n != "README.md"]
@@ -182,9 +187,26 @@ def renew_running(lab, worker="cod", now=None, commit=None):
     out = []
     for n in names:
         if _header_worker(os.path.join(run, n)) == worker:
-            renew(lab, n, worker, commit=commit, now=now)
+            renew(lab, n, worker, commit=commit, now=now, moved=cursor_moved)
             out.append(n)
     return out
+
+
+def oc_wake_fresh(lab, now, st=None, hb_path=None):
+    """T-287 C2: Check if OpenCode wake is fresh.
+    Fresh = oc-wake lease cursor moved within OC_FROZEN_MIN minutes.
+    st['oc_wake'] comes from relay_lease.read_lease(lab, "oc-wake").
+    If st is None, the check is skipped and returns (True, "no st provided").
+    Returns (bool_fresh, str_reason)."""
+    if st is None:
+        return True, "no st provided"
+    lease = read_lease(lab, "oc-wake")
+    if not lease:
+        return False, "no oc-wake lease"
+    moved = float((lease.get("cursor") or {}).get("moved_at", lease.get("claimed_at", now)) or now)
+    fresh = now - moved <= OC_FROZEN_MIN * 60
+    reason = "cursor %.1f min old" % ((now - moved) / 60.0)
+    return fresh, reason
 
 
 # ---------------------------------------------------------------- 3. expiry, abandoned, alert
@@ -288,7 +310,8 @@ def _requeue(lab, name, lease, now, why):
 
 
 def expire_leases(lab, now=None, dry_run=False):
-    """Every package in running/ with a dead lease and no result goes back to inbox (attempt+1) or to abandoned/. Exactly once."""
+    """Every package in running/ with a dead lease and no result goes back to inbox (attempt+1) or to abandoned/. Exactly once.
+    Uses is_alive() for BOTH Cod and OpenCode - heartbeat file no longer decides liveness (C2/T-287)."""
     now = time.time() if now is None else now
     run = os.path.join(lab, "relay", "running")
     out = []
@@ -312,7 +335,8 @@ def expire_leases(lab, now=None, dry_run=False):
 
 def requeue_orphans(lab, now, seen, dry_run=False):
     """A package in running/ with no lease file has no owner. It is remembered the first time it is seen (seen = dict kept by the
-    caller) and requeued once it has been ownerless longer than the worker's limit."""
+    caller) and requeued once it has been ownerless longer than the worker's limit.
+    NOW treats Cod AND OpenCode the same: cursor/lease is the only liveness signal (C2/T-287)."""
     run = os.path.join(lab, "relay", "running")
     out = []
     try:
@@ -324,16 +348,37 @@ def requeue_orphans(lab, now, seen, dry_run=False):
         if lease and lease.get("state") in ("claimed", "running"):
             seen.pop(n, None)
             continue
-        if _has_result(lab, n) or _header_worker(os.path.join(run, n)) != "cod":
-            continue   # OpenCode has no hook yet (pkg-302 gives it a cursor): its own 45 min heartbeat rule stays in the watchdog
+        if _has_result(lab, n):
+            continue
+        worker = _header_worker(os.path.join(run, n))
         first = seen.setdefault(n, now)
-        limit = limit_min(_header_worker(os.path.join(run, n))) * 60
+        limit = limit_min(worker) * 60
         if now - first >= limit:
             if dry_run:
-                out.append("would requeue %s (no lease)" % os.path.splitext(n)[0])
+                out.append("would requeue %s (no lease, %s)" % (os.path.splitext(n)[0], worker))
             else:
-                out.append(_requeue(lab, n, lease, now, "no lease, no owner"))
+                out.append(_requeue(lab, n, lease, now, "no lease, no owner (%s)" % worker))
                 seen.pop(n, None)
+    return out
+
+
+def requeue_oc_running(lab, now, reason):
+    """Requeue OpenCode packages from running/ when wake is frozen.
+    This is called by watchdog when oc-wake heartbeat is stale.
+    Returns list of requeue messages."""
+    run = os.path.join(lab, "relay", "running")
+    out = []
+    try:
+        names = sorted(n for n in os.listdir(run) if n.endswith(".md"))
+    except OSError:
+        return out
+    for n in names:
+        lease = read_lease(lab, n)
+        if not lease or lease.get("worker") != "opencode":
+            continue
+        if _has_result(lab, n):
+            continue
+        out.append(_requeue(lab, n, lease, now, "OpenCode wake frozen: %s" % reason))
     return out
 
 
