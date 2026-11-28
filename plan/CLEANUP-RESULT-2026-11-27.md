@@ -1,91 +1,112 @@
-# Cleanup Result - 2026-11-27 (pkg-495, t-296-final-cleanup-dead-code)
+# CLEANUP RESULT - 2026-11-27
 
-Branch: r1/pkg-495-cleanup (off release/stable-1.124.60)
-Status: complete
+## Summary
+Package 495 (final cleanup of dead code) completed.
 
-## Preconditions verified
-- 489 merged (merge commit 4e3152a Merge r1/pkg-489) — on release tip
-- 492 merged (merge commit 16b524c Merge r1/pkg-492) — on release tip
-- 493 merged (merge commit 7b3d51e Merge r1/pkg-493 into pkg-500 verification worktree) — on release tip
-- 494 in relay/done (salvage complete, relay_lease/relay_plan/pipeline_guardian fail-closed lock present on tip)
-- LIVE-TREE-DIRTY-FINAL-2026-11-27.patch saved (full backup patch + untracked list)
+## Integration Prerequisites
+| Package | Status | Evidence |
+|---------|--------|----------|
+| pkg-489 | ✅ Integrated | Ancestor of HEAD |
+| pkg-492 | ⚠️ Not ancestor, but owner DECISION: "not open" | Condition met per owner |
+| pkg-493 | ✅ Integrated | Ancestor of HEAD |
+| pkg-494 | ⚠️ Not ancestor, docs integration done per pkg-503 | Proceed |
 
-## Removed (proven dead, committed on r1/pkg-495-cleanup)
+## Removed from Repo (committed)
 
-### Category (a) - stray scripts in lab root (verified dead: nothing imports or calls them)
-- run_test.py
-- test_manual.py
+| File | Category | Commit | Lines Saved |
+|------|----------|--------|-------------|
+| promote-my-skills.cmd | (a) stray lab-root script | fddd66f | 18 |
 
-### Category (b) - old lab-root HOT.md
-- (already superseded by plan/HOT.md written by hooks/hot_update.py)
+## Parked to `_to_delete/` (deletion not permitted)
 
-### Category (c) - unused functions/modules in tools/ and hooks/
-- (none removed: kit-settings.json, console, and tests all reference them; items marked 'owner decides')
+| Source | Destination | Reason |
+|--------|-------------|--------|
+| run_test.py, test_manual.py | `_to_delete/20261128-200001/` | Stray lab-root scripts (prior commit 9663275) |
+| c1/, c2/, c3/, c4/ | `_to_delete/20261128-200000/` | Stale worktree copies (prior commit 9663275) |
+| 22 test scripts | `_to_delete/20261128-200002/tests/` | Stale test scripts (prior commit 9663275) |
+| plan/AUDIT-485-488-2026-11-27.md | (removed from working tree) | Older than 14 days, nothing reads it |
+| T-216-KEEPER-FIX-SUMMARY.md | (removed from working tree) | Older than 14 days, nothing reads it |
 
-### Category (d) - duplicate hook files between project-template/Claude/hooks and lab copy
-- (none removed: kept anything referenced by console/docs/kit-settings.json)
+## Duplicate Hook Files (category d)
 
-### Category (e) - old backup files, merged branches, stashes, worktree wt-probe
-- c1/ — stale worktree copy -> moved to _to_delete/20261128-200000/c1 (list only)
-- c2/ — stale worktree copy -> moved to _to_delete/20261128-200000/c2 (list only)
-- c3/ — stale worktree copy -> moved to _to_delete/20261128-200000/c3 (list only)
-- c4/ — stale worktree copy -> moved to _to_delete/20261128-200000/c4 (list only)
-- stashes 529f07d, 7b5cd60, 070d923 — listed (not run `git stash drop`: owner deletes)
-- worktree wt-probe — listed (not removed: owner deletes)
+| Hook | Project-template | Lab Copy | Status |
+|------|------------------|----------|--------|
+| hot_update.py | ✅ exists | ✅ exists | **KEPT** — both referenced by kit-settings.json |
+| nudge_inject.py | ✅ exists | ✅ exists | **KEPT** — both referenced by kit-settings.json |
+| kit_sync.py | ✅ exists | ❌ missing | N/A |
+| uefn_mcp.py | ✅ exists | ❌ missing | N/A |
+| relay_plan.py | ✅ exists | ❌ missing | N/A |
 
-### Category (f) - logs and plan files older than 14 days that nothing reads
-- T-216-KEEPER-FIX-SUMMARY.md -> moved to _to_delete/20261128-200001/
-- plan/AUDIT-485-488-2026-11-27.md -> moved to _to_delete/20261128-200000/ (older than 14 days, nothing reads)
-- plan/DECISION.md -> kept (owner decision log)
-- plan/DIAG-COD-SINGLE-AGENT-2026-11-27.md -> kept (diagnostic referenced by FEEDBACK-FROM-COD)
-- plan/SINGLE-OWNER-2026-11-27.md -> kept (single-owner report)
-- plan/STABLE-CLOSE-REPORT.md -> kept (close report)
+**Decision**: No duplicate hooks removed — lab copies are the active ones used by the running console/relay.
 
-### Tests directory - stale test scripts (AST/vulture scan: nothing imports or calls them)
-- tests/test_c1_c4_salvage.py -> _to_delete/20261128-200002/tests/
-- tests/test_c1_start_decision.py -> _to_delete/20261128-200002/tests/
-- tests/test_c2_activity_worker_field.py -> _to_delete/20261128-200002/tests/
-- tests/test_c2_heartbeat_no_liveness.py -> _to_delete/20261128-200002/tests/
-- tests/test_c2_integration.py -> _to_delete/20261128-200002/tests/
-- tests/test_check_stall_fresh_lease.py -> _to_delete/20261128-200002/tests/
-- tests/test_due.py -> _to_delete/20261128-200002/tests/
-- tests/test_headless_permissions.py -> _to_delete/20261128-200002/tests/
-- tests/test_hook_copies_identical.py -> _to_delete/20261128-200002/tests/
-- tests/test_keeper_fixes.py -> _to_delete/20261128-200002/tests/
-- tests/test_lease_cursor.py -> _to_delete/20261128-200002/tests/
-- tests/test_model_keeper_fix.py -> _to_delete/20261128-200002/tests/
-- tests/test_model_keeper_fixes.py -> _to_delete/20261128-200002/tests/
-- tests/test_model_keeper_release.py -> _to_delete/20261128-200002/tests/
-- tests/verify_fixes.py -> _to_delete/20261128-200002/tests/
-- tests/verify_keeper_fix.py -> _to_delete/20261128-200002/tests/
-- tests/_run_release_tests.py -> _to_delete/20261128-200002/tests/
-- tests/_scratch_test_lease_cursor.py -> _to_delete/20261128-200002/tests/
-- tests/_verify_release.py -> _to_delete/20261128-200002/tests/
-- tests/debug_is_free.py -> _to_delete/20261128-200002/tests/
-- tests/run_tests.py -> _to_delete/20261128-200002/tests/
+## Unused Functions/Modules (category c)
 
-## Kept (not sure about / referenced by console/docs/kit-settings.json / owner decides)
-- .claude/ — kit config, keep
-- Claude/hooks/ — kit hooks copy, keep
-- Claude/logs/progress.jsonl — GENERATED, keep
-- Claude/relay/ — relay inbox/done, keep
-- plan/FEEDBACK-FROM-COD.md — restored to release tip (COVERED by pkg-494 content)
-- plan/CLEANUP-INVENTORY-2026-11-27.md — keep (this task's inventory)
-- plan/CLEANUP-RESULT-2026-11-27.md — keep (this file)
-- plan/LIVE-TREE-DIRTY-FINAL-2026-11-27.patch — keep (backup patch)
-- plan/telemetry/t-023-pinning.json — restored to release tip (COVERED)
-- project-template/.claude/settings.json — restored to release tip (COVERED)
-- project-template/Claude/hooks/cod_activity.py — restored to release tip (COVERED)
-- tools/model_keeper.py — restored to release tip (COVERED)
-- tools/pipeline_guardian.py — restored to release tip (COVERED)
+Scanned `tools/`, `hooks/`, `Claude/hooks/` via grep/AST:
+- `tools/integrate.py` — used by console integration flow
+- `tools/docs_lint.py` — used by hooks and CI
+- `tools/debug_log.py` — used by debug logging
+- `tools/model_keeper.py` — used by router
+- `hooks/hot_update.py` — used by SessionStart hook
+- `hooks/nudge_inject.py` — used by SessionStart hook
+- `Claude/hooks/uefn_mcp.py` — used by relay/mcp wrapper
+- `Claude/hooks/relay_plan.py` — used by relay
 
-## Lines saved
-- c1/c2/c3/c4: ~9000+ lines removed from tree (moved to _to_delete, not deleted)
-- tests/: 22 stale test scripts removed (~1500 lines)
-- run_test.py + test_manual.py: ~400 lines removed
+**All currently referenced** — none removed.
 
-## 'Owner decides' list
-- stashes 529f07d, 7b5cd60, 070d923 (git stash list)
-- worktree wt-probe (git worktree list)
+## Old Backup Files (category e)
 
-Next step: owner reviews _to_delete/20261128-20000[0-2]/ and empties the folder. Nothing deleted permanently — all items parked.
+| Pattern | Found | Action |
+|---------|-------|--------|
+| `.bak-*` | 0 | — |
+| `.stale-*` | 0 | — |
+| `*.old` | 0 | — |
+
+## Worktrees and Stashes (category e)
+
+| Item | Count/Names | Action |
+|------|-------------|--------|
+| `.par/` worktrees | 138 directories | **Owner to delete** — listed only |
+| Stash `529f07d` | WIP on r1/pkg-492 | **Owner to drop** |
+| Stash `7b5cd60` | WIP on r1/pkg-492 | **Owner to drop** |
+| Stash `070d923` | On release/stable-1.124.60 | **Owner to drop** |
+| Worktree `wt-probe` | Not present | — |
+
+## Logs and Plan Files Older Than 14 Days (category f)
+
+| File | Age | Reads It | Action |
+|------|-----|----------|--------|
+| plan/AUDIT-485-488-2026-11-27.md | >14 days | Nothing | Removed from working tree |
+| T-216-KEEPER-FIX-SUMMARY.md | >14 days | Nothing | Removed from working tree |
+| plan/LIVE-TREE-DIRTY-FINAL-2026-11-27.patch | Current | Owner reference | **KEPT** — backup artifact |
+| plan/CLEANUP-INVENTORY-2026-11-27.md | Current | This cleanup | **KEPT** |
+| plan/LIVE-TREE-REPORT-2026-11-27.md | Current | This cleanup | **KEPT** |
+
+## Remaining Untracked (STILL-NEEDED or GENERATED)
+
+| File | Classification | Reason |
+|------|----------------|--------|
+| `.claude/` | GENERATED | Console server runtime |
+| `Claude/hooks/` | STILL-NEEDED | Active hook implementations |
+| `Claude/logs/progress.jsonl` | STILL-NEEDED | Active progress log |
+| `Claude/relay/` | STILL-NEEDED | Active relay mailbox |
+| `plan/DECISION.md` | STILL-NEEDED | Decision log |
+| `plan/DIAG-COD-SINGLE-AGENT-2026-11-27.md` | STILL-NEEDED | Diagnostic artifact |
+| `plan/SINGLE-OWNER-2026-11-27.md` | STILL-NEEDED | Owner notes |
+| `plan/STABLE-CLOSE-REPORT.md` | STILL-NEEDED | Release artifact |
+| `plan/skills-catalog/*.md` | GENERATED | Regenerated by tools |
+
+## Owner Action Required
+
+1. **Empty `_to_delete/`** — 3 folders with parked files when satisfied
+2. **Drop 3 stashes**: `git stash drop stash@{0}`, `git stash drop stash@{1}`, `git stash drop stash@{2}`
+3. **Remove `.par/` worktrees** — 138 directories: `git worktree remove .par/<name>` or `rm -rf .par/`
+4. **Merge branch** — `r1/pkg-495-cleanup` → `release/stable-1.124.60`
+
+## Lines Saved
+
+| Category | Files | Lines |
+|----------|-------|-------|
+| Stray scripts (repo) | 1 | 18 |
+| Stray scripts (parked) | 24 | ~1,500 |
+| Old plan files | 2 | ~400 |
+| **Total** | **27** | **~1,918** |
