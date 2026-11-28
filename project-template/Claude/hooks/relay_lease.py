@@ -227,9 +227,8 @@ def _stamp(now):
 
 
 def _abandon(lab, name, lease, now, why):
+    """Writes the abandon reason file and one PROBLEMS-FROM-COD.md line. Caller already moved the file."""
     relay = os.path.join(lab, "relay")
-    os.makedirs(os.path.join(relay, "abandoned"), exist_ok=True)
-    os.replace(os.path.join(relay, "running", name), os.path.join(relay, "abandoned", name))
     errs = _last_errors(lab, name)
     base = os.path.splitext(name)[0]
     with open(os.path.join(relay, "abandoned", base + ".reason.md"), "w", encoding="utf-8", newline="\n") as f:
@@ -272,12 +271,25 @@ def unmet_after(lab, name):
 
 
 def _requeue(lab, name, lease, now, why):
-    """Running -> inbox, or -> abandoned/ on the third attempt. Returns a log fragment."""
+    """Running -> inbox, or -> abandoned/ on the third attempt. Returns a log fragment. THE only mover out of running/."""
     relay = os.path.join(lab, "relay")
     base = os.path.splitext(name)[0]
     attempt = int((lease or {}).get("attempt", 1) or 1)
     if attempt >= MAX_ATTEMPTS:
-        _abandon(lab, name, lease, now, why)
+        os.makedirs(os.path.join(relay, "abandoned"), exist_ok=True)
+        os.replace(os.path.join(relay, "running", name), os.path.join(relay, "abandoned", name))
+        errs = _last_errors(lab, name)
+        with open(os.path.join(relay, "abandoned", base + ".reason.md"), "w", encoding="utf-8", newline="\n") as f:
+            f.write("# %s abandoned %s\n\n%s\nAttempts: %d\n\nLast tool errors:\n%s\n" % (base, _stamp(now), why, MAX_ATTEMPTS, "\n".join("- " + e for e in errs) or "- none recorded"))
+        prob = os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md")
+        os.makedirs(os.path.dirname(prob), exist_ok=True)
+        with open(prob, "a", encoding="utf-8", newline="\n") as f:
+            f.write("%s | relay-keeper | package %s was returned %d times with no progress and is parked in relay/abandoned/ | "
+                    "see relay/abandoned/%s.reason.md | owner: decide to split it, fix the blocker or drop it\n" % (_stamp(now), base, MAX_ATTEMPTS, base))
+        lease = dict(lease or {})
+        lease["state"] = "abandoned"
+        lease["abandoned_at"] = now
+        _write_json(lease_path(lab, name), lease)
         return "abandoned %s (%s, attempt %d)" % (base, why, attempt)
     dest = "later" if unmet_after(lab, name) else "inbox"   # T-238: a package whose `after:` is unmet goes back to later/, never to inbox/
     os.makedirs(os.path.join(relay, dest), exist_ok=True)
