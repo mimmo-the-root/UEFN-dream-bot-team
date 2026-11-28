@@ -104,3 +104,4 @@ project-template/Claude/reference/whats-new.json | 14 +++++
 - Headless Cod runs can now run tests, integrate, and write plan/FEEDBACK-FROM-COD.md
 - Destructive operations remain blocked (no push/tag/reset-hard/clean/stash/rm-rf/taskkill/publish)
 - Worktrees and root project now have identical permission behavior
+DECISION: pkg-494 is in relay/done (salvage done), 489/492/493 have merge commits on release tip. Condition '489/492 not open' met. Proceeding with Step 2 cleanup per inventory.
