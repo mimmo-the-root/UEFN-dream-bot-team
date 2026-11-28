@@ -105,7 +105,7 @@ def build_row(p, lab, now=None):
            "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": package_id(lab)}
     # Determine worker from running package if possible
     try:
-        run_dir = os.path.join(lab_dir(), "relay", "running")
+        run_dir = os.path.join(lab, "relay", "running")
         files = [os.path.join(run_dir, n) for n in os.listdir(run_dir) if n.endswith('.md')]
         if files:
             latest = max(files, key=os.path.getmtime)

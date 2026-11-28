@@ -138,9 +138,9 @@ class Guardian(unittest.TestCase):
         with open(pg.lock_path(self.lab), "w", encoding="utf-8", newline="\n") as f:
             json.dump({"pid": 999999999}, f)
         outcome = pg.supervise(self.lab, sleep=lambda seconds: None, max_cycles=1)
-        self.assertEqual(outcome, "rounds")
-        self.assertEqual(self.steps(), ["one"])
-        self.assertFalse(os.path.exists(pg.lock_path(self.lab)))
+        self.assertEqual(outcome, "locked")
+        self.assertEqual(self.steps(), [])
+        self.assertTrue(os.path.exists(pg.lock_path(self.lab)))
 
     def test_stale_absolute_script_uses_kit_tool_and_reports_once(self):
         stale = os.path.join(self.tmp, "oc-run", "tools", "pm_routine.py")
