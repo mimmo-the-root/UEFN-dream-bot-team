@@ -1,0 +1,948 @@
+{
+  "count": 38,
+  "order": "WAVE 1 -> WAVE 2 -> WAVE 3 -> WAVE 4; stage before read-back for fixture-dependent tools",
+  "tests": [
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "F2 mesh set",
+        "F3 material set",
+        "F4 tables",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-001",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "EditorToolset/Delete",
+      "toolset": "EditorToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "F2 mesh set",
+        "F3 material set",
+        "F4 tables",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-002",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "EditorToolset/DeleteExpression",
+      "toolset": "EditorToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "F2 mesh set",
+        "F3 material set",
+        "F4 tables",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-003",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "EditorToolset/DeleteFolder",
+      "toolset": "EditorToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "F2 mesh set",
+        "F3 material set",
+        "F4 tables",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-004",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "EditorToolset/DeleteParameterGroup",
+      "toolset": "EditorToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "F2 mesh set",
+        "F3 material set",
+        "F4 tables",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-005",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "EditorToolset/DeleteUnusedExpressions",
+      "toolset": "EditorToolset",
+      "writes": true
+    },
+    {
+      "args": {
+        "collection": {
+          "name": "T003Coll",
+          "shareType": "Local"
+        }
+      },
+      "arguments": {
+        "collection": {
+          "name": "T003Coll",
+          "shareType": "Local"
+        }
+      },
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "F2 mesh set",
+        "F3 material set",
+        "F4 tables",
+        "/root_ai_lab/_MCPTest",
+        "collection exists"
+      ],
+      "id": "w4-006",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "EditorToolset/DestroyCollection",
+      "toolset": "EditorToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "F2 mesh set",
+        "F3 material set",
+        "F4 tables",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-007",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "EditorToolset/FixUpRedirectors",
+      "toolset": "EditorToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "F2 mesh set",
+        "F3 material set",
+        "F4 tables",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-008",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "EditorToolset/Move",
+      "toolset": "EditorToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "F2 mesh set",
+        "F3 material set",
+        "F4 tables",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-009",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "EditorToolset/RemoveFromScene",
+      "toolset": "EditorToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "F2 mesh set",
+        "F3 material set",
+        "F4 tables",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-010",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "EditorToolset/ReplaceActorsWithAsset",
+      "toolset": "EditorToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "F2 mesh set",
+        "F3 material set",
+        "F4 tables",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-011",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "EditorToolset/ReplaceActorsWithClass",
+      "toolset": "EditorToolset",
+      "writes": true
+    },
+    {
+      "args": {
+        "widgetBlueprint": {
+          "refPath": "{widget_bp}"
+        }
+      },
+      "arguments": {
+        "widgetBlueprint": {
+          "refPath": "{widget_bp}"
+        }
+      },
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F5 widget set",
+        "/root_ai_lab/_MCPTest",
+        "widget_bp"
+      ],
+      "id": "w4-012",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "MVVMToolset/FixupMVVMData",
+      "toolset": "MVVMToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F6 effects",
+        "F1 scratch level",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-013",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "PCGToolset/ExecuteGraphInstance",
+      "toolset": "PCGToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F5 widget set",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-014",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "UMGToolSet/MoveUIComponent",
+      "toolset": "UMGToolSet",
+      "writes": true
+    },
+    {
+      "args": {
+        "childIndex": 0,
+        "newParent": {
+          "refPath": "{widget_bp}:WidgetTree.Ovl"
+        },
+        "widget": {
+          "refPath": "{widget_bp}:WidgetTree.Txt"
+        },
+        "widgetBlueprint": {
+          "refPath": "{widget_bp}"
+        }
+      },
+      "arguments": {
+        "childIndex": 0,
+        "newParent": {
+          "refPath": "{widget_bp}:WidgetTree.Ovl"
+        },
+        "widget": {
+          "refPath": "{widget_bp}:WidgetTree.Txt"
+        },
+        "widgetBlueprint": {
+          "refPath": "{widget_bp}"
+        }
+      },
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F5 widget set",
+        "/root_ai_lab/_MCPTest",
+        "widget_bp",
+        "widget",
+        "a panel as newParent"
+      ],
+      "id": "w4-015",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "UMGToolSet/MoveWidget",
+      "toolset": "UMGToolSet",
+      "writes": true
+    },
+    {
+      "args": {
+        "widgetBlueprint": {
+          "refPath": "{widget_bp}"
+        },
+        "widgetToReplace": {
+          "refPath": "{widget_bp}:WidgetTree.{wrapper}"
+        }
+      },
+      "arguments": {
+        "widgetBlueprint": {
+          "refPath": "{widget_bp}"
+        },
+        "widgetToReplace": {
+          "refPath": "{widget_bp}:WidgetTree.{wrapper}"
+        }
+      },
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F5 widget set",
+        "/root_ai_lab/_MCPTest",
+        "widget_bp",
+        "a wrapper widget with one child (from WrapWidgets)"
+      ],
+      "id": "w4-016",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "UMGToolSet/ReplaceWidgetWithChild",
+      "toolset": "UMGToolSet",
+      "writes": true
+    },
+    {
+      "args": {
+        "namedSlot": "Slot1",
+        "widgetBlueprint": {
+          "refPath": "{host_bp}"
+        },
+        "widgetToReplace": {
+          "refPath": "{host_bp}:WidgetTree.Inst"
+        }
+      },
+      "arguments": {
+        "namedSlot": "Slot1",
+        "widgetBlueprint": {
+          "refPath": "{host_bp}"
+        },
+        "widgetToReplace": {
+          "refPath": "{host_bp}:WidgetTree.Inst"
+        }
+      },
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F5 widget set",
+        "/root_ai_lab/_MCPTest",
+        "host blueprint with an instance of the NamedSlot owner whose Slot1 already has content (SetNamedSlotContent with hostWidget = the instance)",
+        "namedSlot is a plain string"
+      ],
+      "id": "w4-017",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "UMGToolSet/ReplaceWidgetWithNamedSlot",
+      "toolset": "UMGToolSet",
+      "writes": true
+    },
+    {
+      "args": {
+        "templateClass": {
+          "refPath": "/Game/Valkyrie/UMG/UEFN_TextBlock.UEFN_TextBlock_C"
+        },
+        "widgetBlueprint": {
+          "refPath": "{widget_bp}"
+        },
+        "widgetToReplace": {
+          "refPath": "{widget_bp}:WidgetTree.{widget_name}"
+        }
+      },
+      "arguments": {
+        "templateClass": {
+          "refPath": "/Game/Valkyrie/UMG/UEFN_TextBlock.UEFN_TextBlock_C"
+        },
+        "widgetBlueprint": {
+          "refPath": "{widget_bp}"
+        },
+        "widgetToReplace": {
+          "refPath": "{widget_bp}:WidgetTree.{widget_name}"
+        }
+      },
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F5 widget set",
+        "/root_ai_lab/_MCPTest",
+        "widget_bp",
+        "widget_name (an existing widget, e.g. an Image)"
+      ],
+      "id": "w4-018",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "UMGToolSet/ReplaceWidgetWithTemplate",
+      "toolset": "UMGToolSet",
+      "writes": true
+    },
+    {
+      "args": {
+        "bVerseOnly": false
+      },
+      "arguments": {
+        "bVerseOnly": false
+      },
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "one placed device",
+        "owner opt-in for session tools",
+        "session Connected",
+        "a real Verse change since last push"
+      ],
+      "id": "w4-019",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "ValkyrieFortniteToolset/PushChanges",
+      "toolset": "ValkyrieFortniteToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "one placed device",
+        "owner opt-in for session tools",
+        "GetSessionStatus = Connected AND the StartSession call has returned (content update finished); GetGameState = CanStart"
+      ],
+      "id": "w4-020",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "ValkyrieFortniteToolset/StartGame",
+      "toolset": "ValkyrieFortniteToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "one placed device",
+        "owner opt-in for session tools",
+        "no actor of a disallowed /Script/Engine class in the level",
+        "ping a cheap read first"
+      ],
+      "id": "w4-021",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "ValkyrieFortniteToolset/StartSession",
+      "toolset": "ValkyrieFortniteToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "one placed device",
+        "owner opt-in for session tools"
+      ],
+      "id": "w4-022",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "ValkyrieFortniteToolset/StopGame",
+      "toolset": "ValkyrieFortniteToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "one placed device",
+        "owner opt-in for session tools"
+      ],
+      "id": "w4-023",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "ValkyrieFortniteToolset/StopSession",
+      "toolset": "ValkyrieFortniteToolset",
+      "writes": true
+    },
+    {
+      "args": {
+        "entity": {
+          "refPath": "{entity}"
+        }
+      },
+      "arguments": {
+        "entity": {
+          "refPath": "{entity}"
+        }
+      },
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "one entity and one component"
+      ],
+      "id": "w4-024",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "ValkyrieToolset/DeleteEntity",
+      "toolset": "ValkyrieToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "one entity and one component"
+      ],
+      "id": "w4-025",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "ValkyrieToolset/EnablePythonForMainProject",
+      "toolset": "ValkyrieToolset",
+      "writes": true
+    },
+    {
+      "args": {
+        "bRecursive": false,
+        "path": "{lab_mount}/LabProbeTest.verse"
+      },
+      "arguments": {
+        "bRecursive": false,
+        "path": "{lab_mount}/LabProbeTest.verse"
+      },
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F8 Verse scratch",
+        "lab-only build"
+      ],
+      "id": "w4-026",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "VerseToolset/Delete",
+      "toolset": "VerseToolset",
+      "writes": true
+    },
+    {
+      "args": {
+        "destPath": "{lab_mount}/B.verse",
+        "sourcePath": "{lab_mount}/A.verse"
+      },
+      "arguments": {
+        "destPath": "{lab_mount}/B.verse",
+        "sourcePath": "{lab_mount}/A.verse"
+      },
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F8 Verse scratch",
+        "lab-only build",
+        "dest must not exist, parent must exist"
+      ],
+      "id": "w4-027",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "VerseToolset/Move",
+      "toolset": "VerseToolset",
+      "writes": true
+    },
+    {
+      "args": {
+        "newString": "{fix}",
+        "oldString": "{exact_unique_text}",
+        "path": "{lab_mount}/LabProbeTest.verse"
+      },
+      "arguments": {
+        "newString": "{fix}",
+        "oldString": "{exact_unique_text}",
+        "path": "{lab_mount}/LabProbeTest.verse"
+      },
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F8 Verse scratch",
+        "lab-only build",
+        "verse file",
+        "oldString occurring exactly once (or bReplaceAll true)"
+      ],
+      "id": "w4-028",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "VerseToolset/Replace",
+      "toolset": "VerseToolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F7 sequence",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-029",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "animation_toolset/delete_all_marked_frames",
+      "toolset": "animation_toolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F7 sequence",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-030",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "animation_toolset/delete_anim_layer",
+      "toolset": "animation_toolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F7 sequence",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-031",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "animation_toolset/delete_marked_frame",
+      "toolset": "animation_toolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F7 sequence",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-032",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "animation_toolset/delete_space",
+      "toolset": "animation_toolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F7 sequence",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-033",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "animation_toolset/move_space",
+      "toolset": "animation_toolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F7 sequence",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-034",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "animation_toolset/remove_all_bindings",
+      "toolset": "animation_toolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F7 sequence",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-035",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "animation_toolset/remove_invalid_bindings",
+      "toolset": "animation_toolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F7 sequence",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w4-036",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "animation_toolset/replace_binding_with_actors",
+      "toolset": "animation_toolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "one fixed harmless script, owner opt-in"
+      ],
+      "id": "w4-037",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "editor_toolset/execute_python",
+      "toolset": "editor_toolset",
+      "writes": true
+    },
+    {
+      "args": {},
+      "arguments": {},
+      "arguments_source": "none: no recorded schema; probe before any live call",
+      "class": "dangerous",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "one fixed harmless script, owner opt-in"
+      ],
+      "id": "w4-038",
+      "not_run": true,
+      "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
+      "tool": "editor_toolset/execute_tool_script",
+      "toolset": "editor_toolset",
+      "writes": true
+    }
+  ],
+  "title": "Left over (dangerous or unknown class): listed with a reason, never run",
+  "wave": 4
+}
