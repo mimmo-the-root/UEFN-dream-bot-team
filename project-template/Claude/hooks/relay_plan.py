@@ -243,6 +243,30 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
     return out
 
 
+def start_decision(relay, project=None, worker="cod", now=None, lane=1, lanes=1, max_parallel=None, quiet_min=None):
+    """
+    C1: The single 'may run now' decider. Returns the package name to start, or None.
+    All blocking logic (after:, approved:, lab_permission, serial/parallel limits, STOP files)
+    lives here. The watchdog (or any caller) just calls this and acts on the result.
+
+    quiet_min: minutes of silence from the worker that count as "the worker is busy elsewhere",
+    so a package held only by that silence is not reported as a blocker. Accepted and ignored
+    by the rule here: the worker decides its own quiet, this function only decides what may run.
+
+    Returns: dict { "run_now": <pkg_name or None>, "blocked_reason": <str or None>, "active": [...] }
+    """
+    p = plan(relay, project, worker, now, lane, lanes)
+    if max_parallel is not None and isinstance(max_parallel, int):
+        p["max_parallel"] = max_parallel
+    run_now = p.get("run_now")
+    if run_now:
+        return {"run_now": run_now, "blocked_reason": None, "active": p.get("active", [])}
+    # If nothing to start, explain why
+    waiting = p.get("waiting", [])
+    reason = waiting[0] if waiting else ("inbox_empty" if not p.get("tiers") else "no_slot_or_serial")
+    return {"run_now": None, "blocked_reason": reason, "active": p.get("active", [])}
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     who = "cod"
