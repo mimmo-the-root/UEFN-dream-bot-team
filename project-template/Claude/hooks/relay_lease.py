@@ -95,7 +95,7 @@ def acquire_cycle_lock(lab, pid=None, alive=None, now=None):
     try:
         _write_json(path, {"pid": pid, "ts": now})
     except OSError:
-        return True   # an unwritable lock must never stop the queue
+        return False   # fail-closed: if we cannot hold the cycle lock, no cycle runs
     return True
 
 
