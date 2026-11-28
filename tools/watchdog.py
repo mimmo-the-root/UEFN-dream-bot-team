@@ -272,6 +272,12 @@ def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None
             argv.append(tok)
     argv = [tok.replace("{do}", do).replace("{loop}", LOOP_SUFFIX).replace("{id}", pid).replace("{file}", pkg_path) for tok in argv]
     kw = {"cwd": cwd, "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    token = uuid.uuid4().hex
+    session = "cod-" + token[:12]
+    child_env = dict(os.environ)
+    child_env.update({"UEFN_PACKAGE_ID": pid, "COD_PACKAGE_ID": pid, "UEFN_RUN_TOKEN": token,
+                      "CLAUDE_SESSION_ID": session, "UEFN_WORKER": "cod"})
+    kw["env"] = child_env
     out = None
     if log_dir:   # a run that dies at once must leave its output somewhere (T-215 keep this side)
         try:
@@ -302,6 +308,8 @@ def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None
         if out:
             out.close()
     start_run.last_pid = proc.pid
+    start_run.last_token = token
+    start_run.last_session = session
     return pid
 
 
@@ -831,7 +839,9 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                     label = provider_label(use_cmd, tier, label_model)
                     pid = start_run(use_cmd, pkg_path, os.path.dirname(os.path.abspath(lab)), os.path.join(lab, "logs", "cod-run.log"), label, model=cli_model)
                     if relay_lease:
-                        relay_lease.claim(lab, name, "cod", pid=getattr(start_run, "last_pid", 0), now=now)
+                        relay_lease.claim(lab, name, "cod", pid=getattr(start_run, "last_pid", 0),
+                                          session=getattr(start_run, "last_session", ""),
+                                          token=getattr(start_run, "last_token", None), now=now)
                     part = "started %s provider=%s (free slot, %d running of %d) route.source=%s route.reason=%s" % (
                         pid, label, len(running) + 1, slots, source, why)
                     if tier == "free":

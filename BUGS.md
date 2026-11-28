@@ -22,6 +22,7 @@
 | B-004: the license review was missing from the plan | T-198, P0-R18 | minor | notices and the source audit had no review page | Closed by T-198 (249/249); planner verifies |
 | B-005: plain pytest ends in INTERNALERROR | T-198, P0-R18 | medium | older standalone tests call `sys.exit()` at import time | Closed by T-198 (249/249); official runner documented |
 | B-006: a clean Lab restore could mirror a mismatched zip | T-198, P0-R18 | blocking | the file count was checked after `/MIR`, not before | Closed by T-198 (249/249); guard added before `/MIR` |
+| B-007: Cod activity and lease renewal can belong to another session | T-310, P0-R21 | major | the activity hook falls back to the newest file in `relay/running` and renews every Cod package, so tool calls from another session keep a stale lease alive | In progress - B-007 |
 
 ## Newly reported (to be triaged)
 (none)

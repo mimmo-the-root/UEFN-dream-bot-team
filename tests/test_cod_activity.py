@@ -8,7 +8,7 @@ os.makedirs(os.path.join(lab, "relay", "running"))
 open(os.path.join(lab, "relay", "running", "247-t-089.md"), "w").write("x")
 log = os.path.join(lab, "logs", "cod-activity.jsonl")
 env = dict(os.environ, UEFN_LAB=lab, UEFN_COD_SAY="0")
-for k in ("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID"):
+for k in ("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID", "UEFN_RUN_TOKEN", "CLAUDE_SESSION_ID", "UEFN_WORKER", "COD_WORKER"):
     env.pop(k, None)
 
 
@@ -23,7 +23,8 @@ def rows():
     return [json.loads(l) for l in open(log, encoding="utf-8").read().splitlines()]
 
 
-run(json.dumps({"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_response": {"stdout": "hi"}}))
+run(json.dumps({"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_response": {"stdout": "hi"}}),
+    dict(env, UEFN_PACKAGE_ID="247-t-089"))
 r = rows()[-1]
 assert r["event"] == "PostToolUse" and r["tool"] == "Bash" and r["ok"] and not r["blocked"] and r["pkg"] == "247-t-089", r
 run(json.dumps({"hook_event_name": "PermissionDenied", "tool_name": "Bash", "reason": "x" * 500}))
@@ -53,7 +54,7 @@ assert rs[-1]["event"] == "Notification" and rs[0].get("i") == 4, rs[0]
 print("test_cod_activity: ok")
 
 # screen line (owner 2026-11-25): START when a package starts or after 10 quiet minutes, STOP on Stop/SubagentStop; UEFN_COD_SAY=0 silences it
-say = dict(env); say.pop("UEFN_COD_SAY")
+say = dict(env, UEFN_PACKAGE_ID="356-t-156", UEFN_RUN_TOKEN="tok356", CLAUDE_SESSION_ID="s356", UEFN_WORKER="cod"); say.pop("UEFN_COD_SAY")
 lab2 = tempfile.mkdtemp(); os.makedirs(os.path.join(lab2, "relay", "running"))
 open(os.path.join(lab2, "relay", "running", "356-t-156.md"), "w").write("x")
 say["UEFN_LAB"] = lab2
@@ -70,23 +71,24 @@ assert say_run({"hook_event_name": "SubagentStop"}).endswith("(sub-agent done)")
 assert subprocess.run([sys.executable, hook], input=json.dumps({"hook_event_name": "Stop"}), capture_output=True, text=True, env=dict(say, UEFN_COD_SAY="0")).stdout == ""
 print("ok screen line")
 
-# the package id must not be an OpenCode package: Cod's activity was filed under the newest running file even when it was OpenCode's (2026-11-25)
+# B-007: the package id comes only from the run env; the newest file in running/ is never used
 import importlib.util
-import time as _t
 _spec = importlib.util.spec_from_file_location("cod_activity", hook)
 _ca = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_ca)
 _lab = tempfile.mkdtemp(); _run = os.path.join(_lab, "relay", "running"); os.makedirs(_run)
 open(os.path.join(_run, "356-t-156.md"), "w").write("worker: cod\n")
 open(os.path.join(_run, "364-t-219.md"), "w").write("worker: opencode\n")
-os.utime(os.path.join(_run, "356-t-156.md"), (_t.time() - 600, _t.time() - 600))
 _old = {k: os.environ.pop(k, None) for k in ("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID")}
+assert _ca.package_id(_lab) == "", _ca.package_id(_lab)
+os.environ["UEFN_PACKAGE_ID"] = "356-t-156"
 assert _ca.package_id(_lab) == "356-t-156", _ca.package_id(_lab)
-print("ok package id skips OpenCode packages")
-
-open(os.path.join(_run, ".gitkeep"), "w").write("")
-assert _ca.package_id(_lab) == "356-t-156", "a .gitkeep is not a package: %r" % _ca.package_id(_lab)
-print("ok package id ignores .gitkeep")
+for k, v in _old.items():
+    if v is None:
+        os.environ.pop(k, None)
+    else:
+        os.environ[k] = v
+print("ok package id needs the run env")
 
 # a failed tool call keeps the first 200 characters of its error as the reason (it was empty: nobody could tell why Cod's runs ended early)
 r = _ca.build_row({"hook_event_name": "PostToolUseFailure", "tool_name": "Read", "error": "File not found: C:\\x\\y.md"}, tempfile.mkdtemp())
