@@ -262,6 +262,29 @@ def requeue_stalled(lab, names, reason, cycle, log):
     return moved, noted
 
 
+def _lease_cursor_fresh(lab, name, now):
+    """Return True if the package's lease cursor was moved within STALL_MIN minutes.
+
+    A fresh lease means another actor is still actively working on this package, so
+    check_stall must not requeue it even if the file mtime in running/ is old.
+    """
+    try:
+        lease = relay_lease.read_lease(lab, name)
+    except Exception:
+        return False
+    if lease is None:
+        return False
+    cursor = lease.get("cursor") or {}
+    moved_at = cursor.get("moved_at")
+    if not moved_at:
+        return False
+    try:
+        age_min = (now - float(moved_at)) / 60.0
+    except (TypeError, ValueError):
+        return False
+    return age_min <= STALL_MIN
+
+
 def check_stall(lab, cycle, results, now=None, logger=None):
     """Stop the guardian when the queue is stuck; return the report or None when all is well."""
     now = time.time() if now is None else now
@@ -278,7 +301,7 @@ def check_stall(lab, cycle, results, now=None, logger=None):
             age = (now - os.path.getmtime(os.path.join(lab, "relay", "running", name))) / 60.0
         except OSError:
             continue
-        if age > STALL_MIN:
+        if age > STALL_MIN and not _lease_cursor_fresh(lab, name, now):
             stale.append(name)
             reasons.append("package %s in running %d min (limit %d)" % (name, int(age), STALL_MIN))
     repeat = 1 if failure else 0
@@ -309,41 +332,43 @@ def check_stall(lab, cycle, results, now=None, logger=None):
 
 
 def acquire_lock(lab):
+    """C4: exclusive fail-closed lock. Returns True only if we own the lock.
+    If another instance holds it (regardless of whether its PID is alive), we exit immediately
+    — no reclaiming stale locks, no 'newer cleans up older'.
+    """
     path = lock_path(lab)
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
     except OSError:
         return False
-    for _ in range(2):
+    # C4: fail closed — if the lock already exists, we cannot own it; exit immediately.
+    # The "newer cleans up older" pattern is removed; only one guardian per lab is valid.
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        # Lock already exists — another instance owns it, regardless of its PID.
+        # Fail closed: exit instead of reclaiming.
+        return False
+    except OSError:
+        return False
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"pid": os.getpid(), "time": datetime.datetime.now().isoformat(timespec="seconds")}, f)
+            f.write("\n")
+    except OSError:
         try:
-            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            if pid_alive(read_lock(lab).get("pid")):
-                return False
-            try:
-                os.remove(path)
-            except OSError:
-                return False
-            continue
+            os.remove(path)
         except OSError:
-            return False
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
-                json.dump({"pid": os.getpid(), "time": datetime.datetime.now().isoformat(timespec="seconds")}, f)
-                f.write("\n")
-        except OSError:
-            try:
-                os.remove(path)
-            except OSError:
-                pass
-            return False
-        return True
-    return False
+            pass
+        return False
+    return True
 
 
 def release_lock(lab):
+    """C4: only release the lock if it's ours. Don't remove someone else's lock."""
     try:
-        if read_lock(lab).get("pid") in (None, os.getpid()):
+        data = read_lock(lab)
+        if data.get("pid") == os.getpid():
             os.remove(lock_path(lab))
     except OSError:
         pass
@@ -469,16 +494,23 @@ def run_cycle(lab, cycle, components, logger=None):
             continue
         if warning:
             log("cycle %d | %s | %s" % (cycle, name, warning))
+        start = time.time()
+        elapsed = 0.0
         try:
             r = subprocess.run(cmd, cwd=lab, capture_output=True, text=True, timeout=STEP_TIMEOUT,
                                encoding="utf-8", errors="replace")
+            elapsed = time.time() - start
             result = "ok" if r.returncode == 0 else "failed (rc=%d)" % r.returncode
             if r.returncode == 0 and "START FAILED" in ((r.stdout or "") + (r.stderr or "")):
                 result = "WARN"   # T-245: exit 0 but the component says it could not start
         except Exception as e:
+            elapsed = time.time() - start
             result = "failed (%s)" % type(e).__name__
         log("cycle %d | %s | %s" % (cycle, name, result))
-        results.append({"name": name, "result": result})
+        if elapsed > STEP_TIMEOUT:
+            log("cycle %d | SLOW STEP | step %s took %d seconds (> %d min threshold)" % (
+                cycle, name, int(elapsed), STEP_TIMEOUT // 60))
+        results.append({"name": name, "result": result, "elapsed": round(elapsed, 2)})
     return results
 
 
