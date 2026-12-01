@@ -20,6 +20,9 @@ import sys
 import time
 import uuid
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from relay_after import parse_after_ids, unmet_after_ids  # T-311: one shared `after:` parser
+
 LIMITS_MIN = {"cod": 10, "opencode": 20}
 MAX_ATTEMPTS = 3
 LOCK_STALE_S = 7200
@@ -287,15 +290,16 @@ def unmet_after(lab, name):
         done = {pkg_key(n) for n in os.listdir(os.path.join(lab, "relay", "done"))}
     except OSError:
         done = set()
-    return [x for x in re.findall(r"\d{3}", after) if x not in done]
+    return unmet_after_ids(after, done)
 
 
-def _requeue(lab, name, lease, now, why):
-    """Running -> inbox, or -> abandoned/ on the third attempt. Returns a log fragment."""
+def _requeue(lab, name, lease, now, why, count_attempt=True):
+    """Running -> inbox, or -> abandoned/ on the third attempt. Returns a log fragment.
+    count_attempt=False: the owner died, the package did not fail: never abandoned, and the next claim keeps the same attempt number."""
     relay = os.path.join(lab, "relay")
     base = os.path.splitext(name)[0]
     attempt = int((lease or {}).get("attempt", 1) or 1)
-    if attempt >= MAX_ATTEMPTS:
+    if count_attempt and attempt >= MAX_ATTEMPTS:
         _abandon(lab, name, lease, now, why)
         return "abandoned %s (%s, attempt %d)" % (base, why, attempt)
     dest = "later" if unmet_after(lab, name) else "inbox"   # T-238: a package whose `after:` is unmet goes back to later/, never to inbox/
@@ -303,10 +307,77 @@ def _requeue(lab, name, lease, now, why):
     os.replace(os.path.join(relay, "running", name), os.path.join(relay, dest, name))
     lease = dict(lease or {"worker": _header_worker(os.path.join(relay, dest, name)), "attempt": attempt})
     lease["state"] = "requeued"
-    lease["attempt"] = attempt
     lease["requeued_at"] = now
+    if not count_attempt:
+        lease["attempt"] = max(attempt - 1, 1)   # claim() adds 1 back for a requeued lease
+        _write_json(lease_path(lab, name), lease)
+        return "requeued %s to %s (%s, attempt %d kept)" % (base, dest, why, attempt)
+    lease["attempt"] = attempt
     _write_json(lease_path(lab, name), lease)
     return "requeued %s to %s (%s, attempt %d -> %d)" % (base, dest, why, attempt, attempt + 1)
+
+
+def reclaim_orphans(lab, reason, count_attempt=False, now=None, alive=None):
+    """Give back what a dead owner left behind. A live pid is never touched.
+    - running/ file, no result in outbox, lease pid dead (or no pid and the cursor older than the worker's grace) -> _requeue,
+      by default without counting the attempt.
+    - claimed/running lease whose package file is not in running/ -> listed in plan/PROBLEMS-FROM-COD.md first, then deleted.
+      A requeued/abandoned lease is kept (it carries the attempt count)."""
+    now = time.time() if now is None else now
+    alive = alive or pid_alive
+    run = os.path.join(lab, "relay", "running")
+    out = []
+    try:
+        names = sorted(n for n in os.listdir(run) if n.endswith(".md") and n != "README.md")
+    except OSError:
+        names = []
+    present = {pkg_key(n) for n in names}
+    for n in names:
+        lease = read_lease(lab, n)
+        if not lease or lease.get("state") not in ("claimed", "running"):
+            continue   # no lease: requeue_orphans' job
+        if _has_result(lab, n):
+            out.append("skipped %s (result in outbox, %s)" % (n, reason))
+            continue
+        pid = lease.get("pid")
+        if isinstance(pid, int) and pid > 0:
+            if alive(pid):
+                out.append("skipped %s (live pid %d, %s)" % (n, pid, reason))
+                continue
+            why = "%s: owner pid %d is dead" % (reason, pid)
+        elif is_alive(lease, now):
+            out.append("skipped %s (cursor within grace, %s)" % (n, reason))
+            continue
+        else:
+            why = "%s: no owner pid and cursor older than %d min" % (reason, limit_min(lease.get("worker")))
+        out.append(_requeue(lab, n, lease, now, why, count_attempt=count_attempt))
+    lease_dir = os.path.join(lab, "relay", "lease")
+    try:
+        files = sorted(f for f in os.listdir(lease_dir) if f.endswith(".json"))
+    except OSError:
+        files = []
+    for f in files:
+        key = os.path.splitext(f)[0]
+        if key in present or key == "oc-wake":
+            continue
+        lease = _read_json(os.path.join(lease_dir, f))
+        if lease.get("state") not in ("claimed", "running"):
+            continue
+        pid = lease.get("pid")
+        if isinstance(pid, int) and pid > 0 and alive(pid):
+            continue   # a live pid is never touched
+        base = lease.get("pkg") or key
+        prob = os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md")
+        os.makedirs(os.path.dirname(prob), exist_ok=True)
+        with open(prob, "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("%s | relay-keeper | lease of package %s (pid %s) had no package file in running/ and was deleted (%s) | "
+                     "relay/lease/%s | owner: none\n" % (_stamp(now), base, pid, reason, f))
+        try:
+            os.remove(os.path.join(lease_dir, f))
+        except OSError:
+            continue
+        out.append("deleted lease %s (no package in running/, %s)" % (base, reason))
+    return out
 
 
 def expire_leases(lab, now=None, dry_run=False):
