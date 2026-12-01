@@ -104,3 +104,6 @@ project-template/Claude/reference/whats-new.json | 14 +++++
 - Headless Cod runs can now run tests, integrate, and write plan/FEEDBACK-FROM-COD.md
 - Destructive operations remain blocked (no push/tag/reset-hard/clean/stash/rm-rf/taskkill/publish)
 - Worktrees and root project now have identical permission behavior
+DECISION pkg-316: the kit and Lab agent-console-server.py are byte-identical at c0b2bd8 and contain no _tool_dirs/_add_tool_dirs/_plan_dir helpers or duplicate function definitions, so the port is four exact file copies and no server edit. The four hooks no longer appear in check_parity.py LAB-ONLY; the six remaining Lab-only files belong to other tasks.
+DECISION pkg-316: the stable branch already had /riavvia-server in docs/manual/commands.md but its generated manual page and kit wiki page were stale; regenerated those two files so the full suite stays green, with no behaviour change.
+COMMITTED pkg-316 r1/pkg-316 a4cd04d tests 217/217

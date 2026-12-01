@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 ACTIVE = "P0-R3"
-OPEN = ("In progress", "Planned", "To do", "Blocked")
+OPEN = ("In progress", "To do", "Blocked")
 
 
 def cells(line):
