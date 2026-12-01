@@ -120,26 +120,30 @@ def read_lease(lab, name):
     return _read_json(lease_path(lab, name))
 
 
-def claim(lab, name, worker="cod", pid=None, session="", now=None):
+def claim(lab, name, worker="cod", pid=None, session="", now=None, token=None):
     """Write the lease at claim time. The attempt number continues from a previous (requeued) lease of the same package."""
     now = time.time() if now is None else now
     prev = read_lease(lab, name)
     attempt = int(prev.get("attempt", 0) or 0) + (1 if prev.get("state") == "requeued" else 0)
     attempt = max(attempt, 1)
     lease = {"worker": worker, "pid": os.getpid() if pid is None else pid, "session": session or os.environ.get("CLAUDE_SESSION_ID", ""),
-             "token": uuid.uuid4().hex, "claimed_at": now, "lease_until": now + limit_min(worker) * 60, "attempt": attempt,
+             "token": token or uuid.uuid4().hex, "claimed_at": now, "lease_until": now + limit_min(worker) * 60, "attempt": attempt,
              "cursor": {"calls": 0, "commit": "", "moved_at": now}, "state": "claimed", "pkg": os.path.splitext(os.path.basename(name))[0]}
     _write_json(lease_path(lab, name), lease)
     return lease
 
 
-def renew(lab, name, worker="cod", commit=None, now=None, moved=True):
+def renew(lab, name, worker="cod", commit=None, now=None, moved=True, token=None, session=None):
     """Called by the hook. moved=True: one more tool call (the cursor moves, the lease is extended). A new commit moves it too.
-    Without a lease the package is adopted (a worker moved it by hand)."""
+    With token/session only the lease that carries them is renewed; without them the legacy adoption path is kept."""
     now = time.time() if now is None else now
     lease = read_lease(lab, name)
     if not lease or lease.get("state") not in ("claimed", "running"):
-        lease = claim(lab, name, worker, now=now)
+        lease = claim(lab, name, worker, session=session or "", token=token, now=now)
+    elif token is not None and lease.get("token") != token:
+        return lease
+    elif session and lease.get("session") != session:
+        return lease
     cur = lease.setdefault("cursor", {"calls": 0, "commit": "", "moved_at": now})
     changed = False
     if commit and commit != cur.get("commit"):
@@ -178,11 +182,25 @@ def _header_worker(path):
     return "cod"
 
 
-def renew_running(lab, worker="cod", now=None, commit=None, cursor_moved=False):
-    """One live session proves all its packages: renew every package of this worker in running/ (adopt the ones without a lease).
-    If cursor_moved is True, update cursor.moved_at on each lease (tool call progress)."""
+def renew_running(lab, worker="cod", now=None, commit=None, cursor_moved=False, token=None, session=None, pkg=None):
+    """With token/session, renew only the named package that carries them (no newest-file fallback). Without them, keep the
+    legacy worker-wide renewal used by older callers."""
     now = time.time() if now is None else now
     run = os.path.join(lab, "relay", "running")
+    if token is not None or session is not None:
+        name = os.path.basename(str(pkg or ""))
+        if name and not name.endswith(".md"):
+            try:
+                matches = [n for n in os.listdir(run) if n.endswith(".md") and pkg_key(n) == pkg_key(name)]
+                name = matches[0] if matches else ""
+            except OSError:
+                name = ""
+        if not name or not os.path.isfile(os.path.join(run, name)):
+            return []
+        if worker and _header_worker(os.path.join(run, name)) != worker:
+            return []
+        lease = renew(lab, name, worker, commit=commit, now=now, moved=cursor_moved, token=token, session=session)
+        return [name] if token is None or lease.get("token") == token else []
     try:
         names = [n for n in os.listdir(run) if n.endswith(".md") and n != "README.md"]
     except OSError:

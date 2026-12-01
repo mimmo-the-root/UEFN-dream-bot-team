@@ -75,27 +75,33 @@ check("start: package moved to running", where(lab, "343-a.md") == ["running"])
 action, _ = W.run(lab, run_cmd=fake, now=NOW + 9)
 check("9 s later: package still in running", where(lab, "343-a.md") == ["running"], action)
 
-# 4. the hook renews the leases of the Cod packages in running
+# 4. the hook renews only the Cod package whose run token it carries
 lab = mklab()
 pkg(lab, "running", "344-a.md")
 pkg(lab, "running", "345-oc.md", worker="opencode")
-env = dict(os.environ, UEFN_LAB=lab, UEFN_COD_SAY="0")
+lease = rl.claim(lab, "344-a.md", "cod", pid=1, now=NOW, session="s344", token="tok344")
+env = dict(os.environ, UEFN_LAB=lab, UEFN_COD_SAY="0", UEFN_PACKAGE_ID="344-a", COD_PACKAGE_ID="344-a",
+           UEFN_RUN_TOKEN="tok344", CLAUDE_SESSION_ID="s344", UEFN_WORKER="cod")
 payload = json.dumps({"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_response": {}})
 for _ in range(2):
     subprocess.run([sys.executable, os.path.join(HOOKS, "cod_activity.py")], input=payload, text=True, env=env, timeout=30)
 ls = rl.read_lease(lab, "344-a.md")
-check("hook: lease adopted and cursor advanced twice", ls.get("cursor", {}).get("calls") == 2, str(ls))
+check("hook: lease cursor advanced twice", ls.get("cursor", {}).get("calls") == 2, str(ls))
 check("hook: OpenCode package not touched", rl.read_lease(lab, "345-oc.md") == {})
+other = dict(env, UEFN_RUN_TOKEN="someone-else", CLAUDE_SESSION_ID="other-chat")
+subprocess.run([sys.executable, os.path.join(HOOKS, "cod_activity.py")], input=payload, text=True, env=other, timeout=30)
+check("hook: another session cannot renew the lease", rl.read_lease(lab, "344-a.md")["cursor"]["calls"] == 2)
 stop = json.dumps({"hook_event_name": "Stop"})
 subprocess.run([sys.executable, os.path.join(HOOKS, "cod_activity.py")], input=stop, text=True, env=env, timeout=30)
 check("hook: a Stop event is not progress", rl.read_lease(lab, "344-a.md")["cursor"]["calls"] == 2)
 
-# 5. OpenCode package with no lease is not requeued by the orphan rule (its own heartbeat rule stays)
+# 5. C2/T-287: a package with no lease has no owner, whatever worker wrote it
 lab = mklab()
 pkg(lab, "running", "346-oc.md", worker="opencode")
 seen = {}
 rl.requeue_orphans(lab, NOW, seen)
-check("orphan rule ignores OpenCode packages", rl.requeue_orphans(lab, NOW + 5000, seen) == [] and where(lab, "346-oc.md") == ["running"])
+out = rl.requeue_orphans(lab, NOW + 5000, seen)
+check("orphan: OpenCode package is requeued too", len(out) == 1 and where(lab, "346-oc.md") == ["inbox"], str(out))
 
 # 6. the lab-wide lock: a second cycle (another live pid) does nothing
 lab = mklab()
