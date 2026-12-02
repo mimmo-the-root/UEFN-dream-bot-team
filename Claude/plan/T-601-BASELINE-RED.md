@@ -1,0 +1,18 @@
+Measured on 1d0ea82:
+test_claim_follows_plan.py
+test_cod_activity_attribution.py
+test_goal_spec.py
+test_kit_stats.py
+test_kit_wiki.py
+test_manual.py
+test_pipeline_guardian.py
+test_only_one_guardian_holds_the_lock
+test_planned_status.py
+test_reclaim_called.py
+test_relay_plan.py
+test_release_lessons.py
+test_versions_agree.py
+test_wake_replace.py
+test_watchdog.py
+test_watchdog_governor.py
+test_watchdog_routing.py

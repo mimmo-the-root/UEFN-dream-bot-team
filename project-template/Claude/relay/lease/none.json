@@ -1,0 +1,1 @@
+{"worker": "opencode", "pid": 2084, "session": "", "token": "c43c4291a8994ec8b506ddcbabc32d00", "claimed_at": 1796193243.4352798, "lease_until": 1796194443.4352798, "attempt": 1, "cursor": {"calls": 1, "commit": "", "moved_at": 1796193243.4352798}, "state": "running", "pkg": "none"}
