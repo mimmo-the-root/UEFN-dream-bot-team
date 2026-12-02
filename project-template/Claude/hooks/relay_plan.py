@@ -152,7 +152,7 @@ def start_decision(lab, worker="cod", now=None, idle_min=10, max_parallel=5, qui
         worker: "cod" or "opencode"
         now: timestamp (default time.time())
         idle_min: minutes Cod idle before counting as free (legacy, unused in decision)
-        max_parallel: parallel slot limit
+        max_parallel: parallel slot limit (default 5; None treated as 5 to avoid TypeError)
         quiet_min: alias for idle_min (watchdog uses this name)
 
     Returns: {"action": "start"|"wake"|"none"|"parked"|"held",
@@ -164,6 +164,9 @@ def start_decision(lab, worker="cod", now=None, idle_min=10, max_parallel=5, qui
         idle_min = quiet_min
     if now is None:
         now = time.time()
+    # T-616: guard against max_parallel=None (would raise TypeError on int >= None)
+    if max_parallel is None:
+        max_parallel = 5
     relay = os.path.join(lab, "relay")
     inbox_dir = os.path.join(relay, "inbox")
     run_dir = os.path.join(relay, "running")

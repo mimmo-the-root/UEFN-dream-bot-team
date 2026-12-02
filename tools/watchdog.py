@@ -253,7 +253,7 @@ def last_committed(lab):
     return "none"
 
 
-def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None, model=None):
+def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None, model=None, env=None):
     pid = os.path.splitext(os.path.basename(pkg_path))[0]
     do = package_do(pkg_path)
     argv = []
@@ -272,12 +272,8 @@ def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None
             argv.append(tok)
     argv = [tok.replace("{do}", do).replace("{loop}", LOOP_SUFFIX).replace("{id}", pid).replace("{file}", pkg_path) for tok in argv]
     kw = {"cwd": cwd, "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
-    token = uuid.uuid4().hex
-    session = "cod-" + token[:12]
-    child_env = dict(os.environ)
-    child_env.update({"UEFN_PACKAGE_ID": pid, "COD_PACKAGE_ID": pid, "UEFN_RUN_TOKEN": token,
-                      "CLAUDE_SESSION_ID": session, "UEFN_WORKER": "cod"})
-    kw["env"] = child_env
+    if env is not None:
+        kw["env"] = env
     out = None
     if log_dir:   # a run that dies at once must leave its output somewhere (T-215 keep this side)
         try:
@@ -308,8 +304,6 @@ def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None
         if out:
             out.close()
     start_run.last_pid = proc.pid
-    start_run.last_token = token
-    start_run.last_session = session
     return pid
 
 
@@ -334,6 +328,11 @@ def start_decision(lab, worker, now=None, max_parallel=None):
     try:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
         import relay_plan
+        # T-616: max_parallel=None would raise TypeError (int >= None) in relay_plan.start_decision
+        # and get swallowed by the except below, silently returning action="none". Only forward it
+        # when it is actually set so relay_plan's own default (5) applies.
+        if max_parallel is None:
+            return relay_plan.start_decision(lab, worker=worker, now=now)
         return relay_plan.start_decision(lab, worker=worker, now=now, max_parallel=max_parallel)
     except Exception:
         return {"action": "none", "name": None, "reason": "error", "active": []}
@@ -584,6 +583,7 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
     if not inbox:
         return ""
     brief, replaced = "", ""
+    frozen_min = 0
     reg = oc_registry(lab, st)
     if reg:
         moved = float((reg.get("cursor") or {}).get("moved_at", reg.get("started_at", 0)) or 0)
@@ -616,7 +616,9 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
         return "no opencode wake: relay_plan starts nothing (%s)" % why
     prompt = OC_PROMPT + ("\n\nLast %d lines of the replaced run:\n%s" % (OC_BRIEF_LINES, brief) if brief else "")
     if dry_run:
-        argv = [tok.replace("{do}", prompt) for tok in shlex.split(oc_cmd)]
+        # T-318 (pkg-518): shlex.split on Windows with posix=True treats backslashes as
+        # shell escapes, destroying paths like C:\Foo\bar.exe. Use posix=False on nt.
+        argv = [tok.replace("{do}", prompt) for tok in shlex.split(oc_cmd, posix=(os.name != "nt"))]
         prefix = "would replace frozen opencode and wake" if brief else "would wake"
         return "%s opencode (%d waiting, frozen cursor %d min old)" % (prefix, len(inbox), int(frozen_min) if frozen_min else 0)
     hp = health_path or os.path.join(lab, "logs", "model-health.json")
@@ -638,7 +640,10 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
     if cli_model and "{model}" not in cli and route.get("provider") != "plan":
         cli = cli + " {model}"
     argv = []
-    for tok in shlex.split(cli):
+    for tok in shlex.split(cli, posix=(os.name != "nt")):
+        # T-318 (pkg-518): strip surrounding quotes so paths with spaces survive on Windows
+        if tok.startswith('"') and tok.endswith('"'):
+            tok = tok[1:-1]
         if tok == "{model}":
             if cli_model:
                 argv.extend(["--model", cli_model])
@@ -652,12 +657,37 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
         if brief:
             out.write(brief + "\n")
         out.flush()
-        kw = {"cwd": os.path.dirname(os.path.abspath(lab)), "stdin": subprocess.DEVNULL, "stdout": out, "stderr": subprocess.STDOUT}
+        # T-616: claim the lease FIRST (pid 0) so the child gets the real token; the pid is written after the start
+        child_env = None
+        if relay_lease and inbox:
+            lease = relay_lease.claim(lab, inbox[0], "opencode", pid=0, now=now)
+            child_env = os.environ.copy()
+            child_env["UEFN_RUN_TOKEN"] = lease.get("token", "")
+            child_env["CLAUDE_SESSION_ID"] = lease.get("session", "")
+            pkg_id = os.path.splitext(os.path.basename(inbox[0]))[0]
+            child_env["UEFN_PACKAGE_ID"] = pkg_id
+            child_env["COD_PACKAGE_ID"] = pkg_id
+            child_env["CLAUDE_PACKAGE_ID"] = pkg_id
+        kw = {"cwd": os.path.dirname(os.path.abspath(lab)), "stdin": subprocess.DEVNULL, "stdout": out, "stderr": subprocess.STDOUT,
+              "env": child_env or os.environ}
         if os.name == "nt":
             kw["creationflags"] = 0x08000000 | 0x00000200   # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
         else:
             kw["start_new_session"] = True
         proc = subprocess.Popen(argv, **kw)
+        # T-616: write the real pid into the lease after successful start
+        if relay_lease and inbox:
+            lease_path = relay_lease.lease_path(lab, inbox[0])
+            lease = relay_lease.read_lease(lab, inbox[0])
+            if lease:
+                lease["pid"] = proc.pid
+                relay_lease._write_json(lease_path, lease)
+        # Close the parent's handle to the log file (the child inherited it).
+        # Keeping it open locks the file on Windows and breaks temp-dir cleanup in tests.
+        try:
+            out.close()
+        except Exception:
+            pass
     except Exception as e:
         return wake_failed(lab, st, now, "spawn: %s" % str(e)[:90])
     session = uuid.uuid4().hex[:12]
@@ -837,11 +867,18 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                 try:
                     pkg_path = claim_package(lab, name)
                     label = provider_label(use_cmd, tier, label_model)
-                    pid = start_run(use_cmd, pkg_path, os.path.dirname(os.path.abspath(lab)), os.path.join(lab, "logs", "cod-run.log"), label, model=cli_model)
+                    child_env = None
+                    if relay_lease:   # T-616: claim FIRST (pid 0) so the child gets the real token; the pid is written after the start
+                        lease = relay_lease.claim(lab, name, "cod", pid=0, now=now)
+                        child_env = os.environ.copy()
+                        child_env["UEFN_RUN_TOKEN"] = lease.get("token", "")
+                        child_env["UEFN_PACKAGE_ID"] = lease.get("pkg", "")
+                        child_env["COD_PACKAGE_ID"] = lease.get("pkg", "")
+                        child_env["CLAUDE_PACKAGE_ID"] = lease.get("pkg", "")
+                    pid = start_run(use_cmd, pkg_path, os.path.dirname(os.path.abspath(lab)), os.path.join(lab, "logs", "cod-run.log"), label, model=cli_model, env=child_env)
                     if relay_lease:
-                        relay_lease.claim(lab, name, "cod", pid=getattr(start_run, "last_pid", 0),
-                                          session=getattr(start_run, "last_session", ""),
-                                          token=getattr(start_run, "last_token", None), now=now)
+                        lease["pid"] = getattr(start_run, "last_pid", 0)
+                        relay_lease._write_json(relay_lease.lease_path(lab, name), lease)
                     part = "started %s provider=%s (free slot, %d running of %d) route.source=%s route.reason=%s" % (
                         pid, label, len(running) + 1, slots, source, why)
                     if tier == "free":
