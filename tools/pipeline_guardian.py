@@ -285,6 +285,36 @@ def _lease_cursor_fresh(lab, name, now):
     return age_min <= STALL_MIN
 
 
+def _pkg_id_from_name(name):
+    """Extract the numeric package ID from a package name like '559-t-616.md'."""
+    m = re.match(r"(\d+)", name)
+    return m.group(1) if m else None
+
+
+def _cod_activity_fresh(lab, pkg_id, now):
+    """Return True if there's a cod-activity.jsonl row for pkg_id within STALL_MIN minutes."""
+    if not pkg_id:
+        return False
+    act_path = os.path.join(lab, "logs", "cod-activity.jsonl")
+    try:
+        with open(act_path, "r", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                try:
+                    row = json.loads(line)
+                    row_pkg = str(row.get("pkg") or "").strip()
+                    if row_pkg == pkg_id or row_pkg.endswith("-t-" + pkg_id) or row_pkg.startswith(pkg_id + "-"):
+                        ts = row.get("ts")
+                        if ts:
+                            age_min = (now - float(ts)) / 60.0
+                            if age_min <= STALL_MIN:
+                                return True
+                except (json.JSONDecodeError, TypeError):
+                    continue
+    except OSError:
+        pass
+    return False
+
+
 def check_stall(lab, cycle, results, now=None, logger=None):
     """Stop the guardian when the queue is stuck; return the report or None when all is well."""
     now = time.time() if now is None else now
@@ -296,14 +326,20 @@ def check_stall(lab, cycle, results, now=None, logger=None):
     inbox, running = relay_files(lab, "inbox"), relay_files(lab, "running")
     active = bool(inbox or running)
     reasons, stale = [], []
+    live = []  # running packages still being worked on (fresh lease or fresh cod activity)
     for name in running:
         try:
             age = (now - os.path.getmtime(os.path.join(lab, "relay", "running", name))) / 60.0
         except OSError:
             continue
-        if age > STALL_MIN and not _lease_cursor_fresh(lab, name, now):
-            stale.append(name)
-            reasons.append("package %s in running %d min (limit %d)" % (name, int(age), STALL_MIN))
+        if age > STALL_MIN:
+            if _lease_cursor_fresh(lab, name, now):
+                live.append(name)
+            elif _cod_activity_fresh(lab, _pkg_id_from_name(name), now):
+                live.append(name)
+            else:
+                stale.append(name)
+                reasons.append("package %s in running %d min (limit %d)" % (name, int(age), STALL_MIN))
     repeat = 1 if failure else 0
     if active and failure and failure == state.get("failure") and signature == state.get("signature"):
         repeat = int(state.get("repeat", 0) or 0) + 1
@@ -312,6 +348,11 @@ def check_stall(lab, cycle, results, now=None, logger=None):
     flat = 1
     if active and progress == state.get("progress") and signature == state.get("signature"):
         flat = int(state.get("flat", 0) or 0) + 1
+    # T-617 (pkg-559): a package that is still being worked on (fresh lease cursor or fresh
+    # cod-activity rows) makes the flat progress metric meaningless, so the flat counter is
+    # reset while such a package exists and the flat rule does not fire.
+    if live:
+        flat = 0
     if active and flat >= FLAT_CYCLES:
         reasons.append("progress metric flat for %d cycles" % flat)
     new_state = {"cycle": cycle, "signature": signature, "progress": progress, "failure": failure,
@@ -321,7 +362,15 @@ def check_stall(lab, cycle, results, now=None, logger=None):
         write_stall_state(lab, new_state)
         return None
     reason = "; ".join(reasons)
-    targets = stale or running[:1] or inbox[:1]
+    # T-617 (pkg-559): when the flat-metric rule fires, targets must be only stale packages.
+    # A running package with a fresh lease cursor (actively worked on) is never a target;
+    # neither is one with fresh cod-activity rows. While such a package exists the flat
+    # counter is reset, so the flat-metric rule does not fire at all.
+    targets = stale or []
+    if not targets and not running:
+        targets = inbox[:1]
+    elif not targets and running and not live:
+        targets = running[:1]
     moved, noted = requeue_stalled(lab, targets, reason, cycle, log)
     log("cycle %d | STALL | %s | requeued %s%s" % (cycle, reason, ",".join(moved) or "none",
                                                   (" noted " + ",".join(noted)) if noted else ""))
