@@ -175,9 +175,13 @@ def run_sweep(lab, provider=DEFAULT_PROVIDER, workers=DEFAULT_WORKERS, limit=DEF
     try:
         listing = (list_fn or (lambda e: fetch_models(e)))(entry)
     except Exception as exc:
-        summary["stopped"] = "list_failed:" + type(exc).__name__
-        _log(lab, summary)
-        return summary
+        code = getattr(exc, "code", "")
+        summary["stopped"] = "list_failed:%s%s" % (type(exc).__name__, (" " + str(code)) if code else "")
+        # no model listing for this provider: still test the models the catalog names for it
+        listing = [{"id": str(m), "price": None} for m in (entry.get("models") or [])]
+        if not listing:
+            _log(lab, summary)
+            return summary
     summary["listed"] = len(listing)
     store = mh.load(paths["health"])
     state = mk.load_state(paths["state"])
@@ -247,7 +251,11 @@ def sweep_all(lab, workers, limit, budget_sec, all_models):
     """Every provider of the catalog in turn, one shared time budget so a guardian cycle is never blocked."""
     deadline = time.monotonic() + budget_sec
     out = []
+    seen_providers = set()
     for row in mk.catalog_entries(mk._paths(lab)["catalog"]):
+        if row["provider"] in seen_providers:  # the catalog can list a provider twice
+            continue
+        seen_providers.add(row["provider"])
         if time.monotonic() > deadline:
             out.append({"provider": row["provider"], "stopped": "budget"})
             continue

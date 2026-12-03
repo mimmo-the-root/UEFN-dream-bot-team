@@ -141,5 +141,16 @@ r = ms.run_sweep(lab, provider="kilo", list_fn=lambda e: LISTING, entry=ENTRY, p
                  tool_caller=lambda p, m: True, all_models=True, deadline=0.0)
 check("expired deadline probes nothing", r["probed"] == 0 and r["picked"] == 5, str(r))
 
+# 13. no model listing -> fall back to the catalog models of that provider (still binary tested)
+def nolist(entry):
+    raise OSError("no /models")
+lab = lab_dir()
+data = os.path.join(os.path.dirname(lab), "data")
+pa = {"health": os.path.join(data, "model-health.json"), "state": os.path.join(data, "model-keeper.json"), "catalog": ""}
+seen = []
+r = ms.run_sweep(lab, provider="groq", list_fn=nolist, entry=dict(ENTRY, models=["m/one", "m/two"]), paths=pa,
+                 caller=lambda p, m, pr: (seen.append(m) or GOOD), tool_caller=lambda p, m: True, all_models=True)
+check("list failure falls back to catalog models", sorted(seen) == ["m/one", "m/two"] and r["probed"] == 2, str((seen, r)))
+
 print("ALL OK" if not fails else "FAILED: " + ", ".join(fails))
 sys.exit(1 if fails else 0)
