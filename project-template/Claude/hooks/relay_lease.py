@@ -193,7 +193,12 @@ def _header_worker(path):
 
 
 def renew_running(lab, worker="cod", now=None, commit=None, cursor_moved=False, token=None, session=None, pkg=None):
-    """With token/session, renew only the named package that carries them (no newest-file fallback). Without them, keep the
+    """One live session proves all its packages: renew every package of this worker in running/ (adopt the ones without a lease).
+
+    cursor_moved=True (pkg-505): the caller saw a tool call, so the cursor moves even without a new commit. Without it the
+    cursor only moves on a new commit, and a worker that is busy but has not committed yet looks frozen to the queue keeper.
+
+    With token/session (T-234/B-007), renew only the named package that carries them (no newest-file fallback). Without them, keep the
     legacy worker-wide renewal used by older callers."""
     now = time.time() if now is None else now
     run = os.path.join(lab, "relay", "running")

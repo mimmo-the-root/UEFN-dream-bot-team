@@ -191,7 +191,7 @@ def kit_commit(pkg):
 
 
 def renew_leases(lab, row):
-    """T-234/B-007 + pkg-494 + C2: a tool call is progress only for the run that owns the row. Stop/Notification events are not progress.
+    """T-234/B-007 + pkg-494 + C2 + pkg-506: a tool call is progress only for the run that owns the row. Stop/Notification events are not progress.
     A row without a run token never renews anything, so another session cannot keep a stale lease alive. Never raises.
     Cod packages renew their leases; OpenCode renews the oc-wake cursor AND its own running packages."""
     try:
@@ -206,7 +206,10 @@ def renew_leases(lab, row):
                 relay_lease.renew(lab, "oc-wake", worker="opencode", commit=commit, moved=True)
             except Exception:
                 pass
-            relay_lease.renew_running(lab, "opencode", commit=commit, cursor_moved=True)
+            try:
+                relay_lease.renew_running(lab, "opencode", commit=commit, cursor_moved=True)
+            except Exception:
+                pass
         else:
             # Cod: prefer token/session precision when present (from integrated)
             if row.get("token"):
