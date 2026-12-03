@@ -33,6 +33,95 @@
 - [feature] Router call log: the router writes one line per call with track key (cmd id, task or session), chosen model/agent and time in logs/router-calls.jsonl (T-159).
 - [feature] Skill read log: a PostToolUse hook records every SKILL.md read (skill name, track key, time) in logs/skill-reads.jsonl; architecture_data.py reads it for the skills node (T-160).
 - [feature] OpenCode as a first-class kit worker: live telemetry (heartbeat with provider/model, token totals per command), solo mode when Cod absent, parallel mode with Cod, documentation and tests (T-165).
+- [feature] 29 skills catalog (T-222).
+- [feature] Tagged sync owner smoke (T-215).
+- [feature] Console home page Robustness card: reader, /api/robustness, card with six rows (T-152).
+- [feature] Keep flag names and undo-price phrases in the map (T-197).
+- [feature] Router benches providers above 50% errors; SLA in Models page and Architecture Free providers box (T-199).
+- [feature] Ship auditor.py to the template (T-195).
+- [feature] Review page is not an agent-console-* page (shared page tests) (T-196).
+- [feature] Sync template auditor.py with the kit tool (T-192).
+- [feature] repair_recipes.py maps renamed/retyped arguments after an MCP diff, queues live re-checks, marks hopeless recipes (T-182).
+- [feature] Goal spec per release in RELEASE-CONTRACT (R13..R18) and docs_lint check (T-190).
+- [feature] Inventory of open MCP tests and battery design (docs/MCP-OPEN-TESTS.md) (T-184).
+- [feature] Model health table (tools/model_health.py): retest rules per error class, due(), summary(), record_from_check (T-216).
+- [feature] Script library (5 scripts, mcp_script.py) and golden MCP safe set (30 read-only recipes, offline runner) (T-174, T-171).
+- [feature] Tests never write live router log; add clean_router_log tool and guard tests (T-220).
+- [feature] Independent audit of R13, R14, R15 (T-155).
+- [feature] Watchdog asks the budget governor before a paid run (free start or hold), logs provider, writes LIMIT.json on a limit message (T-213).
+- [feature] Watchdog starts the next Cod package by ready packages and free slots (max 5), not after 60 quiet minutes (T-214).
+- [feature] PM, Director's Cut and Auditor wiring: ship tools, how-the-release-runs, DC contract, Architecture nodes (T-164).
+- [feature] AFTER measure - scripts fixed to live names (async, camelCase), A/B vs direct calls, comparison file (T-178).
+- [feature] Robustness targets file, schema test, report reads targets (T-150).
+- [feature] Skills overlap audit decision table (analysis only) (T-141).
+- [feature] Robustness card rows read the real telemetry: six numbers from plan/robustness.json (T-148).
+- [feature] Record resilience events (T-149).
+- [feature] Port telemetry hooks and tests to the kit (T-130).
+- [feature] Agent in-use indicator beyond 30 minutes (heartbeat or open task), agents.inuse_window setting, last activity on the page (T-161).
+- [feature] Link RELEASE-POLICY from RELAY-README, test protected-files list (T-156).
+- [feature] Real use of five skills through MCP; fix islandsettings and unreal-export step 7 (T-146).
+- [feature] Architecture lines fade after the activity ends and disappear after 15 minutes (T-231).
+- [feature] OpenCode wake without a console window (output in logs/opencode-run.log); problems_summary in the hooks folder; arrow router in free channels (T-230).
+- [feature] OpenCode seen from its own storage (newest message) even without a package in running/ or a heartbeat file (T-229).
+- [feature] Watchdog lock (two concurrent runs requeued a package the other had just started) (T-228).
+- [feature] Architecture shows only real activity (no 'working' for packages sitting in running/, frozen OpenCode counters are not live) (T-227).
+- [feature] Watchdog requeues abandoned packages (Cod idle 20 min with packages in running; OpenCode silent 45 min), max 3 times (T-226).
+- [feature] Alert when OpenCode's token counters are frozen for 20 min while a package runs (T-225).
+- [feature] Package id ignores non-md files; OpenCode alert waits 30 min while a package is running (T-224).
+- [feature] cod_activity files Cod's activity under Cod's package, not OpenCode's (T-223).
+- [feature] Carry-over no longer sends back a package the watchdog just started or Cod is working on (file date alone said stale) (T-221).
+- [feature] Watchdog writes OpenCode's heartbeat (provider, model, tokens) while it has a package running; Architecture free-models box live (T-218).
+- [feature] Architecture page: red alert on stopped Cod/OpenCode, live agents/skills/free models, Cod-rooted chains, solid rails with moving dots (out and back) (T-217).
+- [feature] Watchdog wakes OpenCode (opencode run) when packages wait and its heartbeat is stale; Cod counts as waiting 3 minutes after a Stop (T-216).
+- [feature] Orchestrate recognises package names without words after the task number (352-t-194.md was ignored, OpenCode sat idle) (T-212).
+- [feature] New roadmap status Planned (package queued in the relay, waiting for a slot) (T-210).
+- [feature] Cod liveness from the heartbeat files the wired PostToolUse hooks already write (hot, no session restart) (T-208).
+- [feature] Neutralise changelog, plan and audit wording; regenerate whats-new (T-205).
+- [feature] Continuous consumption snapshots and worker run attribution (T-204).
+- [feature] Split active-release tasks into small validated relay packages (T-200).
+- [feature] Meter free tokens by provider (T-167).
+- [feature] Keep a small HOT cache, inject it every turn and resume a stale OpenCode package (T-209).
+- [feature] Measure MCP answer size and caller, report cost from a ledger (T-170).
+- [feature] Label unreported cache reads instead of zero (T-034).
+- [feature] Recipe search find/show/schema and skill entry point (T-175).
+- [feature] Orchestrator fills queue from agents.max_parallel, gates after on artifacts, logs once per change (T-201).
+- [feature] Install docs-librarian skill and update generated skill counts (T-206).
+- [feature] integrate.py --min-pkg and a dirty check that ignores logs and telemetry, so the guardian can advance the release alone (T-202).
+- [feature] roadmap status Planned for queued packages, tasks grid and one active release per page (T-213, T-211).
+- [feature] Guardian watch kills one pid at a time, never the process tree; red owner counter and Waiting for you filter on the Tasks tab (T-215, T-212).
+- [feature] Doc-librarian skill, docs-librarian counts and generated catalog (T-206, T-201).
+- [feature] Integrity (R13): Lab telemetry, console and planner hooks ported into the kit, a branch ledger, stricter roadmap lint and a gate regression wall (T-247).
+- [feature] Skills (R14): tiers regenerated from the filesystem, a skill integrity test, a skill-copy test for update-my-profile and a console Skills page (T-238).
+- [feature] Full six-number robustness report from real telemetry (T-186).
+- [feature] Channel pre-joined persistence test and resilience events (T-245).
+- [feature] Regenerated manual, kit stats and token baseline; no version or behaviour change (T-176).
+- [feature] Watchdog requeues abandoned packages (Cod idle 20 min with packages in running; OpenCode silent 45 min), max 3 times (T-172).
+- [feature] Install docs-librarian skill and update generated skill counts (T-244).
+- [feature] Integrity audit of R13, R14, R15 (T-242).
+- [feature] Watchdog wakes OpenCode (opencode run) when packages wait and its heartbeat is stale; Cod counts as waiting 3 minutes after a Stop (T-246).
+- [feature] Neutralise changelog, plan and audit wording; regenerate whats-new (T-239).
+- [feature] Tools to collect direct model-keeper usage metrics and write results to logs/current-route.json (T-234).
+- [feature] Root shell root cause fix: release version drift and stale parity files (T-240).
+- [feature] Model health table retest rules per error class (T-235).
+- [feature] Watchdog asks the budget governor before a paid run (T-219).
+- [feature] Traffic filter: block paid-start packages when free slots exist (T-232).
+- [feature] Lab telemetry hooks (T-194).
+- [feature] Real use of five skills through MCP; fix islandsettings and unreal-export step 7 (T-181).
+- [feature] Record resilience events (T-193).
+- [feature] Watchdog starts the next Cod package by ready packages and free slots (T-185).
+- [feature] Independent audit of R13, R14, R15 (T-191).
+- [feature] Audit numbering fix: pre-existing bugs flagged pre_existing; issues the change adds flagged important (T-180).
+- [feature] Continuous consumption snapshots (T-183).
+- [feature] Door to door integration test across all pipeline stages (T-175).
+- [feature] Pinning check on schema compatibility (T-171).
+- [feature] Single-route fix: the router is the only place that decides the model (T-168).
+- [feature] Live tree docs park: owner steps mapped to tracked items (T-163).
+- [feature] Generate whats-new from changelog (T-139).
+- [feature] Roadmap row and gate decision per release (T-135).
+- [feature] Consumption baseline and token quota enforcement (T-133).
+- [feature] Check parity after watchdog runs (T-131).
+- [feature] Packaged relay model-call: relay runs individual command files from the inbox (T-145).
+- [feature] Schema check on the codebase audit (T-198).
 
 ## v1.124.58 — Ibrido-0: router, telemetry and pipeline guardian
 
