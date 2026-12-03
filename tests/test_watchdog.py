@@ -429,7 +429,7 @@ assert int(_re.search(r"quiet_min=(\d+)", log(lab)).group(1)) >= 250, log(lab)
 # 34. T-270: the OpenCode wake threshold stays 10 min even when the watchdog idle window is shorter
 lab = mklab(); m = os.path.join(lab, "m34.txt")
 oc_pkg(lab, "475-oc.md"); oc_heartbeat(lab, 12)
-r = subprocess.run([sys.executable, wd, "--lab", lab, "--oc-cmd", "true", "--run-cmd", "true", "--idle-min", "5"], capture_output=True, text=True, timeout=30)
+r = subprocess.run([sys.executable, wd, "--lab", lab, "--oc-cmd", '"%s" -c "pass"' % sys.executable.replace("\\", "/"), "--run-cmd", "true", "--idle-min", "5"], capture_output=True, text=True, timeout=30)
 assert r.returncode == 0, r.stderr
 assert "woke opencode" in r.stdout, "12-min stale heartbeat must wake even with idle-min 5: " + r.stdout
 print("test_watchdog T-270: ok")

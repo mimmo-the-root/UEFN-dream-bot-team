@@ -170,6 +170,16 @@ def is_alive(lease, now):
     return now - moved <= limit_min(lease.get("worker")) * 60
 
 
+def oc_wake_fresh(lab, now):
+    """C2: only the oc-wake cursor decides if a wake is still alive. The heartbeat file is console-only."""
+    lease = read_lease(lab, "oc-wake")
+    if not lease:
+        return False, "no oc-wake lease"
+    moved = float((lease.get("cursor") or {}).get("moved_at", lease.get("claimed_at", lease.get("started_at", 0))) or 0)
+    age_min = max(0.0, (now - moved) / 60.0)
+    return age_min <= limit_min(lease.get("worker")), "oc-wake cursor %.1f min old" % age_min
+
+
 def _header_worker(path):
     try:
         with open(path, encoding="utf-8", errors="replace") as f:

@@ -51,15 +51,19 @@ def _is_opencode(path):
 
 
 def worker_of(lab, pkg):
-    """Which worker produced this call: an explicit env marker, else the running package's header."""
+    """Which worker produced this call: explicit env marker (C2: UEFN_WORKER wins for headless wake; COD_WORKER/CLAUDE_WORKER fallback),
+    else the running package's header."""
     for k in ("UEFN_WORKER", "COD_WORKER", "CLAUDE_WORKER"):
         v = (os.environ.get(k) or "").strip().lower()
         if v in ("cod", "opencode"):
             return v
     if pkg:
-        path = os.path.join(lab, "relay", "running", pkg + ".md")
-        if os.path.isfile(path):
-            return "opencode" if _is_opencode(path) else "cod"
+        for d in ("running", "inbox", "later", "done"):
+            path = os.path.join(lab, "relay", d, pkg + ".md")
+            if os.path.isfile(path):
+                if relay_lease and hasattr(relay_lease, "_header_worker"):
+                    return relay_lease._header_worker(path)
+                return "opencode" if _is_opencode(path) else "cod"
     return "cod"
 
 
@@ -78,7 +82,23 @@ def package_id(lab):
     return ""
 
 
+def package_worker(lab, pkg):
+    """C2: who produced this row. The env var wins (headless wake); the package header is the fallback."""
+    worker = (os.environ.get("UEFN_WORKER") or "").strip().lower()
+    if worker:
+        return worker
+    if pkg:
+        for d in ("running", "inbox", "later", "done"):
+            path = os.path.join(lab, "relay", d, pkg + ".md")
+            if os.path.isfile(path):
+                if relay_lease and hasattr(relay_lease, "_header_worker"):
+                    return relay_lease._header_worker(path)
+                return "opencode" if _is_opencode(path) else "cod"
+    return "cod"
+
+
 def text_of(v):
+
     if v is None:
         return ""
     if isinstance(v, str):
@@ -117,7 +137,7 @@ def build_row(p, lab, now=None):
     pkg = package_id(lab)
     row = {"time": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now)), "ts": int(now), "event": ev, "tool": tool,
            "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": pkg,
-           "worker": worker_of(lab, pkg)}
+           "worker": package_worker(lab, pkg)}
     # T-234/B-007: keep session/token so only the owning run renews its lease (HEAD behaviour).
     row["session"] = os.environ.get("CLAUDE_SESSION_ID", "")[:80]
     row["token"] = os.environ.get("UEFN_RUN_TOKEN", "")[:80]
@@ -171,9 +191,9 @@ def kit_commit(pkg):
 
 
 def renew_leases(lab, row):
-    """T-234/B-007 + pkg-494: a tool call is progress only for the run that owns the row. Stop/Notification events are not progress.
+    """T-234/B-007 + pkg-494 + C2: a tool call is progress only for the run that owns the row. Stop/Notification events are not progress.
     A row without a run token never renews anything, so another session cannot keep a stale lease alive. Never raises.
-    Cod packages renew their leases; OpenCode renews the oc-wake cursor."""
+    Cod packages renew their leases; OpenCode renews the oc-wake cursor AND its own running packages."""
     try:
         if not relay_lease or row.get("event") not in ("PostToolUse", "PostToolUseFailure"):
             return
@@ -181,10 +201,12 @@ def renew_leases(lab, row):
         commit = kit_commit(row.get("pkg", "")) or None
         # Renew running packages for this worker (with token/session from HEAD when available)
         if worker == "opencode":
+            # C2: also renew running packages for opencode (not just oc-wake)
             try:
                 relay_lease.renew(lab, "oc-wake", worker="opencode", commit=commit, moved=True)
             except Exception:
                 pass
+            relay_lease.renew_running(lab, "opencode", commit=commit, cursor_moved=True)
         else:
             # Cod: prefer token/session precision when present (from integrated)
             if row.get("token"):

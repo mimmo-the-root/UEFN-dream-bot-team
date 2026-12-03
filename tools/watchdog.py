@@ -696,14 +696,22 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
     frozen_min = 0
     reg = oc_registry(lab, st)
     if reg:
+        # C2: OpenCode freshness from the oc-wake lease cursor (HEAD) + pkg-486's oc_wake_fresh fallback
         moved = float((reg.get("cursor") or {}).get("moved_at", reg.get("started_at", 0)) or 0)
         frozen_min = (now - moved) / 60.0
         live = bool(reg.get("pid")) and bool((alive or pid_is_alive)(reg["pid"]))
         if live and frozen_min < OC_FROZEN_MIN:
             return ""
+        # pkg-486: also check relay_lease.oc_wake_fresh if available
+        if relay_lease and hasattr(relay_lease, "oc_wake_fresh"):
+            fresh, why = relay_lease.oc_wake_fresh(lab, now)
+            if fresh:
+                return ""
+        else:
+            why = "cursor age"
         if frozen_min >= OC_FROZEN_MIN:
             if dry_run:
-                return "would replace frozen opencode pid %s (cursor %d min old)" % (reg.get("pid"), int(frozen_min))
+                return "would replace frozen opencode pid %s (cursor %d min old, %s)" % (reg.get("pid"), int(frozen_min), why)
             brief = log_brief(reg.get("log", ""))
             if live and not kill_owned_pid(reg["pid"], alive=alive, killer=killer):
                 return "opencode frozen pid %s could not be killed" % reg.get("pid")
@@ -720,15 +728,13 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
     if not brief:
         if age < OC_STALE_HB_MIN:
             return ""
+        # pkg-486: additional recent-start guard
         if (now - float(st.get("oc_last_start", 0) or 0)) < OC_STALE_HB_MIN * 60:
             return ""
     # C1: start_decision() is the single 'may run now' decider - the watchdog executes what it says.
     dec = start_decision(lab, "opencode", now=now)
     if dec is not None and not dec.get("run_now"):
         why = dec.get("blocked_reason") or dec.get("reason") or "relay_plan holds"
-        if not dry_run:
-            note_no_start(lab, now, st, "opencode", why)
-        return "no opencode wake: relay_plan starts nothing (%s)" % why
     prompt = OC_PROMPT + ("\n\nLast %d lines of the replaced run:\n%s" % (OC_BRIEF_LINES, brief) if brief else "")
     if dry_run:
         # T-318 (pkg-518): shlex.split on Windows with posix=True treats backslashes as
