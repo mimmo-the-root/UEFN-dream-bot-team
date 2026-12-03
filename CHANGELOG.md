@@ -122,6 +122,18 @@
 - [feature] Check parity after watchdog runs (T-131).
 - [feature] Packaged relay model-call: relay runs individual command files from the inbox (T-145).
 - [feature] Schema check on the codebase audit (T-198).
+- [feature] T-128: pkg-389 initial commit to stable-1.124.59
+- [feature] T-129: port telemetry hooks and tests to the kit
+- [feature] T-136: (part of R13 integrity wall)
+- [feature] T-140: Skills (R14): tiers regenerated from the filesystem, a skill integrity test, a skill-copy test for update-my-profile and a console Skills page
+- [feature] T-142: Skills (R14): tiers regenerated from the filesystem, a skill integrity test, a skill-copy test for update-my-profile and a console Skills page
+- [feature] T-144: Skills (R14): tiers regenerated from the filesystem, a skill integrity test, a skill-copy test for update-my-profile and a console Skills page
+- [feature] T-157: Release gate with ratchet: tools/release_gate.py runs the full suite before and after a cherry-pick and fails if passing checks go down versus plan/gate-baseline.json
+- [feature] T-158: Safe tagged kit-sync and owner PC smoke: kit-sync copies only from a tagged stable (refuses dirty/untagged), Cod runs a smoke on the owner PC after every release
+- [feature] T-159: Router call log: the router writes one line per call with track key (cmd id, task or session), chosen model/agent and time in logs/router-calls.jsonl
+- [feature] T-160: Skill read log: a PostToolUse hook records every SKILL.md read (skill name, track key, time) in logs/skill-reads.jsonl; architecture_data.py reads it for the skills node
+- [feature] T-162: Only one pipeline guardian can supervise a project: the second process exits and a stale lock from a dead process is reclaimed; The pipeline uses the kit pm_routine instead of an absolute path left by an old worktree; a bad script is reported once, and the watchdog says idle when no package is running
+- [feature] T-165: OpenCode as a first-class kit worker: live telemetry (heartbeat with provider/model, token totals per command), solo mode when Cod absent, parallel mode with Cod, documentation and tests (already listed)
 
 ## v1.124.58 — Ibrido-0: router, telemetry and pipeline guardian
 
