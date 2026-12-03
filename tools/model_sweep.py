@@ -45,7 +45,7 @@ def _headers(entry):
     if not key_env and isinstance(entry.get("auth"), dict):
         key_env = entry["auth"].get("key_env")
     if key_env:
-        key = os.environ.get(str(key_env), "")
+        key = mh.read_key(str(key_env))  # env var first, then ~/.dream-router/keys.env
         if key:
             headers["Authorization"] = "Bearer " + key
     return headers
@@ -220,6 +220,28 @@ def _log(lab, summary):
         pass
 
 
+def show_listing(provider):
+    """Diagnostic: how many models, which are free, and the raw price fields of a few non-free ones."""
+    entry = _entry_for(provider)
+    base = str(entry.get("base_url") or "").rstrip("/")
+    req = urllib.request.Request(base + "/models", headers=_headers(entry), method="GET")
+    with urllib.request.urlopen(req, timeout=30) as response:
+        body = json.loads(response.read().decode("utf-8", errors="replace"))
+    items = body.get("data") if isinstance(body, dict) else body
+    rows = fetch_models(entry)
+    ids, _ = free_models(provider, rows, entry)
+    print("listed", len(rows), "free", len(ids))
+    print("FREE:", ", ".join(ids))
+    shown = 0
+    for item in items or []:
+        if isinstance(item, dict) and item.get("id") not in ids and shown < 6:
+            print("NOT-FREE sample:", json.dumps({k: item.get(k) for k in ("id", "pricing", "isFree", "is_free", "free") if k in item}))
+            shown += 1
+    keys = sorted({k for i in (items or []) if isinstance(i, dict) for k in i})
+    print("FIELDS:", keys)
+    return 0
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] in ("-h", "--help"):
@@ -230,6 +252,8 @@ def main(argv=None):
     def opt(flag, default):
         return argv[argv.index(flag) + 1] if flag in argv else default
 
+    if "--list" in argv:
+        return show_listing(provider)
     result = run_sweep(opt("--lab", None), provider=provider, workers=int(opt("--workers", DEFAULT_WORKERS)),
                        limit=int(opt("--max", DEFAULT_MAX)), dry_run="--dry-run" in argv)
     print(json.dumps(result, indent=1))

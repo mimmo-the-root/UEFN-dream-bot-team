@@ -101,5 +101,15 @@ check("list failure is reported", res["stopped"].startswith("list_failed"), str(
 ids, skipped = ms.free_models("kilo", [{"id": "x/y", "price": "free"}, {"id": "x/z", "price": None}], ENTRY)
 check("zero price is free, unknown is not", ids == ["x/y"] and skipped == 1, str((ids, skipped)))
 
+# 9. keys come from env OR the router keys.env (mh.read_key); the value never leaves the header
+orig = mh.read_key
+mh.read_key = lambda name, key_reader=None: "SECRET" if name == "OPENROUTER_API_KEY" else ""
+try:
+    hdr = ms._headers({"auth": {"key_env": "OPENROUTER_API_KEY"}})
+    none = ms._headers({"auth": {"key_env": "OTHER"}})
+finally:
+    mh.read_key = orig
+check("key read through read_key into the header", hdr.get("Authorization") == "Bearer SECRET" and "Authorization" not in none)
+
 print("ALL OK" if not fails else "FAILED: " + ", ".join(fails))
 sys.exit(1 if fails else 0)

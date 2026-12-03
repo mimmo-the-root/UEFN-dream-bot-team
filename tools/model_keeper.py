@@ -62,6 +62,11 @@ def _paths(lab=None, paths=None):
         "activity": os.path.join(lab, "logs", "cod-activity.jsonl"),
         "heartbeat": os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md"),
     }
+    if not os.path.isfile(out["catalog"]):
+        # T-619: a lab without its own catalog used to give 0 entries -> every probe failed with "no base_url"
+        kit = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "provider-catalog.json")
+        if os.path.isfile(kit):
+            out["catalog"] = kit
     if paths:
         out.update({k: v for k, v in paths.items() if v is not None})
     return out
@@ -292,7 +297,10 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
         if isinstance(response, dict) and response.get("ok") is False and not text:
             outcome = {"ok": False, "error": "other", "latency_ms": latency}
         mh.record_result(store, provider, model, outcome, now)
-        state.setdefault("calls", []).append({"provider": provider, "model": model, "ts": now, "day": _day(now), "score": score})
+        row = {"provider": provider, "model": model, "ts": now, "day": _day(now), "score": score}
+        if isinstance(response, dict) and score == 0:  # T-619: keep WHY a probe failed (it was invisible before)
+            row["detail"] = str(response.get("detail") or response.get("error") or response.get("status") or "empty answer")[:160]
+        state.setdefault("calls", []).append(row)
         return {"probe": {"provider": provider, "model": model, "score": score, "text": str(text)}, "diff": diff, "skipped": skipped}
     return {"probe": None, "reason": "no_due_model", "diff": diff, "skipped": skipped}
 
@@ -310,7 +318,7 @@ def http_caller(entries, timeout=20):
         if not key_env and isinstance(entry.get("auth"), dict):
             key_env = entry["auth"].get("key_env")
         if key_env:
-            key = os.environ.get(str(key_env), "")
+            key = mh.read_key(str(key_env))  # env var first, then ~/.dream-router/keys.env
             if key:
                 headers["Authorization"] = "Bearer " + key
         payload = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 64, "temperature": 0}).encode()
@@ -344,6 +352,12 @@ def run_once(lab=None, paths=None, settings=None, catalog=None, caller=None, now
         if str(route.get("status") or "") in ("parked", "held"):
             result = {"probe": None, "reason": "route_%s" % route["status"], "route_source": route.get("source"),
                       "route_reason": route.get("reason"), "diff": {}}
+        elif str(route.get("status") or "") == "unrouted" and not (route.get("provider") or route.get("free_names")):
+            # T-619: the route is paid ONLY because no free model is healthy. Probing is the only way the table can
+            # ever recover, so probe the whole free catalog; no busy gate (a probe is one small free call, Cod runs paid).
+            result = probe(store, state, entries, caller, now=now, settings=settings, lab=None, paths=paths)
+            result["route_source"] = route.get("source")
+            result["route_reason"] = route.get("reason")
         elif str(route.get("mode") or "") != "free" and str(route.get("route_tier") or "") != "free":
             result = {"probe": None, "reason": "route_not_free", "route_source": route.get("source"),
                       "route_reason": route.get("reason"), "diff": {}}
