@@ -217,3 +217,5 @@ DECISION pkg-494: C4's fail-closed lock never reclaims a stale guardian lock; th
 DECISION pkg-494: the Windows watchdog suite needs a local true.exe shim on PATH; the shim is environment-only and was not committed.
 DECISION pkg-494: after the console version refresh, the skills page catalog had to be rebuilt with tools/build_skills_catalog.py so embedded release values match the builder; generated docs, manual and kit wiki were refreshed to v1.124.60 and telemetry side effects were restored before commit.
 COMMITTED pkg-494 r1/pkg-494-integrated da922083cfb6ab20736c246c547483c9f42bc4a3 tests 317/317
+COMMITTED pkg-419 r1/pkg-419 3c4f36e7dcd5b9c30feab99891b0c14ced38448c tests 303/303
+COMMITTED pkg-436 r1/pkg-436-report 2f54c0b73c134d46c972b3d5abcbaf98d10da4d7 tests 303/303
