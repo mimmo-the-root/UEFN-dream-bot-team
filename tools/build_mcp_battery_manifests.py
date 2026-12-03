@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Build the four offline MCP battery manifests from the recorded kit data."""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+import mcp_probe_params as Probe  # noqa: E402
+
+DATA = ROOT / "data"
+OUT = DATA / "mcp-battery"
+INDEX = ROOT / "plan" / "telemetry" / "mcp-battery-2026-11-26" / "_index.json"
+KNOWN = ROOT / "project-template" / "Claude" / "hooks" / "mcp-known-tools.json"
+RECIPES = ROOT / "user-level-skills" / "mcp-tool-contracts" / "references" / "areas" / "recipes.json"
+PROBE_RECIPES = ROOT / "tools" / "data" / "mcp_probe_recipes.generated.json"
+OPEN_TESTS = ROOT / "docs" / "MCP-OPEN-TESTS.md"
+BUGS = ROOT / "BUGS.md"
+WAVE_TITLES = {
+    1: "Broken or changed tools (failed earlier runs, renamed/retyped arguments, schema changed, open items)",
+    2: "New tools, inquiry only (read-only list/get/find/describe/query)",
+    3: "Modifying tools on a scratch level, stage then test then read-back then cleanup",
+    4: "Left over (dangerous or unknown class): listed with a reason, never run",
+}
+FIXTURES = {
+    "animation_toolset": ["F7 sequence", "/root_ai_lab/_MCPTest"],
+    "ConsoleToolset": ["scratch log level restored after the call"],
+    "EditorToolset": ["F1 scratch level", "F2 mesh set", "F3 material set", "F4 tables", "/root_ai_lab/_MCPTest"],
+    "editor_toolset": ["F1 scratch level", "one fixed harmless script, owner opt-in"],
+    "FortGameplayToolset": ["F9 play session", "running game viewport"],
+    "GameplayTagsToolset": ["tag source file name", "one existing tag"],
+    "InsightsToolset": ["F9 play session", "running Insights target"],
+    "MetaSoundToolset": ["F6 effects", "/root_ai_lab/_MCPTest"],
+    "MVVMToolset": ["F5 widget set", "/root_ai_lab/_MCPTest"],
+    "NiagaraToolsets": ["F6 effects", "/root_ai_lab/_MCPTest"],
+    "PCGToolset": ["F6 effects", "F1 scratch level", "/root_ai_lab/_MCPTest"],
+    "PhysicsToolsets": ["F2 mesh set", "physics asset", "/root_ai_lab/_MCPTest"],
+    "SceneCaptureToolset": ["F1 scratch level", "one capture at a time with a liveness check"],
+    "SpatialProfilerToolset": ["F9 play session", "released source after sampling"],
+    "ToolsetRegistry": ["throwaway skill name"],
+    "UMGToolSet": ["F5 widget set", "/root_ai_lab/_MCPTest"],
+    "ValkyrieFortniteToolset": ["F1 scratch level", "one placed device", "owner opt-in for session tools"],
+    "ValkyrieToolset": ["F1 scratch level", "one entity and one component"],
+    "VerseFieldsToolset": ["F5 widget set", "F8 Verse scratch"],
+    "VerseToolset": ["F8 Verse scratch", "lab-only build"],
+    "WidgetAnimationToolset": ["F5 widget set", "/root_ai_lab/_MCPTest"],
+    "WidgetStaticAnalysisToolset": ["F5 widget set"],
+}
+BAD_STATUSES = {"error", "missing", "rejected", "refused", "no_answer"}
+
+
+def load_json(path):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def write_text(path, text):
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+
+
+def write_json(path, data):
+    write_text(path, json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
+
+
+def read_text(path):
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def norm_key(name):
+    text = str(name or "").strip()
+    if not text:
+        return ""
+    if "/" in text:
+        toolset, tool = text.split("/", 1)
+    elif "." in text:
+        toolset, tool = text.rsplit(".", 1)
+    else:
+        return text
+    return toolset.rsplit(".", 1)[-1] + "/" + tool
+
+
+def resolver(keys):
+    by_tool = {}
+    for key in keys:
+        by_tool.setdefault(key.split("/", 1)[-1].lower(), []).append(key)
+    known = set(keys)
+
+    def resolve(name):
+        text = norm_key(name)
+        if text in known:
+            return text
+        if "/" not in text:
+            return ""
+        toolset, tool = text.split("/", 1)
+        same = [k for k in by_tool.get(tool.lower(), [])
+                if k.split("/", 1)[0].lower() == toolset.lower()]
+        if len(same) == 1:
+            return same[0]
+        all_matches = by_tool.get(tool.lower(), [])
+        return all_matches[0] if len(all_matches) == 1 else ""
+
+    return resolve
+
+
+def mentioned(tool, texts):
+    name = tool.split("/", 1)[-1]
+    pattern = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(name) + r"(?![A-Za-z0-9_])", re.I)
+    return any(pattern.search(text) for text in texts)
+
+
+def load_deep_results(path):
+    results = {}
+    for line in read_text(path).splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 2 or "/" not in cells[0]:
+            continue
+        if cells[1] in ("ok", "rejected", "no_answer"):
+            results[cells[0]] = cells[1]
+    return results
+
+
+def fixture_needs(tool, recipe):
+    toolset = tool.split("/", 1)[0]
+    needs = list(FIXTURES.get(toolset, ["F1 scratch level", "/root_ai_lab/_MCPTest"]))
+    if isinstance(recipe, dict):
+        for item in recipe.get("needs") or []:
+            if isinstance(item, str) and item not in needs:
+                needs.append(item)
+    return needs
+
+
+def expected_shape(key, recipe, golden, wave):
+    shape = None
+    if golden and isinstance(golden.get("expect"), dict):
+        shape = dict(golden["expect"])
+    elif isinstance(recipe, dict) and isinstance(recipe.get("expect"), dict):
+        shape = dict(recipe["expect"])
+    else:
+        shape = {"error_free": True, "shape_source": "unrecorded; confirm on the live run"}
+    if wave == 3:
+        shape["read_back_matches_staged_fixture"] = True
+    return shape
+
+
+def build():
+    class_data = load_json(DATA / "mcp-tool-class.json")
+    classes = class_data["tools"]
+    resolve = resolver(classes)
+    golden_recipes = {}
+    for recipe in load_json(DATA / "mcp-golden.json")["recipes"]:
+        key = resolve(recipe.get("recipe"))
+        if key:
+            golden_recipes[key] = recipe
+    area_recipes = {}
+    for name, recipe in load_json(RECIPES).items():
+        key = resolve(name)
+        if key and isinstance(recipe, dict):
+            area_recipes[key] = recipe
+    probe_recipes = load_json(PROBE_RECIPES)
+    battery = load_json(INDEX)
+    battery_rows = {row["tool"]: row for row in battery["rows"]}
+    known = load_json(KNOWN)["tools"]
+    texts = [read_text(OPEN_TESTS), read_text(BUGS)]
+    deep_path = Path(os.environ.get("UEFN_MCP_DEEP_TESTS")
+                     or (ROOT / "Claude" / "_spike" / "mcp-map-43" / "DEEP-TESTS.md"))
+    deep_results = load_deep_results(deep_path)
+    waves = {1: [], 2: [], 3: [], 4: []}
+    for key in sorted(classes):
+        kind = classes[key]
+        recipe = area_recipes.get(key)
+        golden = golden_recipes.get(key)
+        probe = probe_recipes.get(key) or {}
+        probe_info = probe.get("probe") or {}
+        call = probe_info.get("call") or {}
+        index_row = battery_rows.get(key) or {}
+        known_status = str((known.get(key) or {}).get("s") or "")
+        args = {}
+        source = "none: no recorded schema; probe before any live call"
+        if golden:
+            args = dict(golden.get("args") or {})
+            source = "data/mcp-golden.json"
+        elif isinstance(call.get("arguments"), dict) and call["arguments"]:
+            args = dict(call["arguments"])
+            source = "tools/mcp_probe_params.py"
+        elif isinstance(recipe, dict) and isinstance(recipe.get("args"), dict):
+            args = dict(recipe["args"])
+            source = "recipes.json (recorded arguments)"
+        bad = (index_row.get("status") in BAD_STATUSES or known_status in BAD_STATUSES
+               or bool((probe_info.get("fix") or {}) or (probe_info.get("unknown") or []))
+               or isinstance(recipe, dict) and recipe.get("status") in ("unverified", "avoid", "not-working")
+               or deep_results.get(key) == "no_answer"
+               or mentioned(key, texts))
+        if kind == "dangerous":
+            wave = 4
+            reason = "dangerous class: high-risk change or editor/session control; listed only, never run offline"
+        elif kind != "read":
+            wave = 3
+            reason = ("%s class: modifies the scratch level or assets; stage, test, read back and remove"
+                      % kind)
+        elif key in golden_recipes:
+            wave = 2
+            reason = "golden set standing check: read-only inquiry, re-run at the end of the battery"
+        elif bad:
+            wave = 1
+            why = []
+            if index_row.get("status") in BAD_STATUSES:
+                why.append("battery status %s" % index_row["status"])
+            if known_status in BAD_STATUSES:
+                why.append("known-tools status %s" % known_status)
+            if (probe_info.get("fix") or {}) or (probe_info.get("unknown") or []):
+                why.append("renamed or retyped arguments from tools/mcp_probe_params.py")
+            if isinstance(recipe, dict) and recipe.get("status") in ("unverified", "avoid", "not-working"):
+                why.append("recipe status %s" % recipe.get("status"))
+            if deep_results.get(key) == "no_answer":
+                why.append("deep test was silent (no_answer)")
+            if mentioned(key, texts):
+                why.append("open item in MCP-OPEN-TESTS.md or BUGS.md")
+            if not why:
+                why.append("schema hash changed in the latest mcp-diff (offline evidence unavailable)")
+            reason = "broken or changed: " + "; ".join(why)
+        else:
+            wave = 2
+            if deep_results.get(key) == "rejected":
+                reason = ("read-only inquiry: deep test rejected only made-up arguments, so the tool is alive; "
+                          "probe valid arguments before the query")
+            elif index_row.get("status") == "needs-args":
+                reason = "read-only inquiry: alive but never called with valid arguments; probe before the query"
+            else:
+                reason = "read-only inquiry: listed/get/find/describe/query, no recorded failure or change"
+        row = {
+            "id": "w%d-%03d" % (wave, len(waves[wave]) + 1),
+            "tool": key,
+            "toolset": key.split("/", 1)[0],
+            "class": kind,
+            "arguments": args,
+            "args": args,
+            "arguments_source": source,
+            "fixture_needs": fixture_needs(key, recipe),
+            "expected_shape": expected_shape(key, recipe, golden, wave),
+            "reason": reason,
+            "writes": kind != "read",
+        }
+        if wave == 3:
+            cleanup = recipe.get("cleanup") if isinstance(recipe, dict) else ""
+            row["scratch_level"] = True
+            row["staged_fixture_first"] = True
+            row["steps"] = {
+                "stage": "create the staged fixture in the scratch level: " + ", ".join(row["fixture_needs"]),
+                "test": "call the tool with the recorded arguments and the scratch-level flag",
+                "read_back": "read the staged fixture back and compare it with expected_shape",
+                "cleanup": cleanup if isinstance(cleanup, str) and cleanup.strip()
+                else "remove the staged fixture and confirm with a read tool that it is gone",
+            }
+        if wave == 4:
+            row["not_run"] = True
+        else:
+            row["not_run"] = False
+        waves[wave].append(row)
+    OUT.mkdir(parents=True, exist_ok=True)
+    for wave in range(1, 5):
+        manifest = {
+            "wave": wave,
+            "title": WAVE_TITLES[wave],
+            "order": "WAVE 1 -> WAVE 2 -> WAVE 3 -> WAVE 4; stage before read-back for fixture-dependent tools",
+            "count": len(waves[wave]),
+            "tests": waves[wave],
+        }
+        write_json(OUT / ("wave-%d.json" % wave), manifest)
+    lines = [
+        "# MCP battery manifests",
+        "",
+        "Offline fixtures for the four waves. Built from data/mcp-tool-class.json (807 tools), the 2026-11-26 read-only battery, mcp-known-tools.json, recipes.json, data/mcp-golden.json, tools/mcp_probe_params.py output, docs/MCP-OPEN-TESTS.md, BUGS.md and DEEP-TESTS.md (parsed from UEFN_MCP_DEEP_TESTS when supplied). No editor call was made.",
+        "",
+        "| Wave | Tools | What it does |",
+        "|---|---:|---|",
+    ]
+    for wave in range(1, 5):
+        lines.append("| %d | %d | %s |" % (wave, len(waves[wave]), WAVE_TITLES[wave]))
+    lines += [
+        "",
+        "Fixed order: WAVE 1 broken or changed tools first; WAVE 2 new read-only tools, inquiry only; WAVE 3 modifying tools on a scratch level only; WAVE 4 dangerous or unknown tools, listed with a reason and NOT run. When a modifying or reading tool needs an asset or actor, WAVE 3 stages the fixture first, then tests the read, then removes it.",
+        "",
+        "Every row carries tool, class, arguments, fixture_needs, expected_shape and reason. A WAVE 3 row also carries scratch_level, staged_fixture_first and explicit stage -> test -> read_back -> cleanup steps. A write row without cleanup is refused by tools/validate_mcp_battery.py. WAVE 4 rows carry not_run: true.",
+        "",
+        "Arguments come from data/mcp-golden.json for golden tools, then from the recorded probes of tools/mcp_probe_params.py, then from recipes.json. Unrecorded schemas keep an empty object and say so in arguments_source: they must be probed before a live run. The golden set is never altered: validator checks its arguments and expected shape.",
+        "",
+        "DEEP-TESTS.md rows marked rejected are treated as alive tools that only received made-up arguments, so they stay in WAVE 2 with a probe-first reason; only no_answer rows are broken and go to WAVE 1. No plan/telemetry/mcp-diff-*.json exists in this checkout, so 'schema hash changed in mcp-diff' is recorded only as a possible reason when another source actually marks the tool broken; no tool is put in WAVE 1 on a guessed diff.",
+        "",
+        "Run offline validation: `python tools/validate_mcp_battery.py`. Run one wave through the existing runner with `python tools/mcp_battery.py --manifest data/mcp-battery/wave-N.json --out DIR --runner FIXTURE.py` (add `--scratch-level` only for WAVE 3, never for WAVE 4).",
+        "",
+    ]
+    write_text(OUT / "README.md", "\n".join(lines))
+    return [len(waves[n]) for n in range(1, 5)]
+
+
+def main():
+    counts = build()
+    print("mcp battery manifests: wave1=%d wave2=%d wave3=%d wave4=%d total=%d" %
+          (counts[0], counts[1], counts[2], counts[3], sum(counts)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
