@@ -148,5 +148,13 @@ none = rs.select(s, queue(1), assignments_path=p, now=NOW, tiers_path=t)
 check("no healthy model: unrouted, not paid", none[0]["status"] == "unrouted" and none[0]["provider"] == "", str(none))
 check("no healthy model: no assignment stored", rs.load_assignments(p)["packages"] == {})
 
+
+# T-620: a working model that failed the tool-call check is never routed; unknown (None) still is
+tc = {"a/x": {"state": "working", "provider": "ap", "model": "x", "next_test": NOW + 1000, "tool_call_ok": False},
+      "b/y": {"state": "working", "provider": "bp", "model": "y", "next_test": NOW + 1000, "tool_call_ok": True},
+      "c/z": {"state": "working", "provider": "cp", "model": "z", "next_test": NOW + 1000}}
+check("tool_call_ok false is not routable, true and unknown are",
+      sorted(r["provider"] for r in rs.healthy(tc, NOW)) == ["bp", "cp"], str(rs.healthy(tc, NOW)))
+
 print("test_router_select: %s" % ("FAIL " + ", ".join(fails) if fails else "ok"))
 sys.exit(1 if fails else 0)
