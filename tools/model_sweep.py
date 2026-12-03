@@ -14,6 +14,7 @@ run (circuit breaker); every run is bounded by --max probes. Stdlib only. Usage:
 import concurrent.futures
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -80,7 +81,9 @@ def fetch_models(entry, timeout=20):
         pricing = item.get("pricing") if isinstance(item.get("pricing"), dict) else {}
         keys = [k for k in ("prompt", "completion") if k in pricing]
         zero = bool(keys) and all(str(pricing[k]).strip() in ("0", "0.0", "0.00", "0.000000") for k in keys)
-        rows.append({"id": str(item["id"]), "price": "free" if zero else None})
+        nonzero = any(str(pricing[k]).strip() not in ("0", "0.0", "0.00", "0.000000") for k in keys)
+        rows.append({"id": str(item["id"]), "price": "free" if zero else None,
+                     "paid": bool(item.get("isFree") is False and (nonzero or not keys)) or nonzero})
     return rows
 
 
@@ -100,6 +103,29 @@ def free_models(provider, listing, entry, paid_ids=None):
         if allowed:
             out.append(model)
     return out, len(seen) - len(out)
+
+
+def explicit_paid(listing, entry):
+    """Ids the listing or the catalog explicitly call paid (a price above zero, isFree false, or a catalog paid pattern).
+    Unknown price is NOT paid: free-tier keys (gemini, nvidia...) list no price."""
+    patterns = [re.compile(x) for x in (entry.get("paid_patterns") or [])]
+    out = set()
+    for row in listing:
+        if row.get("paid") or any(rx.search(row["id"]) for rx in patterns):
+            out.add(row["id"])
+    return out
+
+
+def flag_paid(store, provider, paid_ids):
+    """Mark recorded models of this provider that are explicitly paid, so the router never picks them in free mode.
+    Only ever sets paid=True (never clears a flag the keeper set). Returns how many records changed."""
+    paid = set(paid_ids)
+    changed = 0
+    for rec in store.values():
+        if isinstance(rec, dict) and rec.get("provider") == provider and rec.get("model") in paid and not rec.get("paid"):
+            rec["paid"] = True
+            changed += 1
+    return changed
 
 
 def pick(store, provider, ids, now, limit):
@@ -185,14 +211,22 @@ def run_sweep(lab, provider=DEFAULT_PROVIDER, workers=DEFAULT_WORKERS, limit=DEF
     summary["listed"] = len(listing)
     store = mh.load(paths["health"])
     state = mk.load_state(paths["state"])
+    free_ids, _ = free_models(provider, listing, entry, set(state.get("paid") or []))
+    paid_ids = explicit_paid(listing, entry)
     if all_models:  # binary rule: it works or it does not, free or paid does not matter
         ids = list(dict.fromkeys(row["id"] for row in listing))
     else:
-        ids, _ = free_models(provider, listing, entry, set(state.get("paid") or []))
+        ids = free_ids
     summary["free"] = len(ids)
     todo = pick(store, provider, ids, now, limit)
     summary["picked"] = len(todo)
-    if dry_run or not todo:
+    if dry_run:
+        _log(lab, summary)
+        return summary
+    if not todo:
+        fresh = mh.load(paths["health"])
+        if flag_paid(fresh, provider, paid_ids):
+            mh.save(paths["health"], fresh)
         _log(lab, summary)
         return summary
     by_model = [{"provider": provider, "model": m, "entry": entry} for m in todo]
@@ -229,6 +263,7 @@ def run_sweep(lab, provider=DEFAULT_PROVIDER, workers=DEFAULT_WORKERS, limit=DEF
             summary["failing"] += 1
     if stop["flag"]:
         summary["stopped"] = "quota_429"
+    flag_paid(store, provider, paid_ids)  # a paid model that works is only for the paid plan, never for free routing
     mh.save(paths["health"], store)
     mk.save_state(paths["state"], state)
     _log(lab, summary)

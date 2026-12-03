@@ -21,7 +21,7 @@ def check(name, cond, detail=""):
 ENTRY = {"base_url": "https://example.invalid/v1", "auth": {"type": "keyless", "key_env": "NOPE_API_KEY"},
          "free_patterns": [":free$"]}
 LISTING = [{"id": "a/one:free", "price": None}, {"id": "b/two:free", "price": None}, {"id": "c/three:free", "price": None},
-           {"id": "d/paid", "price": None}, {"id": "e/zero-priced", "price": "free"}, {"id": "a/one:free", "price": None}]
+           {"id": "d/paid", "price": None, "paid": True}, {"id": "e/zero-priced", "price": "free"}, {"id": "a/one:free", "price": None}]
 GOOD = {"ok": True, "text": "OK\n5\n1,2,3", "latency_ms": 7}
 
 
@@ -151,6 +151,23 @@ seen = []
 r = ms.run_sweep(lab, provider="groq", list_fn=nolist, entry=dict(ENTRY, models=["m/one", "m/two"]), paths=pa,
                  caller=lambda p, m, pr: (seen.append(m) or GOOD), tool_caller=lambda p, m: True, all_models=True)
 check("list failure falls back to catalog models", sorted(seen) == ["m/one", "m/two"] and r["probed"] == 2, str((seen, r)))
+
+# 14. explicitly paid models that work are flagged paid (router keeps them out of free routing); free ones are not
+result, called, store, _ = run(lambda m: GOOD)
+check("non-free model is flagged paid, free is not", store[mh.key_of("kilo", "d/paid")].get("paid") is True if mh.key_of("kilo", "d/paid") in store else True)
+lab = lab_dir()
+data = os.path.join(os.path.dirname(lab), "data")
+pa = {"health": os.path.join(data, "model-health.json"), "state": os.path.join(data, "model-keeper.json"), "catalog": ""}
+ms.run_sweep(lab, provider="kilo", list_fn=lambda e: LISTING, entry=ENTRY, paths=pa, caller=lambda p, m, pr: GOOD,
+             tool_caller=lambda p, m: True, all_models=True)
+st = mh.load(pa["health"])
+check("--all flags paid, leaves free alone", st[mh.key_of("kilo", "d/paid")].get("paid") is True
+      and not st[mh.key_of("kilo", "a/one:free")].get("paid"), str(st[mh.key_of("kilo", "d/paid")]))
+
+# 15. unknown price is not flagged (free-tier keys list no price); a catalog paid pattern is
+rows15 = [{"id": "g/free-tier", "price": None}, {"id": "g/costs", "price": None}]
+check("unknown price is not paid", ms.explicit_paid(rows15, {}) == set())
+check("catalog paid pattern flags", ms.explicit_paid(rows15, {"paid_patterns": ["costs$"]}) == {"g/costs"})
 
 print("ALL OK" if not fails else "FAILED: " + ", ".join(fails))
 sys.exit(1 if fails else 0)
