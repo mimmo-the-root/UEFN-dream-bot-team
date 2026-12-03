@@ -124,6 +124,8 @@ def healthy(store, now=None, plan=None):
             continue
         if not _future(r.get("next_test"), now):
             continue
+        if r.get("tool_call_ok") is False:  # workers need tool calls: a model that failed that check is not routable
+            continue
         if plan == "paid" and not is_paid(r):
             continue
         if plan == "free" and is_paid(r):

@@ -184,7 +184,7 @@ function renderProviders(p){
   if(Object.keys(open).length)return;
   $("provs").innerHTML=p.map(function(x){
     var st=x.status==="paused"?"paused, back in "+Math.ceil(x.resume_in/60)+" min":x.status==="failed"?"not working: "+(x.why||""):x.status==="checking"?"checking the key…":x.status;
-    var n=x.models_count,o=x.models_ok,b=x.models_bad,u=x.models_untested;
+    var n=x.models_count,o=x.models_ok,b=x.models_bad,u=x.models_untested;var hp=HP[x.name];if(hp&&typeof n==="number"){o=hp.working;b=hp.failing;u=Math.max(0,n-o-b)}
     var C=(typeof n!=="number"||typeof o!=="number"||typeof b!=="number"||typeof u!=="number")?'<span class="md-md">'+esc(n==null?0:n)+' models</span>':'<span class="md-md">'+esc(n)+' models: <span class="md-dot md-ok"></span>'+esc(o)+' working, <span class="md-dot md-bad"></span><span style="color:var(--bad)">'+esc(b)+' not working</span>'+(u>0?' <span style="color:var(--dim)">'+esc(u)+' untested</span>':'')+'</span>';
     return '<div class="md-prov md-box pc"><span class="md-dot md-'+(x.status==="ready"?"ok":(x.status==="paused"||x.status==="checking")?"":"bad")+'"></span><span class="md-nm">'+esc(x.label||x.name)+'</span><span class="md-st md-'+esc(x.status.replace(" ",""))+'">'+esc(st)+'</span>'+
     (x.model?'<span class="md-md">'+esc(x.model)+'</span>':'')+C+slaLine(x.sla)+(CHECK[x.name]?'<span class="md-md" style="font-family:var(--sans);color:'+(CHECK[x.name].ok?'var(--ok)':'var(--bad)')+'">'+(CHECK[x.name].ok?'Key works: '+CHECK[x.name].models+' models, using '+esc(CHECK[x.name].model):'Key test failed: '+esc(CHECK[x.name].why)+(CHECK[x.name].detail?' <span style="color:var(--dim)">('+esc(CHECK[x.name].detail.slice(0,120))+')</span>':''))+'</span>':'')+
@@ -260,7 +260,7 @@ function renderHealth(d){var el=$("healthTbl");if(!el)return;var ps=(d&&d.provid
   '<table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px"><tr style="text-align:left"><th>Provider</th><th>Working</th><th>Failing</th><th>Untested</th><th>Next retest</th></tr>'+
   ps.map(function(p){var er=Object.keys(p.errors||{}).map(function(k){return p.errors[k]+" "+(ERRW[k]||k)}).join(", ");
     return '<tr><td>'+esc(p.provider)+'</td><td>'+p.working+'</td><td>'+p.failing+(er?' <span class="md-note">('+esc(er)+')</span>':'')+'</td><td>'+p.untested+'</td><td>'+esc(healthWhen(p.next_retest))+'</td></tr>'}).join("")+'</table>'}
-function loadHealth(){fetch("/model-health",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d)renderHealth(d)}).catch(function(){})}
+var HP={};function loadHealth(){fetch("/model-health",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d){HP={};((d&&d.providers)||[]).forEach(function(q){HP[q.provider]=q});renderHealth(d);if(typeof S!=="undefined"&&S&&S.providers)renderProviders(S.providers)}}).catch(function(){})}
 $("testKeys").onclick=function(){var b=this;b.disabled=true;$("testMsg").textContent="Testing every key (no tokens are spent)…";
   post("/router/check",{}).then(function(r){CHECK={};var good=0,tot=0;(r.results||[]).forEach(function(x){if(x.why==="no key")return;tot++;if(x.ok)good++;CHECK[x.provider]=x});
     $("testMsg").textContent=tot?good+" of "+tot+" keys work.":"No key to test yet.";b.disabled=false;load();
