@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""T-620: the sweep tests only FREE models, untested first, bounded, and stops on 429."""
+import os
+import sys
+import tempfile
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import model_health as mh  # noqa: E402
+import model_sweep as ms  # noqa: E402
+
+fails = []
+
+
+def check(name, cond, detail=""):
+    print(("ok    " if cond else "FAIL  ") + name + ((" | " + detail) if (detail and not cond) else ""))
+    if not cond:
+        fails.append(name)
+
+
+ENTRY = {"base_url": "https://example.invalid/v1", "auth": {"type": "keyless", "key_env": "NOPE_API_KEY"},
+         "free_patterns": [":free$"]}
+LISTING = [{"id": "a/one:free", "price": None}, {"id": "b/two:free", "price": None}, {"id": "c/three:free", "price": None},
+           {"id": "d/paid", "price": None}, {"id": "e/zero-priced", "price": "free"}, {"id": "a/one:free", "price": None}]
+GOOD = {"ok": True, "text": "OK\n5\n1,2,3", "latency_ms": 7}
+
+
+def lab_dir():
+    tmp = tempfile.mkdtemp()
+    lab = os.path.join(tmp, "Claude")
+    os.makedirs(os.path.join(lab, "logs"))
+    return lab
+
+
+def run(caller, limit=40, workers=4, store_seed=None, dry=False, tool_ok=True):
+    lab = lab_dir()
+    data = os.path.join(os.path.dirname(lab), "data")
+    paths = {"health": os.path.join(data, "model-health.json"), "state": os.path.join(data, "model-keeper.json"), "catalog": ""}
+    if store_seed:
+        os.makedirs(data)
+        mh.save(paths["health"], store_seed)
+    called = []
+
+    def wrapped(provider, model, prompt):
+        called.append(model)
+        return caller(model)
+
+    result = ms.run_sweep(lab, provider="kilo", workers=workers, limit=limit, now=1000.0, list_fn=lambda e: LISTING,
+                          caller=wrapped, tool_caller=lambda p, m: tool_ok, paths=paths, entry=ENTRY, dry_run=dry)
+    return result, called, mh.load(paths["health"]), lab
+
+
+result, called, store, lab = run(lambda m: GOOD)
+check("only free ids are called (paid never)", sorted(called) == ["a/one:free", "b/two:free", "c/three:free", "e/zero-priced"], str(called))
+check("summary counts listed/free/working", (result["listed"], result["free"], result["working"], result["failing"]) == (6, 4, 4, 0), str(result))
+rec = store.get(mh.key_of("kilo", "a/one:free")) or {}
+check("passing model is working with tool_call_ok", rec.get("state") == "working" and rec.get("tool_call_ok") is True, str(rec))
+check("run is logged", os.path.isfile(os.path.join(lab, "logs", "model-sweep.jsonl")))
+
+
+def mixed(m):
+    if m == "a/one:free":
+        return {"status": 404}
+    if m == "b/two:free":
+        return {"ok": True, "text": "banana"}
+    return GOOD
+
+
+result, called, store, _ = run(mixed, tool_ok=False)
+check("404 -> failing gone_404", store[mh.key_of("kilo", "a/one:free")]["error_class"] == "gone_404")
+check("wrong answer -> failing", store[mh.key_of("kilo", "b/two:free")]["state"] == "failing")
+c3 = store[mh.key_of("kilo", "c/three:free")]
+check("tool_call false is recorded on a working model", c3["state"] == "working" and c3["tool_call_ok"] is False, str(c3))
+
+result, called, store, _ = run(lambda m: GOOD, limit=2)
+check("max bounds the number of probes", len(called) == 2 and result["probed"] == 2, str(called))
+
+seed = {}
+mh.ensure(seed, "kilo", "a/one:free")
+mh.record_result(seed, "kilo", "a/one:free", {"ok": True}, 900.0)
+result, called, store, _ = run(lambda m: GOOD, store_seed=seed)
+check("fresh working model is not re-probed", "a/one:free" not in called, str(called))
+
+result, called, store, _ = run(lambda m: {"status": 429}, workers=1)
+check("429 stops the sweep", result["stopped"] == "quota_429" and len(called) == 1, str(result) + str(called))
+
+result, called, store, _ = run(lambda m: GOOD, dry=True)
+check("dry run calls nothing", called == [] and result["picked"] == 4 and result["probed"] == 0, str(result))
+
+lab = lab_dir()
+
+
+def boom(entry):
+    raise OSError("boom")
+
+
+res = ms.run_sweep(lab, provider="kilo", list_fn=boom, entry=ENTRY,
+                   paths={"health": os.path.join(lab, "h.json"), "state": os.path.join(lab, "s.json"), "catalog": ""})
+check("list failure is reported", res["stopped"].startswith("list_failed"), str(res))
+
+ids, skipped = ms.free_models("kilo", [{"id": "x/y", "price": "free"}, {"id": "x/z", "price": None}], ENTRY)
+check("zero price is free, unknown is not", ids == ["x/y"] and skipped == 1, str((ids, skipped)))
+
+print("ALL OK" if not fails else "FAILED: " + ", ".join(fails))
+sys.exit(1 if fails else 0)
