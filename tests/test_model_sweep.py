@@ -111,5 +111,15 @@ finally:
     mh.read_key = orig
 check("key read through read_key into the header", hdr.get("Authorization") == "Bearer SECRET" and "Authorization" not in none)
 
+# 10. --all: paid ids are tested too (binary rule)
+lab = lab_dir()
+data = os.path.join(os.path.dirname(lab), "data")
+pa = {"health": os.path.join(data, "model-health.json"), "state": os.path.join(data, "model-keeper.json"), "catalog": ""}
+seen = []
+r = ms.run_sweep(lab, provider="kilo", workers=2, limit=40, now=1000.0, list_fn=lambda e: LISTING,
+                 caller=lambda p, m, pr: (seen.append(m) or GOOD), tool_caller=lambda p, m: True, paths=pa, entry=ENTRY,
+                 all_models=True)
+check("--all tests paid ids too", "d/paid" in seen and r["probed"] == 5, str((seen, r)))
+
 print("ALL OK" if not fails else "FAILED: " + ", ".join(fails))
 sys.exit(1 if fails else 0)

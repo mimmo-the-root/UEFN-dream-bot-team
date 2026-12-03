@@ -8,7 +8,8 @@ same T-216 health table (data/model-health.json) so the router can pick a model 
 
 Safety: free models only (a paid or unknown-price id is never called); no key is printed or stored; a 429 stops the
 run (circuit breaker); every run is bounded by --max probes. Stdlib only. Usage:
-    python model_sweep.py kilo --lab <lab> [--workers 8] [--max 40] [--dry-run]
+    python model_sweep.py kilo --lab <lab> [--workers 8] [--max 40] [--dry-run] [--all]
+--all tests every listed model (free or paid): the only rule is works / does not work.
 """
 import concurrent.futures
 import json
@@ -151,7 +152,8 @@ def probe_one(provider, model, caller, tool_caller):
 
 
 def run_sweep(lab, provider=DEFAULT_PROVIDER, workers=DEFAULT_WORKERS, limit=DEFAULT_MAX, now=None,
-              list_fn=None, caller=None, tool_caller=None, paths=None, entry=None, dry_run=False):
+              list_fn=None, caller=None, tool_caller=None, paths=None, entry=None, dry_run=False,
+              all_models=False):
     now = time.time() if now is None else now
     paths = mk._paths(lab, paths)
     entry = entry if entry is not None else _entry_for(provider, paths.get("catalog"))
@@ -166,7 +168,10 @@ def run_sweep(lab, provider=DEFAULT_PROVIDER, workers=DEFAULT_WORKERS, limit=DEF
     summary["listed"] = len(listing)
     store = mh.load(paths["health"])
     state = mk.load_state(paths["state"])
-    ids, _ = free_models(provider, listing, entry, set(state.get("paid") or []))
+    if all_models:  # binary rule: it works or it does not, free or paid does not matter
+        ids = list(dict.fromkeys(row["id"] for row in listing))
+    else:
+        ids, _ = free_models(provider, listing, entry, set(state.get("paid") or []))
     summary["free"] = len(ids)
     todo = pick(store, provider, ids, now, limit)
     summary["picked"] = len(todo)
@@ -255,7 +260,7 @@ def main(argv=None):
     if "--list" in argv:
         return show_listing(provider)
     result = run_sweep(opt("--lab", None), provider=provider, workers=int(opt("--workers", DEFAULT_WORKERS)),
-                       limit=int(opt("--max", DEFAULT_MAX)), dry_run="--dry-run" in argv)
+                       limit=int(opt("--max", DEFAULT_MAX)), dry_run="--dry-run" in argv, all_models="--all" in argv)
     print(json.dumps(result, indent=1))
     return 0
 
