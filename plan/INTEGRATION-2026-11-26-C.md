@@ -54,4 +54,4 @@
 ## Acceptance evidence
 - Command: `python tools/progress_beat.py --lab <scratch> --worker opencode --pkg 455 --every 120 --wrap -- python -u tests/run_all.py`
 - Output: `suite_rc=0`; `309/309 steps passed`.
-- Agent file used: `C:\Users\***anonymized***\.claude\agents\coder.md`.
+- Agent file used: `<USER_HOME>/.claude/agents/coder.md`.
