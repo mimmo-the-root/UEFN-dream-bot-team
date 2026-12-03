@@ -3,8 +3,8 @@
 and the planner can tell from FILES whether Cod is working, idle or blocked, without reading its terminal.
 
 Line fields: time (local ISO seconds), ts (epoch), event, tool, ok (true/false), blocked (true/false), reason (first 200 chars,
-only for a permission denial or classifier block), pkg (package id from env UEFN_PACKAGE_ID / COD_PACKAGE_ID / CLAUDE_PACKAGE_ID),
-worker, session and token (the run the watchdog started; a missing token never renews a lease).
+only for a permission denial or classifier block), pkg (package id from env UEFN_PACKAGE_ID / COD_PACKAGE_ID / CLAUDE_PACKAGE_ID,
+else the newest file in relay/running, else "").
 The file is capped at 2000 lines (the newest are kept).
 
 Claude Code events (checked against https://code.claude.com/docs/en/hooks, 33 events listed):
@@ -54,6 +54,14 @@ def package_id(lab):
     for k in ("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID"):
         if os.environ.get(k):
             return os.environ[k][:80]
+    try:
+        run = os.path.join(lab, "relay", "running")
+        files = [os.path.join(run, n) for n in os.listdir(run) if n.endswith(".md") and os.path.isfile(os.path.join(run, n))]
+        files = [f for f in files if not _is_opencode(f)] or files   # Cod's own packages first: OpenCode's are not Cod's activity
+        if files:
+            return os.path.splitext(os.path.basename(max(files, key=os.path.getmtime)))[0][:80]
+    except Exception:
+        pass
     return ""
 
 
@@ -97,6 +105,21 @@ def build_row(p, lab, now=None):
            "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": package_id(lab),
            "worker": os.environ.get("UEFN_WORKER") or os.environ.get("COD_WORKER") or "cod",
            "session": os.environ.get("CLAUDE_SESSION_ID", "")[:80], "token": os.environ.get("UEFN_RUN_TOKEN", "")[:80]}
+    # Determine worker from running package if possible (fallback when env vars not set)
+    try:
+        run_dir = os.path.join(lab, "relay", "running")
+        files = [os.path.join(run_dir, n) for n in os.listdir(run_dir) if n.endswith('.md')]
+        if files:
+            latest = max(files, key=os.path.getmtime)
+            detected = "opencode" if _is_opencode(latest) else "cod"
+            # Only override if env vars gave us the default "cod"
+            if row["worker"] == "cod":
+                row["worker"] = detected
+        else:
+            if row["worker"] == "cod":
+                row["worker"] = "cod"
+    except Exception:
+        pass  # keep whatever worker we already have from env
     # which sub-agent / skill was used, so the Architecture page can show them live
     ti = p.get("tool_input") if isinstance(p.get("tool_input"), dict) else {}
     if ev == "PostToolUse" and tool in ("Task", "Agent") and ti.get("subagent_type"):
@@ -148,12 +171,28 @@ def kit_commit(pkg):
 
 def renew_leases(lab, row):
     """T-234/B-007: a tool call is progress only for the run that owns the row. Stop/Notification events are not progress.
-    A row without a run token never renews anything, so another session cannot keep a stale lease alive. Never raises."""
+    A row without a run token never renews anything, so another session cannot keep a stale lease alive. Never raises.
+    Also renews the OpenCode wake lease when the worker is opencode (from pkg-494-integrated)."""
     try:
-        if relay_lease and row.get("event") in ("PostToolUse", "PostToolUseFailure") and row.get("token"):
-            relay_lease.renew_running(lab, row.get("worker") or "cod", commit=kit_commit(row.get("pkg", "")) or None,
-                                      cursor_moved=True, token=row["token"], session=row.get("session") or None,
-                                      pkg=row.get("pkg") or "")
+        if not relay_lease or row.get("event") not in ("PostToolUse", "PostToolUseFailure"):
+            return
+        worker = row.get("worker", "cod")
+        commit = kit_commit(row.get("pkg", "")) or None
+        # Renew running packages for this worker (with token/session from HEAD)
+        if row.get("token"):
+            try:
+                relay_lease.renew_running(lab, worker, commit=commit, cursor_moved=True,
+                                          token=row["token"], session=row.get("session") or None,
+                                          pkg=row.get("pkg") or "")
+            except TypeError:
+                # Fallback for older relay_lease without token/session params
+                relay_lease.renew_running(lab, worker, commit=commit, cursor_moved=True)
+        # Also renew the OpenCode wake lease when worker is opencode (from integrated)
+        if worker == "opencode":
+            try:
+                relay_lease.renew(lab, "oc-wake.md", "opencode", commit=commit, moved=True)
+            except Exception:
+                pass
     except Exception:
         pass
 

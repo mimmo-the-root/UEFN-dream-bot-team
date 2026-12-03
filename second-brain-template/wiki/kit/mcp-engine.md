@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.59
-updated: kit-1.124.59
+created: kit-1.124.60
+updated: kit-1.124.60
 sources: [docs/manual/mcp-engine.md]
 type: kit
 status: current
@@ -170,4 +170,4 @@ The kit does not only map the tools; it tries them. The first full map of the li
 - **Not yet tested.** The 411 write tools (they need a scratch level and test assets) and the 253 tools that need real arguments. The 38 dangerous tools stay untouched. The list with the reason for each is in `docs/R17-REPORT.md` and `docs/MCP-OPEN-TESTS.md`.
 
 ## Sources
-- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.59. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.60. Rebuilt on every kit release: do not edit this page, edit the manual.

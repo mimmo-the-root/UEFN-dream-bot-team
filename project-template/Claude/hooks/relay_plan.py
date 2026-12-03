@@ -140,80 +140,6 @@ PARK_MIN = 30
 START_GUARD_MIN = 10
 
 
-def start_decision(lab, worker="cod", now=None, idle_min=10, max_parallel=5, quiet_min=None):
-    """C1: the single 'may run now' decider for one worker.
-
-    watchdog.start_decision() calls this and acts on what it returns; it does not decide
-    on its own. relay_plan.plan() stays as the multi-command summary, but start_decision
-    owns the single 'run_now' verdict.
-
-    Args:
-        lab: lab directory (e.g. project/Claude)
-        worker: "cod" or "opencode"
-        now: timestamp (default time.time())
-        idle_min: minutes Cod idle before counting as free (legacy, unused in decision)
-        max_parallel: parallel slot limit (default 5; None treated as 5 to avoid TypeError)
-        quiet_min: alias for idle_min (watchdog uses this name)
-
-    Returns: {"action": "start"|"wake"|"none"|"parked"|"held",
-              "name": package name or None,
-              "reason": human-readable reason}
-    """
-    # watchdog uses quiet_min; treat as idle_min
-    if quiet_min is not None:
-        idle_min = quiet_min
-    if now is None:
-        now = time.time()
-    # T-616: guard against max_parallel=None (would raise TypeError on int >= None)
-    if max_parallel is None:
-        max_parallel = 5
-    relay = os.path.join(lab, "relay")
-    inbox_dir = os.path.join(relay, "inbox")
-    run_dir = os.path.join(relay, "running")
-    done_dir = os.path.join(relay, "done")
-
-    # Active leases count towards parallel slots (leases decide liveness, not heartbeat files).
-    running_count = 0
-    if os.path.isdir(run_dir):
-        for n in os.listdir(run_dir):
-            if not n.endswith(".md"):
-                continue
-            lease = relay_lease.read_lease(lab, n) if relay_lease else {}
-            if not lease or lease.get("state") not in ("claimed", "running"):
-                continue
-            running_count += 1
-
-    # Claimable inbox packages for this worker (after: satisfied, worker matches).
-    claimable = []
-    if os.path.isdir(inbox_dir):
-        done_nums = set()
-        if os.path.isdir(done_dir):
-            for d in os.listdir(done_dir):
-                m = re.match(r"^(\d+)", d)
-                if m:
-                    done_nums.add(m.group(1))
-        for n in sorted(os.listdir(inbox_dir)):
-            if not n.endswith(".md"):
-                continue
-            h = header(os.path.join(inbox_dir, n))
-            if _worker(h) != worker:
-                continue
-            after_raw = h.get("after", "")
-            need = [x for x in re.findall(r"\d{3}", after_raw) if x not in done_nums]
-            if need:
-                continue
-            claimable.append(n)
-
-    # Nothing claimable at all -> wake to check for new arrivals.
-    if not claimable:
-        return {"action": "wake", "name": None, "reason": "inbox_empty"}
-
-    # Slots full -> hold the top claimable package (fail-closed guardian).
-    if running_count >= max_parallel:
-        return {"action": "held", "name": claimable[0], "reason": "slots_full %d running" % running_count}
-
-    # Start the first claimable package.
-    return {"action": "start", "name": claimable[0], "reason": "claimable"}
 
 
 # --- plan() ---
@@ -256,6 +182,7 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
     tiers = settings(project).get("max_parallel", MAX_PARALLEL)
     claimable = []
     serial_counted = False
+    serial_claimed = False
     if os.path.isdir(inbox_dir):
         done_nums = set()
         if os.path.isdir(done_dir):
@@ -332,6 +259,88 @@ def worker_down(relay, worker="cod"):
     except OSError:
         pass
     return False
+
+
+def start_decision(relay, project=None, worker="cod", now=None, lane=1, lanes=1, max_parallel=None, quiet_min=None):
+    """
+    C1: The single 'may run now' decider. Returns the package name to start, or None.
+    All blocking logic (after:, approved:, lab_permission, serial/parallel limits, STOP files)
+    lives here. The watchdog (or any caller) just calls this and acts on the result.
+
+    quiet_min: minutes of silence from the worker that count as "the worker is busy elsewhere",
+    so a package held only by that silence is not reported as a blocker. Accepted and ignored
+    by the rule here: the worker decides its own quiet, this function only decides what may run.
+
+    Returns: dict { "run_now": <pkg_name or None>, "start": [...], "blocked_reason": <str or None>, "active": [...] }
+    """
+    p = plan(relay, project, worker, now, lane, lanes)
+    if max_parallel is not None and isinstance(max_parallel, int):
+        p["max_parallel"] = max_parallel
+    start = list(p.get("start") or [])
+    run_now = p.get("run_now") or (start[0] if start else None)
+    if run_now:
+        return {"run_now": run_now, "start": start, "blocked_reason": None, "active": p.get("active", [])}
+    # If nothing to start, explain why
+    waiting = p.get("waiting", [])
+    reason = waiting[0] if waiting else ("inbox_empty" if not p.get("tiers") else "no_slot_or_serial")
+    return {"run_now": None, "start": [], "blocked_reason": reason, "active": p.get("active", [])}
+
+
+def start_decision_lab(lab, worker="cod", now=None, idle_min=10, max_parallel=5, quiet_min=None):
+    """
+    C1: the single 'may run now' decider for one worker (LAB-based, for watchdog compatibility).
+
+    watchdog.start_decision() calls this and acts on what it returns; it does not decide
+    on its own. relay_plan.plan() stays as the multi-command summary, but start_decision
+    owns the single 'run_now' verdict.
+
+    Args:
+        lab: lab directory (e.g. project/Claude)
+        worker: "cod" or "opencode"
+        now: timestamp (default time.time())
+        idle_min: minutes Cod idle before counting as free (legacy, unused in decision)
+        max_parallel: parallel slot limit (default 5; None treated as 5 to avoid TypeError)
+        quiet_min: alias for idle_min (watchdog uses this name)
+
+    Returns: {"action": "start"|"wake"|"none"|"parked"|"held",
+              "name": package name or None,
+              "reason": human-readable reason,
+              "run_now": package name or None,       # THEIRS contract
+              "blocked_reason": str or None,         # THEIRS contract
+              "start": list,                          # THEIRS contract
+              "active": list}                         # THEIRS contract
+    """
+    # watchdog uses quiet_min; treat as idle_min
+    if quiet_min is not None:
+        idle_min = quiet_min
+    if now is None:
+        now = time.time()
+    # T-616: guard against max_parallel=None (would raise TypeError on int >= None)
+    if max_parallel is None:
+        max_parallel = 5
+    relay = os.path.join(lab, "relay")
+    # Delegate to relay-based plan() for the full decision logic
+    p = plan(relay, None, worker, now, 1, 1)
+    if max_parallel is not None and isinstance(max_parallel, int):
+        p["max_parallel"] = max_parallel
+    start = list(p.get("start") or [])
+    run_now = p.get("run_now") or (start[0] if start else None)
+    # HEAD contract (action/name/reason)
+    if run_now:
+        action = "start"
+        reason = "parallel_claim" if start else "serial_claim"
+    else:
+        action = "none"
+        reason = p.get("waiting", [""])[0] or ("inbox_empty" if not p.get("tiers") else "no_slot_or_serial")
+    return {
+        "action": action,
+        "name": run_now,
+        "reason": reason,
+        "run_now": run_now,
+        "blocked_reason": None if run_now else reason,
+        "start": start,
+        "active": p.get("active", [])
+    }
 
 
 if __name__ == "__main__":

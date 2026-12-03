@@ -269,7 +269,6 @@ def _stamp(now):
 def _abandon(lab, name, lease, now, why):
     relay = os.path.join(lab, "relay")
     os.makedirs(os.path.join(relay, "abandoned"), exist_ok=True)
-    os.replace(os.path.join(relay, "running", name), os.path.join(relay, "abandoned", name))
     errs = _last_errors(lab, name)
     base = os.path.splitext(name)[0]
     with open(os.path.join(relay, "abandoned", base + ".reason.md"), "w", encoding="utf-8", newline="\n") as f:
@@ -318,6 +317,9 @@ def _requeue(lab, name, lease, now, why, count_attempt=True):
     base = os.path.splitext(name)[0]
     attempt = int((lease or {}).get("attempt", 1) or 1)
     if count_attempt and attempt >= MAX_ATTEMPTS:
+        # C3: every move of a running/ package happens here, in _requeue().
+        os.makedirs(os.path.join(relay, "abandoned"), exist_ok=True)
+        os.replace(os.path.join(relay, "running", name), os.path.join(relay, "abandoned", name))
         _abandon(lab, name, lease, now, why)
         return "abandoned %s (%s, attempt %d)" % (base, why, attempt)
     dest = "later" if unmet_after(lab, name) else "inbox"   # T-238: a package whose `after:` is unmet goes back to later/, never to inbox/

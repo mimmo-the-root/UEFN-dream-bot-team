@@ -13,7 +13,7 @@ raises or exits non-zero is logged and skipped; the loop does not die. STOP in t
 guardian at the next cycle; pipeline.enabled false turns the pipeline off. A newer VERSION in the
 file on disk makes the guardian exit after the current cycle so ensure-pipeline.ps1 starts the new
 one. Only one guardian per lab can supervise: a lock file with the pid is created at LAB/logs/pipeline-guardian.lock
-and a second supervisor exits at once; a stale lock from a dead pid is reclaimed. Built-in component commands that point
+and a second supervisor exits at once; a stale lock is never reclaimed. Built-in component commands that point
 at an absolute .py outside the project or the kit are ignored in favour of the kit tool, and a missing script is
 reported as one clear skipped line instead of a failing rc=2 cycle.
 A stalled package (in running for more than 60 minutes, the same failure twice with nothing changed, or a flat
@@ -682,6 +682,8 @@ def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, cl
                 results = []
                 append_log(lab, "cycle %d error: %s" % (cycle, type(e).__name__))
             stall = check_stall(lab, cycle, results, now=clock(), logger=lambda m: append_log(lab, m))
+            # C4: one watchdog log line per cycle
+            append_log(lab, "cycle %d | watchdog: guardian cycle ran %d step(s)" % (cycle, len(results)))
             heartbeat = {"pid": os.getpid(), "cycle": cycle, "interval_min": interval,
                          "status": "idle", "steps": results}
             if stall:

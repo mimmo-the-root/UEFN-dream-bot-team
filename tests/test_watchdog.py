@@ -232,9 +232,12 @@ os.remove(m); watchdog_oc(lab, m); time.sleep(0.5)
 assert not os.path.exists(m), "second wake right after the first (start guard)"
 
 lab = mklab(); m = os.path.join(lab, "oc2.txt")
-oc_pkg(lab); oc_heartbeat(lab, 2)
+oc_pkg(lab); oc_heartbeat(lab, 25)
+os.makedirs(os.path.join(lab, "relay", "lease"), exist_ok=True)
+with open(os.path.join(lab, "relay", "lease", "oc-wake.json"), "w", encoding="utf-8") as f:
+    json.dump({"worker": "opencode", "state": "running", "cursor": {"calls": 1, "commit": "", "moved_at": time.time()}}, f)
 watchdog_oc(lab, m); time.sleep(0.5)
-assert not os.path.exists(m), "OpenCode with a fresh heartbeat must not be woken"
+assert not os.path.exists(m), "OpenCode with a fresh lease cursor must not be woken even with a stale heartbeat"
 
 lab = mklab(); m = os.path.join(lab, "oc3.txt")
 pkg(lab, "inbox", "353-t-198-a.md"); oc_heartbeat(lab, 25)
