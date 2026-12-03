@@ -8,7 +8,7 @@ same T-216 health table (data/model-health.json) so the router can pick a model 
 
 Safety: free models only (a paid or unknown-price id is never called); no key is printed or stored; a 429 stops the
 run (circuit breaker); every run is bounded by --max probes. Stdlib only. Usage:
-    python model_sweep.py kilo --lab <lab> [--workers 8] [--max 40] [--dry-run] [--all]
+    python model_sweep.py <provider|all> --lab <lab> [--workers 8] [--max 40] [--dry-run] [--all]
 --all tests every listed model (free or paid): the only rule is works / does not work.
 """
 import concurrent.futures
@@ -50,6 +50,15 @@ def _headers(entry):
         if key:
             headers["Authorization"] = "Bearer " + key
     return headers
+
+
+def _has_key(entry):
+    """False only when the provider needs a key and none is stored (env or ~/.dream-router/keys.env)."""
+    auth = entry.get("auth") if isinstance(entry.get("auth"), dict) else {}
+    if str(auth.get("type") or "").lower() in ("keyless", "none", ""):
+        return True
+    key_env = entry.get("key_env") or auth.get("key_env")
+    return True if not key_env else bool(mh.read_key(str(key_env)))
 
 
 def fetch_models(entry, timeout=20):
@@ -153,12 +162,16 @@ def probe_one(provider, model, caller, tool_caller):
 
 def run_sweep(lab, provider=DEFAULT_PROVIDER, workers=DEFAULT_WORKERS, limit=DEFAULT_MAX, now=None,
               list_fn=None, caller=None, tool_caller=None, paths=None, entry=None, dry_run=False,
-              all_models=False):
+              all_models=False, deadline=None):
     now = time.time() if now is None else now
     paths = mk._paths(lab, paths)
     entry = entry if entry is not None else _entry_for(provider, paths.get("catalog"))
     summary = {"provider": provider, "listed": 0, "free": 0, "picked": 0, "probed": 0, "working": 0, "failing": 0,
                "stopped": "", "dry_run": bool(dry_run), "ts": now}
+    if not _has_key(entry):
+        summary["stopped"] = "no_key"
+        _log(lab, summary)
+        return summary
     try:
         listing = (list_fn or (lambda e: fetch_models(e)))(entry)
     except Exception as exc:
@@ -184,27 +197,32 @@ def run_sweep(lab, provider=DEFAULT_PROVIDER, workers=DEFAULT_WORKERS, limit=DEF
     stop = {"flag": False}
 
     def work(model):
-        if stop["flag"]:
+        if stop["flag"] or (deadline is not None and time.monotonic() > deadline):
             return model, None, None
         outcome, status = probe_one(provider, model, caller, tool_caller)
         if status == 429:
             stop["flag"] = True
         return model, outcome, status
 
+    results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, int(workers))) as pool:
         for model, outcome, status in pool.map(work, todo):
-            if outcome is None:
-                continue
-            if status == 402:  # paid after all: never call it again
-                ident = mh.key_of(provider, model)
-                if ident not in state.setdefault("paid", []):
-                    state["paid"].append(ident)
-            mh.record_result(store, provider, model, outcome, now)
-            summary["probed"] += 1
-            if outcome.get("ok"):
-                summary["working"] += 1
-            else:
-                summary["failing"] += 1
+            if outcome is not None:
+                results.append((model, outcome, status))
+    # probing can take minutes and the keeper writes the same files: re-read right before writing so nothing is lost
+    store = mh.load(paths["health"])
+    state = mk.load_state(paths["state"])
+    for model, outcome, status in results:
+        if status == 402:  # no credit / paid after all
+            ident = mh.key_of(provider, model)
+            if ident not in state.setdefault("paid", []):
+                state["paid"].append(ident)
+        mh.record_result(store, provider, model, outcome, now)
+        summary["probed"] += 1
+        if outcome.get("ok"):
+            summary["working"] += 1
+        else:
+            summary["failing"] += 1
     if stop["flag"]:
         summary["stopped"] = "quota_429"
     mh.save(paths["health"], store)
@@ -223,6 +241,24 @@ def _log(lab, summary):
             handle.write(json.dumps(summary, sort_keys=True) + "\n")
     except OSError:
         pass
+
+
+def sweep_all(lab, workers, limit, budget_sec, all_models):
+    """Every provider of the catalog in turn, one shared time budget so a guardian cycle is never blocked."""
+    deadline = time.monotonic() + budget_sec
+    out = []
+    for row in mk.catalog_entries(mk._paths(lab)["catalog"]):
+        if time.monotonic() > deadline:
+            out.append({"provider": row["provider"], "stopped": "budget"})
+            continue
+        try:
+            res = run_sweep(lab, provider=row["provider"], workers=workers, limit=limit,
+                            entry=dict(row["entry"]), all_models=all_models, deadline=deadline)
+        except Exception as exc:  # one provider never stops the others
+            res = {"provider": row["provider"], "stopped": "error:" + type(exc).__name__}
+        out.append({k: res.get(k) for k in ("provider", "listed", "picked", "probed", "working", "failing", "stopped")})
+    print(json.dumps(out, indent=1))
+    return 0
 
 
 def show_listing(provider):
@@ -259,6 +295,9 @@ def main(argv=None):
 
     if "--list" in argv:
         return show_listing(provider)
+    if provider == "all":
+        return sweep_all(opt("--lab", None), int(opt("--workers", DEFAULT_WORKERS)), int(opt("--max", DEFAULT_MAX)),
+                         float(opt("--budget-sec", 240)), "--all" in argv)
     result = run_sweep(opt("--lab", None), provider=provider, workers=int(opt("--workers", DEFAULT_WORKERS)),
                        limit=int(opt("--max", DEFAULT_MAX)), dry_run="--dry-run" in argv, all_models="--all" in argv)
     print(json.dumps(result, indent=1))

@@ -121,5 +121,25 @@ r = ms.run_sweep(lab, provider="kilo", workers=2, limit=40, now=1000.0, list_fn=
                  all_models=True)
 check("--all tests paid ids too", "d/paid" in seen and r["probed"] == 5, str((seen, r)))
 
+# 11. a provider that needs a key and has none is skipped, not hammered with 401s
+orig = mh.read_key
+mh.read_key = lambda name, key_reader=None: ""
+try:
+    lab = lab_dir()
+    r = ms.run_sweep(lab, provider="x", list_fn=lambda e: LISTING, entry={"base_url": "https://x.invalid/v1",
+                     "auth": {"type": "bearer_env", "key_env": "X_KEY"}}, paths={"health": os.path.join(lab, "h.json"),
+                     "state": os.path.join(lab, "s.json"), "catalog": ""}, caller=lambda *a: GOOD, all_models=True)
+finally:
+    mh.read_key = orig
+check("no key -> skipped (no_key)", r["stopped"] == "no_key" and r["probed"] == 0, str(r))
+
+# 12. an expired deadline probes nothing and the run still ends cleanly
+lab = lab_dir()
+data = os.path.join(os.path.dirname(lab), "data")
+pa = {"health": os.path.join(data, "model-health.json"), "state": os.path.join(data, "model-keeper.json"), "catalog": ""}
+r = ms.run_sweep(lab, provider="kilo", list_fn=lambda e: LISTING, entry=ENTRY, paths=pa, caller=lambda *a: GOOD,
+                 tool_caller=lambda p, m: True, all_models=True, deadline=0.0)
+check("expired deadline probes nothing", r["probed"] == 0 and r["picked"] == 5, str(r))
+
 print("ALL OK" if not fails else "FAILED: " + ", ".join(fails))
 sys.exit(1 if fails else 0)
