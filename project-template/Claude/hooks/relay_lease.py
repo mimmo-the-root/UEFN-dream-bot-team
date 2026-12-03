@@ -266,11 +266,11 @@ def _stamp(now):
     return time.strftime("%Y-%m-%d %H:%M", time.localtime(now))
 
 
-def _abandon(lab, name, lease, now, why):
+def _abandon(lab, name, lease, now, why, count_attempt=False):
+    """Writes the abandon reason file and one PROBLEMS-FROM-COD.md line. Caller already moved the file.
+    count_attempt (HEAD): when True, also count the lease attempt in the reason header."""
     relay = os.path.join(lab, "relay")
     os.makedirs(os.path.join(relay, "abandoned"), exist_ok=True)
-    errs = _last_errors(lab, name)
-    base = os.path.splitext(name)[0]
     with open(os.path.join(relay, "abandoned", base + ".reason.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("# %s abandoned %s\n\n%s\nAttempts: %d\n\nLast tool errors:\n%s\n" % (base, _stamp(now), why, MAX_ATTEMPTS,
                 "\n".join("- " + e for e in errs) or "- none recorded"))
@@ -312,7 +312,8 @@ def unmet_after(lab, name):
 
 def _requeue(lab, name, lease, now, why, count_attempt=True):
     """Running -> inbox, or -> abandoned/ on the third attempt. Returns a log fragment.
-    count_attempt=False: the owner died, the package did not fail: never abandoned, and the next claim keeps the same attempt number."""
+    count_attempt=False: the owner died, the package did not fail: never abandoned, and the next claim keeps the same attempt number.
+    C3 (pkg-494-c3): every move of a running/ package happens here, in _requeue()."""
     relay = os.path.join(lab, "relay")
     base = os.path.splitext(name)[0]
     attempt = int((lease or {}).get("attempt", 1) or 1)
