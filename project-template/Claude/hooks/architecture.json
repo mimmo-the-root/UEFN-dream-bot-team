@@ -308,16 +308,26 @@
    "row": 5,
    "source": "auditor"
   },
-  {
-   "id": "directors_cut",
-   "label": "Director’s Cut",
-   "sub": "parking lot · freeze · regret log",
-   "kind": "orch",
-   "col": 3,
-   "row": 5,
-   "source": "directors_cut"
-  }
- ],
+   {
+    "id": "directors_cut",
+    "label": "Director’s Cut",
+    "sub": "parking lot · freeze · regret log",
+    "kind": "orch",
+    "col": 3,
+    "row": 5,
+    "source": "directors_cut"
+   },
+   {
+    "id": "watchdog",
+    "label": "Watchdog",
+    "sub": "why a worker did not start",
+    "kind": "ctrl",
+    "col": 5,
+    "row": 5,
+    "source": "watchdog"
+   }
+  ],
+
  "flows": [
   {
    "id": "task",

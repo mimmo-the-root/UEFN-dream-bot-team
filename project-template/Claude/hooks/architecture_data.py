@@ -45,6 +45,24 @@ def _jsonl(path, n=3000):
     return out
 
 
+def watchdog_last_lines(claude_dir):
+    """Newest decision line per worker, in a stable order, for the Architecture node."""
+    path = os.path.join(claude_dir, "logs", "watchdog-decisions.jsonl")
+    by_worker = {}
+    for r in _jsonl(path, 4000):
+        w = str(r.get("worker") or "").strip()
+        if w:
+            by_worker[w] = r
+    order = [w for w in ("cod", "opencode") if w in by_worker]
+    order += sorted(w for w in by_worker if w not in order)
+    return [{"worker": w, "ts": int(by_worker[w].get("ts") or 0),
+             "inbox_count": int(by_worker[w].get("inbox_count") or 0),
+             "running_count": int(by_worker[w].get("running_count") or 0),
+             "ready_count": int(by_worker[w].get("ready_count") or 0),
+             "decision": str(by_worker[w].get("decision") or ""),
+             "reason": str(by_worker[w].get("reason") or "")[:300]} for w in order]
+
+
 def _epoch_iso(s):
     """'2026-11-24T00:09:56.16Z' -> epoch (UTC)."""
     m = re.match(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})", s or "")
@@ -594,12 +612,14 @@ def node_badges(claude_dir, reg, ev, now):
     if sk_live:
         b["skills"] += " · %d active now" % len(sk_live)
     b["opencode"] = ("working %s · %s" % (oc[0]["cmd"], oc[0]["model"].split("/")[-1][:24])) if oc else ""
+    wd = watchdog_last_lines(claude_dir)
+    b["watchdog"] = " · ".join("%s %s" % (r["worker"], r["decision"]) for r in wd)[:70]
     if fr:
         b["free"] = "%d in use now" % len(fr)
     res = {}
     for k in set(b) | set(last):
         res[k] = {"badge": b.get(k, ""), "last": last.get(k, 0), "active": bool(last.get(k)) and now - last.get(k, 0) < window}
-    for k in ("cod", "opencode", "agents", "skills", "free"):
+    for k in ("cod", "opencode", "agents", "skills", "free", "watchdog"):
         res.setdefault(k, {"badge": b.get(k, ""), "last": 0, "active": False})
     for k, v in pipeline_roles(claude_dir, now).items():
         res[k] = {"badge": v["badge"], "last": v["last"], "active": bool(v["last"]) and now - v["last"] < window}
@@ -608,6 +628,10 @@ def node_badges(claude_dir, reg, ev, now):
     res["opencode"]["live"] = oc
     res["agents"]["live"] = ag_live
     res["skills"]["live"] = sk_live
+    res["watchdog"]["decisions"] = wd
+    if wd:
+        res["watchdog"]["last"] = max(r["ts"] for r in wd)
+        res["watchdog"]["active"] = now - res["watchdog"]["last"] < window
     for k, txt in worker_alerts(claude_dir, now, todo, inprog).items():
         res[k]["alert"] = txt
     # a progress beat younger than 10 min means the worker is inside a long run: it is active

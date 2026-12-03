@@ -502,7 +502,8 @@ function render(){
     if(!txt&&ns.last[n.id])txt=ago(nowT()-ns.last[n.id])+" ago";
     bd.textContent=txt;bd.style.display=txt?"":"none";
     var sp=el.querySelector("span"),lv=(n.id==="free"||n.id==="opencode")?(b.live||[]):[];
-    if(sp&&(n.id==="agents"||n.id==="skills")){var nl=(b.live||[]).map(function(x){return x.name;});sp.textContent=nl.length?"now: "+nl.slice(0,3).join(", ")+(nl.length>3?" +"+(nl.length-3):""):n.sub;sp.style.whiteSpace=nl.length?"normal":"";}
+    if(sp&&n.id==="watchdog"){var wd=(b.decisions||[]);sp.textContent=wd.length?wd.map(function(v){return v.worker+": "+v.decision;}).join(" | "):n.sub;sp.style.whiteSpace=wd.length?"normal":"";}
+    else if(sp&&(n.id==="agents"||n.id==="skills")){var nl=(b.live||[]).map(function(x){return x.name;});sp.textContent=nl.length?"now: "+nl.slice(0,3).join(", ")+(nl.length>3?" +"+(nl.length-3):""):n.sub;sp.style.whiteSpace=nl.length?"normal":"";}
     else if(sp){sp.textContent=lv.length?lv.map(function(v){return v.provider+" · "+String(v.model).split("/").pop();}).join("  |  "):n.sub;sp.style.whiteSpace=lv.length?"normal":"";}
     var al=el.querySelector(".alert"),at=b.alert||"";
     if(at){if(!al){al=document.createElementNS("http://www.w3.org/2000/svg","svg");al.setAttribute("class","alert");al.setAttribute("viewBox","0 0 24 22");al.innerHTML='<path d="M12 1 L23 21 H1 Z" fill="#ff4d5e" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 8 V14 M12 16.5 V18" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><title></title>';el.appendChild(al);}al.querySelector("title").textContent=at;}
@@ -542,6 +543,7 @@ function renderDetail(tracks){
     if(n&&(n.id==="free"||n.id==="opencode"))(b.live||[]).forEach(function(v){h+='<div class="row"><div class="t"><i class="dot on"></i></div><div><b>'+esc(v.provider)+' · '+esc(String(v.model).split("/").pop())+'</b><br><span class="mono">'+esc(v.worker)+' · command '+esc(v.cmd)+' · '+ago(v.age)+' ago'+(v.today?' · '+Math.round(v.today/1000)+'k tokens today':'')+((v.tokens_in||v.tokens_out)?' · in '+v.tokens_in+' out '+v.tokens_out+(v.tokens_cache?' cache '+v.tokens_cache:''):'')+'</span></div></div>';});
     if(n&&n.id==="free")(b.benched||[]).forEach(function(v){h+='<div class="row"><div class="t"><i class="dot"></i></div><div><b>'+esc(v.provider)+' · benched</b><br><span class="mono">'+Math.round(100*(v.rate||0))+'% errors over '+esc(v.requests)+' requests · back in '+Math.ceil((v.left_s||0)/60)+' min</span></div></div>';});
     if((n&&(n.id==="free"||n.id==="opencode"))&&!(b.live||[]).length)h+='<div class="row"><div class="mono">No provider in use right now (no heartbeat in the last 5 minutes).</div></div>';
+    if(n&&n.id==="watchdog")(b.decisions||[]).forEach(function(v){h+='<div class="row"><div class="t"><i class="dot on"></i></div><div><b>'+esc(v.worker)+': '+esc(v.decision)+'</b><br><span class="mono">'+esc(v.reason)+' · '+ago(P.now-v.ts)+' ago · inbox '+esc(v.inbox_count)+' · running '+esc(v.running_count)+' · ready '+esc(v.ready_count)+'</span></div></div>';});
     var shown=0;tracks.forEach(function(t){t.events.forEach(function(e){if(e.node===sel.id)(P._ne=P._ne||[]).push(e);});});
     var ne=(P._ne||[]);P._ne=null;ne.sort(function(a,b){return b.t-a.t;});
     ne.slice(0,12).forEach(function(e){shown++;h+='<div class="row"><div class="t">'+hm(e.t)+'</div><div class="mono">'+esc(e.text)+'</div></div>';});

@@ -10,7 +10,8 @@ LAB/plan/FEEDBACK-FROM-COD.md.
   - a real outbox/<id>.result.md for a running package -> moves that package to done/ and logs 'closed pkg-N'
 It never starts a second run within --idle-min minutes of its own last start, but reports cod=idle while that guard is active: only a package in running/ (or recent Cod activity) means busy. No answer from an owner is ever waited for.
 Also: counts classifier blocks (last hour) and idle minutes in LAB/logs/watchdog.log; after 3 blocks in one hour it appends one
-line to LAB/plan/PROBLEMS-FROM-COD.md (at most once per hour); writes LAB/plan/STATUS.md (max 15 lines).
+line to LAB/plan/PROBLEMS-FROM-COD.md (at most once per hour); writes LAB/plan/STATUS.md (max 15 lines). One plain JSON decision
+line per worker and cycle goes to LAB/logs/watchdog-decisions.jsonl (rolled at 2 MB) for the Architecture page.
 
 Usage: watchdog.py [--lab DIR] [--run-cmd "claude -p {do} --permission-mode acceptEdits"] [--idle-min 10] [--dry-run]
 LAB defaults to $UEFN_LAB, else $CLAUDE_PROJECT_DIR/Claude, else ./Claude. Exit code is always 0 unless the arguments are wrong.
@@ -42,6 +43,12 @@ try:
     import limit_resume
 except ImportError:
     limit_resume = None
+try:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
+    import budget_governor
+    import budget_read
+except ImportError:
+    budget_governor = budget_read = None
 
 ABANDON_MIN = 20      # Cod's last event is a Stop this long ago and its package is still in running/: nobody is working on it
 OC_ABANDON_MIN = 45   # OpenCode's heartbeat untouched this long with a package of its own in running/
@@ -66,6 +73,31 @@ OC_STALE_HB_MIN = 10          # T-270: OpenCode heartbeat older than this with s
 OC_ABANDON_MIN = 45          # OpenCode's heartbeat untouched this long with a package of its own in running/
 OC_FAIL_LIMIT = 2
 OC_BRIEF_LINES = 20
+DECISIONS_FILE = "watchdog-decisions.jsonl"
+DECISIONS_MAX_BYTES = 2 * 1024 * 1024
+
+
+def budget_gate(lab, now):
+    """T-213: ask the budget governor whether a PAID run may start. Returns (mode, reason, resets_at_epoch_or_None, detail).
+    mode 'plan' = go on as before; 'free' = block_pct/throttle reached, release budget used up, or a limit hit with a reset still ahead.
+    A governor that cannot be imported or fails never blocks (old behaviour kept)."""
+    if not budget_governor or not budget_read:
+        return "plan", "no governor", None, ""
+    try:
+        project = os.path.dirname(os.path.abspath(lab))
+        state = budget_read.read_budget_and_limit(project)
+        lim = state.get("limit") or {}
+        if lim.get("state") == "waiting":   # limit_resume.py's own record of a limit that is still ahead
+            lim = dict(lim, state="hit")
+            state["limit"] = lim
+        d = budget_governor.decision(state, project)
+        resets = lim.get("resets_at") if lim.get("state") == "hit" else None
+        if not isinstance(resets, (int, float)):
+            resets = None
+        detail = "weekly_used_pct=%s block_pct=%s action=%s" % (d.get("weekly_used_pct"), d.get("block_pct"), d.get("action"))
+        return d.get("mode", "plan"), d.get("reason", ""), resets, detail
+    except Exception as e:
+        return "plan", "governor error %s" % str(e)[:60], None, ""
 
 
 def now_str(t=None):
@@ -246,6 +278,47 @@ def append(path, line):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "a", encoding="utf-8", newline="\n") as f:
         f.write(line.rstrip("\n") + "\n")
+
+
+def ready_count(p):
+    """Commands relay_plan would start now: parallel starts plus the one serial command."""
+    if not p:
+        return 0
+    return len(p.get("start") or []) + (1 if p.get("run_now") else 0)
+
+
+def worker_pkgs(lab, folder, worker):
+    d = os.path.join(lab, "relay", folder)
+    return [n for n in list_pkgs(d) if pkg_worker(os.path.join(d, n)) == worker]
+
+
+def append_decision(lab, worker, inbox, running, ready, decision, reason, now):
+    """One JSON line per worker and cycle; keep the newest lines and roll the file at 2 MB."""
+    path = os.path.join(lab, "logs", DECISIONS_FILE)
+    line = json.dumps({"ts": int(now), "worker": worker, "inbox_count": int(inbox), "running_count": int(running),
+                       "ready_count": int(ready), "decision": decision, "reason": reason[:300]},
+                      ensure_ascii=False, separators=(",", ":")) + "\n"
+    data = line.encode("utf-8")
+    try:
+        size = os.path.getsize(path)
+    except OSError:
+        size = 0
+    if size + len(data) > DECISIONS_MAX_BYTES and os.path.isfile(path):
+        with open(path, "rb") as f:
+            old = f.readlines()
+        kept, total = [], len(data)
+        for ln in reversed(old):
+            if total + len(ln) > DECISIONS_MAX_BYTES:
+                break
+            kept.append(ln)
+            total += len(ln)
+        kept.reverse()
+        tmp = path + ".tmp"
+        with open(tmp, "wb") as f:
+            for ln in kept:
+                f.write(ln)
+        os.replace(tmp, path)
+    append(path, line)
 
 
 def last_committed(lab):
@@ -803,6 +876,12 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     if requeued:
         inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
         running = cod_pkgs(os.path.join(lab, "relay", "running"))
+    start_before = float(st.get("last_start", 0) or 0)
+    oc_start_before = float(st.get("oc_last_start", 0) or 0)
+    plans = {"cod": plan_for(lab, "cod"), "opencode": plan_for(lab, "opencode")}
+    snap = {"cod": (len(inbox), len(running), ready_count(plans["cod"])),
+            "opencode": (len(worker_pkgs(lab, "inbox", "opencode")), len(worker_pkgs(lab, "running", "opencode")),
+                         ready_count(plans["opencode"]))}
     blocks_1h = sum(1 for r in cod_rows if r.get("blocked") and now - float(r.get("ts", 0) or 0) <= 3600)
     recent_block = bool(cod_rows) and bool(cod_rows[-1].get("blocked")) and now - float(cod_rows[-1].get("ts", 0) or 0) <= idle_min * 60
     since_start = (now - float(st.get("last_start", 0) or 0)) / 60.0
@@ -811,7 +890,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     slow = bool(running) and stall_quiet >= stall_min and not recent_block
     # T-214: a free slot is enough. With a Cod package running, a ready package (relay_plan does not hold it back) and fewer than
     # max_parallel running, the next one starts without waiting for the first to go quiet; slow only decides the SLOW report line.
-    plan_now = plan_for(lab, "cod")
+    plan_now = plans["cod"]
     slots = max_parallel
     if plan_now and isinstance(plan_now.get("max_parallel"), int):
         slots = plan_now["max_parallel"]
@@ -852,6 +931,9 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
         action = (action + "; " if action else "") + stalled
     dec = {"action": "none", "name": None, "reason": "not_checked", "active": []}
     checked = False
+    held_reason = ""
+    started_name = ""
+    cod_started = False
     if not inbox:
         decision_reason = "inbox_empty"
         part = "IDLE (inbox empty)"
@@ -872,44 +954,59 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     if dec.get("action") != "start":
         decision_reason = "relay_plan_holds"
         why = dec.get("reason") or why_nothing_starts(plan_for(lab, "cod"))
+    elif not claimable(lab, inbox, plan_now):
+        why = why_nothing_starts(plan_now)
         part = "none (relay_plan starts nothing: %s)" % why
         action = (action + "; " if action else "") + part
         if not dry_run and dec.get("reason") != "not_checked":
             note_no_start(lab, now, st, "cod", why)
     else:
         name = dec.get("name") or dec.get("run_now")
+        started_name = os.path.splitext(name)[0] if name else ""
         if dry_run:
-            part = "would start %s" % os.path.splitext(name)[0]
+            part = "would start %s" % started_name
             action = (action + "; " if action else "") + part
+            cod_started = True
         else:
-            hp = health_path or os.path.join(lab, "logs", "model-health.json")
-            if hp and not os.path.isfile(hp):
-                hp = None
-            ap = assign_path or os.path.join(lab, "logs", "router-assignments.json")
+            # HEAD: model_route picks the route when available; pkg-438: budget_gate is the fallback
             if model_route:
+                hp = health_path or os.path.join(lab, "logs", "model-health.json")
+                if hp and not os.path.isfile(hp):
+                    hp = None
+                ap = assign_path or os.path.join(lab, "logs", "router-assignments.json")
                 route = model_route.current_route(lab, "cod", os.path.join(lab, "relay", "inbox", name), now=now,
                                                   health_path=hp, tiers_path=tiers_path, assign_path=ap,
                                                   run_cmd=run_cmd, free_cmd=free_cmd)
+                use_cmd = route.get("cli") or ""
+                tier = route.get("route_tier") or "free"
+                why = route.get("reason") or ""
+                detail = route.get("detail") or ""
+                resets = route.get("resets")
+                cli_model = route.get("cli_model") or ""
+                label_model = cli_model or (("%s/%s" % (route.get("provider"), route.get("model"))
+                                             if route.get("provider") and route.get("model") else ""))
+                source = route.get("source") or "model_route"
+                if route.get("status") == "parked":
+                    part = "parked %s: %s route.source=%s route.reason=%s" % (os.path.splitext(name)[0], why, source, why)
+                    action = (action + "; " if action else "") + part
+                elif not use_cmd:
+                    until = (" until " + now_str(resets)) if isinstance(resets, (int, float)) else ""
+                    held_reason = "budget %s (%s), %s route.source=%s" % (why, detail, why, source)
+                    part = "held %s%s: %s" % (os.path.splitext(name)[0], until, held_reason)
+                    action = (action + "; " if action else "") + part
             else:
-                route = {"cli": "", "status": "held", "reason": "model decision unavailable", "source": "model_route",
-                         "detail": "", "resets": None, "route_tier": "", "cli_model": "", "stale": True}
-            use_cmd = route.get("cli") or ""
-            tier = route.get("route_tier") or "free"
-            why = route.get("reason") or ""
-            detail = route.get("detail") or ""
-            resets = route.get("resets")
-            cli_model = route.get("cli_model") or ""
-            label_model = cli_model or (("%s/%s" % (route.get("provider"), route.get("model"))
-                                         if route.get("provider") and route.get("model") else ""))
-            source = route.get("source") or "model_route"
-            if route.get("status") == "parked":
-                part = "parked %s: %s route.source=%s route.reason=%s" % (os.path.splitext(name)[0], why, source, why)
-                action = (action + "; " if action else "") + part
-            elif not use_cmd:
-                until = (" until " + now_str(resets)) if isinstance(resets, (int, float)) else ""
-                part = "held %s%s: budget %s (%s), %s route.source=%s" % (os.path.splitext(name)[0], until, why, detail, why, source)
-                action = (action + "; " if action else "") + part
-            else:
+                # budget_gate fallback (pkg-438)
+                mode, why, resets, detail = budget_gate(lab, now)
+                use_cmd, tier = run_cmd, "paid"
+                if mode == "free":
+                    use_cmd, tier = free_cmd, "free"
+                    if not free_cmd or not shutil.which((shlex.split(free_cmd) or [""])[0]):
+                        use_cmd = None
+                if use_cmd is None:
+                    until = (" until " + now_str(resets)) if resets else ""
+                    held_reason = "budget %s (%s), no free route is configured%s" % (why, detail, until)
+                    part = "held %s%s: %s" % (started_name, until, held_reason)
+                    action = (action + "; " if action else "") + part
                 try:
                     pkg_path = claim_package(lab, name)
                     label = provider_label(use_cmd, tier, label_model)
@@ -934,6 +1031,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                     action = (action + "; " if action else "") + part
                     st["last_start"] = now
                     st["last_pkg"] = pid
+                    cod_started = True
                     cod = "busy"
                     inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
                     running = cod_pkgs(os.path.join(lab, "relay", "running"))
@@ -952,6 +1050,50 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     line = "%s | %s | cod=%s inbox=%d running=%d quiet_min=%d blocks_1h=%d idle_min_total=%d reason=%s" % (
         now_str(now), action, cod, len(inbox), len(running), min(int(quiet_min), 9999), blocks_1h, idle_total, decision_reason)
     append(log_path, line)
+
+    oc_started = ((not dry_run and oc_start_before != float(st.get("oc_last_start", 0) or 0)
+                   and float(st.get("oc_last_start", 0) or 0) == now) or (dry_run and oc_wake.startswith("would wake")))
+    oc_hb_path = os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md")
+    oc_hb_age = (now - mtime(oc_hb_path)) / 60.0 if os.path.isfile(oc_hb_path) else 9999.0
+    if cod_started:
+        cod_decision, cod_reason = "started", "started %s: a package was waiting and a slot was free" % started_name
+    elif held_reason:
+        cod_decision, cod_reason = "limit", "held %s: %s" % (started_name, held_reason)
+    elif not snap["cod"][0]:
+        cod_decision, cod_reason = "no-ready", "the Cod inbox is empty, so there is nothing to start"
+    elif cod in ("busy", "blocked"):
+        if recent_block:
+            cod_decision, cod_reason = "busy", "a tool was just blocked, so Cod is left alone"
+        elif snap["cod"][1] >= slots:
+            cod_decision, cod_reason = "busy", "all %d slots are busy with Cod packages" % slots
+        else:
+            cod_decision, cod_reason = "busy", "Cod has a package in running/ and is left alone"
+    elif start_guard:
+        cod_decision, cod_reason = "quiet-wait", "Cod just started a package %d min ago, so the watchdog waits before another" % max(1, int(round(since_start)))
+    elif not claimable(lab, inbox, plan_now):
+        cod_decision, cod_reason = "no-ready", "relay_plan starts nothing: %s" % why_nothing_starts(plan_now)
+    elif part.startswith("START FAILED"):
+        cod_decision, cod_reason = "busy", part[:150]
+    else:
+        cod_decision, cod_reason = "no-ready", "the watchdog did not start a Cod package this cycle"
+    if oc_started:
+        oc_decision, oc_reason = "started", "OpenCode was woken: a package was waiting and its heartbeat was quiet"
+    elif snap["opencode"][0] and oc_wake.startswith("no opencode wake: relay_plan starts nothing"):
+        oc_decision, oc_reason = "no-ready", "relay_plan starts nothing for OpenCode: %s" % why_nothing_starts(plans["opencode"])
+    elif snap["opencode"][0] and oc_hb_age < idle_min:
+        oc_decision, oc_reason = "quiet-wait", "OpenCode's heartbeat is fresh (%d min old), so the watchdog waits" % max(0, int(oc_hb_age))
+    elif snap["opencode"][0] and oc_start_before and (now - oc_start_before) < 15 * 60:
+        oc_decision, oc_reason = "quiet-wait", "OpenCode just started a package %d min ago, so the watchdog waits" % max(1, int((now - oc_start_before) / 60))
+    elif not snap["opencode"][0] and snap["opencode"][1]:
+        oc_decision, oc_reason = "busy", "OpenCode has a package in running/ and is left alone"
+    elif not snap["opencode"][0]:
+        oc_decision, oc_reason = "no-ready", "the OpenCode inbox is empty, so there is nothing to wake"
+    elif not oc_cmd:
+        oc_decision, oc_reason = "quiet-wait", "no OpenCode wake command is configured, so the watchdog did not wake it"
+    else:
+        oc_decision, oc_reason = "quiet-wait", "the watchdog did not wake OpenCode this cycle (%s)" % (oc_wake[:120] or "no reason given")
+    append_decision(lab, "cod", snap["cod"][0], snap["cod"][1], snap["cod"][2], cod_decision, cod_reason, now)
+    append_decision(lab, "opencode", snap["opencode"][0], snap["opencode"][1], snap["opencode"][2], oc_decision, oc_reason, now)
 
     if blocks_1h >= 3 and now - float(st.get("last_problem", 0) or 0) > 3600:
         append(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md"),

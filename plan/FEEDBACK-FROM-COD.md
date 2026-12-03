@@ -219,3 +219,4 @@ DECISION pkg-494: after the console version refresh, the skills page catalog had
 COMMITTED pkg-494 r1/pkg-494-integrated da922083cfb6ab20736c246c547483c9f42bc4a3 tests 317/317
 COMMITTED pkg-419 r1/pkg-419 3c4f36e7dcd5b9c30feab99891b0c14ced38448c tests 303/303
 COMMITTED pkg-436 r1/pkg-436-report 2f54c0b73c134d46c972b3d5abcbaf98d10da4d7 tests 303/303
+DECISION pkg-438: the watchdog decision line uses ts, worker, inbox_count, running_count, ready_count, decision and reason; ready_count is what relay_plan would start before the cycle claims anything, the file rolls at 2 MB, and the Architecture page uses a new watchdog node because the old map had no per-worker reason slot. The required progress_beat wrapper may refresh the opencode heartbeat; no other heartbeat edit is made.
