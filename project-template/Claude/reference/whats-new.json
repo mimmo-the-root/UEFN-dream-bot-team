@@ -27,10 +27,12 @@
   },
   "1.124.58": {
    "title": "Ibrido-0: router, telemetry and pipeline guardian",
-   "features": 13,
+   "features": 14,
    "fixes": 2,
    "other": 2,
    "headlines": [
+    "A release gate runs the suite before and after a cherry-pick, blocks a dropped test or a lowered baseline, che",
+    "[maintenance] Refreshed the kit wiki and the token baseline after the installed skills grew; no version change",
     "[maintenance] Refreshed generated manual, kit stats and the token baseline after the installed skills grew; no",
     "Evidence first: the gate reports EXPECTED / SAW / DEAD ENDS and blocks a repeated result, trusted run traces, ",
     "The gate refuses inline code (python -c, node -e) and unsafe output paths on every OS; the console server and ",
