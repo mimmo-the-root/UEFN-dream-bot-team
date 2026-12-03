@@ -50,6 +50,19 @@ def _is_opencode(path):
     return False
 
 
+def worker_of(lab, pkg):
+    """Which worker produced this call: an explicit env marker, else the running package's header."""
+    for k in ("UEFN_WORKER", "COD_WORKER", "CLAUDE_WORKER"):
+        v = (os.environ.get(k) or "").strip().lower()
+        if v in ("cod", "opencode"):
+            return v
+    if pkg:
+        path = os.path.join(lab, "relay", "running", pkg + ".md")
+        if os.path.isfile(path):
+            return "opencode" if _is_opencode(path) else "cod"
+    return "cod"
+
+
 def package_id(lab):
     for k in ("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID"):
         if os.environ.get(k):
@@ -101,25 +114,13 @@ def build_row(p, lab, now=None):
         msg = text_of(p.get("message"))
         if "permission" in msg.lower():
             reason = msg
+    pkg = package_id(lab)
     row = {"time": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now)), "ts": int(now), "event": ev, "tool": tool,
-           "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": package_id(lab),
-           "worker": os.environ.get("UEFN_WORKER") or os.environ.get("COD_WORKER") or "cod",
-           "session": os.environ.get("CLAUDE_SESSION_ID", "")[:80], "token": os.environ.get("UEFN_RUN_TOKEN", "")[:80]}
-    # Determine worker from running package if possible (fallback when env vars not set)
-    try:
-        run_dir = os.path.join(lab, "relay", "running")
-        files = [os.path.join(run_dir, n) for n in os.listdir(run_dir) if n.endswith('.md')]
-        if files:
-            latest = max(files, key=os.path.getmtime)
-            detected = "opencode" if _is_opencode(latest) else "cod"
-            # Only override if env vars gave us the default "cod"
-            if row["worker"] == "cod":
-                row["worker"] = detected
-        else:
-            if row["worker"] == "cod":
-                row["worker"] = "cod"
-    except Exception:
-        pass  # keep whatever worker we already have from env
+           "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": pkg,
+           "worker": worker_of(lab, pkg)}
+    # T-234/B-007: keep session/token so only the owning run renews its lease (HEAD behaviour).
+    row["session"] = os.environ.get("CLAUDE_SESSION_ID", "")[:80]
+    row["token"] = os.environ.get("UEFN_RUN_TOKEN", "")[:80]
     # which sub-agent / skill was used, so the Architecture page can show them live
     ti = p.get("tool_input") if isinstance(p.get("tool_input"), dict) else {}
     if ev == "PostToolUse" and tool in ("Task", "Agent") and ti.get("subagent_type"):
@@ -170,29 +171,32 @@ def kit_commit(pkg):
 
 
 def renew_leases(lab, row):
-    """T-234/B-007: a tool call is progress only for the run that owns the row. Stop/Notification events are not progress.
+    """T-234/B-007 + pkg-494: a tool call is progress only for the run that owns the row. Stop/Notification events are not progress.
     A row without a run token never renews anything, so another session cannot keep a stale lease alive. Never raises.
-    Also renews the OpenCode wake lease when the worker is opencode (from pkg-494-integrated)."""
+    Cod packages renew their leases; OpenCode renews the oc-wake cursor."""
     try:
         if not relay_lease or row.get("event") not in ("PostToolUse", "PostToolUseFailure"):
             return
         worker = row.get("worker", "cod")
         commit = kit_commit(row.get("pkg", "")) or None
-        # Renew running packages for this worker (with token/session from HEAD)
-        if row.get("token"):
-            try:
-                relay_lease.renew_running(lab, worker, commit=commit, cursor_moved=True,
-                                          token=row["token"], session=row.get("session") or None,
-                                          pkg=row.get("pkg") or "")
-            except TypeError:
-                # Fallback for older relay_lease without token/session params
-                relay_lease.renew_running(lab, worker, commit=commit, cursor_moved=True)
-        # Also renew the OpenCode wake lease when worker is opencode (from integrated)
+        # Renew running packages for this worker (with token/session from HEAD when available)
         if worker == "opencode":
             try:
-                relay_lease.renew(lab, "oc-wake.md", "opencode", commit=commit, moved=True)
+                relay_lease.renew(lab, "oc-wake", worker="opencode", commit=commit, moved=True)
             except Exception:
                 pass
+        else:
+            # Cod: prefer token/session precision when present (from integrated)
+            if row.get("token"):
+                try:
+                    relay_lease.renew_running(lab, worker, commit=commit, cursor_moved=True,
+                                              token=row["token"], session=row.get("session") or None,
+                                              pkg=row.get("pkg") or "")
+                except TypeError:
+                    # Fallback for older relay_lease without token/session params
+                    relay_lease.renew_running(lab, worker, commit=commit, cursor_moved=True)
+            else:
+                relay_lease.renew_running(lab, worker, commit=commit, cursor_moved=True)
     except Exception:
         pass
 

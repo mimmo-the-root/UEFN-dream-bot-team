@@ -10,6 +10,8 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(root, "project-template", "Claude", "hooks"))
 import relay_lease as rl  # noqa: E402
 
+os.environ.pop("UEFN_CYCLE_LOCK_PID", None)  # the lock test owns this variable; a guardian may have set it in the shell
+
 NOW = 1_800_000_000.0
 fails = []
 

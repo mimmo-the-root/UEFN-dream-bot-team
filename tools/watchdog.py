@@ -713,14 +713,10 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
             inbox = [n for n in list_pkgs(os.path.join(lab, "relay", "inbox")) if pkg_worker(os.path.join(lab, "relay", "inbox", n)) == "opencode"]
             if not inbox:
                 return "replaced frozen opencode wake pid %s; no package left to restart" % reg.get("pid")
-    # C2: heartbeat no longer decides liveness. The oc-wake lease cursor (renewed by OpenCode's own
-    # tool calls) is the only signal. A live pid with a moving cursor was already kept above
-    # (frozen_min < OC_FROZEN_MIN); here the cursor is frozen or there is no live pid, so we proceed
-    # to wake based on startable packages — not on the age of HEARTBEAT-opencode.md.
-    # The cursor age comes from the oc-wake lease, never from the HEARTBEAT-opencode.md file.
-    lease = relay_lease.read_lease(lab, "oc-wake.md") if relay_lease else {}
-    moved = float((lease.get("cursor") or {}).get("moved_at", lease.get("claimed_at", 0)) or 0)
+    moved = float((reg.get("cursor") or {}).get("moved_at", reg.get("started_at", 0)) or 0) if reg else 0.0
     age = (now - moved) / 60.0 if moved else 9999.0
+    # C2: OpenCode freshness comes only from the oc-wake lease cursor, renewed by the activity hook.
+    # HEARTBEAT-opencode.md is for the console; it never restarts a live worker.
     if not brief:
         if age < OC_STALE_HB_MIN:
             return ""
@@ -739,7 +735,7 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
         # shell escapes, destroying paths like C:\Foo\bar.exe. Use posix=False on nt.
         argv = [tok.replace("{do}", prompt) for tok in shlex.split(oc_cmd, posix=(os.name != "nt"))]
         prefix = "would replace frozen opencode and wake" if brief else "would wake"
-        return "%s opencode (%d waiting, frozen cursor %d min old)" % (prefix, len(inbox), int(frozen_min) if frozen_min else 0)
+        return "%s opencode (%d waiting, wake cursor %d min old)" % (prefix, len(inbox), min(int(age), 9999))
     hp = health_path or os.path.join(lab, "logs", "model-health.json")
     if hp and not os.path.isfile(hp):
         hp = None
