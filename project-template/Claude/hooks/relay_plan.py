@@ -35,6 +35,8 @@ except ImportError:
 MAX_PARALLEL = 5  # legacy fallback when agents.max_parallel is not configured
 SOLO_FILE = "OPENCODE-SOLO"
 SOLO_IDLE_SECONDS = 600
+_BLOCK_RANK = {"parallel limit": 0, "needs_owner": 1, "after: not done": 2,
+               "already has a result": 3, "worker mismatch": 4, "header error": 5}
 _AGENT_KIND = {
     "coder": "code", "coder-prep": "code", "planner-docs": "plan", "qa-regression": "test",
     "intent-reviewer": "review", "compliance-reviewer": "review", "second-brain-librarian": "research",
@@ -83,15 +85,8 @@ def settings(project=None):
 def _tier(h, project=None):
     """Model tier for one command: explicit `kind:` header, else the kind of its `agent:` field."""
     kc = _kit_config()
-    if kc is None:
-        return None
-    kind = h.get("kind", "")
-    if kind and kc.source("agents.tier_by_task_kind", project) != "default":
-        tier = kc.get("agents.tier_by_task_kind", project, None)
-        if tier and tier.lower() in ("low", "medium", "high", "max"):
-            return tier
-    # default: high only; upgrade to max in Fable
-    return "high"
+    kind = (h.get("kind") or _AGENT_KIND.get((h.get("agent") or "").lower(), "default")).lower()
+    return kc.tier_for(kind, project) if kc else "T2"
 
 
 def _worker(h):
@@ -142,92 +137,23 @@ START_GUARD_MIN = 10
 
 
 
-# --- plan() ---
-# The plan of ONE worker. Commands of another worker are not listed (only counted in `other_workers`).
-def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
-    """The plan of ONE worker. Commands of another worker are not listed (only counted in `other_workers`)."""
-    worker = (worker or "cod").strip().lower()
-    relay = os.path.abspath(relay)
-    p = {"run_now": None, "start": [], "waiting": [], "active": [], "other_workers": [], "tiers": []}
-    try:
-        inbox_dir = os.path.join(relay, "inbox")
-        running_dir = os.path.join(relay, "running")
-        done_dir = os.path.join(relay, "done")
-        outbox_dir = os.path.join(relay, "outbox")
-    except OSError:
-        return p
-
-    # --- tally other workers ---
-    other_counts = {}
-    if os.path.isdir(running_dir):
-        for n in os.listdir(running_dir):
-            if not n.endswith(".md"):
-                continue
-            h = header(os.path.join(running_dir, n))
-            w = _worker(h)
-            if w and w != worker:
-                other_counts[w] = other_counts.get(w, 0) + 1
-    p["other_workers"] = other_counts
-
-    # --- tally running commands ---
-    running_count = 0
-    if os.path.isdir(running_dir):
-        for n in sorted(os.listdir(running_dir)):
-            if not n.endswith(".md"):
-                continue
-            running_count += 1
-    p["active"] = running_count
-
-    # --- plan inbox ---
-    tiers = settings(project).get("max_parallel", MAX_PARALLEL)
-    claimable = []
-    serial_counted = False
-    serial_claimed = False
-    if os.path.isdir(inbox_dir):
-        done_nums = set()
-        if os.path.isdir(done_dir):
-            for d in os.listdir(done_dir):
-                m = re.match(r"^(\d+)", d)
-                if m:
-                    done_nums.add(m.group(1))
-        for n in sorted(os.listdir(inbox_dir)):
-            if not n.endswith(".md"):
-                continue
-            h = header(os.path.join(inbox_dir, n))
-            if _worker(h) != worker:
-                continue
-            after_raw = h.get("after", "")
-            need = [x for x in re.findall(r"\d{3}", after_raw) if x not in done_nums]
-            if need:
-                # Only count serial after: once per run
-                if not serial_counted:
-                    p["waiting"].append("%s: after %s not done" % (n, ", ".join(need)))
-                    serial_counted = True
-                continue
-            # Parallel
-            if h.get("parallel", "no") == "yes":
-                claimable.append(n)
-            # Serial
-            else:
-                if not serial_claimed:
-                    p["run_now"] = n
-                    serial_claimed = True
-                else:
-                    p["waiting"].append("%s: serial, one at a time" % n)
-    p["start"] = claimable
-
-    # --- slot gating ---
-    if claimable and running_count >= tiers:
-        p["start"] = []  # block starts; the decider (start_decision) will hold
-
-    return p
+def _plan_worker(h):
+    """Which worker a command is for: header `worker: cod | opencode | ...`; no header = cod (the original worker)."""
+    return (h.get("worker") or "cod").strip().lower() or "cod"
 
 
 def _lane(value):
+    """Lane number of a command; commands written before lanes existed belong to lane 1."""
+    m = re.match(r"\d+", str(value or ""))
+    return int(m.group(0)) if m else 1
+
+
+def _file_age_seconds(path, now):
+    """Seconds since a heartbeat file was written; None when it does not exist."""
     try:
-        return int(value) if value else 1
-    except (ValueError, TypeError):
-        return 1
+        return max(0.0, now - os.path.getmtime(path))
+    except OSError:
+        return None
 
 
 def _heartbeat_age(path, now):
@@ -242,48 +168,154 @@ def _heartbeat_age(path, now):
                 if ln.lower().startswith("last_heartbeat:"):
                     ts = float(ln.split(":", 1)[1].strip())
                     return (now - ts) / 60.0
-    except OSError:
+    except (OSError, ValueError):
         pass
     return 999
 
 
-def worker_down(relay, worker="cod"):
-    """Check if a worker's last known state says it's down."""
-    try:
-        wk_path = os.path.join(relay, "WORKERS.md")
-        if os.path.isfile(wk_path):
-            with open(wk_path, encoding="utf-8", errors="replace") as f:
+def worker_down(relay, worker="opencode"):
+    """True when outbox/WORKERS.md (or relay/WORKERS.md) says `<worker>: down`."""
+    for path in (os.path.join(relay, "outbox", "WORKERS.md"), os.path.join(relay, "WORKERS.md")):
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
                 for line in f:
-                    if line.strip().lower().startswith("opencode: down"):
+                    if line.strip().lower().startswith(worker + ": down"):
                         return True
-    except OSError:
-        pass
+        except OSError:
+            pass
     return False
 
 
-def start_decision(relay, project=None, worker="cod", now=None, lane=1, lanes=1, max_parallel=None, quiet_min=None):
-    """
-    C1: The single 'may run now' decider. Returns the package name to start, or None.
-    All blocking logic (after:, approved:, lab_permission, serial/parallel limits, STOP files)
-    lives here. The watchdog (or any caller) just calls this and acts on the result.
+def release_lessons(project):
+    """Promoted rejection lessons the planner reads before cutting a release."""
+    path = os.path.join(project, "Claude", "docs", "RELEASE-LESSONS.md")
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            return [l[2:].strip() for l in f.read().splitlines() if l.startswith("- ")]
+    except OSError:
+        return []
 
-    quiet_min: minutes of silence from the worker that count as "the worker is busy elsewhere",
-    so a package held only by that silence is not reported as a blocker. Accepted and ignored
-    by the rule here: the worker decides its own quiet, this function only decides what may run.
 
-    Returns: dict { "run_now": <pkg_name or None>, "start": [...], "blocked_reason": <str or None>, "active": [...] }
-    """
-    p = plan(relay, project, worker, now, lane, lanes)
-    if max_parallel is not None and isinstance(max_parallel, int):
-        p["max_parallel"] = max_parallel
-    start = list(p.get("start") or [])
-    run_now = p.get("run_now") or (start[0] if start else None)
-    if run_now:
-        return {"run_now": run_now, "start": start, "blocked_reason": None, "active": p.get("active", [])}
-    # If nothing to start, explain why
-    waiting = p.get("waiting", [])
-    reason = waiting[0] if waiting else ("inbox_empty" if not p.get("tiers") else "no_slot_or_serial")
-    return {"run_now": None, "start": [], "blocked_reason": reason, "active": p.get("active", [])}
+# --- plan() ---
+# The plan of ONE worker. Commands of another worker are not listed (only counted in `other_workers`).
+def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
+    """The plan of ONE worker. Commands of another worker are not listed (only counted in `other_workers`)."""
+    worker = (worker or "cod").strip().lower()
+    lanes = max(1, _lane(lanes))
+    lane = min(max(1, _lane(lane)), lanes)
+    if project is None:
+        project = _project_for(relay)
+    cfg = settings(project)
+    max_parallel = cfg["max_parallel"]
+    clock = time.time() if now is None else now
+
+    def ls(d):
+        p = os.path.join(relay, d)
+        return sorted(n for n in os.listdir(p) if n.endswith(".md")) if os.path.isdir(p) else []
+    outbox = os.path.join(relay, "outbox")
+    results = {num(n) for n in (os.listdir(outbox) if os.path.isdir(outbox) else []) if n.endswith(".result.md")}
+    done = {"%03d" % num(n) for n in ls("done") if num(n)}
+    running = [n for n in ls("running") if _plan_worker(header(os.path.join(relay, "running", n))) == worker]
+    close = [n for n in running if num(n) in results and
+             _lane(header(os.path.join(relay, "running", n)).get("lane")) == lane]
+    active = [n for n in running if num(n) not in results]
+    marker = os.path.isfile(os.path.join(relay, SOLO_FILE))
+    cod_idle = _file_age_seconds(os.path.join(outbox, "HEARTBEAT-cod.md"), clock)
+    solo = worker == "opencode" and marker and (cod_idle is None or cod_idle >= SOLO_IDLE_SECONDS)
+    # WORKERS.md says `opencode: down`: Cod takes OpenCode's `parallel: yes` commands (same rule as solo, other direction).
+    takeover = "cod" if solo else ("opencode" if worker == "cod" and worker_down(relay) else None)
+    out = {"close": close, "start": [], "run_now": None, "waiting": [], "active": active,
+           "max_parallel": max_parallel, "lab_permission_block": cfg["lab_permission_block"], "tiers": {},
+           "worker": worker, "other_workers": {}, "solo": solo,
+           "solo_marker": marker, "solo_idle_s": cod_idle, "lane": lane, "lanes": lanes,
+           "release_lessons": release_lessons(project),
+           "blocked_by": {n: "already has a result" for n in close}}
+    blocked_by = out["blocked_by"]
+
+    def mark(name, kind):
+        if name not in blocked_by or _BLOCK_RANK[kind] >= _BLOCK_RANK[blocked_by[name]]:
+            blocked_by[name] = kind
+
+    for stop in ("STOP", "STOP-" + worker):
+        if os.path.isfile(os.path.join(relay, stop)):
+            out["waiting"].append("%s: nothing starts" % stop)
+            return out
+    free = max_parallel - len(active)
+    serial_active = any(header(os.path.join(relay, "running", n)).get("parallel", "no") != "yes"
+                        and _lane(header(os.path.join(relay, "running", n)).get("lane")) == lane for n in active)
+    serial_index = 0
+    parallel_index = 0
+    cod_candidates = []
+
+    def blocked(h, name):
+        need = [x for x in re.findall(r"\d{3}", h.get("after", "")) if x not in done]
+        if need:
+            return ("%s: after %s" % (name, ",".join(need)), "after: not done")
+        if h.get("approved") != "yes" and (h.get("risk") == "high" or h.get("needs_owner", "no").startswith("yes")):
+            return ("%s: waits for the owner's approved: yes" % name, "needs_owner")
+        if cfg["lab_permission_block"] and h.get("lab_permission", "").lower() in ("off", "remove", "false", "no") and h.get("approved") != "yes":
+            return ("%s: lab permission block is on, needs the owner's approved: yes" % name, "needs_owner")
+        return None
+
+    for n in ls("inbox"):
+        h = header(os.path.join(relay, "inbox", n))
+        other = _plan_worker(h)
+        if not h:
+            mark(n, "header error")
+        if num(n) and num(n) in results:
+            mark(n, "already has a result")
+        if other != worker:
+            mark(n, "worker mismatch")
+            if takeover and other == takeover and h.get("parallel", "no") == "yes":
+                out["tiers"][n] = _tier(h, project)
+                reason = blocked(h, n)
+                if reason:
+                    out["waiting"].append(reason[0])
+                    mark(n, reason[1])
+                else:
+                    cod_candidates.append(n)
+            else:
+                out["other_workers"][other] = out["other_workers"].get(other, 0) + 1
+            continue
+        out["tiers"][n] = _tier(h, project)
+        reason = blocked(h, n)
+        if reason:
+            out["waiting"].append(reason[0])
+            mark(n, reason[1])
+            continue
+        if h.get("parallel", "no") == "yes":
+            mine = (parallel_index % lanes) + 1 == lane
+            parallel_index += 1
+            if not mine:
+                continue
+            if free > 0:
+                out["start"].append(n)
+                free -= 1
+            else:
+                out["waiting"].append("%s: %d running, slots full" % (n, max_parallel))
+                mark(n, "parallel limit")
+        else:
+            mine = (serial_index % lanes) + 1 == lane
+            serial_index += 1
+            if not mine:
+                continue
+            if not serial_active and out["run_now"] is None:
+                out["run_now"] = n   # the worker runs it itself; the background agents go on meanwhile
+            else:
+                out["waiting"].append("%s: serial, one at a time" % n)
+                mark(n, "parallel limit")
+    for n in cod_candidates:
+        mine = (parallel_index % lanes) + 1 == lane
+        parallel_index += 1
+        if not mine:
+            continue
+        if free > 0:
+            out["start"].append(n)
+            free -= 1
+        else:
+            out["waiting"].append("%s: %d running, slots full" % (n, max_parallel))
+            mark(n, "parallel limit")
+    return out
 
 
 def start_decision_lab(lab, worker="cod", now=None, idle_min=10, max_parallel=5, quiet_min=None):
@@ -294,73 +326,28 @@ def start_decision_lab(lab, worker="cod", now=None, idle_min=10, max_parallel=5,
     on its own. relay_plan.plan() stays as the multi-command summary, but start_decision
     owns the single 'run_now' verdict.
 
-    Args:
-        lab: lab directory (e.g. project/Claude)
-        worker: "cod" or "opencode"
-        now: timestamp (default time.time())
-        idle_min: minutes Cod idle before counting as free (legacy, unused in decision)
-        max_parallel: parallel slot limit (default 5; None treated as 5 to avoid TypeError)
-        quiet_min: alias for idle_min (watchdog uses this name)
-
-    Returns: {"action": "start"|"wake"|"none"|"parked"|"held",
-              "name": package name or None,
-              "reason": human-readable reason,
-              "run_now": package name or None,       # THEIRS contract
-              "blocked_reason": str or None,         # THEIRS contract
-              "start": list,                          # THEIRS contract
-              "active": list}                         # THEIRS contract
+    Returns: {"action": "start"|"none", "name": package name or None, "reason": str,
+              "run_now": ..., "blocked_reason": ..., "start": [...], "active": [...]}
     """
-    # watchdog uses quiet_min; treat as idle_min
     if quiet_min is not None:
         idle_min = quiet_min
     if now is None:
         now = time.time()
-    # T-616: guard against max_parallel=None (would raise TypeError on int >= None)
-    if max_parallel is None:
+    if max_parallel is None:   # T-616: int >= None would raise TypeError
         max_parallel = 5
     relay = os.path.join(lab, "relay")
-    # Delegate to relay-based plan() for the full decision logic
     p = plan(relay, None, worker, now, 1, 1)
-    if max_parallel is not None and isinstance(max_parallel, int):
-        p["max_parallel"] = max_parallel
     start = list(p.get("start") or [])
     run_now = p.get("run_now") or (start[0] if start else None)
-    # HEAD contract (action/name/reason)
     if run_now:
         action = "start"
         reason = "parallel_claim" if start else "serial_claim"
     else:
         action = "none"
-        reason = p.get("waiting", [""])[0] or ("inbox_empty" if not p.get("tiers") else "no_slot_or_serial")
-    return {
-        "action": action,
-        "name": run_now,
-        "reason": reason,
-        "run_now": run_now,
-        "blocked_reason": None if run_now else reason,
-        "start": start,
-        "active": p.get("active", [])
-    }
-
-
-def start_decision(relay, project=None, worker="cod", now=None, lane=1, lanes=1, max_parallel=None):
-    """
-    C1: The single 'may run now' decider. Returns the package name to start, or None.
-    All blocking logic (after:, approved:, lab_permission, serial/parallel limits, STOP files)
-    lives here. The watchdog (or any caller) just calls this and acts on the result.
-
-    Returns: dict { "run_now": <pkg_name or None>, "blocked_reason": <str or None>, "active": [...] }
-    """
-    p = plan(relay, project, worker, now, lane, lanes)
-    if max_parallel is not None and isinstance(max_parallel, int):
-        p["max_parallel"] = max_parallel
-    run_now = p.get("run_now")
-    if run_now:
-        return {"run_now": run_now, "blocked_reason": None, "active": p.get("active", [])}
-    # If nothing to start, explain why
-    waiting = p.get("waiting", [])
-    reason = waiting[0] if waiting else ("inbox_empty" if not p.get("tiers") else "no_slot_or_serial")
-    return {"run_now": None, "blocked_reason": reason, "active": p.get("active", [])}
+        waiting = p.get("waiting") or [""]
+        reason = waiting[0] or ("inbox_empty" if not p.get("tiers") else "no_slot_or_serial")
+    return {"action": action, "name": run_now, "reason": reason, "run_now": run_now,
+            "blocked_reason": None if run_now else reason, "start": start, "active": p.get("active", [])}
 
 
 def start_decision(relay, project=None, worker="cod", now=None, lane=1, lanes=1, max_parallel=None, quiet_min=None):
@@ -369,22 +356,19 @@ def start_decision(relay, project=None, worker="cod", now=None, lane=1, lanes=1,
     All blocking logic (after:, approved:, lab_permission, serial/parallel limits, STOP files)
     lives here. The watchdog (or any caller) just calls this and acts on the result.
 
-    quiet_min: minutes of silence from the worker that count as "the worker is busy elsewhere",
-    so a package held only by that silence is not reported as a blocker. Accepted and ignored
-    by the rule here: the worker decides its own quiet, this function only decides what may run.
+    quiet_min: accepted and ignored by the rule here: the worker decides its own quiet,
+    this function only decides what may run.
 
-    Returns: dict { "run_now": <pkg_name or None>, "blocked_reason": <str or None>, "active": [...] }
+    Returns: dict { "run_now": <pkg_name or None>, "start": [...], "blocked_reason": <str or None>, "active": [...] }
     """
     p = plan(relay, project, worker, now, lane, lanes)
-    if max_parallel is not None and isinstance(max_parallel, int):
-        p["max_parallel"] = max_parallel
-    run_now = p.get("run_now")
+    start = list(p.get("start") or [])
+    run_now = p.get("run_now") or (start[0] if start else None)
     if run_now:
-        return {"run_now": run_now, "blocked_reason": None, "active": p.get("active", [])}
-    # If nothing to start, explain why
+        return {"run_now": run_now, "start": start, "blocked_reason": None, "active": p.get("active", [])}
     waiting = p.get("waiting", [])
     reason = waiting[0] if waiting else ("inbox_empty" if not p.get("tiers") else "no_slot_or_serial")
-    return {"run_now": None, "blocked_reason": reason, "active": p.get("active", [])}
+    return {"run_now": None, "blocked_reason": reason, "start": [], "active": p.get("active", [])}
 
 
 if __name__ == "__main__":

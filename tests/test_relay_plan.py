@@ -150,3 +150,44 @@ open(os.path.join(box3, "outbox", "322-r.result.md"), "w").write("ok")
 assert rp.plan(box3, r3, worker="opencode", lane=1, lanes=2)["close"] == ["322-r.md"]
 assert rp.plan(box3, r3, worker="opencode", lane=2, lanes=2)["close"] == []
 print("relay_plan lanes ok")
+
+
+# --- plain-words reason for every held-back package; old keys keep their shape
+def test_blocked_by_every_reason():
+    proj, box, cfg = project_with({"max_parallel": 1, "lab_permission_block": False})
+    cmd("inbox", "101-after.md", base=box, after="099")
+    cmd("inbox", "102-other.md", base=box, worker="opencode")
+    cmd("running", "103-busy.md", base=box)
+    cmd("inbox", "104-parallel.md", base=box, parallel="yes")
+    cmd("inbox", "105-owner.md", base=box, approved="no", needs_owner="yes")
+    cmd("running", "106-done.md", base=box)
+    with open(os.path.join(box, "outbox", "106-done.result.md"), "w", encoding="utf-8") as f:
+        f.write("ok")
+    with open(os.path.join(box, "inbox", "107-bad.md"), "w", encoding="utf-8") as f:
+        f.write("not a header\njust prose\n")
+    cmd("inbox", "108-result.md", base=box)
+    with open(os.path.join(box, "outbox", "108-result.result.md"), "w", encoding="utf-8") as f:
+        f.write("ok")
+    p = rp.plan(box, proj)
+    assert p["blocked_by"] == {
+        "101-after.md": "after: not done",
+        "102-other.md": "worker mismatch",
+        "104-parallel.md": "parallel limit",
+        "105-owner.md": "needs_owner",
+        "106-done.md": "already has a result",
+        "107-bad.md": "header error",
+        "108-result.md": "already has a result",
+    }, p
+    assert set(p) == {"close", "start", "run_now", "waiting", "active", "max_parallel",
+                      "lab_permission_block", "tiers", "worker", "other_workers", "solo",
+                      "solo_marker", "solo_idle_s", "lane", "lanes", "release_lessons",
+                      "blocked_by"}, p
+    assert p["close"] == ["106-done.md"] and p["start"] == [], p
+    assert p["run_now"] == "107-bad.md" and p["other_workers"] == {"opencode": 1}, p
+    assert any(w.startswith("101-after.md: after 099") for w in p["waiting"]), p
+    assert any(w == "104-parallel.md: 1 running, slots full" for w in p["waiting"]), p
+    assert any(w == "105-owner.md: waits for the owner's approved: yes" for w in p["waiting"]), p
+
+
+test_blocked_by_every_reason()
+print("relay_plan blocked_by ok")
