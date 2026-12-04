@@ -97,8 +97,8 @@ def load_live(path):
 def schema_args(key, live_tool, safe):
     """Required arguments of one live tool, built from its inputSchema through mcp_probe_params."""
     specs = Probe.arg_specs(live_tool.get("inputSchema") or {})
-    args, _sources = Probe.build_call(key, specs, safe)
-    return args
+    args, sources = Probe.build_call(key, specs, safe)
+    return args, sorted(name for name, tag in sources.items() if tag == Probe.NEEDS_FIXTURE)
 
 
 def norm_key(name):
@@ -179,10 +179,11 @@ def expected_shape(key, recipe, golden, wave):
     return shape
 
 
-def build(out=None, live_path=None):
+def build(out=None, live_path=None, registry_path=None):
     out = Path(out) if out else OUT
     live = load_live(live_path or LIVE_TOOLS)
-    safe = load_json(SAFE_FIXTURES) if SAFE_FIXTURES.is_file() else {}
+    safe = Probe.merge_registry(load_json(SAFE_FIXTURES) if SAFE_FIXTURES.is_file() else {},
+                                Probe.load_registry(registry_path))
     class_data = load_json(DATA / "mcp-tool-class.json")
     classes = class_data["tools"]
     resolve = resolver(classes)
@@ -215,6 +216,7 @@ def build(out=None, live_path=None):
         index_row = battery_rows.get(key) or {}
         known_status = str((known.get(key) or {}).get("s") or "")
         args = {}
+        needs = []
         source = "none: no recorded schema; probe before any live call"
         if golden:
             args = dict(golden.get("args") or {})
@@ -226,7 +228,7 @@ def build(out=None, live_path=None):
             args = dict(recipe["args"])
             source = "recipes.json (recorded arguments)"
         elif live.get(key):
-            args = schema_args(key, live[key][0], safe)
+            args, needs = schema_args(key, live[key][0], safe)
             source = "inputSchema"
         bad = (index_row.get("status") in BAD_STATUSES or known_status in BAD_STATUSES
                or bool((probe_info.get("fix") or {}) or (probe_info.get("unknown") or []))
@@ -283,6 +285,9 @@ def build(out=None, live_path=None):
             "reason": reason,
             "writes": kind != "read",
         }
+        if needs:
+            row["needs_fixture"] = needs
+            row["status"] = "NEEDS_FIXTURE"
         if wave == 3:
             cleanup = recipe.get("cleanup") if isinstance(recipe, dict) else ""
             row["scratch_level"] = True

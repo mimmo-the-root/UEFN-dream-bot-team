@@ -13,6 +13,8 @@ if str(HOOKS) not in sys.path:
     sys.path.insert(0, str(HOOKS))
 DEFAULT_FIXTURES = ROOT / "tools" / "data" / "mcp_probe_fixtures"
 DEFAULT_RECIPES = ROOT / "tools" / "data" / "mcp_probe_recipes.generated.json"
+DEFAULT_REGISTRY = ROOT / "data" / "mcp-fixture-registry.json"
+NEEDS_FIXTURE = "NEEDS_FIXTURE"  # source tag: no real value is known, the call must not be sent
 RENAMES = ("logCategory", "baseClass", "assetPath", "dataTable")
 READ_VERBS = ("get", "list", "find", "search", "query", "read", "describe", "check", "count", "is")
 NEVER = re.compile(r"\b(delete|remove|set|create|update|write|save|start|stop|run|execute|python|push|publish|spawn|import|compile|build)\b", re.I)
@@ -233,7 +235,8 @@ def flatten(fragment):
     return out
 
 
-def arg_specs(schema):
+def arg_specs(schema, depth=0):
+    """Argument specs of a schema; an object keeps its nested properties and required list (recursive, depth capped)."""
     schema = schema if isinstance(schema, dict) else {}
     props = schema.get("properties") if isinstance(schema.get("properties"), dict) else {}
     required = set(schema.get("required") or [])
@@ -248,22 +251,71 @@ def arg_specs(schema):
             spec["enum"] = list(flat["enum"])
         if "default" in flat:
             spec["default"] = flat["default"]
+        if spec["type"] == "object" and isinstance(flat.get("properties"), dict) and flat["properties"] and depth < 6:
+            spec["properties"] = arg_specs(flat, depth + 1)
         out[name] = spec
+    return out
+
+
+def is_ref(spec):
+    """A reference object: {"refPath": "<asset or actor path>"} and nothing else."""
+    props = spec.get("properties") if isinstance(spec, dict) else None
+    return spec.get("type") == "object" and isinstance(props, dict) and set(props) == {"refPath"}
+
+
+def as_ref(value):
+    return value if isinstance(value, dict) else {"refPath": value}
+
+
+def load_registry(path=None):
+    """Fixture registry: a JSON map argument-name -> real path, filled by the live runner. Missing file = empty."""
+    path = Path(path) if path else DEFAULT_REGISTRY
+    if not path.is_file():
+        return {}
+    data = load_json(path)
+    return {k: v for k, v in data.items() if isinstance(v, str) and v} if isinstance(data, dict) else {}
+
+
+def merge_registry(safe, registry):
+    """Safe fixtures with the registry paths on top (a real path beats the offline placeholder)."""
+    merged = dict(safe or {})
+    by_arg = dict(merged.get("by_arg") or {})
+    by_arg.update(registry or {})
+    merged["by_arg"] = by_arg
+    return merged
+
+
+def registry_from_fixtures(path):
+    """Build the argument-name -> real path map from a live fixtures.json ('made' list: the fixtures that now exist)."""
+    data = load_json(path)
+    out = {}
+    for item in (data.get("made") if isinstance(data, dict) else None) or []:
+        args = item.get("args") if isinstance(item, dict) else None
+        if not isinstance(args, dict):
+            continue
+        for name, value in args.items():
+            if isinstance(value, dict) and isinstance(value.get("refPath"), str) and value["refPath"]:
+                out.setdefault(name, value["refPath"])
+            elif isinstance(value, str) and value.startswith("/"):
+                out.setdefault(name, value)
     return out
 
 
 def safe_value(tool, name, spec, safe):
     by_tool = safe.get("by_tool") if isinstance(safe.get("by_tool"), dict) else {}
     specific = by_tool.get(tool) if isinstance(by_tool.get(tool), dict) else {}
+    ref = is_ref(spec)
     if name in specific:
-        return specific[name], "safe:tool"
+        return (as_ref(specific[name]) if ref else specific[name]), "safe:tool"
     by_arg = safe.get("by_arg") if isinstance(safe.get("by_arg"), dict) else {}
     if name in by_arg:
-        return by_arg[name], "safe:arg"
+        return (as_ref(by_arg[name]) if ref else by_arg[name]), "safe:arg"
     wanted = norm_arg(name)
     for key, value in by_arg.items():
         if norm_arg(key) == wanted:
-            return value, "safe:arg"
+            return (as_ref(value) if ref else value), "safe:arg"
+    if ref:
+        return {"refPath": ""}, NEEDS_FIXTURE
     if spec.get("enum"):
         return spec["enum"][0], "schema:enum"
     if "default" in spec:
@@ -276,11 +328,23 @@ def safe_value(tool, name, spec, safe):
     if kind == "array":
         return [], "schema:placeholder"
     if kind == "object":
-        return {}, "schema:placeholder"
+        nested = spec.get("properties")
+        if not nested:
+            return {}, "schema:placeholder"
+        value, missing = {}, False
+        for sub_name, sub in nested.items():
+            if not sub.get("required"):
+                continue
+            sub_value, sub_source = safe_value(tool, sub_name, sub, safe)
+            value[sub_name] = sub_value
+            missing = missing or sub_source == NEEDS_FIXTURE
+        return value, NEEDS_FIXTURE if missing else "schema:object"
     if "categor" in name.lower():
         return "LogTemp", "schema:placeholder"
-    if re.search(r"path|folder|dir", name, re.I):
+    if re.search(r"folder|dir", name, re.I):
         return "/Game", "schema:placeholder"
+    if re.search(r"path", name, re.I):
+        return "", NEEDS_FIXTURE
     return "", "schema:placeholder"
 
 
@@ -360,6 +424,7 @@ def probe(fixtures):
         saved_call = {"name": key, "arguments": call} if read else None
         tools[key] = {"description": entry["description"], "readonly": read, "source": entry["source"],
                       "args": specs, "call": saved_call, "call_sources": sources,
+                      "needs_fixture": sorted(n for n, src in sources.items() if src == NEEDS_FIXTURE),
                       "fix": (renames.get(key) or {}).get("fix", {}),
                       "unknown": (renames.get(key) or {}).get("unknown", [])}
     found = sorted({new for entry in renames.values() for new in entry["fix"].values() if new in RENAMES})

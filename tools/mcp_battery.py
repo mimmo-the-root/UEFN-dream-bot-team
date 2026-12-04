@@ -72,7 +72,7 @@ def load_manifest(path):
             writes = access == "write" or (not access and _looks_write(tool))
         tests.append({"id": str(item.get("id") or "t%02d" % index), "toolset": toolset, "tool": tool,
                       "tool_key": key, "recipe": str(item.get("recipe") or key), "args": args,
-                      "writes": bool(writes)})
+                      "writes": bool(writes), "needs_fixture": list(item.get("needs_fixture") or [])})
     return tests
 
 
@@ -117,6 +117,10 @@ def run_one(test, call, scratch_level=False):
     result = {"id": test["id"], "toolset": test["toolset"], "tool": test["tool"], "tool_key": test["tool_key"],
               "recipe": test["recipe"], "args_used": args, "status": "ok", "answer_chars": 0, "answer": "",
               "why": "", "refused": False, "scratch_level": bool(scratch_level)}
+    if test.get("needs_fixture"):
+        # a call we already know is invalid is not sent, so it can never count as a rejection by the server
+        result.update(status="skipped", why="NEEDS_FIXTURE: no real value known for " + ", ".join(test["needs_fixture"]))
+        return result
     if test["writes"] and not scratch_level:
         result.update(status="rejected", refused=True,
                       why="write tool refused: scratch-level flag required (--scratch-level or MCP_BATTERY_SCRATCH=1)")
@@ -202,7 +206,8 @@ def run(manifest, out, recipes=None, ledger=None, call=None, scratch_level=False
         result = run_one(test, call, scratch_level=scratch_level)
         write_json(out / _result_name(test["id"], index, used), result)
         results.append(result)
-        rows.append(ledger_row(result, now))
+        if result["status"] != "skipped":
+            rows.append(ledger_row(result, now))
     if ledger:
         with open(ledger, "a", encoding="utf-8", newline="\n") as handle:
             for row in rows:
@@ -210,20 +215,24 @@ def run(manifest, out, recipes=None, ledger=None, call=None, scratch_level=False
     changed = []
     if recipes:
         recipe_data = load_recipes(recipes)
-        changed = apply_recipe_updates(recipe_data, recipe_updates(results))
+        changed = apply_recipe_updates(recipe_data, recipe_updates([r for r in results if r["status"] != "skipped"]))
         if changed:
             write_json(recipes, recipe_data)
     counts = {status: sum(1 for r in results if r["status"] == status) for status in STATUSES}
     counts["refused"] = sum(1 for r in results if r["refused"])
+    if any(r["status"] == "skipped" for r in results):
+        counts["skipped"] = sum(1 for r in results if r["status"] == "skipped")
     return {"results": results, "counts": counts, "chars": sum(r["answer_chars"] for r in results),
             "recipes_updated": changed, "ledger_rows": len(rows)}
 
 
 def summary_line(summary):
     counts = summary["counts"]
-    return ("mcp_battery: %d results (ok %d, rejected %d, no_answer %d, refused %d); recipes %d; ledger %d rows; chars %d"
+    skipped = counts.get("skipped", 0)
+    line = ("mcp_battery: %d results (ok %d, rejected %d, no_answer %d, refused %d); recipes %d; ledger %d rows; chars %d"
             % (len(summary["results"]), counts["ok"], counts["rejected"], counts["no_answer"], counts["refused"],
                len(summary["recipes_updated"]), summary["ledger_rows"], summary["chars"]))
+    return line + ("; skipped %d (NEEDS_FIXTURE, not sent)" % skipped if skipped else "")
 
 
 def load_call(runner=None, hooks=None):
