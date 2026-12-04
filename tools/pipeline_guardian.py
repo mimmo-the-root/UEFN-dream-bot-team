@@ -94,6 +94,38 @@ def append_log(lab, message):
         pass
 
 
+def reclaim_log_path(lab):
+    return os.path.join(lab, "logs", "relay-reclaim.log")
+
+
+def append_reclaim_log(lab, message):
+    """One line per reclaim, in LAB/logs/relay-reclaim.log (never in the guardian log)."""
+    try:
+        p = reclaim_log_path(lab)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "a", encoding="utf-8", newline="\n") as f:
+            f.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), message))
+    except OSError:
+        pass
+
+
+def reclaim_orphans_now(lab, reason):
+    """Reclaim dead/expired lease orphans once, before the first guardian cycle.
+    A live pid is never touched. Returns the list of reclaimed messages."""
+    if not relay_lease:
+        return []
+    try:
+        msgs = relay_lease.reclaim_orphans(lab, reason) or []
+    except Exception as e:
+        append_log(lab, "reclaim_orphans error: %s" % type(e).__name__)
+        return []
+    for m in msgs:
+        if str(m).startswith("skipped"):   # a live pid / fresh cursor / finished package is not a reclaim: no log line
+            continue
+        append_reclaim_log(lab, "reclaim_orphans: %s" % m)
+    return msgs
+
+
 def write_heartbeat(lab, state):
     data = dict(state)
     data["ts"] = time.time()
@@ -658,6 +690,9 @@ def stop(lab):
 
 
 def once(lab):
+    # Call reclaim_orphans once at guardian start, before the first cycle.
+    reclaim_orphans_now(lab, "guardian start")
+
     enabled, interval, components = config(lab)
     if os.path.isfile(stop_path(lab)):
         print("Pipeline is stopped (STOP file present).")
@@ -687,6 +722,7 @@ def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, cl
     cycle = 0
     try:
         append_log(lab, "guardian v%s on (pid %d, lab %s)" % (VERSION, os.getpid(), lab))
+        reclaim_orphans_now(lab, "guardian start")   # also the SessionStart path: ensure-pipeline.ps1 starts this supervisor
         while max_cycles is None or cycle < max_cycles:
             if os.path.isfile(stop_path(lab)):
                 try:

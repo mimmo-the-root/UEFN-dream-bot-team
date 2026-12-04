@@ -170,16 +170,6 @@ def is_alive(lease, now):
     return now - moved <= limit_min(lease.get("worker")) * 60
 
 
-def oc_wake_fresh(lab, now):
-    """C2: only the oc-wake cursor decides if a wake is still alive. The heartbeat file is console-only."""
-    lease = read_lease(lab, "oc-wake")
-    if not lease:
-        return False, "no oc-wake lease"
-    moved = float((lease.get("cursor") or {}).get("moved_at", lease.get("claimed_at", lease.get("started_at", 0))) or 0)
-    age_min = max(0.0, (now - moved) / 60.0)
-    return age_min <= limit_min(lease.get("worker")), "oc-wake cursor %.1f min old" % age_min
-
-
 def _header_worker(path):
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
@@ -229,20 +219,17 @@ def renew_running(lab, worker="cod", now=None, commit=None, cursor_moved=False, 
 
 
 def oc_wake_fresh(lab, now, st=None, hb_path=None):
-    """T-287 C2: Check if OpenCode wake is fresh.
-    Fresh = oc-wake lease cursor moved within OC_FROZEN_MIN minutes.
-    st['oc_wake'] comes from relay_lease.read_lease(lab, "oc-wake").
-    If st is None, the check is skipped and returns (True, "no st provided").
+    """C2: only the oc-wake lease cursor decides if an OpenCode wake is still alive (T-287); the heartbeat file is console-only.
+    Fresh = the cursor moved within OC_FROZEN_MIN minutes. st is optional (pkg-518 / T-318): with no st and no oc-wake lease
+    there is nothing to judge, so it answers (True, "no st provided"); a lease on disk is always judged, st or not.
+    (Two defs of this name lived here after the pkg-486 merge; the later one shadowed the real check. One def now.)
     Returns (bool_fresh, str_reason)."""
-    if st is None:
-        return True, "no st provided"
     lease = read_lease(lab, "oc-wake")
     if not lease:
-        return False, "no oc-wake lease"
-    moved = float((lease.get("cursor") or {}).get("moved_at", lease.get("claimed_at", now)) or now)
-    fresh = now - moved <= OC_FROZEN_MIN * 60
-    reason = "cursor %.1f min old" % ((now - moved) / 60.0)
-    return fresh, reason
+        return (True, "no st provided") if st is None else (False, "no oc-wake lease")
+    moved = float((lease.get("cursor") or {}).get("moved_at", lease.get("claimed_at", lease.get("started_at", now))) or now)
+    age_min = max(0.0, (now - moved) / 60.0)
+    return age_min <= OC_FROZEN_MIN, "oc-wake cursor %.1f min old" % age_min
 
 
 # ---------------------------------------------------------------- 3. expiry, abandoned, alert
@@ -285,6 +272,8 @@ def _abandon(lab, name, lease, now, why, count_attempt=False):
     """Writes the abandon reason file and one PROBLEMS-FROM-COD.md line. Caller already moved the file.
     count_attempt (HEAD): when True, also count the lease attempt in the reason header."""
     relay = os.path.join(lab, "relay")
+    base = os.path.splitext(name)[0]
+    errs = _last_errors(lab, name)
     os.makedirs(os.path.join(relay, "abandoned"), exist_ok=True)
     with open(os.path.join(relay, "abandoned", base + ".reason.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("# %s abandoned %s\n\n%s\nAttempts: %d\n\nLast tool errors:\n%s\n" % (base, _stamp(now), why, MAX_ATTEMPTS,

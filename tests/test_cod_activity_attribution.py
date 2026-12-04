@@ -62,7 +62,15 @@ with open(probe, "w", encoding="utf-8", newline="\n") as f:
     f.write("import json, os, sys\n")
     f.write("keys = ('UEFN_PACKAGE_ID', 'COD_PACKAGE_ID', 'UEFN_RUN_TOKEN', 'CLAUDE_SESSION_ID', 'UEFN_WORKER')\n")
     f.write("open(sys.argv[1], 'w', encoding='utf-8').write(json.dumps({k: os.environ.get(k, '') for k in keys}))\n")
-W.start_run('%s "%s" "%s"' % (sys.executable.replace("\\", "/"), probe.replace("\\", "/"), seen.replace("\\", "/")), pkg, lab)
+# T-698: since T-616 the CALLER (watchdog.run) claims the lease first (pid 0) and hands the run env to start_run(env=...);
+# start_run no longer invents a token itself (it used to, B-007, and exposed last_token/last_session). Same order here.
+lease0 = rl.claim(lab, "360-a.md", "cod", pid=0)
+child_env = os.environ.copy()
+child_env["UEFN_RUN_TOKEN"] = lease0["token"]
+for _k in ("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID"):
+    child_env[_k] = lease0["pkg"]
+child_env["UEFN_WORKER"] = "cod"
+W.start_run('%s "%s" "%s"' % (sys.executable.replace("\\", "/"), probe.replace("\\", "/"), seen.replace("\\", "/")), pkg, lab, env=child_env)
 for _ in range(100):
     if os.path.isfile(seen):
         break
@@ -71,8 +79,11 @@ check("start_run: child received the run env", os.path.isfile(seen))
 if os.path.isfile(seen):
     got = json.load(open(seen, encoding="utf-8"))
     check("start_run: package id", got["UEFN_PACKAGE_ID"] == "360-a" and got["COD_PACKAGE_ID"] == "360-a", str(got))
-    check("start_run: token matches the lease", got["UEFN_RUN_TOKEN"] == getattr(W.start_run, "last_token", ""), str(got))
-    check("start_run: session matches the lease", got["CLAUDE_SESSION_ID"] == getattr(W.start_run, "last_session", ""), str(got))
+    check("start_run: token matches the lease", got["UEFN_RUN_TOKEN"] == rl.read_lease(lab, "360-a.md")["token"] != "", str(got))
+    # T-698: the Cod caller sets no CLAUDE_SESSION_ID (only the OpenCode wake does); the hook matches Cod rows by token alone
+    # (see "row: matching lease renewed" below), so the old "session matches the lease" check is replaced by that token-only renewal.
+    check("start_run: the child's token alone renews its lease", (run_hook(lab, "360-a", got["UEFN_RUN_TOKEN"], "") or True)
+          and rl.read_lease(lab, "360-a.md")["cursor"]["calls"] == 1, str(rl.read_lease(lab, "360-a.md")))
     check("start_run: worker is cod", got["UEFN_WORKER"] == "cod", str(got))
 
 lab = mklab()

@@ -86,16 +86,15 @@ def budget_gate(lab, now):
     try:
         project = os.path.dirname(os.path.abspath(lab))
         state = budget_read.read_budget_and_limit(project)
-        lim = state.get("limit") or {}
-        if lim.get("state") == "waiting":   # limit_resume.py's own record of a limit that is still ahead
-            lim = dict(lim, state="hit")
-            state["limit"] = lim
-        d = budget_governor.decision(state, project)
-        resets = lim.get("resets_at") if lim.get("state") == "hit" else None
+        # T-698: model_route is the ONLY caller of the governor decision (test_model_route "no other tool calls the governor decision");
+        # model_route.governor() also turns a limit that is still "waiting" into "hit" and reads resets_at, exactly as this code did.
+        if model_route is not None and hasattr(model_route, "governor"):
+            mode, reason, resets, detail = model_route.governor(state, project, now)
+        else:
+            return "plan", "no governor", None, ""
         if not isinstance(resets, (int, float)):
             resets = None
-        detail = "weekly_used_pct=%s block_pct=%s action=%s" % (d.get("weekly_used_pct"), d.get("block_pct"), d.get("action"))
-        return d.get("mode", "plan"), d.get("reason", ""), resets, detail
+        return mode, reason, resets, detail
     except Exception as e:
         return "plan", "governor error %s" % str(e)[:60], None, ""
 
@@ -553,7 +552,7 @@ def requeue_abandoned(lab, now, st, rows, quiet_min, dry_run=False):
                         out.append("would requeue %s (OpenCode silent %d min)" % (os.path.splitext(name)[0], int((now - hb) / 60)))
                     if not dry_run:
                         rq[name] = n + 1
-        oc_fresh, oc_why = relay_lease.oc_wake_fresh(lab, now)
+        oc_fresh, oc_why = oc_cursor_fresh(lab, now)
         if not oc_fresh:
             for name in list_pkgs(os.path.join(relay, "running")):
                 if pkg_worker(os.path.join(relay, "running", name)) == "opencode" and not os.path.isfile(os.path.join(relay, "outbox", os.path.splitext(name)[0] + ".result.md")):
@@ -596,6 +595,17 @@ def set_worker_state(lab, worker, state):
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
     os.replace(tmp, path)
+
+
+def oc_cursor_fresh(lab, now):
+    """T-696: is the oc-wake lease cursor younger than OC_FROZEN_MIN? (relay_lease.oc_wake_fresh(lab, now) without `st`
+    always answers fresh, so it cannot be used for this.) (fresh, reason)."""
+    lease = relay_lease.read_lease(lab, "oc-wake") if relay_lease else None
+    if not lease:
+        return True, "no oc-wake lease"   # nothing woke OpenCode, so there is no cursor to call frozen (a manual worker is left alone)
+    moved = float((lease.get("cursor") or {}).get("moved_at", lease.get("claimed_at", lease.get("started_at", 0))) or 0)
+    age = max(0.0, (now - moved) / 60.0)
+    return age <= OC_FROZEN_MIN, "oc-wake cursor %.1f min old" % age
 
 
 def oc_registry(lab, st):
@@ -703,12 +713,12 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
         if live and frozen_min < OC_FROZEN_MIN:
             return ""
         # pkg-486: also check relay_lease.oc_wake_fresh if available
-        if relay_lease and hasattr(relay_lease, "oc_wake_fresh"):
-            fresh, why = relay_lease.oc_wake_fresh(lab, now)
-            if fresh:
-                return ""
-        else:
-            why = "cursor age"
+        # T-696: relay_lease.oc_wake_fresh() without `st` answers (True, "no st provided") for every call, which made a
+        # dead wake with a stale cursor look fresh and kept OpenCode asleep. The same cursor test is done here
+        # on the registry that was just read (cursor age < OC_FROZEN_MIN = fresh); no second lease read, no signature dependency.
+        why = "cursor age"
+        if frozen_min < OC_FROZEN_MIN:
+            return ""
         if frozen_min >= OC_FROZEN_MIN:
             if dry_run:
                 return "would replace frozen opencode pid %s (cursor %d min old, %s)" % (reg.get("pid"), int(frozen_min), why)
@@ -733,8 +743,14 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
             return ""
     # C1: start_decision() is the single 'may run now' decider - the watchdog executes what it says.
     dec = start_decision(lab, "opencode", now=now)
-    if dec is not None and not dec.get("run_now"):
-        why = dec.get("blocked_reason") or dec.get("reason") or "relay_plan holds"
+    if dec is None or dec.get("action") != "start":
+        # T-696 + T-697: the verdict is obeyed; the reason comes from the plan, and the no-start note is kept.
+        why = why_nothing_starts(plan_for(lab, "opencode"))
+        if why in ("relay_plan unreadable", "no reason given"):
+            why = (dec or {}).get("blocked_reason") or (dec or {}).get("reason") or "relay_plan holds"
+        if not dry_run:
+            note_no_start(lab, now, st, "opencode", why)
+        return "no opencode wake: relay_plan starts nothing (%s)" % why
     prompt = OC_PROMPT + ("\n\nLast %d lines of the replaced run:\n%s" % (OC_BRIEF_LINES, brief) if brief else "")
     if dry_run:
         # T-318 (pkg-518): shlex.split on Windows with posix=True treats backslashes as
@@ -935,7 +951,9 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     checked = False
     held_reason = ""
     started_name = ""
+    part = ""   # set on every branch below; a successful start sets none
     cod_started = False
+    decided = True   # T-696: the first three branches decide on their own; only the `else` asks relay_plan
     if not inbox:
         decision_reason = "inbox_empty"
         part = "IDLE (inbox empty)"
@@ -952,12 +970,17 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
         dec = {"action": "none", "name": None, "reason": "start_guard", "active": []}
     else:
         # C1: start_decision() is the single 'may run now' decider — the watchdog does not recheck.
+        decided = False
         dec = start_decision(lab, "cod", now=now, max_parallel=slots)
-    if dec.get("action") != "start":
+    if decided:
+        pass
+    elif dec.get("action") != "start":
         decision_reason = "relay_plan_holds"
         why = dec.get("reason") or why_nothing_starts(plan_for(lab, "cod"))
         part = "none (relay_plan starts nothing: %s)" % why
         action = (action + "; " if action else "") + part
+        if not dry_run:
+            note_no_start(lab, now, st, "cod", why)   # never a silent state (pkg-304 / T-238): one PROBLEMS line per 30 min
     elif not claimable(lab, inbox, plan_now):
         why = why_nothing_starts(plan_now)
         part = "none (relay_plan starts nothing: %s)" % why
@@ -972,7 +995,9 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
             action = (action + "; " if action else "") + part
             cod_started = True
         else:
+            go = True   # T-696: the start block below runs for BOTH routes unless a hold/park clears this
             # HEAD: model_route picks the route when available; pkg-438: budget_gate is the fallback
+            route, cli_model, label_model, source, hold_start = {}, "", "", "budget_gate", False
             if model_route:
                 hp = health_path or os.path.join(lab, "logs", "model-health.json")
                 if hp and not os.path.isfile(hp):
@@ -991,13 +1016,17 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                                              if route.get("provider") and route.get("model") else ""))
                 source = route.get("source") or "model_route"
                 if route.get("status") == "parked":
+                    go = False
                     part = "parked %s: %s route.source=%s route.reason=%s" % (os.path.splitext(name)[0], why, source, why)
                     action = (action + "; " if action else "") + part
+                    hold_start = True
                 elif not use_cmd:
                     until = (" until " + now_str(resets)) if isinstance(resets, (int, float)) else ""
+                    go = False
                     held_reason = "budget %s (%s), %s route.source=%s" % (why, detail, why, source)
                     part = "held %s%s: %s" % (os.path.splitext(name)[0], until, held_reason)
                     action = (action + "; " if action else "") + part
+                    hold_start = True
             else:
                 # budget_gate fallback (pkg-438)
                 mode, why, resets, detail = budget_gate(lab, now)
@@ -1008,9 +1037,12 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                         use_cmd = None
                 if use_cmd is None:
                     until = (" until " + now_str(resets)) if resets else ""
+                    go = False
                     held_reason = "budget %s (%s), no free route is configured%s" % (why, detail, until)
                     part = "held %s%s: %s" % (started_name, until, held_reason)
                     action = (action + "; " if action else "") + part
+                    hold_start = True
+            if go and not hold_start:
                 try:
                     pkg_path = claim_package(lab, name)
                     label = provider_label(use_cmd, tier, label_model)
@@ -1045,6 +1077,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
 
     oc_part = wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run,
                             health_path=health_path, tiers_path=tiers_path, assign_path=assign_path)
+    oc_wake = oc_part or ""   # T-696: the decision chain below reads the wake text; the name was never bound after the merge
     if not dry_run:
         hb_part = beat_opencode(lab, oc_storage)
         oc_part = (oc_part + "; " if oc_part else "") + hb_part if hb_part else oc_part

@@ -8,7 +8,7 @@ TASK_COLS = ["id", "feature", "status", "acceptance criteria", "priority", "rele
 TASK_COLS_OLD = TASK_COLS[:6]  # accepted until docs_migrate adds Kind and Source
 BUG_COLS = ["title", "severity", "status"]
 PHASE_COLS = ["id", "phase", "goal", "exit criteria", "status"]
-TASK_OK = re.compile(r"^(to do|in progress|blocked|done|out of scope)\b", re.I)
+TASK_OK = re.compile(r"^(to do|planned|in progress|blocked|done|out of scope)\b", re.I)
 BUG_OK = re.compile(r"^(open|in progress|fixed|closed|done|resolved|wontfix|aperto|in corso|fatto|risolto|chiuso)\b", re.I)
 
 
@@ -59,6 +59,36 @@ def structural_problems(text):
     return out
 
 
+GOAL_PARTS = ["Outcome", "Metric", "Counter-metric", "Review unit", "Feedback sink", "Horizon", "Budget and escalation"]
+
+
+def contract_problems(text):
+    """Goal spec per release (T-190): under '## Goal spec per release' every '### P<phase>-R<n>' block needs the
+    seven labeled lines, and its Horizon must name a stall exit. No such section = nothing to check."""
+    out = []
+    m = re.search(r"^##\s+Goal spec per release\s*$(.*?)(?=^##\s(?!#)|\Z)", text, re.M | re.S)
+    if not m:
+        return out
+    blocks = re.split(r"^###\s+", m.group(1), flags=re.M)[1:]
+    for b in blocks:
+        head, _, body = b.partition("\n")
+        rel = head.strip()
+        if not re.fullmatch(r"P\d-R\d+", rel):
+            out.append("RELEASE-CONTRACT.md: goal spec heading '%s' must be P<phase>-R<n>" % rel)
+            continue
+        vals = {}
+        for line in body.split("\n"):
+            lm = re.match(r"^\s*[-*]\s*\**([A-Za-z][A-Za-z -]*?)\**\s*:\s*(.*)$", line)
+            if lm:
+                vals[lm.group(1).strip().lower()] = lm.group(2).strip()
+        for part in GOAL_PARTS:
+            if not vals.get(part.lower()):
+                out.append("RELEASE-CONTRACT.md %s: goal spec part '%s' is missing or empty" % (rel, part))
+        if vals.get("horizon") and "stall" not in vals["horizon"].lower():
+            out.append("RELEASE-CONTRACT.md %s: Horizon must name a stall exit (the word 'stall')" % rel)
+    return out
+
+
 def lint(project):
     out = []
     docs = os.path.join(project, "Claude", "docs")
@@ -83,7 +113,7 @@ def lint(project):
                     out.append("ROADMAP.md: duplicate id %s" % tid)
                 seen.add(tid)
                 if not TASK_OK.match(r.get("status", "")):
-                    out.append("ROADMAP.md %s: status '%s' must start with To do / In progress / Blocked / Done / Out of scope" % (tid, r.get("status", "")))
+                    out.append("ROADMAP.md %s: status '%s' must start with To do / Planned / In progress / Blocked / Done / Out of scope" % (tid, r.get("status", "")))
                 if r.get("kind", "feature") not in ("feature", "bug", "audit", "perf", ""):
                     out.append("ROADMAP.md %s: Kind '%s' must be feature, bug, audit or perf" % (tid, r.get("kind")))
                 if not r.get("release", "").strip():
@@ -112,6 +142,9 @@ def lint(project):
                         rel = r.get("release", "").strip()
                         if rel and not re.fullmatch(r"P\d-R\d+|Later", rel):
                             out.append("ROADMAP.md %s: Release '%s' must be P<phase>-R<n> (e.g. P0-R1) or Later (backlog)" % (r["id"], rel))
+    cp = os.path.join(docs, "RELEASE-CONTRACT.md")
+    if os.path.isfile(cp):
+        out += contract_problems(open(cp, encoding="utf-8", errors="replace").read())
     if os.path.isfile(bp):
         t = open(bp, encoding="utf-8", errors="replace").read()
         seen = set()

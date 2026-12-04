@@ -226,7 +226,7 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
     takeover = "cod" if solo else ("opencode" if worker == "cod" and worker_down(relay) else None)
     out = {"close": close, "start": [], "run_now": None, "waiting": [], "active": active,
            "max_parallel": max_parallel, "lab_permission_block": cfg["lab_permission_block"], "tiers": {},
-           "worker": worker, "other_workers": {}, "solo": solo,
+           "worker": worker, "other_workers": {}, "solo": solo, "opencode_down": worker == "cod" and worker_down(relay),
            "solo_marker": marker, "solo_idle_s": cod_idle, "lane": lane, "lanes": lanes,
            "release_lessons": release_lessons(project),
            "blocked_by": {n: "already has a result" for n in close}}
@@ -347,7 +347,9 @@ def start_decision_lab(lab, worker="cod", now=None, idle_min=10, max_parallel=5,
         waiting = p.get("waiting") or [""]
         reason = waiting[0] or ("inbox_empty" if not p.get("tiers") else "no_slot_or_serial")
     return {"action": action, "name": run_now, "reason": reason, "run_now": run_now,
-            "blocked_reason": None if run_now else reason, "start": start, "active": p.get("active", [])}
+            "blocked_reason": None if run_now else reason, "start": start, "active": p.get("active", []),
+            # T-696: the watchdog reads the full waiting list (claimable() and why_nothing_starts() need every held name, not only the first)
+            "waiting": list(p.get("waiting") or [])}
 
 
 def start_decision(relay, project=None, worker="cod", now=None, lane=1, lanes=1, max_parallel=None, quiet_min=None):

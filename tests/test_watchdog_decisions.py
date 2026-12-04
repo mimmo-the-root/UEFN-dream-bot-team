@@ -126,12 +126,14 @@ check("no-ready: ready count is zero", d.get("ready_count") == 0, str(d))
 # 5. limit: the budget governor holds a paid start and no free route is configured
 lab = mklab()
 pkg(lab, "inbox", "550-e.md")
-original = W.budget_gate
-W.budget_gate = lambda _lab, _now: ("free", "the usage limit was reached", NOW + 3600, "weekly_used_pct=99")
+# T-696: pkg-438 made model_route the route picker; budget_gate is only the fallback when model_route cannot be imported.
+# The limit now comes from model_route.governor(), so that is what this case simulates (same answer: free mode, usage limit reached).
+original = W.model_route.governor
+W.model_route.governor = lambda _view, _project, _now, _func=None: ("free", "the usage limit was reached", NOW + 3600, "weekly_used_pct=99")
 try:
     cycle(lab, marker_cmd(lab), free_cmd="")
 finally:
-    W.budget_gate = original
+    W.model_route.governor = original
 d = last(lab, "cod")
 check("limit: decision is limit with the reason in plain words", d.get("decision") == "limit" and "limit" in d.get("reason", ""), str(d))
 
@@ -146,6 +148,12 @@ check("opencode started: a stale heartbeat with ready work wakes it", d.get("dec
 lab = mklab()
 pkg(lab, "inbox", "561-g.md", worker="opencode")
 heartbeat(lab, 2)
+# T-696: C2 (T-287) made the oc-wake lease cursor the freshness source for a wake; the heartbeat only names the reason. A fresh cursor
+# (a wake that is still moving) is what holds a second wake.
+os.makedirs(os.path.join(lab, "relay", "lease"), exist_ok=True)
+with open(os.path.join(lab, "relay", "lease", "oc-wake.json"), "w") as f:
+    json.dump({"worker": "opencode", "pid": 99999991, "session": "s", "log": "", "started_at": NOW - 120,
+               "cursor": {"calls": 1, "commit": "", "moved_at": NOW - 120}, "state": "running"}, f)
 cycle(lab, oc_cmd=marker_cmd(lab, "oc2.txt"))
 d = last(lab, "opencode")
 check("opencode quiet-wait: a fresh heartbeat holds the wake", d.get("decision") == "quiet-wait" and "heartbeat" in d.get("reason", ""), str(d))

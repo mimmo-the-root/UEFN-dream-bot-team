@@ -12,8 +12,10 @@ def mklab():
     return lab
 
 
-def pkg(lab, folder, name, do="do the thing"):
-    open(os.path.join(lab, "relay", folder, name), "w").write("id: x\ntitle: t\ndo: %s\nrisk: low\nworker: cod\n" % do)
+def pkg(lab, folder, name, do="do the thing", parallel=False):
+    # T-696: relay_plan (pkg-494) starts a second Cod package next to a running one only when BOTH say `parallel: yes`;
+    # without it a package is serial (one at a time). Tests that check a parallel start pass parallel=True.
+    open(os.path.join(lab, "relay", folder, name), "w").write("id: x\ntitle: t\ndo: %s\nrisk: low\nworker: cod\n%s" % (do, "parallel: yes\n" if parallel else ""))
 
 
 def old(p, minutes=60):
@@ -68,7 +70,7 @@ for i in range(5):
 watchdog(lab, m); time.sleep(0.5)
 assert not os.path.exists(m) and "none (Cod busy)" in log(lab)
 lab = mklab(); m = os.path.join(lab, "marker.txt")
-pkg(lab, "inbox", "250-a.md"); pkg(lab, "running", "249-r.md")
+pkg(lab, "inbox", "250-a.md", parallel=True); pkg(lab, "running", "249-r.md", parallel=True)
 watchdog(lab, m)
 assert wait_marker(m) and "free slot, 2 running of 5" in log(lab), log(lab)
 
@@ -131,7 +133,7 @@ assert "cod=idle" in lines[-1] and "start guard" in lines[-1] and "running=0" in
 # slow package: running/ holds a Cod package with no activity for hours -> it stays in running/ and the NEXT package starts in parallel;
 # OpenCode packages are ignored
 lab = mklab(); m = os.path.join(lab, "marker.txt")
-pkg(lab, "running", "317-stuck.md", "slow one"); pkg(lab, "inbox", "318-next.md", "next job")
+pkg(lab, "running", "317-stuck.md", "slow one", parallel=True); pkg(lab, "inbox", "318-next.md", "next job", parallel=True)
 open(os.path.join(lab, "relay", "running", "331-oc.md"), "w").write("id: 331\nworker: opencode\ndo: not for cod\n")
 open(os.path.join(lab, "relay", "inbox", "336-oc.md"), "w").write("id: 336\nworker: opencode\ndo: not for cod\n")
 open(os.path.join(lab, "logs", "agent-console-session.json"), "w").write("{}"); old(os.path.join(lab, "logs", "agent-console-session.json"), 400)
@@ -158,7 +160,7 @@ assert int(_re.search(r"quiet_min=(\d+)", log(lab)).group(1)) >= 250, log(lab)
 # 9. owner 2026-11-25: Cod stopped on its package (Stop event, no result file) and the next package waited 60 minutes because
 #    the package was still in running/. A Stop event older than the idle time frees Cod: the next package starts in a new run.
 lab = mklab(); m = os.path.join(lab, "m9.txt")
-pkg(lab, "running", "356-t-156-a.md"); pkg(lab, "inbox", "359-t-172-b.md", "next job")
+pkg(lab, "running", "356-t-156-a.md", parallel=True); pkg(lab, "inbox", "359-t-172-b.md", "next job", parallel=True)
 act = os.path.join(lab, "logs", "cod-activity.jsonl")
 open(act, "w").write(json.dumps({"ts": time.time() - 15 * 60, "event": "Stop", "pkg": "356-t-156-a", "blocked": False}) + "\n"); old(act, 15)
 for n in ("agent-console-session.json", "agent-console-tokens.json"):
@@ -168,7 +170,7 @@ assert wait_marker(m) and open(m).read() == "next job", "Cod stopped on its pack
 
 # 10. a Stop event that is only 2 minutes old is not enough: the session may be about to continue
 lab = mklab(); m = os.path.join(lab, "m10.txt")
-pkg(lab, "running", "356-t-156-a.md"); pkg(lab, "inbox", "359-t-172-b.md", "next job")
+pkg(lab, "running", "356-t-156-a.md", parallel=True); pkg(lab, "inbox", "359-t-172-b.md", "next job", parallel=True)
 act = os.path.join(lab, "logs", "cod-activity.jsonl")
 open(act, "w").write(json.dumps({"ts": time.time() - 120, "event": "Stop", "pkg": "356-t-156-a", "blocked": False}) + "\n")
 watchdog(lab, m); time.sleep(0.5)
@@ -176,7 +178,7 @@ assert not os.path.exists(m), "started too early after a fresh Stop"
 
 # 11. owner 2026-11-25: a Stop of 4 minutes is enough to wake Cod (it used to wait 10 minutes)
 lab = mklab(); m = os.path.join(lab, "m11.txt")
-pkg(lab, "running", "356-t-156-a.md"); pkg(lab, "inbox", "359-t-172-b.md", "next job")
+pkg(lab, "running", "356-t-156-a.md", parallel=True); pkg(lab, "inbox", "359-t-172-b.md", "next job", parallel=True)
 act = os.path.join(lab, "logs", "cod-activity.jsonl")
 open(act, "w").write(json.dumps({"ts": time.time() - 4 * 60, "event": "Stop", "pkg": "356-t-156-a", "blocked": False}) + "\n"); old(act, 4)
 for n in ("agent-console-session.json", "agent-console-tokens.json"):
@@ -187,7 +189,7 @@ assert wait_marker(m) and open(m).read() == "next job", "Stop 4 min old must wak
 
 # 11b. owner 2026-11-25 16:35: the LAST event being a SubagentStop (Cod went quiet after its sub-agent finished) counts as waiting too
 lab = mklab(); m = os.path.join(lab, "m11b.txt")
-pkg(lab, "running", "353-t-198-a.md"); pkg(lab, "inbox", "356-t-156-b.md", "next job b")
+pkg(lab, "running", "353-t-198-a.md", parallel=True); pkg(lab, "inbox", "356-t-156-b.md", "next job b", parallel=True)
 act = os.path.join(lab, "logs", "cod-activity.jsonl")
 open(act, "w").write(json.dumps({"ts": time.time() - 4 * 60, "event": "SubagentStop", "pkg": "353-t-198-a", "blocked": False}) + "\n"); old(act, 4)
 for n_ in ("agent-console-session.json", "agent-console-tokens.json"):
@@ -439,18 +441,20 @@ print("test_watchdog T-270: ok")
 HOOKS = os.path.join(root, "project-template", "Claude", "hooks")
 sys.path.insert(0, HOOKS)
 import relay_plan as rp_c1
-assert hasattr(rp_c1, "start_decision"), "relay_plan.start_decision(worker) is missing"
+# T-696: T-318 (pkg-518) split the decider in two: start_decision(relay_dir, ...) takes the relay folder and returns run_now/start/
+# blocked_reason; start_decision_lab(lab, ...) takes the LAB folder and returns {action, name, reason, ...}. The watchdog uses the lab one.
+assert hasattr(rp_c1, "start_decision_lab"), "relay_plan.start_decision_lab(lab, worker) is missing"
 
 _lab = mklab()
 pkg(_lab, "inbox", "900-c1.md", "c1 job")
-_dec = rp_c1.start_decision(_lab, worker="cod", quiet_min=10)
+_dec = rp_c1.start_decision_lab(_lab, worker="cod", quiet_min=10)
 assert isinstance(_dec, dict), "start_decision must return a decision dict: %r" % (_dec,)
 assert "action" in _dec and "name" in _dec and "reason" in _dec, "decision must have action/name/reason: %r" % (_dec,)
 assert _dec["action"] == "start" and _dec["name"] == "900-c1.md", "should start the claimable package: %r" % (_dec,)
 
 # The watchdog's own plan reader must go through start_decision, not through plan() alone.
 _src = open(wd, encoding="utf-8").read()
-assert "relay_plan.start_decision(" in _src, "watchdog must call relay_plan.start_decision(): it is the only 'may run now' decider"
+assert "relay_plan.start_decision_lab(" in _src, "watchdog must call relay_plan.start_decision(): it is the only 'may run now' decider"
 assert "relay_plan.plan(" not in _src, "watchdog must not read the verdict through relay_plan.plan(): start_decision owns that"
 
 # C1 requires the lab hooks copy and the project-template copy to be byte-identical.

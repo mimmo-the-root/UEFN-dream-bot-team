@@ -71,14 +71,8 @@ def package_id(lab):
     for k in ("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID"):
         if os.environ.get(k):
             return os.environ[k][:80]
-    try:
-        run = os.path.join(lab, "relay", "running")
-        files = [os.path.join(run, n) for n in os.listdir(run) if n.endswith(".md") and os.path.isfile(os.path.join(run, n))]
-        files = [f for f in files if not _is_opencode(f)] or files   # Cod's own packages first: OpenCode's are not Cod's activity
-        if files:
-            return os.path.splitext(os.path.basename(max(files, key=os.path.getmtime)))[0][:80]
-    except Exception:
-        pass
+    # B-007 (T-696/T-698): the package id comes ONLY from the run env. The "newest file in running/" fallback was brought back by a
+    # merge of older branches; it attributed another run's package to this row, so it stays out.
     return ""
 
 
@@ -220,8 +214,7 @@ def renew_leases(lab, row):
                 except TypeError:
                     # Fallback for older relay_lease without token/session params
                     relay_lease.renew_running(lab, worker, commit=commit, cursor_moved=True)
-            else:
-                relay_lease.renew_running(lab, worker, commit=commit, cursor_moved=True)
+            # B-007: a Cod row without a run token never renews anything (another session must not keep a stale lease alive).
     except Exception:
         pass
 

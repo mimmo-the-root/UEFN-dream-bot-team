@@ -3,6 +3,8 @@
 # pipeline every pipeline.interval_min minutes, restarts a cycle that fails and replaces an older version after an
 # update. Hidden window, never starts twice for the same project, respects STOP and pipeline.enabled false.
 # Writes in Claude/logs/console-start.log and always exits 0. No Windows scheduler.
+# SessionStart: this runs at every session start; the guardian it starts reclaims orphaned packages (dead owner pid)
+# once at its start (reclaim_orphans, logged in Claude/logs/relay-reclaim.log). A live pid is never touched.
 param([string]$ProjectDir = "")
 try {
     if (-not $ProjectDir) { $ProjectDir = $env:CLAUDE_PROJECT_DIR }

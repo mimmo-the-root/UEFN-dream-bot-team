@@ -181,7 +181,7 @@ def test_blocked_by_every_reason():
     assert set(p) == {"close", "start", "run_now", "waiting", "active", "max_parallel",
                       "lab_permission_block", "tiers", "worker", "other_workers", "solo",
                       "solo_marker", "solo_idle_s", "lane", "lanes", "release_lessons",
-                      "blocked_by"}, p
+                      "blocked_by", "opencode_down"}, p
     assert p["close"] == ["106-done.md"] and p["start"] == [], p
     assert p["run_now"] == "107-bad.md" and p["other_workers"] == {"opencode": 1}, p
     assert any(w.startswith("101-after.md: after 099") for w in p["waiting"]), p

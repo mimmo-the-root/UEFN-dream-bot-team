@@ -30,9 +30,10 @@ def mklab():
     return lab
 
 
-def pkg(lab, folder, name, worker="cod"):
+def pkg(lab, folder, name, worker="cod", parallel=False):
+    # T-696: relay_plan (pkg-494) starts a second package next to a running one only when both say `parallel: yes`.
     with open(os.path.join(lab, "relay", folder, name), "w", newline="\n") as f:
-        f.write("id: x\nworker: %s\ntitle: t\ndo: do the thing\nrisk: low\n" % worker)
+        f.write("id: x\nworker: %s\ntitle: t\ndo: do the thing\nrisk: low\n%s" % (worker, "parallel: yes\n" if parallel else ""))
 
 
 def where(lab, name):
@@ -55,8 +56,8 @@ check("dry run: nothing moved", where(lab, "340-a.md") == ["running"])
 
 # 2. a live lease is left alone, a frozen one is requeued once by run()
 lab = mklab()
-pkg(lab, "running", "341-live.md")
-pkg(lab, "running", "342-frozen.md")
+pkg(lab, "running", "341-live.md", parallel=True)
+pkg(lab, "running", "342-frozen.md", parallel=True)
 rl.claim(lab, "341-live.md", "cod", pid=1, now=NOW - 120)
 rl.claim(lab, "342-frozen.md", "cod", pid=1, now=NOW - 1500)
 action, cod = W.run(lab, run_cmd=PY + " -c pass", now=NOW)
@@ -139,6 +140,7 @@ check("orchestrate: a dead lease falls back to the old 2 h rule", len(moves) == 
 # 8. C2: an OpenCode tool call renews the wake lease and names its worker in the activity row
 lab = mklab()
 pkg(lab, "running", "348-oc.md", worker="opencode")
+pkg(lab, "running", "349-cod.md")   # T-696: the Cod package an OpenCode call must NOT renew (pkg-505: a worker renews only its OWN packages)
 env = dict(os.environ, UEFN_LAB=lab, UEFN_COD_SAY="0", UEFN_WORKER="opencode")
 payload = json.dumps({"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_response": {}})
 for _ in range(2):
@@ -148,7 +150,8 @@ check("C2 hook: oc-wake cursor advanced twice", wake.get("cursor", {}).get("call
 rowpath = os.path.join(lab, "logs", "cod-activity.jsonl")
 row = json.loads(open(rowpath, encoding="utf-8").read().splitlines()[-1])
 check("C2 hook: activity row names the worker", row.get("worker") == "opencode", str(row))
-check("C2 hook: OpenCode call does not renew Cod packages", rl.read_lease(lab, "348-oc.md") == {}, str(rl.read_lease(lab, "348-oc.md")))
+check("C2 hook: OpenCode call does not renew Cod packages", rl.read_lease(lab, "349-cod.md") == {}, str(rl.read_lease(lab, "349-cod.md")))
+check("C2 hook: OpenCode call renews its own package", rl.read_lease(lab, "348-oc.md").get("worker") == "opencode", str(rl.read_lease(lab, "348-oc.md")))
 
 # 9. C2: wake freshness comes from the lease cursor, not the heartbeat file
 lab = mklab()
