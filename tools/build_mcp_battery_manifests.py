@@ -94,6 +94,33 @@ def load_live(path):
     return by_key
 
 
+def rename_args(args, props):
+    """Rename recorded (old 42.x snake_case or shortened) argument names to the live camelCase names.
+
+    A name already in props stays. Otherwise the one property whose normalised name is equal / ends with / starts with
+    the old one wins (category -> logCategory, asset_path -> assetPath). No match or several: kept and reported.
+    Returns (new args, {old: new}, [unknown names])."""
+    names = list(props or {})
+    out, renamed, unknown = {}, {}, []
+    for old, value in (args or {}).items():
+        if old in names or not names:
+            out[old] = value
+            continue
+        wanted = Probe.norm_arg(old)
+        matches = [n for n in names if Probe.norm_arg(n) == wanted]
+        if not matches:
+            matches = [n for n in names if Probe.norm_arg(n).endswith(wanted)]
+        if not matches:
+            matches = [n for n in names if Probe.norm_arg(n).startswith(wanted)]
+        if len(matches) == 1 and matches[0] not in out and matches[0] not in (args or {}):
+            out[matches[0]] = value
+            renamed[old] = matches[0]
+        else:
+            out[old] = value
+            unknown.append(old)
+    return out, renamed, unknown
+
+
 def schema_args(key, live_tool, safe):
     """Required arguments of one live tool, built from its inputSchema through mcp_probe_params."""
     specs = Probe.arg_specs(live_tool.get("inputSchema") or {})
@@ -217,6 +244,8 @@ def build(out=None, live_path=None, registry_path=None):
         known_status = str((known.get(key) or {}).get("s") or "")
         args = {}
         needs = []
+        renamed = {}
+        unknown = []
         source = "none: no recorded schema; probe before any live call"
         if golden:
             args = dict(golden.get("args") or {})
@@ -227,6 +256,10 @@ def build(out=None, live_path=None, registry_path=None):
         elif isinstance(recipe, dict) and isinstance(recipe.get("args"), dict):
             args = dict(recipe["args"])
             source = "recipes.json (recorded arguments)"
+            if live.get(key):
+                args, renamed, unknown = rename_args(args, (live[key][0].get("inputSchema") or {}).get("properties"))
+                if renamed:
+                    source = "recipes.json (recorded arguments, renamed to the live names)"
         elif live.get(key):
             args, needs = schema_args(key, live[key][0], safe)
             source = "inputSchema"
@@ -285,6 +318,10 @@ def build(out=None, live_path=None, registry_path=None):
             "reason": reason,
             "writes": kind != "read",
         }
+        if renamed:
+            row["renamed_args"] = renamed
+        if unknown:
+            row["unknown_args"] = unknown
         if needs:
             row["needs_fixture"] = needs
             row["status"] = "NEEDS_FIXTURE"

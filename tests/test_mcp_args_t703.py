@@ -136,5 +136,49 @@ class Change2ObjectsAndFixtures(unittest.TestCase):
         self.assertTrue(any(t.get("needs_fixture") for t in loaded))
 
 
+class Change3RecipeRenames(unittest.TestCase):
+    PROPS = {"logCategory": {}, "verbosity": {}, "materialOrFunction": {}, "widgetBlueprint": {}}
+
+    def test_c3_old_name_maps_to_the_live_camel_case_name(self):
+        args, renamed, unknown = B.rename_args({"category": "LogTemp", "verbosity": "Log"}, self.PROPS)
+        self.assertEqual(args, {"logCategory": "LogTemp", "verbosity": "Log"})
+        self.assertEqual(renamed, {"category": "logCategory"})
+        self.assertEqual(unknown, [])
+
+    def test_c3_snake_case_maps_to_camel_case(self):
+        args, renamed, _ = B.rename_args({"material_or_function": "/G/M.M"}, self.PROPS)
+        self.assertEqual(args, {"materialOrFunction": "/G/M.M"})
+        self.assertEqual(renamed, {"material_or_function": "materialOrFunction"})
+
+    def test_c3_unknown_and_ambiguous_names_are_kept_and_reported(self):
+        args, renamed, unknown = B.rename_args({"outConfiguration": 1, "x": 2}, {"widgetBlueprint": {}, "xA": {}, "xB": {}})
+        self.assertEqual(args, {"outConfiguration": 1, "x": 2})
+        self.assertEqual(renamed, {})
+        self.assertEqual(unknown, ["outConfiguration", "x"])
+
+    def test_c3_names_already_live_are_untouched(self):
+        args, renamed, unknown = B.rename_args({"logCategory": "LogTemp"}, self.PROPS)
+        self.assertEqual((args, renamed, unknown), ({"logCategory": "LogTemp"}, {}, []))
+
+    def test_c3_set_verbosity_row_uses_log_category(self):
+        tmp, rows = build_to_tmp()
+        self.addCleanup(tmp.cleanup)
+        row = next(r for r in rows if r["tool"] == "ConsoleToolset/SetVerbosity")
+        self.assertEqual(row["arguments"], {"logCategory": "LogTemp", "verbosity": "Log"})
+        self.assertEqual(row["args"], row["arguments"])
+        self.assertEqual(row["renamed_args"], {"category": "logCategory"})
+        self.assertIn("renamed", row["arguments_source"])
+
+    def test_c3_golden_arguments_are_never_renamed(self):
+        tmp, rows = build_to_tmp()
+        self.addCleanup(tmp.cleanup)
+        golden = {r["recipe"].rsplit("/", 1)[-1]: r["args"] for r in
+                  json.loads((ROOT / "data" / "mcp-golden.json").read_text(encoding="utf-8"))["recipes"]}
+        for row in rows:
+            if row["arguments_source"] == "data/mcp-golden.json":
+                self.assertNotIn("renamed_args", row)
+        self.assertTrue(golden)
+
+
 if __name__ == "__main__":
     unittest.main()
