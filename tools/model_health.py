@@ -5,15 +5,16 @@ Read-only by default: `main()` only loads and prints the table. The explicit `pr
 prompt per catalog-free model, with a hard free-only guard, a first-429 stop per provider and no key values in
 any output. Real blocked models stay untested with a block_reason; nothing is fabricated as a pass.
 
-Record fields: provider, model, state (untested | working | failing), error_class (quota_429, paid_402, gone_404, server_5xx,
-timeout, other, or "" when working), last_test, next_test, success_rate, median_latency_ms, tool_call_ok, context_ok,
-tests_count, permanent, fail_streak.
+Record fields: provider, model, state (untested | working | failing | untested-needs-key), error_class (quota_429, paid_402, gone_404,
+server_5xx, timeout, auth_401_403, other, or "" when working), last_test, next_test, success_rate, median_latency_ms,
+tool_call_ok, context_ok, tests_count, permanent, fail_streak. A missing or refused key is a real need for a key, not a failing model.
 
 Retest rules (set by record_result):
   quota_429   next_test = the provider's next reset (per_minute / daily / monthly window, default daily; PROVIDER_WINDOWS)
   paid_402    failing, permanent=true, next_test None: never retested, never in due()
   gone_404    +7 days
   server_5xx, timeout   +1 h, doubling on every consecutive failure, capped at 24 h
+  auth_401_403   untested-needs-key, +6 h, never counted as failing
   other       +1 h
   success     working, +24 h
 
@@ -35,8 +36,10 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import model_catalog as mc  # noqa: E402
 
-STATES = ("untested", "working", "failing")
-ERROR_CLASSES = ("quota_429", "paid_402", "gone_404", "server_5xx", "timeout", "other")
+NEEDS_KEY_STATE = "untested-needs-key"
+STATES = ("untested", "working", "failing", NEEDS_KEY_STATE)
+ERROR_CLASSES = ("quota_429", "paid_402", "gone_404", "server_5xx", "timeout", "auth_401_403", "other")
+KEYS_HINT = "~/.dream-router/keys.env"
 HOUR = 3600
 DAY = 86400
 BACKOFF_CAP = 24 * HOUR
@@ -82,6 +85,59 @@ def save(path, store):
     os.replace(tmp, path)
 
 
+def _router_module():
+    """The real router provider table, loaded only when asked; no process is started on import."""
+    hooks = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "user-level-hooks")
+    if hooks not in sys.path:
+        sys.path.insert(0, hooks)
+    try:
+        import dream_router
+        return dream_router
+    except Exception:
+        return None
+
+
+def router_table(providers=None):
+    """The router provider table: injected in tests, real providers() otherwise."""
+    if providers is not None:
+        return providers if isinstance(providers, dict) else {}
+    dr = _router_module()
+    return dr.providers() if dr else {}
+
+
+def router_keys(keys=None):
+    """Key *names and values* for internal use only; callers must never print or store the values."""
+    if keys is not None:
+        return keys if isinstance(keys, dict) else {}
+    dr = _router_module()
+    return dr.keys() if dr else {}
+
+
+def router_key_status(provider, providers=None, keys=None):
+    """Check the provider's real key lookup. Returns names/hints only, never a key value."""
+    pv = router_table(providers).get(provider) or {}
+    out = {"provider": provider, "keyless": bool(pv.get("keyless")),
+           "key_env": str(pv.get("key") or ""), "keys_hint": KEYS_HINT,
+           "ok": False, "reason": "no_key"}
+    if out["keyless"]:
+        out.update(ok=True, reason="")
+        return out
+    if not out["key_env"]:
+        out["reason"] = "no_provider"
+        return out
+    out["ok"] = bool(router_keys(keys).get(out["key_env"]))
+    out["reason"] = "" if out["ok"] else "no_key"
+    return out
+
+
+def router_key_value(provider, providers=None, keys=None):
+    """The bearer token for the HTTP header only. Never log, print or store what this returns."""
+    info = router_key_status(provider, providers, keys)
+    if info["keyless"]:
+        return "anonymous"
+    return str(router_keys(keys).get(info["key_env"]) or "") if info["ok"] else ""
+
+
 def _new(provider, model):
     return {"provider": provider, "model": model, "state": "untested", "error_class": "", "last_test": None, "next_test": 0,
             "success_rate": 0.0, "median_latency_ms": None, "tool_call_ok": None, "context_ok": None, "tests_count": 0,
@@ -109,6 +165,9 @@ def classify(outcome):
     s = str(err).lower() if err is not None else ""
     if s in ERROR_CLASSES:
         return False, s, extras
+    if (re.match(r"^(http\s*)?(401|403)\b", s) or s in ("unauthorized", "forbidden", "invalid key", "bad key",
+                                                       "key refused", "key was refused", "authentication failed")):
+        return False, "auth_401_403", extras
     if s.startswith("5") and s[:3].isdigit():
         return False, "server_5xx", extras
     return False, {"429": "quota_429", "402": "paid_402", "404": "gone_404", "timeout": "timeout", "timed out": "timeout"}.get(s, "other"), extras
@@ -146,6 +205,10 @@ def record_result(store, provider, model, outcome, now=None):
     if ok:
         r["successes"] = int(r.get("successes", 0)) + 1
         r.update(state="working", error_class="", fail_streak=0, permanent=False, next_test=now + DAY)
+    elif err == "auth_401_403":
+        r.update(state=NEEDS_KEY_STATE, error_class=err, permanent=False,
+                 next_test=now + 6 * HOUR, block_reason="auth_401_403")
+        r["fail_streak"] = int(r.get("fail_streak", 0)) + 1
     else:
         r["state"], r["error_class"] = "failing", err
         r["fail_streak"] = int(r.get("fail_streak", 0)) + 1
@@ -173,14 +236,21 @@ def due(store, now=None):
 
 
 def summary(store):
-    """Counts for the console, the same three states the Providers page shows (working / failing / untested)."""
-    out = {"total": len(store), "working": 0, "failing": 0, "untested": 0, "permanent": 0, "by_provider": {}, "by_error_class": {}}
+    """Counts for the console: working / failing / untested, plus needs-key kept out of failing."""
+    out = {"total": len(store), "working": 0, "failing": 0, "untested": 0, "needs_key": 0,
+           "permanent": 0, "by_provider": {}, "by_error_class": {}}
     for r in store.values():
         st = r.get("state") if r.get("state") in STATES else "untested"
-        out[st] += 1
+        if st == NEEDS_KEY_STATE:
+            out["needs_key"] += 1
+        else:
+            out[st] += 1
         out["permanent"] += 1 if r.get("permanent") else 0
         p = out["by_provider"].setdefault(r["provider"], {"working": 0, "failing": 0, "untested": 0})
-        p[st] += 1
+        if st == NEEDS_KEY_STATE:
+            p["needs_key"] = p.get("needs_key", 0) + 1
+        else:
+            p[st] += 1
         if st == "failing":
             out["by_error_class"][r.get("error_class") or "other"] = out["by_error_class"].get(r.get("error_class") or "other", 0) + 1
     return out
@@ -198,7 +268,9 @@ def record_from_check(store, results, now=None):
             outcome = {"ok": True}
         else:
             text = " ".join(str(x.get(k, "")) for k in ("why", "detail")).lower()
-            if "limit" in text or "429" in text:
+            if "401" in text or "403" in text or "unauthor" in text or "forbidden" in text or "key was refused" in text:
+                outcome = "auth_401_403"
+            elif "limit" in text or "429" in text:
                 outcome = "quota_429"
             elif "402" in text or "payment" in text or "billing" in text:
                 outcome = "paid_402"
@@ -280,10 +352,18 @@ def read_key(key_env, key_reader=None):
     return ""
 
 
-def mark_blocked(store, provider, model, reason, now=None):
-    """A missing key or unreachable network is a real block, not a failing model: keep it untested."""
+def mark_blocked(store, provider, model, reason, now=None, info=None):
+    """A missing or refused key needs a key; a network block stays untested. Neither is a failing model."""
     record = ensure(store, provider, model)
-    record.update(state="untested", error_class="", block_reason=str(reason), last_checked=now)
+    key_problem = reason == "no_key" or str(reason).startswith("auth_401_403")
+    record.update(state=NEEDS_KEY_STATE if key_problem else "untested",
+                  error_class="auth_401_403" if key_problem else "",
+                  block_reason=str(reason), last_checked=now)
+    if key_problem:
+        record["next_test"] = (time.time() if now is None else float(now)) + 6 * HOUR
+        record.setdefault("block_reason", "no_key")
+    for k, v in (info or {}).items():
+        record[k] = v
     return record
 
 
@@ -346,19 +426,24 @@ def _write_json(path, payload):
 
 
 def store_view(store, targets, calls=None):
-    """The report rows and the three counts, taken only from real records."""
-    counts = {"total": len(targets), "working": 0, "failing": 0, "untested": 0}
+    """The report rows and the four counts, taken only from real records."""
+    counts = {"total": len(targets), "working": 0, "failing": 0, "needs_key": 0, "untested": 0}
     rows = []
     latency_by_model = {"%s/%s" % (c["provider"], c["model"]): c.get("latency_ms") for c in (calls or [])}
     for row in targets:
         record = store[key_of(row["provider"], row["model"])]
         state = record.get("state") if record.get("state") in STATES else "untested"
-        counts[state] += 1
+        if state == NEEDS_KEY_STATE:
+            counts["needs_key"] += 1
+        else:
+            counts[state] += 1
         ident = key_of(row["provider"], row["model"])
-        rows.append({"provider": row["provider"], "model": row["model"], "state": state,
+        rows.append({"provider": row["provider"], "model": row["model"],
+                     "state": "needs key" if state == NEEDS_KEY_STATE else state,
                      "error_class": record.get("error_class") or record.get("block_reason") or "",
                      "latency_ms": record.get("median_latency_ms") or latency_by_model.get(ident),
-                     "block_reason": record.get("block_reason") or ""})
+                     "block_reason": record.get("block_reason") or "",
+                     "key_env": record.get("key_env") or "", "keys_hint": record.get("keys_hint") or ""})
     return {"counts": counts, "rows": rows}
 
 
@@ -374,24 +459,28 @@ def reclassify_log(log, store):
             continue
         call["error_class"] = err
         record = store.get(key_of(call["provider"], call["model"]))
-        if record and record.get("state") == "failing":
-            record["error_class"] = err
+        if record and (record.get("state") == "failing" or err == "auth_401_403"):
             last = record.get("last_test") or 0
             if err == "paid_402":
-                record.update(permanent=True, next_test=None)
+                record.update(state="failing", error_class=err, permanent=True, next_test=None)
             elif err == "gone_404":
-                record["next_test"] = last + 7 * DAY
+                record.update(state="failing", error_class=err, permanent=False, next_test=last + 7 * DAY)
             elif err == "quota_429":
-                record["next_test"] = next_reset(call["provider"], last)
+                record.update(state="failing", error_class=err, permanent=False, next_test=next_reset(call["provider"], last))
             elif err in ("server_5xx", "timeout"):
                 streak = max(1, int(record.get("fail_streak") or 1))
-                record["next_test"] = last + min(HOUR * (2 ** (streak - 1)), BACKOFF_CAP)
+                record.update(state="failing", error_class=err, permanent=False,
+                              next_test=last + min(HOUR * (2 ** (streak - 1)), BACKOFF_CAP))
+            elif err == "auth_401_403":
+                record.update(state=NEEDS_KEY_STATE, error_class=err, permanent=False,
+                              next_test=last + 6 * HOUR, block_reason="auth_401_403")
         changed.append("%s/%s:%s" % (call["provider"], call["model"], err))
     return changed
 
 
 def probe_catalog(catalog=None, store=None, caller=None, log=None, path=None, log_path=None,
-                  now=None, prompt=TINY_PROMPT, key_present=None, key_reader=None, timeout=PROBE_TIMEOUT):
+                  now=None, prompt=TINY_PROMPT, key_present=None, key_reader=None, timeout=PROBE_TIMEOUT,
+                  providers=None, keys=None):
     """One tiny prompt per catalog-free model. First 429 stops that provider. Real states only."""
     now = time.time() if now is None else float(now)
     data = catalog_data(catalog)
@@ -416,19 +505,23 @@ def probe_catalog(catalog=None, store=None, caller=None, log=None, path=None, lo
                 blocked.append(audit)
                 calls.append(audit)
                 continue
-            need_key = str(row["auth"]) != "keyless" and bool(row["key_env"])
+            info = router_key_status(provider, providers, keys)
+            need_key = str(row["auth"]) != "keyless" and (bool(row["key_env"]) or not info["keyless"])
             if need_key:
-                present = key_present(row["key_env"]) if key_present is not None else bool(read_key(row["key_env"], key_reader))
+                key_env = info["key_env"] or row["key_env"]
+                present = key_present(key_env) if key_present is not None else info["ok"]
                 if not present:
                     reason = "no_key"
-                    mark_blocked(store, provider, model, reason, now)
+                    mark_blocked(store, provider, model, reason, now,
+                                 {"provider": provider, "key_env": key_env, "keys_hint": KEYS_HINT})
                     audit = {"provider": provider, "model": model, "free": True, "blocked": reason,
-                             "auth_env": row["key_env"]}
+                             "auth_env": key_env}
                     blocked.append(audit)
                     calls.append(audit)
                     continue
             audit = {"provider": provider, "model": model, "free": True,
-                     "auth_env": row["key_env"] if need_key else "", "auth": "present" if need_key else "keyless"}
+                     "auth_env": info["key_env"] or row["key_env"] if need_key else "",
+                     "auth": "present" if need_key else "keyless"}
             try:
                 response = caller(provider, model, prompt) if caller is not None else http_probe(row, prompt, timeout, key_reader)
             except Exception as exc:
@@ -490,8 +583,8 @@ def write_report(path, result, catalog=None):
         shown = ("%.1f" % latency) if isinstance(latency, (int, float)) else "—"
         lines.append("| %s/%s | %s | %s | %s |" % (row["provider"], row["model"], row["state"],
                                                    row["error_class"] or "—", shown))
-    lines += ["", "Counts: working %d, failing %d, untested %d (total %d)." %
-              (counts["working"], counts["failing"], counts["untested"], counts["total"]), ""]
+    lines += ["", "Counts: working %d, failing %d, needs key %d, untested %d (total %d)." %
+              (counts["working"], counts["failing"], counts["needs_key"], counts["untested"], counts["total"]), ""]
     if result["provider_stops"]:
         lines.append("Provider stops: " + "; ".join("%s after %s (%s)" %
                      (s["provider"], s["after"], s["reason"]) for s in result["provider_stops"]))
@@ -503,10 +596,10 @@ def write_report(path, result, catalog=None):
     keeper = result["keeper"]
     due = ", ".join(keeper["due"]) or "none"
     lines += ["## Keeper", "",
-              "Not enabled; nothing was written or enabled for it. It would probe one due free model per run "
-              "(%d due now: %s), spacing providers by %d minutes and capping at %d calls a day; it would skip "
-              "paid, permanent and non-free ids." % (keeper["due_count"], due, keeper["spacing_min"],
-                                                     keeper["daily_calls_cap"]), ""]
+              "Not enabled by default; nothing is switched on here. It probes one due free model per run "
+              "(%d due now: %s), spaces providers by %d minutes and caps at %d calls a day; it skips "
+              "paid, permanent, non-free and needs-key ids." % (keeper["due_count"], due, keeper["spacing_min"],
+                                                                keeper["daily_calls_cap"]), ""]
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines))
