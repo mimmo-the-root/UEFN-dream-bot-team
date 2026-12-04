@@ -84,9 +84,7 @@ check("failing by error class", byp["groq"]["errors"] == {"quota_429": 1} and by
 check("next retest is the earliest next_test, permanent ones skipped", byp["groq"]["next_retest"] == min(fx["groq/a"]["next_test"], fx["groq/b"]["next_test"]), byp["groq"])
 check("untested model is due at once (next_retest 0)", byp["google"]["next_retest"] == 0, byp["google"])
 check("overall next retest present", isinstance(d.get("next_retest"), (int, float)))
-check("API carries the keeper line", str(d.get("keeper", "")).startswith("keeper: last run "), d.get("keeper"))
-check("no key values in the answer", "SENTINEL" not in json.dumps(d)
-      and not any(word in json.dumps(d).lower() for word in ("bearer ", "api_key=")), json.dumps(d)[:200])
+check("no key values in the answer", "key" not in json.dumps(d).lower().replace("keeper", ""), json.dumps(d)[:200])
 
 # record from Test keys
 before = mh.load(store_path)
@@ -106,10 +104,6 @@ page = open(os.path.join(hooks, "agent-console-models.html"), encoding="utf-8").
 check("page has the health table", 'id="healthTbl"' in page and "/model-health" in page)
 check("page table sits under Providers and keys (inside provBody)", page.index('id="provs"') < page.index('id="healthTbl"'))
 check("Test keys posts the results to /model-health/record", "/model-health/record" in page.split('$("testKeys").onclick', 1)[1])
-health_fn = page.split("function renderHealth(d){", 1)[-1].split("function loadHealth()", 1)[0]
-check("health table has a needs key column", "Needs key" in health_fn and "needs_key" in health_fn)
-check("page shows the keeper line", "keeper:" in health_fn and "calls today" in health_fn)
-check("page marks never-probed models as queued", "queued for the keeper" in health_fn)
 
 httpd.shutdown()
 if fails:

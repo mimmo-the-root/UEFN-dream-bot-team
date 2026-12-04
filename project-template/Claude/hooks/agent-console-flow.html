@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- kit-console-rev: 16 -->
+<!-- kit-console-rev: 15 -->
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -504,7 +504,7 @@ function render(){
     var sp=el.querySelector("span"),lv=(n.id==="free"||n.id==="opencode")?(b.live||[]):[];
     if(sp&&n.id==="watchdog"){var wd=(b.decisions||[]);sp.textContent=wd.length?wd.map(function(v){return v.worker+": "+v.decision;}).join(" | "):n.sub;sp.style.whiteSpace=wd.length?"normal":"";}
     else if(sp&&(n.id==="agents"||n.id==="skills")){var nl=(b.live||[]).map(function(x){return x.name;});sp.textContent=nl.length?"now: "+nl.slice(0,3).join(", ")+(nl.length>3?" +"+(nl.length-3):""):n.sub;sp.style.whiteSpace=nl.length?"normal":"";}
-    else if(sp){var kt=(n.id==="free"&&b.keeper)?b.keeper:"",lm=lv.length?lv.map(function(v){return v.provider+" · "+String(v.model).split("/").pop();}).join("  |  "):"";sp.textContent=[lm,kt].filter(Boolean).join("  |  ")||n.sub;sp.style.whiteSpace=(lv.length||kt)?"normal":"";}
+    else if(sp){sp.textContent=lv.length?lv.map(function(v){return v.provider+" · "+String(v.model).split("/").pop();}).join("  |  "):n.sub;sp.style.whiteSpace=lv.length?"normal":"";}
     var al=el.querySelector(".alert"),at=b.alert||"";
     if(at){if(!al){al=document.createElementNS("http://www.w3.org/2000/svg","svg");al.setAttribute("class","alert");al.setAttribute("viewBox","0 0 24 22");al.innerHTML='<path d="M12 1 L23 21 H1 Z" fill="#ff4d5e" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 8 V14 M12 16.5 V18" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><title></title>';el.appendChild(al);}al.querySelector("title").textContent=at;}
     else if(al)al.parentNode.removeChild(al);
@@ -1174,7 +1174,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     "agents.max_parallel","agents.inuse_window","agents.tier_by_task_kind","agents.tier_by_task_kind.default","agents.tier_by_task_kind.plan","agents.tier_by_task_kind.code","agents.tier_by_task_kind.test","agents.tier_by_task_kind.docs","agents.tier_by_task_kind.review","agents.tier_by_task_kind.research","agents.lab_permission_block",
     "console.language","console.palette","console.page_size",
     "skills.enabled","skills.disabled","skills.learn_mode","skills.second_brain",
-    "pipeline.enabled","pipeline.interval_min","pipeline.components","pipeline.component_examples.model_keeper.enabled","pipeline.component_examples.model_keeper.interval_min","pipeline.component_examples.model_keeper.cmd"];
+    "pipeline.enabled","pipeline.interval_min","pipeline.components","pipeline.component_examples.model_keeper.enabled","pipeline.component_examples.model_keeper.cmd"];
   var TIER="agents.tier_by_task_kind.";
   var OWNER="budget.weekly_used_pct";
   var ENUM={
