@@ -140,8 +140,12 @@
           "refPath": ""
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "read",
+      "dropped_args": [
+        "old_asset_path",
+        "new_asset_path"
+      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
@@ -440,16 +444,14 @@
     },
     {
       "alias": "EditorToolset/FindAssets",
-      "args": {
-        "folderPath": "/Engine/BasicShapes",
-        "name": "Cube"
-      },
-      "arguments": {
-        "folderPath": "/Engine/BasicShapes",
-        "name": "Cube"
-      },
-      "arguments_source": "tools/mcp_probe_params.py",
+      "args": {},
+      "arguments": {},
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "read",
+      "dropped_args": [
+        "folderPath",
+        "name"
+      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
@@ -2240,7 +2242,7 @@
       "alias": "EditorToolset/GetRows",
       "args": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         },
         "rowNames": [
           "Row_1"
@@ -2248,7 +2250,7 @@
       },
       "arguments": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         },
         "rowNames": [
           "Row_1"
@@ -2268,9 +2270,13 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-067",
+      "needs_fixture": [
+        "dataTable"
+      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetRows",
+      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.DataTableToolset.GetRows",
       "toolset": "EditorToolset.DataTableToolset",
       "writes": false
@@ -2318,12 +2324,12 @@
       "alias": "EditorToolset/GetSchema",
       "args": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         }
       },
       "arguments": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         }
       },
       "arguments_source": "inputSchema",
@@ -2340,9 +2346,13 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-069",
+      "needs_fixture": [
+        "dataTable"
+      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetSchema",
+      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.DataTableToolset.GetSchema",
       "toolset": "EditorToolset.DataTableToolset",
       "writes": false
@@ -3441,12 +3451,12 @@
       "alias": "EditorToolset/ListRows",
       "args": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         }
       },
       "arguments": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         }
       },
       "arguments_source": "inputSchema",
@@ -3463,9 +3473,13 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-102",
+      "needs_fixture": [
+        "dataTable"
+      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/ListRows",
+      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.DataTableToolset.ListRows",
       "toolset": "EditorToolset.DataTableToolset",
       "writes": false
@@ -3946,23 +3960,20 @@
     {
       "alias": "MVVMToolset/GetWidgetViewConfig",
       "args": {
-        "outConfiguration": {
-          "bInitializeSourcesOnConstruct": false
-        },
         "widgetBlueprint": {
-          "refPath": "{widget_bp}"
+          "refPath": ""
         }
       },
       "arguments": {
-        "outConfiguration": {
-          "bInitializeSourcesOnConstruct": false
-        },
         "widgetBlueprint": {
-          "refPath": "{widget_bp}"
+          "refPath": ""
         }
       },
-      "arguments_source": "recipes.json (recorded arguments)",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "read",
+      "dropped_args": [
+        "outConfiguration"
+      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
@@ -3973,14 +3984,15 @@
         "widget_bp"
       ],
       "id": "w2-119",
+      "needs_fixture": [
+        "widgetBlueprint"
+      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "MVVMToolset/GetWidgetViewConfig",
+      "status": "NEEDS_FIXTURE",
       "tool": "MVVMToolset.MVVMToolset.GetWidgetViewConfig",
       "toolset": "MVVMToolset.MVVMToolset",
-      "unknown_args": [
-        "outConfiguration"
-      ],
       "writes": false
     },
     {
@@ -5389,8 +5401,11 @@
           "refPath": ""
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "read",
+      "dropped_args": [
+        "system"
+      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
@@ -8700,19 +8715,23 @@
     {
       "alias": "animation_toolset/get_keys",
       "args": {
-        "curve_table": {
-          "refPath": "{ct}"
-        },
-        "row_name": "Speed"
+        "channel_name": "",
+        "section": {
+          "refPath": ""
+        }
       },
       "arguments": {
-        "curve_table": {
-          "refPath": "{ct}"
-        },
-        "row_name": "Speed"
+        "channel_name": "",
+        "section": {
+          "refPath": ""
+        }
       },
-      "arguments_source": "recipes.json (recorded arguments)",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "read",
+      "dropped_args": [
+        "curve_table",
+        "row_name"
+      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
@@ -8723,15 +8742,15 @@
         "ct"
       ],
       "id": "w2-272",
+      "needs_fixture": [
+        "section"
+      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "animation_toolset/get_keys",
+      "status": "NEEDS_FIXTURE",
       "tool": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.get_keys",
       "toolset": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools",
-      "unknown_args": [
-        "curve_table",
-        "row_name"
-      ],
       "writes": false
     },
     {

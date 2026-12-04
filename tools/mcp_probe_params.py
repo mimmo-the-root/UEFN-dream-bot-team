@@ -279,9 +279,16 @@ def load_registry(path=None):
 def merge_registry(safe, registry):
     """Safe fixtures with the registry paths on top (a real path beats the offline placeholder)."""
     merged = dict(safe or {})
-    by_arg = dict(merged.get("by_arg") or {})
-    by_arg.update(registry or {})
+    registry = registry or {}
+    # names listed in placeholder_args carry an invented offline value (a path that does not exist): without a real path
+    # from the registry they are dropped, so the argument becomes NEEDS_FIXTURE instead of a call known to be invalid
+    fake = set(merged.get("placeholder_args") or []) - set(registry)
+    by_arg = {k: v for k, v in (merged.get("by_arg") or {}).items() if k not in fake}
+    by_arg.update(registry)
     merged["by_arg"] = by_arg
+    if isinstance(merged.get("by_tool"), dict):
+        merged["by_tool"] = {tool: {k: v for k, v in values.items() if k not in fake} if isinstance(values, dict) else values
+                             for tool, values in merged["by_tool"].items()}
     return merged
 
 

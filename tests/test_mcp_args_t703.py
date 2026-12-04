@@ -344,5 +344,86 @@ class Change5GuardReadOnly(unittest.TestCase):
         self.assertEqual(missed, [], "read tools the guard still treats as writes")
 
 
+class Change6Regenerate(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp, cls.rows = build_to_tmp()
+        cls.live = {tool["name"]: tool for tool in json.loads(LIVE.read_text(encoding="utf-8"))}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_c6_committed_waves_and_readme_equal_a_fresh_build(self):
+        for name in ("wave-1.json", "wave-2.json", "wave-3.json", "wave-4.json", "README.md"):
+            fresh = (Path(self.tmp.name) / name).read_text(encoding="utf-8")
+            committed = (ROOT / "data" / "mcp-battery" / name).read_text(encoding="utf-8")
+            self.assertEqual(fresh.splitlines(), committed.splitlines(), name)
+
+    def test_c6_counts_per_wave_add_up(self):
+        counts = B.wave_counts(self.rows)
+        self.assertEqual(sorted(counts), [1, 2, 3, 4])
+        for wave, count in counts.items():
+            in_wave = [row for row in self.rows if row["id"].startswith("w%d-" % wave)]
+            self.assertEqual(count["total"], len(in_wave))
+            self.assertEqual(count["real_args"] + count["no_args_needed"] + count["needs_fixture"] + count["skipped"], len(in_wave))
+        self.assertEqual(counts[4]["skipped"], counts[4]["total"])
+        self.assertEqual(sum(c["total"] for c in counts.values()), 858)
+        readme = (ROOT / "data" / "mcp-battery" / "README.md").read_text(encoding="utf-8")
+        self.assertIn("NEEDS_FIXTURE", readme)
+        self.assertIn("real arguments", readme)
+
+    def test_c6_validator_passes_on_the_committed_manifests(self):
+        import validate_mcp_battery as V
+        self.assertEqual(V.validate(ROOT), [])
+
+    def test_c6_every_non_golden_row_matches_the_live_schema(self):
+        bad = []
+        for row in self.rows:
+            if row["arguments_source"] == "data/mcp-golden.json":
+                continue
+            schema = self.live[row["tool"]]["inputSchema"]
+            props, required = set(schema.get("properties") or {}), set(schema.get("required") or [])
+            if not set(row["arguments"]) <= props or not required <= set(row["arguments"]):
+                bad.append((row["tool"], sorted(set(row["arguments"]) - props), sorted(required - set(row["arguments"]))))
+        self.assertEqual(bad, [])
+
+    def test_c6_recorded_arguments_that_do_not_fit_the_live_schema_are_replaced(self):
+        row = next(r for r in self.rows if r["tool"] == "MVVMToolset.MVVMToolset.GetWidgetViewConfig")
+        self.assertTrue(row["arguments_source"].startswith("inputSchema"))
+        self.assertEqual(row["dropped_args"], ["outConfiguration"])
+        keys = next(r for r in self.rows if r["tool"].endswith("SequencerKeyframingTools.get_keys"))
+        self.assertNotIn("curve_table", keys["arguments"])
+        self.assertIn("section", keys["arguments"])
+
+    def test_c6_invented_probe_path_is_not_sent_as_a_real_data_table(self):
+        rows = [r for r in self.rows if r["tool"].startswith("EditorToolset.DataTableToolset.") and "dataTable" in r["arguments"]]
+        self.assertGreaterEqual(len(rows), 7)
+        for row in rows:
+            self.assertNotIn("DT_Probe", json.dumps(row["arguments"]), row["tool"])
+            self.assertIn("dataTable", row["needs_fixture"], row["tool"])
+
+    def test_c6_registry_path_beats_the_placeholder(self):
+        safe = P.merge_registry({"by_arg": {"dataTable": {"refPath": "/Engine/DataTables/DT_Probe.DT_Probe"}},
+                                 "placeholder_args": ["dataTable"]}, {"dataTable": "/Game/Real/DT.DT"})
+        self.assertEqual(safe["by_arg"]["dataTable"], "/Game/Real/DT.DT")
+        offline = P.merge_registry({"by_arg": {"dataTable": {"refPath": "/Engine/x.x"}, "name": "Cube"},
+                                    "by_tool": {"T/Get": {"dataTable": {"refPath": "/Engine/x.x"}, "name": "Cube"}},
+                                    "placeholder_args": ["dataTable"]}, {})
+        self.assertEqual(offline["by_arg"], {"name": "Cube"})
+        self.assertEqual(offline["by_tool"], {"T/Get": {"name": "Cube"}})
+
+    def test_c6_no_required_reference_object_is_sent_as_an_empty_object(self):
+        for row in self.rows:
+            if row["arguments_source"] != "inputSchema":
+                continue
+            specs = P.arg_specs(self.live[row["tool"]]["inputSchema"])
+            for name, value in row["arguments"].items():
+                if P.is_ref(specs[name]):
+                    self.assertIn("refPath", value, row["tool"])
+                    if not value["refPath"]:
+                        self.assertIn(name, row["needs_fixture"], row["tool"])
+
+
 if __name__ == "__main__":
     unittest.main()

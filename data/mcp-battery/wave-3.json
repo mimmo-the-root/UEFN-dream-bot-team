@@ -12,7 +12,7 @@
         "logCategory": "LogTemp",
         "verbosity": "Log"
       },
-      "arguments_source": "recipes.json (recorded arguments, renamed to the live names)",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "scratch",
       "expected_shape": {
         "error_free": true,
@@ -539,7 +539,7 @@
       "alias": "EditorToolset/AddRows",
       "args": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         },
         "rowNames": [
           "Row_1"
@@ -547,7 +547,7 @@
       },
       "arguments": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         },
         "rowNames": [
           "Row_1"
@@ -568,11 +568,15 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w3-012",
+      "needs_fixture": [
+        "dataTable"
+      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddRows",
       "scratch_level": true,
       "staged_fixture_first": true,
+      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -1186,8 +1190,11 @@
         "assetName": "W_T180_Probe",
         "folderPath": "/Engine/BasicShapes"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "write",
+      "dropped_args": [
+        "parent"
+      ],
       "expected_shape": {
         "error_free": true,
         "read_back_matches_staged_fixture": true,
@@ -1786,7 +1793,7 @@
         "newPath": "{lab_mount}/Assets_X/DT_X_copy",
         "path": "{lab_mount}/Assets_X/DT_X"
       },
-      "arguments_source": "recipes.json (recorded arguments, renamed to the live names)",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2529,7 +2536,7 @@
           "refPath": "{material}"
         }
       },
-      "arguments_source": "recipes.json (recorded arguments, renamed to the live names)",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2935,7 +2942,7 @@
       "alias": "EditorToolset/RemoveRows",
       "args": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         },
         "rowNames": [
           "Row_1"
@@ -2943,7 +2950,7 @@
       },
       "arguments": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         },
         "rowNames": [
           "Row_1"
@@ -2964,11 +2971,15 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w3-066",
+      "needs_fixture": [
+        "dataTable"
+      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RemoveRows",
       "scratch_level": true,
       "staged_fixture_first": true,
+      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -3264,13 +3275,13 @@
       "alias": "EditorToolset/RenameRows",
       "args": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         },
         "renames": {}
       },
       "arguments": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         },
         "renames": {}
       },
@@ -3289,11 +3300,15 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w3-073",
+      "needs_fixture": [
+        "dataTable"
+      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RenameRows",
       "scratch_level": true,
       "staged_fixture_first": true,
+      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -3845,14 +3860,13 @@
     },
     {
       "alias": "EditorToolset/SetCameraTransform",
-      "args": {
-        "transform": "{camera}"
-      },
-      "arguments": {
-        "transform": "{camera}"
-      },
-      "arguments_source": "recipes.json (recorded arguments)",
+      "args": {},
+      "arguments": {},
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "scratch",
+      "dropped_args": [
+        "transform"
+      ],
       "expected_shape": {
         "error_free": true,
         "read_back_matches_staged_fixture": true,
@@ -3880,9 +3894,6 @@
       },
       "tool": "EditorToolset.EditorAppToolset.SetCameraTransform",
       "toolset": "EditorToolset.EditorAppToolset",
-      "unknown_args": [
-        "transform"
-      ],
       "writes": true
     },
     {
@@ -4842,13 +4853,13 @@
       "alias": "EditorToolset/SetRows",
       "args": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         },
         "values": ""
       },
       "arguments": {
         "dataTable": {
-          "refPath": "/Engine/DataTables/DT_Probe.DT_Probe"
+          "refPath": ""
         },
         "values": ""
       },
@@ -4867,11 +4878,15 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w3-107",
+      "needs_fixture": [
+        "dataTable"
+      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetRows",
       "scratch_level": true,
       "staged_fixture_first": true,
+      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",

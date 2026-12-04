@@ -122,6 +122,30 @@ def rename_args(args, props):
     return out, renamed, unknown
 
 
+def reconcile(key, live_tool, args, source, safe):
+    """Recorded (probe or recipe) arguments against the live inputSchema of one tool.
+
+    Old names are renamed to the live ones (rename_args). A name that still has no live property means the record is for an
+    older or another tool: the arguments are rebuilt from the schema and the dropped names are listed. Required arguments the
+    record does not have are filled from the schema. Returns (args, source, needs_fixture, renamed, dropped)."""
+    schema = live_tool.get("inputSchema") or {}
+    args, renamed, dropped = rename_args(args, schema.get("properties"))
+    if dropped:
+        args, needs = schema_args(key, live_tool, safe)
+        return args, "inputSchema (recorded arguments did not fit the live schema)", needs, {}, dropped
+    if renamed:
+        source += ", renamed to the live names"
+    missing = [name for name in (schema.get("required") or []) if name not in args]
+    needs = []
+    if missing:
+        built, built_needs = schema_args(key, live_tool, safe)
+        for name in missing:
+            args[name] = built[name]
+        needs = [name for name in built_needs if name in missing]
+        source += ", missing required arguments filled from the live schema"
+    return args, source, needs, renamed, []
+
+
 def schema_args(key, live_tool, safe):
     """Required arguments of one live tool, built from its inputSchema through mcp_probe_params."""
     specs = Probe.arg_specs(live_tool.get("inputSchema") or {})
@@ -207,6 +231,24 @@ def expected_shape(key, recipe, golden, wave):
     return shape
 
 
+def wave_counts(rows):
+    """Per wave: calls with real arguments, calls that need no argument, NEEDS_FIXTURE (not sent) and skipped (wave 4, never run)."""
+    counts = {wave: {"total": 0, "real_args": 0, "no_args_needed": 0, "needs_fixture": 0, "skipped": 0} for wave in range(1, 5)}
+    for row in rows:
+        wave = int(row["id"][1])
+        slot = counts[wave]
+        slot["total"] += 1
+        if row.get("not_run"):
+            slot["skipped"] += 1
+        elif row.get("needs_fixture"):
+            slot["needs_fixture"] += 1
+        elif row["arguments"]:
+            slot["real_args"] += 1
+        else:
+            slot["no_args_needed"] += 1
+    return counts
+
+
 def build(out=None, live_path=None, registry_path=None):
     out = Path(out) if out else OUT
     live = load_live(live_path or LIVE_TOOLS)
@@ -258,17 +300,13 @@ def build(out=None, live_path=None, registry_path=None):
         elif isinstance(call.get("arguments"), dict) and call["arguments"]:
             args = dict(call["arguments"])
             source = "tools/mcp_probe_params.py"
+            if live_tool:
+                args, source, needs, renamed, unknown = reconcile(key, live_tool, args, source, safe)
         elif isinstance(recipe, dict) and isinstance(recipe.get("args"), dict):
             args = dict(recipe["args"])
             source = "recipes.json (recorded arguments)"
             if live_tool:
-                args, renamed, unknown = rename_args(args, (live_tool.get("inputSchema") or {}).get("properties"))
-                if renamed:
-                    source = "recipes.json (recorded arguments, renamed to the live names)"
-                if unknown and len(live.get(key, ())) > 1:
-                    # the recipe was recorded for another tool of the same key: use this tool's own schema
-                    args, needs = schema_args(key, live_tool, safe)
-                    source, renamed, unknown = "inputSchema", {}, []
+                args, source, needs, renamed, unknown = reconcile(key, live_tool, args, source, safe)
         elif live_tool:
             args, needs = schema_args(key, live_tool, safe)
             source = "inputSchema"
@@ -333,7 +371,7 @@ def build(out=None, live_path=None, registry_path=None):
         if renamed:
             row["renamed_args"] = renamed
         if unknown:
-            row["unknown_args"] = unknown
+            row["dropped_args"] = unknown
         if needs:
             row["needs_fixture"] = needs
             row["status"] = "NEEDS_FIXTURE"
@@ -353,6 +391,7 @@ def build(out=None, live_path=None, registry_path=None):
         else:
             row["not_run"] = False
         waves[wave].append(row)
+    counts = wave_counts([row for wave in range(1, 5) for row in waves[wave]])
     out.mkdir(parents=True, exist_ok=True)
     for wave in range(1, 5):
         manifest = {
@@ -366,7 +405,7 @@ def build(out=None, live_path=None, registry_path=None):
     lines = [
         "# MCP battery manifests",
         "",
-        "Offline fixtures for the four waves. Built from data/mcp-tool-class.json (807 tools), the 2026-11-26 read-only battery, mcp-known-tools.json, recipes.json, data/mcp-golden.json, tools/mcp_probe_params.py output, docs/MCP-OPEN-TESTS.md, BUGS.md and DEEP-TESTS.md (parsed from UEFN_MCP_DEEP_TESTS when supplied). No editor call was made.",
+        "Offline fixtures for the four waves. Built from data/mcp-tool-class.json (@KEYS@ keys, @LIVE@ live tools in tests/data/mcp_editor_tools.json), the 2026-11-26 read-only battery, mcp-known-tools.json, recipes.json, data/mcp-golden.json, tools/mcp_probe_params.py output, docs/MCP-OPEN-TESTS.md, BUGS.md and DEEP-TESTS.md (parsed from UEFN_MCP_DEEP_TESTS when supplied). No editor call was made.",
         "",
         "| Wave | Tools | What it does |",
         "|---|---:|---|",
@@ -375,18 +414,31 @@ def build(out=None, live_path=None, registry_path=None):
         lines.append("| %d | %d | %s |" % (wave, len(waves[wave]), WAVE_TITLES[wave]))
     lines += [
         "",
+        "Calls by argument state (one row per live tool; arguments built from the live inputSchema):",
+        "",
+        "| Wave | Tools | With real arguments | No argument needed | NEEDS_FIXTURE (not sent) | Skipped (never run) |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for wave in range(1, 5):
+        c = counts[wave]
+        lines.append("| %d | %d | %d | %d | %d | %d |" % (wave, c["total"], c["real_args"], c["no_args_needed"],
+                                                          c["needs_fixture"], c["skipped"]))
+    lines.append("| all | %d | %d | %d | %d | %d |" % tuple(sum(counts[w][k] for w in counts) for k in
+                                                       ("total", "real_args", "no_args_needed", "needs_fixture", "skipped")))
+    lines += [
+        "",
         "Fixed order: WAVE 1 broken or changed tools first; WAVE 2 new read-only tools, inquiry only; WAVE 3 modifying tools on a scratch level only; WAVE 4 dangerous or unknown tools, listed with a reason and NOT run. When a modifying or reading tool needs an asset or actor, WAVE 3 stages the fixture first, then tests the read, then removes it.",
         "",
-        "Every row carries tool, class, arguments, fixture_needs, expected_shape and reason. A WAVE 3 row also carries scratch_level, staged_fixture_first and explicit stage -> test -> read_back -> cleanup steps. A write row without cleanup is refused by tools/validate_mcp_battery.py. WAVE 4 rows carry not_run: true.",
+        "Every row carries tool (the full dotted live name), alias (the old short key Toolset/Tool), class, arguments, fixture_needs, expected_shape and reason. A WAVE 3 row also carries scratch_level, staged_fixture_first and explicit stage -> test -> read_back -> cleanup steps. A write row without cleanup is refused by tools/validate_mcp_battery.py. WAVE 4 rows carry not_run: true.",
         "",
-        "Arguments come from data/mcp-golden.json for golden tools, then from the recorded probes of tools/mcp_probe_params.py, then from recipes.json. Unrecorded schemas keep an empty object and say so in arguments_source: they must be probed before a live run. The golden set is never altered: validator checks its arguments and expected shape.",
+        "Arguments come from data/mcp-golden.json for golden tools, then from the recorded probes and recipes (renamed to the live names and checked against the live inputSchema; names that do not fit are dropped and listed in dropped_args), then from the live inputSchema through tools/mcp_probe_params.py (arguments_source says inputSchema). A reference object gets {refPath: path} from the fixture registry (data/mcp-fixture-registry.json) or tools/data/mcp_probe_fixtures/safe.json; with no real path the row says NEEDS_FIXTURE and the runner does not send it (status skipped, never counted as a rejection). The golden set is never altered: validator checks its arguments and expected shape.",
         "",
         "DEEP-TESTS.md rows marked rejected are treated as alive tools that only received made-up arguments, so they stay in WAVE 2 with a probe-first reason; only no_answer rows are broken and go to WAVE 1. No plan/telemetry/mcp-diff-*.json exists in this checkout, so 'schema hash changed in mcp-diff' is recorded only as a possible reason when another source actually marks the tool broken; no tool is put in WAVE 1 on a guessed diff.",
         "",
         "Run offline validation: `python tools/validate_mcp_battery.py`. Run one wave through the existing runner with `python tools/mcp_battery.py --manifest data/mcp-battery/wave-N.json --out DIR --runner FIXTURE.py` (add `--scratch-level` only for WAVE 3, never for WAVE 4).",
         "",
     ]
-    write_text(out / "README.md", "\n".join(lines))
+    write_text(out / "README.md", "\n".join(lines).replace("@KEYS@", str(len(classes))).replace("@LIVE@", str(len(entries))))
     return [len(waves[n]) for n in range(1, 5)]
 
 

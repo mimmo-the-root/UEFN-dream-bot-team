@@ -13,6 +13,7 @@
     "assetName": "W_T180_Probe",
     "verbosity": "Log"
   },
+  "placeholder_args": ["dataTable"],
   "by_tool": {
     "EditorToolset/GetDataTableRows": {
       "dataTable": {"refPath": "/Engine/DataTables/DT_Probe.DT_Probe"}
