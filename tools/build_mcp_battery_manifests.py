@@ -17,6 +17,8 @@ INDEX = ROOT / "plan" / "telemetry" / "mcp-battery-2026-11-26" / "_index.json"
 KNOWN = ROOT / "project-template" / "Claude" / "hooks" / "mcp-known-tools.json"
 RECIPES = ROOT / "user-level-skills" / "mcp-tool-contracts" / "references" / "areas" / "recipes.json"
 PROBE_RECIPES = ROOT / "tools" / "data" / "mcp_probe_recipes.generated.json"
+SAFE_FIXTURES = ROOT / "tools" / "data" / "mcp_probe_fixtures" / "safe.json"
+LIVE_TOOLS = ROOT / "tests" / "data" / "mcp_editor_tools.json"
 OPEN_TESTS = ROOT / "docs" / "MCP-OPEN-TESTS.md"
 BUGS = ROOT / "BUGS.md"
 WAVE_TITLES = {
@@ -68,6 +70,35 @@ def write_json(path, data):
 
 def read_text(path):
     return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def short_key(name):
+    """Class-file key of a live tool name: first segment / last segment (EditorToolset.ActorToolset.Diff -> EditorToolset/Diff)."""
+    parts = str(name or "").split(".")
+    return parts[0] + "/" + parts[-1] if len(parts) > 1 else str(name or "")
+
+
+def load_live(path):
+    """Live tool list (tools/list result): {short key: [tool, ...]} with the tools of one key sorted by full name."""
+    path = Path(path) if path else None
+    if not path or not path.is_file():
+        return {}
+    data = load_json(path)
+    tools = data if isinstance(data, list) else (data.get("tools") or data.get("result", {}).get("tools") or [])
+    by_key = {}
+    for tool in tools:
+        if isinstance(tool, dict) and tool.get("name"):
+            by_key.setdefault(short_key(tool["name"]), []).append(tool)
+    for items in by_key.values():
+        items.sort(key=lambda tool: tool["name"])
+    return by_key
+
+
+def schema_args(key, live_tool, safe):
+    """Required arguments of one live tool, built from its inputSchema through mcp_probe_params."""
+    specs = Probe.arg_specs(live_tool.get("inputSchema") or {})
+    args, _sources = Probe.build_call(key, specs, safe)
+    return args
 
 
 def norm_key(name):
@@ -148,7 +179,10 @@ def expected_shape(key, recipe, golden, wave):
     return shape
 
 
-def build():
+def build(out=None, live_path=None):
+    out = Path(out) if out else OUT
+    live = load_live(live_path or LIVE_TOOLS)
+    safe = load_json(SAFE_FIXTURES) if SAFE_FIXTURES.is_file() else {}
     class_data = load_json(DATA / "mcp-tool-class.json")
     classes = class_data["tools"]
     resolve = resolver(classes)
@@ -191,6 +225,9 @@ def build():
         elif isinstance(recipe, dict) and isinstance(recipe.get("args"), dict):
             args = dict(recipe["args"])
             source = "recipes.json (recorded arguments)"
+        elif live.get(key):
+            args = schema_args(key, live[key][0], safe)
+            source = "inputSchema"
         bad = (index_row.get("status") in BAD_STATUSES or known_status in BAD_STATUSES
                or bool((probe_info.get("fix") or {}) or (probe_info.get("unknown") or []))
                or isinstance(recipe, dict) and recipe.get("status") in ("unverified", "avoid", "not-working")
@@ -262,7 +299,7 @@ def build():
         else:
             row["not_run"] = False
         waves[wave].append(row)
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     for wave in range(1, 5):
         manifest = {
             "wave": wave,
@@ -271,7 +308,7 @@ def build():
             "count": len(waves[wave]),
             "tests": waves[wave],
         }
-        write_json(OUT / ("wave-%d.json" % wave), manifest)
+        write_json(out / ("wave-%d.json" % wave), manifest)
     lines = [
         "# MCP battery manifests",
         "",
@@ -295,7 +332,7 @@ def build():
         "Run offline validation: `python tools/validate_mcp_battery.py`. Run one wave through the existing runner with `python tools/mcp_battery.py --manifest data/mcp-battery/wave-N.json --out DIR --runner FIXTURE.py` (add `--scratch-level` only for WAVE 3, never for WAVE 4).",
         "",
     ]
-    write_text(OUT / "README.md", "\n".join(lines))
+    write_text(out / "README.md", "\n".join(lines))
     return [len(waves[n]) for n in range(1, 5)]
 
 
