@@ -154,6 +154,7 @@ PROVIDERS = {
 }
 UPSTREAM = os.environ.get("DREAM_ROUTER_UPSTREAM", "https://api.anthropic.com")
 FREE_TOKEN = "dream-router-local"
+PAID_PROVIDER_NAMES = {"claude-plan", "anthropic"}   # T-238: never called in free mode, whatever the catalog says
 MODES = ("auto", "plan", "free", "safe", "paid")  # paid (T-059) = stays in the path, forwards ONLY to the paid plan with the session login, never free models;
 # auto = my plan, then free models at the limit (same session); plan = plan only; free = free only;
 # safe (T-083) = the work goes to free models, only the auto-mode safety check goes to the plan (while it has credit), else a local verdict
@@ -1737,6 +1738,16 @@ def route(req):
         req = trim_history(req)
     chain = list(s.get("chain") or DEFAULT_SETTINGS["chain"])
     pin = pinned(req)
+    free_only = s.get("mode") in ("free", "safe") or not budget_allows_plan()   # T-238: free mode = ONLY free models, never a paid provider
+    if free_only:
+        paid_names = {n for n, pv in provs.items() if pv.get("paid") or n in PAID_PROVIDER_NAMES}
+        if pin and pin[0] in paid_names:
+            e = ProviderError("paid_refused", 403, "%s/%s refused: %s is a paid provider and the mode is free (free models only)" % (pin[0], pin[1], pin[0]))
+            log_error(pin[0], pin[1], e, req)
+            raise ProviderError("all_failed", 529, "paid provider refused in free mode: " + pin[0])
+        for n in [n for n in chain if n in paid_names]:
+            errors.append("%s: paid provider skipped (free mode)" % n)
+        chain = [n for n in chain if n not in paid_names]
     if pin:
         chain = [pin[0]]
 
@@ -1747,6 +1758,8 @@ def route(req):
         package_key = _get_package_key(req, {})
         if package_key:
             pinned_model = _get_pinned_model(package_key)
+            if pinned_model and free_only and pinned_model[0] in paid_names:
+                pinned_model = None   # T-238: a pin made on a paid provider never leaks into free mode
             if pinned_model:
                 chain = [pinned_model[0]]
                 req["_pinned_model"] = pinned_model
