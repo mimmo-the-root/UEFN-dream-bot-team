@@ -31,6 +31,11 @@ except ImportError:
     kit_config = None
 
 DEFAULT_PARALLEL = 3
+DEFAULT_QUEUE_DEPTH = 10
+WORKERS = ("cod", "opencode")
+EXECUTOR_RE = re.compile(r"\[(Cod|OpenCode|Claude|Owner)\]", re.I)
+OWNER_NEED_RE = re.compile(r"\[owner\]|needs? (?:the )?owner|ask(?:s|ing)? the owner", re.I)
+PERSONAL_RE = re.compile(r"[A-Za-z]:\\Users\\[^\\\s\"']+|/(?:Users|home)/[^/\s\"']+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
 LOG_CAP = 500
 STALE_MIN = 45
 CARRY_HOURS = 2
@@ -107,6 +112,82 @@ def max_parallel(lab):
     if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 6:
         return DEFAULT_PARALLEL
     return value
+
+
+def queue_depth(lab):
+    if kit_config is None:
+        return DEFAULT_QUEUE_DEPTH
+    try:
+        value = kit_config.get("agents.queue_depth", project_dir(lab), DEFAULT_QUEUE_DEPTH)
+    except (OSError, ValueError, TypeError):
+        return DEFAULT_QUEUE_DEPTH
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        return DEFAULT_QUEUE_DEPTH
+    return value
+
+
+def anonymize(text):
+    return PERSONAL_RE.sub("***anonymized***", str(text))
+
+
+def row_cells(row):
+    return [c.strip() for c in row["text"].strip().strip("|").split("|")]
+
+
+def slug(text):
+    words = re.findall(r"[a-z0-9]+", str(text).lower())
+    return "-".join(words[:5])[:40] or "task"
+
+
+def pick_worker(row, counts):
+    tag = ""
+    for cell in row_cells(row)[:2]:
+        m = EXECUTOR_RE.search(cell)
+        if m:
+            tag = m.group(1).lower()
+            break
+    if tag in WORKERS:
+        return tag
+    return sorted(WORKERS, key=lambda w: (counts.get(w, 0), w != "cod"))[0]
+
+
+def generated_package(num, row, worker):
+    cells = row_cells(row)
+    goal = anonymize(cells[1] if len(cells) > 1 else "task T-%d" % row["id"])
+    accept = anonymize(cells[3] if len(cells) > 3 else "")
+    do = "One goal: %s" % goal + (". Acceptance: %s" % accept if accept else "")
+    lines = [
+        "id: pkg-%d" % num,
+        "title: T-%03d %s" % (row["id"], goal[:100]),
+        "risk: low",
+        "needs_owner: no",
+        "needs_mcp: no",
+        "worker: %s" % worker,
+        "parallel: yes",
+        "approved: yes",
+        "after: ",
+        "do: %s" % do,
+        "report: max 3 lines: branch, sha, tests passed/total, what changed.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def update_queue_note(lab, counts, depth, missing, dry_run=False):
+    path = os.path.join(lab, "plan", "QUEUE-EMPTY.md")
+    short = ", ".join("%s %d/%d" % (w, counts.get(w, 0), depth) for w in WORKERS if counts.get(w, 0) < depth)
+    if missing:
+        line = ("queue empty: %s; missing %d startable package(s): no candidates left "
+                "(relay/later has no eligible package; every To do row already has a package or is owner/blocked)"
+                % (short, missing))
+    else:
+        line = "queue ok: %s (target %d per worker)" % (
+            ", ".join("%s %d/%d" % (w, counts.get(w, 0), depth) for w in WORKERS), depth)
+    if not os.path.isfile(path) and not missing:
+        return "", False
+    changed = not os.path.isfile(path) or read(path).strip() != line
+    if changed and not dry_run:
+        write(path, line + "\n")
+    return line, changed and not dry_run
 
 
 def artifact_ids(relay):
@@ -361,7 +442,7 @@ def ready_inbox_later(relay, worker, artifacts, open_ids):
     return count
 
 
-def refill_from_roadmap(lab, rows, active, limit, artifacts, dry_run=False):
+def refill_from_roadmap(lab, rows, active, limit, artifacts, dry_run=False, free=None):
     relay = os.path.join(lab, "relay")
     open_ids = {r["id"] for r in rows if r["status"].lower() in ("to do", "planned")}
     known_ids, names, top = set(), set(), 0
@@ -374,7 +455,8 @@ def refill_from_roadmap(lab, rows, active, limit, artifacts, dry_run=False):
             if num:
                 top = max(top, int(num.group(1)))
             names.add(name)
-    free = {w: max(0, limit - ready_inbox_later(relay, w, artifacts, open_ids)) for w in ("cod", "opencode")}
+    if free is None:
+        free = {w: max(0, limit - ready_inbox_later(relay, w, artifacts, open_ids)) for w in ("cod", "opencode")}
     created, skipped = [], []
     for rel in active_releases(rows, active):
         for row in rows:
@@ -650,18 +732,39 @@ def plan_run(lab, repo=None, now_ts=None, logline=None, dry_run=False):
     moved_out = {(s, f) for s, _, f in moves} | {(s, f) for s, _, f in carry_moves}
     active_now = [f for sub in ("inbox", "running") for f in pkg_files(os.path.join(relay, sub)) if (sub, f) not in moved_out]
     artifacts = artifact_ids(relay)
-    limit = max_parallel(lab)
-    # The queue limit is PER WORKER (owner 2026-11-25: a global limit left Cod idle while OpenCode held five packages).
+    depth = queue_depth(lab)
     where = {f: sub for sub in ("inbox", "running") for f in pkg_files(os.path.join(relay, sub))}
-    worker_of = lambda f: header(os.path.join(relay, where.get(f, "later"), f), "worker").lower()
+    worker_of = lambda f: header(os.path.join(relay, where.get(f, "inbox"), f), "worker").lower() or "cod"
     is_mcp = lambda f: header(os.path.join(relay, "later", f), "needs_mcp").lower() == "yes"
-    load = lambda w: sum(1 for x in active_now if worker_of(x) == w)
+
+    def startable(f, sub="inbox"):
+        if pkg_num(f) in artifacts or SKIP_RE.search(f) or is_out_of_time(f):
+            return False
+        t = tid(f)
+        if t in by_id and by_id[t]["status"].lower() not in ("to do", "planned"):
+            return False
+        p = os.path.join(relay, sub, f)
+        if header(p, "needs_owner").lower() == "yes" or "[owner]" in read(p).lower():
+            return False
+        if any(d not in artifacts for d in re.findall(r"\d+", header(p, "after"))):
+            return False
+        return True
+
+    loaded = {w: 0 for w in WORKERS}
+    for f in pkg_files(os.path.join(relay, "inbox")):
+        if ("inbox", f) in moved_out or not startable(f):
+            continue
+        w = worker_of(f)
+        if w in loaded:
+            loaded[w] += 1
 
     def candidate(f, any_release):
-        if ("later", f) in {(x, n) for x, _, n in carry_moves}:   # T-211: a package carried over this run stays in later
+        if ("later", f) in {(x, n) for x, _, n in carry_moves}:   # T-211: a carried-over package stays in later
+            return None
+        if pkg_num(f) in artifacts or SKIP_RE.search(f) or is_out_of_time(f):
             return None
         t = tid(f)
-        if t not in by_id or SKIP_RE.search(f):
+        if t not in by_id:
             return None
         r = by_id[t]
         p = os.path.join(relay, "later", f)
@@ -674,31 +777,56 @@ def plan_run(lab, repo=None, now_ts=None, logline=None, dry_run=False):
         return (is_mcp(f), rel_key(r["release"]) if any_release else (0,), r["idx"], f)
 
     later_files = pkg_files(os.path.join(relay, "later"))
-    for _, _, _, f in sorted(c for c in (candidate(f, False) for f in later_files) if c):
-        w = header(os.path.join(relay, "later", f), "worker").lower()
-        if load(w) >= limit:
-            continue
+    worker_later = lambda f: header(os.path.join(relay, "later", f), "worker").lower() or "cod"
+    promoted = set()
+
+    def promote(f):
+        w = worker_later(f)
+        if w not in loaded or loaded[w] >= depth:
+            return False
         moves.append(("later", "inbox", f))
         active_now.append(f)
-    # A worker with NOTHING in its queue pulls ahead from the next releases (non-MCP first, MCP only when nothing else is left),
-    # so no worker sits idle just because the active release has no package for it.
-    pulled = {f for _, _, f in moves}
-    for w in sorted({header(os.path.join(relay, "later", f), "worker").lower() for f in later_files}):
-        if load(w) > 0:
+        loaded[w] += 1
+        promoted.add(f)
+        return True
+
+    for _, _, _, f in sorted(c for c in (candidate(f, False) for f in later_files) if c):
+        promote(f)
+    for w in sorted(set(WORKERS) | {worker_later(f) for f in later_files}):
+        if loaded.get(w, 0) >= depth:
             continue
-        cands = sorted(c for c in (candidate(f, True) for f in later_files if f not in pulled and header(os.path.join(relay, "later", f), "worker").lower() == w) if c)
+        cands = sorted(c for c in (candidate(f, True) for f in later_files
+                                   if f not in promoted and worker_later(f) == w) if c)
         plain = [c for c in cands if not c[0]]
-        for _, _, _, f in (plain or cands):
-            if load(w) >= limit:
+        for _, _, _, f in plain + [c for c in cands if c[0]]:
+            if loaded.get(w, 0) >= depth:
                 break
-            moves.append(("later", "inbox", f))
-            active_now.append(f)
-    created, skipped = refill_from_roadmap(lab, rows, active, limit, artifacts, dry_run=dry_run)
+            promote(f)
+
+    skipped_result = [f for f in later_files if pkg_num(f) in artifacts]
+    free = {w: max(0, depth - loaded[w]) for w in WORKERS}
+    created, skipped = refill_from_roadmap(lab, rows, active, depth, artifacts, dry_run=dry_run, free=free)
     active_now.extend(c["name"] for c in created)
+    for c in created:
+        if c["worker"] in loaded:
+            loaded[c["worker"]] += 1
     if created and logline:
         logline("refill: created %s" % ", ".join("%s worker=%s T-%03d" % (c["name"], c["worker"], c["task_id"]) for c in created))
     if skipped and logline:
         logline("refill: %s" % "; ".join("skip: %s" % s for s in skipped))
+
+    missing = sum(max(0, depth - loaded[w]) for w in WORKERS)
+    note, note_written = update_queue_note(lab, loaded, depth, missing, dry_run=dry_run)
+    refill = ""
+    if promoted or created or skipped_result or note_written:
+        refill = ("refill reason=below target target=%d startable=%d/%d promoted_later=%d "
+                  "created_roadmap=%d skip_result=%d missing=%d" % (
+                      depth, loaded["cod"], loaded["opencode"], len(promoted), len(created),
+                      len(skipped_result), missing))
+        if logline:
+            logline(refill)
+    if note_written and logline:
+        logline("queue empty: note=plan/QUEUE-EMPTY.md %s" % note)
     counts = {"To do": 0, "Planned": 0, "In progress": 0, "Done": 0}
     for r in rows:
         for k in counts:
@@ -714,7 +842,7 @@ def plan_run(lab, repo=None, now_ts=None, logline=None, dry_run=False):
         ready = cand
     return {"active": active, "counts": counts, "moves": carry_moves + moves, "problems": problems,
             "ready": ready, "queue": [f for f in active_now], "carried": [m[2] for m in carry_moves],
-            "created": created, "skipped": skipped}
+            "refill": refill, "created": created, "skipped": skipped, "note_written": note_written}
 
 
 def run_integrate(args, lab):
@@ -909,7 +1037,7 @@ def _main_locked(args, lab, kit, repo, now, log, events, logline):
         p["active"] or "none", p["counts"]["To do"], p["counts"]["In progress"], p["counts"]["Done"],
         ",".join(p["queue"]) or "empty", ";".join("%s>%s:%s" % m for m in p["moves"]) or "nothing", integ,
         ";".join(p["problems"]) or "none", op_stall or "opencode poll fresh", "; ".join(events))
-    if p["moves"] or status_changed or ready_written or release_force or resume_changed:
+    if p["moves"] or p["created"] or p["note_written"] or status_changed or ready_written or release_force or resume_changed:
         append_log(log, summary, now, args.dry_run)
     print(body)
     return 0
