@@ -34,7 +34,9 @@
     "A release gate runs the suite before and after a cherry-pick, blocks a dropped test or a lowered baseline, che",
     "[maintenance] Refreshed the kit wiki and the token baseline after the installed skills grew; no version change",
     "[maintenance] Refreshed generated manual, kit stats and the token baseline after the installed skills grew; no",
-    "Evidence first: the gate reports EXPECTED / SAW / DEAD ENDS and blocks a repeated result, trusted run traces, "
+    "Evidence first: the gate reports EXPECTED / SAW / DEAD ENDS and blocks a repeated result, trusted run traces, ",
+    "The gate refuses inline code (python -c, node -e) and unsafe output paths on every OS; the console server and ",
+    "One model is pinned to each work package; the router can race two models and report the loser, and one tier ta"
    ]
   },
   "1.124.57": {

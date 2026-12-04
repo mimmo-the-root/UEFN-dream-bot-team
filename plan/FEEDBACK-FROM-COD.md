@@ -242,3 +242,5 @@ DECISION: pkg-494 is in relay/done (salvage done), 489/492/493 have merge commit
 - Run `git stash drop` for the 3 stashes listed
 - Remove `.par/` worktrees
 - Merge `r1/pkg-495-cleanup` into `release/stable-1.124.60`
+DECISION pkg-320: _tokcount.py was rewritten to take its transcript glob from argv or CLAUDE_TRANSCRIPTS_GLOB instead of a machine-specific path, and the two test files exist both in project-template/Claude/hooks (for parity) and in tests/ (for pytest and run_all) with kit-relative paths.
+DECISION pkg-320: `python -m pytest tests -k "telemetry or check_runs"` cannot collect because many older standalone tests call sys.exit() at import (pre-existing, e.g. test_architecture.py); the two ported tests run cleanly with pytest when named directly, which is the equivalent command used for acceptance.
