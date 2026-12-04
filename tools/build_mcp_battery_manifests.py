@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 import mcp_probe_params as Probe  # noqa: E402
+import mcp_tool_class as Class  # noqa: E402
 
 DATA = ROOT / "data"
 OUT = DATA / "mcp-battery"
@@ -233,11 +234,15 @@ def build(out=None, live_path=None, registry_path=None):
                      or (ROOT / "Claude" / "_spike" / "mcp-map-43" / "DEEP-TESTS.md"))
     deep_results = load_deep_results(deep_path)
     waves = {1: [], 2: [], 3: [], 4: []}
-    for key in sorted(classes):
-        kind = classes[key]
-        recipe = area_recipes.get(key)
-        golden = golden_recipes.get(key)
-        probe = probe_recipes.get(key) or {}
+    # one entry per live tool (key, live tool, first of its key); a key shared by several live tools keeps the
+    # recorded golden/probe/recipe data on the first one only, the others are built from their own inputSchema
+    entries = [(key, tool, number == 0) for key in sorted(live) for number, tool in enumerate(live[key])]
+    entries += [(key, None, True) for key in sorted(set(classes) - set(live))]
+    for key, live_tool, first in entries:
+        kind = classes.get(key) or Class.classify(key)
+        recipe = area_recipes.get(key) if first else None
+        golden = golden_recipes.get(key) if first else None
+        probe = (probe_recipes.get(key) or {}) if first else {}
         probe_info = probe.get("probe") or {}
         call = probe_info.get("call") or {}
         index_row = battery_rows.get(key) or {}
@@ -256,12 +261,16 @@ def build(out=None, live_path=None, registry_path=None):
         elif isinstance(recipe, dict) and isinstance(recipe.get("args"), dict):
             args = dict(recipe["args"])
             source = "recipes.json (recorded arguments)"
-            if live.get(key):
-                args, renamed, unknown = rename_args(args, (live[key][0].get("inputSchema") or {}).get("properties"))
+            if live_tool:
+                args, renamed, unknown = rename_args(args, (live_tool.get("inputSchema") or {}).get("properties"))
                 if renamed:
                     source = "recipes.json (recorded arguments, renamed to the live names)"
-        elif live.get(key):
-            args, needs = schema_args(key, live[key][0], safe)
+                if unknown and len(live.get(key, ())) > 1:
+                    # the recipe was recorded for another tool of the same key: use this tool's own schema
+                    args, needs = schema_args(key, live_tool, safe)
+                    source, renamed, unknown = "inputSchema", {}, []
+        elif live_tool:
+            args, needs = schema_args(key, live_tool, safe)
             source = "inputSchema"
         bad = (index_row.get("status") in BAD_STATUSES or known_status in BAD_STATUSES
                or bool((probe_info.get("fix") or {}) or (probe_info.get("unknown") or []))
@@ -275,7 +284,7 @@ def build(out=None, live_path=None, registry_path=None):
             wave = 3
             reason = ("%s class: modifies the scratch level or assets; stage, test, read back and remove"
                       % kind)
-        elif key in golden_recipes:
+        elif golden is not None:
             wave = 2
             reason = "golden set standing check: read-only inquiry, re-run at the end of the battery"
         elif bad:
@@ -305,10 +314,13 @@ def build(out=None, live_path=None, registry_path=None):
                 reason = "read-only inquiry: alive but never called with valid arguments; probe before the query"
             else:
                 reason = "read-only inquiry: listed/get/find/describe/query, no recorded failure or change"
+        full = live_tool["name"] if live_tool else key
         row = {
             "id": "w%d-%03d" % (wave, len(waves[wave]) + 1),
-            "tool": key,
-            "toolset": key.split("/", 1)[0],
+            "tool": full,
+            "alias": key,
+            "toolset": full.rsplit(".", 1)[0] if live_tool and "." in full else key.split("/", 1)[0],
+            "recipe": key,
             "class": kind,
             "arguments": args,
             "args": args,

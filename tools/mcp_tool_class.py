@@ -14,13 +14,15 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KNOWN = os.path.join(ROOT, "project-template", "Claude", "hooks", "mcp-known-tools.json")
 OUT = os.path.join(ROOT, "data", "mcp-tool-class.json")
+LIVE_OUT = os.path.join(ROOT, "data", "mcp-tool-class.live.json")
+LIVE_TOOLS = os.path.join(ROOT, "tests", "data", "mcp_editor_tools.json")
 READ = {"get", "list", "find", "search", "describe", "query", "read", "count", "is", "has", "can", "exists", "check", "validate",
         "diff", "grep", "filetree", "file", "trace", "sample", "screen", "world", "info", "uenum"}
 DANGER_VERB = {"delete", "destroy", "replace", "exit", "execute", "checkin", "recover", "sync", "install", "push", "move", "fixup"}
 # exact overrides on the lower-case tool name (no toolset), highest priority
 DANGER = {"setprojectrevisioncontrolprovider", "openprojectfromrevisioncontrol", "removefromscene", "enablepythonformainproject",
           "execute_python", "execute_tool_script", "remove_all_bindings", "remove_invalid_bindings", "fixupredirectors",
-          "pushchanges", "startsession", "stopsession", "startgame", "stopgame"}
+          "pushchanges", "startsession", "stopsession", "startgame", "stopgame", "checkin"}
 SCRATCH_VERB = {"select", "focus", "expand", "collapse", "show", "hide", "frame", "clear", "open", "close", "play", "pause",
                 "acquire", "release", "reveal", "start", "stop", "take"}
 SCRATCH = {"setcameratransform", "setshowflag", "setviewportviewmode", "setcontentbrowserpath", "setpivotlocation", "seteditormode",
@@ -70,16 +72,25 @@ def _tested():
         return set()
 
 
+def _live_delta(path):
+    try:
+        d = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return [], []
+    return list(d.get("live_added") or []), list(d.get("live_removed") or [])
+
+
 def build(path=OUT):
     known = json.load(open(KNOWN, encoding="utf-8"))["tools"]
-    tools = {k: classify(k) for k in sorted(known)}
+    added, removed = _live_delta(path)
+    tools = {k: classify(k) for k in sorted((set(known) | set(added)) - set(removed))}
     ok = _tested()
     golden = sorted(k for k in tools if k in ok and words(k.partition("/")[2])[0] in STRICT_READ)
     if not golden and os.path.exists(path):
         golden = json.load(open(path, encoding="utf-8")).get("golden", [])
     out = {"count": len(tools), "classes": {c: sum(1 for x in tools.values() if x == c) for c in ("read", "scratch", "write", "dangerous")},
            "legend": "read=only looks (runs unattended); scratch=throw-away editor state; write=changes map/assets; dangerous=deletes/replaces/moves/runs code/revision control. Class comes from the tool name; an unknown verb defaults to write, never to read. golden=tools the kit's unattended map test ran and answered ok (read-only verbs only).",
-           "golden": golden, "tools": tools}
+           "golden": golden, "tools": tools, "live_added": added, "live_removed": removed}
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=1)
@@ -92,8 +103,10 @@ def check(path=OUT):
     known = json.load(open(KNOWN, encoding="utf-8"))["tools"]
     t = d["tools"]
     errs = []
-    if set(t) != set(known):
-        errs.append("tool list differs from known tools: %d missing, %d extra" % (len(set(known) - set(t)), len(set(t) - set(known))))
+    # the known-tools list is the 42.x/43.00 base; live_added / live_removed record the live tools list changes (T-703)
+    expected = (set(known) | set(d.get("live_added") or [])) - set(d.get("live_removed") or [])
+    if set(t) != expected:
+        errs.append("tool list differs from known tools: %d missing, %d extra" % (len(expected - set(t)), len(set(t) - expected)))
     bad = [k for k, c in t.items() if c not in ("read", "scratch", "write", "dangerous")]
     if bad:
         errs.append("unclassed: %s" % bad[:5])
@@ -105,8 +118,40 @@ def check(path=OUT):
     return errs, d
 
 
+def build_live(live_path=LIVE_TOOLS, out=LIVE_OUT, class_path=OUT):
+    """Class proposal keyed by the FULL dotted live tool name (EditorToolset.ActorToolset.Diff): one entry per live tool.
+    A short key shared by several live tools is listed under `collisions`. The class is the class of the short key."""
+    data = json.load(open(live_path, encoding="utf-8"))
+    names = sorted(t["name"] for t in (data if isinstance(data, list) else data.get("tools") or []))
+    classes = json.load(open(class_path, encoding="utf-8"))["tools"]
+
+    def short(name):
+        parts = name.split(".")
+        return parts[0] + "/" + parts[-1] if len(parts) > 1 else name
+
+    tools = {n: classes.get(short(n)) or classify(short(n)) for n in names}
+    shared = {}
+    for n in names:
+        shared.setdefault(short(n), []).append(n)
+    out_data = {"count": len(tools),
+                "classes": {c: sum(1 for x in tools.values() if x == c) for c in ("read", "scratch", "write", "dangerous")},
+                "legend": "one entry per live tool, keyed by the full dotted name; the class is the class of the short key Toolset/Tool in mcp-tool-class.json",
+                "collisions": {k: v for k, v in sorted(shared.items()) if len(v) > 1},
+                "tools": tools}
+    if out:
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(out_data, f, indent=1)
+            f.write("\n")
+    return out_data
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
+    if cmd == "live":
+        d = build_live()
+        print("live %d tools %s, %d shared keys" % (d["count"], d["classes"], len(d["collisions"])))
+        return 0
     if cmd == "build":
         d = build()
         print("built %d tools %s golden %d" % (d["count"], d["classes"], len(d["golden"])))

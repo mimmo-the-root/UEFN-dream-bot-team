@@ -60,6 +60,8 @@ def load_manifest(path):
             toolset, tool = tool.split("/", 1)
         elif not tool:
             tool = str(item.get("name") or "")
+        if toolset and tool.startswith(toolset + "."):  # full dotted live name: EditorToolset.ActorToolset.Diff
+            tool = tool[len(toolset) + 1:]
         key = (toolset + "/" + tool) if toolset else tool
         if not key.strip("/"):
             raise ValueError("test %d has no tool" % index)

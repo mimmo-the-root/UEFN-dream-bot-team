@@ -43,11 +43,14 @@ class Tests(unittest.TestCase):
     def test_valid_manifests_cover_every_tool_once(self):
         self.assertEqual(self.problems(), [])
         seen = []
+        aliases = set()
         for number in range(1, 5):
             data, _ = self.wave(number)
             seen.extend(row["tool"] for row in data["tests"])
-        self.assertEqual(len(seen), 807)
-        self.assertEqual(len(set(seen)), 807)
+            aliases.update(row["alias"] for row in data["tests"])
+        self.assertEqual(len(seen), 858)  # one row per live tool, keyed by the full dotted name
+        self.assertEqual(len(set(seen)), 858)
+        self.assertEqual(len(aliases), 839)  # every short key still has at least one row
 
     def test_duplicate_tool_fails(self):
         data, path = self.wave(2)
@@ -77,7 +80,7 @@ class Tests(unittest.TestCase):
         golden = json.loads((self.root / "data" / "mcp-golden.json").read_text(encoding="utf-8"))["recipes"]
         resolve = V.resolver(classes)
         golden_tools = {resolve(recipe["recipe"]) for recipe in golden}
-        row = next(row for row in data["tests"] if row["tool"] in golden_tools)
+        row = next(row for row in data["tests"] if row["alias"] in golden_tools)
         row["arguments"] = {"changed": "by hand"}
         row["args"] = {"changed": "by hand"}
         self.save(path, data)
@@ -85,10 +88,38 @@ class Tests(unittest.TestCase):
 
     def test_tool_in_no_wave_fails(self):
         data, path = self.wave(4)
-        removed = data["tests"].pop()
+        counts = {}
+        for number in range(1, 5):
+            for row in self.wave(number)[0]["tests"]:
+                counts[row["alias"]] = counts.get(row["alias"], 0) + 1
+        index = max(i for i, row in enumerate(data["tests"]) if counts[row["alias"]] == 1)
+        removed = data["tests"].pop(index)
+        data["count"] = len(data["tests"])
         self.save(path, data)
         problems = self.problems()
-        self.assertTrue(any("%s is in no wave" % removed["tool"] in p for p in problems))
+        self.assertTrue(any("%s is in no wave" % removed["alias"] in p for p in problems))
+
+    def test_missing_row_of_a_shared_key_is_reported_as_a_live_tool_without_row(self):
+        (self.root / "tests" / "data").mkdir(parents=True)
+        shutil.copyfile(ROOT / "tests" / "data" / "mcp_editor_tools.json",
+                        self.root / "tests" / "data" / "mcp_editor_tools.json")
+        counts = {}
+        for number in range(1, 5):
+            for row in self.wave(number)[0]["tests"]:
+                counts[row["alias"]] = counts.get(row["alias"], 0) + 1
+        found = None
+        for number in range(1, 5):
+            data, path = self.wave(number)
+            for i, row in enumerate(data["tests"]):
+                if counts[row["alias"]] > 1:
+                    found = (data, path, data["tests"].pop(i))
+                    break
+            if found:
+                break
+        data, path, removed = found
+        data["count"] = len(data["tests"])
+        self.save(path, data)
+        self.assertTrue(any("%s is a live tool with no row" % removed["tool"] in p for p in self.problems()))
 
 
 if __name__ == "__main__":

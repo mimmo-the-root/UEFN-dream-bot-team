@@ -4,10 +4,10 @@ Offline fixtures for the four waves. Built from data/mcp-tool-class.json (807 to
 
 | Wave | Tools | What it does |
 |---|---:|---|
-| 1 | 76 | Broken or changed tools (failed earlier runs, renamed/retyped arguments, schema changed, open items) |
-| 2 | 282 | New tools, inquiry only (read-only list/get/find/describe/query) |
-| 3 | 411 | Modifying tools on a scratch level, stage then test then read-back then cleanup |
-| 4 | 38 | Left over (dangerous or unknown class): listed with a reason, never run |
+| 1 | 72 | Broken or changed tools (failed earlier runs, renamed/retyped arguments, schema changed, open items) |
+| 2 | 316 | New tools, inquiry only (read-only list/get/find/describe/query) |
+| 3 | 425 | Modifying tools on a scratch level, stage then test then read-back then cleanup |
+| 4 | 45 | Left over (dangerous or unknown class): listed with a reason, never run |
 
 Fixed order: WAVE 1 broken or changed tools first; WAVE 2 new read-only tools, inquiry only; WAVE 3 modifying tools on a scratch level only; WAVE 4 dangerous or unknown tools, listed with a reason and NOT run. When a modifying or reading tool needs an asset or actor, WAVE 3 stages the fixture first, then tests the read, then removes it.
 

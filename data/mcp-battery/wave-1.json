@@ -1,11 +1,20 @@
 {
-  "count": 76,
+  "count": 72,
   "order": "WAVE 1 -> WAVE 2 -> WAVE 3 -> WAVE 4; stage before read-back for fixture-dependent tools",
   "tests": [
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "EditorToolset/GetAlphaStops",
+      "args": {
+        "gradient": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "gradient": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -19,13 +28,19 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-001",
+      "needs_fixture": [
+        "gradient"
+      ],
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "EditorToolset/GetAlphaStops",
-      "toolset": "EditorToolset",
+      "recipe": "EditorToolset/GetAlphaStops",
+      "status": "NEEDS_FIXTURE",
+      "tool": "EditorToolset.CurveAtlasToolset.GetAlphaStops",
+      "toolset": "EditorToolset.CurveAtlasToolset",
       "writes": false
     },
     {
+      "alias": "EditorToolset/GetAssetClass",
       "args": {
         "assetPath": "/Engine/BasicShapes/Cube"
       },
@@ -48,11 +63,13 @@
       "id": "w1-002",
       "not_run": false,
       "reason": "broken or changed: renamed or retyped arguments from tools/mcp_probe_params.py",
-      "tool": "EditorToolset/GetAssetClass",
-      "toolset": "EditorToolset",
+      "recipe": "EditorToolset/GetAssetClass",
+      "tool": "EditorToolset.AssetToolset.GetAssetClass",
+      "toolset": "EditorToolset.AssetToolset",
       "writes": false
     },
     {
+      "alias": "EditorToolset/GetAssetTags",
       "args": {
         "assetPath": "/Engine/BasicShapes/Cube"
       },
@@ -75,14 +92,24 @@
       "id": "w1-003",
       "not_run": false,
       "reason": "broken or changed: renamed or retyped arguments from tools/mcp_probe_params.py",
-      "tool": "EditorToolset/GetAssetTags",
-      "toolset": "EditorToolset",
+      "recipe": "EditorToolset/GetAssetTags",
+      "tool": "EditorToolset.AssetToolset.GetAssetTags",
+      "toolset": "EditorToolset.AssetToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "EditorToolset/GetCollisionComplexity",
+      "args": {
+        "mesh": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "mesh": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -96,16 +123,30 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-004",
+      "needs_fixture": [
+        "mesh"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status refused",
-      "tool": "EditorToolset/GetCollisionComplexity",
-      "toolset": "EditorToolset",
+      "recipe": "EditorToolset/GetCollisionComplexity",
+      "status": "NEEDS_FIXTURE",
+      "tool": "EditorToolset.StaticMeshToolset.GetCollisionComplexity",
+      "toolset": "EditorToolset.StaticMeshToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "EditorToolset/GetColorStops",
+      "args": {
+        "gradient": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "gradient": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -119,16 +160,22 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-005",
+      "needs_fixture": [
+        "gradient"
+      ],
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "EditorToolset/GetColorStops",
-      "toolset": "EditorToolset",
+      "recipe": "EditorToolset/GetColorStops",
+      "status": "NEEDS_FIXTURE",
+      "tool": "EditorToolset.CurveAtlasToolset.GetColorStops",
+      "toolset": "EditorToolset.CurveAtlasToolset",
       "writes": false
     },
     {
+      "alias": "EditorToolset/GetCurrentLevel",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -144,11 +191,13 @@
       "id": "w1-006",
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "EditorToolset/GetCurrentLevel",
-      "toolset": "EditorToolset",
+      "recipe": "EditorToolset/GetCurrentLevel",
+      "tool": "EditorToolset.LevelToolset.GetCurrentLevel",
+      "toolset": "EditorToolset.LevelToolset",
       "writes": false
     },
     {
+      "alias": "EditorToolset/GetOpenAssets",
       "args": {},
       "arguments": {},
       "arguments_source": "recipes.json (recorded arguments)",
@@ -167,14 +216,24 @@
       "id": "w1-007",
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "EditorToolset/GetOpenAssets",
-      "toolset": "EditorToolset",
+      "recipe": "EditorToolset/GetOpenAssets",
+      "tool": "EditorToolset.EditorAppToolset.GetOpenAssets",
+      "toolset": "EditorToolset.EditorAppToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "EditorToolset/GetQualityLevelMinLod",
+      "args": {
+        "mesh": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "mesh": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -188,16 +247,30 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-008",
+      "needs_fixture": [
+        "mesh"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "EditorToolset/GetQualityLevelMinLod",
-      "toolset": "EditorToolset",
+      "recipe": "EditorToolset/GetQualityLevelMinLod",
+      "status": "NEEDS_FIXTURE",
+      "tool": "EditorToolset.StaticMeshToolset.GetQualityLevelMinLod",
+      "toolset": "EditorToolset.StaticMeshToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "EditorToolset/GetQualityLevelMinLodDefault",
+      "args": {
+        "mesh": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "mesh": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -211,16 +284,30 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-009",
+      "needs_fixture": [
+        "mesh"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "EditorToolset/GetQualityLevelMinLodDefault",
-      "toolset": "EditorToolset",
+      "recipe": "EditorToolset/GetQualityLevelMinLodDefault",
+      "status": "NEEDS_FIXTURE",
+      "tool": "EditorToolset.StaticMeshToolset.GetQualityLevelMinLodDefault",
+      "toolset": "EditorToolset.StaticMeshToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "EditorToolset/IsNaniteMesh",
+      "args": {
+        "mesh": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "mesh": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -234,16 +321,22 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-010",
+      "needs_fixture": [
+        "mesh"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "EditorToolset/IsNaniteMesh",
-      "toolset": "EditorToolset",
+      "recipe": "EditorToolset/IsNaniteMesh",
+      "status": "NEEDS_FIXTURE",
+      "tool": "EditorToolset.StaticMeshToolset.IsNaniteMesh",
+      "toolset": "EditorToolset.StaticMeshToolset",
       "writes": false
     },
     {
+      "alias": "FortGameplayToolset/GetLocalPlayerState",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -256,14 +349,20 @@
       "id": "w1-011",
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "FortGameplayToolset/GetLocalPlayerState",
-      "toolset": "FortGameplayToolset",
+      "recipe": "FortGameplayToolset/GetLocalPlayerState",
+      "tool": "FortGameplayToolset.FortPlayerToolset.GetLocalPlayerState",
+      "toolset": "FortGameplayToolset.FortPlayerToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "InsightsToolset/CanCapture",
+      "args": {
+        "instanceId": ""
+      },
+      "arguments": {
+        "instanceId": ""
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -276,14 +375,20 @@
       "id": "w1-012",
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "InsightsToolset/CanCapture",
-      "toolset": "InsightsToolset",
+      "recipe": "InsightsToolset/CanCapture",
+      "tool": "InsightsToolset.TimingProfilerToolset.CanCapture",
+      "toolset": "InsightsToolset.TimingProfilerToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "InsightsToolset/CanSnapshot",
+      "args": {
+        "instanceId": ""
+      },
+      "arguments": {
+        "instanceId": ""
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -296,14 +401,20 @@
       "id": "w1-013",
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "InsightsToolset/CanSnapshot",
-      "toolset": "InsightsToolset",
+      "recipe": "InsightsToolset/CanSnapshot",
+      "tool": "InsightsToolset.MemorySnapshotToolset.CanSnapshot",
+      "toolset": "InsightsToolset.MemorySnapshotToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "InsightsToolset/GetCaptureStatus",
+      "args": {
+        "instanceId": ""
+      },
+      "arguments": {
+        "instanceId": ""
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -316,14 +427,20 @@
       "id": "w1-014",
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "InsightsToolset/GetCaptureStatus",
-      "toolset": "InsightsToolset",
+      "recipe": "InsightsToolset/GetCaptureStatus",
+      "tool": "InsightsToolset.TimingProfilerToolset.GetCaptureStatus",
+      "toolset": "InsightsToolset.TimingProfilerToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "InsightsToolset/GetRecordedChannels",
+      "args": {
+        "kind": "None"
+      },
+      "arguments": {
+        "kind": "None"
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -336,14 +453,16 @@
       "id": "w1-015",
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "InsightsToolset/GetRecordedChannels",
-      "toolset": "InsightsToolset",
+      "recipe": "InsightsToolset/GetRecordedChannels",
+      "tool": "InsightsToolset.TimingProfilerToolset.GetRecordedChannels",
+      "toolset": "InsightsToolset.TimingProfilerToolset",
       "writes": false
     },
     {
+      "alias": "InsightsToolset/ListCaptures",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -356,14 +475,16 @@
       "id": "w1-016",
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "InsightsToolset/ListCaptures",
-      "toolset": "InsightsToolset",
+      "recipe": "InsightsToolset/ListCaptures",
+      "tool": "InsightsToolset.InsightsTargetToolset.ListCaptures",
+      "toolset": "InsightsToolset.InsightsTargetToolset",
       "writes": false
     },
     {
+      "alias": "InsightsToolset/ListSavedCaptures",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -376,14 +497,16 @@
       "id": "w1-017",
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "InsightsToolset/ListSavedCaptures",
-      "toolset": "InsightsToolset",
+      "recipe": "InsightsToolset/ListSavedCaptures",
+      "tool": "InsightsToolset.InsightsTargetToolset.ListSavedCaptures",
+      "toolset": "InsightsToolset.InsightsTargetToolset",
       "writes": false
     },
     {
+      "alias": "InsightsToolset/ListTargets",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -396,14 +519,40 @@
       "id": "w1-018",
       "not_run": false,
       "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "InsightsToolset/ListTargets",
-      "toolset": "InsightsToolset",
+      "recipe": "InsightsToolset/ListTargets",
+      "tool": "InsightsToolset.InsightsTargetToolset.ListTargets",
+      "toolset": "InsightsToolset.InsightsTargetToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "MVVMToolset/ListBindingConversionOptions",
+      "args": {
+        "destinationContext": {
+          "refPath": ""
+        },
+        "destinationPropertyPath": "",
+        "sourceContext": {
+          "refPath": ""
+        },
+        "sourcePropertyPath": "",
+        "widgetBlueprint": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "destinationContext": {
+          "refPath": ""
+        },
+        "destinationPropertyPath": "",
+        "sourceContext": {
+          "refPath": ""
+        },
+        "sourcePropertyPath": "",
+        "widgetBlueprint": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -414,16 +563,40 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-019",
+      "needs_fixture": [
+        "destinationContext",
+        "destinationPropertyPath",
+        "sourceContext",
+        "sourcePropertyPath",
+        "widgetBlueprint"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "MVVMToolset/ListBindingConversionOptions",
-      "toolset": "MVVMToolset",
+      "recipe": "MVVMToolset/ListBindingConversionOptions",
+      "status": "NEEDS_FIXTURE",
+      "tool": "MVVMToolset.MVVMToolset.ListBindingConversionOptions",
+      "toolset": "MVVMToolset.MVVMToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "MVVMToolset/ListClassBindableFields",
+      "args": {
+        "accessorClass": {
+          "refPath": ""
+        },
+        "targetClass": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "accessorClass": {
+          "refPath": ""
+        },
+        "targetClass": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -434,16 +607,39 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-020",
+      "needs_fixture": [
+        "accessorClass",
+        "targetClass"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "MVVMToolset/ListClassBindableFields",
-      "toolset": "MVVMToolset",
+      "recipe": "MVVMToolset/ListClassBindableFields",
+      "status": "NEEDS_FIXTURE",
+      "tool": "MVVMToolset.MVVMToolset.ListClassBindableFields",
+      "toolset": "MVVMToolset.MVVMToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "MVVMToolset/ListPropertyPathBindableFields",
+      "args": {
+        "context": {
+          "refPath": ""
+        },
+        "propertyPath": "",
+        "widgetBlueprint": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "context": {
+          "refPath": ""
+        },
+        "propertyPath": "",
+        "widgetBlueprint": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -454,64 +650,77 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-021",
+      "needs_fixture": [
+        "context",
+        "propertyPath",
+        "widgetBlueprint"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "MVVMToolset/ListPropertyPathBindableFields",
-      "toolset": "MVVMToolset",
+      "recipe": "MVVMToolset/ListPropertyPathBindableFields",
+      "status": "NEEDS_FIXTURE",
+      "tool": "MVVMToolset.MVVMToolset.ListPropertyPathBindableFields",
+      "toolset": "MVVMToolset.MVVMToolset",
       "writes": false
     },
     {
+      "alias": "MaterialCostTools/GetCost",
       "args": {
-        "rendererRef": {
-          "emitterName": "{emitter_name}",
-          "inputNameStack": [],
-          "moduleName": "",
-          "rendererIndex": 0,
-          "scriptName": "",
-          "system": {
-            "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
-          }
+        "material": {
+          "refPath": ""
         }
       },
       "arguments": {
-        "rendererRef": {
-          "emitterName": "{emitter_name}",
-          "inputNameStack": [],
-          "moduleName": "",
-          "rendererIndex": 0,
-          "scriptName": "",
-          "system": {
-            "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
-          }
+        "material": {
+          "refPath": ""
         }
       },
-      "arguments_source": "recipes.json (recorded arguments)",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
       },
       "fixture_needs": [
-        "F6 effects",
-        "/root_ai_lab/_MCPTest",
-        "a Niagara system refPath, e.g. /Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion (find via AssetTools/find_assets asset_type /Script/Niagara.NiagaraSystem; READ ONLY: writes refused by guard)"
+        "F1 scratch level",
+        "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-022",
+      "needs_fixture": [
+        "material"
+      ],
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "NiagaraToolsets/GetRendererData",
-      "toolset": "NiagaraToolsets",
+      "recipe": "MaterialCostTools/GetCost",
+      "status": "NEEDS_FIXTURE",
+      "tool": "MaterialCostTools.MaterialCostToolset.GetCost",
+      "toolset": "MaterialCostTools.MaterialCostToolset",
       "writes": false
     },
     {
+      "alias": "NiagaraToolsets/GetRendererData",
       "args": {
-        "rendererClass": {
-          "refPath": "/Script/Niagara.NiagaraSpriteRendererProperties"
+        "rendererRef": {
+          "emitterName": "{emitter_name}",
+          "inputNameStack": [],
+          "moduleName": "",
+          "rendererIndex": 0,
+          "scriptName": "",
+          "system": {
+            "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
+          }
         }
       },
       "arguments": {
-        "rendererClass": {
-          "refPath": "/Script/Niagara.NiagaraSpriteRendererProperties"
+        "rendererRef": {
+          "emitterName": "{emitter_name}",
+          "inputNameStack": [],
+          "moduleName": "",
+          "rendererIndex": 0,
+          "scriptName": "",
+          "system": {
+            "refPath": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion"
+          }
         }
       },
       "arguments_source": "recipes.json (recorded arguments)",
@@ -528,14 +737,61 @@
       "id": "w1-023",
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "NiagaraToolsets/GetRendererSchema",
-      "toolset": "NiagaraToolsets",
+      "recipe": "NiagaraToolsets/GetRendererData",
+      "tool": "NiagaraToolsets.NiagaraToolset_System.GetRendererData",
+      "toolset": "NiagaraToolsets.NiagaraToolset_System",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "NiagaraToolsets/GetRendererSchema",
+      "args": {
+        "rendererClass": {
+          "refPath": "/Script/Niagara.NiagaraSpriteRendererProperties"
+        }
+      },
+      "arguments": {
+        "rendererClass": {
+          "refPath": "/Script/Niagara.NiagaraSpriteRendererProperties"
+        }
+      },
+      "arguments_source": "recipes.json (recorded arguments)",
+      "class": "read",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F6 effects",
+        "/root_ai_lab/_MCPTest",
+        "a Niagara system refPath, e.g. /Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion (find via AssetTools/find_assets asset_type /Script/Niagara.NiagaraSystem; READ ONLY: writes refused by guard)"
+      ],
+      "id": "w1-024",
+      "not_run": false,
+      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "NiagaraToolsets/GetRendererSchema",
+      "tool": "NiagaraToolsets.NiagaraToolset_System.GetRendererSchema",
+      "toolset": "NiagaraToolsets.NiagaraToolset_System",
+      "writes": false
+    },
+    {
+      "alias": "PCGToolset/GetNodeDataView",
+      "args": {
+        "node": {
+          "refPath": ""
+        },
+        "pCGVolume": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "node": {
+          "refPath": ""
+        },
+        "pCGVolume": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -546,17 +802,32 @@
         "F1 scratch level",
         "/root_ai_lab/_MCPTest"
       ],
-      "id": "w1-024",
+      "id": "w1-025",
+      "needs_fixture": [
+        "node",
+        "pCGVolume"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "PCGToolset/GetNodeDataView",
-      "toolset": "PCGToolset",
+      "recipe": "PCGToolset/GetNodeDataView",
+      "status": "NEEDS_FIXTURE",
+      "tool": "PCGToolset.PCGToolset.GetNodeDataView",
+      "toolset": "PCGToolset.PCGToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "SceneCaptureToolset/ListViews",
+      "args": {
+        "world": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "world": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -566,14 +837,50 @@
         "F1 scratch level",
         "one capture at a time with a liveness check"
       ],
-      "id": "w1-025",
+      "id": "w1-026",
+      "needs_fixture": [
+        "world"
+      ],
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "SceneCaptureToolset/ListViews",
-      "toolset": "SceneCaptureToolset",
+      "recipe": "SceneCaptureToolset/ListViews",
+      "status": "NEEDS_FIXTURE",
+      "tool": "SceneCaptureToolset.SceneCaptureToolset.ListViews",
+      "toolset": "SceneCaptureToolset.SceneCaptureToolset",
       "writes": false
     },
     {
+      "alias": "SemanticSearchToolset/Search",
+      "args": {
+        "classFilter": [],
+        "pathRegexes": [],
+        "query": ""
+      },
+      "arguments": {
+        "classFilter": [],
+        "pathRegexes": [],
+        "query": ""
+      },
+      "arguments_source": "inputSchema",
+      "class": "read",
+      "expected_shape": {
+        "error_free": true,
+        "shape_source": "unrecorded; confirm on the live run"
+      },
+      "fixture_needs": [
+        "F1 scratch level",
+        "/root_ai_lab/_MCPTest"
+      ],
+      "id": "w1-027",
+      "not_run": false,
+      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "SemanticSearchToolset/Search",
+      "tool": "SemanticSearchToolset.SemanticSearchToolset.Search",
+      "toolset": "SemanticSearchToolset.SemanticSearchToolset",
+      "writes": false
+    },
+    {
+      "alias": "ValkyrieFortniteToolset/GetClientLogEntries",
       "args": {
         "maxResults": 50,
         "pattern": ".",
@@ -596,17 +903,27 @@
         "owner opt-in for session tools",
         "unknown: not produced by StartSession+StartGame with a live FortniteClient (T-015 C2, 3 sessions)"
       ],
-      "id": "w1-026",
+      "id": "w1-028",
       "not_run": false,
       "reason": "broken or changed: recipe status unverified",
-      "tool": "ValkyrieFortniteToolset/GetClientLogEntries",
-      "toolset": "ValkyrieFortniteToolset",
+      "recipe": "ValkyrieFortniteToolset/GetClientLogEntries",
+      "tool": "ValkyrieFortniteToolset.SessionToolset.GetClientLogEntries",
+      "toolset": "ValkyrieFortniteToolset.SessionToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "WidgetStaticAnalysisToolset/GetViewModelConnectionMap",
+      "args": {
+        "viewModelClass": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "viewModelClass": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -615,57 +932,33 @@
       "fixture_needs": [
         "F5 widget set"
       ],
-      "id": "w1-027",
-      "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "WidgetStaticAnalysisToolset/GetViewModelConnectionMap",
-      "toolset": "WidgetStaticAnalysisToolset",
-      "writes": false
-    },
-    {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
-      "class": "read",
-      "expected_shape": {
-        "error_free": true,
-        "shape_source": "unrecorded; confirm on the live run"
-      },
-      "fixture_needs": [
-        "F7 sequence",
-        "/root_ai_lab/_MCPTest"
-      ],
-      "id": "w1-028",
-      "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/find_binding_by_name",
-      "toolset": "animation_toolset",
-      "writes": false
-    },
-    {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
-      "class": "read",
-      "expected_shape": {
-        "error_free": true,
-        "shape_source": "unrecorded; confirm on the live run"
-      },
-      "fixture_needs": [
-        "F7 sequence",
-        "/root_ai_lab/_MCPTest"
-      ],
       "id": "w1-029",
+      "needs_fixture": [
+        "viewModelClass"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/find_binding_by_tag",
-      "toolset": "animation_toolset",
+      "recipe": "WidgetStaticAnalysisToolset/GetViewModelConnectionMap",
+      "status": "NEEDS_FIXTURE",
+      "tool": "WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset.GetViewModelConnectionMap",
+      "toolset": "WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/find_binding_by_name",
+      "args": {
+        "name": "Cube",
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "name": "Cube",
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -676,16 +969,32 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-030",
+      "needs_fixture": [
+        "sequence"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/find_tracks_by_type",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/find_binding_by_name",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.sequencer.SequencerTools.find_binding_by_name",
+      "toolset": "animation_toolset.toolsets.sequencer.SequencerTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/find_binding_by_tag",
+      "args": {
+        "sequence": {
+          "refPath": ""
+        },
+        "tag_name": ""
+      },
+      "arguments": {
+        "sequence": {
+          "refPath": ""
+        },
+        "tag_name": ""
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -696,16 +1005,32 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-031",
+      "needs_fixture": [
+        "sequence"
+      ],
       "not_run": false,
-      "reason": "broken or changed: battery status missing; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_anim_mode_gizmo_scale",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/find_binding_by_tag",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.sequencer.SequencerTools.find_binding_by_tag",
+      "toolset": "animation_toolset.toolsets.sequencer.SequencerTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/find_tracks_by_type",
+      "args": {
+        "binding": {},
+        "track_type": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "binding": {},
+        "track_type": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -716,16 +1041,36 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-032",
+      "needs_fixture": [
+        "track_type"
+      ],
       "not_run": false,
-      "reason": "broken or changed: battery status missing",
-      "tool": "animation_toolset/get_anim_mode_hide_manips",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/find_tracks_by_type",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.sequencer.SequencerTools.find_tracks_by_type",
+      "toolset": "animation_toolset.toolsets.sequencer.SequencerTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_bool",
+      "args": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -736,16 +1081,33 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-033",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
-      "reason": "broken or changed: battery status missing",
-      "tool": "animation_toolset/get_anim_mode_hierarchy",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/get_bool",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_bool",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_controls_info",
+      "args": {
+        "control_rig_asset_path": "",
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_rig_asset_path": "",
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -756,16 +1118,33 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-034",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
-      "reason": "broken or changed: battery status missing",
-      "tool": "animation_toolset/get_anim_mode_local_spaces",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/get_controls_info",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_controls_info",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_controls_mask",
+      "args": {
+        "control_name": "",
+        "section": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_name": "",
+        "section": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -776,16 +1155,26 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-035",
+      "needs_fixture": [
+        "section"
+      ],
       "not_run": false,
-      "reason": "broken or changed: battery status missing",
-      "tool": "animation_toolset/get_anim_mode_nulls",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/get_controls_mask",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_controls_mask",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_custom_bindings_of_type",
+      "args": {
+        "binding_type_class": ""
+      },
+      "arguments": {
+        "binding_type_class": ""
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -797,15 +1186,17 @@
       ],
       "id": "w1-036",
       "not_run": false,
-      "reason": "broken or changed: battery status missing",
-      "tool": "animation_toolset/get_anim_mode_only_rig_sel",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/get_custom_bindings_of_type",
+      "tool": "animation_toolset.toolsets.custom_bindings.SequencerCustomBindingTools.get_custom_bindings_of_type",
+      "toolset": "animation_toolset.toolsets.custom_bindings.SequencerCustomBindingTools",
       "writes": false
     },
     {
+      "alias": "animation_toolset/get_deactivated_nodes",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -817,15 +1208,25 @@
       ],
       "id": "w1-037",
       "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_bool",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "animation_toolset/get_deactivated_nodes",
+      "tool": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_deactivated_nodes",
+      "toolset": "animation_toolset.toolsets.outliner.SequencerOutlinerTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_display_rate",
+      "args": {
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -836,16 +1237,36 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-038",
+      "needs_fixture": [
+        "sequence"
+      ],
       "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_controls_info",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "animation_toolset/get_display_rate",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.sequencer.SequencerTools.get_display_rate",
+      "toolset": "animation_toolset.toolsets.sequencer.SequencerTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_euler_transform",
+      "args": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -856,16 +1277,37 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-039",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_controls_mask",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/get_euler_transform",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_euler_transform",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_float",
+      "args": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -876,16 +1318,37 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-040",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_custom_bindings_of_type",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/get_float",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_float",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_int",
+      "args": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -896,16 +1359,31 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-041",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
-      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_deactivated_nodes",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/get_int",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_int",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_linked_level_sequence",
+      "args": {
+        "anim_sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "anim_sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -916,16 +1394,22 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-042",
+      "needs_fixture": [
+        "anim_sequence"
+      ],
       "not_run": false,
-      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_display_rate",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/get_linked_level_sequence",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.import_export.SequencerImportExportTools.get_linked_level_sequence",
+      "toolset": "animation_toolset.toolsets.import_export.SequencerImportExportTools",
       "writes": false
     },
     {
+      "alias": "animation_toolset/get_locked_nodes",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -937,15 +1421,17 @@
       ],
       "id": "w1-043",
       "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_euler_transform",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "animation_toolset/get_locked_nodes",
+      "tool": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_locked_nodes",
+      "toolset": "animation_toolset.toolsets.outliner.SequencerOutlinerTools",
       "writes": false
     },
     {
+      "alias": "animation_toolset/get_muted_nodes",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -957,15 +1443,21 @@
       ],
       "id": "w1-044",
       "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_float",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "animation_toolset/get_muted_nodes",
+      "tool": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_muted_nodes",
+      "toolset": "animation_toolset.toolsets.outliner.SequencerOutlinerTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_outliner_children",
+      "args": {
+        "node": {}
+      },
+      "arguments": {
+        "node": {}
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -978,14 +1470,16 @@
       "id": "w1-045",
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_int",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/get_outliner_children",
+      "tool": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_outliner_children",
+      "toolset": "animation_toolset.toolsets.outliner.SequencerOutlinerTools",
       "writes": false
     },
     {
+      "alias": "animation_toolset/get_outliner_paths",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -997,15 +1491,17 @@
       ],
       "id": "w1-046",
       "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_linked_level_sequence",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "animation_toolset/get_outliner_paths",
+      "tool": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_outliner_paths",
+      "toolset": "animation_toolset.toolsets.outliner.SequencerOutlinerTools",
       "writes": false
     },
     {
+      "alias": "animation_toolset/get_outliner_selection",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1018,14 +1514,16 @@
       "id": "w1-047",
       "not_run": false,
       "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_locked_nodes",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/get_outliner_selection",
+      "tool": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_outliner_selection",
+      "toolset": "animation_toolset.toolsets.outliner.SequencerOutlinerTools",
       "writes": false
     },
     {
+      "alias": "animation_toolset/get_outliner_tree",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1038,14 +1536,16 @@
       "id": "w1-048",
       "not_run": false,
       "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_muted_nodes",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/get_outliner_tree",
+      "tool": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_outliner_tree",
+      "toolset": "animation_toolset.toolsets.outliner.SequencerOutlinerTools",
       "writes": false
     },
     {
+      "alias": "animation_toolset/get_pinned_nodes",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1057,15 +1557,25 @@
       ],
       "id": "w1-049",
       "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_outliner_children",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "animation_toolset/get_pinned_nodes",
+      "tool": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_pinned_nodes",
+      "toolset": "animation_toolset.toolsets.outliner.SequencerOutlinerTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_playback_range",
+      "args": {
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1076,16 +1586,22 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-050",
+      "needs_fixture": [
+        "sequence"
+      ],
       "not_run": false,
-      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_outliner_paths",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "animation_toolset/get_playback_range",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.sequencer.SequencerTools.get_playback_range",
+      "toolset": "animation_toolset.toolsets.sequencer.SequencerTools",
       "writes": false
     },
     {
+      "alias": "animation_toolset/get_playback_speed",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1097,15 +1613,17 @@
       ],
       "id": "w1-051",
       "not_run": false,
-      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_outliner_selection",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "animation_toolset/get_playback_speed",
+      "tool": "animation_toolset.toolsets.sequencer.SequencerTools.get_playback_speed",
+      "toolset": "animation_toolset.toolsets.sequencer.SequencerTools",
       "writes": false
     },
     {
+      "alias": "animation_toolset/get_playhead_frame",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1117,15 +1635,31 @@
       ],
       "id": "w1-052",
       "not_run": false,
-      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_outliner_tree",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "animation_toolset/get_playhead_frame",
+      "tool": "animation_toolset.toolsets.sequencer.SequencerTools.get_playhead_frame",
+      "toolset": "animation_toolset.toolsets.sequencer.SequencerTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_position",
+      "args": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1136,16 +1670,33 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-053",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
-      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_pinned_nodes",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/get_position",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_position",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_priority_order",
+      "args": {
+        "control_rig_asset_path": "",
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_rig_asset_path": "",
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1156,16 +1707,37 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-054",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
-      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_playback_range",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/get_priority_order",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_priority_order",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_rotator",
+      "args": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1176,16 +1748,37 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-055",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
-      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_playback_speed",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/get_rotator",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_rotator",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_scale",
+      "args": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1196,16 +1789,31 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-056",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
-      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_playhead_frame",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/get_scale",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_scale",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_section_condition",
+      "args": {
+        "section": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "section": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1216,16 +1824,32 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-057",
+      "needs_fixture": [
+        "section"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_position",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/get_section_condition",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.conditions.SequencerConditionTools.get_section_condition",
+      "toolset": "animation_toolset.toolsets.conditions.SequencerConditionTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_selected_controls",
+      "args": {
+        "control_rig_asset_path": "",
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_rig_asset_path": "",
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1236,16 +1860,23 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-058",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_priority_order",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/get_selected_controls",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_selected_controls",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
+      "alias": "animation_toolset/get_selected_key_channels",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1257,15 +1888,17 @@
       ],
       "id": "w1-059",
       "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_rotator",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "animation_toolset/get_selected_key_channels",
+      "tool": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.get_selected_key_channels",
+      "toolset": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools",
       "writes": false
     },
     {
+      "alias": "animation_toolset/get_soloed_nodes",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1277,15 +1910,25 @@
       ],
       "id": "w1-060",
       "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_scale",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "animation_toolset/get_soloed_nodes",
+      "tool": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.get_soloed_nodes",
+      "toolset": "animation_toolset.toolsets.outliner.SequencerOutlinerTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_track_condition",
+      "args": {
+        "track": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "track": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1296,16 +1939,30 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-061",
+      "needs_fixture": [
+        "track"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_section_condition",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/get_track_condition",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.conditions.SequencerConditionTools.get_track_condition",
+      "toolset": "animation_toolset.toolsets.conditions.SequencerConditionTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_track_display_name",
+      "args": {
+        "track": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "track": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1316,16 +1973,36 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-062",
+      "needs_fixture": [
+        "track"
+      ],
       "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_selected_controls",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "animation_toolset/get_track_display_name",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.sequencer.SequencerTools.get_track_display_name",
+      "toolset": "animation_toolset.toolsets.sequencer.SequencerTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_transform",
+      "args": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1336,16 +2013,37 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-063",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
-      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_selected_key_channels",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/get_transform",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_transform",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_vector2d",
+      "args": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1356,16 +2054,37 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-064",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
-      "reason": "broken or changed: battery status error; open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_soloed_nodes",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/get_vector2d",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_vector2d",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/get_world_transform",
+      "args": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_name": "",
+        "control_rig_asset_path": "",
+        "frame": 0,
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1376,16 +2095,31 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-065",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_track_condition",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/get_world_transform",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.get_world_transform",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/has_section_start_frame",
+      "args": {
+        "section": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "section": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1396,16 +2130,22 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-066",
+      "needs_fixture": [
+        "section"
+      ],
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/get_track_display_name",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/has_section_start_frame",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.sequencer.SequencerTools.has_section_start_frame",
+      "toolset": "animation_toolset.toolsets.sequencer.SequencerTools",
       "writes": false
     },
     {
+      "alias": "animation_toolset/is_curve_editor_open",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1417,15 +2157,27 @@
       ],
       "id": "w1-067",
       "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_transform",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
+      "recipe": "animation_toolset/is_curve_editor_open",
+      "tool": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools.is_curve_editor_open",
+      "toolset": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/is_fk_control_rig",
+      "args": {
+        "control_rig_asset_path": "",
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_rig_asset_path": "",
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1436,16 +2188,33 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-068",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_vector2d",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/is_fk_control_rig",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.is_fk_control_rig",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/is_layered_control_rig",
+      "args": {
+        "control_rig_asset_path": "",
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "control_rig_asset_path": "",
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1456,16 +2225,27 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-069",
+      "needs_fixture": [
+        "control_rig_asset_path",
+        "sequence"
+      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/get_world_transform",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/is_layered_control_rig",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools.is_layered_control_rig",
+      "toolset": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/is_node_expanded",
+      "args": {
+        "node": {}
+      },
+      "arguments": {
+        "node": {}
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1477,15 +2257,25 @@
       ],
       "id": "w1-070",
       "not_run": false,
-      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/has_section_start_frame",
-      "toolset": "animation_toolset",
+      "reason": "broken or changed: known-tools status rejected",
+      "recipe": "animation_toolset/is_node_expanded",
+      "tool": "animation_toolset.toolsets.outliner.SequencerOutlinerTools.is_node_expanded",
+      "toolset": "animation_toolset.toolsets.outliner.SequencerOutlinerTools",
       "writes": false
     },
     {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "alias": "animation_toolset/is_playback_range_locked",
+      "args": {
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments": {
+        "sequence": {
+          "refPath": ""
+        }
+      },
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1496,16 +2286,22 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w1-071",
+      "needs_fixture": [
+        "sequence"
+      ],
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/is_curve_editor_open",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/is_playback_range_locked",
+      "status": "NEEDS_FIXTURE",
+      "tool": "animation_toolset.toolsets.sequencer.SequencerTools.is_playback_range_locked",
+      "toolset": "animation_toolset.toolsets.sequencer.SequencerTools",
       "writes": false
     },
     {
+      "alias": "animation_toolset/is_playing",
       "args": {},
       "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
+      "arguments_source": "inputSchema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1517,89 +2313,10 @@
       ],
       "id": "w1-072",
       "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/is_fk_control_rig",
-      "toolset": "animation_toolset",
-      "writes": false
-    },
-    {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
-      "class": "read",
-      "expected_shape": {
-        "error_free": true,
-        "shape_source": "unrecorded; confirm on the live run"
-      },
-      "fixture_needs": [
-        "F7 sequence",
-        "/root_ai_lab/_MCPTest"
-      ],
-      "id": "w1-073",
-      "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/is_layered_control_rig",
-      "toolset": "animation_toolset",
-      "writes": false
-    },
-    {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
-      "class": "read",
-      "expected_shape": {
-        "error_free": true,
-        "shape_source": "unrecorded; confirm on the live run"
-      },
-      "fixture_needs": [
-        "F7 sequence",
-        "/root_ai_lab/_MCPTest"
-      ],
-      "id": "w1-074",
-      "not_run": false,
-      "reason": "broken or changed: known-tools status rejected",
-      "tool": "animation_toolset/is_node_expanded",
-      "toolset": "animation_toolset",
-      "writes": false
-    },
-    {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
-      "class": "read",
-      "expected_shape": {
-        "error_free": true,
-        "shape_source": "unrecorded; confirm on the live run"
-      },
-      "fixture_needs": [
-        "F7 sequence",
-        "/root_ai_lab/_MCPTest"
-      ],
-      "id": "w1-075",
-      "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/is_playback_range_locked",
-      "toolset": "animation_toolset",
-      "writes": false
-    },
-    {
-      "args": {},
-      "arguments": {},
-      "arguments_source": "none: no recorded schema; probe before any live call",
-      "class": "read",
-      "expected_shape": {
-        "error_free": true,
-        "shape_source": "unrecorded; confirm on the live run"
-      },
-      "fixture_needs": [
-        "F7 sequence",
-        "/root_ai_lab/_MCPTest"
-      ],
-      "id": "w1-076",
-      "not_run": false,
-      "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
-      "tool": "animation_toolset/is_playing",
-      "toolset": "animation_toolset",
+      "recipe": "animation_toolset/is_playing",
+      "tool": "animation_toolset.toolsets.sequencer.SequencerTools.is_playing",
+      "toolset": "animation_toolset.toolsets.sequencer.SequencerTools",
       "writes": false
     }
   ],

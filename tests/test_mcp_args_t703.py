@@ -18,6 +18,13 @@ import mcp_probe_params as P  # noqa: E402
 LIVE = ROOT / "tests" / "data" / "mcp_editor_tools.json"
 
 
+def colliding_keys():
+    seen = {}
+    for tool in json.loads(LIVE.read_text(encoding="utf-8")):
+        seen.setdefault(B.short_key(tool["name"]), []).append(tool["name"])
+    return {key for key, names in seen.items() if len(names) > 1}
+
+
 def build_to_tmp():
     tmp = tempfile.TemporaryDirectory()
     out = Path(tmp.name)
@@ -32,7 +39,8 @@ class Change1SchemaArgs(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp, cls.rows = build_to_tmp()
-        cls.by_tool = {row["tool"]: row for row in cls.rows}
+        cls.colliding = colliding_keys()
+        cls.by_tool = {row["alias"]: row for row in cls.rows if row["alias"] not in cls.colliding}
 
     @classmethod
     def tearDownClass(cls):
@@ -60,7 +68,7 @@ class Change1SchemaArgs(unittest.TestCase):
         live = json.loads(LIVE.read_text(encoding="utf-8"))
         live_keys = {B.short_key(tool["name"]) for tool in live}
         old = [row["tool"] for row in self.rows
-               if row["arguments_source"].startswith("none:") and row["tool"] in live_keys]
+               if row["arguments_source"].startswith("none:") and row["alias"] in live_keys]
         self.assertEqual(old[:5], [])
 
 
@@ -122,7 +130,7 @@ class Change2ObjectsAndFixtures(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         marked = [row for row in rows if row.get("needs_fixture")]
         self.assertTrue(marked, "reference-object tools must be marked NEEDS_FIXTURE")
-        row = next(r for r in marked if r["tool"] == "EditorToolset/GetActorBounds")
+        row = next(r for r in marked if r["alias"] == "EditorToolset/GetActorBounds")
         self.assertEqual(row["status"], "NEEDS_FIXTURE")
         self.assertEqual(row["needs_fixture"], ["actor"])
         sent = []
@@ -163,7 +171,7 @@ class Change3RecipeRenames(unittest.TestCase):
     def test_c3_set_verbosity_row_uses_log_category(self):
         tmp, rows = build_to_tmp()
         self.addCleanup(tmp.cleanup)
-        row = next(r for r in rows if r["tool"] == "ConsoleToolset/SetVerbosity")
+        row = next(r for r in rows if r["alias"] == "ConsoleToolset/SetVerbosity")
         self.assertEqual(row["arguments"], {"logCategory": "LogTemp", "verbosity": "Log"})
         self.assertEqual(row["args"], row["arguments"])
         self.assertEqual(row["renamed_args"], {"category": "logCategory"})
@@ -178,6 +186,88 @@ class Change3RecipeRenames(unittest.TestCase):
             if row["arguments_source"] == "data/mcp-golden.json":
                 self.assertNotIn("renamed_args", row)
         self.assertTrue(golden)
+
+
+class Change4LiveKeys(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.live = json.loads(LIVE.read_text(encoding="utf-8"))
+        cls.live_names = [tool["name"] for tool in cls.live]
+        cls.classes = json.loads((ROOT / "data" / "mcp-tool-class.json").read_text(encoding="utf-8"))
+        cls.known = set(json.loads((ROOT / "project-template" / "Claude" / "hooks" / "mcp-known-tools.json")
+                                   .read_text(encoding="utf-8"))["tools"])
+        cls.tmp, cls.rows = build_to_tmp()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_c4_class_file_gains_44_new_and_loses_12_removed_only(self):
+        keys = {B.short_key(name) for name in self.live_names}
+        d = self.classes
+        self.assertEqual(set(d["tools"]), keys)
+        self.assertEqual(len(d["live_added"]), 44)
+        self.assertEqual(len(d["live_removed"]), 12)
+        self.assertEqual(set(d["live_added"]), keys - self.known)
+        self.assertEqual(set(d["live_removed"]), self.known - keys)
+        self.assertEqual(d["count"], 839)
+        self.assertEqual(d["classes"], {"read": 377, "scratch": 82, "write": 335, "dangerous": 45})
+
+    def test_c4_old_classes_are_unchanged_and_follow_the_rules(self):
+        import mcp_tool_class as C
+        for key in self.known & set(self.classes["tools"]):
+            self.assertEqual(self.classes["tools"][key], C.classify(key), key)
+        self.assertEqual(C.classify("ValkyrieEditor/CheckIn"), "dangerous")
+        self.assertEqual(self.classes["tools"]["ValkyrieEditor/CheckIn"], "dangerous")
+
+    def test_c4_class_check_passes_with_the_new_keys(self):
+        import mcp_tool_class as C
+        errors, _ = C.check()
+        self.assertEqual(errors, [])
+
+    def test_c4_class_proposal_is_keyed_by_the_full_live_name(self):
+        import mcp_tool_class as C
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "live.json"
+            data = C.build_live(LIVE, out, ROOT / "data" / "mcp-tool-class.json")
+        self.assertEqual(sorted(data["tools"]), sorted(self.live_names))
+        self.assertEqual(data["count"], 858)
+        self.assertEqual(len(data["collisions"]), 11)
+        self.assertEqual(sum(len(v) for v in data["collisions"].values()), 30)
+        self.assertEqual(data["tools"]["EditorToolset.ActorToolset.Diff"], "read")
+
+    def test_c4_one_row_per_live_tool_keyed_by_the_full_dotted_name(self):
+        self.assertEqual(sorted(row["tool"] for row in self.rows), sorted(self.live_names))
+        self.assertEqual(len(self.rows), 858)
+        self.assertEqual({row["alias"] for row in self.rows}, set(self.classes["tools"]))
+
+    def test_c4_colliding_tools_have_separate_rows_with_their_own_arguments(self):
+        by_name = {row["tool"]: row for row in self.rows}
+        schemas = {tool["name"]: tool["inputSchema"] for tool in self.live}
+        diffs = [name for name in self.live_names if B.short_key(name) == "EditorToolset/Diff"]
+        self.assertGreaterEqual(len(diffs), 3)
+        for name in diffs:
+            row = by_name[name]
+            self.assertEqual(row["alias"], "EditorToolset/Diff")
+            self.assertEqual(row["toolset"], name.rsplit(".", 1)[0])
+            self.assertEqual(set(row["arguments"]), set(schemas[name].get("required") or []), name)
+        self.assertGreater(len({tuple(sorted(by_name[n]["arguments"])) for n in diffs}), 1)
+
+    def test_c4_input_schema_rows_carry_exactly_the_required_arguments(self):
+        schemas = {tool["name"]: tool["inputSchema"] for tool in self.live}
+        checked = 0
+        for row in self.rows:
+            if row["arguments_source"] == "inputSchema":
+                checked += 1
+                self.assertEqual(set(row["arguments"]), set(schemas[row["tool"]].get("required") or []), row["tool"])
+        self.assertGreater(checked, 400)
+
+    def test_c4_runner_splits_the_dotted_name_into_toolset_and_tool(self):
+        loaded = {t["tool_key"]: t for w in range(1, 5)
+                  for t in Battery.load_manifest(Path(self.tmp.name) / ("wave-%d.json" % w))}
+        test = loaded["EditorToolset.AssetToolset/GetDependencies"]
+        self.assertEqual((test["toolset"], test["tool"]), ("EditorToolset.AssetToolset", "GetDependencies"))
+        self.assertEqual(len(loaded), 858)
 
 
 if __name__ == "__main__":

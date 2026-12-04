@@ -24,6 +24,16 @@ def text(value):
     return value if isinstance(value, str) and value.strip() else ""
 
 
+def live_names(root):
+    """Names of the live tools when the captured tool list is part of the checkout, else None (offline checks only)."""
+    path = Path(root) / "tests" / "data" / "mcp_editor_tools.json"
+    if not path.is_file():
+        return None
+    data = load_json(path)
+    items = data if isinstance(data, list) else (data.get("tools") or [])
+    return {item["name"] for item in items if isinstance(item, dict) and item.get("name")}
+
+
 def validate(root=ROOT):
     root = Path(root)
     data = root / "data"
@@ -37,6 +47,7 @@ def validate(root=ROOT):
     problems = []
     seen = {}
     rows = {}
+    by_alias = {}
     ids = set()
     for wave, filename in WAVE_FILES.items():
         path = data / BATTERY / filename
@@ -54,6 +65,7 @@ def validate(root=ROOT):
             problems.append("wave %d runner load failed: %s" % (wave, exc))
         for row in tests:
             tool = row.get("tool")
+            alias = row.get("alias") or tool
             rid = row.get("id")
             if rid in ids:
                 problems.append("duplicate manifest id %r in wave %d" % (rid, wave))
@@ -61,16 +73,17 @@ def validate(root=ROOT):
             if not tool:
                 problems.append("wave %d row %r has no tool" % (wave, rid))
                 continue
-            if tool not in classes:
-                problems.append("%s in wave %d is not one of the 807 tools" % (tool, wave))
+            if alias not in classes:
+                problems.append("%s in wave %d is not one of the %d tools" % (tool, wave, len(classes)))
             else:
                 if tool in seen:
                     problems.append("%s is in two waves: %d and %d" % (tool, seen[tool], wave))
                 else:
                     seen[tool] = wave
                 rows[tool] = row
-                if row.get("class") != classes[tool]:
-                    problems.append("%s class %r does not match %r" % (tool, row.get("class"), classes[tool]))
+                by_alias.setdefault(alias, []).append(row)
+                if row.get("class") != classes[alias]:
+                    problems.append("%s class %r does not match %r" % (tool, row.get("class"), classes[alias]))
             if not text(row.get("reason")):
                 problems.append("%s in wave %d has no listed reason" % (tool, wave))
             args = row.get("arguments")
@@ -99,22 +112,30 @@ def validate(root=ROOT):
                 problems.append("%s writes but has no cleanup" % tool)
             if wave == 4 and row.get("class") != "dangerous":
                 problems.append("%s in wave 4 has class %r, expected dangerous" % (tool, row.get("class")))
-    for tool in classes:
-        if tool not in seen:
-            problems.append("%s is in no wave and has no listed reason" % tool)
-    for tool, recipe in golden.items():
-        row = rows.get(tool)
-        if row is None:
-            problems.append("golden set tool %s is missing from all waves" % tool)
+    for key in classes:
+        if key not in by_alias:
+            problems.append("%s is in no wave and has no listed reason" % key)
+    live = live_names(root)
+    if live is not None:
+        for name in sorted(live - set(seen)):
+            problems.append("%s is a live tool with no row in any wave" % name)
+        for name in sorted(set(seen) - live):
+            problems.append("%s has a row but is not a live tool" % name)
+    for key, recipe in golden.items():
+        candidates = by_alias.get(key) or []
+        if not candidates:
+            problems.append("golden set tool %s is missing from all waves" % key)
             continue
-        if seen.get(tool) == 4:
-            problems.append("golden set tool %s is in wave 4" % tool)
-        if row.get("arguments") != recipe.get("args"):
-            problems.append("golden set tool %s has altered arguments" % tool)
+        row = next((r for r in candidates if r.get("arguments") == recipe.get("args")), None)
+        if row is None:
+            problems.append("golden set tool %s has altered arguments" % key)
+            row = candidates[0]
         if row.get("expected_shape") != recipe.get("expect"):
-            problems.append("golden set tool %s has an altered expected shape" % tool)
+            problems.append("golden set tool %s has an altered expected shape" % key)
+        if seen.get(row.get("tool")) == 4:
+            problems.append("golden set tool %s is in wave 4" % key)
         if row.get("class") != "read":
-            problems.append("golden set tool %s is not read-only" % tool)
+            problems.append("golden set tool %s is not read-only" % key)
     return problems
 
 
@@ -125,7 +146,7 @@ def main():
         for problem in problems:
             print("  " + problem)
         return 1
-    print("mcp battery manifests OK (807 tools in exactly one wave; golden set unchanged)")
+    print("mcp battery manifests OK (every tool in exactly one wave, one row per live tool; golden set unchanged)")
     return 0
 
 
