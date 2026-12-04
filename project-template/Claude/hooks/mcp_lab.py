@@ -198,11 +198,29 @@ def _path_ok(s):
     return s.startswith(ROOT + "/") if AGGR else s.startswith(SANDBOX)
 
 
+# Looks-only verbs that toolset_diff.access() does not know (it answers "?"): Exists, Trace, Grep, FileTree, Sample... Without
+# this a read such as Exists on a /Game path was classed as a write and refused as "path outside the sandbox" (T-703).
+# Same verbs as READ in tools/mcp_tool_class.py. Only an UNKNOWN verb is looked up here: a verb td calls "write" stays a write,
+# and a read verb followed by a write word (ExistsAndCreate) is a write.
+EXTRA_READ = frozenset({"exists", "can", "grep", "filetree", "file", "trace", "sample", "screen", "world", "info", "uenum"})
+WRITE_WORDS = frozenset({"set", "delete", "remove", "create", "add", "write", "replace", "and", "or"})
+
+
+def _words(name):
+    return [w.lower() for w in re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+", str(name).replace("_", " "))] or [""]
+
+
 def _is_read(ts, tool):
     ro = (((_tools.get(ts + "/" + tool) or {}).get("annotations")) or {}).get("readOnlyHint")
     if ro is True:
         return True
-    return ro is None and td.access(tool) == "read"
+    if ro is not None:
+        return False
+    access = td.access(tool)
+    if access == "?":
+        ws = _words(tool)
+        return ws[0] in EXTRA_READ and not (set(ws[1:]) & WRITE_WORDS)
+    return access == "read"
 
 
 def lab_check():

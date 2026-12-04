@@ -3,7 +3,9 @@
 
 One class per change. Run: python tests/test_mcp_args_t703.py
 """
+import importlib
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -268,6 +270,78 @@ class Change4LiveKeys(unittest.TestCase):
         test = loaded["EditorToolset.AssetToolset/GetDependencies"]
         self.assertEqual((test["toolset"], test["tool"]), ("EditorToolset.AssetToolset", "GetDependencies"))
         self.assertEqual(len(loaded), 858)
+
+
+HOOKS = ROOT / "project-template" / "Claude" / "hooks"
+
+
+def load_guard(**env):
+    """Fresh copy of the lab guard with the given environment (same way tests/test_mcp_lab.py does it)."""
+    if str(HOOKS) not in sys.path:
+        sys.path.insert(0, str(HOOKS))
+    for name in ("LAB_AGGRESSIVE", "LAB_ROOT", "LAB_LEVEL", "LAB_SESSION"):
+        os.environ.pop(name, None)
+    os.environ.update(env)
+    sys.modules.pop("mcp_lab", None)
+    return importlib.import_module("mcp_lab")
+
+
+class Change5GuardReadOnly(unittest.TestCase):
+    AS = "EditorToolset.AssetToolset"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.guard = load_guard(LAB_ROOT="/root_pillars")
+
+    @classmethod
+    def tearDownClass(cls):
+        for name in ("LAB_AGGRESSIVE", "LAB_ROOT", "LAB_LEVEL", "LAB_SESSION"):
+            os.environ.pop(name, None)
+        sys.modules.pop("mcp_lab", None)
+
+    def test_c5_exists_on_a_game_path_is_a_read_not_a_refused_write(self):
+        self.assertEqual(self.guard.refusal(self.AS, "Exists", {"assetPath": "/Game/Real/A.A"}), "")
+
+    def test_c5_other_unlisted_read_verbs_with_real_paths_pass(self):
+        for tool, ts in (("TraceWorld", "EditorToolset.LevelToolset"), ("Grep", "VerseToolset.VerseToolset"),
+                         ("SampleGradient", "EditorToolset.CurveAtlasToolset"), ("CanCapture", "InsightsToolset.TimingProfilerToolset")):
+            self.assertEqual(self.guard.refusal(ts, tool, {"p": "/Game/Real/A.A"}), "", tool)
+
+    def test_c5_a_real_write_on_the_same_path_is_still_refused(self):
+        self.assertIn("outside the sandbox", self.guard.refusal(self.AS, "Duplicate", {"path": "/Game/Real/A.A"}))
+        self.assertIn("outside the sandbox", self.guard.refusal(self.AS, "AddUserAssetTags", {"assetPath": "/Game/Real/A.A"}))
+
+    def test_c5_a_name_that_starts_like_a_read_but_also_writes_is_still_a_write(self):
+        self.assertIn("outside the sandbox", self.guard.refusal(self.AS, "ExistsAndCreate", {"path": "/Game/Real/A.A"}))
+        self.assertIn("outside the sandbox", self.guard.refusal(self.AS, "TraceAndSet", {"path": "/Game/Real/A.A"}))
+
+    def test_c5_explicit_read_only_hint_false_still_wins(self):
+        self.guard._tools[self.AS + "/Exists"] = {"annotations": {"readOnlyHint": False}}
+        try:
+            self.assertIn("outside the sandbox", self.guard.refusal(self.AS, "Exists", {"assetPath": "/Game/Real/A.A"}))
+        finally:
+            self.guard._tools.pop(self.AS + "/Exists", None)
+
+    def test_c5_lab_mode_reads_a_catalog_path_too(self):
+        guard = load_guard(LAB_AGGRESSIVE="1", LAB_ROOT="/lab_mcp")
+        guard._checked = True
+        self.assertEqual(guard.refusal(self.AS, "Exists", {"assetPath": "/Game/Real/A.A"}), "")
+        self.assertIn("outside /lab_mcp", guard.refusal(self.AS, "Delete", {"path": "/Game/Real/A.A"}))
+        self.__class__.guard = load_guard(LAB_ROOT="/root_pillars")
+
+    def test_c5_guard_reads_every_read_class_tool_and_adds_no_write_tool(self):
+        live = json.loads((ROOT / "data" / "mcp-tool-class.live.json").read_text(encoding="utf-8"))["tools"]
+        td = self.guard.td
+        missed, widened = [], []
+        for name, kind in live.items():
+            ts, tool = name.rsplit(".", 1)
+            guard_read = self.guard._is_read(ts, tool)
+            if kind == "read" and not guard_read:
+                missed.append(name)
+            if kind in ("write", "dangerous") and guard_read and td.access(tool) != "read":
+                widened.append(name)
+        self.assertEqual(widened, [], "a write or dangerous tool became read-only for the guard")
+        self.assertEqual(missed, [], "read tools the guard still treats as writes")
 
 
 if __name__ == "__main__":
