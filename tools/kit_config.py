@@ -86,6 +86,7 @@ _DEFAULTS = {
             "model_keeper": {
                 "enabled": False,
                 "description": "T-217 slow free-only model prober. Leave disabled by default; add the shown command to components only after enabling it.",
+                "interval_min": 10,
                 "cmd": ["python", "{lab}/../../tools/model_keeper.py", "once", "--lab", "{lab}"]
             }
         },

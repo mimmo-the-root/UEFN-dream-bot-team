@@ -97,9 +97,19 @@ res2 = mh.probe_catalog(CATALOG, store=store2, caller=lambda p, m, prompt: seen2
                         log=log2, now=1000.0, key_present=lambda k: False,
                         key_reader=lambda k: SENTINEL)
 check("no key means no call", seen2 == [("p2", "free-c")], str(seen2))
-check("no key is untested, not working", store2["p1/free-a"]["state"] == "untested"
+check("no key needs the key, not working or failing", store2["p1/free-a"]["state"] == "untested-needs-key"
       and store2["p1/free-a"].get("block_reason") == "no_key", str(store2.get("p1/free-a")))
-check("no_key counted as untested", res2["counts"]["untested"] >= 2, str(res2["counts"]))
+check("no_key counted separately, never as failing", res2["counts"]["needs_key"] >= 2
+      and res2["counts"]["failing"] == 0, str(res2["counts"]))
+
+# 2d. A refused key is a key problem, not a failing model.
+store401 = {}
+mh.probe_catalog({"p9": {"base_url": "https://example.test/v1", "auth": {"type": "keyless"},
+                         "free_patterns": [".+"], "paid_patterns": [], "models": ["m"]}},
+                 store=store401, caller=lambda p, m, prompt: {"status": 401},
+                 now=1000.0)
+check("401 is needs-key, not failing", store401["p9/m"]["state"] == "untested-needs-key"
+      and store401["p9/m"]["error_class"] == "auth_401_403", str(store401["p9/m"]))
 
 # 4. The log proves no paid call was made and no key value was written.
 seen3 = []
@@ -117,8 +127,8 @@ tmp = tempfile.mkdtemp()
 report_path = os.path.join(tmp, "report.md")
 written = mh.write_report(report_path, res, CATALOG)
 text = open(written, encoding="utf-8").read()
-check("report has working/failing/untested counts", all(word in text for word in ("working", "failing", "untested")))
-check("keeper is reported, not enabled", "keeper" in text.lower() and "not enabled" in text.lower())
+check("report has working/failing/needs key/untested counts", all(word in text for word in ("working", "failing", "needs key", "untested")))
+check("keeper is reported, not enabled by default", "keeper" in text.lower() and "not enabled by default" in text.lower())
 
 print("test_model_health_live_guard: %s" % ("FAIL " + ", ".join(fails) if fails else "ok"))
 sys.exit(1 if fails else 0)

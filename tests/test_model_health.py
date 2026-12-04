@@ -74,6 +74,44 @@ check("a success resets the streak", s["p/slow"]["fail_streak"] == 0 and s["p/sl
 check("after a reset the doubling starts again at 1h", mh.record_result(s, "p", "slow", 500, NOW)["next_test"] - NOW == 3600)
 check("other error: 1h", mh.record_result(s, "p", "odd", "weird", NOW)["next_test"] - NOW == 3600)
 
+# T-266: a refused key is its own class and is never counted as a failing model
+s = {}
+r = mh.record_result(s, "p", "badkey", 401, NOW)
+check("401: needs key, not failing", r["state"] == "untested-needs-key" and r["error_class"] == "auth_401_403"
+      and r["permanent"] is False and r["next_test"] - NOW == 6 * 3600, str(r))
+r = mh.record_result(s, "p", "forbidden", 403, NOW)
+check("403: needs key, not failing", r["state"] == "untested-needs-key" and r["error_class"] == "auth_401_403", str(r))
+check("needs key is not in due() before its retest", mh.due(s, NOW + 3600) == [])
+check("needs key is due again after six hours", len(mh.due(s, NOW + 6 * 3600)) == 2)
+
+fake_providers = {"gemini": {"key": "GEMINI_API_KEY"}, "kilo": {"keyless": True}}
+info = mh.router_key_status("gemini", providers=fake_providers, keys={})
+check("missing key names provider, env var and keys file", info["provider"] == "gemini"
+      and info["key_env"] == "GEMINI_API_KEY" and info["keys_hint"] == "~/.dream-router/keys.env"
+      and info["ok"] is False and info["reason"] == "no_key", str(info))
+check("keyless provider needs no key", mh.router_key_status("kilo", providers=fake_providers, keys={})["ok"] is True)
+check("real router provider table is read", mh.router_table().get("gemini", {}).get("key") == "GEMINI_API_KEY")
+
+s = {}
+n = mh.record_from_check(s, [{"provider": "p", "model": "m", "ok": False,
+                              "why": "the key was refused (HTTP 403)"}], NOW)
+check("Test keys 403 is needs-key, not failing", n == 1
+      and s["p/m"]["state"] == "untested-needs-key" and s["p/m"]["error_class"] == "auth_401_403", str(s))
+
+s = {}
+r = mh.mark_blocked(s, "p", "m", "no_key", NOW,
+                    {"key_env": "P_KEY", "keys_hint": "~/.dream-router/keys.env"})
+check("no_key block is needs-key with provider detail", r["state"] == "untested-needs-key"
+      and r["error_class"] == "auth_401_403" and r["key_env"] == "P_KEY"
+      and mh.summary(s)["failing"] == 0, str(r))
+
+s = {}
+mh.record_result(s, "p", "k", "other", 1000.0)
+log = {"calls": [{"provider": "p", "model": "k", "free": True, "http": 401}]}
+changed = mh.reclassify_log(log, s)
+check("reclassify 401 from log", changed == ["p/k:auth_401_403"]
+      and s["p/k"]["state"] == "untested-needs-key" and s["p/k"]["tests_count"] == 1, str(changed))
+
 # fields, rate and latency median
 s = {}
 for lat in (100, 300, 200):
@@ -113,6 +151,11 @@ check("summary counts working / failing / untested", (sm["working"], sm["failing
 check("summary: permanent and per provider", sm["permanent"] == 1 and sm["by_provider"]["a"] == {"working": 1, "failing": 1, "untested": 1}, str(sm))
 check("summary: failing by error class", sm["by_error_class"] == {"quota_429": 1, "paid_402": 1}, str(sm))
 check("empty store summary", mh.summary({})["total"] == 0)
+s = {}
+mh.record_result(s, "b", "nk", 403, NOW)
+sm = mh.summary(s)
+check("needs key has its own count and is not failing", sm["needs_key"] == 1 and sm["failing"] == 0
+      and sm["untested"] == 0 and sm["by_provider"]["b"]["needs_key"] == 1, str(sm))
 
 # 'Test keys' wiring helper (T-217 calls it with the /router/check answer)
 s = {}
