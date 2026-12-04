@@ -455,8 +455,11 @@ def refill_from_roadmap(lab, rows, active, limit, artifacts, dry_run=False, free
             if num:
                 top = max(top, int(num.group(1)))
             names.add(name)
+    # Two budgets: rows with an executor tag (rich packages) are capped by `limit` (agents.max_parallel) per worker;
+    # untagged rows (plain packages) fill the queue-depth target given in `free` (agents.queue_depth, per worker).
+    tagged_free = {w: max(0, limit - ready_inbox_later(relay, w, artifacts, open_ids)) for w in ("cod", "opencode")}
     if free is None:
-        free = {w: max(0, limit - ready_inbox_later(relay, w, artifacts, open_ids)) for w in ("cod", "opencode")}
+        free = dict(tagged_free)
     created, skipped = [], []
     for rel in active_releases(rows, active):
         for row in rows:
@@ -476,6 +479,7 @@ def refill_from_roadmap(lab, rows, active, limit, artifacts, dry_run=False, free
                 continue
             executor = row_executor(row)
             reassigned = False
+            generic = False
             if executor == "claude":
                 kind = row_scope(row)
                 if not kind:
@@ -486,13 +490,14 @@ def refill_from_roadmap(lab, rows, active, limit, artifacts, dry_run=False, free
                 worker = executor
                 kind = row_scope(row) or "code"
             else:
-                skipped.append("%s: no Cod or OpenCode executor" % tid_text)
-                continue
+                # No executor tag: balance across the workers (queue-depth refill) with a plain one-goal package.
+                worker, kind, generic = pick_worker(row, {w: -free[w] for w in free}), "code", True
             files = row_files(row)
-            if not files:
+            if not files and not generic:
                 skipped.append("%s: names no file artifact" % tid_text)
                 continue
-            if free[worker] <= 0:
+            budget = free if generic else tagged_free
+            if budget[worker] <= 0:
                 continue
             num = top + 1
             name = "%03d-t-%03d-%s.md" % (num, row["id"], slug(goal))
@@ -506,10 +511,10 @@ def refill_from_roadmap(lab, rows, active, limit, artifacts, dry_run=False, free
             if not dry_run:
                 path = os.path.join(relay, "inbox", name)
                 os.makedirs(os.path.dirname(path), exist_ok=True)
-                write(path, refill_render(plan))
+                write(path, refill_render(plan) if files else generated_package(num, row, worker))
             created.append({"name": name, "path": "relay/inbox/%s" % name, "worker": worker,
                             "task_id": row["id"], "reassigned": reassigned})
-            free[worker] -= 1
+            budget[worker] -= 1
             known_ids.add(row["id"])
     return created, skipped
 
@@ -805,7 +810,7 @@ def plan_run(lab, repo=None, now_ts=None, logline=None, dry_run=False):
 
     skipped_result = [f for f in later_files if pkg_num(f) in artifacts]
     free = {w: max(0, depth - loaded[w]) for w in WORKERS}
-    created, skipped = refill_from_roadmap(lab, rows, active, depth, artifacts, dry_run=dry_run, free=free)
+    created, skipped = refill_from_roadmap(lab, rows, active, max_parallel(lab), artifacts, dry_run=dry_run, free=free)
     active_now.extend(c["name"] for c in created)
     for c in created:
         if c["worker"] in loaded:
