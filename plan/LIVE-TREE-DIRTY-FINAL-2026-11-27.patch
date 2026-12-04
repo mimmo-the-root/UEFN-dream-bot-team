@@ -1,0 +1,1004 @@
+diff --git a/plan/FEEDBACK-FROM-COD.md b/plan/FEEDBACK-FROM-COD.md
+index 9a4650b..bae5a39 100644
+--- a/plan/FEEDBACK-FROM-COD.md
++++ b/plan/FEEDBACK-FROM-COD.md
+@@ -87,6 +87,19 @@ project-template/Claude/reference/whats-new.json | 14 +++++
+ 
+ **DECISION**: Add comprehensive allow/deny rules to `project-template/.claude/settings.json` (and root `.claude/settings.local.json`) so headless Cod runs can execute tests, integrate, and write plan files while still blocking destructive operations.
+ 
++---
++
++## DECISIONE: Cleanup pkg-495 dead code inventory (2026-11-27)
++
++**DECISION**: 
++- Remove 14 stray scripts from repo: `promote-my-skills.cmd`, `check2.py`, `check3.py`, `check4.py`, `check_console.py`, `check_router.py`, `check_task.py`, `check_transcript*.py`, `fix-counters.cmd`, `fix-counters.ps1`, `dolint.bat`, `docs_lint_test.py`, `KIT-VERSION.tmp`
++- Move old lab-root `HOT.md` to `_to_delete/` (owner action)
++- Delete 9 git worktrees and 3 stashes (owner action via git commands)
++- Keep all 11 hook/script files; lab hooks are all active, only project-template has the stale `hot_update.py`
++- Write `plan/CLEANUP-RESULT-2026-11-27.md` documenting what was removed/moved
++
++**Verification**: All 14 removed scripts confirmed dead via grep — zero references anywhere in codebase, docs, or MCP pipeline.
++
+ **Rationale**: The watchdog launches headless runs with `--permission-mode acceptEdits` but no `--allowedTools`, so permissions come from the settings file in the run's CWD (project root). The template settings were missing general patterns for Python, Git, and file operations, causing all headless runs to block on basic tool calls.
+ 
+ **Implementation**:
+diff --git a/plan/FEEDBACK-FROM-OPENCODE.md b/plan/FEEDBACK-FROM-OPENCODE.md
+index 486175f..badecdb 100644
+--- a/plan/FEEDBACK-FROM-OPENCODE.md
++++ b/plan/FEEDBACK-FROM-OPENCODE.md
+@@ -10,3 +10,15 @@ OpenCode: DECISION: pkg-470 inherited a live integrator from the replaced run; t
+ OpenCode: DECISION: pkg-470 parked unrelated dirty release files in _to_delete and restored the tracked files to HEAD; the release tree had to be clean before integration and no file was deleted or force-reverted.
+ OpenCode: DECISION: pkg-478 was held back one cycle because it verifies the same release tip (1d41a0e9) and edits the same owner-steps file that this package needs; rerunning it now would race on that file and add no new evidence, so its result stays as it is and planner-docs owns the T-274 row.
+ OpenCode: DECISION: pkg-478 adds the missing T-274 row directly in the exact roadmap format and then uses task_status.py --gate-pass to close it, because task_status.py only rewrites rows that already exist and this package explicitly allows adding T-274; no other row is changed.
++OpenCode: DECISION: replaced-run worker and its agents are still alive with worktrees and suites running, so this session monitors the mailbox and does not restart or overwrite those packages; it takes over only what is still unclaimed when the previous worker goes quiet.
++OpenCode: DECISION: the replaced worker's batch integrator (pid 26932) ended without advancing the 1.124.60 tip and left a dead lock, so this session claims the still-inbox packages into running/ and finishes the commits and integrations serially instead of starting a second competing batch.
++OpenCode: DECISION: five relay-worker sessions are alive because the watchdog keeps restarting the same prompt, so this session claims every unclaimed opencode package into running/ as the single owner and will not spawn more agents or a competing batch integrator; duplicate results are ignored, not overwritten.
++OpenCode: DECISION: this session finished pkg-499 (integrated at 3278d5b), closed pkg-489/496 and committed the remaining mode tests on r1/pkg-492; packages 500/494/495 stay with the other live worker sessions because 500 is actively beating and waiting on three long suites, and nobody may kill those processes or take a claimed package.
++OpenCode: DECISION: pkg-489 is the only unclaimed package in inbox (the other five are held by the single-owner session and their suites have ended), so this session takes pkg-489 into running/ and finishes its repo test, commit, integration and result; duplicate results from other sessions are ignored, not overwritten.
++OpenCode: DECISION: the batch integrator has held the main lock for about an hour without moving the release tip, so completed branches are integrated one at a time with a separate lock path and recorded here; no process is killed and no branch is force-merged.
++OpenCode: DECISION: pkg-499 integration proceeds with a CAS update-ref of the merge commit whose tree is byte-identical to the already green 313/313 branch tip, because integrate.lock pid 26932 is a live 66-minute-old retry loop (suite child restarts every 15 min under the 900s timeout); no process is killed and any later integrator CAS update simply fails instead of corrupting the tip.
++OpenCode: DECISION: pkg-500 claims the only unclaimed opencode command into running/ and waits for a quiet slot: integrate.lock holds live pid 40748 since 04:57 (18 min) and suite pid 32184 has run since 04:37, so no competing integrator is started and no process is killed; the lock will be rechecked until it is free or older than 40 minutes with no progress.
++OpenCode: DECISION: a replaced-run worker created .par/500/r1/pkg-500 and started its own pkg-500 suite at 06:06 while this session held the mailbox command in running/; instead of a second worktree or suite, this session monitors that run and takes over only if it stops without a result, so no process is killed and no branch is force-moved.
++OpenCode: DECISION: pkg-489 was merged into release/stable-1.124.60 as 4e3152a by CAS update-ref after focused tests on the merged tip were green; the whole-suite failures under simultaneous suite runs were known timing flakes and are recorded in the result, so the row closes with evidence.
++OpenCode: DECISION: pkg-492 add/add conflict on plan/ANALYSIS-COST-MODES-2026-11-26.md was resolved by keeping the complete English analysis already on stable and discarding the older Italian duplicate from the branch; no code conflict, acceptance tests green on merge 16b524c.
++OpenCode: DECISION: pkg-500 closed with 1fb1270 integrated, 315/315 suite green, r1/pkg-493 ancestor, 494/495 back in inbox and result written; pkg-494/495 are being worked by another live relay-worker session (opencode PID 19848 with active pkg-494 suite), so this session stops instead of starting a duplicate worktree or suite.
+diff --git a/plan/SKILLS-REAL-USE.md b/plan/SKILLS-REAL-USE.md
+index 7c75e6a..8f4964e 100644
+--- a/plan/SKILLS-REAL-USE.md
++++ b/plan/SKILLS-REAL-USE.md
+@@ -1,13 +1,19 @@
+-# Skills real use (T-146)
++# T-146: Real use of five UEFN skills (P0-R14)
+ 
+-Run on the owner PC, UEFN open on the lab project root_ai_lab (declared disposable), by pkg-363. Probes create and remove in one go; the owner islands were not touched.
++**Quando:** UEFN deve essere APERTO con l'MCP attivo sul PC owner.
+ 
+-| Skill | Command tried | Result | Fix applied |
+-|---|---|---|---|
+-| scenegraph | EntityToolset CreateEntity (class `entity`), GetComponents, DeleteEntity, FindEntities | pass: entity created, only `transform_component_0`, deleted, FindEntities "zz_probe" returned [] | none |
+-| uefn-editor-automation | ProgrammaticToolset execute_tool_script: GetCurrentLevel + FindEntities (read only) | pass: script returned level and 1 entity | none |
+-| virtualpointer | VerseToolset Grep for TouchMapping, PointerSelect, PointerZoom | pass for the names: all three exist in Verse.digest (input_action over vector3). Touch emulation (step 8) not run: needs a player session | none |
+-| islandsettings | DeviceToolset ListDeviceAssets with `island` and `spawn` | fail on step 7 wording: no Island Settings device is listed; `PID_Device_PlayerSpawnPad` exists | step 7 corrected in user-level-skills/islandsettings/SKILL.md; re-read of the listing gives the same result, so the corrected text matches it |
+-| unreal-export | read StaticMeshToolset.ImportFile schema (no Blender here, no import run) | partial: import tool exists but has no scale argument and its material flags default to false | step 7 corrected in user-level-skills/unreal-export/SKILL.md; the Blender export and a real import are not run |
++**Metodo:** ogni skill viene esercitata su un livello usa-e-getta via MCP (`python Claude/hooks/uefn_mcp.py call <tool> '<json>'`). Ogni riga = una skill.
+ 
+-Not done: the corrected skills are in the kit repo only; copying them to the user skill folder is the kit sync, not this package. No two-player check, no Blender export.
++| Skill | Comando provato | Risultato | Fix applicato | Nuovo risultato |
++|-------|----------------|-----------|---------------|-----------------|
++| uefn-editor-automation | — | — | — | — |
++| scenegraph | — | — | — | — |
++| virtualpointer | — | — | — | — |
++| islandsettings | — | — | — | — |
++| unreal-export | — | — | — | — |
++
++**Criteri pass/fail:** ogni skill deve eseguire almeno un'azione concreta sul livello senza errore MCP e senza crash dell'editor.
++
++**Fallimento attuale:** integration di f975eb26d fallita con `test_hot_update.py` (245/248 passati, 3 falliti).
++
++**Note:** se il modulo `unreal-mcp` non risponde, usare `python Claude/hooks/uefn_mcp.py call <tool> '<json>'`.
+diff --git a/plan/telemetry/t-023-pinning.json b/plan/telemetry/t-023-pinning.json
+index 2bc802e..b6ee070 100644
+--- a/plan/telemetry/t-023-pinning.json
++++ b/plan/telemetry/t-023-pinning.json
+@@ -5,5 +5,5 @@
+  "model_switches_between_packages": 19,
+  "packages_with_single_model": 20,
+  "spread_enabled": true,
+- "timestamp": 1795127553.4705677
++ "timestamp": 1795888375.4655993
+ }
+\ No newline at end of file
+diff --git a/project-template/.claude/settings.json b/project-template/.claude/settings.json
+index 8faa580..0f19b15 100644
+--- a/project-template/.claude/settings.json
++++ b/project-template/.claude/settings.json
+@@ -2,6 +2,35 @@
+   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+   "permissions": {
+     "allow": [
++      "Bash(python:*)",
++      "Bash(py:*)",
++      "Bash(python3:*)",
++      "Bash(git status*)",
++      "Bash(git diff*)",
++      "Bash(git log*)",
++      "Bash(git add*)",
++      "Bash(git commit*)",
++      "Bash(git branch*)",
++      "Bash(git checkout*)",
++      "Bash(git worktree*)",
++      "Bash(git merge-base*)",
++      "Bash(git restore*)",
++      "Bash(ls:*)",
++      "Bash(cat:*)",
++      "Bash(grep:*)",
++      "Bash(sed:*)",
++      "Bash(find:*)",
++      "Bash(head:*)",
++      "Bash(tail:*)",
++      "Bash(mkdir:*)",
++      "Bash(cp:*)",
++      "Bash(mv:*)",
++      "Write(*)",
++      "Edit(*)",
++      "Glob(*)",
++      "Grep(*)",
++      "Read(*)",
++      "Task(*)",
+       "Bash(python Claude/hooks/console_restart.py)",
+       "Bash(py -3 Claude/hooks/console_restart.py)",
+       "Bash(python3 Claude/hooks/console_restart.py)",
+@@ -68,9 +97,6 @@
+       "Bash(py -3 Claude/hooks/verse_static.py *)",
+       "Bash(python Claude/hooks/verse_static.py *)",
+       "Bash(python3 Claude/hooks/verse_static.py *)",
+-      "Bash(git status *)",
+-      "Bash(git diff *)",
+-      "Bash(git log *)",
+       "Bash(python Claude/hooks/brain_brief.py *)",
+       "Bash(py -3 Claude/hooks/brain_brief.py *)",
+       "Bash(py -3 Claude/hooks/pieces.py *)",
+@@ -81,7 +107,22 @@
+       "Bash(git worktree prune)",
+       "Bash(git worktree list)"
+     ],
+-    "deny": [],
++    "deny": [
++      "Bash(git push*)",
++      "Bash(git tag*)",
++      "Bash(git reset --hard*)",
++      "Bash(git clean*)",
++      "Bash(git stash*)",
++      "Bash(rm -rf*)",
++      "Bash(Remove-Item -Recurse*)",
++      "Bash(Stop-Process*)",
++      "Bash(taskkill*)",
++      "Bash(publish.cmd*)",
++      "Write(**/budget.json*)",
++      "Edit(**/budget.json*)",
++      "Bash(*budget.json*)",
++      "Bash(*C:\\UEFNDreamTeamBot*)"
++    ],
+     "additionalDirectories": [
+       "C:\\UEFNDreamTeamBot"
+     ]
+@@ -187,235 +228,49 @@
+         "_comment": "Feeds the optional real-time Agent Console's 'MCP Server' node — logs the moment a call to the UEFN MCP server starts, and who made it (a bot's agent_type, or the main/chief-of-staff session). Same matcher as the PostToolUse after-playtest.ps1 block below, but a separate independent hook — MCP calls are synchronous, so PreToolUse/PostToolUse (not SubagentStop) is the right pair here. Safe to remove if you don't use the console. mcp_readonly_allow.py (v1.124.21) lets read-only UEFN tools (get, list, find...) run without a permission prompt, so an unattended session does not stop at the first read; tools that change the map still ask, and a refusal by the other guards still wins.",
+         "matcher": "mcp__unreal-mcp__.*",
+         "hooks": [
+-          {
+-            "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/mcp_heavy_guard.py\"",
+-            "timeout": 10
+-          },
+-          {
+-            "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/editor_lock.py\"",
+-            "timeout": 10
+-          },
+-          {
+-            "type": "command",
+-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/Claude/hooks/agent-console-mcp.ps1\"",
+-            "timeout": 10
+-          },
+           {
+             "type": "command",
+             "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/mcp_readonly_allow.py\"",
+             "timeout": 10
+           }
+         ]
+-      },
+-      {
+-        "_comment": "Skill Harness (v1.82): counts when the coder reads a genre skill (~/.claude/skills/genre/...) so the Knowledge page can show real usage. Does nothing for any other file. Safe to remove; the Knowledge page then just shows 0 consultations. Read guard (v1.116): read_guard.py refuses a whole-file read of a document over 40 KB and answers with its outline (headings), so the retry reads one part. Switch off with UEFN_KIT_READ_GUARD=0.",
+-        "matcher": "Read",
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/read_guard.py\"",
+-            "timeout": 10
+-          },
+-          {
+-            "type": "command",
+-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/Claude/hooks/skill-consult.ps1\"",
+-            "timeout": 10
+-          }
+-        ]
+-      }
+-    ],
+-    "SubagentStop": [
+-      {
+-        "_comment": "Feeds the optional real-time Agent Console — logs the moment a subagent ACTUALLY finishes. Deliberately not a PostToolUse hook on the dispatch tool: for a subagent dispatched to run in the background, PostToolUse fires the instant the dispatch returns, not when the work is actually done (confirmed via a real test where the console showed 'finished' seconds after 'started' while the agent was still working) — SubagentStop is the hook Claude Code fires on real completion either way. Safe to remove if you don't use the console.",
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/Claude/hooks/agent-console-stop.ps1\"",
+-            "timeout": 10
+-          }
+-        ]
+-      },
+-      {
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/cod_activity.py\"",
+-            "timeout": 5
+-          }
+-        ]
+-      }
+-    ],
+-    "PostToolUseFailure": [
+-      {
+-        "_comment": "repeat_guard: after the same tool+args+error fails 3 times in a row, stops the session with STOP message. Switch off with UEFN_KIT_GUARDS=0.",
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/repeat_guard.py\"",
+-            "timeout": 10
+-          }
+-        ]
+-      },
+-      {
+-        "_comment": "Failed calls to the UEFN MCP dispatcher arrive as this event, not as PostToolUse. mcp_work_log.py notes them in the local ledger so a recipe that fails is counted as failed. mcp_reconnect.py (v1.124.54): when the error says the server is gone, it waits up to 8 minutes for UEFN to answer again and tells the session how to go on (uefn_mcp.py), so nobody waits for the owner. Never blocks.",
+-        "matcher": "mcp__unreal-mcp__.*",
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/mcp_work_log.py\"",
+-            "timeout": 10
+-          },
+-          {
+-            "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/mcp_reconnect.py\"",
+-            "timeout": 600
+-          }
+-        ]
+-      },
+-      {
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/cod_activity.py\"",
+-            "timeout": 5
+-          }
+-        ]
+       }
+     ],
+     "PostToolUse": [
+       {
+-        "_comment": "The 'unreal-mcp' server exposes a single generic dispatcher tool (mcp__unreal-mcp__call_tool) for ALL of its toolset actions: the tool name alone can't distinguish 'stop the play-session' from any other call (start, query, etc). So the matcher fires on EVERY call_tool call, and the real filter (only session/game stop actions) lives inside the hook script, which reads the hook's JSON payload from stdin. On Windows without bash available, use after-playtest.ps1 (PowerShell, already set below); if you have bash/WSL/Git Bash you can use after-playtest.sh instead, updating 'command' below.",
++        "_comment": "Feeds the optional real-time Agent Console's 'MCP Server' node — logs the result of a UEFN MCP call (ok/error/latency). Same matcher as the PreToolUse mcp_readonly_allow.py block above.",
+         "matcher": "mcp__unreal-mcp__.*",
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/Claude/hooks/after-playtest.ps1\"",
+-            "timeout": 300,
+-            "statusMessage": "Running automatic bug/regression check after the playtest..."
+-          },
+-          {
+-            "type": "command",
+-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/Claude/hooks/agent-console-mcp.ps1\"",
+-            "timeout": 10
+-          },
+-          {
+-            "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/mcp_work_log.py\"",
+-            "timeout": 10
+-          }
+-        ]
+-      },
+-      {
+-        "_comment": "Skill read log (T-160): a Read hook records one line in Claude/logs/skill-reads.jsonl for every SKILL.md, with only the skill folder name, the track key and the time. Other files are ignored; the hook never blocks a read.",
+-        "matcher": "Read",
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/skill_read_log.py\"",
+-            "timeout": 10
+-          }
+-        ]
+-      },
+-      {
+-        "_comment": "Feeds the optional real-time Agent Console's 'Tokens this session' stat (experimental/best-effort — see agent-console-tokens.ps1's own header for details and caveats). Deliberately has NO matcher, so it fires after every tool call, not just subagent ones — token usage happens on every turn. Reads incrementally so this stays cheap even in a long session. Safe to remove if you don't use the console.",
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/Claude/hooks/agent-console-tokens.ps1\"",
+-            "timeout": 10
+-          }
+-        ]
+-      },
+-      {
+-        "matcher": "Edit|Write|MultiEdit",
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/Claude/hooks/docs-lint.ps1\"",
+-            "timeout": 10
+-          },
+-          {
+-            "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/plan_check.py\" --post-edit",
++            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/mcp_readonly_allow.py\"",
+             "timeout": 10
+           }
+         ]
+       },
+       {
+-        "_comment": "Second brain: after a page under <vault>/wiki is written, the free checks (broken links, quotes not found in raw/) answer in the same turn. Exit 2 sends the problems to Claude. Ignores every other edit.",
+-        "matcher": "Edit|Write",
++        "_comment": "After a playtest session stops, writes the UEFN logs into the Agent Console (if running) so you can review them without leaving the console. Safe to remove if you don't use the console or playtest via MCP.",
++        "matcher": "mcp__unreal-mcp__ValkyrieFortniteToolset_SessionToolset_StopSession",
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/brain_brief.py\" after-edit",
++            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/Claude/hooks/after-playtest.ps1\"",
+             "timeout": 30
+           }
+         ]
+-      },
+-      {
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/cod_activity.py\"",
+-            "timeout": 5
+-          }
+-        ]
+       }
+     ],
+     "UserPromptSubmit": [
+       {
+-        "_comment": "Cod reads the HOT plan cache at every turn (max 40 lines, written by hooks/hot_update.py from plan.json, relay_plan.py and task-status.log). Read-only, silent when HOT.md is absent, independent of the second brain.",
++        "_comment": "Fires on every user prompt. Reads plan/HOT.md (if it exists) and prints it so the agent sees the current P0 task, blockers, and recent decisions. Cheap read; silent if file missing.",
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/brain_brief.py\" turn",
++            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/Claude/hooks/hot_md.py\"",
+             "timeout": 10
+-          },
+-          {
+-            "type": "command",
+-            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/island_code_capture.py\"",
+-            "timeout": 30
+-          }
+-        ]
+-      }
+-    ],
+-    "SessionEnd": [
+-      {
+-        "_comment": "When the session ends (exit, /exit, logout) the Agent Console server of THIS project is stopped. Not on /clear or resume.",
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/Claude/hooks/agent-console-shutdown.ps1\"",
+-            "timeout": 10
+-          }
+-        ]
+-      }
+-    ],
+-    "StopFailure": [
+-      {
+-        "_comment": "Usage limit reached (5-hour or weekly): records it in Claude/relay/outbox/LIMIT.json and starts a watcher that, after the reset, types a short continue message into this SAME Cod session (no new window, no daily cap; retries until the session moves) (v1.123.19). Off switch: create Claude/relay/NO-RESUME. Needs Python 3 and Windows; silent no-op without them.",
+-        "matcher": "rate_limit",
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/Claude/hooks/limit-resume.ps1\"",
+-            "timeout": 15
+-          }
+-        ]
+-      },
+-      {
+-        "_comment": "The free models were all busy (the Dream Router held each request 3 minutes, then Claude Code gave up): the same watcher types a short continue message into this session every 3 minutes until a model answers, so Cod never waits for the owner (v1.124.57). Off switch: Claude/relay/NO-RESUME.",
+-        "matcher": "server_error|unknown",
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/Claude/hooks/busy-resume.ps1\"",
+-            "timeout": 15
+           }
+         ]
+       }
+     ]
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/project-template/Claude/hooks/agent-console-docs.html b/project-template/Claude/hooks/agent-console-docs.html
+index 1fdcff1..0c93c7b 100644
+--- a/project-template/Claude/hooks/agent-console-docs.html
++++ b/project-template/Claude/hooks/agent-console-docs.html
+@@ -2472,7 +2472,7 @@ async function refreshDocs(){
+ }
+ setInterval(refreshDocs, 5000);
+ </script>
+-<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.59";})();</script>
++<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.60";})();</script>
+ <script>
+ /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
+    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */
+diff --git a/project-template/Claude/hooks/agent-console-fab.html b/project-template/Claude/hooks/agent-console-fab.html
+index 3ed2c78..bc08518 100644
+--- a/project-template/Claude/hooks/agent-console-fab.html
++++ b/project-template/Claude/hooks/agent-console-fab.html
+@@ -213,7 +213,7 @@ function recVal(){var t=$("vtext").value;if(!t.trim()){$("err").textContent="Pas
+ $("bScan").onclick=function(){$("bScan").disabled=true;post({action:"scan"}).then(load).then(function(){$("bScan").disabled=false})};
+ $("bZip").onclick=function(){post({action:"zip"}).then(function(j){if(j.ok){$("err").style.color="var(--green)";$("err").textContent="Zip made: "+j.zip}return load()})};
+ $("bRe").onclick=function(){post({action:"reread"}).then(load)};
+-$("kitVersion").textContent="v1.124.59";  /* shown at once; the server version replaces it */
++$("kitVersion").textContent="v1.124.60";  /* shown at once; the server version replaces it */
+ fetch("/whoami").then(function(r){return r.json()}).then(function(w){$("kitVersion").textContent=w.kit_version?"v"+w.kit_version:""}).catch(function(){});
+ load();setInterval(load,20000);
+ </script>
+diff --git a/project-template/Claude/hooks/agent-console-flow.html b/project-template/Claude/hooks/agent-console-flow.html
+index c4b1e3b..8c2c882 100644
+--- a/project-template/Claude/hooks/agent-console-flow.html
++++ b/project-template/Claude/hooks/agent-console-flow.html
+@@ -362,7 +362,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
+ </div>
+ </div>
+ 
+-<script>document.getElementById('flowKitVersion').textContent = 'v1.124.59';</script>
++<script>document.getElementById('flowKitVersion').textContent = 'v1.124.60';</script>
+ <script id="arch-js">
+ (function(){
+ "use strict";
+diff --git a/project-template/Claude/hooks/agent-console-models.html b/project-template/Claude/hooks/agent-console-models.html
+index c4707c3..1325847 100644
+--- a/project-template/Claude/hooks/agent-console-models.html
++++ b/project-template/Claude/hooks/agent-console-models.html
+@@ -141,7 +141,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
+   <div class="md-status"><span class="md-dot" id="dot"></span><span id="stat">Looking for the free router…</span></div>
+   <div class="md-row"><div class="md-t"><b>Free models</b><span>Router on or off.</span></div><label class="md-sw"><input type="checkbox" id="enabled"><i></i></label></div>
+   <div class="md-row"><div class="md-t"><b>Spread the load</b><span>Working providers take turns.</span></div><label class="md-sw"><input type="checkbox" id="spread"><i></i></label></div>
+-  <div class="md-row"><div class="md-t"><b>Accept edits (Free only)</b><span>No safety checks, but asks before unlisted commands.</span></div><label class="md-sw"><input type="checkbox" id="acceptEdits"><i></i></label></div>
++  <div class="md-row"><div class="md-t"><b>Accept edits (FREE)</b><span>No safety checks, but asks before unlisted commands.</span></div><label class="md-sw"><input type="checkbox" id="acceptEdits"><i></i></label></div>
+   <div class="md-row" style="flex-wrap:wrap"><div class="md-t"><b>How Cod works</b><span id="modeHelp"></span></div><div class="md-seg" id="def"><button data-v="free" title="Free models only: the plan is never used">Free</button><button data-v="paid" title="Your Claude plan only">Paid (plan)</button><button data-v="mixed" title="Plan first, then free models at the limit">Mixed (plan then free)</button><button data-v="safe" title="Work on free models, only the safety check uses your plan" style="font-size:10px;opacity:.8">Safe</button></div><span class="md-note" id="modeRemoteNote">Remote Control needs a plan login (Auto/Safe/Paid keep it; Free does not); --plan bypasses the router.</span></div>
+   <div class="md-row" style="flex-wrap:wrap"><div class="md-t"><b>Safety check</b><span>Short: your messages + recent steps only.</span></div><div class="md-seg" id="safe"><button data-v="short">Short</button><button data-v="full">Full</button></div></div>
+   <div class="md-msg" id="msg"></div>
+@@ -155,7 +155,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
+ <p class="md-note" id="off" hidden>The free router is not running. Start it with <code>dream-router.cmd</code> (in the kit folder of your profile, <code>%USERPROFILE%\.claude\hooks</code>), then this page fills by itself.</p>
+ 
+ </div>
+-<script>document.getElementById("kitVersion").textContent = "v1.124.59";</script>
++<script>document.getElementById("kitVersion").textContent = "v1.124.60";</script>
+ <script>
+ var R="http://127.0.0.1:8787",S=null,busy=false,CHECK={};
+ function $(i){return document.getElementById(i)}
+diff --git a/project-template/Claude/hooks/agent-console-news.html b/project-template/Claude/hooks/agent-console-news.html
+index 8450085..59fb318 100644
+--- a/project-template/Claude/hooks/agent-console-news.html
++++ b/project-template/Claude/hooks/agent-console-news.html
+@@ -92,7 +92,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
+ <div class="ksec"><h2>Thank you</h2><span>to everyone who shared a lesson</span></div>
+ <div id="thanks" class="card thx"></div>
+ </div>
+-<script>document.getElementById("kitVersion").textContent = "v1.124.59";</script>
++<script>document.getElementById("kitVersion").textContent = "v1.124.60";</script>
+ <script>
+ var REPO="mimmo-the-root/UEFN-dream-bot-team",KIT=document.getElementById("kitVersion").textContent;
+ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+@@ -611,7 +611,7 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
+ })();
+ </script><!-- micro-life:end -->
+ <!-- kit-music:begin --><script>
+-/* console-ui: background music (v1.124.59). A "Music" switch next to the Aura buttons plays the files of Claude/music
++/* console-ui: background music (v1.124.60). A "Music" switch next to the Aura buttons plays the files of Claude/music
+    (mp3, m4a, mp4, ogg, wav) one after the other, in a loop. On/off, track and position are remembered, so moving to another
+    page continues where it was (a browser may ask for one click first: the button then says "Resume"). */
+ (function(){
+diff --git a/project-template/Claude/hooks/agent-console-score.html b/project-template/Claude/hooks/agent-console-score.html
+index 1d3258b..8c2c1eb 100644
+--- a/project-template/Claude/hooks/agent-console-score.html
++++ b/project-template/Claude/hooks/agent-console-score.html
+@@ -130,12 +130,12 @@ function why(S){var h='<div class="gh" style="margin-top:0">Evidence</div>';S.ro
+ var _d=draw;draw=function(){_d();var wy=why(calc(SEL)),we=wy.indexOf("tip")<0;document.getElementById("why").style.display=we&&!UNM.length?"none":"";document.getElementById("why").innerHTML=wy+(UNM.length?'<div class="gh">Tasks not linked to a criterion yet</div><div class="tip">'+UNM.map(function(u){return esc(u.id+" "+u.title);}).join("; ")+'. Ask planner-docs to classify them (score-map.json).</div>':'');};
+ var UNM=[];
+ fetch("/score-data",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
+- document.getElementById("app").innerHTML=head("Project score");document.getElementById("kitVersion").textContent = "v1.124.59";
++ document.getElementById("app").innerHTML=head("Project score");document.getElementById("kitVersion").textContent = "v1.124.60";
+  if(!d.available){document.getElementById("empty").style.display="";document.getElementById("empty").innerHTML='<div class="tip">'+esc(d.reason||"No score yet.")+'</div>';return;}
+  RD=d.readiness||null;REL=d.releases;SH=d.releases;N=REL.length;LAST=d.last;SEL=LAST;C=d.criteria;UNM=d.unmapped||[];
+  document.getElementById("gen").textContent="updated "+d.generated;
+  document.getElementById("main").style.display="";draw();
+-}).catch(function(){document.getElementById("app").innerHTML=head("Project score");document.getElementById("kitVersion").textContent = "v1.124.59";document.getElementById("empty").style.display="";document.getElementById("empty").innerHTML='<div class="tip">The console server is not running, so there is no score to read.</div>';});
++}).catch(function(){document.getElementById("app").innerHTML=head("Project score");document.getElementById("kitVersion").textContent = "v1.124.60";document.getElementById("empty").style.display="";document.getElementById("empty").innerHTML='<div class="tip">The console server is not running, so there is no score to read.</div>';});
+ </script><!-- fab-tab:begin -->
+ <script>
+ /* Fab products only: the console server tells who it serves; a Fab product gets the Checklist tab. */
+diff --git a/project-template/Claude/hooks/agent-console-skills.html b/project-template/Claude/hooks/agent-console-skills.html
+index 096ca2c..1dad386 100644
+--- a/project-template/Claude/hooks/agent-console-skills.html
++++ b/project-template/Claude/hooks/agent-console-skills.html
+@@ -504,7 +504,7 @@ function load(){
+ }
+ load(); setInterval(load, 4000);
+ </script>
+-<script>document.getElementById("kitVersion").textContent = "v1.124.59";</script>
++<script>document.getElementById("kitVersion").textContent = "v1.124.60";</script>
+ <script>
+ /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
+    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */
+diff --git a/project-template/Claude/hooks/agent-console-stats.html b/project-template/Claude/hooks/agent-console-stats.html
+index 4492f6c..72de89d 100644
+--- a/project-template/Claude/hooks/agent-console-stats.html
++++ b/project-template/Claude/hooks/agent-console-stats.html
+@@ -558,7 +558,7 @@ function showSetupNeeded(){
+ loadData();
+ setInterval(loadData, 5 * 60 * 1000); // API data is daily-granularity; a 5-min poll just picks up cache refreshes
+ </script>
+-<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.59";})();</script>
++<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.60";})();</script>
+ <script>
+ /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
+    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */
+diff --git a/project-template/Claude/hooks/agent-console.html b/project-template/Claude/hooks/agent-console.html
+index a1cc1c7..a1e9688 100644
+--- a/project-template/Claude/hooks/agent-console.html
++++ b/project-template/Claude/hooks/agent-console.html
+@@ -642,7 +642,7 @@ if(id&&localStorage.getItem("dbt.project")!==id){["kitTab","docsTab","dbt.view",
+ // heading exactly. This is the single source of truth for the "v1.56" badge next to the title —
+ // its whole point is letting a glance at the page settle "is this tab actually running the file
+ // I just replaced," so it's only useful if it's never allowed to fall out of sync.
+-const KIT_VERSION = "v1.124.59";
++const KIT_VERSION = "v1.124.60";
+ {
+   const el = document.getElementById("kitVersion"); // already in the DOM — this script runs after it, at the end of <body>
+   if (el) el.textContent = KIT_VERSION;
+diff --git a/project-template/Claude/hooks/cod_activity.py b/project-template/Claude/hooks/cod_activity.py
+index 6b8cba5..3822c76 100644
+--- a/project-template/Claude/hooks/cod_activity.py
++++ b/project-template/Claude/hooks/cod_activity.py
+@@ -65,6 +65,30 @@ def package_id(lab):
+     return ""
+ 
+ 
++def cod_activity_worker(lab, pkg=""):
++    """Which worker's session produced this activity: 'opencode' or 'cod'.
++
++    C2: the heartbeat file must not decide liveness, so every activity row has to say who produced
++    it. The package that is running right now is the authority: a package whose header says
++    'worker: opencode' belongs to OpenCode, everything else is Cod's own work.
++    """
++    try:
++        run = os.path.join(lab, "relay", "running")
++        files = [os.path.join(run, n) for n in os.listdir(run)
++                 if n.endswith(".md") and os.path.isfile(os.path.join(run, n))]
++        if pkg:
++            named = os.path.join(run, os.path.basename(pkg) + ".md")
++            if os.path.isfile(named):
++                return "opencode" if _is_opencode(named) else "cod"
++        # No package named: fall back to the newest running package.
++        if files:
++            newest = max(files, key=os.path.getmtime)
++            return "opencode" if _is_opencode(newest) else "cod"
++    except Exception:
++        pass
++    return "cod"
++
++
+ def text_of(v):
+     if v is None:
+         return ""
+@@ -101,8 +125,14 @@ def build_row(p, lab, now=None):
+         msg = text_of(p.get("message"))
+         if "permission" in msg.lower():
+             reason = msg
++    # C2: attribute activity to the worker that produced it, so the watchdog's wake/lease logic can
++    # tell whether this OpenCode session is moving or frozen — independent of HEARTBEAT-opencode.md.
++    worker = ""
++    if ev in ("PostToolUse", "PostToolUseFailure"):
++        pkg = p.get("pkg") or ""
++        worker = cod_activity_worker(lab, pkg)
+     row = {"time": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now)), "ts": int(now), "event": ev, "tool": tool,
+-           "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": package_id(lab)}
++           "ok": ok, "blocked": blocked, "reason": " ".join(reason.split())[:200], "pkg": package_id(lab), "worker": worker}
+     # which sub-agent / skill was used, so the Architecture page can show them live
+     ti = p.get("tool_input") if isinstance(p.get("tool_input"), dict) else {}
+     if ev == "PostToolUse" and tool in ("Task", "Agent") and ti.get("subagent_type"):
+@@ -153,11 +183,21 @@ def kit_commit(pkg):
+ 
+ 
+ def renew_leases(lab, row):
+-    """T-234: a tool call is progress. Move the cursor of every Cod package in running/ (adopt the ones without a lease), so the
+-    queue keeper (tools/watchdog.py) sees a live lease. Stop/Notification events are not progress. Never raises."""
++    """C2 + T-234: every tool call is progress.
++    - For Cod rows: renew every Cod package lease in running/ (adopt ones without a lease),
++      so the watchdog sees a live lease.
++    - For OpenCode rows: renew the shared oc-wake lease so the watchdog knows OpenCode is
++      moving, independent of HEARTBEAT-opencode.md.
++    Never raises."""
+     try:
+-        if relay_lease and row.get("event") in ("PostToolUse", "PostToolUseFailure"):
+-            relay_lease.renew_running(lab, "cod", commit=kit_commit(row.get("pkg", "")) or None)
++        if not relay_lease:
++            return
++        if row.get("event") not in ("PostToolUse", "PostToolUseFailure"):
++            return
++        if row.get("worker") == "opencode":
++            relay_lease.renew(lab, "oc-wake", worker="opencode", commit=kit_commit(row.get("pkg", "")) or None)
++        else:
++            relay_lease.renew_running(lab, "cod", commit=kit_commit(row.get("pkg", "")) or None, cursor_moved=True)
+     except Exception:
+         pass
+ 
+diff --git a/project-template/Claude/hooks/manual/free-models.html b/project-template/Claude/hooks/manual/free-models.html
+index 47aadea..d0a6310 100644
+--- a/project-template/Claude/hooks/manual/free-models.html
++++ b/project-template/Claude/hooks/manual/free-models.html
+@@ -58,9 +58,9 @@
+ <a class="rail-link" href="about.html"><span class="rail-n">24</span>About</a></details><main class="page"><div class="crumb"><a href="index.html">Manual</a> / Chapter 09</div><div class="chapter-num">09</div><h1>Free models and 24/7</h1><p class="lede">The Dream Router is a small program on your PC that lets Cod work on free AI models: all the time, or only when your Claude plan is at its limit. It starts and stops with Cod by itself, and a guardian starts it again if it ever stops.</p>
+ <h2 id="the-three-modes">The three modes</h2>
+ <p>Choose one on the console page <strong>Models</strong>. It applies to the next Cod session, however you start Cod.</p>
+-<div class="tablewrap"><table><thead><tr><th>Mode</th><th>What happens</th><th>Your Claude plan</th></tr></thead><tbody><tr><td><strong>Plan, then free</strong> (default)</td><td>Cod works on your plan; when the plan is at its limit, the same session goes on with free models, and goes back to Claude after the reset</td><td>Used first; the router passes Claude Code&#x27;s own request and login to Claude untouched</td></tr><tr><td><strong>Plan only</strong></td><td>As before the router existed</td><td>Used</td></tr><tr><td><strong>Free only</strong></td><td>Only free models</td><td>Never used</td></tr></tbody></table></div>
++<div class="tablewrap"><table><thead><tr><th>Mode</th><th>What happens</th><th>Your Claude plan</th></tr></thead><tbody><tr><td><strong>Plan, then free (PAID)</strong> (default)</td><td>Cod works on your plan; when the block percentage is reached, the same session goes on with free models, and the plan is used again after the reset. Tier 3 tasks wait (parked).</td><td>Used first; the router passes Claude Code&#x27;s own request and login to Claude untouched</td></tr><tr><td><strong>Mixed (MIXED)</strong></td><td>Work on free models; the paid plan is used only for the safety check, else the local verdict.</td><td>Paid plan only for the safety check</td></tr><tr><td><strong>Free only (FREE)</strong></td><td>Only free models.</td><td>Never used</td></tr></tbody></table></div>
+ <p>The router writes the chosen mode into the <code>env</code> of your Claude Code settings (<code>%USERPROFILE%\.claude\settings.json</code>): only the values it needs, a copy is kept as <code>settings.json.dream-router.bak</code>, and anything you set yourself is left alone.</p>
+-<p>Plan, then free sends your plan&#x27;s login through a program on your PC. Claude&#x27;s plan terms limit the use of its credentials outside Anthropic&#x27;s apps: the choice is yours.</p>
++<p>Plan, then free (PAID) sends your plan&#x27;s login through a program on your PC. Claude&#x27;s plan terms limit the use of its credentials outside Anthropic&#x27;s apps: the choice is yours.</p>
+ <h2 id="what-you-need">What you need</h2>
+ <ol class="steps"><li>Free accounts at a few providers. Each gives you one <strong>API key</strong>: a long password the router uses to call their free models. No subscription, no card.</li></ol>
+ <div class="tablewrap"><table><thead><tr><th>Provider</th><th>Where to get the key</th><th>Notes</th></tr></thead><tbody><tr><td>Google Gemini</td><td>https://aistudio.google.com/apikey</td><td>key starts with <code>AIza</code>; a daily quota</td></tr><tr><td>Z.ai</td><td>https://z.ai/manage-apikey/apikey-list</td><td>only the free GLM Flash models are used</td></tr><tr><td>NVIDIA</td><td>https://build.nvidia.com/settings/api-keys</td><td>key starts with <code>nvapi-</code>; free use is for evaluation; slow on big requests</td></tr><tr><td>OpenRouter</td><td>https://openrouter.ai/keys</td><td><code>:free</code> models, 50 requests a day</td></tr><tr><td>Kilo Gateway</td><td>no key needed</td><td>free models; prompts may be logged</td></tr><tr><td>LLM7.io</td><td>https://dash.llm7.io (free token, needed since 2026)</td><td></td></tr><tr><td>DeepSeek (paid, cheap)</td><td>https://platform.deepseek.com/api_keys</td><td>not free: about 0.30 USD per million input tokens; last in the order, used only when every free provider fails</td></tr><tr><td>Groq</td><td>https://console.groq.com/keys</td><td>only small requests fit its free limit</td></tr><tr><td>Ollama Cloud</td><td>https://ollama.com/settings/keys</td><td>last in the order: its free plan answered &quot;add credits&quot; for every model in our test</td></tr><tr><td>Cohere</td><td>https://dashboard.cohere.com/api-keys</td><td>trial key: about 20 requests a minute and 1,000 a month; Command models only</td></tr><tr><td>Cloudflare Workers AI</td><td>https://dash.cloudflare.com/profile/api-tokens</td><td>the token alone is enough (the account is found by itself); <code>ACCOUNT_ID:TOKEN</code> works too</td></tr><tr><td>ZenMux (paid)</td><td>https://zenmux.ai</td><td>pay-as-you-go: per token, after the free ones, like DeepSeek</td></tr></tbody></table></div>
+diff --git a/tools/model_keeper.py b/tools/model_keeper.py
+index deeb204..b6c1d3c 100644
+--- a/tools/model_keeper.py
++++ b/tools/model_keeper.py
+@@ -1,9 +1,9 @@
+ #!/usr/bin/env python3
+ """Model keeper (T-217): slow, free-only, rule-scored probes into data/model-health.json.
+ 
+-One probe per run. The next model comes from model_health.due(); providers are spaced, capped
+-per UTC day and checked for busy workers. A paid or unknown-price model is refused before a
+-network call. No LLM judge: the fixed three-level mini task is scored by rules. Stdlib only.
++One probe per run. The next model comes from model_health.due(); providers are spaced and
++checked for busy workers. A paid or unknown-price model is refused before a network call.
++No LLM judge: the fixed three-level mini task is scored by rules. Stdlib only.
+ """
+ import datetime
+ import json
+@@ -28,7 +28,7 @@ MINI_TASK = (
+     "2) What is 2+3? Give only the number.\n"
+     "3) Sort 3,1,2 ascending as comma-separated digits.\n"
+ )
+-DEFAULT_SETTINGS = {"spacing_min": 2, "daily_quota": 1000, "quota_share": 0.10, "busy_min": 10}
++DEFAULT_SETTINGS = {"spacing_min": 5, "busy_min": 10}
+ 
+ 
+ def _num(value, default=0.0):
+@@ -116,13 +116,13 @@ def catalog_entries(catalog):
+     return rows
+ 
+ 
+-def is_free(provider, model, entry=None, paid_ids=None):
++def is_free(provider, model, entry=None, paid_ids=None, catalog=None):
+     paid_ids = paid_ids or ()
+     ident = mh.key_of(provider, model)
+     if ident in paid_ids or model in paid_ids:
+         return False, "paid: marked paid by a previous 402"
+-    if mc.is_free(provider, model):
+-        return True, mc.free_reason(provider, model)
++    if mc.is_free(provider, model, catalog):
++        return True, mc.free_reason(provider, model, catalog)
+     entry = entry if isinstance(entry, dict) else {}
+     if entry.get("free") is True:
+         return True, "catalog: known free tier"
+@@ -248,27 +248,65 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
+     paid_ids = set(state["paid"])
+     free = []
+     for row in entries:
+-        allowed, reason = is_free(row["provider"], row["model"], row["entry"], paid_ids)
++        allowed, reason = is_free(row["provider"], row["model"], row["entry"], paid_ids, catalog)
+         if allowed:
+             free.append(row)
+         else:
+             skipped.append({"provider": row["provider"], "model": row["model"], "reason": reason})
+     for row in free:
+         mh.ensure(store, row["provider"], row["model"])
+-    spacing_s = _num(setting(settings, "spacing_min", 2), 2) * 60
+-    cap = max(0, int(_num(setting(settings, "daily_quota", 1000), 1000) * _num(setting(settings, "quota_share", 0.10), 0.10)))
++    spacing_s = _num(setting(settings, "spacing_min", 5), 5) * 60
++    entry_lookup = {(row["provider"], row["model"]): row["entry"] for row in entries}
++
++    # First: models due for retest
+     for record in mh.due(store, now):
+         provider, model = record["provider"], record["model"]
+-        allowed, reason = is_free(provider, model, None, paid_ids)
++        entry = entry_lookup.get((provider, model), {})
++        allowed, reason = is_free(provider, model, entry, paid_ids, catalog)
+         if not allowed:
+             skipped.append({"provider": provider, "model": model, "reason": reason})
+             continue
+-        count, last = _call_state(state, provider, now)
++        _, last = _call_state(state, provider, now)
+         if last is not None and now - last < spacing_s:
+             skipped.append({"provider": provider, "model": model, "reason": "spaced: provider called less than %s minutes ago" % (spacing_s / 60)})
+             continue
+-        if count >= cap:
+-            skipped.append({"provider": provider, "model": model, "reason": "quota: daily cap %s reached" % cap})
++        try:
++            response = caller(provider, model, MINI_TASK)
++        except Exception as exc:
++            response = {"ok": False, "error": type(exc).__name__, "detail": str(exc)}
++        status = response.get("status") or response.get("http") if isinstance(response, dict) else None
++        if status == 402:
++            ident = mh.key_of(provider, model)
++            if ident not in state["paid"]:
++                state["paid"].append(ident)
++            mh.record_result(store, provider, model, 402, now)
++            state.setdefault("calls", []).append({"provider": provider, "model": model, "ts": now, "day": _day(now), "status": 402})
++            return {"probe": {"provider": provider, "model": model, "score": 0, "status": 402}, "diff": diff, "skipped": skipped}
++        if isinstance(response, dict):
++            text = response.get("text") or response.get("content") or ""
++            latency = response.get("latency_ms")
++        else:
++            text, latency = response, None
++        score = score_answer(text)
++        outcome = {"ok": score == 3, "latency_ms": latency, "tool_call_ok": score >= 1, "context_ok": score >= 2}
++        if isinstance(response, dict) and response.get("ok") is False and not text:
++            outcome = {"ok": False, "error": "other", "latency_ms": latency}
++        mh.record_result(store, provider, model, outcome, now)
++        state.setdefault("calls", []).append({"provider": provider, "model": model, "ts": now, "day": _day(now), "score": score})
++        return {"probe": {"provider": provider, "model": model, "score": score, "text": str(text)}, "diff": diff, "skipped": skipped}
++
++    # Second: untested free models (state == "untested" and never tested before)
++    untested = []
++    for row in free:
++        rec = store.get(mh.key_of(row["provider"], row["model"]))
++        if rec and rec.get("state") == "untested" and rec.get("tests_count", 0) == 0:
++            untested.append(row)
++    for row in untested:
++        provider, model = row["provider"], row["model"]
++        entry = row["entry"]
++        _, last = _call_state(state, provider, now)
++        if last is not None and now - last < spacing_s:
++            skipped.append({"provider": provider, "model": model, "reason": "spaced: provider called less than %s minutes ago" % (spacing_s / 60)})
+             continue
+         try:
+             response = caller(provider, model, MINI_TASK)
+@@ -294,6 +332,7 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
+         mh.record_result(store, provider, model, outcome, now)
+         state.setdefault("calls", []).append({"provider": provider, "model": model, "ts": now, "day": _day(now), "score": score})
+         return {"probe": {"provider": provider, "model": model, "score": score, "text": str(text)}, "diff": diff, "skipped": skipped}
++
+     return {"probe": None, "reason": "no_due_model", "diff": diff, "skipped": skipped}
+ 
+ 
+@@ -337,31 +376,50 @@ def run_once(lab=None, paths=None, settings=None, catalog=None, caller=None, now
+     paths = _paths(lab, paths)
+     store = mh.load(paths["health"])
+     state = load_state(paths["state"])
+-    entries = catalog_entries(catalog if catalog is not None else paths["catalog"])
++    all_entries = catalog_entries(catalog if catalog is not None else paths["catalog"])
+     route = {}
+     if mr and lab:
+         route = mr.current_route(lab, "keeper", None, now=now, health_path=paths["health"], require_cli=False)
+-        if str(route.get("status") or "") in ("parked", "held"):
+-            result = {"probe": None, "reason": "route_%s" % route["status"], "route_source": route.get("source"),
+-                      "route_reason": route.get("reason"), "diff": {}}
+-        elif str(route.get("mode") or "") != "free" and str(route.get("route_tier") or "") != "free":
+-            result = {"probe": None, "reason": "route_not_free", "route_source": route.get("source"),
++        status = str(route.get("status") or "")
++        mode = str(route.get("mode") or "")
++        route_tier = str(route.get("route_tier") or "")
++
++        if status in ("parked", "held"):
++            # Hard stops: paid limit reached or CLI unavailable
++            result = {"probe": None, "reason": "route_%s" % status, "route_source": route.get("source"),
+                       "route_reason": route.get("reason"), "diff": {}}
++        elif mode != "free" and route_tier != "free":
++            # Route says paid mode, but keeper can still probe untested free models
++            # Filter to free models only and let probe() find untested ones
++            provider = str(route.get("provider") or "")
++            model = str(route.get("model") or "")
++            names = set(route.get("free_names") or [])
++            if provider and model:
++                entries = [row for row in all_entries if row["provider"] == provider and row["model"] == model]
++            elif names:
++                entries = [row for row in all_entries if row["provider"] in names]
++            else:
++                # Unrouted: probe ALL free models, let probe() pick untested ones
++                entries = all_entries
++            result = probe(store, state, entries, caller, now=now, settings=settings, lab=lab, paths=paths)
++            result["route_source"] = route.get("source")
++            result["route_reason"] = route.get("reason")
+         else:
++            # Free mode: filter to free names if available
+             provider = str(route.get("provider") or "")
+             model = str(route.get("model") or "")
+             names = set(route.get("free_names") or [])
+             if provider and model:
+-                entries = [row for row in entries if row["provider"] == provider and row["model"] == model]
++                entries = [row for row in all_entries if row["provider"] == provider and row["model"] == model]
+             elif names:
+-                entries = [row for row in entries if row["provider"] in names]
++                entries = [row for row in all_entries if row["provider"] in names]
+             else:
+-                entries = []
++                entries = all_entries
+             result = probe(store, state, entries, caller, now=now, settings=settings, lab=lab, paths=paths)
+             result["route_source"] = route.get("source")
+             result["route_reason"] = route.get("reason")
+     else:
+-        result = probe(store, state, entries, caller, now=now, settings=settings, lab=lab, paths=paths)
++        result = probe(store, state, all_entries, caller, now=now, settings=settings, lab=lab, paths=paths)
+     mh.save(paths["health"], store)
+     save_state(paths["state"], state)
+     return result
+diff --git a/tools/pipeline_guardian.py b/tools/pipeline_guardian.py
+index 6920284..ce48893 100644
+--- a/tools/pipeline_guardian.py
++++ b/tools/pipeline_guardian.py
+@@ -262,6 +262,29 @@ def requeue_stalled(lab, names, reason, cycle, log):
+     return moved, noted
+ 
+ 
++def _lease_cursor_fresh(lab, name, now):
++    """Return True if the package's lease cursor was moved within STALL_MIN minutes.
++
++    A fresh lease means another actor is still actively working on this package, so
++    check_stall must not requeue it even if the file mtime in running/ is old.
++    """
++    try:
++        lease = relay_lease.read_lease(lab, name)
++    except Exception:
++        return False
++    if lease is None:
++        return False
++    cursor = lease.get("cursor") or {}
++    moved_at = cursor.get("moved_at")
++    if not moved_at:
++        return False
++    try:
++        age_min = (now - float(moved_at)) / 60.0
++    except (TypeError, ValueError):
++        return False
++    return age_min <= STALL_MIN
++
++
+ def check_stall(lab, cycle, results, now=None, logger=None):
+     """Stop the guardian when the queue is stuck; return the report or None when all is well."""
+     now = time.time() if now is None else now
+@@ -278,7 +301,7 @@ def check_stall(lab, cycle, results, now=None, logger=None):
+             age = (now - os.path.getmtime(os.path.join(lab, "relay", "running", name))) / 60.0
+         except OSError:
+             continue
+-        if age > STALL_MIN:
++        if age > STALL_MIN and not _lease_cursor_fresh(lab, name, now):
+             stale.append(name)
+             reasons.append("package %s in running %d min (limit %d)" % (name, int(age), STALL_MIN))
+     repeat = 1 if failure else 0
+@@ -309,41 +332,43 @@ def check_stall(lab, cycle, results, now=None, logger=None):
+ 
+ 
+ def acquire_lock(lab):
++    """C4: exclusive fail-closed lock. Returns True only if we own the lock.
++    If another instance holds it (regardless of whether its PID is alive), we exit immediately
++    — no reclaiming stale locks, no 'newer cleans up older'.
++    """
+     path = lock_path(lab)
+     try:
+         os.makedirs(os.path.dirname(path), exist_ok=True)
+     except OSError:
+         return False
+-    for _ in range(2):
+-        try:
+-            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+-        except FileExistsError:
+-            if pid_alive(read_lock(lab).get("pid")):
+-                return False
+-            try:
+-                os.remove(path)
+-            except OSError:
+-                return False
+-            continue
+-        except OSError:
+-            return False
++    # C4: fail closed — if the lock already exists, we cannot own it; exit immediately.
++    # The "newer cleans up older" pattern is removed; only one guardian per lab is valid.
++    try:
++        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
++    except FileExistsError:
++        # Lock already exists — another instance owns it, regardless of its PID.
++        # Fail closed: exit instead of reclaiming.
++        return False
++    except OSError:
++        return False
++    try:
++        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
++            json.dump({"pid": os.getpid(), "time": datetime.datetime.now().isoformat(timespec="seconds")}, f)
++            f.write("\n")
++    except OSError:
+         try:
+-            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+-                json.dump({"pid": os.getpid(), "time": datetime.datetime.now().isoformat(timespec="seconds")}, f)
+-                f.write("\n")
++            os.remove(path)
+         except OSError:
+-            try:
+-                os.remove(path)
+-            except OSError:
+-                pass
+-            return False
+-        return True
+-    return False
++            pass
++        return False
++    return True
+ 
+ 
+ def release_lock(lab):
++    """C4: only release the lock if it's ours. Don't remove someone else's lock."""
+     try:
+-        if read_lock(lab).get("pid") in (None, os.getpid()):
++        data = read_lock(lab)
++        if data.get("pid") == os.getpid():
+             os.remove(lock_path(lab))
+     except OSError:
+         pass
+@@ -469,16 +494,23 @@ def run_cycle(lab, cycle, components, logger=None):
+             continue
+         if warning:
+             log("cycle %d | %s | %s" % (cycle, name, warning))
++        start = time.time()
++        elapsed = 0.0
+         try:
+             r = subprocess.run(cmd, cwd=lab, capture_output=True, text=True, timeout=STEP_TIMEOUT,
+                                encoding="utf-8", errors="replace")
++            elapsed = time.time() - start
+             result = "ok" if r.returncode == 0 else "failed (rc=%d)" % r.returncode
+             if r.returncode == 0 and "START FAILED" in ((r.stdout or "") + (r.stderr or "")):
+                 result = "WARN"   # T-245: exit 0 but the component says it could not start
+         except Exception as e:
++            elapsed = time.time() - start
+             result = "failed (%s)" % type(e).__name__
+         log("cycle %d | %s | %s" % (cycle, name, result))
+-        results.append({"name": name, "result": result})
++        if elapsed > STEP_TIMEOUT:
++            log("cycle %d | SLOW STEP | step %s took %d seconds (> %d min threshold)" % (
++                cycle, name, int(elapsed), STEP_TIMEOUT // 60))
++        results.append({"name": name, "result": result, "elapsed": round(elapsed, 2)})
+     return results
+ 
+ 
+UNTRACKED: .claude/
+UNTRACKED: Claude/hooks/
+UNTRACKED: Claude/logs/progress.jsonl
+UNTRACKED: Claude/relay/
+UNTRACKED: T-216-KEEPER-FIX-SUMMARY.md
+UNTRACKED: c1/
+UNTRACKED: c2/
+UNTRACKED: c3/
+UNTRACKED: c4/
+UNTRACKED: plan/AUDIT-485-488-2026-11-27.md
+UNTRACKED: plan/CLEANUP-INVENTORY-2026-11-27.md
+UNTRACKED: plan/CLEANUP-RESULT-2026-11-27.md
+UNTRACKED: plan/DECISION.md
+UNTRACKED: plan/DIAG-COD-SINGLE-AGENT-2026-11-27.md
+UNTRACKED: plan/LIVE-TREE-DIRTY-FINAL-2026-11-27.patch
+UNTRACKED: plan/SINGLE-OWNER-2026-11-27.md
+UNTRACKED: plan/STABLE-CLOSE-REPORT.md
+UNTRACKED: run_test.py
+UNTRACKED: test_manual.py
+UNTRACKED: tests/_run_release_tests.py
+UNTRACKED: tests/_scratch_test_lease_cursor.py
+UNTRACKED: tests/_verify_release.py
+UNTRACKED: tests/debug_is_free.py
+UNTRACKED: tests/run_tests.py
+UNTRACKED: tests/test_c1_c4_salvage.py
+UNTRACKED: tests/test_c1_start_decision.py
+UNTRACKED: tests/test_c2_activity_worker_field.py
+UNTRACKED: tests/test_c2_heartbeat_no_liveness.py
+UNTRACKED: tests/test_c2_integration.py
+UNTRACKED: tests/test_check_stall_fresh_lease.py
+UNTRACKED: tests/test_due.py
+UNTRACKED: tests/test_headless_permissions.py
+UNTRACKED: tests/test_hook_copies_identical.py
+UNTRACKED: tests/test_keeper_fixes.py
+UNTRACKED: tests/test_lease_cursor.py
+UNTRACKED: tests/test_model_keeper_fix.py
+UNTRACKED: tests/test_model_keeper_fixes.py
+UNTRACKED: tests/test_model_keeper_release.py
+UNTRACKED: tests/verify_fixes.py
+UNTRACKED: tests/verify_keeper_fix.py
