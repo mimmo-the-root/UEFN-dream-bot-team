@@ -13,12 +13,6 @@ Skills are small folders of knowledge that Claude reads only when the task needs
 | `performance-uefn-checklist` | The short checklist the bootstrap runs in its static review and QA uses when it watches frame rate. |
 | `brand-collections-uefn` | Recognises which official Fortnite collection (TMNT, LEGO, Fall Guys and others) a project is built on, and how to record markers for a new one. |
 | `game-ui-designer` | A style guide for in-game screens such as shops, missions or teleporters. Still a draft that grows as you add reference examples. |
-| `ui-motion-decisions` | Decides whether an in-game UI moment should animate, then fixes its purpose, frequency, properties, curve and duration before any motion is built. |
-| `motion-review` | Reviews existing UI motion and returns ranked findings, concrete fixes and a BLOCK, APPROVE WITH CHANGES or APPROVE verdict. |
-| `motion-performance` | Diagnoses janky UEFN UI motion by naming the cause, the smallest fix and the measurement that proves it on target hardware. |
-| `motion-audit-plan` | Audits UI motion across a UEFN project and writes prioritized, self-contained fix plans without touching source files. |
-| `ui-stress-test` | Feeds realistic worst-case data into a UEFN screen, exposes a dev-only demo/worst switch and reports what breaks before fixing it. |
-| `motion-vocabulary` | Turns a vague description of a motion effect into the precise term, close alternatives and the likely UEFN implementation surface. |
 | `verse-ui-kit` | How to build and wire screens with Epic's free Verse UI Kit: focus, gamepad, Back, shared click events, and what to do when Epic updates its guide. Still a draft. |
 | `console-ui` | How to build or change any page of the console from the kit's shared colours and pieces, so every page looks and pulses the same. `Claude/hooks/ui_lint.py` checks it. |
 | `dream-illustration` | The hand-drawn picture style of the README, manifesto and philosophy, with the script that draws them, so new pictures match the old ones. |
@@ -90,30 +84,6 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 | `uefn-materials` | Materials and material instances: create, parameters, parent, usage flags. |
 | `uefn-vfx-niagara` | Niagara systems and emitters: create, add and set modules, read and restore. |
 | `uefn-physics-mesh` | Static and skeletal meshes, physics assets and textures through the MCP, with the tools known to be refused or crash-prone. |
-| `scenegraph` | Scene Graph entities, components and Entity Prefabs from Verse: spawn, query, inventory grants, cameras and read-back under server authority. |
-| `virtualpointer` | Cross-platform pointer input: TouchMapping, PointerSelect/PointerZoom, tap and swipe gestures, screen deprojection and world traces. |
-| `localization` | Project localization, PO export, reviewed auto and manual translation, L10N assets and localizable Verse or UMG copy. |
-| `animation` | Import, retarget, bake and play skeletal animation: Mixamo/FBX, IK Rig, AnimSequence, Animated Mesh device and player animation controller. |
-| `playtester` | Short observed playtests with step scripts, per-step evidence and concurrent testers to judge what players actually see and do. |
-| `asset-authoring` | Integrated 3D authoring route: model, sculpt, UV, PBR, rig and QA an asset, then check it against the UEFN budget and export. |
-| `blender` | Blender via MCP: inspect scene, run bpy edits, clean UVs, materials and collision, export with explicit axes and scale for UEFN. |
-| `asset-optimization` | Pre-import budget gate: triangles, one material, simple collision, texture size, centimetre scale, LODs and an editor verdict. |
-| `unreal-export` | Blender to UEFN export: UCX collision naming, applied transforms, stable sockets and bones, LODs, material slots and post-import checks. |
-| `islandsettings` | Session core setup: MaxPlayers, starting class, teams and spawn rules, with one Player Spawn Pad per slot and a full-lobby check. |
-| `metahuman` | MetaHuman pipeline for UEFN: Creator, Mesh to MetaHuman, UEFN Export, NPC Spawner wiring, face/body animation and groom budget. |
-| `tester` | Repeatable UEFN tests: device-graph simulation, Verse harness asserts and session probes with cleanup and recorded verdicts. |
-| `game-design-review` | Cross-discipline design triage: turn flat, sluggish or unfair feedback into three prioritized fixes with owner skills and evidence. |
-| `balance-check` | Finds overpowered options, broken progressions and dominant strategies, then returns one-knob fixes with repeatable checks. |
-| `art-bible` | One-page visual contract for an island: gameplay read, shape language, palette, surfaces, UI tone and acceptance criteria. |
-| `asset-audit` | Project-wide asset inventory: naming drift, duplicates, orphans, missing references and a ranked, reviewable cleanup plan. |
-| `content-audit` | Design-to-island gap table: promised features vs delivered, partial, placeholder or undocumented, ranked by player impact. |
-| `playtest-report` | Structured playtest evidence: per-step result, severity, system, one fix and one proof step for the next run. |
-| `soak-test` | Long-session UEFN protocol for leaks, FPS decay, repeated-spawn bugs, late joiners and loop fatigue. |
-| `security-audit` | Abuse-path review for rewards, inventories and hidden state: client trust, repeat triggers, authority and validation fixes. |
-| `vertical-slice` | Smallest complete playable island: one loop, one area, one encounter, one reward and a clear proceed/fix/stop verdict. |
-| `review-all-gdds` | Cross-document conflict matrix: opposing rules, dominant strategies, dependency gaps and pillar drift with owner decisions. |
-| `prototype` | Cheapest throwaway test of one design hypothesis with a pre-written signal and a PROCEED / PIVOT / KILL verdict. |
-| `uefn-editor-automation` | Safe map of installed Python editor automation: bulk edits, level health, arenas, Verse bridge and quirks, with official MCP first. |
 
 ## Design review, testing, art and motion
 

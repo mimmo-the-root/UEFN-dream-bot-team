@@ -82,10 +82,6 @@ def runnable(command):
         base = base[:-4]
     if base in ALLOWED and not any(p.lower() in ("-c", "-e") for p in parts[1:]):
         return parts
-    if parts:
-        base = os.path.basename(parts[0]).lower().replace(".exe", "")
-        if base in ALLOWED:
-            return parts
     return None
 
 
