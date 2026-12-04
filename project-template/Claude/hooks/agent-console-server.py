@@ -1021,24 +1021,6 @@ def _model_health_mod():
     return None
 
 
-def _tool_module(name):
-    """A kit/project tool, loaded next to model_health.py; never imports a network client at module load."""
-    for d in (os.path.join(ROOT, "..", "..", "tools"), os.path.join(ROOT, "..", "..", "..", "tools"), ROOT):
-        if os.path.isfile(os.path.join(d, name + ".py")):
-            if d not in sys.path:
-                sys.path.insert(0, d)
-            try:
-                return __import__(name)
-            except Exception:
-                return None
-    return None
-
-
-def _model_keeper_view():
-    mk = _tool_module("model_keeper")
-    return mk.status(lab=PROJECT_DIR)["text"] if mk else "keeper: unavailable"
-
-
 def _model_health_path():
     return os.path.join(PROJECT_DIR, "data", "model-health.json")
 
@@ -1047,26 +1029,16 @@ def _model_health_view():
     """T-228: read-only table for the Models page: model_health.summary() plus one row per provider (working, failing by error
     class, untested, next retest as epoch seconds; 0 = due now). Never carries a key value."""
     mh = _model_health_mod()
-    keeper = _model_keeper_view()
     if mh is None:
-        return {"ok": True, "available": False,
-                "summary": {"total": 0, "working": 0, "failing": 0, "needs_key": 0, "untested": 0},
-                "providers": [], "next_retest": None, "keeper": keeper}
+        return {"ok": True, "available": False, "summary": {"total": 0, "working": 0, "failing": 0, "untested": 0}, "providers": [], "next_retest": None}
     store = mh.load(_model_health_path())
-    rows, needs, queued = {}, [], []
+    rows = {}
     for r in store.values():
         if not isinstance(r, dict) or "provider" not in r:
             continue
-        p = rows.setdefault(r["provider"], {"provider": r["provider"], "working": 0, "failing": 0,
-                                             "needs_key": 0, "untested": 0, "errors": {}, "next_retest": None})
+        p = rows.setdefault(r["provider"], {"provider": r["provider"], "working": 0, "failing": 0, "untested": 0, "errors": {}, "next_retest": None})
         st = r.get("state") if r.get("state") in mh.STATES else "untested"
-        col = "needs_key" if st == mh.NEEDS_KEY_STATE else st
-        p[col] += 1
-        if col == "needs_key":
-            needs.append({"provider": r["provider"], "model": r.get("model", ""),
-                          "key_env": r.get("key_env", ""), "keys_hint": r.get("keys_hint", "")})
-        elif col == "untested":
-            queued.append({"provider": r["provider"], "model": r.get("model", "")})
+        p[st] += 1
         if st == "failing":
             ec = r.get("error_class") or "other"
             p["errors"][ec] = p["errors"].get(ec, 0) + 1
@@ -1075,9 +1047,7 @@ def _model_health_view():
             p["next_retest"] = nt
     provs = sorted(rows.values(), key=lambda x: x["provider"])
     nexts = [p["next_retest"] for p in provs if p["next_retest"] is not None]
-    return {"ok": True, "available": True, "summary": mh.summary(store), "providers": provs,
-            "next_retest": min(nexts) if nexts else None, "keeper": keeper,
-            "needs_key": needs, "queued": queued}
+    return {"ok": True, "available": True, "summary": mh.summary(store), "providers": provs, "next_retest": min(nexts) if nexts else None}
 
 
 

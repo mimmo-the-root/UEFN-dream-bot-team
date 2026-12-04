@@ -563,22 +563,6 @@ def pipeline_roles(claude_dir, now):
     return out
 
 
-def model_keeper_line(claude_dir, now=None):
-    """Keeper status line for the Architecture page; reads state only, never starts a probe."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    for rel in ((os.path.join("..", "..", "tools")), (os.path.join("..", "..", "..", "tools"))):
-        d = os.path.abspath(os.path.join(here, rel))
-        if os.path.isfile(os.path.join(d, "model_keeper.py")):
-            if d not in sys.path:
-                sys.path.insert(0, d)
-            try:
-                import model_keeper
-                return model_keeper.status(lab=claude_dir, now=now)["text"]
-            except Exception:
-                break
-    return "keeper: last run never, next now, calls today 0/100"
-
-
 def node_badges(claude_dir, reg, ev, now):
     rl = os.path.join(claude_dir, "relay")
     window = _get_agent_inuse_window(claude_dir)
@@ -641,7 +625,6 @@ def node_badges(claude_dir, reg, ev, now):
         res[k] = {"badge": v["badge"], "last": v["last"], "active": bool(v["last"]) and now - v["last"] < window}
     res["free"]["live"] = fr
     res["free"]["benched"] = sla_benched(now)
-    res["free"]["keeper"] = model_keeper_line(claude_dir, now)
     res["opencode"]["live"] = oc
     res["agents"]["live"] = ag_live
     res["skills"]["live"] = sk_live
