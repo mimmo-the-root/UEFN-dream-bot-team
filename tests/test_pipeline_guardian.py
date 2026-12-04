@@ -207,6 +207,23 @@ class Guardian(unittest.TestCase):
         self.assertEqual(pg.project_dir(self.lab), self.project)
         self.assertEqual(pg.project_dir(os.path.join(self.tmp, "other")), os.path.join(self.tmp, "other"))
 
+    def test_component_interval_defers_until_due(self):
+        component = {"name": "keeper", "cmd": [sys.executable, self.step_script, "keeper", self.step_log], "interval_min": 10}
+        seen = []
+        log = seen.append
+        pg.run_cycle(self.lab, 1, [component], logger=log, now=0, last={})
+        pg.run_cycle(self.lab, 2, [component], logger=log, now=300, last={"keeper": 0})
+        pg.run_cycle(self.lab, 3, [component], logger=log, now=600, last={"keeper": 0})
+        self.assertEqual(self.steps(), ["keeper", "keeper"])
+        self.assertIn("cycle 2 | keeper | waiting (runs every 10 min)", seen)
+
+    def test_model_keeper_component_uses_kit_tool(self):
+        name, cmd = pg.resolve_component("model_keeper", self.lab)
+        self.assertEqual(name, "model_keeper")
+        self.assertIn("model_keeper.py", cmd[1])
+        self.assertIn("once", cmd)
+        self.assertIn("--lab", cmd)
+
     def test_config_reads_real_lab_layout(self):
         self.configure(["one"], enabled=False)
         self.assertFalse(pg.config(self.lab)[0])

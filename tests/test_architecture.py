@@ -67,6 +67,9 @@ try:
     checks.append(("the routed call is an event of its command track", ids_t["cmd-313"]["router_calls"] == 1 and any(e["node"] == "router" and "ok/good-coder-model" in e["text"] for e in ids_t["cmd-313"]["events"])))
     checks.append(("router calls from the router home become task tracks", "task-T-159" in ids_t and ids_t["task-T-159"]["router_calls"] == 1))
     checks.append(("the router node counts calls in the window", p["nodes"]["router"]["badge"] == "2 calls"))
+    keeper_line = p["nodes"]["free"].get("keeper") or ""
+    checks.append(("architecture carries the keeper line", keeper_line.startswith("keeper: last run ")
+                   and "calls today" in keeper_line))
     checks.append(("every path node exists in the map", all(n in ids for t in p["tracks"] for n in t["path"])))
     # T-161: long-running agent with a heartbeat is in use, idle one shows its last activity
     ev2 = [{"t": now - 7200, "node": "agents", "track": "s1", "text": "start longrun: x"},
@@ -93,7 +96,7 @@ finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
 page = open(os.path.join(HOOKS, "agent-console-flow.html"), encoding="utf-8").read()
-for need in ('id="arch"', 'id="aTl"', 'id="aReg"', 'id="aFlows"', 'fetch("/architecture?window="', "Second brain", "router call"):
+for need in ('id="arch"', 'id="aTl"', 'id="aReg"', 'id="aFlows"', 'fetch("/architecture?window="', "Second brain", "router call", "keeper:"):
     checks.append(("page has " + need, need in page))
 checks.append(("page still has the shared header with the nine-page menu", page.count('href="agent-console-') >= 9 and "kit-header-unify" in page))
 checks.append(("old flow-of-flows scene is gone", 'id="uholder"' not in page and 'id="flow-station-rows"' not in page and "decisionHistory" not in page))
