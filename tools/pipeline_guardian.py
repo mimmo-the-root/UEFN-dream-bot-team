@@ -162,6 +162,30 @@ def read_lock(lab):
         return {}
 
 
+STALE_LOCK_MIN_S = 300          # never reclaim a lock younger than 5 min
+HUNG_WARN_S = 1800              # live pid, no cycle for 30 min -> warn only
+
+
+def lock_state(lab, interval_min, now=None):
+    """Return ('live'|'stale'|'hung', pid, idle_seconds) for an existing lock file."""
+    now = time.time() if now is None else now
+    pid = read_lock(lab).get("pid")
+    stamps = []
+    try:
+        stamps.append(os.path.getmtime(lock_path(lab)))
+    except OSError:
+        pass
+    hb = read_heartbeat(lab)
+    if hb.get("pid") == pid and isinstance(hb.get("ts"), (int, float)):
+        stamps.append(float(hb["ts"]))          # only the heartbeat of the lock owner counts
+    idle = max(0.0, now - max(stamps)) if stamps else 0.0
+    if pid_alive(pid):
+        return ("hung" if idle > HUNG_WARN_S else "live"), pid, idle
+    if idle > max(interval_min * 120, STALE_LOCK_MIN_S):
+        return "stale", pid, idle
+    return "live", pid, idle
+
+
 def read_text(path):
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
@@ -427,9 +451,35 @@ def acquire_lock(lab):
     try:
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:
-        # Lock already exists — another instance owns it, regardless of its PID.
-        # Fail closed: exit instead of reclaiming.
-        return False
+        try:
+            interval = config(lab)[1]
+        except Exception:
+            interval = 5
+        state, pid, idle = lock_state(lab, interval)
+        if state == "stale":
+            claim = path + ".reclaim"
+            try:
+                cfd = os.open(claim, os.O_CREAT | os.O_EXCL | os.O_WRONLY)   # only one reclaimer at a time
+            except OSError:
+                return False
+            try:
+                os.close(cfd)
+                if lock_state(lab, interval)[1] != pid:      # lock changed while we waited: not ours to remove
+                    return False
+                append_log(lab, "stale lock removed (pid %s not alive, no cycle for %d min)" % (pid, idle // 60))
+                os.remove(path)
+                fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            except OSError:
+                return False
+            finally:
+                try:
+                    os.remove(claim)
+                except OSError:
+                    pass
+        else:
+            if state == "hung":
+                append_log(lab, "guardian pid %s looks hung: no cycle for %d min; kill it by hand" % (pid, idle // 60))
+            return False
     except OSError:
         return False
     try:
