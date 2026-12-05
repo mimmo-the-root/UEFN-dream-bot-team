@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.124.56"
+   "tag": "v1.124.57"
   },
   "state": {
    "genres": [],
@@ -22,13 +22,23 @@
   }
  },
  "release": {
-  "date": "2026-11-15",
+  "date": "2026-12-06",
   "items": [
-   "[fix] Cod stopped when every free model was busy at once (all the quotas used for a while) and waited for the owner. Now:",
-   "[feature] Three more providers: Cohere (trial key, Command models), Cloudflare Workers AI (back: the token alone now works, the account is found by itself) and ZenMux (pay-as-you-go: paid, after the free ones like DeepSeek). Keys stay only in `%USERPROFILE%\\.dream-router\\keys.env`."
+   "[feature] Three cost modes: paid, mixed or free; one setting drives the whole pipeline (pkg-492).",
+   "[feature] One model decision: the model is chosen in one place from tier, health and mode; the model keeper and the hot cache stay current (pkg-472, pkg-489, pkg-496).",
+   "[feature] Queue and watchdog: the progress probe no longer requeues a package that already started (pkg-499); the guardian can take over a dead owner's lock, never a live one; the watchdog and `relay_plan` read the same lab hooks.",
+   "[feature] Console: shows the baseline version and build, progress per task and who touched what; \"running\" counts only packages with a live lease; a pipeline status block with Stop and Start.",
+   "[fix] Red tests cleared: the console, skills and watchdog test families are green (T-696 to T-699). Only `test_integrate` and `test_reset_lab` need a Windows run.",
+   "[feature] Every console page has the same header: the menu sits to the right of the title and wraps onto more lines when the buttons do not fit; tab labels are Settings and Problems.",
+   "[feature] The Architecture page is in English, has the Aura effects, and a click on empty space or Esc clears the selection.",
+   "[feature] `/riavvia-server` and `console_restart.py` restart the console with the full Python server (Settings, Problems and Architecture need it); the session start and kit-sync start the Python server first, and the restart script is pre-approved so agents are not blocked.",
+   "[fix] Settings no longer says kit_config.py not found: the file now ships with the hooks.",
+   "[feature] 29 more skills (design review, testing, art, Blender, motion, localization, MetaHuman and others): 85 in all, each listed in the Skills catalog.",
+   "[fix] The console strip and the Architecture page count agents and skills from the same place (what is installed), so the numbers agree.",
+   "[fix] The second brain finds its vault from `Claude/brain-vault.txt` in the project, in all three places that look for it."
   ],
-  "tag": "v1.124.57",
-  "title": "v1.124.57 \u2014 Free models busy: Cod waits and tries again by itself; Cohere, Cloudflare, ZenMux"
+  "tag": "v1.124.60",
+  "title": "v1.124.60 \u2014 Stable baseline: three cost modes, a queue that runs by itself, a console you can trust"
  },
  "schema": 1,
  "skills": [],
