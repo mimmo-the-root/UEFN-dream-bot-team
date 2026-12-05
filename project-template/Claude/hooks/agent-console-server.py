@@ -835,6 +835,169 @@ def _kit_config_mod():
     return None
 
 
+# T-695: GET /pipeline-status (read-only) and POST /pipeline-control (stop/start) for the automatic pipeline.
+SLOW_STEP_S = 600
+
+
+def _guardian_mod():
+    """pipeline_guardian.py (pid_alive, lock_state): the project's tools/, or the kit repo's tools/. None when missing."""
+    env = os.environ.get("PIPELINE_GUARDIAN")
+    cands = [os.path.dirname(env)] if env else []
+    cands += [os.path.join(PROJECT_DIR, "tools"), os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(ROOT))), "tools")]
+    for d in cands:
+        if d and os.path.isfile(os.path.join(d, "pipeline_guardian.py")):
+            if d not in sys.path:
+                sys.path.insert(0, d)
+            import pipeline_guardian
+            return pipeline_guardian
+    return None
+
+
+def _lab_dir():
+    env = os.environ.get("UEFN_LAB")
+    if env:
+        return os.path.abspath(env)
+    claude = os.path.join(PROJECT_DIR, "Claude")
+    return claude if os.path.isdir(claude) else os.path.dirname(ROOT)
+
+
+def _router_up(path=None):
+    path = path or os.path.join(os.path.expanduser("~"), ".dream-router", "guardian.json")
+    gm = _guardian_mod()
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return False
+    if isinstance(d, dict) and isinstance(d.get("pid"), int) and gm:
+        return bool(gm.pid_alive(d["pid"]))
+    return isinstance(d, dict)
+
+
+def pipeline_status(lab=None, now=None, router_path=None):
+    """Green / yellow / red for the automatic pipeline. Logic of pid_alive and lock_state stays in pipeline_guardian."""
+    import time as _t
+    gm = _guardian_mod()
+    lab = lab or _lab_dir()
+    now = _t.time() if now is None else now
+    out = {"state": "red", "reason": "", "guardian": {"pid": None, "alive": False, "cycle": None, "status": None, "interval_min": None, "last_cycle_age_s": None},
+           "lock": {"pid": None, "alive": False, "state": None}, "stop_file": os.path.isfile(os.path.join(lab, "STOP")),
+           "components": [], "router": {"up": _router_up(router_path)}}
+    if gm is None:
+        out["reason"] = "The pipeline tools were not found."
+        return out
+    hb = gm.read_heartbeat(lab)
+    interval = hb.get("interval_min") if isinstance(hb.get("interval_min"), (int, float)) and hb.get("interval_min") > 0 else 5
+    ts = hb.get("ts") if isinstance(hb.get("ts"), (int, float)) else None
+    age = max(0.0, now - ts) if ts is not None else None
+    alive = bool(gm.pid_alive(hb.get("pid")))
+    out["guardian"] = {"pid": hb.get("pid"), "alive": alive, "cycle": hb.get("cycle"), "status": hb.get("status"),
+                       "interval_min": interval, "last_cycle_age_s": None if age is None else round(age, 1)}
+    steps = hb.get("steps") if isinstance(hb.get("steps"), list) else []
+    out["components"] = [{"name": str(s.get("name")), "result": str(s.get("result")), "elapsed_s": s.get("elapsed")}
+                         for s in steps if isinstance(s, dict)]
+    lock_pid = gm.read_lock(lab).get("pid")
+    lstate = None
+    if lock_pid is not None:
+        # The console's own reading: a live pid holding a lock whose file has not been touched for 2.5 cycle intervals is "hung".
+        # (The guardian's lock_state answers a different question: may a dead owner's lock be reclaimed. Its 'live'/'stale' words are not shown here.)
+        try:
+            lock_mtime = os.path.getmtime(gm.lock_path(lab))
+        except OSError:
+            lock_mtime = None
+        if lock_mtime is not None and gm.pid_alive(lock_pid) and now - lock_mtime > 2.5 * max(60.0, float(interval) * 60.0):
+            lstate = "hung"
+    out["lock"] = {"pid": lock_pid, "alive": bool(gm.pid_alive(lock_pid)), "state": lstate}
+    iv_s = interval * 60.0
+    bad = [c for c in out["components"] if c["result"] != "ok"]
+    slow = [c for c in out["components"] if isinstance(c["elapsed_s"], (int, float)) and c["elapsed_s"] > SLOW_STEP_S]
+    if out["stop_file"]:
+        out["reason"] = "A stop was requested: the pipeline stops at its next cycle."
+    elif not alive:
+        out["reason"] = "No automatic pipeline is running."
+    elif age is None or age > 4 * iv_s:
+        out["reason"] = "The pipeline has not reported for more than 4 cycles."
+    elif lock_pid is not None and not out["lock"]["alive"]:
+        out["reason"] = "The pipeline lock belongs to a process that is gone."
+    elif bad:
+        out["state"] = "yellow"
+        out["reason"] = "Running, but %s did not finish well (%s)." % (bad[0]["name"], bad[0]["result"])
+    elif slow:
+        out["state"] = "yellow"
+        out["reason"] = "Running, but %s is slow (%d s)." % (slow[0]["name"], int(slow[0]["elapsed_s"]))
+    elif lstate == "hung":
+        out["state"] = "yellow"
+        out["reason"] = "Running, but the pipeline looks stuck."
+    elif age > 2.5 * iv_s:
+        out["state"] = "yellow"
+        out["reason"] = "Running, but the last cycle is late."
+    else:
+        out["state"] = "green"
+        out["reason"] = "The automatic pipeline is running well."
+    return out
+
+
+def pipeline_control(action, lab=None, who="console", launcher=None):
+    """stop = write LAB/STOP (never kills). start = remove STOP and, only when no guardian is alive, start the loop hidden."""
+    import time as _t
+    gm = _guardian_mod()
+    lab = lab or _lab_dir()
+    stop_file = os.path.join(lab, "STOP")
+    log = os.path.join(lab, "logs", "pipeline-guardian.log")
+
+    def note(msg):
+        try:
+            os.makedirs(os.path.dirname(log), exist_ok=True)
+            with open(log, "a", encoding="utf-8", newline="\n") as f:
+                f.write("%s console: %s (by %s)\n" % (_t.strftime("%Y-%m-%d %H:%M:%S"), msg, who))
+        except OSError:
+            pass
+
+    if action not in ("start", "stop"):
+        return 400, {"ok": False, "error": "action must be start or stop"}
+    if action == "stop":
+        try:
+            os.makedirs(lab, exist_ok=True)
+            with open(stop_file, "w", encoding="utf-8", newline="\n") as f:
+                f.write("")
+        except OSError as e:
+            return 500, {"ok": False, "error": "could not write the stop file: %s" % type(e).__name__}
+        note("stop requested (STOP file written)")
+        return 200, {"ok": True, "message": "Stop requested: the pipeline stops at its next cycle."}
+    hb = gm.read_heartbeat(lab) if gm else {}
+    if gm and gm.pid_alive(hb.get("pid")):
+        note("start refused: a guardian is already alive (pid %s)" % hb.get("pid"))
+        return 409, {"ok": False, "error": "The pipeline is already running (pid %s)." % hb.get("pid")}
+    removed = False
+    try:
+        if os.path.isfile(stop_file):
+            os.remove(stop_file)
+            removed = True
+    except OSError as e:
+        return 500, {"ok": False, "error": "could not remove the stop file: %s" % type(e).__name__}
+    cmd = os.path.join(lab, "plan", "START-KIT-GUARDIAN-LOOP.cmd")
+    if not os.path.isfile(cmd):
+        note("start: STOP removed, launcher not found")
+        return 200, {"ok": True, "message": "Stop removed, but the start file was not found.", "stop_removed": removed, "launched": False}
+    try:
+        (launcher or _launch_hidden)(cmd, lab)
+    except OSError as e:
+        note("start failed: %s" % type(e).__name__)
+        return 500, {"ok": False, "error": "could not start the pipeline: %s" % type(e).__name__}
+    note("start requested (STOP removed=%s, launcher started)" % removed)
+    return 200, {"ok": True, "message": "Start requested.", "stop_removed": removed, "launched": True}
+
+
+def _launch_hidden(cmd, lab):
+    import subprocess
+    kw = {"cwd": lab, "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if os.name == "nt":
+        kw["creationflags"] = 0x08000000 | 0x00000008  # CREATE_NO_WINDOW | DETACHED_PROCESS
+        subprocess.Popen(["cmd", "/c", cmd], **kw)  # not waited for
+    else:
+        subprocess.Popen(["sh", cmd], **kw)
+
+
 def _config_leaves(kc, cfg):
     """{dotted key: description} of every setting the console may change: the defaults' leaves plus keys already set under a risky section."""
     out = {}
@@ -1120,6 +1283,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._problems_get()
         if self.path.split("?")[0] == "/model-health":
             return self._send_json_bytes(json.dumps(_model_health_view()).encode("utf-8"))
+        if self.path.split("?")[0] == "/pipeline-status":
+            return self._send_json_status(200, pipeline_status())
         if self.path.startswith("/log"):
             self._send_json_bytes(json.dumps(_read_jsonl(LOG_FILE)).encode("utf-8"))
         elif self.path.split("?")[0] == "/api/robustness":
@@ -1591,6 +1756,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._problems_handled_post()
         if path == "/model-health/record":
             return self._model_health_record_post()
+        if path == "/pipeline-control":
+            if not self._origin_ok():
+                return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > 65536:
+                return self._send_json_status(413, {"ok": False, "error": "body too large"})
+            data = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+            action = str(data.get("action") or "")
+            code, res = pipeline_control(action)
+            return self._send_json_status(code, res)
         if self.path.startswith("/quit"):  # v1.110: lets a newer fab_lab.py replace an out-of-date console of the same product
             origin = self.headers.get("Origin")
             port = self.server.server_address[1]

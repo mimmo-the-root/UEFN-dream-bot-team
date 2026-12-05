@@ -499,6 +499,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
       <div class="dcmds" id="demoCmds"><div class="act"><span class="cmd">/demo</span><button class="btn" type="button" data-cmd="/demo">Copy text</button><small>with you</small></div><div class="act"><span class="cmd">/demo --auto</span><button class="btn" type="button" data-cmd="/demo --auto">Copy text</button><small>on its own</small></div></div></div></div>
     <div class="flowrow" id="flowRow"><div class="stp" id="pageSteps" role="tablist" aria-label="Workflow"></div></div>
     <div id="loopBar"></div>
+    <div class="card" id="pipeBlock" aria-live="polite"><div class="pipe-row"><span class="pipe-dot grey" id="pipeDot"></span><span id="pipeMsg">Pipeline: no data</span><span class="pipe-age" id="pipeAge"></span><span class="pipe-btns"><button type="button" id="pipeStop" disabled>Stop</button><button type="button" id="pipeStart" disabled>Start</button></span></div><div class="pipe-comps" id="pipeComps"></div></div>
 <script>
 /* Hide or show the "Next action" and "Live demo" row. The choice is kept in this browser (localStorage "nxHidden"). */
 (function(){
@@ -2472,6 +2473,31 @@ async function refreshDocs(){
 }
 setInterval(refreshDocs, 5000);
 </script>
+<script>
+/* Pipeline status block: GET /pipeline-status every 15 s, POST /pipeline-control {action}. Grey "no data" when the endpoint is missing. */
+(function(){
+  var dot = document.getElementById("pipeDot"), msg = document.getElementById("pipeMsg"), age = document.getElementById("pipeAge"), comps = document.getElementById("pipeComps"), bStop = document.getElementById("pipeStop"), bStart = document.getElementById("pipeStart");
+  if (!dot || !bStop) return;
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&","<":"<",">":">",'"':"""}[c]; }); }
+  function none(){ dot.className = "pipe-dot grey"; msg.textContent = "Pipeline: no data"; age.textContent = ""; comps.innerHTML = ""; bStop.disabled = true; bStart.disabled = true; }
+  function paint(d){
+    if (!d || !d.state) return none();
+    dot.className = "pipe-dot " + d.state; msg.textContent = d.reason || "";
+    var a = d.guardian && d.guardian.last_cycle_age_s;
+    age.textContent = typeof a === "number" ? "last cycle " + (a < 90 ? Math.round(a) + " s" : Math.round(a / 60) + " min") + " ago" : "no cycle yet";
+    comps.innerHTML = (d.components || []).map(function(c){ var ok = c.result === "ok", cl = ok ? "" : (/^failed/.test(c.result) ? " bad" : " warn");
+      return '<span class="pc" title="' + esc(c.result) + '"><span class="pd' + cl + '"></span>' + esc(c.name) + ": " + esc(c.result) + (typeof c.elapsed_s === "number" ? " (" + Math.round(c.elapsed_s) + " s)" : "") + "</span>"; }).join("");
+    var alive = !!(d.guardian && d.guardian.alive);
+    bStop.disabled = !alive || !!d.stop_file; bStart.disabled = alive && !d.stop_file;
+  }
+  function load(){ fetch("/pipeline-status", {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(paint).catch(none); }
+  function act(action){ return fetch("/pipeline-control", {method: "POST", cache: "no-store", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({action: action})})
+    .then(function(r){ return r.json(); }).then(function(j){ if (j && j.error) msg.textContent = j.error; load(); }).catch(load); }
+  bStop.addEventListener("click", function(){ if (confirm("Stop the automatic pipeline? It will finish its current cycle and then stop.")) act("stop"); });
+  bStart.addEventListener("click", function(){ act("start"); });
+  none(); load(); setInterval(load, 15000);
+})();
+</script>
 <script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.60";})();</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
@@ -2825,6 +2851,11 @@ body .view-switch a:not(.on):hover,body .vs a:not(.on):hover,body .top nav a:not
 .stp-b.loop.done{background:linear-gradient(120deg,#17b6c9,#3fe0ee);color:#03222a;}
 .stp-b.loop .jd.todo{border-color:currentColor;}
 #loopBar{margin:-2px 0 10px;min-height:22px;}
+#pipeBlock{margin:0 0 10px;padding:8px 12px;}.pipe-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}.pipe-btns{margin-left:auto;display:flex;gap:6px;}
+.pipe-dot{width:18px;height:18px;border-radius:50%;background:#8a8f98;flex:none;}.pipe-dot.green{background:#2fbf71;}.pipe-dot.yellow{background:#e8b923;}.pipe-dot.red{background:#e5484d;}
+.pipe-age{color:var(--dim);font-size:12px;}.pipe-comps{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--dim);}.pipe-comps .pc{display:inline-flex;align-items:center;gap:4px;}
+.pipe-comps .pd{width:9px;height:9px;border-radius:50%;background:#2fbf71;}.pipe-comps .pd.bad{background:#e5484d;}.pipe-comps .pd.warn{background:#e8b923;}
+#pipeBlock button:disabled{opacity:.45;cursor:not-allowed;}
 .lp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:2px solid rgba(63,224,238,.55);border-radius:2px;padding-top:6px;font-size:11px;color:var(--dim);position:relative;}
 .lp::before,.lp::after{content:"";position:absolute;top:-2px;width:2px;height:7px;background:rgba(63,224,238,.55);}.lp::before{left:0;}.lp::after{right:0;}
 .lp-tag{color:#3fe0ee;font-size:10px;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;}
