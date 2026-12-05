@@ -593,12 +593,16 @@ def node_badges(claude_dir, reg, ev, now):
         hook_ev.setdefault(h["event"], 0)
         hook_ev[h["event"]] += 1
     rm = _read(os.path.join(claude_dir, "docs", "ROADMAP.md"))
-    inprog = len(re.findall(r"^\|\s*T-\d+\s*\|[^|]*\|\s*In progress", rm, re.M))
+    # T-603: "running" = a package in relay/running with a valid lease. ROADMAP "In progress" text is NOT a running task
+    # (104 stale rows made the console say 114 running while relay/running held 2 packages).
+    import console_state
+    rc = console_state.relay_counts(claude_dir, now)
+    inprog = len(re.findall(r"^\|\s*T-\d+\s*\|[^|]*\|\s*In progress", rm, re.M))   # open-work signal for the silence alert only, never shown as "running"
     todo = len(re.findall(r"^\|\s*T-\d+\s*\|[^|]*\|\s*To do", rm, re.M))
     b = {
         "console": "9 pages",
-        "relay": "%d queued · %d running" % (n("inbox"), n("running")),
-        "plan": "%d in progress · %d to do" % (inprog, todo),
+        "relay": "%d queued · %d running" % (rc["inbox"], rc["running"]) + (" · %d stale" % rc["stale_running"] if rc["stale_running"] else ""),
+        "plan": "%d in progress · %d to do" % (rc["running"], todo),
         "commands": "%d commands" % len(reg["commands"]),
         "hook_session": "%d hook" % hook_ev.get("SessionStart", 0),
         "hook_pre": "%d guards" % hook_ev.get("PreToolUse", 0),
@@ -669,6 +673,16 @@ def node_badges(claude_dir, reg, ev, now):
     return res
 
 
+def _console_state(claude_dir, fn, summary_only=False):
+    """T-603: baseline version / progress summary for the Flow page KPIs; {} if console_state cannot be read (never breaks the page)."""
+    try:
+        import console_state
+        r = getattr(console_state, fn)(claude_dir)
+        return {k: r[k] for k in ("done", "total", "pct", "summary")} if summary_only else r
+    except Exception:
+        return {}
+
+
 def payload(claude_dir, since=21600, now=None, map_path=None):
     now = int(now or time.time())
     reg = registry(claude_dir)
@@ -677,7 +691,8 @@ def payload(claude_dir, since=21600, now=None, map_path=None):
     has_open_task = _has_open_relay_task(claude_dir)
     return {"map": load_map(map_path), "now": now, "window": since, "registry": reg,
             "tracks": tracks(ev, now, window=window, has_open_task=has_open_task),
-            "agents_inuse": agents_inuse(ev, now, _get_agent_use_window(claude_dir), has_open_task), "nodes": node_badges(claude_dir, reg, ev, now)}
+            "agents_inuse": agents_inuse(ev, now, _get_agent_use_window(claude_dir), has_open_task), "nodes": node_badges(claude_dir, reg, ev, now),
+            "baseline": _console_state(claude_dir, "baseline_version"), "progress": _console_state(claude_dir, "task_progress", summary_only=True)}
 
 
 if __name__ == "__main__":

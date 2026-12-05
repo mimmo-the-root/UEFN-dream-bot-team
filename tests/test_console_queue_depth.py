@@ -80,6 +80,9 @@ os.environ["KIT_GLOBAL_SETTINGS"] = os.path.join(root, "global.json")
 pkg(lab, "inbox", "501-cod-a.md", "cod", "parallel: yes\n")
 pkg(lab, "inbox", "502-cod-b.md", "cod")
 pkg(lab, "running", "500-cod-run.md", "cod")
+os.makedirs(os.path.join(lab, "relay", "lease"), exist_ok=True)   # T-603: running needs a valid lease
+with open(os.path.join(lab, "relay", "lease", "500.json"), "w") as _f:
+    json.dump({"worker": "cod", "state": "running", "claimed_at": NOW - 30, "cursor": {"calls": 1, "commit": "", "moved_at": NOW - 30}}, _f)
 pkg(lab, "done", "499-cod-done.md", "cod", age=600)
 pkg(lab, "outbox", "498-cod.result.md", "cod", age=900)
 pkg(lab, "inbox", "510-oc-a.md", "opencode", "parallel: yes\n", age=1800)

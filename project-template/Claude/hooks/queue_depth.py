@@ -150,6 +150,11 @@ def payload(claude_dir, now=None):
     local = time.localtime(now)
     midnight = int(time.mktime((local.tm_year, local.tm_mon, local.tm_mday, 0, 0, 0, 0, 0, -1)))
     out = {}
+    try:   # T-603: the number shown as "running" counts only packages WITH a valid lease (the file list below still drives scheduling)
+        import console_state
+        valid = console_state.relay_counts(claude, now)["by_worker"]
+    except Exception:
+        valid = None
     for worker in WORKERS:
         inbox = [p for p in _commands(claude, "inbox") if _owner(claude, p) == worker]
         running = [p for p in _commands(claude, "running") if _owner(claude, p) == worker]
@@ -159,7 +164,8 @@ def payload(claude_dir, now=None):
         ready = _ready(claude, worker, inbox, running, now)
         idle = _idle_since(claude, worker, inbox, running, rows, now)
         out[worker] = {
-            "inbox": len(inbox), "running": len(running), "ready": ready,
+            "inbox": len(inbox), "running": (valid.get(worker, {}).get("running", 0) if valid is not None else len(running)),
+            "stale_running": (len(running) - valid.get(worker, {}).get("running", 0)) if valid is not None else 0, "ready": ready,
             "done_today": sum(1 for p in closed if _mtime(p) >= midnight),
             "idle_since": idle, "idle_minutes": int((now - idle) // 60) if idle else 0,
             "level": "red" if ready == 0 else ("orange" if ready < 3 else "green"),

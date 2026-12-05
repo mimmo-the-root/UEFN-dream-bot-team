@@ -1369,6 +1369,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self._send_json_bytes(json.dumps(_qd, ensure_ascii=False).encode("utf-8"))
             except Exception as e:
                 self._send_json_bytes(json.dumps({"ok": False, "error": "queue depth failed: %s" % e}, ensure_ascii=False).encode("utf-8"))
+        elif self.path.split("?")[0] == "/console-state":
+            # T-603: baseline version, relay counts (running = valid lease only), progress per task, who touched what, MCP numbers; reads files only.
+            try:
+                import console_state
+                _cs = {"ok": True, "baseline": console_state.baseline_version(_DATA), "relay": console_state.relay_counts(_DATA),
+                       "progress": console_state.task_progress(_DATA), "touch_log": console_state.touch_log(_DATA, limit=40),
+                       "mcp": console_state.mcp_numbers(_DATA)}
+                self._send_json_bytes(json.dumps(_cs, ensure_ascii=False).encode("utf-8"))
+            except Exception as e:
+                self._send_json_bytes(json.dumps({"ok": False, "error": "console state failed: %s" % e}, ensure_ascii=False).encode("utf-8"))
         elif self.path.startswith("/whoami"):
             self._send_json_bytes(json.dumps({"project": PROJECT_DIR, "started_at": SERVER_STARTED_AT, "kit_version": KIT_VERSION_AT_START, "build_id": BUILD_ID, "fab": bool(FAB_LAB), "caps": ["quit", "fab_product"]}).encode("utf-8"))
         elif self.path.startswith("/island-metrics"):
@@ -1418,7 +1428,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             # UEFN MCP map in numbers for the Knowledge page (mcp_map.py); reads saved files only, never an error status.
             try:
                 import mcp_map
-                self._send_json_bytes(json.dumps(mcp_map.summary()).encode("utf-8"))
+                _mm = mcp_map.summary()
+                try:   # T-603: one definition of total / proven and the last live call date, next to the map numbers
+                    import console_state
+                    _mm["numbers"] = console_state.mcp_numbers(_DATA)
+                except Exception:
+                    pass
+                self._send_json_bytes(json.dumps(_mm).encode("utf-8"))
             except Exception as e:
                 self._send_json_bytes(json.dumps({"available": False, "reason": "could not read the MCP map (%s)" % e.__class__.__name__}).encode("utf-8"))
         elif self.path.startswith("/agent-costs"):

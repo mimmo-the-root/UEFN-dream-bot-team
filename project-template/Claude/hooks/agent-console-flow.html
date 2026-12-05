@@ -558,7 +558,7 @@ function renderDetail(tracks){
 }
 function renderKpis(tracks){
   var N=P.nodes||{},act=tracks.filter(function(t){return t.state==="active";}).length,R=P.registry||{};
-  var k=[["Active tracks",act],["Relay",(N.relay||{}).badge||"—"],["Roadmap",(N.plan||{}).badge||"—"],["Agents",(R.agents||[]).length],["Skill",(R.skills||[]).length],["Hook",(R.hooks||[]).length],["MCP toolsets",(R.toolsets||[]).length]];
+  var k=[["Active tracks",act],["Relay",(N.relay||{}).badge||"—"],["Roadmap",(N.plan||{}).badge||"—"],["Agents",(R.agents||[]).length],["Skill",(R.skills||[]).length],["Hook",(R.hooks||[]).length],["MCP toolsets",(R.toolsets||[]).length],["Baseline",(P.baseline||{}).text||"unknown"],["Tasks done",(P.progress||{}).summary||"—"]];
   $("aKpis").innerHTML=k.map(function(x){return'<div class="a-kpi"><div class="l">'+esc(x[0])+'</div><div class="v">'+esc(x[1])+'</div></div>';}).join("");
   $("aSub").textContent=cursor!=null?"replay: "+hm(cursor):"live · updated "+hm(P.now);
   $("aLive").classList.toggle("off",cursor!=null);$("aLive").textContent=cursor!=null?"↺ Back to live":"● Live";

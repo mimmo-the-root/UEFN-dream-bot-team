@@ -1125,6 +1125,7 @@ function loadMcp(){
   var n=m.news||{},rc=m.recipes,ts=rc&&rc.tool_states,dv=m.discovery,pd=m.pending,v=m.validation,
    ago=function(t){if(!t)return "never";var mins=Math.round((Date.now()/1000-t)/60);return mins<2?"just now":mins<90?mins+" min ago":mins<2880?Math.round(mins/60)+" h ago":Math.round(mins/1440)+" days ago";},
    h='<div class="kcard"><div class="klabel">Editor tools (UEFN MCP)<span class="r">'+esc(m.saved||"")+(m.uefn_version?" · UEFN "+esc(m.uefn_version):"")+'</span></div>'+
+   (m.numbers&&m.numbers.text?'<div class="ksub" style="margin-bottom:4px" id="mcpNumbers">'+esc(m.numbers.text)+'</div>':'')+
    '<div style="font-size:15px;line-height:1.6"><b>'+esc(m.count)+' tools</b> <span class="ksub">in '+esc(m.toolsets)+' toolsets: '+esc(m.read)+' read, '+esc(m.write)+' write'+(m.tests?' &middot; tests: '+esc(m.tests.ok)+' answered, '+esc(m.tests.failed)+' failed ('+esc(m.tests.date)+'), only read-only tools are ever called':' &middot; tests not run yet')+'</span></div>';
   if(v&&v.available){
    h+='<div class="ksub" style="margin-top:6px"><b>Validation</b> <span style="font-variant-numeric:tabular-nums">'+esc(v.tested)+' of '+esc(v.total)+' ('+esc(v.pct)+'%)</span> &middot; '+esc(v.ok)+' ok &middot; '+esc(v.failed)+' failed &middot; '+esc(v.remaining)+' still to check'+(v.running?' &middot; <span style="color:rgb(var(--acc,75,216,255))">running</span>':'')+'</div>'+

@@ -42,6 +42,10 @@ try:
     loc = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now - 30))
     open(os.path.join(cd, "logs", "task-status.log"), "w").write("%s T-129 -> In progress 10%% - picked up package 313\n" % loc)
     open(os.path.join(cd, "relay", "running", "313-t-129-lab-kit-parity.md"), "w").write("id: pkg-313\nworker: opencode\n")
+    # T-603: "running" needs a valid lease (cursor moved inside the worker's TTL)
+    os.makedirs(os.path.join(cd, "relay", "lease"), exist_ok=True)
+    json.dump({"worker": "opencode", "state": "running", "claimed_at": now - 30, "cursor": {"calls": 1, "commit": "", "moved_at": now - 30}},
+              open(os.path.join(cd, "relay", "lease", "313.json"), "w"))
     open(os.path.join(cd, "relay", "inbox", "314-t-135-lint.md"), "w").write("id: pkg-314\nworker: cod\n")
     iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 20))
     open(os.path.join(cd, "logs", "agent-console.jsonl"), "w").write(json.dumps({"ts": iso, "event": "start", "agent": "coder", "desc": "x"}) + "\n")
