@@ -2,15 +2,15 @@
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
   "1.124.60": {
-   "title": "Three cost modes, progress probe, model keeper, hot cache, guardian repair, single model route",
-   "features": 6,
-   "fixes": 0,
-   "other": 1,
+   "title": "Stable baseline: three cost modes, a queue that runs by itself, a console you can trust",
+   "features": 4,
+   "fixes": 1,
+   "other": 0,
    "headlines": [
     "Three cost modes",
-    "Progress probe no longer requeues started packages",
-    "Model keeper fix",
-    "Hot cache fix"
+    "One model decision",
+    "Queue and watchdog",
+    "Console"
    ]
   },
   "1.124.59": {

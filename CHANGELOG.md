@@ -1,14 +1,12 @@
 # Changelog
 
-## v1.124.60 — Three cost modes, progress probe, model keeper, hot cache, guardian repair, single model route
+## v1.124.60 — Stable baseline: three cost modes, a queue that runs by itself, a console you can trust
 
-- [feature] **Three cost modes** (pkg-492): paid / mixed / free — one setting controls the whole pipeline; paid = plan + switch to free beyond block percentage (T3 parked), mixed = free models with paid plan only for safety check, free = free only; migration and truth-table tests ensure mode boundaries are sharp.
-- [feature] **Progress probe no longer requeues started packages** (pkg-499, T-300): packages already in flight stay in progress instead of being requeued, eliminating duplicate work.
-- [feature] **Model keeper fix** (pkg-489): removed daily cap and stale model gate; keeper probes free models without a cap with 5-model spacing.
-- [feature] **Hot cache fix** (pkg-496): HOT cache is now current, per-worker, and stale-aware — no more stale decisions from old cache.
-- [feature] **Guardian and watchdog repair** (pkg-493, pkg-500): guardian uses configured kit scripts; watchdog reads lab relay_plan; transient integrator timeout recorded and retried with longer suite timeout; committed sha and suite count tracked.
-- [feature] **Single model decision point** (pkg-472): one place where the model is chosen (model_route.py), replacing the old multi-point decision path; test coverage in test_model_route.py.
-- [other] Integration verification: pkg-500 tolerates loaded integrate-batch test and unblocks pkg-493 integration.
+- [feature] **Three cost modes**: paid, mixed or free; one setting drives the whole pipeline (pkg-492).
+- [feature] **One model decision**: the model is chosen in one place from tier, health and mode; the model keeper and the hot cache stay current (pkg-472, pkg-489, pkg-496).
+- [feature] **Queue and watchdog**: the progress probe no longer requeues a package that already started (pkg-499); the guardian can take over a dead owner's lock, never a live one; the watchdog and `relay_plan` read the same lab hooks.
+- [feature] **Console**: shows the baseline version and build, progress per task and who touched what; "running" counts only packages with a live lease; a pipeline status block with Stop and Start.
+- [fix] **Red tests cleared**: the console, skills and watchdog test families are green (T-696 to T-699). Only `test_integrate` and `test_reset_lab` need a Windows run.
 
 ## v1.124.59 — Console, restart and release discipline
 
