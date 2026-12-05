@@ -2478,7 +2478,7 @@ setInterval(refreshDocs, 5000);
 (function(){
   var dot = document.getElementById("pipeDot"), msg = document.getElementById("pipeMsg"), age = document.getElementById("pipeAge"), comps = document.getElementById("pipeComps"), bStop = document.getElementById("pipeStop"), bStart = document.getElementById("pipeStart");
   if (!dot || !bStop) return;
-  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&","<":"<",">":">",'"':"""}[c]; }); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function none(){ dot.className = "pipe-dot grey"; msg.textContent = "Pipeline: no data"; age.textContent = ""; comps.innerHTML = ""; bStop.disabled = true; bStart.disabled = true; }
   function paint(d){
     if (!d || !d.state) return none();
