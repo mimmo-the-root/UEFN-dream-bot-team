@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.124.64"
+   "tag": "v1.124.65"
   },
   "state": {
    "genres": [],
@@ -24,11 +24,12 @@
  "release": {
   "date": "2026-12-06",
   "items": [
-   "[feature] Done comes by itself after both reviewers pass: a new hook (`task_gate_auto.py`, on SubagentStop) reads the reviewers' own verdict lines in `Claude/logs/agent-console.jsonl`. When compliance-reviewer passed and intent-reviewer ran for a task without a reject, the task goes to Done with `--gate-pass`, the same call planner-docs would make. Before, nothing made sure that last step happened: in root_Nexus T-001 passed both reviewers but stayed open because Cod moved on to the next task. Nothing is closed when a reviewer did not pass or never ran.",
-   "[feature] Warning when a task is left without its reviewers: when work starts on another task while one stands at 80% or more without both reviewers, Cod gets a message to run them first. Off with UEFN_TASK_AUTO=0."
+   "[fix] Pipeline steps no longer fail at once. The guardian started `dc_auto` without the lab folder and `brain_hot_update` with a `--lab` flag it does not accept, so both ended with rc=2 every cycle. After two cycles the guardian called it a stall and put the running task back in the queue. Now `dc_auto` runs only when the Director's Cut proposal exists and gets the lab, `brain_hot_update` gets no `--lab` (and `brain_hot.py` ignores it from older guardians), and a failing optional step can no longer count as a stall.",
+   "[fix] No more stray console windows. The background Cod run of the watchdog used DETACHED_PROCESS, so every PowerShell child of the hooks opened its own window. It now uses CREATE_NO_WINDOW like the OpenCode run.",
+   "[fix] Running projects get it too. The guardian and the watchdog come from the profile copy: run `update-my-profile.cmd`, then restart the pipeline from the console (Stop, Start). Tests: `tests/test_guardian_optional_steps.py`."
   ],
-  "tag": "v1.124.65",
-  "title": "v1.124.65 \u2014 A task is closed when both reviewers passed"
+  "tag": "v1.124.66",
+  "title": "v1.124.66 \u2014 Pipeline steps no longer fail and requeue the task, no stray console windows"
  },
  "schema": 1,
  "skills": [],

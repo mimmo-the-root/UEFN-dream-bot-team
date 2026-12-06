@@ -271,7 +271,8 @@ def progress_fingerprint(lab):
 
 
 def failed_results(results):
-    return [r for r in results if r.get("result") != "ok"]
+    """Failed steps that can stall the queue. An optional step (dc_auto, brain_hot_update) failing never does."""
+    return [r for r in results if r.get("result") != "ok" and r.get("name") not in OPTIONAL]
 
 
 def failure_fingerprint(results):
@@ -566,10 +567,12 @@ def resolve_component(component, lab):
         if name == "pm_routine":
             return name, [sys.executable, script, lab, "--apply"]
         if name == "dc_auto":
-            return name, [sys.executable, script] if os.path.isfile(script) else None
+            # dc_auto needs the Director's Cut proposal; a normal project has none, so the step is not part of its cycle
+            ready = os.path.isfile(script) and os.path.isfile(os.path.join(lab, "scratch", "T-028-proposal.md"))
+            return name, [sys.executable, script, lab] if ready else None
         if name == "brain_hot_update":
             hot = brain_hot_script(lab)
-            return name, [sys.executable, hot, "--lab", lab] if hot else None
+            return name, [sys.executable, hot] if hot else None
         if name == "model_keeper":
             script = os.path.join(TOOLS_DIR, "model_keeper.py")
             return name, [sys.executable, script, "once", "--lab", lab]

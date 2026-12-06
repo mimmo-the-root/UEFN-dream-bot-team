@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """brain_hot.py - copy newer kit second-brain hooks into the profile without a restart.
 
-Usage: python brain_hot.py [--home DIR] [--kit DIR]
+Usage: python brain_hot.py [--home DIR] [--kit DIR] [--lab DIR (ignored)]
 
 Called by the pipeline guardian every cycle and by ensure-brain.ps1 at session start.
 """
@@ -61,6 +61,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Hot-update the profile's second-brain hooks")
     parser.add_argument("--home")
     parser.add_argument("--kit")
+    parser.add_argument("--lab")   # accepted and ignored: older guardians pass it
     args = parser.parse_args(argv)
     copied = brain_hot_update(args.home, args.kit)
     if os.environ.get("BRAIN_HOT_VERBOSE") == "1":
