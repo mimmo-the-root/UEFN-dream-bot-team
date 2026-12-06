@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.124.57"
+   "tag": "v1.124.60"
   },
   "state": {
    "genres": [],
@@ -24,21 +24,12 @@
  "release": {
   "date": "2026-12-06",
   "items": [
-   "[feature] Three cost modes: paid, mixed or free; one setting drives the whole pipeline (pkg-492).",
-   "[feature] One model decision: the model is chosen in one place from tier, health and mode; the model keeper and the hot cache stay current (pkg-472, pkg-489, pkg-496).",
-   "[feature] Queue and watchdog: the progress probe no longer requeues a package that already started (pkg-499); the guardian can take over a dead owner's lock, never a live one; the watchdog and `relay_plan` read the same lab hooks.",
-   "[feature] Console: shows the baseline version and build, progress per task and who touched what; \"running\" counts only packages with a live lease; a pipeline status block with Stop and Start.",
-   "[fix] Red tests cleared: the console, skills and watchdog test families are green (T-696 to T-699). Only `test_integrate` and `test_reset_lab` need a Windows run.",
-   "[feature] Every console page has the same header: the menu sits to the right of the title and wraps onto more lines when the buttons do not fit; tab labels are Settings and Problems.",
-   "[feature] The Architecture page is in English, has the Aura effects, and a click on empty space or Esc clears the selection.",
-   "[feature] `/riavvia-server` and `console_restart.py` restart the console with the full Python server (Settings, Problems and Architecture need it); the session start and kit-sync start the Python server first, and the restart script is pre-approved so agents are not blocked.",
-   "[fix] Settings no longer says kit_config.py not found: the file now ships with the hooks.",
-   "[feature] 29 more skills (design review, testing, art, Blender, motion, localization, MetaHuman and others): 85 in all, each listed in the Skills catalog.",
-   "[fix] The console strip and the Architecture page count agents and skills from the same place (what is installed), so the numbers agree.",
-   "[fix] The second brain finds its vault from `Claude/brain-vault.txt` in the project, in all three places that look for it."
+   "[fix] Header injection closed: a line break or control character in a value that comes from outside (an upstream header, the browser Origin, a model name) can no longer end the header block and start a second response; the Origin check now refuses a trailing newline.",
+   "[fix] Transcript shrinking is linear: a request with thousands of transcript openers and no closing tag could keep the router busy for a long time; it now reads the text in one pass with the same result.",
+   "[fix] Console test: the script finder also accepts a closing tag with extra characters (CodeQL alerts #59-#67 on `dream_router.py` and `test_console_js.py`)."
   ],
-  "tag": "v1.124.60",
-  "title": "v1.124.60 \u2014 Stable baseline: three cost modes, a queue that runs by itself, a console you can trust"
+  "tag": "v1.124.61",
+  "title": "v1.124.61 \u2014 Security fixes: the router can no longer be slowed down or have its headers split"
  },
  "schema": 1,
  "skills": [],
