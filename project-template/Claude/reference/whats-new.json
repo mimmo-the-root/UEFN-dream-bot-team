@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.63": {
+   "title": "Start button works, new projects start stopped, mode no longer flips to MIXED",
+   "features": 1,
+   "fixes": 3,
+   "other": 0,
+   "headlines": [
+    "Start button of the pipeline block",
+    "A new project starts stopped",
+    "CodeQL alerts #70, #73, #76, #80",
+    "Mode no longer flips to MIXED between pages"
+   ]
+  },
   "1.124.62": {
    "title": "Release checks that pass on GitHub: a test that times out no longer crashes the runner",
    "features": 0,

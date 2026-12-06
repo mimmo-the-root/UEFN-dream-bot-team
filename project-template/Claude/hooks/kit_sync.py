@@ -124,6 +124,9 @@ def _newer(a, b):
 
 def sync_files(project, tpl):
     changed, added, backup = [], [], None
+    # 1.124.62: a project that has never had the kit (no KIT-VERSION yet) has no baseline, so its automatic pipeline must not start
+    # developing tasks by itself: it is born STOPPED (Claude/STOP). Start on the console page removes the file; it is never put back.
+    new_project = not os.path.isfile(os.path.join(project, "Claude", "KIT-VERSION"))
     music_new = not os.path.isdir(os.path.join(project, "Claude", "music"))
     for rel, src in _walk(tpl):
         managed = rel.startswith(MANAGED)
@@ -161,6 +164,16 @@ def sync_files(project, tpl):
             FAILED.append(rel)
             continue
         (changed if exists else added).append(rel)
+    if new_project:
+        stop = os.path.join(project, "Claude", "STOP")
+        try:
+            os.makedirs(os.path.dirname(stop), exist_ok=True)
+            if not os.path.exists(stop):
+                with open(stop, "w", encoding="utf-8", newline="\n") as f:
+                    f.write("")
+                added.append("Claude/STOP")
+        except OSError:
+            pass
     return changed, added, backup
 
 

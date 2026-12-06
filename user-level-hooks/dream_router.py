@@ -324,9 +324,16 @@ def current_route_view():
             "reason": "no route decision yet", "stale": True}
 
 
+_LAST_ROUTING = {}  # 1.124.63: last routing.json that was read cleanly; a locked file must not turn "free" into the default "auto" (MIXED)
+
+
 def settings():
     s = dict(DEFAULT_SETTINGS)
-    raw = _read_json("routing.json", {})
+    try:
+        raw = _read_json("routing.json", {}, keep=True)
+        _LAST_ROUTING.clear(); _LAST_ROUTING.update(raw)
+    except StateReadError:
+        raw = dict(_LAST_ROUTING)  # unreadable for a moment (Windows lock, half-written): keep what we knew
     s.update({k: v for k, v in raw.items() if k in DEFAULT_SETTINGS})
     if "mode" not in raw and raw.get("default") == "free":  # settings written by 1.124.0/1.124.1
         s["mode"] = "free"
@@ -1440,8 +1447,14 @@ def _safe_pure(action_text):
         return True, "empty action"
     if SAFE_DENY_RX.search(text):
         return True, "touches credentials or settings"
-    m = re.match(r"^\s*(\w+)\s*[:(]\s*(.*?)\)?\s*$", text, re.S)
-    tool, rest = (m.group(1).lower(), m.group(2)) if m else ("bash", text)
+    m = re.match(r"\s*(\w+)\s*[:(]\s*", text)  # 1.124.63: prefix only; the rest is cut by hand (the old one-regex form was polynomial on long input)
+    if m:
+        rest = text[m.end():].rstrip()
+        if rest.endswith(")"):
+            rest = rest[:-1]
+        tool = m.group(1).lower()
+    else:
+        tool, rest = "bash", text
     if tool in SAFE_FILE_TOOLS:
         return (False, "file work inside the project") if _safe_path(rest) and " " not in rest.strip() else (True, "path outside the project or unclear")
     if tool != "bash":
@@ -2394,7 +2407,12 @@ class Handler(BaseHTTPRequestHandler):
             if not ALLOWED_ORIGINS.match(self.headers.get("Origin") or "http://127.0.0.1") or self.headers.get("X-Router-Action") != "1":
                 return self._json(403, {"ok": False})
             body = self._body() or {}
-            cur = _read_json("routing.json", {})
+            try:
+                cur = _read_json("routing.json", {}, keep=True)
+            except StateReadError as e:
+                if not e.corrupt:  # locked, not damaged: do not write a file that lost the mode; the page can retry
+                    return self._json(503, {"ok": False, "error": "The router settings file is busy, try again."})
+                cur = dict(_LAST_ROUTING)
             if isinstance(body.get("enabled"), bool):
                 cur["enabled"] = body["enabled"]
             if body.get("mode") in MODES:

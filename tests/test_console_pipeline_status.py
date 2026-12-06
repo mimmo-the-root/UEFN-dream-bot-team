@@ -117,6 +117,14 @@ setup(pid=DEAD, lock=DEAD, stop=True)
 c, r = srv.pipeline_control("start", lab=lab, who="test", launcher=lambda *a: launched.append(a))
 check("start with no live guardian removes STOP and launches once",
       c == 200 and not os.path.exists(os.path.join(lab, "STOP")) and len(launched) == 1 and launched[0][0].endswith("START-KIT-GUARDIAN-LOOP.cmd"))
+# no launcher file in the project (the kit folder itself): Start runs the guardian directly, it does not stop at "start file not found"
+os.remove(os.path.join(lab, "plan", "START-KIT-GUARDIAN-LOOP.cmd"))
+setup(pid=DEAD, lock=DEAD, stop=True)
+direct = []
+c, r = srv.pipeline_control("start", lab=lab, who="test", launcher=lambda *a: direct.append(a))
+check("start without a launcher file runs pipeline_guardian.py supervise on the lab",
+      c == 200 and r.get("launched") is True and len(direct) == 1 and isinstance(direct[0][0], list)
+      and direct[0][0][1].endswith("pipeline_guardian.py") and direct[0][0][2:] == ["supervise", "--lab", lab] and not os.path.exists(os.path.join(lab, "STOP")))
 check("bad action -> 400", srv.pipeline_control("kill", lab=lab)[0] == 400)
 log = open(os.path.join(logs, "pipeline-guardian.log"), encoding="utf-8").read()
 check("every action logged with who", log.count("(by test)") >= 3 and "stop requested" in log and "start refused" in log)

@@ -975,10 +975,13 @@ def pipeline_control(action, lab=None, who="console", launcher=None):
             removed = True
     except OSError as e:
         return 500, {"ok": False, "error": "could not remove the stop file: %s" % type(e).__name__}
-    cmd = os.path.join(lab, "plan", "START-KIT-GUARDIAN-LOOP.cmd")
+    cmd = os.path.join(lab, "plan", "START-KIT-GUARDIAN-LOOP.cmd")  # a launcher the project may keep; without it the guardian is started directly
     if not os.path.isfile(cmd):
-        note("start: STOP removed, launcher not found")
-        return 200, {"ok": True, "message": "Stop removed, but the start file was not found.", "stop_removed": removed, "launched": False}
+        script = getattr(gm, "__file__", None) if gm else None
+        if not script:
+            note("start: STOP removed, pipeline_guardian.py not found")
+            return 200, {"ok": True, "message": "Stop removed, but pipeline_guardian.py was not found.", "stop_removed": removed, "launched": False}
+        cmd = [sys.executable, script, "supervise", "--lab", lab]
     try:
         (launcher or _launch_hidden)(cmd, lab)
     except OSError as e:
@@ -991,11 +994,13 @@ def pipeline_control(action, lab=None, who="console", launcher=None):
 def _launch_hidden(cmd, lab):
     import subprocess
     kw = {"cwd": lab, "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    direct = isinstance(cmd, (list, tuple))  # the guardian command itself, or the path of a launcher file
     if os.name == "nt":
         kw["creationflags"] = 0x08000000 | 0x00000008  # CREATE_NO_WINDOW | DETACHED_PROCESS
-        subprocess.Popen(["cmd", "/c", cmd], **kw)  # not waited for
+        subprocess.Popen(list(cmd) if direct else ["cmd", "/c", cmd], **kw)  # not waited for
     else:
-        subprocess.Popen(["sh", cmd], **kw)
+        kw["start_new_session"] = True
+        subprocess.Popen(list(cmd) if direct else ["sh", cmd], **kw)
 
 
 def _config_leaves(kc, cfg):
@@ -1167,7 +1172,10 @@ def _config_reset_data(kc, body):
 
 def cors_origin(origin, port):
     allowed = ("http://127.0.0.1:%d" % port, "http://localhost:%d" % port)
-    return origin if origin in allowed else None
+    for a in allowed:  # hand back our own constant, never the request's string
+        if origin == a:
+            return a
+    return None
 
 
 def _model_health_mod():

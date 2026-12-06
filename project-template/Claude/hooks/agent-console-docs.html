@@ -2492,13 +2492,13 @@ setInterval(refreshDocs, 5000);
   }
   function load(){ fetch("/pipeline-status", {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(paint).catch(none); }
   function act(action){ return fetch("/pipeline-control", {method: "POST", cache: "no-store", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({action: action})})
-    .then(function(r){ return r.json(); }).then(function(j){ if (j && j.error) msg.textContent = j.error; load(); }).catch(load); }
+    .then(function(r){ return r.json(); }).then(function(j){ if (j && (j.error || j.message)) msg.textContent = j.error || j.message; load(); }).catch(load); }
   bStop.addEventListener("click", function(){ if (confirm("Stop the automatic pipeline? It will finish its current cycle and then stop.")) act("stop"); });
   bStart.addEventListener("click", function(){ act("start"); });
   none(); load(); setInterval(load, 15000);
 })();
 </script>
-<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.62";})();</script>
+<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.63";})();</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */

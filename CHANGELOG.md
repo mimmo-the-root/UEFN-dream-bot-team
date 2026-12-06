@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.124.63 — Start button works, new projects start stopped, mode no longer flips to MIXED
+
+- [fix] **Start button of the pipeline block**: Start now removes the STOP file and starts the guardian directly, even when the project has no launcher file; the page shows the answer.
+- [feature] **A new project starts stopped**: with no baseline there is nothing to develop, so the automatic pipeline of a brand-new project is born with `Claude/STOP`; press Start on the console when you want it to run. Existing projects are not touched.
+- [fix] **CodeQL alerts #70, #73, #76, #80**: the safety allowlist no longer parses an action with one backtracking regex, the console hands back its own constant as CORS origin, and two tests check hosts and `<script>` tags the safe way.
+- [fix] **Mode no longer flips to MIXED between pages**: when the router settings file was busy for a moment, the router fell back to the default "auto" and could save it; it now keeps the last good mode and refuses to save while the file is busy.
+
 ## v1.124.62 — Release checks that pass on GitHub: a test that times out no longer crashes the runner
 
 - [fix] **Test runner**: when a test file hangs, the runner and the integrate tool now read what it printed as text; before, they stopped with a type error on Linux, so GitHub's release run failed at 338/341 steps.

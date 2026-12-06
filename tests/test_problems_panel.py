@@ -26,7 +26,7 @@ for p in pages:
     for marker in ('"/debug-bundle"', '"X-Router-Action"', "Export debug bundle", "j.zip", "j.error"):
         ok(marker in c, "%s: debug bundle button has %s" % (name, marker))
     if node:
-        for i, js in enumerate(re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", t, re.S)):
+        for i, js in enumerate(re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script[^>]*>", t, re.S | re.I)):
             with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as fh:
                 fh.write(js)
             r = subprocess.run([node, "--check", fh.name], capture_output=True, text=True)

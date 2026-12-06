@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import tempfile
+from urllib.parse import urlparse
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -51,7 +52,8 @@ def provider_of(url):
     for n, h in HOSTS.items():
         if "//" + h in url:
             return n
-    return "cloudflare" if "cloudflare.com" in url else None
+    host = (urlparse(url).hostname or "").lower()
+    return "cloudflare" if host == "cloudflare.com" or host.endswith(".cloudflare.com") else None
 
 
 def fake_http(url, key, payload=None, timeout=180):
