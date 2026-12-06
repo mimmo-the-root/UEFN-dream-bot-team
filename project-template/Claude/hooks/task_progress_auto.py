@@ -96,6 +96,18 @@ def classify(ev):
     return "", None
 
 
+def _warn_ungated(rs, named):
+    """1.124.65: work starts on another task while a finished-looking one (80%+) never went through both reviewers: say so, close nothing."""
+    try:
+        import task_gate_auto
+        ok = task_gate_auto.gated_tasks(task_gate_auto.events())
+    except Exception:
+        return
+    late = [i for i, c in rs if i != named and is_prog(c) and pct_of(c) >= 80 and i not in ok]
+    if late:
+        print(json.dumps({"systemMessage": "%s is at 80%% or more but intent-reviewer and compliance-reviewer have not both passed for it: run them before starting %s (Done comes only after both PASS)." % (", ".join(late), named)}))
+
+
 def main():
     if os.environ.get("UEFN_TASK_AUTO") == "0":
         return
@@ -109,6 +121,8 @@ def main():
     if pct is None:
         return
     rs = rows(read(ROAD))
+    if named and ev.get("tool_name") in ("Agent", "Task"):
+        _warn_ungated(rs, named)
     tid = pick_task(rs, named)
     if not tid:
         return

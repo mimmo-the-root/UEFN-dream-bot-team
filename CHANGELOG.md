@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.65 — A task is closed when both reviewers passed
+
+- [feature] **Done comes by itself after both reviewers pass**: a new hook (`task_gate_auto.py`, on SubagentStop) reads the reviewers' own verdict lines in `Claude/logs/agent-console.jsonl`. When compliance-reviewer passed and intent-reviewer ran for a task without a reject, the task goes to Done with `--gate-pass`, the same call planner-docs would make. Before, nothing made sure that last step happened: in root_Nexus T-001 passed both reviewers but stayed open because Cod moved on to the next task. Nothing is closed when a reviewer did not pass or never ran.
+- [feature] **Warning when a task is left without its reviewers**: when work starts on another task while one stands at 80% or more without both reviewers, Cod gets a message to run them first. Off with UEFN_TASK_AUTO=0.
+
 ## v1.124.64 — The running task and its progress show by themselves
 
 - [fix] **GitHub Release checks**: publish.ps1 now stages README.md too. It did not, so the tagged README kept the old version in its "What's new" heading and the check "README names the version" failed on GitHub after every publish. The watchdog test also waits until its marker file has its text.
