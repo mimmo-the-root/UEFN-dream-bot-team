@@ -54,8 +54,9 @@ for name, cmd in steps:
                 rest_out, rest_err = proc.communicate(timeout=10)
             except subprocess.TimeoutExpired:
                 rest_out, rest_err = "", ""
-            out = (e.output or "") + (rest_out or "")
-            err = (e.stderr or "") + (rest_err or "")
+            _txt = lambda v: v.decode("utf-8", "replace") if isinstance(v, bytes) else (v or "")  # TimeoutExpired keeps BYTES even for a text pipe (Linux)
+            out = _txt(e.output) + _txt(rest_out)
+            err = _txt(e.stderr) + _txt(rest_err)
             rc = -1
             print("FAIL  %s after %d s (TIMEOUT)" % (name, timeout), flush=True)
             print("TIMEOUT  %s after %d s" % (name, timeout), flush=True)

@@ -10,6 +10,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RESET = ROOT / "reset-lab.ps1"
 
+import shutil
+if not shutil.which("powershell"):  # reset-lab.ps1 is the Windows script: the Linux runner has no Windows PowerShell
+    print("ok reset_lab (skipped: Windows PowerShell not installed)")
+    sys.exit(0)
+
 ok = True
 
 

@@ -1,6 +1,17 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.62": {
+   "title": "Release checks that pass on GitHub: a test that times out no longer crashes the runner",
+   "features": 0,
+   "fixes": 3,
+   "other": 0,
+   "headlines": [
+    "Test runner",
+    "Windows-only test",
+    "Includes the v1.124.61 router security fixes (CodeQL #59-#67)"
+   ]
+  },
   "1.124.61": {
    "title": "Security fixes: the router can no longer be slowed down or have its headers split",
    "features": 0,

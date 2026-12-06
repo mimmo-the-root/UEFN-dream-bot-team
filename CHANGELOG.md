@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.62 — Release checks that pass on GitHub: a test that times out no longer crashes the runner
+
+- [fix] **Test runner**: when a test file hangs, the runner and the integrate tool now read what it printed as text; before, they stopped with a type error on Linux, so GitHub's release run failed at 338/341 steps.
+- [fix] **Windows-only test**: the reset-lab test skips itself where Windows PowerShell is not installed.
+- [fix] Includes the v1.124.61 router security fixes (CodeQL #59-#67).
+
 ## v1.124.61 — Security fixes: the router can no longer be slowed down or have its headers split
 
 - [fix] **Header injection closed**: a line break or control character in a value that comes from outside (an upstream header, the browser Origin, a model name) can no longer end the header block and start a second response; the Origin check now refuses a trailing newline.

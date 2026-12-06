@@ -266,9 +266,10 @@ def run_tests(cmd, cwd, timeout):
     except subprocess.TimeoutExpired as e:
         kill_group(proc)
         remaining, _ = proc.communicate()
-        partial = (e.output or "") + (remaining or "")
-        if isinstance(partial, bytes):
-            partial = partial.decode("utf-8", "replace")
+        head = e.output or ""
+        if isinstance(head, bytes):  # TimeoutExpired keeps what was read as BYTES even when the pipe is text (Linux, Python 3.10-3.12)
+            head = head.decode("utf-8", "replace")
+        partial = head + (remaining or "")
         lines = [l.strip() for l in partial.splitlines() if l.strip()]
         active = next((l[3:].strip() for l in reversed(lines) if l.startswith("RUN")), "")
         if active:
