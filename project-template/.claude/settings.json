@@ -180,6 +180,11 @@
             "type": "command",
             "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/Claude/hooks/agent-console-log.ps1\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/task_progress_auto.py\"",
+            "timeout": 30
           }
         ]
       },
@@ -285,6 +290,17 @@
       }
     ],
     "PostToolUse": [
+      {
+        "_comment": "Task progress (1.124.64): moves the task Cod is working on to In progress and raises its percentage from what Cod actually does (a .verse written 30%, a test written 60%, a test passing 80%); the console shows the bar. Never sets Done or 100%, never blocks. Off with UEFN_TASK_AUTO=0.",
+        "matcher": "Write|Edit|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/task_progress_auto.py\"",
+            "timeout": 30
+          }
+        ]
+      },
       {
         "_comment": "The 'unreal-mcp' server exposes a single generic dispatcher tool (mcp__unreal-mcp__call_tool) for ALL of its toolset actions: the tool name alone can't distinguish 'stop the play-session' from any other call (start, query, etc). So the matcher fires on EVERY call_tool call, and the real filter (only session/game stop actions) lives inside the hook script, which reads the hook's JSON payload from stdin. On Windows without bash available, use after-playtest.ps1 (PowerShell, already set below); if you have bash/WSL/Git Bash you can use after-playtest.sh instead, updating 'command' below.",
         "matcher": "mcp__unreal-mcp__.*",

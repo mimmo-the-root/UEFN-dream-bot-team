@@ -60,7 +60,7 @@ if (git tag --list $tag) {
   throw "Tag $tag already exists (on $($tagCommit.Substring(0,7))). If it points to an old commit: git tag -d $tag ; git push origin :refs/tags/$tag ; then run again. Otherwise raise the version."
 }
 Write-Host "[1/4] Tests passed. Staging release paths only..."
-$allowed = @("CHANGELOG.md", "publish.ps1", "reset-lab.ps1", "tools", "tests", "user-level-hooks", "user-level-skills", "project-template", "second-brain-template", "docs")
+$allowed = @("CHANGELOG.md", "README.md", "publish.ps1", "reset-lab.ps1", "tools", "tests", "user-level-hooks", "user-level-skills", "project-template", "second-brain-template", "docs")
 $changed = @(git diff --name-only --diff-filter=ACMR) + @(git ls-files --others --exclude-standard)
 $stage = @()
 foreach ($p in $changed) {

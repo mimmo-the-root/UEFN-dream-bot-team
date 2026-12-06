@@ -37,7 +37,7 @@ def watchdog(lab, marker, result=None):
 
 def wait_marker(m):
     for _ in range(50):
-        if os.path.exists(m):
+        if os.path.exists(m) and os.path.getsize(m) > 0:  # the file can exist a moment before its text is written
             return True
         time.sleep(0.1)
     return False

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.64 — The running task and its progress show by themselves
+
+- [fix] **GitHub Release checks**: publish.ps1 now stages README.md too. It did not, so the tagged README kept the old version in its "What's new" heading and the check "README names the version" failed on GitHub after every publish. The watchdog test also waits until its marker file has its text.
+- [feature] **The running task and its % show by themselves**: a new hook (`task_progress_auto.py`) moves the task Cod works on to In progress and raises its percentage from what Cod really does: 10% when a coder is dispatched for it, 30% when a .verse file is written, 60% when a test is written, 80% when a test or /verse-check passes. The console banner "Cod is working on T-nnn" and the roadmap bar then show where it is. It never sets Done or 100% (that stays with the gate), the % never goes down, and at most 2 tasks are In progress. Off with UEFN_TASK_AUTO=0. Before, nothing wrote the status, so a task Cod was working on stayed grey on the roadmap.
+
 ## v1.124.63 — Start button works, new projects start stopped, mode no longer flips to MIXED
 
 - [fix] **Start button of the pipeline block**: Start now removes the STOP file and starts the guardian directly, even when the project has no launcher file; the page shows the answer.
