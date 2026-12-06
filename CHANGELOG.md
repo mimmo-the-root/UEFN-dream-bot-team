@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.61 — Security fixes: the router can no longer be slowed down or have its headers split
+
+- [fix] **Header injection closed**: a line break or control character in a value that comes from outside (an upstream header, the browser Origin, a model name) can no longer end the header block and start a second response; the Origin check now refuses a trailing newline.
+- [fix] **Transcript shrinking is linear**: a request with thousands of transcript openers and no closing tag could keep the router busy for a long time; it now reads the text in one pass with the same result.
+- [fix] **Console test**: the script finder also accepts a closing tag with extra characters (CodeQL alerts #59-#67 on `dream_router.py` and `test_console_js.py`).
+
 ## v1.124.60 — Stable baseline: three cost modes, a queue that runs by itself, a console you can trust
 
 - [feature] **Three cost modes**: paid, mixed or free; one setting drives the whole pipeline (pkg-492).

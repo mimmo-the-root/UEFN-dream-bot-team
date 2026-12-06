@@ -81,7 +81,9 @@ One design system for every page: colour means status (green done, amber your tu
 
 Also: **Stats** (time and tokens), **Score** (the game against its plan, criterion by criterion), **News** (what changed in the kit) and **Fab** (is the product package ready).
 
-## What's new (v1.108 - v1.124.60)
+## What's new (v1.108 - v1.124.61)
+
+- **v1.124.61**: security fixes in the router: header values can no longer split a response, the transcript shrinking reads the text in one pass, the Origin check refuses a trailing newline.
 
 - **v1.124.60**: three cost modes (paid/mixed/free), progress probe keeps started packages, model keeper uncapped, hot cache per-worker, guardian/watchdog repaired, single model decision route.
 

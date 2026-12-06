@@ -10,7 +10,7 @@ if not node:
 bad = []
 for page in sorted(glob.glob(os.path.join(ROOT, "project-template", "Claude", "hooks", "agent-console*.html"))):
     html = open(page, encoding="utf-8").read()
-    for i, js in enumerate(re.findall(r"<script>(.*?)</script>", html, re.S)):
+    for i, js in enumerate(re.findall(r"<script>(.*?)</script[^>]*>", html, re.S)):
         with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
             f.write(js)
         r = subprocess.run([node, "--check", f.name], capture_output=True, text=True)

@@ -1314,7 +1314,45 @@ def candidates(n=20):
     return out[:n]
 
 
-TRANSCRIPT_RX = re.compile(r"<transcript>(.*?)</transcript>", re.S)
+class _TranscriptScan:
+    """<transcript>...</transcript> finder with the regex's meaning (first opener, first closer after it, then on) in ONE pass.
+    The lazy regex was quadratic on a request with many openers and no closer (CodeQL: polynomial regular expression)."""
+    OPEN, CLOSE = "<transcript>", "</transcript>"
+
+    class _Hit:
+        def __init__(self, whole, inner):
+            self._w, self._i = whole, inner
+
+        def group(self, n=0):
+            return self._i if n == 1 else self._w
+
+    def _next(self, text, pos):
+        i = text.find(self.OPEN, pos)
+        if i < 0:
+            return None
+        j = text.find(self.CLOSE, i + len(self.OPEN))
+        if j < 0:
+            return None  # no closer after this opener: none after any later opener either
+        return i, j + len(self.CLOSE), self._Hit(text[i:j + len(self.CLOSE)], text[i + len(self.OPEN):j])
+
+    def search(self, text):
+        n = self._next(text, 0)
+        return n[2] if n else None
+
+    def sub(self, fn, text):
+        out, pos = [], 0
+        while True:
+            n = self._next(text, pos)
+            if not n:
+                break
+            out.append(text[pos:n[0]])
+            out.append(fn(n[2]))
+            pos = n[1]
+        out.append(text[pos:])
+        return "".join(out)
+
+
+TRANSCRIPT_RX = _TranscriptScan()
 SAFETY_KEEP_TAIL = 16000   # characters of the most recent part of the session kept for the safety check
 SAFETY_USER_LINE = 1200    # each owner message kept (what the owner asked is what the check needs most)
 
@@ -1945,6 +1983,12 @@ SKIP_IN = {"host", "content-length", "accept-encoding", "connection", "keep-aliv
 SKIP_OUT = {"content-length", "transfer-encoding", "connection", "content-encoding", "keep-alive"}
 
 
+def _hv(v):
+    """A header name or value without CR, LF and other control characters: a value that came from outside (an upstream header, the
+    Origin, a model name) must never be able to end the header block and start a second response (HTTP response splitting)."""
+    return re.sub(r"[\x00-\x1f\x7f]", "", str(v).replace("\r", "").replace("\n", ""))
+
+
 def trace_headers(routed):
     """T-033: X-Router-Provider / -Model / -Attempts on a routed answer; only with router_v2 ON, never a key or token."""
     if not (router_errors and settings().get("router_v2")) or "/" not in (routed or ""):
@@ -2112,7 +2156,7 @@ def forward_plan(handler, raw, model):
         handler.send_response(e.code)  # any other plan error goes back to Claude Code as it is (it retries by itself)
         for k, v in e.headers.items():
             if k.lower() not in SKIP_OUT:
-                handler.send_header(k, v)
+                handler.send_header(_hv(k), _hv(v))
         handler.send_header("Content-Length", str(len(body)))
         handler.end_headers()
         handler.wfile.write(body)
@@ -2123,8 +2167,8 @@ def forward_plan(handler, raw, model):
     handler.send_response(r.status)
     for k, v in r.headers.items():
         if k.lower() not in SKIP_OUT:
-            handler.send_header(k, v)
-    handler.send_header("X-Routed-Via", "claude-plan/" + model)
+            handler.send_header(_hv(k), _hv(v))
+    handler.send_header("X-Routed-Via", _hv("claude-plan/" + model))
     handler.send_header("Connection", "close")
     handler.end_headers()
     use, tail = {}, b""
@@ -2263,7 +2307,7 @@ def state_view():
 
 
 # ---------- HTTP ----------
-ALLOWED_ORIGINS = re.compile(r"^https?://(127\.0\.0\.1|localhost)(:\d+)?$")
+ALLOWED_ORIGINS = re.compile(r"^https?://(127\.0\.0\.1|localhost)(:\d+)?\Z")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -2275,7 +2319,7 @@ class Handler(BaseHTTPRequestHandler):
     def _cors(self):
         o = self.headers.get("Origin") or ""
         if ALLOWED_ORIGINS.match(o):
-            self.send_header("Access-Control-Allow-Origin", o)
+            self.send_header("Access-Control-Allow-Origin", _hv(o))
             self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Router-Action")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 
@@ -2285,7 +2329,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(b)))
         for k, v in (extra or {}).items():
-            self.send_header(k, v)
+            self.send_header(_hv(k), _hv(v))
         self._cors()
         self.end_headers()
         self.wfile.write(b)
@@ -2501,9 +2545,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-cache")
-            self.send_header("X-Routed-Via", routed)
+            self.send_header("X-Routed-Via", _hv(routed))
             for k, v in trace_headers(routed).items():
-                self.send_header(k, v)
+                self.send_header(_hv(k), _hv(v))
             self.end_headers()
             for chunk in sse_events(msg):
                 self.wfile.write(chunk)
