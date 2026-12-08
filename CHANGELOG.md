@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.124.70 — Switch Free, Mixed and Paid without restarting Cod
+
+- [fix] **Switching Free, Mixed and Paid no longer needs a restart of Cod.** When this computer has a Claude login, every router mode, Free included, writes the same Claude Code settings with no placeholder token, so a mode change applies to the next request and you keep your plan. Without a Claude login Free keeps the placeholder as before. The login is only checked for existence, never read or copied.
+- [fix] **Free never sends anything to Anthropic.** In Free mode no request path (messages, token count, the safety check, any other call) is forwarded to Anthropic, even when it carries your real login; a hard guard in the forwarding code and a test with a fake Anthropic that fails when called, for every path.
+- [fix] **The router repairs settings that do not match the mode.** At start, when you change the mode and when `routing.json` changes, a leftover value the router wrote (for example the Free token while the mode is Mixed) is removed; your own values are never touched. It is logged, and the Models page says when a Cod that was already running must be restarted once.
+- [other] **Tests** in `tests/test_hot_mode_switch.py` use temporary settings files only; the older router tests pin "no login" so they describe the same cases on any computer.
+
 ## v1.124.69 — Cod claims every package by script, so the Tasks page is right while it works
 
 - [fix] **The Tasks page is right while Cod works.** A new script, `relay_claim.py`, claims a package mechanically: it moves to running/, gets a live lease, HEARTBEAT is written and its roadmap task goes In progress; each step updates the percent and note, and the end sets Done or Blocked and moves the package to done/. `/relay` calls it and refuses a package that was not claimed.

@@ -8,6 +8,7 @@ for p in (HERE, os.path.join(HERE, "..", "user-level-hooks")):
         sys.path.insert(0, p)
 home = tempfile.mkdtemp()
 os.environ["DREAM_ROUTER_HOME"] = home
+os.environ["DREAM_ROUTER_CLAUDE_LOGIN"] = "0"   # these cases describe a computer with no Claude login (Free keeps the placeholder token); the login case is in test_hot_mode_switch.py
 os.environ["DREAM_ROUTER_CLAUDE_SETTINGS"] = os.path.join(home, "claude-settings.json")  # never the real profile
 for _k in ("DREAM_ROUTER_LAB", "UEFN_LAB", "CLAUDE_PROJECT_DIR"):  # never log into a real project (T-220)
     os.environ.pop(_k, None)

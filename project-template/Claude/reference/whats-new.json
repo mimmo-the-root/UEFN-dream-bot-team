@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.70": {
+   "title": "Switch Free, Mixed and Paid without restarting Cod",
+   "features": 0,
+   "fixes": 3,
+   "other": 1,
+   "headlines": [
+    "Switching Free, Mixed and Paid no longer needs a restart of Cod",
+    "Free never sends anything to Anthropic",
+    "The router repairs settings that do not match the mode",
+    "Tests"
+   ]
+  },
   "1.124.69": {
    "title": "Cod claims every package by script, so the Tasks page is right while it works",
    "features": 0,

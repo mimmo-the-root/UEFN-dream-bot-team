@@ -2086,7 +2086,19 @@ def trace_headers(routed):
     return {"X-Router-Provider": redact(prov)[:80], "X-Router-Model": redact(model)[:120], "X-Router-Attempts": str(max(1, getattr(TRACE, "attempts", 1)))}
 
 
-def router_env(mode, enabled=True):
+def claude_login_exists():
+    """T-719: True when this computer has a Claude login. Only the EXISTENCE of the login file is checked: its content is never
+    read, copied or logged. DREAM_ROUTER_CLAUDE_LOGIN=0/1 forces the answer (tests, odd setups)."""
+    forced = os.environ.get("DREAM_ROUTER_CLAUDE_LOGIN")
+    if forced in ("0", "1"):
+        return forced == "1"
+    try:
+        return os.path.isfile(os.environ.get("DREAM_ROUTER_CLAUDE_CREDENTIALS") or os.path.join(os.path.expanduser("~"), ".claude", ".credentials.json"))
+    except OSError:
+        return False
+
+
+def router_env(mode, enabled=True, login=None):
     """What Claude Code needs in each mode. Ideas and licences in THIRD-PARTY-NOTICES.md:
     CLAUDE_CODE_AUTO_MODE_SERVER=0 makes auto mode send its safety check as an ordinary request (through the router),
     instead of asking Anthropic's server check that only Claude can answer; the watchdogs are off and the timeout long
@@ -2096,7 +2108,10 @@ def router_env(mode, enabled=True):
     # "paid" (T-059) gets the same env as auto/safe (router in the path, login kept), so switching modes needs no restart
     env = {"ANTHROPIC_BASE_URL": "http://127.0.0.1:%d" % PORT, "CLAUDE_CODE_AUTO_MODE_SERVER": "0", "ENABLE_TOOL_SEARCH": "true",
            "CLAUDE_ENABLE_STREAM_WATCHDOG": "0", "CLAUDE_ENABLE_BYTE_WATCHDOG": "0", "API_TIMEOUT_MS": "900000"}
-    if mode == "free":
+    # T-719: with a Claude login on this computer, Free writes the SAME env as every other mode (no placeholder token), so a mode
+    # change applies to the next request with no restart. Free never forwards anything to Anthropic anyway (see forward_plan).
+    # Without a login Free keeps the placeholder token, as before.
+    if mode == "free" and not (claude_login_exists() if login is None else login):
         env.update({"ANTHROPIC_AUTH_TOKEN": FREE_TOKEN, "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"})
     return env
 
@@ -2108,7 +2123,7 @@ def session_settings(mode):
     ANTHROPIC_AUTH_TOKEN which is OMITTED entirely (an empty string is treated as "not set" and falls back to
     settings.json, which would leak the router's auth token into the plan request — issue #1 of test 060)."""
     want = router_env(mode if mode in MODES else "auto", True)
-    env = {k: "" for k in router_env("free", True)}
+    env = {k: "" for k in router_env("free", True, login=False)}
     env.update(want)
     if not want:  # plan only: talk to Claude directly, whatever the router wrote in settings.json
         env["ANTHROPIC_BASE_URL"] = UPSTREAM
@@ -2190,6 +2205,39 @@ def apply_mode_to_claude(mode, enabled=True, settings_path=None):
         return "not written: %s" % e
 
 
+def reconcile_claude_settings(why):
+    """T-717: make the Claude Code settings match the chosen mode. Only the values the router wrote are touched (apply_mode_to_claude
+    keeps claude-env.json for that). Called at start, on a mode change and when routing.json changes. A change means a Cod that is
+    already running still holds the old env: STATE["restart_needed"] tells the console to show it once."""
+    st = settings()
+    res = apply_mode_to_claude(st["mode"], st.get("enabled", True))
+    STATE["claude_env"] = res
+    if res.startswith("written"):
+        STATE["restart_needed"] = {"at": time.strftime("%H:%M:%S"), "mode": st["mode"], "why": why}
+        try:
+            print("Claude Code settings fixed (%s): %s; a running Cod must be restarted once" % (why, res), flush=True)
+        except Exception:
+            pass
+    return res
+
+
+def watch_routing_file(stop=None, every=3.0):
+    """T-717: when routing.json changes (the Models page, a hand edit) re-check the Claude Code settings against the new mode."""
+    last = None
+    while not (stop and stop.is_set()):
+        try:
+            m = os.stat(_path("routing.json")).st_mtime
+        except OSError:
+            m = None
+        if last is not None and m != last:
+            try:
+                reconcile_claude_settings("routing.json changed")
+            except Exception as e:
+                print("Claude Code settings not checked:", e, flush=True)
+        last = m
+        time.sleep(every)
+
+
 def plan_credentials(headers):
     """True when Claude Code sent its own login (the owner's plan), not the free-mode placeholder token."""
     auth = headers.get("Authorization") or ""
@@ -2223,6 +2271,8 @@ def _plan_pause(seconds, why):
 def forward_plan(handler, raw, model):
     """Pass the request, untouched, to Claude with the session's own login. Never reads or stores the login.
     Returns "done" (answer sent), "limit" (plan at its limit: use free models) or "unavailable" (login not accepted / no network)."""
+    if settings().get("mode") == "free":   # T-719 HARD RULE: Free mode never sends ANY request to Anthropic, whatever login it carries
+        return "unavailable"
     hdrs = {k: v for k, v in handler.headers.items() if k.lower() not in SKIP_IN}
     rq = urllib.request.Request(UPSTREAM.rstrip("/") + handler.path, data=raw, method=handler.command, headers=hdrs)
     try:
@@ -2388,7 +2438,7 @@ def state_view():
         race = race_oracle.report(race_oracle.load()) if race_oracle else {}
     except Exception:
         race = {}
-    plan = {"login_seen": STATE.get("plan_login_seen"), "claude_env": STATE.get("claude_env", ""), "available": plan_available(), "resume_in": max(0, int(STATE.get("plan_until", 0) - now)), "why": STATE.get("plan_why", "")}
+    plan = {"login_seen": STATE.get("plan_login_seen"), "claude_env": STATE.get("claude_env", ""), "restart_needed": STATE.get("restart_needed"), "login_on_computer": claude_login_exists(), "available": plan_available(), "resume_in": max(0, int(STATE.get("plan_until", 0) - now)), "why": STATE.get("plan_why", "")}
     return {"version": VERSION, "running": True, "settings": s, "providers": pv, "models": recent_models(), "models_month": len(rows), "active": sorted(STATE.get("active", {})), "shadow": shadow, "race": race,
             "learned": {"tried": len(STATE.get("perf", {})), "answering": sum(1 for v in STATE.get("perf", {}).values() if v.get("ok")), "explored": STATE.get("explored", 0)}, "safety": STATE.get("safety"), "recent_hours": RECENT_HOURS, "plan": plan, "errors": errs, "sizes": size_summary(), "shape": STATE.get("shape"),
             "trim": {"requests": TRIM_STATE["requests"], "chars_before": TRIM_STATE["chars_before"], "chars_after": TRIM_STATE["chars_after"]},
@@ -2516,7 +2566,7 @@ class Handler(BaseHTTPRequestHandler):
                 cur["chain"] = body["chain"]
             _write_json("routing.json", cur)
             st_now = settings()
-            STATE["claude_env"] = apply_mode_to_claude(st_now["mode"], st_now.get("enabled", True))
+            reconcile_claude_settings("mode changed")
             return self._json(200, {"ok": True, "settings": settings()})
         if p == "/router/mode":   # T-060: set the mode; same origin check and X-Router-Action header as /router/settings
             if not ALLOWED_ORIGINS.match(self.headers.get("Origin") or "http://127.0.0.1") or self.headers.get("X-Router-Action") != "1":
@@ -2529,7 +2579,7 @@ class Handler(BaseHTTPRequestHandler):
             cur.pop("default", None); cur.pop("continue_on_limit", None)
             _write_json("routing.json", cur)
             st_now = settings()
-            STATE["claude_env"] = apply_mode_to_claude(st_now["mode"], st_now.get("enabled", True))
+            reconcile_claude_settings("mode changed")
             return self._json(200, {"ok": True, "mode": st_now["mode"], "modes": list(MODES)})
         if p == "/router/quit":
             if self.client_address[0] not in ("127.0.0.1", "::1") or self.headers.get("X-Router-Action") != "1":
@@ -2681,9 +2731,9 @@ def serve(port=PORT):
     print("Dream Router %s on http://127.0.0.1:%d  (files in %s)" % (VERSION, port, HOME), flush=True)
 
     try:  # keep Claude Code's settings in step with the mode chosen on the Models page
-        st0 = settings()
-        STATE["claude_env"] = apply_mode_to_claude(st0["mode"], st0.get("enabled", True))
+        reconcile_claude_settings("router start")
         print("Claude Code settings:", STATE["claude_env"])
+        threading.Thread(target=watch_routing_file, daemon=True).start()
     except Exception as e:
         print("Claude Code settings not updated:", e)
 

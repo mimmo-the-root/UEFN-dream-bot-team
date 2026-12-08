@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "user-level-hooks"))
 home = tempfile.mkdtemp()
 os.environ["DREAM_ROUTER_HOME"] = home
+os.environ["DREAM_ROUTER_CLAUDE_LOGIN"] = "0"   # these cases describe a computer with no Claude login (Free keeps the placeholder token); the login case is in test_hot_mode_switch.py
 os.environ["DREAM_ROUTER_CLAUDE_SETTINGS"] = os.path.join(home, "claude-settings.json")
 import dream_router as dr  # noqa: E402
 

@@ -155,7 +155,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
 <p class="md-note" id="off" hidden>The free router is not running. Start it with <code>dream-router.cmd</code> (in the kit folder of your profile, <code>%USERPROFILE%\.claude\hooks</code>), then this page fills by itself.</p>
 
 </div>
-<script>document.getElementById("kitVersion").textContent = "v1.124.69";</script>
+<script>document.getElementById("kitVersion").textContent = "v1.124.70";</script>
 <script>
 var R="http://127.0.0.1:8787",S=null,busy=false,CHECK={};
 function $(i){return document.getElementById(i)}
@@ -232,7 +232,7 @@ function load(){fetch(R+"/router/state").then(function(r){return r.json()}).then
       $("acceptEdits").checked=st.settings.free_accept_edits===true;
       $("spread").checked=st.settings.spread!==false;
       Array.prototype.forEach.call(document.querySelectorAll("#safe button"),function(b){b.classList.toggle("md-on",b.dataset.v===(st.settings.safety_check||"short"))});
-      $("modeHelp").textContent=(HELP[st.settings.mode]||"")+" Applies to the next request."}
+      $("modeHelp").textContent=(HELP[st.settings.mode]||"")+" Applies to the next request."+(st.plan&&st.plan.restart_needed?" The Claude Code settings were fixed at "+st.plan.restart_needed.at+" ("+st.plan.restart_needed.why+"): a Cod that was already running must be restarted once.":"")}
     if(st.plan&&st.plan.login_seen===false&&st.settings.mode==="auto"){$("stat").textContent="Your Claude plan login does not reach the router: in this mode the work is going to free models.";$("dot").className="md-dot md-bad"}
     else if(st.plan&&!st.plan.available&&st.settings.mode==="auto"){$("stat").textContent="Your plan is paused ("+st.plan.why+"): free models are working, Claude is tried again in "+Math.ceil(st.plan.resume_in/60)+" min."}
     renderProviders(st.providers||[]);renderAvail(st.providers||[]);var LN=st.learned;if(LN&&LN.tried&&$("avail")){$("avail").innerHTML+=' <span class="md-chip" title="free-provider models the router has tried and how many answered; about 1 request in 20 goes to a model never tried">learned: <i>'+LN.answering+'</i> answering of <i>'+LN.tried+'</i> tried (free providers only)</span>&nbsp;<a class="md-chip" href="#" id="histLink">history</a>';var HL=$("histLink");if(HL)HL.onclick=function(ev){ev.preventDefault();fetch(R+"/router/history?weeks=4",{method:"POST",headers:{"X-Router-Action":"1","Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json()}).then(function(d){if(!d||!d.text)return;var h=$("hist");if(!h){h=document.createElement("pre");h.id="hist";h.style.cssText="white-space:pre-wrap;overflow:auto;max-height:300px;margin-top:6px";$("avail").appendChild(h)}h.innerHTML=d.text}).catch(function(){})};}renderModels(st);
