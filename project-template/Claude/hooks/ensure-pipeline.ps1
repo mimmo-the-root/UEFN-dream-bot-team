@@ -1,5 +1,6 @@
 # Claude/hooks/ensure-pipeline.ps1 (v1.0.0)
-# Starts the Python pipeline guardian (tools/pipeline_guardian.py supervise) for THIS project: it runs the relay
+# (T-711) Never starts the guardian at session start: with no guardian alive it writes Claude/STOP (born stopped) and the console Start runs it.
+# The guardian (tools/pipeline_guardian.py supervise) runs the relay
 # pipeline every pipeline.interval_min minutes, restarts a cycle that fails and replaces an older version after an
 # update. Hidden window, never starts twice for the same project, respects STOP and pipeline.enabled false.
 # Writes in Claude/logs/console-start.log and always exits 0. No Windows scheduler.
@@ -36,15 +37,9 @@ try {
     })
     Log ("guardian check: {0} running" -f $guardians.Count)
     if ($guardians.Count -gt 0) { exit 0 }
-    # several sessions start at once (Cod, OpenCode, Claude Code): wait a random moment and look again, so two starts do not both pass the check
-    Start-Sleep -Milliseconds (Get-Random -Minimum 200 -Maximum 1800)
-    $again = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
-        $_.CommandLine -match 'pipeline_guardian\.py' -and $_.CommandLine -match 'supervise' -and $_.CommandLine -match $here
-    })
-    if ($again.Count -gt 0) { Log "guardian: another start won the race, not starting"; exit 0 }
-    $py = Get-Command py -ErrorAction SilentlyContinue
-    if ($py) { Start-Process -FilePath $py.Source -ArgumentList @("-3", "`"$guard`"", "supervise", "--lab", "`"$lab`"") -WindowStyle Hidden }
-    else { Start-Process -FilePath "python" -ArgumentList @("`"$guard`"", "supervise", "--lab", "`"$lab`"") -WindowStyle Hidden }
-    Log "guardian started (pipeline cycles every interval; restarts itself after an update)"
+    # T-711: nobody of this project is running the pipeline, so a restart must NOT bring it back by itself. Write Claude/STOP and
+    # leave the guardian off: the console shows Stopped and Start (which removes STOP) runs it for this session. Claude/relay/STOP
+    # is a different file and is never touched here, so /relay keeps working. A guardian that is alive is left alone (above).
+    try { New-Item -ItemType File -Path (Join-Path $lab "STOP") -Force | Out-Null; Log "no guardian alive: pipeline left stopped (Claude/STOP written); Start on the console runs it" } catch { Log "could not write Claude/STOP" }
 } catch { }
 exit 0

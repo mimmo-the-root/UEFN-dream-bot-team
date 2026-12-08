@@ -268,7 +268,7 @@ class Guardian(unittest.TestCase):
             hook = f.read()
         self.assertTrue(os.path.isdir(self.lab))
         self.assertIn('$lab = Join-Path $ProjectDir "Claude"', hook)
-        self.assertIn('--lab", "`"$lab`"")', hook)
+        self.assertNotIn('Start-Process', hook)  # T-711: the hook never launches the guardian
         self.assertNotIn('--lab", "`"$ProjectDir`"")', hook)
         self.assertIn('(Join-Path $lab "STOP")', hook)
         self.assertNotIn('(Join-Path $ProjectDir "STOP")', hook)

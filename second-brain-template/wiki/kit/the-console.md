@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.68
-updated: kit-1.124.68
+created: kit-1.124.69
+updated: kit-1.124.69
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
@@ -174,4 +174,4 @@ When your computer holds a newer kit version than the project you are in, the co
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.68. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.69. Rebuilt on every kit release: do not edit this page, edit the manual.
