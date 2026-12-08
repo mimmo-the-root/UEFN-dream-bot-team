@@ -1,6 +1,16 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.69": {
+   "title": "Cod claims every package by script, so the Tasks page is right while it works",
+   "features": 0,
+   "fixes": 1,
+   "other": 1,
+   "headlines": [
+    "The Tasks page is right while Cod works",
+    "Tests with fake files"
+   ]
+  },
   "1.124.68": {
    "title": "What's new without the game jam card, parked files list retries",
    "features": 0,

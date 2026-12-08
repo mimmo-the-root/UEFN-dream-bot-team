@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.69 — Cod claims every package by script, so the Tasks page is right while it works
+
+- [fix] **The Tasks page is right while Cod works.** A new script, `relay_claim.py`, claims a package mechanically: it moves to running/, gets a live lease, HEARTBEAT is written and its roadmap task goes In progress; each step updates the percent and note, and the end sets Done or Blocked and moves the package to done/. `/relay` calls it and refuses a package that was not claimed.
+- [other] **Tests with fake files** for the claim, the lease, HEARTBEAT, the roadmap row and the page count (`tests/test_relay_claim.py`).
+
 ## v1.124.68 — What's new without the game jam card, parked files list retries
 
 - [fix] **Pipeline Start and Stop on the console.** A running guardian that has not finished its first cycle is shown as running (or stuck, with the last finished step) instead of "not running". The answer of the button stays on screen, and Start cancels a pending Stop.

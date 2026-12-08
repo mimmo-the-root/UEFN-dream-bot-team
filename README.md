@@ -81,8 +81,9 @@ One design system for every page: colour means status (green done, amber your tu
 
 Also: **Stats** (time and tokens), **Score** (the game against its plan, criterion by criterion), **News** (what changed in the kit) and **Fab** (is the product package ready).
 
-## What's new (v1.108 - v1.124.68)
+## What's new (v1.108 - v1.124.69)
 
+- **v1.124.69**: Cod claims every relay package by script (running folder, live lease, HEARTBEAT, roadmap task), so the Tasks page is right while it works.
 - **v1.124.68**: the What's new page drops the game jam card and the parked files list retries by itself.
 - **v1.124.67**: `exit` closes the console server and the pipeline guardian, and the Stop hook error after a kit update is gone.
 - **v1.124.66**: the release checks pass on GitHub: a hung test no longer crashes the runner, the Windows-only reset-lab test skips elsewhere.
