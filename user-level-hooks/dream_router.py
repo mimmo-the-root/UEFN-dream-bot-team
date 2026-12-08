@@ -1120,12 +1120,9 @@ def route_patiently(req, sleep=time.sleep, clock=time.time, hold=None):
         STATE["waiting"] = max(0, STATE.get("waiting", 1) - 1)
 
 
-def log_error(provider, model, e, req):
-    """One line per provider failure in errors.log (redacted, never the request text): what failed and how big the request was."""
+def _append_error(line):
+    """Append one line to errors.log (keeps the last 200). Never raises."""
     try:
-        size = len(json.dumps(req.get("messages", []))) + len(json.dumps(req.get("system", ""))) + len(json.dumps(req.get("tools", [])))
-        line = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "provider": provider, "model": model, "kind": e.kind, "status": e.status,
-                "detail": redact(e.detail)[:300], "request_chars": size, "tools": len(req.get("tools") or [])}
         with LOCK:
             os.makedirs(HOME, exist_ok=True)
             p = _path("errors.log")
@@ -1138,6 +1135,17 @@ def log_error(provider, model, e, req):
             lines.append(json.dumps(line))
             with open(p, "w", encoding="utf-8") as f:
                 f.write("\n".join(lines) + "\n")
+    except Exception:
+        pass
+
+
+def log_error(provider, model, e, req):
+    """One line per provider failure in errors.log (redacted, never the request text): what failed and how big the request was."""
+    try:
+        size = len(json.dumps(req.get("messages", []))) + len(json.dumps(req.get("system", ""))) + len(json.dumps(req.get("tools", [])))
+        line = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "provider": provider, "model": model, "kind": e.kind, "status": e.status,
+                "detail": redact(e.detail)[:300], "request_chars": size, "tools": len(req.get("tools") or [])}
+        _append_error(line)
     except Exception:
         pass
 
@@ -2268,6 +2276,37 @@ def _plan_pause(seconds, why):
     STATE["plan_why"] = why
 
 
+def _plan_429(e, body, model):
+    """T-718: why the plan answered 429. Saves the error type and short redacted message, the model, retry-after and unified-reset in
+    errors.log (never the request text, keys or tokens). Pauses until the reset ONLY when the headers say the usage limit is reached
+    (anthropic-ratelimit-unified-status: rejected); any other 429 pauses for retry-after, default 60 s. Returns (seconds, reason)."""
+    ra = (e.headers.get("retry-after") or "")[:40]
+    reset = (e.headers.get("anthropic-ratelimit-unified-reset") or "")[:40]
+    status = (e.headers.get("anthropic-ratelimit-unified-status") or "").strip().lower()[:30]
+    etype, msg = "", ""
+    try:
+        err = json.loads(body.decode("utf-8", "replace")).get("error") or {}
+        etype, msg = str(err.get("type", ""))[:60], redact(err.get("message", ""))[:160]
+    except (ValueError, AttributeError):
+        pass
+    wait, limit_reached = 60.0, status == "rejected"
+    try:
+        if limit_reached and reset:
+            wait = float(reset) - time.time()
+        elif limit_reached:
+            wait = 900.0
+        elif ra:
+            wait = float(ra)
+    except ValueError:
+        wait = 900.0 if limit_reached else 60.0
+    wait = max(60.0, wait)
+    why = ("usage limit reached" if limit_reached else "rate limit") + (": " + (etype + " " + msg).strip() if (etype or msg) else "")
+    _append_error({"at": time.strftime("%Y-%m-%d %H:%M:%S"), "provider": "claude-plan", "model": str(model or "")[:60], "kind": etype or "rate_limit",
+                   "status": 429, "detail": redact(msg)[:200], "retry_after": ra, "unified_reset": reset, "unified_status": status,
+                   "paused_s": int(wait), "request_chars": 0, "tools": 0})
+    return wait, why[:200]
+
+
 def forward_plan(handler, raw, model):
     """Pass the request, untouched, to Claude with the session's own login. Never reads or stores the login.
     Returns "done" (answer sent), "limit" (plan at its limit: use free models) or "unavailable" (login not accepted / no network)."""
@@ -2280,14 +2319,8 @@ def forward_plan(handler, raw, model):
     except urllib.error.HTTPError as e:
         body = e.read()
         if e.code == 429:
-            ra = e.headers.get("retry-after") or ""
-            reset = e.headers.get("anthropic-ratelimit-unified-reset") or ""
-            wait = 900
-            try:
-                wait = float(ra) if ra else (float(reset) - time.time() if reset else 900)
-            except ValueError:
-                pass
-            _plan_pause(wait, "limit")
+            wait, why = _plan_429(e, body, model)
+            _plan_pause(wait, why)
             return "limit"
         if e.code in (401, 403):
             _plan_pause(600, "login not accepted through the router (%d)" % e.code)
@@ -2438,7 +2471,7 @@ def state_view():
         race = race_oracle.report(race_oracle.load()) if race_oracle else {}
     except Exception:
         race = {}
-    plan = {"login_seen": STATE.get("plan_login_seen"), "claude_env": STATE.get("claude_env", ""), "restart_needed": STATE.get("restart_needed"), "login_on_computer": claude_login_exists(), "available": plan_available(), "resume_in": max(0, int(STATE.get("plan_until", 0) - now)), "why": STATE.get("plan_why", "")}
+    plan = {"login_seen": STATE.get("plan_login_seen"), "claude_env": STATE.get("claude_env", ""), "restart_needed": STATE.get("restart_needed"), "login_on_computer": claude_login_exists(), "available": plan_available(), "resume_in": max(0, int(STATE.get("plan_until", 0) - now)), "why": STATE.get("plan_why", ""), "until": time.strftime("%H:%M", time.localtime(STATE["plan_until"])) if STATE.get("plan_until", 0) > now else ""}
     return {"version": VERSION, "running": True, "settings": s, "providers": pv, "models": recent_models(), "models_month": len(rows), "active": sorted(STATE.get("active", {})), "shadow": shadow, "race": race,
             "learned": {"tried": len(STATE.get("perf", {})), "answering": sum(1 for v in STATE.get("perf", {}).values() if v.get("ok")), "explored": STATE.get("explored", 0)}, "safety": STATE.get("safety"), "recent_hours": RECENT_HOURS, "plan": plan, "errors": errs, "sizes": size_summary(), "shape": STATE.get("shape"),
             "trim": {"requests": TRIM_STATE["requests"], "chars_before": TRIM_STATE["chars_before"], "chars_after": TRIM_STATE["chars_after"]},
