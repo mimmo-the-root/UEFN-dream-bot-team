@@ -4,7 +4,7 @@
   "1.124.69": {
    "title": "Cod claims every package by script, so the Tasks page is right while it works",
    "features": 0,
-   "fixes": 4,
+   "fixes": 5,
    "other": 1,
    "headlines": [
     "The Tasks page is right while Cod works",

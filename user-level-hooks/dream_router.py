@@ -158,7 +158,7 @@ PAID_PROVIDER_NAMES = {"claude-plan", "anthropic"}   # T-238: never called in fr
 MODES = ("auto", "plan", "free", "safe", "paid")  # paid (T-059) = stays in the path, forwards ONLY to the paid plan with the session login, never free models;
 # auto = my plan, then free models at the limit (same session); plan = plan only; free = free only;
 # safe (T-083) = the work goes to free models, only the auto-mode safety check goes to the plan (while it has credit), else a local verdict
-DEFAULT_SETTINGS = {"enabled": True, "mode": "auto", "safety_check": "short", "spread": True, "pinning": True, "explore": 0.05, "free_accept_edits": False, "trim_history": True, "safety_samples": False, "bandit": False, "shadow_sampling": False, "shadow_rate": 0.10, "shadow_daily_cap": 20, "router_v2": False, "scan_dir": "", "race_oracle": False, "race_oracle_models": 2, "race_oracle_timeout": 45,
+DEFAULT_SETTINGS = {"enabled": True, "mode": "auto", "safety_check": "short", "spread": True, "pinning": True, "explore": 0.05, "free_accept_edits": False, "trim_history": True, "safety_samples": False, "classifier_log": False, "bandit": False, "shadow_sampling": False, "shadow_rate": 0.10, "shadow_daily_cap": 20, "router_v2": False, "scan_dir": "", "race_oracle": False, "race_oracle_models": 2, "race_oracle_timeout": 45,
                     "chain": ["gemini", "zai", "nvidia", "openrouter", "kilo", "llm7", "groq", "ollama", "cohere", "airforce", "orcarouter", "cloudflare", "deepseek", "zenmux"]}
 LOCK = threading.Lock()
 STATE = {"cooldown": {}, "breaker": {}, "lockout": {}, "models": {}, "bad": {}, "checked": {}, "sigs": {}, "last": None, "started": time.time(), "pinned": {}}  # pinned[package_key] = (provider, model)
@@ -1374,6 +1374,45 @@ def is_safety_check(req):
     return "<transcript>" in _text_of(req.get("system") or "") and "security monitor" in _text_of(req.get("system") or "")
 
 
+SAFETY_EXCLUDE_S = 6 * 3600   # T-714: a model that rejects the safety check (400 / model_unavailable) is left out of safety checks for 6 hours
+SAFETY_COOL_MIN_S = 60        # a 429 on a model rests it for safety checks at least this long
+
+
+def safety_blocked(key, now=None):
+    """True when provider/model must not get a safety check now: excluded after a 400 / model_unavailable, or cooling after a 429.
+    Only the safety check asks; every other request ignores these lists."""
+    now = time.time() if now is None else now
+    if "safety_excl" not in STATE:
+        STATE["safety_excl"] = {k: v for k, v in (_read_json("safety-excluded.json", {}) or {}).items() if isinstance(v, (int, float))}
+    return STATE["safety_excl"].get(key, 0) > now or STATE.setdefault("safety_cool", {}).get(key, 0) > now
+
+
+def safety_exclude(key, now=None):
+    """Remember (with expiry, survives a restart) that this model cannot answer the safety check."""
+    now = time.time() if now is None else now
+    safety_blocked(key, now)   # loads the saved list once
+    STATE["safety_excl"][key] = now + SAFETY_EXCLUDE_S
+    _write_json("safety-excluded.json", {k: v for k, v in STATE["safety_excl"].items() if v > now})
+
+
+def safety_cool(key, seconds, now=None):
+    now = time.time() if now is None else now
+    STATE.setdefault("safety_cool", {})[key] = now + max(SAFETY_COOL_MIN_S, int(seconds or 0))
+
+
+def classifier_log(mode, model, status, usable):
+    """T-714 debug flag classifier_log (off by default): one line per safety-check attempt in classifier.log of the router home:
+    time, mode, model, status, whether the answer was usable. Never a key, a token or any prompt text. Never raises."""
+    try:
+        if not settings().get("classifier_log"):
+            return
+        line = json.dumps({"at": time.strftime("%Y-%m-%d %H:%M:%S"), "mode": str(mode), "model": str(model), "status": status, "usable": bool(usable)})
+        with open(_path("classifier.log"), "a", encoding="utf-8", newline="\n") as f:
+            f.write(line + "\n")
+    except Exception:
+        pass
+
+
 def _shrink_transcript(t):
     """Keep every owner message (shortened) and the last part of the session; drop the middle (old tool outputs)."""
     if len(t) <= SAFETY_KEEP_TAIL + 4000:
@@ -1804,7 +1843,8 @@ def route(req):
     note_daily_history()
     note_weekly_vault()
     provs, ks, errors = providers(), keys(), []
-    if s.get("safety_check", "short") == "short" and is_safety_check(req):
+    safety = is_safety_check(req)
+    if s.get("safety_check", "short") == "short" and safety:
         req = shrink_safety_check(req)
     if s.get("trim_history", True):  # once per request, before any provider (the plan path never reaches here)
         req = trim_history(req)
@@ -1907,7 +1947,12 @@ def route(req):
                     models = bandit_routing.rank(bandit_routing.load(), _package_type(req), models)
                 except Exception:
                     pass
-            models = models[:MODEL_TRIES if name in PER_MODEL_LIMITS else 1]
+            models = models[:MODEL_TRIES if (name in PER_MODEL_LIMITS or safety) else 1]
+        if safety and not pin:   # T-714: only models that can answer a safety check; the same request goes on to the next suitable free model
+            skipped = [m for m in models if safety_blocked(name + "/" + m)]
+            models = [m for m in models if m not in skipped]
+            if skipped and not models:
+                errors.append("%s: every model is set aside for safety checks" % name)
         if not models:
             errors.append("%s: no free model left for now" % name)
             continue
@@ -1943,6 +1988,8 @@ def route(req):
               STATE.setdefault("timeouts", {}).pop(name + "/" + model, None)
               note_perf(name + "/" + model, True, int((time.time() - t0) * 1000))
               out = to_anthropic(resp, req, "%s/%s" % (name, model))
+              if safety:
+                  classifier_log(s.get("mode"), "%s/%s" % (name, model), 200, "<block>" in _text_of(out.get("content")).lower())
               record_usage(name, model, out["usage"]["input_tokens"], out["usage"]["output_tokens"],
                            cache_read=out["usage"].get("cache_read_input_tokens"), cache_creation=out["usage"].get("cache_creation_input_tokens"))
               if s.get("shadow_sampling") and shadow_sampling:  # T-039: off by default
@@ -1960,6 +2007,12 @@ def route(req):
               if v2 and e.kind in ("limit", "server") and not (e.kind == "limit" and name in PER_MODEL_LIMITS and not pin):  # T-033: rest the provider with retry-after (429) or exponential backoff 1-30 s
                   router_errors.mark_failure(STATE.setdefault("v2skip", {}), name, e.status, e.retry_after, STATE.get("breaker", {}).get(name, {}).get("fails", 0))
               errors.append("%s/%s: %s %s" % (name, model, e.kind, e.detail[:120]))
+              if safety:
+                  classifier_log(s.get("mode"), "%s/%s" % (name, model), e.status, False)
+                  if e.kind == "limit":
+                      safety_cool(name + "/" + model, pause_seconds(e))
+                  elif e.kind in ("bad_request", "model") or e.status == 400 or "model_unavailable" in (e.detail or "").lower():
+                      safety_exclude(name + "/" + model)
               log_error(name, model, e, req)
               record_usage(name, model, 0, 0, ok=False)
               note_perf(name + "/" + model, False)
@@ -1996,6 +2049,8 @@ def route(req):
                       br["open_until"] = time.time() + 60
                       br["fails"] = 0
               save_pauses()
+              if safety and not pin and e.kind in ("bad_request", "model") and model != models[-1]:
+                  continue      # T-714: this model cannot answer a safety check: the next model of the same provider
               if e.kind == "limit" and name in PER_MODEL_LIMITS and not pin:
                   limited += 1
                   continue      # the next model of the same provider
@@ -2447,6 +2502,8 @@ class Handler(BaseHTTPRequestHandler):
                 cur["pinning"] = body["pinning"]
             if isinstance(body.get("safety_samples"), bool):  # T-081 debug flag
                 cur["safety_samples"] = body["safety_samples"]
+            if isinstance(body.get("classifier_log"), bool):  # T-714 debug flag
+                cur["classifier_log"] = body["classifier_log"]
             if body.get("safety_check") in ("short", "full"):
                 cur["safety_check"] = body["safety_check"]
             if isinstance(body.get("race_oracle"), bool):
