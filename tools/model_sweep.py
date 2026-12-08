@@ -41,13 +41,33 @@ def _entry_for(provider, catalog_path=None):
     return {}
 
 
-def _headers(entry):
-    headers = {"Content-Type": "application/json"}
+def _key_env(entry):
     key_env = entry.get("key_env")
     if not key_env and isinstance(entry.get("auth"), dict):
         key_env = entry["auth"].get("key_env")
-    if key_env:
-        key = mh.read_key(str(key_env))  # env var first, then ~/.dream-router/keys.env
+    return key_env
+
+
+def _account_and_token(entry):
+    """(account id, token). A Cloudflare key is ACCOUNT_ID:TOKEN, as in the router; a plain token has no account here (empty)."""
+    key = mh.read_key(str(_key_env(entry) or "")) if _key_env(entry) else ""
+    acct, sep, tok = key.partition(":")
+    return (acct.strip(), tok.strip()) if sep else ("", key.strip())
+
+
+def _needs_account(entry):
+    return "{account}" in str(entry.get("base_url") or "") or "{account}" in str(entry.get("models_url") or "")
+
+
+def _fill(url, entry):
+    """Replace {account} like the router does (the account part of ACCOUNT_ID:TOKEN)."""
+    return str(url).replace("{account}", _account_and_token(entry)[0]) if "{account}" in str(url) else str(url)
+
+
+def _headers(entry):
+    headers = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": mh.USER_AGENT}
+    if _key_env(entry):
+        key = _account_and_token(entry)[1] if _needs_account(entry) else mh.read_key(str(_key_env(entry)))  # env var first, then ~/.dream-router/keys.env
         if key:
             headers["Authorization"] = "Bearer " + key
     return headers
@@ -62,15 +82,28 @@ def _has_key(entry):
     return True if not key_env else bool(mh.read_key(str(key_env)))
 
 
-def fetch_models(entry, timeout=20):
-    """GET <base_url>/models -> list of {id, price}. price is "free" only when the listing says every price is zero."""
+def raw_listing(entry, timeout=20):
+    """The provider's own model list. Most providers answer GET <base_url>/models ({data: [{id}]}); Cloudflare answers 405 there, so its
+    catalog entry has a models_url (accounts/{account}/ai/models/search) and the names are under result (T-713)."""
     base = str(entry.get("base_url") or "").rstrip("/")
-    if not base:
+    own = str(entry.get("models_url") or "")
+    if not base and not own:
         return []
-    req = urllib.request.Request(base + "/models", headers=_headers(entry), method="GET")
+    url = _fill(own, entry) if own else base + "/models"
+    req = urllib.request.Request(url, headers=_headers(entry), method="GET")
     with urllib.request.urlopen(req, timeout=timeout) as response:
         body = json.loads(response.read().decode("utf-8", errors="replace"))
-    items = body.get("data") if isinstance(body, dict) else body
+    if not isinstance(body, dict):
+        return body or []
+    if own:
+        items = body.get("result") or body.get("models") or body.get("data") or []
+        return [dict(i, id=i["name"]) if isinstance(i, dict) and i.get("name") else i for i in items]  # the model name is the id, as in the router
+    return body.get("data") or []
+
+
+def fetch_models(entry, timeout=20):
+    """List of {id, price}. price is "free" only when the listing says every price is zero."""
+    items = raw_listing(entry, timeout)
     rows = []
     for item in items or []:
         if isinstance(item, str):
@@ -147,7 +180,7 @@ def pick(store, provider, ids, now, limit):
 
 def tool_call_check(entry, model, timeout=20):
     """True when the model answers the tiny prompt with a tool call."""
-    base = str(entry.get("base_url") or "").rstrip("/")
+    base = _fill(str(entry.get("base_url") or "").rstrip("/"), entry)
     payload = json.dumps({"model": model, "messages": [{"role": "user", "content": TOOL_PROMPT}], "tools": TOOLS,
                           "tool_choice": "auto", "max_tokens": 64, "temperature": 0}).encode()
     req = urllib.request.Request(base + "/chat/completions", data=payload, headers=_headers(entry), method="POST")
@@ -307,11 +340,7 @@ def sweep_all(lab, workers, limit, budget_sec, all_models):
 def show_listing(provider):
     """Diagnostic: how many models, which are free, and the raw price fields of a few non-free ones."""
     entry = _entry_for(provider)
-    base = str(entry.get("base_url") or "").rstrip("/")
-    req = urllib.request.Request(base + "/models", headers=_headers(entry), method="GET")
-    with urllib.request.urlopen(req, timeout=30) as response:
-        body = json.loads(response.read().decode("utf-8", errors="replace"))
-    items = body.get("data") if isinstance(body, dict) else body
+    items = raw_listing(entry, 30)
     rows = fetch_models(entry)
     ids, _ = free_models(provider, rows, entry)
     print("listed", len(rows), "free", len(ids))

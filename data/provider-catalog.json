@@ -10,6 +10,7 @@
   "cloudflare": {
     "base_url": "https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1",
     "auth": {"type": "token_env", "key_env": "CLOUDFLARE_API_KEY"},
+    "models_url": "https://api.cloudflare.com/client/v4/accounts/{account}/ai/models/search?task=Text%20Generation&per_page=200",
     "free_rule": "Workers AI free allocation for the account; per-model prices are not in the kit.",
     "free_patterns": ["qwen.*coder", "llama-4", "gpt-oss-120b", "llama-3\\.3-70b", "deepseek"],
     "paid_patterns": [],

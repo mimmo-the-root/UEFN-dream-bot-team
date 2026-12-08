@@ -40,6 +40,9 @@ NEEDS_KEY_STATE = "untested-needs-key"
 STATES = ("untested", "working", "failing", NEEDS_KEY_STATE)
 ERROR_CLASSES = ("quota_429", "paid_402", "gone_404", "server_5xx", "timeout", "auth_401_403", "other")
 KEYS_HINT = "~/.dream-router/keys.env"
+# T-713: every HTTP call of the scan tools sends the same User-Agent style as user-level-hooks/dream_router.py; some providers
+# (api.airforce, behind Cloudflare) answer 403 to the default Python-urllib one.
+USER_AGENT = "DreamRouter/scan (+https://github.com/mimmo-the-root/UEFN-dream-bot-team)"
 HOUR = 3600
 DAY = 86400
 BACKOFF_CAP = 24 * HOUR
@@ -372,7 +375,7 @@ def http_probe(target, prompt=TINY_PROMPT, timeout=PROBE_TIMEOUT, key_reader=Non
     base = str(target.get("base_url") or "")
     if not base:
         return {"ok": False, "error": "other", "detail": "no base_url"}
-    headers = {"Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json", "User-Agent": USER_AGENT}
     key_env = target.get("key_env") or ""
     if str(target.get("auth") or "") != "keyless" and key_env:
         key = read_key(key_env, key_reader)

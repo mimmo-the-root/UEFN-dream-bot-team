@@ -4,13 +4,13 @@
   "1.124.69": {
    "title": "Cod claims every package by script, so the Tasks page is right while it works",
    "features": 0,
-   "fixes": 3,
+   "fixes": 4,
    "other": 1,
    "headlines": [
     "The Tasks page is right while Cod works",
     "The automatic pipeline starts stopped after a restart, in existing projects too",
     "Code scanning alerts closed",
-    "Tests with fake files"
+    "Model scan works with api.airforce and Cloudflare"
    ]
   },
   "1.124.68": {

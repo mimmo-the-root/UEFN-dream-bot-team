@@ -383,7 +383,7 @@ def http_caller(entries, timeout=20, providers=None, keys=None):
         info = key_status(provider, entry, providers, keys)
         if not info["ok"]:
             return {"ok": False, "error": "auth_401_403", "detail": "needs key: %s" % info["key_env"]}
-        headers = {"Content-Type": "application/json"}
+        headers = {"Content-Type": "application/json", "User-Agent": mh.USER_AGENT}
         key = mh.router_key_value(provider, providers, keys)
         if key and not info["keyless"]:
             headers["Authorization"] = "Bearer " + key

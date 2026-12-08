@@ -53,6 +53,7 @@ def ping_model(base_url, api_key_env, model, timeout=20):
     req = urllib.request.Request(url, data=payload, headers={
         "Content-Type": "application/json",
         "Authorization": f"Bearer {key}",
+        "User-Agent": "DreamRouter/scan (+https://github.com/mimmo-the-root/UEFN-dream-bot-team)",
     }, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
