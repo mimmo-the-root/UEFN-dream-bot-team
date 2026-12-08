@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- kit-console-rev: 61 -->
+<!-- kit-console-rev: 62 -->
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2480,9 +2480,10 @@ setInterval(refreshDocs, 5000);
   if (!dot || !bStop) return;
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function none(){ dot.className = "pipe-dot grey"; msg.textContent = "Pipeline: no data"; age.textContent = ""; comps.innerHTML = ""; bStop.disabled = true; bStart.disabled = true; }
+  var note = "", noteUntil = 0;
   function paint(d){
     if (!d || !d.state) return none();
-    dot.className = "pipe-dot " + d.state; msg.textContent = d.reason || "";
+    dot.className = "pipe-dot " + d.state; msg.textContent = (Date.now() < noteUntil ? note + " " : "") + (d.reason || "");
     var a = d.guardian && d.guardian.last_cycle_age_s;
     age.textContent = typeof a === "number" ? "last cycle " + (a < 90 ? Math.round(a) + " s" : Math.round(a / 60) + " min") + " ago" : "no cycle yet";
     comps.innerHTML = (d.components || []).map(function(c){ var ok = c.result === "ok", cl = ok ? "" : (/^failed/.test(c.result) ? " bad" : " warn");
@@ -2492,13 +2493,13 @@ setInterval(refreshDocs, 5000);
   }
   function load(){ fetch("/pipeline-status", {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(paint).catch(none); }
   function act(action){ return fetch("/pipeline-control", {method: "POST", cache: "no-store", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({action: action})})
-    .then(function(r){ return r.json(); }).then(function(j){ if (j && (j.error || j.message)) msg.textContent = j.error || j.message; load(); }).catch(load); }
+    .then(function(r){ return r.json(); }).then(function(j){ if (j && (j.error || j.message)) { note = j.error || j.message; noteUntil = Date.now() + 20000; msg.textContent = note; } load(); }).catch(load); }
   bStop.addEventListener("click", function(){ if (confirm("Stop the automatic pipeline? It will finish its current cycle and then stop.")) act("stop"); });
   bStart.addEventListener("click", function(){ act("start"); });
   none(); load(); setInterval(load, 15000);
 })();
 </script>
-<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.67";})();</script>
+<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.68";})();</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */

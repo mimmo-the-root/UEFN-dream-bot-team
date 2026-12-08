@@ -909,10 +909,29 @@ def pipeline_status(lab=None, now=None, router_path=None):
             lstate = "hung"
     out["lock"] = {"pid": lock_pid, "alive": bool(gm.pid_alive(lock_pid)), "state": lstate}
     iv_s = interval * 60.0
+    # A guardian that has not finished its first cycle is not in the heartbeat yet: the lock tells it is there.
+    if not alive and out["lock"]["alive"] and not out["stop_file"]:
+        out["guardian"].update({"pid": lock_pid, "alive": True, "last_cycle_age_s": None})
+        out["components"] = _pipeline_steps_since_start(lab, lock_pid)
+        try:
+            minutes = int(max(0.0, now - os.path.getmtime(gm.lock_path(lab))) // 60)
+        except OSError:
+            minutes = 0
+        last = out["components"][-1]["name"] if out["components"] else "none"
+        out["state"] = "yellow"
+        if minutes * 60 > 2 * iv_s:
+            out["reason"] = "Looks stuck: first cycle open for %d min, last finished step: %s." % (minutes, last)
+        else:
+            out["reason"] = "Running: first cycle in progress (%d min), last finished step: %s." % (minutes, last)
+        return out
     bad = [c for c in out["components"] if c["result"] != "ok"]
     slow = [c for c in out["components"] if isinstance(c["elapsed_s"], (int, float)) and c["elapsed_s"] > SLOW_STEP_S]
     if out["stop_file"]:
-        out["reason"] = "A stop was requested: the pipeline stops at its next cycle."
+        if alive or out["lock"]["alive"]:
+            out["guardian"]["alive"] = True
+            out["reason"] = "A stop was requested: the pipeline stops at its next cycle."
+        else:
+            out["reason"] = "Stopped. Press Start to run it again."
     elif not alive:
         out["reason"] = "No automatic pipeline is running."
     elif age is None or age > 4 * iv_s:
@@ -935,6 +954,27 @@ def pipeline_status(lab=None, now=None, router_path=None):
         out["state"] = "green"
         out["reason"] = "The automatic pipeline is running well."
     return out
+
+
+def _pipeline_steps_since_start(lab, pid):
+    """Steps the guardian with this pid has finished, read from its log (the heartbeat is written only at the end of a cycle)."""
+    try:
+        with open(os.path.join(lab, "logs", "pipeline-guardian.log"), encoding="utf-8", errors="replace") as f:
+            lines = f.read().splitlines()[-300:]
+    except OSError:
+        return []
+    start = None
+    for i, line in enumerate(lines):
+        if " guardian v" in line and "(pid %s," % pid in line:
+            start = i
+    if start is None:
+        return []
+    steps = []
+    for line in lines[start + 1:]:
+        m = re.search(r"cycle \d+ \| (\w+) \| (.+)$", line)
+        if m:
+            steps.append({"name": m.group(1), "result": m.group(2).strip(), "elapsed_s": None})
+    return steps
 
 
 def pipeline_control(action, lab=None, who="console", launcher=None):
@@ -964,10 +1004,22 @@ def pipeline_control(action, lab=None, who="console", launcher=None):
             return 500, {"ok": False, "error": "could not write the stop file: %s" % type(e).__name__}
         note("stop requested (STOP file written)")
         return 200, {"ok": True, "message": "Stop requested: the pipeline stops at its next cycle."}
-    hb = gm.read_heartbeat(lab) if gm else {}
-    if gm and gm.pid_alive(hb.get("pid")):
-        note("start refused: a guardian is already alive (pid %s)" % hb.get("pid"))
-        return 409, {"ok": False, "error": "The pipeline is already running (pid %s)." % hb.get("pid")}
+    running = None
+    if gm:
+        for pid in (gm.read_lock(lab).get("pid"), gm.read_heartbeat(lab).get("pid")):
+            if pid and gm.pid_alive(pid):
+                running = pid
+                break
+    if running:
+        if os.path.isfile(stop_file):
+            try:
+                os.remove(stop_file)
+            except OSError as e:
+                return 500, {"ok": False, "error": "could not remove the stop file: %s" % type(e).__name__}
+            note("stop request cancelled, guardian pid %s keeps running" % running)
+            return 200, {"ok": True, "message": "Stop cancelled: the pipeline keeps running.", "stop_removed": True, "launched": False}
+        note("start refused: a guardian is already alive (pid %s)" % running)
+        return 409, {"ok": False, "error": "The pipeline is already running (pid %s)." % running}
     removed = False
     try:
         if os.path.isfile(stop_file):

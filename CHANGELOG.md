@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.68 — What's new without the game jam card, parked files list retries
+
+- [fix] **Pipeline Start and Stop on the console.** A running guardian that has not finished its first cycle is shown as running (or stuck, with the last finished step) instead of "not running". The answer of the button stays on screen, and Start cancels a pending Stop.
+- [other] **The game jam card is gone** from the What's new page.
+- [fix] **Files parked for cleaning** retries by itself when the console server is not answering yet.
+
 ## v1.124.67 — Exit closes the console and the pipeline, answers sync is back
 
 - [fix] **`exit` now closes what the session started.** The console server and the pipeline guardian of the project are stopped. The Dream Router is shared, so it stops only when no other Cod or OpenCode session is running; the Claude desktop app is no longer counted. Debug log: create `Claude/logs/shutdown-debug.on`, then read `Claude/logs/shutdown.log`.

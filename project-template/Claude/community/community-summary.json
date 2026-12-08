@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.124.66"
+   "tag": "v1.124.67"
   },
   "state": {
    "genres": [],
@@ -24,13 +24,12 @@
  "release": {
   "date": "2026-12-08",
   "items": [
-   "[fix] `exit` now closes what the session started. The console server and the pipeline guardian of the project are stopped. The Dream Router is shared, so it stops only when no other Cod or OpenCode session is running; the Claude desktop app is no longer counted. Debug log: create `Claude/logs/shutdown-debug.on`, then read `Claude/logs/shutdown.log`.",
-   "[fix] No more \"Stop hook reported a problem\" after an update. `telemetry_run.py sync-answers` is part of the kit again and the template calls it on Stop, so a sync no longer removes it.",
-   "[fix] Console pages update again. A project whose pages carried a higher revision number than the kit's kept the old pages and showed an old version. All pages are now at revision 61; the replaced files are saved in `Claude/logs/kit-backup`.",
-   "[other] Running projects get it too. Run `update-my-profile.cmd`, then open Cod once."
+   "[fix] Pipeline Start and Stop on the console. A running guardian that has not finished its first cycle is shown as running (or stuck, with the last finished step) instead of \"not running\". The answer of the button stays on screen, and Start cancels a pending Stop.",
+   "[other] The game jam card is gone from the What's new page.",
+   "[fix] Files parked for cleaning retries by itself when the console server is not answering yet."
   ],
-  "tag": "v1.124.67",
-  "title": "v1.124.67 \u2014 Exit closes the console and the pipeline, answers sync is back"
+  "tag": "v1.124.68",
+  "title": "v1.124.68 \u2014 What's new without the game jam card, parked files list retries"
  },
  "schema": 1,
  "skills": [],

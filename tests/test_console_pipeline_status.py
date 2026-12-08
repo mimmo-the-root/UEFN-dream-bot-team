@@ -97,7 +97,12 @@ check("shape: guardian/lock/stop_file/components/router keys",
       and set(d["lock"]) == {"pid", "alive", "state"} and d["router"] == {"up": False})
 check("components carry name/result/elapsed_s", d["components"][1] == {"name": "b", "result": "WARN", "elapsed_s": 7})
 os.remove(os.path.join(logs, "pipeline-guardian.json"))
-check("no heartbeat -> red, not a crash", srv.pipeline_status(lab, now=NOW)["state"] == "red")
+d = srv.pipeline_status(lab, now=NOW)
+check("live lock, no heartbeat -> first cycle in progress", d["state"] == "yellow" and "first cycle in progress" in d["reason"] and d["guardian"]["alive"])
+os.utime(os.path.join(logs, "pipeline-guardian.lock"), (NOW - 3600, NOW - 3600))
+check("first cycle open too long -> looks stuck", "Looks stuck" in srv.pipeline_status(lab, now=NOW)["reason"])
+os.remove(os.path.join(logs, "pipeline-guardian.lock"))
+check("no heartbeat, no lock -> red, not a crash", srv.pipeline_status(lab, now=NOW)["state"] == "red")
 
 # ---- control (function level, fake launcher, never kills)
 for p in (os.path.join(lab, "STOP"),):
@@ -109,8 +114,9 @@ setup()  # alive guardian, no STOP
 open(os.path.join(lab, "STOP"), "w").close()
 launched = []
 c, r = srv.pipeline_control("start", lab=lab, who="test", launcher=lambda *a: launched.append(a))
+check("start with a live guardian and STOP cancels the stop", c == 200 and not launched and not os.path.isfile(os.path.join(lab, "STOP")))
+c, r = srv.pipeline_control("start", lab=lab, who="test", launcher=lambda *a: launched.append(a))
 check("start refused while a guardian is alive", c == 409 and not launched and "already running" in r["error"])
-check("refused start does not remove STOP", os.path.isfile(os.path.join(lab, "STOP")))
 os.makedirs(os.path.join(lab, "plan"), exist_ok=True)
 open(os.path.join(lab, "plan", "START-KIT-GUARDIAN-LOOP.cmd"), "w").write("@echo off\n")
 setup(pid=DEAD, lock=DEAD, stop=True)

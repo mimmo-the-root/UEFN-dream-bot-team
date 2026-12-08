@@ -1,6 +1,17 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.68": {
+   "title": "What's new without the game jam card, parked files list retries",
+   "features": 0,
+   "fixes": 2,
+   "other": 1,
+   "headlines": [
+    "Pipeline Start and Stop on the console",
+    "The game jam card is gone",
+    "Files parked for cleaning"
+   ]
+  },
   "1.124.67": {
    "title": "Exit closes the console and the pipeline, answers sync is back",
    "features": 0,
