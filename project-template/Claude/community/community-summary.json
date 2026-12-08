@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.124.67"
+   "tag": "v1.124.68"
   },
   "state": {
    "genres": [],
@@ -24,12 +24,16 @@
  "release": {
   "date": "2026-12-08",
   "items": [
-   "[fix] Pipeline Start and Stop on the console. A running guardian that has not finished its first cycle is shown as running (or stuck, with the last finished step) instead of \"not running\". The answer of the button stays on screen, and Start cancels a pending Stop.",
-   "[other] The game jam card is gone from the What's new page.",
-   "[fix] Files parked for cleaning retries by itself when the console server is not answering yet."
+   "[fix] The Tasks page is right while Cod works. A new script, `relay_claim.py`, claims a package mechanically: it moves to running/, gets a live lease, HEARTBEAT is written and its roadmap task goes In progress; each step updates the percent and note, and the end sets Done or Blocked and moves the package to done/. `/relay` calls it and refuses a package that was not claimed.",
+   "[fix] The automatic pipeline starts stopped after a restart, in existing projects too. At session start, if no pipeline guardian of the project is alive, `ensure-pipeline.ps1` writes `Claude/STOP` and does not launch it; the console shows Stopped and Start runs it for the session. A guardian that is already alive is left alone, `Claude/relay/STOP` is never touched (so `/relay` keeps working) and Exit still closes the pipeline.",
+   "[fix] Code scanning alerts closed. The router reads the `name:` / `name(` prefix with string methods instead of a regex (same result, linear on very long input), and the four console page tests read inline scripts with `html.parser` through one shared helper (`tests/html_scripts.py`), skipping scripts with a src, with a check that the number of scripts checked does not drop. The fake secrets in `test_debug_bundle.py` are on purpose and unchanged.",
+   "[fix] Model scan works with api.airforce and Cloudflare. Every HTTP call of the model sweep, keeper, health probe and provider scan now sends the same `DreamRouter/...` User-Agent as the router (api.airforce answered 403 to Python-urllib), and the Cloudflare listing uses its `models_url` (accounts/{account}/ai/models/search, names under `result`) from `data/provider-catalog.json` instead of `/models`, which answered 405. Dry run: airforce 787 listed, 0 free; cloudflare 25 listed, 5 free.",
+   "[fix] Free mode: the safety check goes only to models that can answer it. For the auto-mode safety check only, a model that answers 400 or model_unavailable is left out of safety checks for 6 hours (kept in `safety-excluded.json`), a 429 rests it, and the same request goes on to the next free model before any error is returned. With no answer the check still fails closed; it is never skipped and no verdict is invented, and no paid model or Anthropic key is used. New setting `classifier_log` (off by default) writes `~/.dream-router/classifier.log` (time, mode, model, status, usable; no keys, no prompt text).",
+   "[fix] The name scan skips the git-ignored `_private/` folder (backups and local notes that are never published). The deny list and the checks on shipped files are unchanged, and a folder named `private` is still scanned.",
+   "[other] Tests with fake files for the claim, the lease, HEARTBEAT, the roadmap row and the page count (`tests/test_relay_claim.py`)."
   ],
-  "tag": "v1.124.68",
-  "title": "v1.124.68 \u2014 What's new without the game jam card, parked files list retries"
+  "tag": "v1.124.69",
+  "title": "v1.124.69 \u2014 Cod claims every package by script, so the Tasks page is right while it works"
  },
  "schema": 1,
  "skills": [],
