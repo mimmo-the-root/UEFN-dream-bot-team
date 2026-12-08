@@ -24,15 +24,14 @@ Assets:
 2. `find_assets {"folder_path":"{lab}/Assets_X","asset_type":{"refPath":"/Script/Engine.DataTable"},"recursive":true}`
 3. `exists {"path":..}`, `get_asset_class {"asset_path":..}`, `get_asset_tags`, `is_dirty`, `get_dependencies`, `get_referencers`, `load_asset`, `reload_asset` (discards unsaved changes), `list_folders {"root_path":..,"recursive":false}`
 4. `duplicate {"path":..,"new_path":..}` (false if it exists), `move {"path":..,"new_path":..}`, `delete {"path":..}` (folder included)
-5. `save_assets {"asset_paths":["{lab}/Assets_X/DT_X"]}`
-6. `update_metadata_tags {"asset_path":..,"set_tags":{"MyTag":"v1"}}` poi `get_metadata_tags` (metadata is NOT the registry tags of the `tags` filter).
+5. `update_metadata_tags {"asset_path":..,"set_tags":{"MyTag":"v1"}}` poi `get_metadata_tags` (metadata is NOT the registry tags of the `tags` filter).
 
 DataTable:
-7. `search_row_structs {"struct_name":"*Table*"}`; `create {"folder_path":"{lab}/Assets_X","asset_name":"DT_X","schema":{"refPath":"/Script/GameplayTags.GameplayTagTableRow"}}` -> refPath `{dt}`
-8. `get_schema`, `add_rows {"data_table":{"refPath":"{dt}"},"row_names":["RowA","RowB"]}`, `set_rows {..,"values":"{\"RowA\":{\"devComment\":\"hello\"}}"}` (JSON TEXT, existing row), `get_rows {..,"row_names":["RowA"]}`, `list_rows`, `rename_rows {..,"renames":{"RowA":"RowAA"}}`, `remove_rows`, `diff {"old_asset_path":..,"new_asset_path":..}`
+6. `search_row_structs {"struct_name":"*Table*"}`; `create {"folder_path":"{lab}/Assets_X","asset_name":"DT_X","schema":{"refPath":"/Script/GameplayTags.GameplayTagTableRow"}}` -> refPath `{dt}`
+7. `get_schema`, `add_rows {"data_table":{"refPath":"{dt}"},"row_names":["RowA","RowB"]}`, `set_rows {..,"values":"{\"RowA\":{\"devComment\":\"hello\"}}"}` (JSON TEXT, existing row), `get_rows {..,"row_names":["RowA"]}`, `list_rows`, `rename_rows {..,"renames":{"RowA":"RowAA"}}`, `remove_rows`, `diff {"old_asset_path":..,"new_asset_path":..}`
 
 CurveTable:
-9. `create {"folder_path":..,"asset_name":"CT_X"}` (already has a `Curve` row); `add_row {"curve_table":{"refPath":"{ct}"},"row_name":"Speed","default_value":1.0}`; `set_keys {..,"keys":[{"time":0,"value":0},{"time":1,"value":10}]}`; `add_key {..,"key":{"time":5.0,"value":9.0}}`; `get_keys`, `list_rows`, `rename_row {..,"row_name":"Speed","new_row_name":"Velocity"}`, `remove_row`, `diff`.
+8. `create {"folder_path":..,"asset_name":"CT_X"}` (already has a `Curve` row); `add_row {"curve_table":{"refPath":"{ct}"},"row_name":"Speed","default_value":1.0}`; `set_keys {..,"keys":[{"time":0,"value":0},{"time":1,"value":10}]}`; `add_key {..,"key":{"time":5.0,"value":9.0}}`; `get_keys`, `list_rows`, `rename_row {..,"row_name":"Speed","new_row_name":"Velocity"}`, `remove_row`, `diff`.
 
 Cleanup: `AssetTools/delete {path:"{lab}/Assets_X"}`.
 

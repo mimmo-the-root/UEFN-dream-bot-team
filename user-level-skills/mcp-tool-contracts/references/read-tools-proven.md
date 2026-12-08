@@ -6,7 +6,7 @@ All called through `call_tool` with `toolset_name`, `tool_name` (short name) and
 
 | Toolset | Tools |
 |---|---|
-| EditorToolset.EditorAppToolset | GetActiveEditorModes, GetCameraTransform, GetContentBrowserPath, GetSelectedActors, GetSelectedAssets, GetSelectedOutlinerFolders, GetVisibleActors, ListCollections, ListEditorModes, ListShowFlags, SearchCVars |
+| EditorToolset.EditorAppToolset | GetActiveEditorModes, GetCameraTransform, GetContentBrowserPath, GetSelectedActors, GetSelectedAssets, GetSelectedOutlinerFolders, GetVisibleActors, ListCollections, ListEditorModes, ListShowFlags |
 | EditorToolset.LogsToolset | GetLogCategories |
 | UMGToolSet.UMGToolSet | ListWidgetBlueprints, ListWidgetClasses |
 | MVVMToolset.MVVMToolset | ListViewModels |
@@ -35,7 +35,7 @@ About 130 read tools answered "None is not valid value for property ..." to made
 
 Object references are passed as a plain path string (`"widgetBlueprint": "/Project/Widgets/UW_X.UW_X"`), no `{"refPath": ...}` needed. Lists return `{"refPath": ...}` items: reuse that path.
 
-- Widgets: `GetContentBrowserPath` (folder) then `ListWidgetBlueprints {folderPath}` (recursive, needs the folder) then `GetWidgets`, `GetWidgetTreeDepth`, `GetWidgetDescription`, `ListWidgetViewBindings`, `ListWidgetViewModels`, `ListWidgetViewEvents` with `{widgetBlueprint}`. `GetWidgets` returns `info` (widgetCount, rootWidgetClass) and `widgets[]` (widget, parent, slot, widgetName, bIsVariable, uIComponents).
+- Widgets: `GetContentBrowserPath` (folder) then `ListWidgetBlueprints {folderPath}` (recursive, needs the folder) then `GetWidgets`, `GetWidgetTreeDepth`, `ListWidgetViewBindings`, `ListWidgetViewModels`, `ListWidgetViewEvents` with `{widgetBlueprint}`. `GetWidgets` returns `info` (widgetCount, rootWidgetClass) and `widgets[]` (widget, parent, slot, widgetName, bIsVariable, uIComponents).
 - One named widget: `ListBindableWidgetProperties {widgetBlueprint, widget}` where `widget` is the `{"refPath": ...}` object taken from a `GetWidgets` item.
 - Actors: `GetSelectedActors` then `get_actor_bounds {actor}`. `get_component_actor` wants a component, not an actor. There is no `get_actor_label`.
 
@@ -49,7 +49,7 @@ All through `call_tool`. Reference parameters take `{"refPath": "..."}`.
 
 - `UMGToolSet/CreateWidgetBlueprint {folderPath, assetName, parentClass {refPath: "/Script/UMG.UserWidget"}}` creates the asset (the file appears on disk at once; the folder is created too).
 - `UMGToolSet/AddWidget {widgetBlueprint, widgetClass, widgetDisplayName, parentWidget}`: `parentWidget` is optional but MUST be passed explicitly: `null` makes the new widget the root (only when the tree is empty), otherwise the call fails. The first widget must be a panel (Overlay worked). Returns the widget's `refPath` (`<blueprint>:WidgetTree.<name>`).
-- `CompileWidgetBlueprint {widgetBlueprint}` returns true. `AssetTools/save_assets {asset_paths: ["/Folder/WBP_X"]}` (package path, no `.Name` suffix) returns true; `is_dirty` turns false.
+- `CompileWidgetBlueprint {widgetBlueprint}` returns true.
 - `AssetTools/duplicate {path, new_path}` returns true; the copy compiles.
 - `ProgrammaticToolset/execute_tool_script` can write too: one script added a widget and read the count back.
 - Not every widget class is allowed. This project listed (`ListWidgetClasses`): CanvasPanel, GridPanel, Image, NamedSlot, Overlay, SafeZone, ScaleBox, ScrollBox, SizeBox, StackBox, UniformGridPanel, WidgetSwitcher, WrapBox, plus Epic's `UEFN_TextBlock_C`, `UEFN_Slider_C` and the Verse UI Kit widgets (`UW_Button_Basic_C`, ...). Proven with `AddWidget` (explicit `parentWidget`): StackBox, SizeBox, ScaleBox, Image inside SizeBox, and the Verse UI Kit button `/root_pillars/VerseUIKit/Widgets/Buttons/BasicButton/UW_Button_Basic.UW_Button_Basic_C`. Refused: plain `TextBlock` ("not permitted in this project") and `UEFN_TextBlock_C` ("unsupported class") through `AddWidget`; text is probably placed through a template (`ReplaceWidgetWithTemplate`, as Epic's guide says): not tested yet.

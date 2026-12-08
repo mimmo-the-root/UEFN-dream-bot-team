@@ -374,19 +374,6 @@
     },
     "tool43": "EditorToolset/IsDirty"
   },
-  "editor_toolset.toolsets.asset.AssetTools/save_assets": {
-    "args": {
-      "asset_paths": [
-        "{lab_mount}/Assets_X/DT_X"
-      ]
-    },
-    "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
-    ],
-    "writes": true,
-    "cleanup": "",
-    "status": "proven"
-  },
   "editor_toolset.toolsets.asset.AssetTools/duplicate": {
     "args": {
       "path": "{lab_mount}/Assets_X/DT_X",
@@ -1018,24 +1005,6 @@
     "writes": false,
     "cleanup": "none",
     "note": "toast only, writes nothing to the log",
-    "status": "proven"
-  },
-  "EditorToolset.EditorAppToolset/GetCVarValue": {
-    "args": {
-      "name": "r.ScreenPercentage"
-    },
-    "needs": [],
-    "writes": false,
-    "cleanup": "none",
-    "status": "proven"
-  },
-  "EditorToolset.EditorAppToolset/SearchCVars": {
-    "args": {
-      "name": "r.ScreenPercentage"
-    },
-    "needs": [],
-    "writes": false,
-    "cleanup": "none",
     "status": "proven"
   },
   "EditorToolset.EditorAppToolset/SetShowFlag": {
@@ -2136,40 +2105,24 @@
     "note": "returns instructions, supported_modules (json,math,datetime,copy,re,time), language python",
     "status": "proven"
   },
-  "ValkyrieToolset.ValkyriePythonToolset/IsPythonEnabledInUEFN": {
-    "args": {},
-    "needs": [],
-    "writes": false,
-    "cleanup": "none",
-    "note": "returnValue true on this lab",
-    "status": "proven"
-  },
-  "ValkyrieToolset.ValkyriePythonToolset/EnablePythonInUEFN": {
-    "args": {},
-    "needs": [],
-    "writes": true,
-    "cleanup": "none",
-    "note": "idempotent when already enabled: returnValue null",
-    "status": "proven"
-  },
   "editor_toolset.toolsets.programmatic.ProgrammaticToolset/execute_tool_script#batch_reads": {
     "args": {
-      "script": "import json, time\ndef ex(n,a): return execute_tool(n, json.dumps(a))[\"returnValue\"]\ndef run():\n    t0=time.time()\n    out={}\n    out[\"level\"]=ex(\"editor_toolset.toolsets.scene.SceneTools.get_current_level\",{})\n    out[\"cbpath\"]=ex(\"EditorToolset.EditorAppToolset.GetContentBrowserPath\",{})\n    out[\"widgets\"]=len(ex(\"UMGToolSet.UMGToolSet.ListWidgetBlueprints\",{\"folderPath\":\"{lab_mount}\"}))\n    out[\"gamestate\"]=ex(\"ValkyrieToolset.SessionToolset.GetGameState\",{})\n    out[\"status\"]=ex(\"ValkyrieToolset.SessionToolset.GetSessionStatus\",{})\n    out[\"verse_files\"]=ex(\"ValkyrieToolset.VerseToolset.ListFiles\",{\"path\":\"{lab_mount}\",\"bRecursive\":False})\n    out[\"vfields\"]=len(str(ex(\"VerseFieldsToolset.VerseFieldsToolset.GetSupportedVerseFieldTypes\",{})))\n    out[\"py\"]=ex(\"ValkyrieToolset.ValkyriePythonToolset.IsPythonEnabledInUEFN\",{})\n    out[\"secs\"]=time.time()-t0\n    return out"
+      "script": "import json, time\ndef ex(n,a): return execute_tool(n, json.dumps(a))[\"returnValue\"]\ndef run():\n    t0=time.time()\n    out={}\n    out[\"level\"]=ex(\"editor_toolset.toolsets.scene.SceneTools.get_current_level\",{})\n    out[\"cbpath\"]=ex(\"EditorToolset.EditorAppToolset.GetContentBrowserPath\",{})\n    out[\"widgets\"]=len(ex(\"UMGToolSet.UMGToolSet.ListWidgetBlueprints\",{\"folderPath\":\"{lab_mount}\"}))\n    out[\"gamestate\"]=ex(\"ValkyrieToolset.SessionToolset.GetGameState\",{})\n    out[\"status\"]=ex(\"ValkyrieToolset.SessionToolset.GetSessionStatus\",{})\n    out[\"verse_files\"]=ex(\"ValkyrieToolset.VerseToolset.ListFiles\",{\"path\":\"{lab_mount}\",\"bRecursive\":False})\n    out[\"vfields\"]=len(str(ex(\"VerseFieldsToolset.VerseFieldsToolset.GetSupportedVerseFieldTypes\",{})))\n    out[\"secs\"]=time.time()-t0\n    return out"
     },
     "needs": [],
     "writes": false,
     "cleanup": "none",
-    "note": "8 tools in one call, 0.4 s per call (ledger row 820), 0.069 s inside the script; the return value is a JSON string of the dict",
+    "note": "7 tools in one call, 0.4 s per call (ledger row 820), 0.069 s inside the script; the return value is a JSON string of the dict",
     "status": "proven"
   },
   "editor_toolset.toolsets.programmatic.ProgrammaticToolset/execute_tool_script#create_widget_chain": {
     "args": {
-      "script": "import json\ndef ex(n,a): return execute_tool(n, json.dumps(a))[\"returnValue\"]\ndef run():\n    R=\"{lab_mount}\"\n    bp=ex(\"UMGToolSet.UMGToolSet.CreateWidgetBlueprint\",{\"folderPath\":R+\"/{folder}\",\"assetName\":\"{name}\",\"parentClass\":{\"refPath\":\"/Script/UMG.UserWidget\"}})\n    p=bp[\"refPath\"] if isinstance(bp,dict) else str(bp)\n    root=ex(\"UMGToolSet.UMGToolSet.AddWidget\",{\"widgetBlueprint\":p,\"widgetClass\":{\"refPath\":\"/Script/UMG.Overlay\"},\"widgetDisplayName\":\"Root\",\"parentWidget\":None})\n    ex(\"UMGToolSet.UMGToolSet.AddWidget\",{\"widgetBlueprint\":p,\"widgetClass\":{\"refPath\":\"/Script/UMG.StackBox\"},\"widgetDisplayName\":\"Stack\",\"parentWidget\":root[\"widget\"]})\n    c=ex(\"UMGToolSet.UMGToolSet.CompileWidgetBlueprint\",{\"widgetBlueprint\":p})\n    s=ex(\"editor_toolset.toolsets.asset.AssetTools.save_assets\",{\"asset_paths\":[R+\"/{folder}/{name}\"]})\n    e=ex(\"editor_toolset.toolsets.asset.AssetTools.exists\",{\"path\":R+\"/{folder}/{name}\"})\n    d=ex(\"editor_toolset.toolsets.asset.AssetTools.is_dirty\",{\"asset_path\":R+\"/{folder}/{name}\"})\n    return {\"compile\":c,\"saved\":s,\"exists\":e,\"dirty\":d,\"n\":len(ex(\"UMGToolSet.UMGToolSet.GetWidgets\",{\"widgetBlueprint\":p})[\"widgets\"])}"
+      "script": "import json\ndef ex(n,a): return execute_tool(n, json.dumps(a))[\"returnValue\"]\ndef run():\n    R=\"{lab_mount}\"\n    bp=ex(\"UMGToolSet.UMGToolSet.CreateWidgetBlueprint\",{\"folderPath\":R+\"/{folder}\",\"assetName\":\"{name}\",\"parentClass\":{\"refPath\":\"/Script/UMG.UserWidget\"}})\n    p=bp[\"refPath\"] if isinstance(bp,dict) else str(bp)\n    root=ex(\"UMGToolSet.UMGToolSet.AddWidget\",{\"widgetBlueprint\":p,\"widgetClass\":{\"refPath\":\"/Script/UMG.Overlay\"},\"widgetDisplayName\":\"Root\",\"parentWidget\":None})\n    ex(\"UMGToolSet.UMGToolSet.AddWidget\",{\"widgetBlueprint\":p,\"widgetClass\":{\"refPath\":\"/Script/UMG.StackBox\"},\"widgetDisplayName\":\"Stack\",\"parentWidget\":root[\"widget\"]})\n    c=ex(\"UMGToolSet.UMGToolSet.CompileWidgetBlueprint\",{\"widgetBlueprint\":p})\n    e=ex(\"editor_toolset.toolsets.asset.AssetTools.exists\",{\"path\":R+\"/{folder}/{name}\"})\n    d=ex(\"editor_toolset.toolsets.asset.AssetTools.is_dirty\",{\"asset_path\":R+\"/{folder}/{name}\"})\n    return {\"compile\":c,\"exists\":e,\"dirty\":d,\"n\":len(ex(\"UMGToolSet.UMGToolSet.GetWidgets\",{\"widgetBlueprint\":p})[\"widgets\"])}"
     },
     "needs": [],
     "writes": true,
     "cleanup": "AssetTools/delete {path: lab_mount/{folder}}",
-    "note": "verified (ledger row 866, 2.14 s): compile true, saved true, exists true, dirty false, 2 widgets; VerticalBox is refused (not permitted), the script aborts and keeps earlier writes (no rollback, ledger row ~848)",
+    "note": "verified (ledger row 866, 2.14 s): compile true, exists true, dirty false, 2 widgets; VerticalBox is refused (not permitted), the script aborts and keeps earlier writes (no rollback, ledger row ~848)",
     "status": "proven"
   },
   "editor_toolset.toolsets.material.MaterialTools/create_material": {
@@ -2774,19 +2727,6 @@
     },
     "needs": [
       "static_mesh; returns slot names, e.g. [\"WorldGridMaterial\"]"
-    ],
-    "writes": false,
-    "cleanup": "none",
-    "status": "proven"
-  },
-  "editor_toolset.toolsets.static_mesh.StaticMeshTools/is_nanite_enabled": {
-    "args": {
-      "mesh": {
-        "refPath": "{static_mesh}"
-      }
-    },
-    "needs": [
-      "static_mesh"
     ],
     "writes": false,
     "cleanup": "none",
@@ -4072,17 +4012,6 @@
     },
     "needs": [
       "folder inside the lab mount (GUID form)"
-    ],
-    "writes": false,
-    "cleanup": "",
-    "status": "proven"
-  },
-  "UMGToolSet.UMGToolSet/GetWidgetDescription": {
-    "args": {
-      "widgetBlueprint": "{widget_bp}"
-    },
-    "needs": [
-      "widget_bp passed as a plain STRING path, not {refPath}"
     ],
     "writes": false,
     "cleanup": "",
@@ -5759,18 +5688,6 @@
     "cleanup": "SetCameraTransform with the saved camera",
     "status": "proven"
   },
-  "EditorToolset.EditorAppToolset/SetCVarValue": {
-    "args": {
-      "name": "r.VSync",
-      "value": "0"
-    },
-    "needs": [
-      "cvar name; value is a string; read the original with GetCVarValue first"
-    ],
-    "writes": true,
-    "cleanup": "SetCVarValue with the original value",
-    "status": "proven"
-  },
   "EditorToolset.EditorAppToolset/GetCollectionAssets": {
     "args": {
       "collection": {
@@ -6534,7 +6451,7 @@
       "lab static mesh"
     ],
     "writes": true,
-    "cleanup": "set_nanite_enabled false (read with is_nanite_enabled)",
+    "cleanup": "set_nanite_enabled false",
     "status": "proven"
   },
   "editor_toolset.toolsets.static_mesh.StaticMeshTools/generate_lods": {

@@ -21,7 +21,6 @@ Toolset names: `UMGToolSet.UMGToolSet`, `MVVMToolset.MVVMToolset`, `WidgetAnimat
 | UMG/GetWidgetClassInfo | R | yes ok |
 | UMG/GetWidgets | R | yes ok |
 | UMG/GetWidgetTreeDepth | R | yes ok (root only = 0) |
-| UMG/GetWidgetDescription | R | yes ok (text dump, shows Text:) |
 | UMG/GetNamedSlots | R | yes ok |
 | UMG/AddWidget | W | yes ok |
 | UMG/RenameWidget | W | yes ok |
@@ -69,7 +68,7 @@ Toolset names: `UMGToolSet.UMGToolSet`, `MVVMToolset.MVVMToolset`, `WidgetAnimat
 | VerseFields/RemoveVerseField | W | yes ok |
 | VerseFields/BindWidgetPropertyToVerseField | W | yes ok (returns binding GUID) |
 
-Also used from other toolsets: `editor_toolset.toolsets.object.ObjectTools` (`list_properties`, `get_properties`, `set_properties`, `search_subclasses`), `editor_toolset.toolsets.asset.AssetTools` (`save_assets`, `duplicate`, `is_dirty`, `find_assets`), `editor_toolset.toolsets.programmatic.ProgrammaticToolset/execute_tool_script`.
+Also used from other toolsets: `editor_toolset.toolsets.object.ObjectTools` (`list_properties`, `get_properties`, `set_properties`, `search_subclasses`), `editor_toolset.toolsets.asset.AssetTools` (`duplicate`, `is_dirty`, `find_assets`), `editor_toolset.toolsets.programmatic.ProgrammaticToolset/execute_tool_script`.
 
 ## 2. Verified recipes (exact arguments; `{bp}` = `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab/UI_T001/WBP_T001.WBP_T001`)
 
@@ -77,12 +76,12 @@ R1. Create a widget and its tree.
 1. `UMGToolSet/CreateWidgetBlueprint {"folderPath":"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab/UI_T001","assetName":"WBP_T001","parentClass":{"refPath":"/Script/UMG.UserWidget"}}` returns `{"refPath": "<bp>"}`.
 2. `AddWidget {"widgetBlueprint":{"refPath":"{bp}"},"widgetClass":{"refPath":"/Script/UMG.Overlay"},"widgetDisplayName":"Root","parentWidget":null}` (first widget becomes root; an Image as root was also accepted).
 3. `AddWidget {... "widgetClass":{"refPath":"/Script/UMG.StackBox"},"widgetDisplayName":"Stack","parentWidget":{"refPath":"{bp}:WidgetTree.Root"}}`.
-4. `CompileWidgetBlueprint {"widgetBlueprint":{"refPath":"{bp}"}}` returns true; then `AssetTools/save_assets {"asset_paths":["/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab/UI_T001/WBP_T001"]}` returns true and `is_dirty` false.
+4. `CompileWidgetBlueprint {"widgetBlueprint":{"refPath":"{bp}"}}` returns true; then `is_dirty` is read back.
 
 R2. TEXT: set and read back (the T-001 criterion).
 1. Add any widget (an Image) under a panel, then `ReplaceWidgetWithTemplate {"widgetBlueprint":{"refPath":"{bp}"},"widgetToReplace":{"refPath":"{bp}:WidgetTree.Img"},"templateClass":{"refPath":"/Game/Valkyrie/UMG/UEFN_TextBlock.UEFN_TextBlock_C"}}` returns `bSuccess:true` plus a long list of unmatched properties (harmless). The widget keeps its name.
 2. `ObjectTools/set_properties {"instance":{"refPath":"{bp}:WidgetTree.Txt"},"values":"{\"text\":\"Ciao Lab\"}"}` returns true (`values` is a JSON TEXT string, camelCase names).
-3. `ObjectTools/get_properties {"instance":"{bp}:WidgetTree.Txt","properties":["text"]}` returns `"{\"text\":\"Ciao Lab\"}"`; `GetWidgetDescription` also shows `Text:Ciao Lab`.
+3. `ObjectTools/get_properties {"instance":"{bp}:WidgetTree.Txt","properties":["text"]}` returns `"{\"text\":\"Ciao Lab\"}"`.
 
 R3. Verse field bound to a widget property (full MVVM binding, one call).
 1. `VerseFieldsToolset/AddVerseField {"widgetBlueprint":{"refPath":"{bp}"},"fieldName":"Op","spec":{"type":"float","defaultValue":"0.5"}}` returns true.
@@ -111,7 +110,7 @@ R7. Batch read in one call: `ProgrammaticToolset/execute_tool_script` with a scr
 - `SetNamedSlotContent: named slot 'Slot1' does not exist on the widget blueprint.` on the blueprint that OWNS the NamedSlot widget; it works on a child blueprint (parent class = the owner's `_C`) or with `hostWidget`. A NamedSlot widget is not reported by `GetNamedSlots` on its own blueprint (returns `[]`).
 - `AddVerseField failed: Unsupported WriteAccess 'public'. Use "" to inherit Visibility, or one of "<public>", "<internal>", "<protected>", "<private>", "<scoped>".` `visibility` takes `public`; `writeAccess` takes `<public>` or "".
 - `EditVerseField` needs `newName` (same name to keep); `EditVerseField failed: Field 'Score' not found for update.` / `DuplicateVerseField failed: Field 'Score' not found.` / `RemoveVerseField failed: Field 'Score2' not found.` when the field does not exist (the first AddVerseField had failed).
-- `CompileWidgetBlueprint: Compilation failed. Event 'Txt.On All Font Faces Finish Loading => Self.Set Visibility()': The property path 'WBP_T001.SetVisibility' is invalid.` CreateViewEventBinding accepts a bad destination and returns an event refPath, the compile then fails, while `save_assets` still returns true. Fix: ObjectTools `set_properties {"instance":"<blueprint>:MVVMWidgetBlueprintExtension_View_0.MVVMBlueprintView_0.MVVMBlueprintViewEvent_N","values":"{\"bCompile\":false,\"bEnabled\":false}"}` then compile returns true. There is no list or remove tool for event bindings (`RemoveWidgetViewBinding` takes the GUID of property bindings; event refPath carries no GUID, `get_properties` of bindingId errors).
+- `CompileWidgetBlueprint: Compilation failed. Event 'Txt.On All Font Faces Finish Loading => Self.Set Visibility()': The property path 'WBP_T001.SetVisibility' is invalid.` CreateViewEventBinding accepts a bad destination and returns an event refPath, the compile then fails. Fix: ObjectTools `set_properties {"instance":"<blueprint>:MVVMWidgetBlueprintExtension_View_0.MVVMBlueprintView_0.MVVMBlueprintViewEvent_N","values":"{\"bCompile\":false,\"bEnabled\":false}"}` then compile returns true. There is no list or remove tool for event bindings (`RemoveWidgetViewBinding` takes the GUID of property bindings; event refPath carries no GUID, `get_properties` of bindingId errors).
 - `GetWidgetViewConfig` returns only `true`; the `outConfiguration` input is not echoed back (no way found to read the values).
 - `RenameWidgetAnimation` resets `displayLabel` to the new name (set the label after renaming).
 - `AddViewModelProperty: Parameter error: /Script/SimpleVotingOptionRuntime.VotingOptionViewModel is not valid Blueprint for property 'ViewModel'.` It needs a ViewModel Blueprint asset; none of the lab's toolsets creates one.
@@ -129,7 +128,7 @@ R7. Batch read in one call: `ProgrammaticToolset/execute_tool_script` with a scr
 ## 5. Tasks for a subagent (and what to return)
 
 1. "Build a widget screen": create `WBP_<Name>` in a given folder with Overlay root, StackBox, N text blocks via ReplaceWidgetWithTemplate, set each text. Return the blueprint refPath, the list of `{widgetName, refPath}` and the compile result (true/false + message).
-2. "Dump a widget": for a given blueprint refPath run the batch script (GetWidgets, GetWidgetDescription, ListVerseFields, ListWidgetAnimations, ListWidgetViewBindings). Return a compact tree, fields, animations, binding list.
+2. "Dump a widget": for a given blueprint refPath run the batch script (GetWidgets, ListVerseFields, ListWidgetAnimations, ListWidgetViewBindings). Return a compact tree, fields, animations, binding list.
 3. "Bind a Verse field": add Verse fields (type, default) and bind each to a widget property (e.g. `Text`, `RenderOpacity`); return the GUIDs and the ListWidgetViewBindings summary (source, destination, mode).
 4. "Add an animation": create an animation with length N, bind named widgets, return refPath, bindingIds and lengthSeconds read back.
 5. "Fix a broken compile": read the exact `CompileWidgetBlueprint` error, disable offending event bindings with ObjectTools (bCompile/bEnabled false), recompile; return before/after messages.
@@ -141,9 +140,9 @@ None: all 53 were called at least once. Blocked after real tries: AddViewModelPr
 ## 7. Previous findings re-run (previous-findings.md, UI part)
 
 - Read-only answers (ListWidgetBlueprints, ListWidgetClasses, ListViewModels, GetSupportedVerseFieldTypes): riconfermata. `ListWidgetClasses`: diversa: 21 classes, no Verse UI Kit widgets (`UW_Button_Basic_C` absent).
-- Widget chain ListWidgetBlueprints -> GetWidgets/GetWidgetTreeDepth/GetWidgetDescription/ListWidgetViewBindings/ListWidgetViewModels/ListWidgetViewEvents: riconfermata (all with `{widgetBlueprint}`).
+- Widget chain ListWidgetBlueprints -> GetWidgets/GetWidgetTreeDepth/ListWidgetViewBindings/ListWidgetViewModels/ListWidgetViewEvents: riconfermata (all with `{widgetBlueprint}`).
 - ListBindableWidgetProperties {widgetBlueprint, widget}: riconfermata (tried on a text widget, returns property names).
-- CreateWidgetBlueprint, CompileWidgetBlueprint, save_assets (package path), is_dirty, duplicate (true; false when target exists): riconfermata.
+- CreateWidgetBlueprint, CompileWidgetBlueprint, is_dirty, duplicate (true; false when target exists): riconfermata.
 - AddWidget: "parentWidget null makes root only when tree is empty": riconfermata. "First widget must be a panel (Overlay)": diversa: an Image was accepted as root. Non-empty tree with null parent: diversa: error text is `Widget can't have children.`.
 - Allowed classes: StackBox, SizeBox (via WrapWidgets), Image, NamedSlot, Overlay accepted: riconfermata; plain TextBlock refused: riconfermata; UEFN_TextBlock_C refused by AddWidget: riconfermata, and the "probably ReplaceWidgetWithTemplate" guess is now confirmed (see R2).
 - MoveWidget {widget, parent, index}: diversa: the parameters are `newParent` and `childIndex`. RenameWidget, RemoveWidget: riconfermata.

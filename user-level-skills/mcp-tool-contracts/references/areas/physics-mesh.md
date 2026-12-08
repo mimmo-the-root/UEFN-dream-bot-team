@@ -19,7 +19,6 @@ Read mesh facts (bounds, LODs, materials, bones, sockets, physics bodies/constra
 | get_lod_thresholds {mesh} | R | yes ok |
 | get_material_slots {mesh} | R | yes ok |
 | get_material {mesh, slot_name} | R | yes, error with a wrong slot name only (trap 6) |
-| is_nanite_enabled {mesh} | R | yes ok |
 | get_vertex_count / get_triangle_count {mesh, lod_index} | R | yes, error `LOD index 0 is out of range. Mesh has 0 LODs.` (trap 5) |
 | set_nanite_enabled, remove_collisions, generate_convex_collisions, generate_lods, remove_lods, set_lod_thresholds, set_material | W | refused by the lab guard on a plugin mesh (trap 2); not run on /Engine meshes on purpose |
 | import_file {folder_path, asset_name, source_file, ...} | W | refused (trap 3) |
@@ -51,7 +50,7 @@ Read mesh facts (bounds, LODs, materials, bones, sockets, physics bodies/constra
 
 Inputs found by `AssetTools/find_assets {"folder_path":"","name":"<substr>","asset_type":{"refPath":"/Script/Engine.<Class>"}}` (always give `name`): StaticMesh `/Engine/BasicShapes/Cube.Cube` (also Sphere, Cube1), `/AnimToTexture/Characters/Mannequin/SM_Mannequin_VertexAnimation.SM_Mannequin_VertexAnimation`; SkeletalMesh `/AnimToTexture/Characters/Mannequin/Meshes/SKM_Mannequin.SKM_Mannequin` (name filter "SK_" returns 1252, "SKM_" 1791: always narrow); PhysicsAsset `/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/PA_YuzuCrank_Pita.PA_YuzuCrank_Pita` (6 bodies, 5 constraints; name "PA_" returns 1388).
 
-R1 Static mesh facts: `StaticMeshTools/get_bounds {"mesh":{"refPath":"/Engine/BasicShapes/Cube.Cube"}}` -> `{min:{x:-50,y:-50,z:-50}, max:{50,50,50}, isValid:true}`; `get_material_slots` -> `["WorldGridMaterial"]`; `is_nanite_enabled` -> false; `get_lod_thresholds` -> `[2]`.
+R1 Static mesh facts: `StaticMeshTools/get_bounds {"mesh":{"refPath":"/Engine/BasicShapes/Cube.Cube"}}` -> `{min:{x:-50,y:-50,z:-50}, max:{50,50,50}, isValid:true}`; `get_material_slots` -> `["WorldGridMaterial"]`; `get_lod_thresholds` -> `[2]`.
 
 R2 Skeletal mesh facts: on SKM_Mannequin `get_bounds` -> `{origin, boxExtent, sphereRadius}`; `get_lod_count` 2; `get_vertex_count {mesh}` 23309; `get_section_count` 2; `get_material_slots` `["M_Body","M_ChestLogo"]`; `get_material {mesh, slot_name:"M_Body"}` -> `{refPath: .../M_Body.M_Body}`; `get_skeleton` -> `{refPath: .../SK_Mannequin.SK_Mannequin}`; `get_bone_names` (root, pelvis, spine_01...); `get_bone_parent {mesh, bone_name:"hand_l"}` -> "lowerarm_l"; `get_bone_children {bone_name:"pelvis"}` -> ["spine_01","thigh_l","thigh_r"]. Sockets: SKM_ZenMaster (`/FigureCosmetics/...`, found with find_assets name "SKM_") `get_socket_names` -> ["FX_Start_Petal"], `get_socket_transform {mesh, socket_name}` -> `{location, rotation, scale}`, `get_socket_bone` -> "JNT_Sword".
 
@@ -99,7 +98,7 @@ Previous findings re-run (area-relevant): `ObjectTools/set_properties` with `val
 
 ## 5. Tasks for a subagent (physics-mesh)
 
-1. "Describe static mesh M": `get_bounds`, `get_material_slots`, `get_lod_thresholds`, `is_nanite_enabled`; return bounds size, slot names, thresholds, nanite flag.
+1. "Describe static mesh M": `get_bounds`, `get_material_slots`, `get_lod_thresholds`; return bounds size, slot names, thresholds.
 2. "Describe skeletal mesh M": `get_bounds`, `get_lod_count`, `get_bone_names` (count + first 10), `get_material_slots`, `get_socket_names`, `get_physics_asset`; return them (catch the "no physics asset" error as null).
 3. "Describe physics asset PA": `GetBodyNames`, then `GetBodyShapes` and `GetBodyPhysicsMode` per bone, `GetConstraints`; return a table bone | shapes | mode, plus the constraint list. Trim inside one `execute_tool_script`.
 4. "Read collision settings of actor A": `ActorTools/get_components`, `ObjectTools/get_properties` with `["bGenerateOverlapEvents","bodyInstance"]` on its StaticMeshComponent0; return collisionEnabled, collisionProfileName, bSimulatePhysics, bEnableGravity.

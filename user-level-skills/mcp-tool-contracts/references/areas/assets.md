@@ -21,7 +21,6 @@ Find, copy, move, delete, save assets and read/write their metadata (AssetTools)
 | Asset/get_referencers | R | yes ok (empty) |
 | Asset/load_asset | W (loads) | yes ok |
 | Asset/reload_asset | W (discards unsaved) | yes ok |
-| Asset/save_assets | W | yes ok |
 | Asset/update_metadata_tags | W | partly: set_tags ok, remove_tags rejected (3 tries) |
 | Asset/create_folder | W | yes ok |
 | Asset/duplicate | W | yes ok |
@@ -68,7 +67,7 @@ R3. Filtered asset search: `AssetTools/find_assets {"folder_path":"{L}/Assets_T0
 
 R4. Copy / diff / move / delete: `AssetTools/duplicate {path, new_path}` -> true; `DataTableTools/diff {old_asset_path, new_asset_path}` -> unified diff text (after `rename_rows {"RowA":"RowAA"}` it shows `-"RowA"` / `+"RowAA"`); `CurveTableTools/diff` same; `AssetTools/move {path,new_path}` -> true then `exists` old false, new true; `AssetTools/delete {path}` -> true (works on a folder with content too, then `exists` false).
 
-R5. Save and dirty: `is_dirty {asset_path}` true after an edit; `save_assets {asset_paths:[...]}` -> true; `is_dirty` false.
+R5. Save and dirty: `is_dirty {asset_path}` true after an edit; save with `AssetToolset/SaveAsset` is not verified here.
 
 R6. Metadata and registry tags: `update_metadata_tags {asset_path, set_tags:{"T002Tag":"v1","Other":"x"}}` -> null; `get_metadata_tags` -> `{"T002Tag":"v1","Other":"x"}`; `get_asset_tags` -> `{"RowStructure":"/Script/GameplayTags.GameplayTagTableRow","AssetImportData":"[]"}`; `get_asset_class` -> `"DataTable"`.
 
@@ -77,8 +76,6 @@ R7. Graph reads: `get_dependencies` and `get_referencers {asset_path}` -> `[]` f
 ### Previous findings re-run (criterion E)
 - `find_assets {folder_path}` alone does NOT limit to the folder -> **diversa**: with the GUID folder path `folder_path` alone DID limit to that folder (4 assets). The old result probably came from a path the editor did not resolve; still always add a filter.
 - `find_assets` with `name` -> riconfermata (substring filter works).
-- `is_dirty` false after `save_assets` -> riconfermata (true before).
-- `save_assets {asset_paths:["/Folder/X"]}` package path -> riconfermata (true).
 - `duplicate` -> riconfermata (true; false when the target exists).
 - `list_folders` -> riconfermata (a root returns the project folder; unfiltered recursive ~2 MB per old note, not re-dumped).
 - Unfiltered `find_assets` (~120 MB), `ListTags` (~2.8 MB): cited, not run on purpose (see traps).
@@ -94,7 +91,7 @@ R7. Graph reads: `get_dependencies` and `get_referencers {asset_path}` -> `[]` f
 - DataTable errors (exact): `Rows do not exist in the data table: ['Nope'].` (get_rows and set_rows on a missing row); `Rows already exist in the data table: ['RowA'].` (add_rows); `Properties not found in schema: ['bogus']` (set_rows with an unknown column).
 - CurveTable: `Row "Nope" does not exist in the curve table.` (get_keys). A new CurveTable already has one empty row named `Curve`.
 - `get_asset_class` on a missing asset: `Asset does not exist: <path>`; use `exists` first (returns false, no error).
-- `add_rows`, `set_rows`, `rename_rows`, `remove_rows`, `add_row`, `rename_row`, `remove_row` return `null` (not true): read back to verify. `duplicate`/`move`/`delete`/`save_assets` return true/false.
+- `add_rows`, `set_rows`, `rename_rows`, `remove_rows`, `add_row`, `rename_row`, `remove_row` return `null` (not true): read back to verify. `duplicate`/`move`/`delete` return true/false.
 - An empty gameplay-tag column reads back as the string `"None"`.
 - Git Bash rewrites a leading `/` unless `MSYS_NO_PATHCONV=1`; PowerShell has no such problem.
 
@@ -111,7 +108,6 @@ R7. Graph reads: `get_dependencies` and `get_referencers {asset_path}` -> `[]` f
 3. "Edit a curve": create or open a CurveTable, set keys on a row from a list of (time,value), read back with `get_keys`; return the keys read back.
 4. "Compare two tables": `duplicate` a DataTable or CurveTable, change one row, `diff`; return the unified diff text.
 5. "Clean a lab folder": `find_assets` in the folder, `delete` each asset or the folder, `exists` check; return deleted count and any false.
-6. "Save and verify": edit, `is_dirty` (expect true), `save_assets`, `is_dirty` (expect false); return before/after.
 
 ## 6. Tools never tried
 

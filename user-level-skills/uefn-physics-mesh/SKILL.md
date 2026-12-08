@@ -20,7 +20,7 @@ Source: `Claude/docs/mcp/physics-mesh.md`, `recipes.json`, `SKILLS-PROPOSAL.md` 
 - Unblock (owner): import/copy one StaticMesh into the lab by hand, or allow project-folder paths for `import_file`.
 
 ## Recipes `tool-ok` or `proven` (recipes.json)
-- StaticMeshTools (`editor_toolset.toolsets.static_mesh.StaticMeshTools`): `get_bounds {mesh}` (e.g. `/Engine/BasicShapes/Cube.Cube`, returns {min,max,isValid}), `get_lod_thresholds`, `get_material_slots`, `is_nanite_enabled`.
+- StaticMeshTools (`editor_toolset.toolsets.static_mesh.StaticMeshTools`): `get_bounds {mesh}` (e.g. `/Engine/BasicShapes/Cube.Cube`, returns {min,max,isValid}), `get_lod_thresholds`, `get_material_slots`.
 - SkeletalMeshTools (`...skeletal_mesh.SkeletalMeshTools`): `get_bounds`, `get_bone_names`, `get_physics_asset`, `get_socket_transform`.
 - PhysicsAssetToolset (`PhysicsToolsets.PhysicsAssetToolset`): `GetBodyNames`, `GetBodyShapes`, `GetConstraints`, `GetBodyPhysicsMode`, `GetBodyMassScale`.
 - PrimitiveTools (`...primitive.PrimitiveTools`): `add_cube`, `add_sphere`, `add_cone`, `add_cylinder {actor, name, dimensions}`; the actor must be created in the SAME process; cleanup `SceneTools/remove_from_scene {actor}` in the same script.

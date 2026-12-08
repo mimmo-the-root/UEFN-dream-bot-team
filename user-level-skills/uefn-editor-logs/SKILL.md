@@ -20,7 +20,7 @@ Source: `Claude/docs/mcp/editor-logs.md`, recipes in `recipes.json`. Before ever
 3. **Noise filter**: `GetLogEntries {category:"", maxEntries:50, pattern:"^(?!.*LogModelContextProtocol)"}`.
 4. `LogsToolset/GetLogCategories` (warn), `GetVerbosity`, `SetVerbosity` (restore the initial value).
 5. Reason for StartSession failure: `GetLogEntries {category:"", maxEntries:0, pattern:"UEFNValidation"}`.
-6. `EditorAppToolset`: `SetCameraTransform` (restore the transform saved by GetCameraTransform), `CaptureViewport`, `SetViewportViewMode` (enum `VMI_...`), `GetCVarValue`, `SearchCVars`, `ShowNotification`, `SetShowFlag`, `SetEditorMode`, `SetContentBrowserPath` (subfolders only), `SelectAssets`, `OpenEditorForAsset`.
+6. `EditorAppToolset`: `SetCameraTransform` (restore the transform saved by GetCameraTransform), `CaptureViewport`, `SetViewportViewMode` (enum `VMI_...`), `ShowNotification`, `SetShowFlag`, `SetEditorMode`, `SetContentBrowserPath` (subfolders only), `SelectAssets`, `OpenEditorForAsset`.
 
 ## Pitfalls
 - `GetLogEntries {}` fails: the default category is the toolset name; always `category:""`.

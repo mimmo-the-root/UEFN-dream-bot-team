@@ -30,7 +30,7 @@ Cleanup of created assets: `AssetTools/delete {path: package path without .Name}
 
 ## Documented fix: drone (materials.md "Drone fix log", 2026-10-16)
 Symptom: log `Material ... missing usage flag SkeletalMesh! Default Material will be used in game` on a skeletal mesh (mech-drone, slots Fire/Robot); instances had parent FBX Interchange phong with empty `textureParameterValues` and all `*MapWeight` 0.
-Fix: (1) create lab materials with `ObjectTools/set_properties {values: '{"bUsedWithSkeletalMesh": true}'}` (key WITH the `b` prefix; `usedWithSkeletalMesh` fails); (2) wire textures (BaseColor, Normal, Gloss->OneMinus->Roughness, AO R, Emissive) and `recompile`; (3) `MaterialInstanceTools/set_parent` of each slot instance to the new material, then `save_assets`. Revert: set_parent back to the Interchange phong parent (original values untouched).
+Fix: (1) create lab materials with `ObjectTools/set_properties {values: '{"bUsedWithSkeletalMesh": true}'}` (key WITH the `b` prefix; `usedWithSkeletalMesh` fails); (2) wire textures (BaseColor, Normal, Gloss->OneMinus->Roughness, AO R, Emissive) and `recompile`; (3) `MaterialInstanceTools/set_parent` of each slot instance to the new material. Revert: set_parent back to the Interchange phong parent (original values untouched).
 Status: recompile ok (217 / 158 instructions); `bUsedWithSkeletalMesh` reads true; NOT verified visually and no fresh in-game log line after the fix.
 
 ## To try (not verified)

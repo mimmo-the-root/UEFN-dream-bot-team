@@ -21,7 +21,6 @@ Read the editor's live log, set log verbosity, read/set editor state (camera, sh
 | EditorApp/GetVisibleActors, GetOpenAssets, OpenEditorForAsset | R, R, W | yes |
 | EditorApp/ListCollections, CreateCollection, DestroyCollection, GetCollectionAssets, AddAssetsToCollection, RemoveAssetsFromCollection | R,W,W,R,W,W | yes |
 | EditorApp/ListShowFlags, GetShowFlag, SetShowFlag | R,R,W | yes (ListShowFlags 22 KB) |
-| EditorApp/SearchCVars, GetCVarValue, SetCVarValue | R,R,W | yes |
 | EditorApp/SetViewportViewMode | W | yes |
 | EditorApp/WorldPosToScreenCoords, ScreenCoordsToWorld | R,R | yes |
 | EditorApp/ShowNotification | R (toast) | yes |
@@ -71,7 +70,6 @@ Shortcuts: `GetLogEntries {"category":"LogScript","maxEntries":2}` = last 2 line
 - `OpenEditorForAsset {"assetPath":"R/UI_T001/WBP_T001"}` -> `GetOpenAssets` lists it.
 - Collections: `CreateCollection {"collectionName":"T003Coll","shareType":"Local"}`, `ListCollections` -> `[{name,shareType}]`, `AddAssetsToCollection {"collection":{"name":"T003Coll","shareType":"Local"},"assetPaths":[...]}`, `GetCollectionAssets {collection}`, `RemoveAssetsFromCollection`, `DestroyCollection {collection}`.
 - `WorldPosToScreenCoords {"position":{"x":0,"y":0,"z":0}}` -> `{x,y}` normalized; `ScreenCoordsToWorld {"coords":{"x":0.5,"y":0.5}}` -> world point.
-- `GetCVarValue {"name":"r.VSync"}` -> `"0"` string; `SearchCVars {"name":"r.ScreenPercentage"}` -> a JSON TEXT string (parse it) with help+value per cVar. `SetCVarValue {"name":"r.VSync","value":"0"}` -> null.
 - `CaptureViewport {}` -> `{image: "urn:toolresult:...", cameraLocation, cameraRotation}`; `CaptureEditorImage {}` and `GetAssetThumbnails` return `urn:toolresult:` references (the image is not inline text).
 
 ## 3. Traps (exact messages)
@@ -109,7 +107,7 @@ None skipped. Not fully proven: `SelectActors` / `FocusOnActors` / `SelectOutlin
 
 ## 7. Previous findings re-run (previous-findings.md, editor part)
 
-- Read tools answering without arguments: `GetActiveEditorModes`, `GetCameraTransform`, `GetContentBrowserPath`, `GetSelectedActors`, `GetSelectedAssets`, `GetSelectedOutlinerFolders`, `GetVisibleActors`, `ListCollections`, `ListEditorModes`, `ListShowFlags`, `SearchCVars` (needs `name`, diversa: not argument-free), `GetLogCategories`: riconfermata (all answer; `GetLogCategories` ~125 KB riconfermata).
+- Read tools answering without arguments: `GetActiveEditorModes`, `GetCameraTransform`, `GetContentBrowserPath`, `GetSelectedActors`, `GetSelectedAssets`, `GetSelectedOutlinerFolders`, `GetVisibleActors`, `ListCollections`, `ListEditorModes`, `ListShowFlags`, `GetLogCategories`: riconfermata (all answer; `GetLogCategories` ~125 KB riconfermata).
 - Session reads `GetGameState`/`GetSessionStatus`: riconfermata ("Disconnected" without session; "CanStart" and "Connected" with one).
 - "Too big without filter" for `GetLogCategories`: riconfermata (131423 chars).
 - Batch via `execute_tool_script`: not re-run here (belongs to scripting-batch).

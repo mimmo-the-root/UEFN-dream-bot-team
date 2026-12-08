@@ -15,8 +15,8 @@ Source: the first `/mcp-snapshot` on a real project: 28 toolsets, 388 tools. Nam
 | `EditorAppToolset`, `LogsToolset`, `ProgrammaticToolset` | n/a | Viewport capture, logs, batch calls. |
 | Assets | n/a | Material, Niagara, Physics, DataTable, CurveTable, Texture, Mesh toolsets. |
 
-All 12 tool names that Epic's Verse UI Kit guide mentions exist under the same names: `GetWidgets`, `ListVerseFields`, `ListWidgetViewBindings`, `get_referencers`, `list_properties`, `set_properties`, `save_assets`, `BuildAll`, `AddVerseField`, `DuplicateVerseField`, `ReplaceWidgetWithTemplate`, `AssetTools.find_assets`.
+All 11 tool names that Epic's Verse UI Kit guide mentions exist under the same names: `GetWidgets`, `ListVerseFields`, `ListWidgetViewBindings`, `get_referencers`, `list_properties`, `set_properties`, `BuildAll`, `AddVerseField`, `DuplicateVerseField`, `ReplaceWidgetWithTemplate`, `AssetTools.find_assets`.
 
 Checked by reading (first run): `GetWidgets` on a kit button returns its widget tree; `ListVerseFields` returns its fields (a button has one event, `OnButtonClicked`). Writing (Verse fields, bindings, widget replacement, compile, save) is exposed but not tried yet; when it is, record here what worked.
 
-Write rules: pass `save_assets` only the paths you changed (an empty list saves everything, including other people's work); read property names with `list_properties` before `set_properties`.
+Write rules: read property names with `list_properties` before `set_properties`.

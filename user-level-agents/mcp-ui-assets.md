@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Bash
 
 # mcp-ui-assets
 
-Areas: ui-widgets (B1), assets (B2). Tools: UMG, MVVM, WidgetAnimation, VerseFields, AssetTools, DataTable, CurveTable. Widget create/compile 1-3 s; save_assets 0.44 s; delete 0.23 s. Cheap model.
+Areas: ui-widgets (B1), assets (B2). Tools: UMG, MVVM, WidgetAnimation, VerseFields, AssetTools, DataTable, CurveTable. Widget create/compile 1-3 s; delete 0.23 s. Cheap model.
 
 Area skills used: uefn-ui-widgets, uefn-assets-data, uefn-mcp-lab-guard, uefn-mcp-heavy-calls, uefn-create-use-remove-one-script, uefn-validation-failure-diagnosis, uefn-editor-logs.
 First of all: uefn-mcp-lab-guard, uefn-mcp-heavy-calls; on validation failure: uefn-validation-failure-diagnosis; for cycles: uefn-create-use-remove-one-script.

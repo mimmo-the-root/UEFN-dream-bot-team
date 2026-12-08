@@ -10,8 +10,6 @@ Run a short Python script inside the editor that calls other MCP tools in one ro
 |---|---|---|
 | ProgrammaticToolset/execute_tool_script {script} | W (whatever the inner tools do) | yes ok |
 | ProgrammaticToolset/get_execution_environment {} | R | yes ok |
-| ValkyriePythonToolset/IsPythonEnabledInUEFN {} | R | yes ok (true) |
-| ValkyriePythonToolset/EnablePythonInUEFN {} | W | yes ok (null, already enabled) |
 
 Toolset names: `editor_toolset.toolsets.programmatic.ProgrammaticToolset` and `ValkyrieToolset.ValkyriePythonToolset`. Inside a script the tool is named `<toolset>.<tool>` (full dotted name).
 
@@ -21,11 +19,10 @@ R1 Batch of 8 reads in one call (0.4 s per call, 0.069 s inside the script; ledg
 
 R2 Script shape (from `get_execution_environment`): define `run()` returning a dict; call `execute_tool("<Toolset>.<Tool>", json.dumps(args))["returnValue"]`; arguments MUST be a JSON string, not a dict. Allowed modules: json, math, datetime, copy, re, time.
 
-R3 Create and build a widget in ONE script (recipe `create_widget_chain`): CreateWidgetBlueprint, AddWidget Overlay (`parentWidget` None), AddWidget StackBox under it, GetWidgets, CompileWidgetBlueprint (true), `save_assets` (true), `exists` (true), `is_dirty` (false). Verified in one script (ledger row 866, 2.14 s: compile true, saved true, exists true, is_dirty false, 2 widgets), then deleted with `AssetTools/delete {path: R+"/Scr007b"}` (row 867, true; row 868 `exists` false). Earlier attempt with VerticalBox was refused (rows ~848-851).
+R3 Create and build a widget in ONE script (recipe `create_widget_chain`): CreateWidgetBlueprint, AddWidget Overlay (`parentWidget` None), AddWidget StackBox under it, GetWidgets, CompileWidgetBlueprint (true), `exists` (true), `is_dirty` (false). Verified in one script (ledger row 866, 2.14 s: compile true, exists true, is_dirty false, 2 widgets), then deleted with `AssetTools/delete {path: R+"/Scr007b"}` (row 867, true; row 868 `exists` false). Earlier attempt with VerticalBox was refused (rows ~848-851).
 
 R4 Edit Verse and build in one script: see recipe `execute_tool_script#verse_edit_build` and verse-build.md R5 (two builds, 4.9 s).
 
-R5 Python flag: `IsPythonEnabledInUEFN` returns `true`; `EnablePythonInUEFN` returns `null` and leaves it `true` (idempotent). Both also callable from inside a script.
 
 Previous findings re-run: "execute_tool_script batches calls with the full dotted name and json.dumps args; allowed imports json, math, datetime, copy, re, time": **riconfermata** (6 reads, then 8 tools across 6 toolsets). "Output schemas are not in the tool list": **riconfermata** (read each reply once). "execute_tool_script can write too (added a widget and read the count back)": **riconfermata** (R3). "Parent widget must be explicit; first widget a panel": **riconfermata** (Overlay root with `parentWidget: None`).
 
@@ -53,7 +50,7 @@ Previous findings re-run: "execute_tool_script batches calls with the full dotte
 
 - Time: 5 million loop iterations 0.12 s; 100 million iterations 2.1 s with no timeout hit; `time.sleep(3)` works (call took 4.4 s). Typical overhead per call 0.3 to 0.4 s.
 - Result size: a 2 MB string came back whole (no truncation seen). Keep returns small anyway; Epic warns heavy calls can hitch the editor.
-- Nesting: a script can call `execute_tool_script`'s sibling `get_execution_environment` and `IsPythonEnabledInUEFN`.
+- Nesting: a script can call `execute_tool_script`'s sibling `get_execution_environment`.
 
 ## 6. Tasks for a subagent
 
@@ -61,7 +58,6 @@ Previous findings re-run: "execute_tool_script batches calls with the full dotte
 2. "Build widget": run recipe `create_widget_chain` with a folder and name under LAB_ROOT; return compile/save flags, then delete the folder and report `exists` false.
 3. "Edit and build Verse": recipe `verse_edit_build`; return diagnostics.
 4. "Safe script": before a write script, check `exists` in the script itself, and on any failure return nothing: list what was written (no rollback) and delete it.
-5. "Python check": `IsPythonEnabledInUEFN`; if false, `EnablePythonInUEFN` then re-check.
 Return to the orchestrator: the dict, seconds, and every path created or deleted.
 
 ## 7. Tools not tried and why
