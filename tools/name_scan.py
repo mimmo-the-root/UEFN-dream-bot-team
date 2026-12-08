@@ -43,6 +43,7 @@ TEXT_EXTENSIONS = frozenset({
 SKIP_DIRS = frozenset({
     ".git", ".par", "plan", "logs", "_to_delete", "Claude outputs", "node_modules",
     "__pycache__", ".pytest_cache",
+    "_private",  # T-716: git-ignored (.gitignore: _private/), never published: backups and local notes, not shipped files
 })
 
 

@@ -38,6 +38,15 @@ with tempfile.TemporaryDirectory() as tmp:
     report = ns.scan(root)
     assert sorted({h["file"] for h in report["hits"]}) == ["page.html", "routing.md"], report
 
+    (root / "_private" / "backup-x").mkdir(parents=True)
+    (root / "_private" / "backup-x" / "status.txt").write_text(term, encoding="utf-8")
+    report = ns.scan(root)
+    assert sorted({h["file"] for h in report["hits"]}) == ["page.html", "routing.md"], report  # T-716: the git-ignored _private/ is not scanned
+    (root / "private").mkdir()
+    (root / "private" / "shipped.md").write_text(term, encoding="utf-8")
+    report = ns.scan(root)
+    assert "private/shipped.md" in {h["file"] for h in report["hits"]}, report  # only the exact _private/ folder is private
+
 report = ns.scan(ns.ROOT)
 assert report["hits"] == [], ns.render(report)
 print("ok test_name_scan")
