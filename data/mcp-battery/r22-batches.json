@@ -1,0 +1,6686 @@
+{
+ "version": 1,
+ "task": "T-702",
+ "generated": "2026-12-08",
+ "definition_of_proven": "A live tool (dotted name Toolset.Sub.Tool) is proven when Claude/logs/explore-ledger.jsonl has at least one row with r==\"ok\" whose tool name (case and underscores ignored) equals the live tool name and whose toolset top-level segment (first dotted part, same normalisation) equals the live top-level segment; or when the tool is a recipe in data/mcp-golden.json. Ledger names from older toolset layouts (e.g. UMGToolSet, animation_toolset) do not match renamed live toolsets, so those tools stay unproven (conservative). No other battery results exist as ok-evidence in this repo.",
+ "mode_rule": "tools/mcp_tool_class.classify: read only when class==read (Get/List/Find/Search/Describe/Query/Read/Is/Has/Can/Exists/Check/Validate/Diff/...); scratch, write and dangerous are all marked write. Unknown verbs default to write.",
+ "ordering": "areas (live toolset = dotted name without last segment) from fewest to most unproven tools; batches of at most 40 tools",
+ "totals": {
+  "live_tools": 1429,
+  "proven": 340,
+  "unproven": 1089,
+  "areas": 83,
+  "batches": 93,
+  "read": 337,
+  "write": 752
+ },
+ "areas": [
+  {
+   "area": "EditorToolset.TextureToolset",
+   "count": 1,
+   "read": 0,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-001",
+     "tools": [
+      {
+       "tool": "EditorToolset.TextureToolset.ExportPng",
+       "mode": "write",
+       "class": "scratch"
+      }
+     ],
+     "size": 1
+    }
+   ]
+  },
+  {
+   "area": "FortGameplayToolset.FortPlayerToolset",
+   "count": 1,
+   "read": 1,
+   "write": 0,
+   "batches": [
+    {
+     "id": "r22-002",
+     "tools": [
+      {
+       "tool": "FortGameplayToolset.FortPlayerToolset.GetLocalPlayerState",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 1
+    }
+   ]
+  },
+  {
+   "area": "MaterialCostTools.MaterialCostToolset",
+   "count": 1,
+   "read": 1,
+   "write": 0,
+   "batches": [
+    {
+     "id": "r22-003",
+     "tools": [
+      {
+       "tool": "MaterialCostTools.MaterialCostToolset.GetCost",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 1
+    }
+   ]
+  },
+  {
+   "area": "MetaHumanAnimatorToolset.MetaHumanAnimatorExportTools",
+   "count": 1,
+   "read": 0,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-004",
+     "tools": [
+      {
+       "tool": "MetaHumanAnimatorToolset.MetaHumanAnimatorExportTools.ExportPerformanceAnimationSequence",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 1
+    }
+   ]
+  },
+  {
+   "area": "MetaHumanDepthGeneratorToolset.MetaHumanDepthGeneratorTools",
+   "count": 1,
+   "read": 0,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-005",
+     "tools": [
+      {
+       "tool": "MetaHumanDepthGeneratorToolset.MetaHumanDepthGeneratorTools.GenerateFootageDepth",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 1
+    }
+   ]
+  },
+  {
+   "area": "ValkyrieToolset.ValkyriePythonToolset",
+   "count": 1,
+   "read": 0,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-006",
+     "tools": [
+      {
+       "tool": "ValkyrieToolset.ValkyriePythonToolset.EnablePythonForMainProject",
+       "mode": "write",
+       "class": "dangerous"
+      }
+     ],
+     "size": 1
+    }
+   ]
+  },
+  {
+   "area": "WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset",
+   "count": 1,
+   "read": 1,
+   "write": 0,
+   "batches": [
+    {
+     "id": "r22-007",
+     "tools": [
+      {
+       "tool": "WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset.GetViewModelConnectionMap",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 1
+    }
+   ]
+  },
+  {
+   "area": "CrashDiagnosticsToolset.CrashDiagnosticsToolset",
+   "count": 2,
+   "read": 2,
+   "write": 0,
+   "batches": [
+    {
+     "id": "r22-008",
+     "tools": [
+      {
+       "tool": "CrashDiagnosticsToolset.CrashDiagnosticsToolset.GetCrashDetails",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CrashDiagnosticsToolset.CrashDiagnosticsToolset.GetRecentCrashes",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 2
+    }
+   ]
+  },
+  {
+   "area": "EditorToolset.ActorToolset",
+   "count": 2,
+   "read": 0,
+   "write": 2,
+   "batches": [
+    {
+     "id": "r22-009",
+     "tools": [
+      {
+       "tool": "EditorToolset.ActorToolset.RemoveComponent",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.ActorToolset.RemoveTag",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 2
+    }
+   ]
+  },
+  {
+   "area": "EditorToolset.ObjectToolset",
+   "count": 2,
+   "read": 1,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-010",
+     "tools": [
+      {
+       "tool": "EditorToolset.ObjectToolset.GetPropertySchema",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EditorToolset.ObjectToolset.ResetProperties",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 2
+    }
+   ]
+  },
+  {
+   "area": "Forge.ForgeToolset",
+   "count": 2,
+   "read": 1,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-011",
+     "tools": [
+      {
+       "tool": "Forge.ForgeToolset.ListPanels",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "Forge.ForgeToolset.OpenPanel",
+       "mode": "write",
+       "class": "scratch"
+      }
+     ],
+     "size": 2
+    }
+   ]
+  },
+  {
+   "area": "InputToolset.InputToolset",
+   "count": 2,
+   "read": 1,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-012",
+     "tools": [
+      {
+       "tool": "InputToolset.InputToolset.ApplyInput",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "InputToolset.InputToolset.IsInputApplied",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 2
+    }
+   ]
+  },
+  {
+   "area": "InsightsToolset.MemorySnapshotToolset",
+   "count": 2,
+   "read": 1,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-013",
+     "tools": [
+      {
+       "tool": "InsightsToolset.MemorySnapshotToolset.CanSnapshot",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "InsightsToolset.MemorySnapshotToolset.TakeSnapshot",
+       "mode": "write",
+       "class": "scratch"
+      }
+     ],
+     "size": 2
+    }
+   ]
+  },
+  {
+   "area": "MetaHumanCalibrationProcessingToolset.MetaHumanCalibrationTools",
+   "count": 2,
+   "read": 0,
+   "write": 2,
+   "batches": [
+    {
+     "id": "r22-014",
+     "tools": [
+      {
+       "tool": "MetaHumanCalibrationProcessingToolset.MetaHumanCalibrationTools.GenerateCalibration",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaHumanCalibrationProcessingToolset.MetaHumanCalibrationTools.ProposeCalibrationFrames",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 2
+    }
+   ]
+  },
+  {
+   "area": "SequencerScripting.MovieSceneDoubleVectorTrackExtensions",
+   "count": 2,
+   "read": 1,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-015",
+     "tools": [
+      {
+       "tool": "SequencerScripting.MovieSceneDoubleVectorTrackExtensions.GetNumChannelsUsed",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneDoubleVectorTrackExtensions.SetNumChannelsUsed",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 2
+    }
+   ]
+  },
+  {
+   "area": "SequencerScripting.MovieSceneEventTrackExtensions",
+   "count": 2,
+   "read": 0,
+   "write": 2,
+   "batches": [
+    {
+     "id": "r22-016",
+     "tools": [
+      {
+       "tool": "SequencerScripting.MovieSceneEventTrackExtensions.AddEventRepeaterSection",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneEventTrackExtensions.AddEventTriggerSection",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 2
+    }
+   ]
+  },
+  {
+   "area": "SequencerScripting.MovieSceneFloatVectorTrackExtensions",
+   "count": 2,
+   "read": 1,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-017",
+     "tools": [
+      {
+       "tool": "SequencerScripting.MovieSceneFloatVectorTrackExtensions.GetNumChannelsUsed",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneFloatVectorTrackExtensions.SetNumChannelsUsed",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 2
+    }
+   ]
+  },
+  {
+   "area": "SequencerScripting.MovieScenePropertyTrackExtensions",
+   "count": 2,
+   "read": 0,
+   "write": 2,
+   "batches": [
+    {
+     "id": "r22-018",
+     "tools": [
+      {
+       "tool": "SequencerScripting.MovieScenePropertyTrackExtensions.SetByteTrackEnum",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieScenePropertyTrackExtensions.SetPropertyNameAndPath",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 2
+    }
+   ]
+  },
+  {
+   "area": "ToolsetRegistry.AgentSkillToolset",
+   "count": 2,
+   "read": 0,
+   "write": 2,
+   "batches": [
+    {
+     "id": "r22-019",
+     "tools": [
+      {
+       "tool": "ToolsetRegistry.AgentSkillToolset.CreateSkill",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ToolsetRegistry.AgentSkillToolset.UpdateSkill",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 2
+    }
+   ]
+  },
+  {
+   "area": "ValkyrieEditor.ValkyrieProjectSize",
+   "count": 2,
+   "read": 0,
+   "write": 2,
+   "batches": [
+    {
+     "id": "r22-020",
+     "tools": [
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectSize.FetchProjectLimits",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectSize.FetchProjectSizeStats",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 2
+    }
+   ]
+  },
+  {
+   "area": "CaptureManagerToolset.CaptureManagerDeviceTools",
+   "count": 3,
+   "read": 1,
+   "write": 2,
+   "batches": [
+    {
+     "id": "r22-021",
+     "tools": [
+      {
+       "tool": "CaptureManagerToolset.CaptureManagerDeviceTools.DiscoverDevices",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CaptureManagerToolset.CaptureManagerDeviceTools.DownloadDeviceTakes",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CaptureManagerToolset.CaptureManagerDeviceTools.ListDeviceTakes",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 3
+    }
+   ]
+  },
+  {
+   "area": "CaptureManagerToolset.CaptureManagerInspectionTools",
+   "count": 3,
+   "read": 1,
+   "write": 2,
+   "batches": [
+    {
+     "id": "r22-022",
+     "tools": [
+      {
+       "tool": "CaptureManagerToolset.CaptureManagerInspectionTools.InspectCapturedTake",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CaptureManagerToolset.CaptureManagerInspectionTools.InspectFootageCapture",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CaptureManagerToolset.CaptureManagerInspectionTools.ReadFootageCaptureFrame",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 3
+    }
+   ]
+  },
+  {
+   "area": "EditorToolset.MaterialToolset",
+   "count": 3,
+   "read": 0,
+   "write": 3,
+   "batches": [
+    {
+     "id": "r22-023",
+     "tools": [
+      {
+       "tool": "EditorToolset.MaterialToolset.DeleteParameterGroup",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "EditorToolset.MaterialToolset.DeleteUnusedExpressions",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "EditorToolset.MaterialToolset.RenameParameterGroup",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 3
+    }
+   ]
+  },
+  {
+   "area": "EditorToolset.PrimitiveToolset",
+   "count": 3,
+   "read": 0,
+   "write": 3,
+   "batches": [
+    {
+     "id": "r22-024",
+     "tools": [
+      {
+       "tool": "EditorToolset.PrimitiveToolset.AddCone",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.PrimitiveToolset.AddCylinder",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.PrimitiveToolset.AddSphere",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 3
+    }
+   ]
+  },
+  {
+   "area": "EmporiumToolset.FabLibraryToolset",
+   "count": 3,
+   "read": 2,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-025",
+     "tools": [
+      {
+       "tool": "EmporiumToolset.FabLibraryToolset.InstallFabListing",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "EmporiumToolset.FabLibraryToolset.SearchFabMyLibrary",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EmporiumToolset.FabLibraryToolset.SearchFabSellers",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 3
+    }
+   ]
+  },
+  {
+   "area": "InsightsToolset.TimingProfilerToolset",
+   "count": 3,
+   "read": 1,
+   "write": 2,
+   "batches": [
+    {
+     "id": "r22-026",
+     "tools": [
+      {
+       "tool": "InsightsToolset.TimingProfilerToolset.CanCapture",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "InsightsToolset.TimingProfilerToolset.StartCapture",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "InsightsToolset.TimingProfilerToolset.StopCapture",
+       "mode": "write",
+       "class": "scratch"
+      }
+     ],
+     "size": 3
+    }
+   ]
+  },
+  {
+   "area": "MeshPartitionEditor.MeshPartitionToolsetSubsystem",
+   "count": 3,
+   "read": 2,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-027",
+     "tools": [
+      {
+       "tool": "MeshPartitionEditor.MeshPartitionToolsetSubsystem.CreateRectangleMeshPartition",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MeshPartitionEditor.MeshPartitionToolsetSubsystem.GetModifiersAffectingBounds",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "MeshPartitionEditor.MeshPartitionToolsetSubsystem.IsModifierPreviewBuildPending",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 3
+    }
+   ]
+  },
+  {
+   "area": "NiagaraToolsets.NiagaraToolset_Component",
+   "count": 3,
+   "read": 1,
+   "write": 2,
+   "batches": [
+    {
+     "id": "r22-028",
+     "tools": [
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_Component.GetVariable",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_Component.SetSystem",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_Component.SetVariable",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 3
+    }
+   ]
+  },
+  {
+   "area": "SemanticSearchToolset.RenderToolset",
+   "count": 3,
+   "read": 0,
+   "write": 3,
+   "batches": [
+    {
+     "id": "r22-029",
+     "tools": [
+      {
+       "tool": "SemanticSearchToolset.RenderToolset.RenderAsset",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "SemanticSearchToolset.RenderToolset.RenderLevelActors",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "SemanticSearchToolset.RenderToolset.RenderLevelPOVs",
+       "mode": "write",
+       "class": "scratch"
+      }
+     ],
+     "size": 3
+    }
+   ]
+  },
+  {
+   "area": "EditorToolset.MaterialInstanceToolset",
+   "count": 4,
+   "read": 0,
+   "write": 4,
+   "batches": [
+    {
+     "id": "r22-030",
+     "tools": [
+      {
+       "tool": "EditorToolset.MaterialInstanceToolset.SetScalarParameter",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.MaterialInstanceToolset.SetStaticSwitchParameter",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.MaterialInstanceToolset.SetTextureParameter",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.MaterialInstanceToolset.SetVectorParameter",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 4
+    }
+   ]
+  },
+  {
+   "area": "MetaHumanAnimatorToolset.MetaHumanAnimatorPerformanceTools",
+   "count": 4,
+   "read": 0,
+   "write": 4,
+   "batches": [
+    {
+     "id": "r22-031",
+     "tools": [
+      {
+       "tool": "MetaHumanAnimatorToolset.MetaHumanAnimatorPerformanceTools.GenerateAnimationFromAudio",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaHumanAnimatorToolset.MetaHumanAnimatorPerformanceTools.GenerateAnimationFromFootage",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaHumanAnimatorToolset.MetaHumanAnimatorPerformanceTools.InspectFootageForPerformance",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaHumanAnimatorToolset.MetaHumanAnimatorPerformanceTools.ProcessPerformance",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 4
+    }
+   ]
+  },
+  {
+   "area": "PCGToolset.PCGToolset",
+   "count": 4,
+   "read": 1,
+   "write": 3,
+   "batches": [
+    {
+     "id": "r22-032",
+     "tools": [
+      {
+       "tool": "PCGToolset.PCGToolset.DisconnectNodePins",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGToolset.PCGToolset.DrawSpline",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGToolset.PCGToolset.GetExecutionSources",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGToolset.PCGToolset.WaitForGraphInstance",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 4
+    }
+   ]
+  },
+  {
+   "area": "SequencerScripting.MovieSceneSectionEasingExtensions",
+   "count": 4,
+   "read": 2,
+   "write": 2,
+   "batches": [
+    {
+     "id": "r22-033",
+     "tools": [
+      {
+       "tool": "SequencerScripting.MovieSceneSectionEasingExtensions.GetEaseInDuration",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionEasingExtensions.GetEaseOutDuration",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionEasingExtensions.SetEaseInDuration",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionEasingExtensions.SetEaseOutDuration",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 4
+    }
+   ]
+  },
+  {
+   "area": "ValkyrieFortniteToolset.PlaysetEditorSubsystem",
+   "count": 4,
+   "read": 3,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-034",
+     "tools": [
+      {
+       "tool": "ValkyrieFortniteToolset.PlaysetEditorSubsystem.FindPlaysetItemsForActorClass",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieFortniteToolset.PlaysetEditorSubsystem.GeneratePlayset",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ValkyrieFortniteToolset.PlaysetEditorSubsystem.GetPlaysetActorCounts",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieFortniteToolset.PlaysetEditorSubsystem.GetPlaysetFingerprint",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 4
+    }
+   ]
+  },
+  {
+   "area": "SequencerScripting.MovieSceneBindingTagExtensions",
+   "count": 5,
+   "read": 2,
+   "write": 3,
+   "batches": [
+    {
+     "id": "r22-035",
+     "tools": [
+      {
+       "tool": "SequencerScripting.MovieSceneBindingTagExtensions.GetAllBindingTags",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneBindingTagExtensions.GetBindingTags",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneBindingTagExtensions.RemoveBindingTag",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneBindingTagExtensions.TagBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneBindingTagExtensions.UntagBinding",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 5
+    }
+   ]
+  },
+  {
+   "area": "SequencerScriptingEditor.SequencerToolsFunctionLibrary",
+   "count": 5,
+   "read": 2,
+   "write": 3,
+   "batches": [
+    {
+     "id": "r22-036",
+     "tools": [
+      {
+       "tool": "SequencerScriptingEditor.SequencerToolsFunctionLibrary.ExportAnimSequence",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScriptingEditor.SequencerToolsFunctionLibrary.GetAnimSequenceLinkFromLevelSequence",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScriptingEditor.SequencerToolsFunctionLibrary.GetLevelSequenceLinkFromAnimSequence",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScriptingEditor.SequencerToolsFunctionLibrary.ImportLevelSequenceFBX",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScriptingEditor.SequencerToolsFunctionLibrary.LinkAnimSequence",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 5
+    }
+   ]
+  },
+  {
+   "area": "SpatialProfilerToolset.ProfilerToolset",
+   "count": 5,
+   "read": 0,
+   "write": 5,
+   "batches": [
+    {
+     "id": "r22-037",
+     "tools": [
+      {
+       "tool": "SpatialProfilerToolset.ProfilerToolset.AcquireSource",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "SpatialProfilerToolset.ProfilerToolset.ClearSamples",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "SpatialProfilerToolset.ProfilerToolset.ReleaseSource",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "SpatialProfilerToolset.ProfilerToolset.RevealMetric",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "SpatialProfilerToolset.ProfilerToolset.StartSampling",
+       "mode": "write",
+       "class": "scratch"
+      }
+     ],
+     "size": 5
+    }
+   ]
+  },
+  {
+   "area": "ValkyrieEditor.ValkyrieRevisionControl",
+   "count": 5,
+   "read": 0,
+   "write": 5,
+   "batches": [
+    {
+     "id": "r22-038",
+     "tools": [
+      {
+       "tool": "ValkyrieEditor.ValkyrieRevisionControl.CheckIn",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieRevisionControl.OpenProjectFromRevisionControl",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieRevisionControl.RecoverProjectFromRevisionControl",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieRevisionControl.SetProjectRevisionControlProvider",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieRevisionControl.SyncToRevision",
+       "mode": "write",
+       "class": "dangerous"
+      }
+     ],
+     "size": 5
+    }
+   ]
+  },
+  {
+   "area": "ValkyrieFortniteToolset.SessionToolset",
+   "count": 5,
+   "read": 0,
+   "write": 5,
+   "batches": [
+    {
+     "id": "r22-039",
+     "tools": [
+      {
+       "tool": "ValkyrieFortniteToolset.SessionToolset.PushChanges",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ValkyrieFortniteToolset.SessionToolset.StartGame",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ValkyrieFortniteToolset.SessionToolset.StartSession",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ValkyrieFortniteToolset.SessionToolset.StopGame",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ValkyrieFortniteToolset.SessionToolset.StopSession",
+       "mode": "write",
+       "class": "dangerous"
+      }
+     ],
+     "size": 5
+    }
+   ]
+  },
+  {
+   "area": "VerseFieldsToolset.VerseFieldsToolset",
+   "count": 5,
+   "read": 0,
+   "write": 5,
+   "batches": [
+    {
+     "id": "r22-040",
+     "tools": [
+      {
+       "tool": "VerseFieldsToolset.VerseFieldsToolset.AddVerseField",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "VerseFieldsToolset.VerseFieldsToolset.BindWidgetPropertyToVerseField",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "VerseFieldsToolset.VerseFieldsToolset.DuplicateVerseField",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "VerseFieldsToolset.VerseFieldsToolset.EditVerseField",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "VerseFieldsToolset.VerseFieldsToolset.RemoveVerseField",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 5
+    }
+   ]
+  },
+  {
+   "area": "VerseTagsEditor.VerseTagsEditorSubsystem",
+   "count": 5,
+   "read": 3,
+   "write": 2,
+   "batches": [
+    {
+     "id": "r22-041",
+     "tools": [
+      {
+       "tool": "VerseTagsEditor.VerseTagsEditorSubsystem.AddActorTags",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "VerseTagsEditor.VerseTagsEditorSubsystem.FindActorsWithTags",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "VerseTagsEditor.VerseTagsEditorSubsystem.GetActorTags",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "VerseTagsEditor.VerseTagsEditorSubsystem.ListTags",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "VerseTagsEditor.VerseTagsEditorSubsystem.RemoveActorTags",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 5
+    }
+   ]
+  },
+  {
+   "area": "CaptureManagerToolset.CaptureManagerIngestTools",
+   "count": 6,
+   "read": 0,
+   "write": 6,
+   "batches": [
+    {
+     "id": "r22-042",
+     "tools": [
+      {
+       "tool": "CaptureManagerToolset.CaptureManagerIngestTools.IngestCalibration",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CaptureManagerToolset.CaptureManagerIngestTools.IngestLiveLinkFace",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CaptureManagerToolset.CaptureManagerIngestTools.IngestMonoVideo",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CaptureManagerToolset.CaptureManagerIngestTools.IngestStereoVideo",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CaptureManagerToolset.CaptureManagerIngestTools.IngestTakeArchive",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CaptureManagerToolset.CaptureManagerIngestTools.ScanForTakes",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 6
+    }
+   ]
+  },
+  {
+   "area": "EditorToolset.EditorAppToolset",
+   "count": 6,
+   "read": 0,
+   "write": 6,
+   "batches": [
+    {
+     "id": "r22-043",
+     "tools": [
+      {
+       "tool": "EditorToolset.EditorAppToolset.CloseEditorForAsset",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "EditorToolset.EditorAppToolset.ExitEditor",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "EditorToolset.EditorAppToolset.SelectAssetEditorObjects",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "EditorToolset.EditorAppToolset.SelectOutlinerFolders",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "EditorToolset.EditorAppToolset.SetContentBrowserPath",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "EditorToolset.EditorAppToolset.SetPivotLocation",
+       "mode": "write",
+       "class": "scratch"
+      }
+     ],
+     "size": 6
+    }
+   ]
+  },
+  {
+   "area": "EditorToolset.SkeletalMeshToolset",
+   "count": 6,
+   "read": 0,
+   "write": 6,
+   "batches": [
+    {
+     "id": "r22-044",
+     "tools": [
+      {
+       "tool": "EditorToolset.SkeletalMeshToolset.AddSocket",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.SkeletalMeshToolset.AssignPhysicsAsset",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.SkeletalMeshToolset.RemoveSocket",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.SkeletalMeshToolset.RenameSocket",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.SkeletalMeshToolset.SetMaterial",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.SkeletalMeshToolset.SetSocketTransform",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 6
+    }
+   ]
+  },
+  {
+   "area": "UMGEditor.UMGDebuggerSubsystem",
+   "count": 6,
+   "read": 2,
+   "write": 4,
+   "batches": [
+    {
+     "id": "r22-045",
+     "tools": [
+      {
+       "tool": "UMGEditor.UMGDebuggerSubsystem.ClearWidgetLifetimeLog",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "UMGEditor.UMGDebuggerSubsystem.GetWidgetLifetimeEvents",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "UMGEditor.UMGDebuggerSubsystem.GetWidgetLifetimeLogStatus",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "UMGEditor.UMGDebuggerSubsystem.ShowWidgetLifetimeLogWindow",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "UMGEditor.UMGDebuggerSubsystem.StartWidgetLifetimeLogging",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "UMGEditor.UMGDebuggerSubsystem.StopWidgetLifetimeLogging",
+       "mode": "write",
+       "class": "scratch"
+      }
+     ],
+     "size": 6
+    }
+   ]
+  },
+  {
+   "area": "ValkyrieEditor.ValkyrieProject",
+   "count": 6,
+   "read": 3,
+   "write": 3,
+   "batches": [
+    {
+     "id": "r22-046",
+     "tools": [
+      {
+       "tool": "ValkyrieEditor.ValkyrieProject.AddReferencedContent",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProject.CancelReferencedContentLoading",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProject.GetInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProject.GetReferencedContent",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProject.GetReferencedContentReferencers",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProject.RemoveReferencedContent",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 6
+    }
+   ]
+  },
+  {
+   "area": "WidgetAnimationToolset.WidgetAnimationToolset",
+   "count": 6,
+   "read": 0,
+   "write": 6,
+   "batches": [
+    {
+     "id": "r22-047",
+     "tools": [
+      {
+       "tool": "WidgetAnimationToolset.WidgetAnimationToolset.AddWidgetToAnimation",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "WidgetAnimationToolset.WidgetAnimationToolset.RemoveWidgetAnimation",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "WidgetAnimationToolset.WidgetAnimationToolset.RemoveWidgetBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "WidgetAnimationToolset.WidgetAnimationToolset.RenameWidgetAnimation",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "WidgetAnimationToolset.WidgetAnimationToolset.SetWidgetAnimationDisplayLabel",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "WidgetAnimationToolset.WidgetAnimationToolset.SetWidgetAnimationLength",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 6
+    }
+   ]
+  },
+  {
+   "area": "geometry_toolset.geometry_ops.GeometryTools",
+   "count": 6,
+   "read": 0,
+   "write": 6,
+   "batches": [
+    {
+     "id": "r22-048",
+     "tools": [
+      {
+       "tool": "geometry_toolset.geometry_ops.GeometryTools.append_box",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "geometry_toolset.geometry_ops.GeometryTools.append_cone",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "geometry_toolset.geometry_ops.GeometryTools.append_cylinder",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "geometry_toolset.geometry_ops.GeometryTools.append_disc",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "geometry_toolset.geometry_ops.GeometryTools.append_sphere",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "geometry_toolset.geometry_ops.GeometryTools.append_torus",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 6
+    }
+   ]
+  },
+  {
+   "area": "EditorToolset.LevelToolset",
+   "count": 7,
+   "read": 0,
+   "write": 7,
+   "batches": [
+    {
+     "id": "r22-049",
+     "tools": [
+      {
+       "tool": "EditorToolset.LevelToolset.CreateLevel",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.LevelToolset.LoadActors",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.LevelToolset.LoadLevel",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.LevelToolset.ReplaceActorsWithAsset",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "EditorToolset.LevelToolset.ReplaceActorsWithClass",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "EditorToolset.LevelToolset.SaveActor",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.LevelToolset.UnloadActors",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 7
+    }
+   ]
+  },
+  {
+   "area": "MetaSoundToolset.MetaSoundAuthoringToolset",
+   "count": 7,
+   "read": 0,
+   "write": 7,
+   "batches": [
+    {
+     "id": "r22-050",
+     "tools": [
+      {
+       "tool": "MetaSoundToolset.MetaSoundAuthoringToolset.AttachBuilderToAsset",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaSoundToolset.MetaSoundAuthoringToolset.BuildToAsset",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaSoundToolset.MetaSoundAuthoringToolset.CommitBuilderToAsset",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaSoundToolset.MetaSoundAuthoringToolset.CreatePatchPresetBuilder",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaSoundToolset.MetaSoundAuthoringToolset.CreateSourcePresetBuilder",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaSoundToolset.MetaSoundAuthoringToolset.DetachBuilderFromAsset",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaSoundToolset.MetaSoundAuthoringToolset.SetDefaults",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 7
+    }
+   ]
+  },
+  {
+   "area": "ValkyrieFortniteToolset.MemoryCalculationToolset",
+   "count": 7,
+   "read": 7,
+   "write": 0,
+   "batches": [
+    {
+     "id": "r22-051",
+     "tools": [
+      {
+       "tool": "ValkyrieFortniteToolset.MemoryCalculationToolset.FindSample",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieFortniteToolset.MemoryCalculationToolset.GetPackageDetails",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieFortniteToolset.MemoryCalculationToolset.GetSummary",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieFortniteToolset.MemoryCalculationToolset.ListPackageGroups",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieFortniteToolset.MemoryCalculationToolset.ListPackages",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieFortniteToolset.MemoryCalculationToolset.ListResults",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieFortniteToolset.MemoryCalculationToolset.ListSamples",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 7
+    }
+   ]
+  },
+  {
+   "area": "CreativeDeviceTools.CreativeDeviceSubsystem",
+   "count": 8,
+   "read": 5,
+   "write": 3,
+   "batches": [
+    {
+     "id": "r22-052",
+     "tools": [
+      {
+       "tool": "CreativeDeviceTools.CreativeDeviceSubsystem.AddEventBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CreativeDeviceTools.CreativeDeviceSubsystem.GetBindingOptions",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CreativeDeviceTools.CreativeDeviceSubsystem.GetClassicDeviceOptionValues",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CreativeDeviceTools.CreativeDeviceSubsystem.ListClassicDeviceOptions",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CreativeDeviceTools.CreativeDeviceSubsystem.ListDeviceAssets",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CreativeDeviceTools.CreativeDeviceSubsystem.ListEventBindings",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CreativeDeviceTools.CreativeDeviceSubsystem.RemoveEventBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CreativeDeviceTools.CreativeDeviceSubsystem.SetClassicDeviceOption",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 8
+    }
+   ]
+  },
+  {
+   "area": "MetaHumanAnimatorToolset.MetaHumanAnimatorIdentityTools",
+   "count": 8,
+   "read": 0,
+   "write": 8,
+   "batches": [
+    {
+     "id": "r22-053",
+     "tools": [
+      {
+       "tool": "MetaHumanAnimatorToolset.MetaHumanAnimatorIdentityTools.AddIdentityTeethPose",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaHumanAnimatorToolset.MetaHumanAnimatorIdentityTools.ConformIdentityFace",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaHumanAnimatorToolset.MetaHumanAnimatorIdentityTools.CreateIdentityFromFootage",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaHumanAnimatorToolset.MetaHumanAnimatorIdentityTools.FitIdentityTeeth",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaHumanAnimatorToolset.MetaHumanAnimatorIdentityTools.GenerateIdentityRig",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaHumanAnimatorToolset.MetaHumanAnimatorIdentityTools.InspectIdentity",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaHumanAnimatorToolset.MetaHumanAnimatorIdentityTools.PrepareIdentityForPerformance",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MetaHumanAnimatorToolset.MetaHumanAnimatorIdentityTools.PromoteAndTrackFrame",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 8
+    }
+   ]
+  },
+  {
+   "area": "RigMapperEditor.RigMapperDefinitionService",
+   "count": 8,
+   "read": 7,
+   "write": 1,
+   "batches": [
+    {
+     "id": "r22-054",
+     "tools": [
+      {
+       "tool": "RigMapperEditor.RigMapperDefinitionService.DescribeDefinition",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperDefinitionService.EvaluateDefinition",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperDefinitionService.GetDocument",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperDefinitionService.ListDefinitions",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperDefinitionService.ListNodes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperDefinitionService.ListRigChannels",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperDefinitionService.ValidateDefinition",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperDefinitionService.ValidateLinkedDefinitions",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 8
+    }
+   ]
+  },
+  {
+   "area": "SequencerScripting.MovieSceneTrackExtensions",
+   "count": 8,
+   "read": 5,
+   "write": 3,
+   "batches": [
+    {
+     "id": "r22-055",
+     "tools": [
+      {
+       "tool": "SequencerScripting.MovieSceneTrackExtensions.AddSection",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneTrackExtensions.GetDisplayName",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneTrackExtensions.GetSectionToKey",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneTrackExtensions.GetSections",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneTrackExtensions.IsDeactivated",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneTrackExtensions.IsRowDeactivated",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneTrackExtensions.RemoveSection",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneTrackExtensions.SetDisplayName",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 8
+    }
+   ]
+  },
+  {
+   "area": "WidgetFinder.WidgetFinderSubsystem",
+   "count": 8,
+   "read": 3,
+   "write": 5,
+   "batches": [
+    {
+     "id": "r22-056",
+     "tools": [
+      {
+       "tool": "WidgetFinder.WidgetFinderSubsystem.ClearHighlight",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "WidgetFinder.WidgetFinderSubsystem.GetQuerySyntax",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "WidgetFinder.WidgetFinderSubsystem.GetServiceStatus",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "WidgetFinder.WidgetFinderSubsystem.Highlight",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "WidgetFinder.WidgetFinderSubsystem.Query",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "WidgetFinder.WidgetFinderSubsystem.StartService",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "WidgetFinder.WidgetFinderSubsystem.StopService",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "WidgetFinder.WidgetFinderSubsystem.WaitForQuery",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 8
+    }
+   ]
+  },
+  {
+   "area": "SequencerScripting.MovieSceneBindingExtensions",
+   "count": 9,
+   "read": 5,
+   "write": 4,
+   "batches": [
+    {
+     "id": "r22-057",
+     "tools": [
+      {
+       "tool": "SequencerScripting.MovieSceneBindingExtensions.AddTrack",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneBindingExtensions.FindTracksByType",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneBindingExtensions.GetChildPossessables",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneBindingExtensions.GetDisplayName",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneBindingExtensions.GetTracks",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneBindingExtensions.IsValid",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneBindingExtensions.Remove",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneBindingExtensions.RemoveTrack",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneBindingExtensions.SetDisplayName",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 9
+    }
+   ]
+  },
+  {
+   "area": "SequencerScripting.MovieSceneConditionExtensions",
+   "count": 9,
+   "read": 3,
+   "write": 6,
+   "batches": [
+    {
+     "id": "r22-058",
+     "tools": [
+      {
+       "tool": "SequencerScripting.MovieSceneConditionExtensions.ClearSectionCondition",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneConditionExtensions.ClearTrackCondition",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneConditionExtensions.ClearTrackRowCondition",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneConditionExtensions.GetSectionCondition",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneConditionExtensions.GetTrackCondition",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneConditionExtensions.GetTrackRowCondition",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneConditionExtensions.SetSectionCondition",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneConditionExtensions.SetTrackCondition",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneConditionExtensions.SetTrackRowCondition",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 9
+    }
+   ]
+  },
+  {
+   "area": "EditorToolset.StaticMeshToolset",
+   "count": 10,
+   "read": 0,
+   "write": 10,
+   "batches": [
+    {
+     "id": "r22-059",
+     "tools": [
+      {
+       "tool": "EditorToolset.StaticMeshToolset.GenerateConvexCollisions",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.StaticMeshToolset.GenerateLods",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.StaticMeshToolset.RemoveCollisions",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.StaticMeshToolset.RemoveLods",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.StaticMeshToolset.SetCollisionComplexity",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.StaticMeshToolset.SetLodThresholds",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.StaticMeshToolset.SetMaterial",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.StaticMeshToolset.SetNaniteEnabled",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.StaticMeshToolset.SetQualityLevelMinLod",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EditorToolset.StaticMeshToolset.SetQualityLevelMinLodDefault",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 10
+    }
+   ]
+  },
+  {
+   "area": "RigMapperEditor.RigMapperAssetService",
+   "count": 10,
+   "read": 1,
+   "write": 9,
+   "batches": [
+    {
+     "id": "r22-060",
+     "tools": [
+      {
+       "tool": "RigMapperEditor.RigMapperAssetService.CloseDefinition",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAssetService.CreateDefinition",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAssetService.DeleteDefinition",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAssetService.DuplicateDefinition",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAssetService.GetContentBrowserSelection",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAssetService.OpenDefinition",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAssetService.OpenDefinitionAtPath",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAssetService.OpenPosePairs",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAssetService.ResolveSyncConflict",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAssetService.SaveDefinition",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 10
+    }
+   ]
+  },
+  {
+   "area": "SceneCaptureToolset.SceneCaptureToolset",
+   "count": 10,
+   "read": 3,
+   "write": 7,
+   "batches": [
+    {
+     "id": "r22-061",
+     "tools": [
+      {
+       "tool": "SceneCaptureToolset.SceneCaptureToolset.Capture",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "SceneCaptureToolset.SceneCaptureToolset.CaptureActiveEditorView",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "SceneCaptureToolset.SceneCaptureToolset.CaptureEditorViewport",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SceneCaptureToolset.SceneCaptureToolset.CaptureGameViewport",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "SceneCaptureToolset.SceneCaptureToolset.ListEditorViewports",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SceneCaptureToolset.SceneCaptureToolset.ListViewportRecordings",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SceneCaptureToolset.SceneCaptureToolset.ListViews",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SceneCaptureToolset.SceneCaptureToolset.RecordViewport",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SceneCaptureToolset.SceneCaptureToolset.StartViewportRecording",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "SceneCaptureToolset.SceneCaptureToolset.StopViewportRecording",
+       "mode": "write",
+       "class": "scratch"
+      }
+     ],
+     "size": 10
+    }
+   ]
+  },
+  {
+   "area": "BYOKGenericProvider.BYOKAuthoringLibrary",
+   "count": 12,
+   "read": 7,
+   "write": 5,
+   "batches": [
+    {
+     "id": "r22-062",
+     "tools": [
+      {
+       "tool": "BYOKGenericProvider.BYOKAuthoringLibrary.GetGuide",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "BYOKGenericProvider.BYOKAuthoringLibrary.GetInstallResult",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "BYOKGenericProvider.BYOKAuthoringLibrary.GetPreset",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "BYOKGenericProvider.BYOKAuthoringLibrary.GetSchema",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "BYOKGenericProvider.BYOKAuthoringLibrary.GetTestResult",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "BYOKGenericProvider.BYOKAuthoringLibrary.Install",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "BYOKGenericProvider.BYOKAuthoringLibrary.ListProviders",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "BYOKGenericProvider.BYOKAuthoringLibrary.OpenSettings",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "BYOKGenericProvider.BYOKAuthoringLibrary.RecordFixture",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "BYOKGenericProvider.BYOKAuthoringLibrary.StartLiveTest",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "BYOKGenericProvider.BYOKAuthoringLibrary.Test",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "BYOKGenericProvider.BYOKAuthoringLibrary.Validate",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 12
+    }
+   ]
+  },
+  {
+   "area": "PhysicsToolsets.PhysicsAssetToolset",
+   "count": 12,
+   "read": 0,
+   "write": 12,
+   "batches": [
+    {
+     "id": "r22-063",
+     "tools": [
+      {
+       "tool": "PhysicsToolsets.PhysicsAssetToolset.AddBody",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PhysicsToolsets.PhysicsAssetToolset.AddConstraint",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PhysicsToolsets.PhysicsAssetToolset.CreateFromMesh",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PhysicsToolsets.PhysicsAssetToolset.RemoveBody",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PhysicsToolsets.PhysicsAssetToolset.RemoveConstraint",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PhysicsToolsets.PhysicsAssetToolset.RemoveShape",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PhysicsToolsets.PhysicsAssetToolset.SetBodyMassScale",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PhysicsToolsets.PhysicsAssetToolset.SetBodyPhysicsMode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PhysicsToolsets.PhysicsAssetToolset.SetBox",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PhysicsToolsets.PhysicsAssetToolset.SetCapsule",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PhysicsToolsets.PhysicsAssetToolset.SetConstraintLimits",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PhysicsToolsets.PhysicsAssetToolset.SetSphere",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 12
+    }
+   ]
+  },
+  {
+   "area": "CanvasToolset.CanvasToolset",
+   "count": 13,
+   "read": 8,
+   "write": 5,
+   "batches": [
+    {
+     "id": "r22-064",
+     "tools": [
+      {
+       "tool": "CanvasToolset.CanvasToolset.CreateCanvas",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasToolset.DescribeItem",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasToolset.ExportGraph",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasToolset.GetArtifactMetadata",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasToolset.GetCanvasId",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasToolset.GetItemImage",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasToolset.GetItemResult",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasToolset.GetProvenanceLog",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasToolset.GetProvenanceRecord",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasToolset.ListBackends",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasToolset.PromoteResult",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasToolset.Run",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasToolset.SetArtifactMetadata",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 13
+    }
+   ]
+  },
+  {
+   "area": "SequencerScripting.MovieSceneFolderExtensions",
+   "count": 13,
+   "read": 5,
+   "write": 8,
+   "batches": [
+    {
+     "id": "r22-065",
+     "tools": [
+      {
+       "tool": "SequencerScripting.MovieSceneFolderExtensions.AddChildFolder",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneFolderExtensions.AddChildObjectBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneFolderExtensions.AddChildTrack",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneFolderExtensions.GetChildFolders",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneFolderExtensions.GetChildObjectBindings",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneFolderExtensions.GetChildTracks",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneFolderExtensions.GetFolderColor",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneFolderExtensions.GetFolderName",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneFolderExtensions.RemoveChildFolder",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneFolderExtensions.RemoveChildObjectBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneFolderExtensions.RemoveChildTrack",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneFolderExtensions.SetFolderColor",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneFolderExtensions.SetFolderName",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 13
+    }
+   ]
+  },
+  {
+   "area": "SolarisEditor.VerseSourceEditorSubsystem",
+   "count": 14,
+   "read": 7,
+   "write": 7,
+   "batches": [
+    {
+     "id": "r22-066",
+     "tools": [
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.BuildAll",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.Copy",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.CreateDirectory",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.Delete",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.FileTree",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.GetLastBuildDiagnostics",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.GetProjectInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.GetWorkspaceFolders",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.ListFiles",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.Move",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.ReadFile",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.Replace",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.SearchFiles",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SolarisEditor.VerseSourceEditorSubsystem.WriteFile",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 14
+    }
+   ]
+  },
+  {
+   "area": "ValkyrieEditor.ValkyrieProjectManager",
+   "count": 14,
+   "read": 10,
+   "write": 4,
+   "batches": [
+    {
+     "id": "r22-067",
+     "tools": [
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.CloseProject",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.CreateProject",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.GetAllProjects",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.GetMainOpenedProject",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.GetPreferredProjectFileExtension",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.GetProject",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.GetVerseDomain",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.IsClosingProject",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.IsCreatingProject",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.IsOpeningProject",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.ListOpenedProjects",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.OpenProject",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.ReloadProject",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ValkyrieEditor.ValkyrieProjectManager.ValidateProjectVersePath",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 14
+    }
+   ]
+  },
+  {
+   "area": "MVVMToolset.MVVMToolset",
+   "count": 16,
+   "read": 1,
+   "write": 15,
+   "batches": [
+    {
+     "id": "r22-068",
+     "tools": [
+      {
+       "tool": "MVVMToolset.MVVMToolset.AddViewCondition",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.AddViewModelProperty",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.AddViewModelToWidget",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.ClearConversionFunctionArgumentPath",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.CreateViewBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.CreateViewEventBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.FixupMVVMData",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.GetWidgetViewConfig",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.RemoveViewCondition",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.RemoveWidgetViewBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.SetBindingMode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.SetConversionFunctionArgumentLiteral",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.SetEventBindingArgumentLiteral",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.SetViewConditionOperation",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.SetWidgetViewBindingEnabled",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "MVVMToolset.MVVMToolset.SetWidgetViewConfig",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 16
+    }
+   ]
+  },
+  {
+   "area": "NiagaraToolsets.NiagaraToolset_System",
+   "count": 17,
+   "read": 0,
+   "write": 17,
+   "batches": [
+    {
+     "id": "r22-069",
+     "tools": [
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.AddEmitter",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.AddModule",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.AddRenderer",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.AddSetParameterEntry",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.AddSetParametersModule",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.AddUserVariables",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.ApplyStackIssueFix",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.RemoveEmitter",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.RemoveModule",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.RemoveRenderer",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.RemoveSetParameterEntry",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.RemoveUserVariables",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.SetEmitterData",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.SetModuleEnabled",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.SetRendererData",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.SetStackInputData",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "NiagaraToolsets.NiagaraToolset_System.SetSystemData",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 17
+    }
+   ]
+  },
+  {
+   "area": "CanvasToolset.CanvasCardToolset",
+   "count": 18,
+   "read": 7,
+   "write": 11,
+   "batches": [
+    {
+     "id": "r22-070",
+     "tools": [
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.AddCard",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.AddCardsFromAssets",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.AddCardsFromTextFiles",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.ApplyCardAction",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.ChainCards",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.GetCardImages",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.GetCardSchema",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.GetSelectedCards",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.IsRestricted",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.ListCardActions",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.ListCardTypes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.ListCards",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.RefineCard",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.RemoveCard",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.RunCard",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.SaveCardToContent",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.SetCardInput",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "CanvasToolset.CanvasCardToolset.SetCardSetting",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 18
+    }
+   ]
+  },
+  {
+   "area": "DoodleEditor.DoodleScriptSubsystem",
+   "count": 19,
+   "read": 7,
+   "write": 12,
+   "batches": [
+    {
+     "id": "r22-071",
+     "tools": [
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.AddArrow",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.AddEllipse",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.AddFreeLine",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.AddLasso",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.AddLine",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.AddRectangle",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.AddTriangle",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.ClearScene",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.GetDebugCanvasScene",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.GetLevelEditorScene",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.GetObjectsUnderPrimitives",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.GetSceneInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.GetScenes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.IsDebugCanvasOpen",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.IsLevelEditorOverlayOpen",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.MovePrimitives",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.OpenDebugCanvas",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.OpenLevelEditorOverlay",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "DoodleEditor.DoodleScriptSubsystem.RemovePrimitives",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 19
+    }
+   ]
+  },
+  {
+   "area": "UMGEditor.WidgetBlueprintEditorSubsystem",
+   "count": 20,
+   "read": 6,
+   "write": 14,
+   "batches": [
+    {
+     "id": "r22-072",
+     "tools": [
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.AddUIComponent",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.CompileWidgetBlueprint",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.CreateAndAddWidget",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.CreateWidgetBlueprint",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.GetContainerWidgetNavigationDoc",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.GetNamedSlots",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.GetWidgetClassInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.GetWidgets",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.ListWidgetBlueprints",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.ListWidgetClasses",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.MoveUIComponent",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.MoveWidget",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.RemoveUIComponent",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.RemoveWidget",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.RenameWidget",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.ReplaceWidgetWithChild",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.ReplaceWidgetWithNamedSlot",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.ReplaceWidgetWithTemplate",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.SetNamedSlotContent",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "UMGEditor.WidgetBlueprintEditorSubsystem.WrapWidgets",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 20
+    }
+   ]
+  },
+  {
+   "area": "RigMapperEditor.RigMapperGraphService",
+   "count": 27,
+   "read": 4,
+   "write": 23,
+   "batches": [
+    {
+     "id": "r22-073",
+     "tools": [
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.AddComment",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.AddNode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.ApplyPatchBatch",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.ClearFocus",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.Connect",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.Disconnect",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.FocusNode",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.GetFocusState",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.GetPreviewState",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.GetSelectedNodes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.LayoutNodes",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.ListComments",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.RefreshPreview",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.RemoveComment",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.RemoveNode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.RenameNode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.SelectNodes",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.SetMathOp",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.SetNodePosition",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.SetPreviewAnimation",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.SetPreviewIsolate",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.SetPreviewIsolateValue",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.SetPreviewPlaying",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.SetPreviewPosition",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.SetSdkKeys",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.SetWeightedSum",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperGraphService.UpdateComment",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 27
+    }
+   ]
+  },
+  {
+   "area": "EntityEditor.SceneGraphEditorSubsystem",
+   "count": 28,
+   "read": 15,
+   "write": 13,
+   "batches": [
+    {
+     "id": "r22-074",
+     "tools": [
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.AddComponent",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.ApplyPrefabEdits",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.BreakPrefabInstance",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.CreateEntity",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.CreatePrefab",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.CreatePrefabFromEntities",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.DeleteEntity",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.DescribeArchetypeChain",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.DescribeArchetypeGraph",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.DescribePrefab",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.DescribePrefabPackingContext",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.DescribeWorld",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.GetComponents",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.GetEntityBounds",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.GetEntityTransform",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.GetPrefab",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.GetPrefabForEntity",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.GetPrefabOverrides",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.ListComponentClasses",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.ListEntities",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.ListEntityClasses",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.ListPrefabs",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.RemoveComponent",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.RenameEntity",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.ReparentEntity",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.ReplaceEntity",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.ResetPrefabInstance",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "EntityEditor.SceneGraphEditorSubsystem.SetEntityTransform",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 28
+    }
+   ]
+  },
+  {
+   "area": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary",
+   "count": 32,
+   "read": 19,
+   "write": 13,
+   "batches": [
+    {
+     "id": "r22-075",
+     "tools": [
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.CreateLevelSequence",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.EmptySelection",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetCurrentLevelSequence",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetDirectlySelectedFolders",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetFocusedLevelSequence",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetGlobalPosition",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetLoopMode",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetPlaybackSpeed",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetSelectedBindings",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetSelectedChannels",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetSelectedFolders",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetSelectedSections",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetSelectedTracks",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetSelectionRangeEnd",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetSelectionRangeStart",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetSubSequenceHierarchy",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetTrackFilterNames",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.IsCameraCutLockedToViewport",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.IsLevelSequenceLocked",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.IsPlaying",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.IsTrackFilterActive",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.SelectBindings",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.SelectChannels",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.SelectFolders",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.SelectSections",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.SelectTracks",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.SetLockLevelSequence",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.SetLoopMode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.SetPlaybackSpeed",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.SetSelectionRangeEnd",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.SetSelectionRangeStart",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.SetTrackFilterActive",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 32
+    }
+   ]
+  },
+  {
+   "area": "RigMapperEditor.RigMapperAuthoringSubsystem",
+   "count": 34,
+   "read": 5,
+   "write": 29,
+   "batches": [
+    {
+     "id": "r22-076",
+     "tools": [
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.AddExample",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.ClearRigDraftFields",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.CloseSession",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.CommitProposal",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.ConfigureRigs",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.ConfigureRigsFromDrafts",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.FreezeAnimationFrame",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.GetProposal",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.GetSession",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.ListChannels",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.ListSessions",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.LoadSession",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.OpenSession",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.RecallExample",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.RemoveExample",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.RenameExample",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.ResetPose",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.ResolveRigSetup",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.RevertNeutralToRest",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.ReviewProposal",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.SampleAnimationFrame",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.SaveSession",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.SetChannelValues",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.SetChannelsIncluded",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.SetCurrentPoseAsNeutral",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.SetMappingLabel",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.SetMixerWeights",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.SetRigDraft",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.SetRule",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.StartNewExample",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.StartNewMappingGroup",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.SuggestChannelMatches",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.SuggestChannelMatchesWithConfig",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "RigMapperEditor.RigMapperAuthoringSubsystem.UpdateExample",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 34
+    }
+   ]
+  },
+  {
+   "area": "SequencerScripting.MovieSceneSequenceExtensions",
+   "count": 38,
+   "read": 21,
+   "write": 17,
+   "batches": [
+    {
+     "id": "r22-077",
+     "tools": [
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.AddMarkedFrameRangeToSequence",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.AddRootFolderToSequence",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.AddTrack",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.DeleteMarkedFrame",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.DeleteMarkedFrames",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.FindBindingByName",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.FindBindingByTag",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.FindBindingsByTag",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.FindMarkedFrameByLabel",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetBindingID",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetBindings",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetClockSource",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetDisplayRate",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetEvaluationType",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetMarkedFramesFromSequence",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetPlaybackEnd",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetPlaybackStart",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetPortableBindingID",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetRootFoldersInSequence",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetTickResolution",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetTracks",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetViewRangeEnd",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetViewRangeStart",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetWorkRangeEnd",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.GetWorkRangeStart",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.IsPlaybackRangeLocked",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.RemoveRootFolderFromSequence",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.RemoveTrack",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.SetClockSource",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.SetDisplayRate",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.SetEvaluationType",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.SetPlaybackEnd",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.SetPlaybackRange",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.SetPlaybackRangeLocked",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.SetPlaybackStart",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.SetTickResolution",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.SetViewRange",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSequenceExtensions.SetWorkRange",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 38
+    }
+   ]
+  },
+  {
+   "area": "PCGEditor.PCGEditorSubsystem",
+   "count": 43,
+   "read": 14,
+   "write": 29,
+   "batches": [
+    {
+     "id": "r22-078",
+     "tools": [
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.AddCommentBox",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.AddNode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.AddSubgraphNode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.CancelExecution",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.CollapseNodesToSubgraph",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.ConnectNodePins",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.CreateGraph",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.DeleteEmbeddedSubgraph",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.DisconnectNodePins",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.DrawSpline",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.ExecuteGraphInstance",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.ExecuteTransientGraphAsync",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.GetExecutionSources",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.GetGraphDescription",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.GetGraphInstanceParams",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.GetGraphSchema",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.GetGraphStructure",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.GetNativeNodeSchema",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.GetNodeDataView",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.GetNodeInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.IsGraphAutomaticRegenerationPaused",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.ListAvailableSubgraphs",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.ListEmbeddedSubgraphs",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.ListGraphInstances",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.ListNativeNodes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.RemoveCommentBox",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.RemoveGraphParams",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.RemoveNode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.RenameEmbeddedSubgraph",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.RepositionNode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.ResetGraphInstanceParams",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.SaveDataAsAsset",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.SetGraphAutomaticRegenerationPaused",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.SetGraphDescription",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.SetGraphInstanceParams",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.SetGraphParams",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.SetNodeComment",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.SpawnGraphInstance",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.TryAddEdge",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.UpdateCommentBox",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 40
+    },
+    {
+     "id": "r22-079",
+     "tools": [
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.UpdateNode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.ValidateEdge",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "PCGEditor.PCGEditorSubsystem.WaitForGraphInstance",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 3
+    }
+   ]
+  },
+  {
+   "area": "SequencerScripting.MovieSceneSectionExtensions",
+   "count": 45,
+   "read": 21,
+   "write": 24,
+   "batches": [
+    {
+     "id": "r22-080",
+     "tools": [
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.AddBoolKey",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.AddDoubleKey",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.AddFloatKey",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.AddIntegerKey",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.AddStringKey",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.EvaluateChannelKeys",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetBlendType",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetChannelKeys",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetChannelKeysByIndex",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetChannelNames",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetCompletionMode",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetDoubleDefault",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetDoubleKeyValue",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetEndFrame",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetFloatDefault",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetFloatKeyValue",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetKeyTime",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetKeys",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetNumericChannels",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetPostRollFrames",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetPreRollFrames",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetSectionRowIndex",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.GetStartFrame",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.HasDefault",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.HasEndFrame",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.HasStartFrame",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.IsDeactivated",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.RemoveChannelKeyAtFrame",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.RemoveDefault",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.RemoveKey",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetBlendType",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetCameraCutBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetCompletionMode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetDoubleDefault",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetDoubleKeyValue",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetEndFrameBounded",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetFloatDefault",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetFloatKeyValue",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetKeyTime",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetPostRollFrames",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 40
+    },
+    {
+     "id": "r22-081",
+     "tools": [
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetPreRollFrames",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetRange",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetSectionRowIndex",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetSkeletalAnimation",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "SequencerScripting.MovieSceneSectionExtensions.SetStartFrameBounded",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 5
+    }
+   ]
+  },
+  {
+   "area": "DataflowEditor.DataflowScriptingSubsystem",
+   "count": 47,
+   "read": 9,
+   "write": 38,
+   "batches": [
+    {
+     "id": "r22-082",
+     "tools": [
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.AddComment",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.AddGraph",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.AddGraphBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.AddLink",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.AddLinkWithNewPin",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.AddNode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.AddNodePins",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.AddVariable",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.ClearPreviewVariable",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.ClearVariableOverride",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.CreateAssetWithDataflow",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.CreateDataflow",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.ExecuteNodeFunction",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.GetDataflowFromAsset",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.GetDataflowInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.GetDataflowInstanceInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.GetGraphInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.GetNodeInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.GetNodeTypeInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.ListDataflowAssetClasses",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.ListDataflowTemplates",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.ListNodeTypes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.RemoveAllLinks",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.RemoveGraph",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.RemoveGraphBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.RemoveLink",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.RemoveNodePins",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.RemoveNodes",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.RemoveVariable",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.RenameGraph",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.RenameGraphBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.RenameNode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.RenameVariable",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetComment",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetCommentStyle",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetDataflowFromTemplate",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetDataflowTerminal",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetGraphBindingDataType",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetGraphForEach",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetNodePosition",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 40
+    },
+    {
+     "id": "r22-083",
+     "tools": [
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetNodeProperties",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetPinType",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetPreviewBlueprint",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetPreviewVariable",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetVariableDataType",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetVariableDefaultValue",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "DataflowEditor.DataflowScriptingSubsystem.SetVariableOverride",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 7
+    }
+   ]
+  },
+  {
+   "area": "OptimusScripting.DeformerGraphScriptingSubsystem",
+   "count": 62,
+   "read": 8,
+   "write": 54,
+   "batches": [
+    {
+     "id": "r22-084",
+     "tools": [
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.AddComment",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.AddComponentBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.AddGraph",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.AddGraphBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.AddKernel",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.AddKernelBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.AddKernelInputGroup",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.AddLink",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.AddLinkWithNewPin",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.AddLoopBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.AddNode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.AddResource",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.AddVariable",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.Compile",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.ConvertSubGraphToFunction",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.CreateDeformer",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.GetDeformerInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.GetGraphInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.GetKernelInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.GetLoopInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.GetNodeInfo",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.ListComponentSources",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.ListDataTypes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.ListNodeTypes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RemoveAllLinks",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RemoveComponentBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RemoveGraph",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RemoveGraphBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RemoveKernelBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RemoveKernelInputGroup",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RemoveLink",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RemoveLoopBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RemoveNodes",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RemoveResource",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RemoveVariable",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RenameBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RenameComponentBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RenameGraph",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RenameKernelInputGroup",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RenameResource",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 40
+    },
+    {
+     "id": "r22-085",
+     "tools": [
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.RenameVariable",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetBindingDataDomain",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetBindingDataType",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetComment",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetComponentBindingSource",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetDataInterfaceSetting",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetFunctionSettings",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetKernelAdditionalSources",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetKernelBindingOptions",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetKernelExecutionDomain",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetKernelGroupSize",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetKernelName",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetKernelSource",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetLoopCount",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetNodePosition",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetPinValue",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetPreviewMesh",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetResourceComponentBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetResourceDataDomain",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetResourceDataType",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetVariableDataType",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "OptimusScripting.DeformerGraphScriptingSubsystem.SetVariableDefaultValue",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 22
+    }
+   ]
+  },
+  {
+   "area": "LevelSequenceEditor.LevelSequenceEditorSubsystem",
+   "count": 71,
+   "read": 23,
+   "write": 48,
+   "batches": [
+    {
+     "id": "r22-086",
+     "tools": [
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.AddActors",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.AddActorsByName",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.AddActorsToBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.BakeTransformWithSettings",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.CloseCurveEditor",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.CloseLevelSequenceAsync",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.ConvertToCustomBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.CopyBindingsToText",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.CopyFoldersToText",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.CopySectionsToText",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.CopyTracksToText",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.CreateCameraBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.EmptyCurveEditorSelection",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.ExpandAllOutlinerNodes",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.FixActorReferences",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.FocusLevelSequenceAsync",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.FocusParentSequenceAsync",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.ForceUpdateAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetBoundObjectsForBinding",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetCurveEditorChannelsWithSelectedKeys",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetCurveEditorSelectedKeys",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetCustomBindingObjects",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetCustomBindingType",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetCustomBindingsOfType",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetDeactivatedNodes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetLockedNodes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetMutedNodes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetNodeLabel",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetOutlinerChildren",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetOutlinerNodes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetOutlinerPaths",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetOutlinerSelection",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetOutlinerTree",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetPinnedNodes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetPreviewLanguage",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetSectionsForNodes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.GetSoloedNodes",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.IsCurveEditorOpen",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.IsCurveShown",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.IsNodeExpanded",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 40
+    },
+    {
+     "id": "r22-087",
+     "tools": [
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.IsNodeExpandedByPath",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.OpenCurveEditor",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.OpenLevelSequenceAsync",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.PasteBindingsFromText",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.PasteFoldersFromText",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.PasteSectionsFromText",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.PasteTracksFromText",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.PauseAsync",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.PlayAsync",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.PlayToFrameAsync",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.RebindComponent",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.RefreshCurrentLevelSequenceAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.RemoveActorsFromBinding",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.RemoveAllBindings",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.RemoveInvalidBindings",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.ReplaceBindingWithActors",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.RestorePreAnimatedStateAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.SelectCurveEditorKeys",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.SetLockCameraCutToViewportAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.SetNodeDeactivated",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.SetNodeExpanded",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.SetNodeLocked",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.SetNodeMuted",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.SetNodePinned",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.SetNodeSolo",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.SetNodesExpandedByPath",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.SetOutlinerSelection",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.SetPlayheadFrameAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.SetPreviewLanguage",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.ShowCurve",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "LevelSequenceEditor.LevelSequenceEditorSubsystem.WaitForEvaluationAsync",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 31
+    }
+   ]
+  },
+  {
+   "area": "ControlRigEditor.ControlRigSequencerEditorLibrary",
+   "count": 228,
+   "read": 64,
+   "write": 164,
+   "batches": [
+    {
+     "id": "r22-088",
+     "tools": [
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.AddAnimLayerFromSelection",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.AddAutoBake",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.AddAutoBakeWithAnimSequences",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.AddConstraint",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.AddConstraintBetween",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.AddControlRigAvailableSpace",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.AddMirroredControlsToSelection",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.AddSelectedToAnimLayer",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.AddSelectionToSelectionSet",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.AdjustmentBlendAnimLayer",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BakeConstraint",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BakeConstraintsWithSettings",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BakeConstraintsWithSettingsAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BakeControlRigSpace",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BakeControlRigSpaceAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BakeKeys",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BakeTimeWarp",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BakeToControlRigFromReference",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BakeToControlRigFromReferenceAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BatchGetControlTransforms",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BatchGetControlTransformsAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BatchSetControlTransforms",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BlendControlRigPoseAsset",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.BlendValuesOnSelected",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ClearControlRigRotationOrderOverride",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ClearSelection",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ClosePoseLibraryTab",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.CollapseControlRigAnimLayers",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.CollapseControlRigAnimLayersWithSettings",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.CollapseControlRigAnimLayersWithSettingsAsync",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.Compensate",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.CompensateAll",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ControlRigCopyVectorParameterCurvesToTransform",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.CreateAnimLayersFromSelectedTracks",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.CreateControlRigPoseAsset",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.CreateMirroredSelectionSet",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.CreateSelectionSetFromSelection",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.DeleteAllSelectionSets",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.DeleteAnimLayer",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.DeleteConstraintKey",
+       "mode": "write",
+       "class": "dangerous"
+      }
+     ],
+     "size": 40
+    },
+    {
+     "id": "r22-089",
+     "tools": [
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.DeleteControlRigControlKeys",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.DeleteControlRigSpace",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.DeleteLinkedAnimSequence",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.DeleteLinkedAnimTrack",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.DeleteSelectionSet",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.DeleteTimeWarp",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.DuplicateAnimLayer",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ExportAnimSequenceFromSequencer",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ExportAnimSequenceFromSequencerAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ExportSelectionSetsToJson",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ExtractAnimLayer",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.FindControlRigTracks",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.FindOrCreateControlRigComponentTrack",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.FindOrCreateControlRigTrackFromReference",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.FrameSelection",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetActorWorldTransform",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetActorWorldTransforms",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetActorWorldTransformsAsync",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetAnimLayerIndex",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetAnimLayerProperties",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetAnimLayers",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetAnimationModeSettings",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetConstraintKeys",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetConstraintsForHandle",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetConstraintsForObject",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlRigAvailableSpaces",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlRigControls",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlRigControlsVisible",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlRigOverrides",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlRigPoseAssetControls",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlRigPriorityOrder",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlRigRotationOrder",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlRigSectionTransformMask",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlRigSpaceKeys",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlRigWorldTransform",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlRigWorldTransforms",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlRigWorldTransformsAsync",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlRigs",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlValues",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlValuesAsync",
+       "mode": "read",
+       "class": "read"
+      }
+     ],
+     "size": 40
+    },
+    {
+     "id": "r22-090",
+     "tools": [
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetControlsMask",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetDefaultParentKey",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetFKControlRigActiveControls",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetFKControlRigApplyMode",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLinkedAnimSequences",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLinkedAnimTrack",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigBool",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigBools",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigEulerTransform",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigEulerTransforms",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigFloat",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigFloats",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigInt",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigInts",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigPosition",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigPositions",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigRotator",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigRotators",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigScale",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigScales",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigTransform",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigTransformNoScale",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigTransformNoScales",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigTransforms",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigVector2D",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetLocalControlRigVector2Ds",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetOrCreateLinkedAnimTrack",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetSelectedControlRigControls",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetSelectionSetActors",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetSelectionSetInfos",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetSelectionSets",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetSkeletalMeshComponentWorldTransform",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetSkeletalMeshComponentWorldTransforms",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetSkeletalMeshComponentWorldTransformsAsync",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetSpaceChannel",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetVisibleControlRigs",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.GetWorldSpaceReferenceKey",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.HasControlRigPoseInClipboard",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.HideAllControls",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ImportFBXToControlRigTrack",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 40
+    },
+    {
+     "id": "r22-091",
+     "tools": [
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ImportFBXToControlRigTrackAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ImportSelectionSetsFromJson",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.InvertInputPose",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.IsAnimationModeToolOpen",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.IsFKControlRig",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.IsLayeredControlRig",
+       "mode": "read",
+       "class": "read"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.IsolateLinkedAnimTrack",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.IsolateLinkedAnimTracksForAllBindings",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.KeyControlRigSectionWeight",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.KeyControlRigSectionZeroValue",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.KeyControls",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.KeyControlsAtFrames",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.KeySelectionSet",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.LoadAnimSequenceIntoControlRigSectionWithRange",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.LoadAnimSequenceIntoControlRigSectionWithRangeAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.MakeControlRigReference",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.MergeAnimLayersWithSettings",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.MergeAnimLayersWithSettingsAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.MirrorSelectedControls",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.MirrorUnselectedControls",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.MoveConstraintKey",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.MoveControlRigSpace",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.OpenPoseLibraryTab",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.PasteControlRigPoseAsset",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.PasteControlRigPoseFromClipboard",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.RebakeLinkedAnimSequences",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.RebakeLinkedAnimSequencesAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.RecreateControlRigWithNewSettings",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.RemoveConstraint",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.RemoveControlRigAvailableSpace",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.RemoveControlRigOverride",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.RemoveSelectedFromAnimLayer",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.RemoveSelectionFromSelectionSet",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.RenameControlRigControlChannels",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.RenameControlRigPoseAssetControl",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ReorderAnimLayers",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ReplaceControlRig",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ReplaceControlRigFromReference",
+       "mode": "write",
+       "class": "dangerous"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ResetControlRigControlsToDefault",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SaveControlRigPoseToClipboard",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 40
+    },
+    {
+     "id": "r22-092",
+     "tools": [
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SelectAllControlRigControls",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SelectAnimLayerObjects",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SelectAnimLayerWeightChannel",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SelectControlRigControls",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SelectControlRigPoseAssetControls",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SelectControlRigPoseClipboardControls",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SelectMirroredControls",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SelectSelectionSet",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetActorWorldTransform",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetActorWorldTransforms",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetActorWorldTransformsAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetAnimLayerKey",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetAnimLayerPassthroughKey",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetAnimLayerProperties",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetAnimationModeSettings",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetAnimationModeToolOpen",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetConstraintActiveKey",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetControlRigApplyMode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetControlRigAvailableSpacesOrder",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetControlRigControlsVisible",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetControlRigLayeredMode",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetControlRigOverride",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetControlRigPriorityOrder",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetControlRigRotationOrderOverride",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetControlRigSectionTransformMask",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetControlRigSpace",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetControlRigWorldTransform",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetControlRigWorldTransforms",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetControlsMask",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetFKControlRigControlsActive",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLinkedAnimSequenceSettings",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigBool",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigBools",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigEulerTransform",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigEulerTransforms",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigFloat",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigFloats",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigInt",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigInts",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigPosition",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 40
+    },
+    {
+     "id": "r22-093",
+     "tools": [
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigPositions",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigRotator",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigRotators",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigScale",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigScales",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigTransform",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigTransformNoScale",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigTransformNoScales",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigTransforms",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigVector2D",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetLocalControlRigVector2Ds",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetSelectionSetActorActive",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetSelectionSetProperties",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetSelectionSetVisibility",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SetSelectionSetsUseViewportSelection",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ShowAllControls",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ShowAllSelectionSetActorControls",
+       "mode": "write",
+       "class": "scratch"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SmartReduceSection",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SnapControlRig",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SnapControlRigAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SpaceCompensate",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.SpaceCompensateAll",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.TransformControlsAboutPivot",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.TransformControlsAboutPivotAsync",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.TweenControlRig",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.UnlinkAnimSequence",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.UpdateControlRigPoseAsset",
+       "mode": "write",
+       "class": "write"
+      },
+      {
+       "tool": "ControlRigEditor.ControlRigSequencerEditorLibrary.ZeroTransforms",
+       "mode": "write",
+       "class": "write"
+      }
+     ],
+     "size": 28
+    }
+   ]
+  }
+ ]
+}
