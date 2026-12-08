@@ -81,8 +81,9 @@ One design system for every page: colour means status (green done, amber your tu
 
 Also: **Stats** (time and tokens), **Score** (the game against its plan, criterion by criterion), **News** (what changed in the kit) and **Fab** (is the product package ready).
 
-## What's new (v1.108 - v1.124.66)
+## What's new (v1.108 - v1.124.67)
 
+- **v1.124.67**: `exit` closes the console server and the pipeline guardian, and the Stop hook error after a kit update is gone.
 - **v1.124.66**: the release checks pass on GitHub: a hung test no longer crashes the runner, the Windows-only reset-lab test skips elsewhere.
 
 - **v1.124.61**: security fixes in the router: header values can no longer split a response, the transcript shrinking reads the text in one pass, the Origin check refuses a trailing newline.

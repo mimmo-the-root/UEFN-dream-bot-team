@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.67": {
+   "title": "Exit closes the console and the pipeline, answers sync is back",
+   "features": 0,
+   "fixes": 3,
+   "other": 1,
+   "headlines": [
+    "`exit` now closes what the session started",
+    "No more \"Stop hook reported a problem\" after an update",
+    "Console pages update again",
+    "Running projects get it too"
+   ]
+  },
   "1.124.66": {
    "title": "Pipeline steps no longer fail and requeue the task, no stray console windows",
    "features": 0,

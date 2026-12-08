@@ -6,6 +6,7 @@
   python Claude/hooks/telemetry_run.py resolve --start ISO --end ISO     # prints the model found, writes nothing
   python Claude/hooks/telemetry_run.py event --kind owner_intervention|blocked_window|context_loss [--detail X] [--who X] [--at ISO] [--out PATH]
   python Claude/hooks/telemetry_run.py count-events [--events PATH]      # prints counts, writes nothing
+  python Claude/hooks/telemetry_run.py sync-answers [--answers PATH] [--events PATH] [--state PATH]
 
 `record` is the relay path: one row per finished Cod, OpenCode or background-agent command, not only
 when a Claude Code subagent stops. Malformed runs.jsonl lines are never fatal: they are ignored when
@@ -17,7 +18,7 @@ provider/model, the router's own ledger) for the run's time window; if no bucket
 The router has no alias table: every Claude alias is routed to whatever the chain picks, so the ledger is the map.
 Append-only: the file is only ever opened with 'a'. New rows carry "src":"telemetry_run" (old rows do not); the test
 checks only those. Row format: Claude/plan/telemetry/README.md."""
-import json, os, sys, time, urllib.request
+import hashlib, json, os, re, sys, time, urllib.request
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,6 +26,10 @@ PROJECT = os.path.abspath(os.path.join(HERE, "..", ".."))
 RUNS = os.path.join(PROJECT, "Claude", "plan", "telemetry", "runs.jsonl")
 EVENTS = os.path.join(PROJECT, "Claude", "plan", "telemetry", "events.jsonl")
 EVENT_TYPES = ("owner_intervention", "blocked_window", "context_loss")
+EVENT_ALIASES = {"owner_answer": "owner_intervention", "blocking_window": "blocked_window",
+                 "limit_busy": "blocked_window", "session_compact": "context_loss"}
+ANSWERS = os.path.join(PROJECT, "Claude", "plan", "ANSWERS.md")
+ANSWERS_STATE = os.path.join(PROJECT, "Claude", "plan", "telemetry", "answers-sync.json")
 ROUTER_HOME = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
 ROUTER_PORT = int(os.environ.get("DREAM_ROUTER_PORT", "8787"))
 SRC = "telemetry_run"
@@ -192,10 +197,55 @@ def event_counts(path=None):
             row = json.loads(line)
         except ValueError:
             continue
+        if not isinstance(row, dict):
+            continue
         kind = row.get("event")
+        kind = EVENT_ALIASES.get(kind, kind)
         if kind in counts:
             counts[kind] += 1
     return counts
+
+
+def answer_keys(path=None):
+    path = path or ANSWERS
+    keys = []
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return keys
+    for line in lines:
+        text = line.strip()
+        if re.match(r"^\d{4}-\d{2}-\d{2}.*\|", text) or text.startswith(">>>"):
+            keys.append(hashlib.sha1(text.encode("utf-8")).hexdigest())
+    return keys
+
+
+def _load_json(path, fallback):
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else fallback
+    except (OSError, ValueError):
+        return fallback
+
+
+def sync_answers(answers_path=None, events_path=None, state_path=None):
+    answers_path = answers_path or ANSWERS
+    events_path = events_path or EVENTS
+    state_path = state_path or ANSWERS_STATE
+    keys = answer_keys(answers_path)
+    state = _load_json(state_path, {})
+    seen = state.get("keys") if isinstance(state.get("keys"), list) else []
+    seen_set = set(str(item) for item in seen)
+    fresh = [key for key in keys if key not in seen_set]
+    for key in fresh:
+        append_event(event_row("owner_intervention", "new answer in ANSWERS.md", "owner"), events_path)
+    os.makedirs(os.path.dirname(os.path.abspath(state_path)), exist_ok=True)
+    with open(state_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"keys": keys}, f, ensure_ascii=False)
+        f.write("\n")
+    return len(fresh)
 
 
 def _arg(argv, name, default=None):
@@ -203,7 +253,7 @@ def _arg(argv, name, default=None):
 
 
 def main(argv):
-    if not argv or argv[0] not in ("add", "record", "resolve", "event", "count-events"):
+    if not argv or argv[0] not in ("add", "record", "resolve", "event", "count-events", "sync-answers"):
         print(__doc__)
         return 2
     if argv[0] == "event":
@@ -218,6 +268,10 @@ def main(argv):
         return 0
     if argv[0] == "count-events":
         print(json.dumps(event_counts(_arg(argv, "--events"))))
+        return 0
+    if argv[0] == "sync-answers":
+        print(json.dumps({"new_answers": sync_answers(_arg(argv, "--answers"), _arg(argv, "--events"),
+                                                       _arg(argv, "--state"))}, ensure_ascii=False))
         return 0
     t0, t1 = _ts(_arg(argv, "--start")), _ts(_arg(argv, "--end"))
     if argv[0] == "resolve":

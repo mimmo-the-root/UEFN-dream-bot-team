@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.124.67 — Exit closes the console and the pipeline, answers sync is back
+
+- [fix] **`exit` now closes what the session started.** The console server and the pipeline guardian of the project are stopped. The Dream Router is shared, so it stops only when no other Cod or OpenCode session is running; the Claude desktop app is no longer counted. Debug log: create `Claude/logs/shutdown-debug.on`, then read `Claude/logs/shutdown.log`.
+- [fix] **No more "Stop hook reported a problem" after an update.** `telemetry_run.py sync-answers` is part of the kit again and the template calls it on Stop, so a sync no longer removes it.
+- [fix] **Console pages update again.** A project whose pages carried a higher revision number than the kit's kept the old pages and showed an old version. All pages are now at revision 61; the replaced files are saved in `Claude/logs/kit-backup`.
+- [other] **Running projects get it too.** Run `update-my-profile.cmd`, then open Cod once.
+
 ## v1.124.66 — Pipeline steps no longer fail and requeue the task, no stray console windows
 
 - [fix] **Pipeline steps no longer fail at once.** The guardian started `dc_auto` without the lab folder and `brain_hot_update` with a `--lab` flag it does not accept, so both ended with rc=2 every cycle. After two cycles the guardian called it a stall and put the running task back in the queue. Now `dc_auto` runs only when the Director's Cut proposal exists and gets the lab, `brain_hot_update` gets no `--lab` (and `brain_hot.py` ignores it from older guardians), and a failing optional step can no longer count as a stall.

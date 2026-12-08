@@ -1,47 +1,60 @@
 # Claude/hooks/agent-console-shutdown.ps1
 #
-# SessionEnd hook: when the owner ends the session (types exit or /exit, logs out, or the session just ends),
-# stop the Agent Console server so it does not stay alive in the background.
-# It does NOT stop on /clear or a resume (the session continues), and it only stops a server that
-# answers /whoami with THIS project's folder, so a console serving another project is left alone.
-#
-# MUST NEVER fail loudly: every error is swallowed, script always exits 0.
+# SessionEnd hook: on exit, stop every background service the session start launched.
+# Console server and pipeline guardian are stopped for THIS project only; the Dream Router
+# (shared by all projects) is stopped only when no other CLI session is running.
+# Does nothing on /clear, resume or compact. Never fails loudly: always exits 0.
+# Debug log: create Claude/logs/shutdown-debug.on, then read Claude/logs/shutdown.log.
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "SilentlyContinue"
 try {
     $projectDir = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Get-Location).Path }
+    $projectDir = $projectDir.Replace('/', '\').TrimEnd('\')
+    $logs = Join-Path $projectDir "Claude\logs"
+    $debug = Test-Path (Join-Path $logs "shutdown-debug.on")
+    function Log([string]$m) {
+        if ($debug) { Add-Content -LiteralPath (Join-Path $logs "shutdown.log") -Value ("{0} {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss.fff"), $m) }
+    }
+
     $payload = $null
-    try { $payload = [Console]::In.ReadToEnd() | ConvertFrom-Json -ErrorAction Stop } catch {}
+    try { $payload = [Console]::In.ReadToEnd() | ConvertFrom-Json } catch {}
     $reason = if ($payload -and $payload.reason) { [string]$payload.reason } else { "other" }
+    Log "hook started, reason=$reason project=$projectDir"
     if ($reason -in @("clear", "resume", "compact")) { exit 0 }
 
-    # v1.124.15: stop the Dream Router only when this is the LAST Claude Code session on the PC. Another Cod session
-    # (or a second window) may still be talking to it: stopping it left that session with "Connection refused".
-    try {
-        $claudes = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
-            $_.Name -match '^claude(\.exe)?$' -or ($_.Name -match '^node(\.exe)?$' -and $_.CommandLine -match 'claude-code|@anthropic-ai')
-        })
-        if ($claudes.Count -le 1) {
-            Invoke-WebRequest -Uri "http://127.0.0.1:8787/router/quit" -Method Post -Headers @{ "X-Router-Action" = "1" } -Body '{"stop_all": true}' -ContentType "application/json" -TimeoutSec 2 -UseBasicParsing | Out-Null
+    # One process snapshot: Get-CimInstance is slow and the exit budget is short.
+    $all = @(Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine })
+    $here = [regex]::Escape($projectDir + '\')
+
+    function Stop-Matching([string]$label, $list) {
+        foreach ($p in @($list)) {
+            if (-not $p) { continue }
+            & taskkill.exe /PID $p.ProcessId /T /F 2>&1 | Out-Null
+            Log "$label pid=$($p.ProcessId) taskkill=$LASTEXITCODE"
         }
-    } catch {}
-
-    $port = 8765
-    $thisProject = $projectDir.TrimEnd('\', '/')
-    $mine = $false
-    try {
-        $resp = Invoke-WebRequest -Uri "http://127.0.0.1:$port/whoami" -TimeoutSec 2 -UseBasicParsing
-        $served = ([string](($resp.Content | ConvertFrom-Json).project)).TrimEnd('\', '/')
-        $mine = ($served -eq $thisProject)
-    } catch { exit 0 }   # nothing answers: nothing to stop
-    if (-not $mine) { exit 0 }
-
-    # The server is a PowerShell HttpListener (port owner = PID 4 System): find it by its command line.
-    $servers = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'agent-console-server' -and $_.ProcessId -ne $PID })
-    foreach ($srv in $servers) {
-        Stop-Process -Id $srv.ProcessId -Force -ErrorAction SilentlyContinue
     }
+
+    # Pipeline guardian first, so it cannot start anything again.
+    Stop-Matching "pipeline-guardian" ($all | Where-Object {
+        $_.CommandLine -match 'pipeline_guardian\.py' -and $_.CommandLine -match 'supervise' -and $_.CommandLine.Replace('/', '\') -match $here })
+    Stop-Matching "console-server" ($all | Where-Object {
+        $_.CommandLine -match 'agent-console-server\.(py|ps1)' -and $_.CommandLine.Replace('/', '\') -match $here })
+
+    # CLI sessions only: the Claude desktop app is also called claude.exe and must not be counted.
+    $sessions = @($all | Where-Object {
+        ($_.Name -match '^(claude|opencode)(\.exe)?$' -or ($_.Name -match '^node(\.exe)?$' -and $_.CommandLine -match 'claude-code|@anthropic-ai|opencode')) -and
+        $_.ExecutablePath -notmatch 'AnthropicClaude|WindowsApps' -and
+        $_.CommandLine -notmatch '--type=' })
+    foreach ($s in $sessions) { Log "session pid=$($s.ProcessId) name=$($s.Name) path=$($s.ExecutablePath)" }
+
+    if ($sessions.Count -le 1) {
+        Stop-Matching "router-guardian" ($all | Where-Object { $_.CommandLine -match 'dream_router\.py' -and $_.CommandLine -match 'supervise' })
+        Stop-Matching "router" ($all | Where-Object { $_.CommandLine -match 'dream_router\.py' -and $_.CommandLine -notmatch 'supervise' })
+    } else {
+        Log "router left running: $($sessions.Count) CLI sessions"
+    }
+    Log "hook finished"
 } catch {
-    # Swallow everything - see the header comment above.
+    if ($debug) { Add-Content -LiteralPath (Join-Path $logs "shutdown.log") -Value "error: $($_.Exception.Message)" }
 }
 exit 0
