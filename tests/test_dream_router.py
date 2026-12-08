@@ -597,3 +597,20 @@ rows = [json.loads(ln) for ln in open(calls_log, encoding="utf-8") if ln.strip()
 assert rows[-1]["track"] == "cmd-323" and rows[-1]["model"] != "?", rows[-1]
 router.shutdown(); fake.shutdown()
 print("ok dream_router")
+
+
+# T-712: _split_tool_prefix has no regex; same result as the old pattern, and linear on very long input
+import random as _random
+import re as _re
+_old = _re.compile(r"\s*(\w+)\s*[:(]\s*")
+_rnd = _random.Random(712)
+for _ in range(5000):
+    _t = "".join(_rnd.choice(["a", "B", " ", "	", ":", "(", ")", "_", "1", "x"]) for _ in range(_rnd.randint(0, 12)))
+    _m = _old.match(_t)
+    assert dr._split_tool_prefix(_t) == ((_m.group(1), _t[_m.end():]) if _m else None), _t
+assert dr._split_tool_prefix("Read: a/b") == ("Read", "a/b") and dr._split_tool_prefix("Bash(ls)") == ("Bash", "ls)") and dr._split_tool_prefix("ls -la") is None
+_t0 = time.time()
+for _long in ("a" * 300000 + " " * 300000, " " * 600000 + "x", "a" * 600000 + ":" + " " * 300000, "(" * 600000):
+    dr._safe_pure(_long)
+assert time.time() - _t0 < 5, "very long input is slow (not linear)"
+print("ok  _split_tool_prefix: same as the old regex, linear on 600000 characters")

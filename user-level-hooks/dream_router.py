@@ -1440,6 +1440,28 @@ def _safe_path(tok):
     return bool(t) and not (t[0] in "/~\\$`" or re.match(r"[A-Za-z]:", t) or ".." in t or "$(" in t or "`" in t)
 
 
+def _split_tool_prefix(text):
+    """'Name: rest' or 'Name(rest' -> (Name, rest), else None. String methods only, no regex (T-712: CodeQL polynomial regex, alert 82);
+    same prefix as the old regex (optional spaces, word characters, optional spaces, ':' or '(', optional spaces), in one linear pass."""
+    i, n = 0, len(text)
+    while i < n and text[i].isspace():
+        i += 1
+    j = i
+    while j < n and (text[j].isalnum() or text[j] == "_"):
+        j += 1
+    if j == i:
+        return None
+    k = j
+    while k < n and text[k].isspace():
+        k += 1
+    if k >= n or text[k] not in ":(":
+        return None
+    k += 1
+    while k < n and text[k].isspace():
+        k += 1
+    return text[i:j], text[k:]
+
+
 def _safe_pure(action_text):
     """Deterministic allowlist (T-082), no LLM. Returns (block, reason). Unknown = block."""
     text = (action_text or "").strip()
@@ -1447,12 +1469,11 @@ def _safe_pure(action_text):
         return True, "empty action"
     if SAFE_DENY_RX.search(text):
         return True, "touches credentials or settings"
-    m = re.match(r"\s*(\w+)\s*[:(]\s*", text)  # 1.124.63: prefix only; the rest is cut by hand (the old one-regex form was polynomial on long input)
-    if m:
-        rest = text[m.end():].rstrip()
+    pre = _split_tool_prefix(text)
+    if pre:
+        tool, rest = pre[0].lower(), pre[1].rstrip()
         if rest.endswith(")"):
             rest = rest[:-1]
-        tool = m.group(1).lower()
     else:
         tool, rest = "bash", text
     if tool in SAFE_FILE_TOOLS:

@@ -22,9 +22,13 @@ checks.append(("the duplicate counts strip above the cards is gone (owner 2026-1
 checks.append(("count dots inside text lines have no pulsing ring (it deformed)", ".md-md .md-dot::after" in text))
 rev = re.search(r"<!-- kit-console-rev: (\d+) -->", text)
 checks.append(("kit-console-rev >= 11", rev is not None and int(rev.group(1)) >= 11))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from html_scripts import inline_scripts  # noqa: E402
 node = shutil.which("node")
 if node:
-    for index, js in enumerate(re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", text, re.S)):
+    scripts = inline_scripts(text)
+    checks.append(("inline scripts checked (12 before)", len(scripts) >= 12))
+    for index, js in enumerate(scripts):
         with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as fh:
             fh.write(js)
         try:

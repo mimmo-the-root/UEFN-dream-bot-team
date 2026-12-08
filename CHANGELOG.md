@@ -4,6 +4,7 @@
 
 - [fix] **The Tasks page is right while Cod works.** A new script, `relay_claim.py`, claims a package mechanically: it moves to running/, gets a live lease, HEARTBEAT is written and its roadmap task goes In progress; each step updates the percent and note, and the end sets Done or Blocked and moves the package to done/. `/relay` calls it and refuses a package that was not claimed.
 - [fix] **The automatic pipeline starts stopped after a restart, in existing projects too.** At session start, if no pipeline guardian of the project is alive, `ensure-pipeline.ps1` writes `Claude/STOP` and does not launch it; the console shows Stopped and Start runs it for the session. A guardian that is already alive is left alone, `Claude/relay/STOP` is never touched (so `/relay` keeps working) and Exit still closes the pipeline.
+- [fix] **Code scanning alerts closed.** The router reads the `name:` / `name(` prefix with string methods instead of a regex (same result, linear on very long input), and the four console page tests read inline scripts with `html.parser` through one shared helper (`tests/html_scripts.py`), skipping scripts with a src, with a check that the number of scripts checked does not drop. The fake secrets in `test_debug_bundle.py` are on purpose and unchanged.
 - [other] **Tests with fake files** for the claim, the lease, HEARTBEAT, the roadmap row and the page count (`tests/test_relay_claim.py`).
 
 ## v1.124.68 — What's new without the game jam card, parked files list retries

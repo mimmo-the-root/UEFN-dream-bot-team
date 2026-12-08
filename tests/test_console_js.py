@@ -7,10 +7,14 @@ node = shutil.which("node")
 if not node:
     print("ok console_js (skipped: node not installed)")
     sys.exit(0)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from html_scripts import inline_scripts  # noqa: E402
 bad = []
+checked = 0
 for page in sorted(glob.glob(os.path.join(ROOT, "project-template", "Claude", "hooks", "agent-console*.html"))):
     html = open(page, encoding="utf-8").read()
-    for i, js in enumerate(re.findall(r"<script>(.*?)</script[^>]*>", html, re.S)):
+    for i, js in enumerate(inline_scripts(html)):
+        checked += 1
         with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
             f.write(js)
         r = subprocess.run([node, "--check", f.name], capture_output=True, text=True)
@@ -18,4 +22,5 @@ for page in sorted(glob.glob(os.path.join(ROOT, "project-template", "Claude", "h
         if r.returncode:
             bad.append("%s script %d: %s" % (os.path.basename(page), i, (r.stderr.strip().splitlines() or ["?"])[-1]))
 assert not bad, "\n".join(bad)
-print("ok console_js")
+assert checked >= 119, "only %d scripts were checked (was 119)" % checked
+print("ok console_js (%d scripts)" % checked)

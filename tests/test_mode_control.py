@@ -9,6 +9,9 @@ node = shutil.which("node")
 if not node:
     print("test_mode_control: skipped (node not found)")
     sys.exit(0)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from html_scripts import inline_scripts  # noqa: E402
+checked_scripts = [0]
 pages = sorted(glob.glob(os.path.join(HOOKS, "agent-console*.html")))
 assert len(pages) == 9, len(pages)
 blocks = set()
@@ -26,9 +29,11 @@ for p in pages:
         assert 'data-v="free"' in html and 'data-v="paid"' in html and 'data-v="mixed"' in html and 'data-v="safe"' in html, "models buttons"
         assert 'data-v="plan"' not in html.split('id="def"')[1].split("</div>")[0]
     # every inline script must still parse
-    for i, sc in enumerate(re.findall(r"<script>(.*?)</script>", html, re.S)):
+    for i, sc in enumerate(inline_scripts(html)):
+        checked_scripts[0] += 1
         r = subprocess.run([node, "--check", "-"], input=sc, capture_output=True, text=True, encoding="utf-8")
         assert r.returncode == 0, "%s script %d: %s" % (os.path.basename(p), i, r.stderr[:300])
+assert checked_scripts[0] >= 119, "only %d scripts were checked (was 119)" % checked_scripts[0]
 assert len(blocks) == 1, "the mode block differs between pages"
 code = "var window={};\n" + blocks.pop() + """
 var out={};
