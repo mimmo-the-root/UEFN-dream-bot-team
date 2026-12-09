@@ -1023,8 +1023,12 @@
           "refPath": ""
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "read",
+      "dropped_args": [
+        "section",
+        "channelName"
+      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
@@ -1034,7 +1038,8 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
       ],
       "id": "w2-032",
       "needs_fixture": [
@@ -1567,8 +1572,11 @@
         },
         "rowName": ""
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "read",
+      "dropped_args": [
+        "channel"
+      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
@@ -1578,7 +1586,8 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "float_section = section of a float track in a lab Level Sequence; channel = GetNumericChannels entry (channelType Float)"
       ],
       "id": "w2-048",
       "needs_fixture": [
@@ -5670,16 +5679,20 @@
       "alias": "PCGToolset/GetNodeInfo",
       "args": {
         "node": {
-          "refPath": "{pcg_graph}:DefaultInputNode"
+          "refPath": ""
         }
       },
       "arguments": {
         "node": {
-          "refPath": "{pcg_graph}:DefaultInputNode"
+          "refPath": ""
         }
       },
-      "arguments_source": "recipes.json (recorded arguments)",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "read",
+      "dropped_args": [
+        "deformer",
+        "nodePath"
+      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
@@ -5688,12 +5701,17 @@
         "F6 effects",
         "F1 scratch level",
         "/root_ai_lab/_MCPTest",
-        "pcg_graph = a PCG graph asset path"
+        "deformer = a Deformer Graph asset created in the lab (OptimusScripting/CreateDeformer {assetPath})",
+        "node added with AddKernel / AddNode (LoopTerminal/Entry for GetLoopInfo)"
       ],
       "id": "w2-166",
+      "needs_fixture": [
+        "node"
+      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "PCGToolset/GetNodeInfo",
+      "status": "NEEDS_FIXTURE",
       "tool": "PCGToolset.PCGToolset.GetNodeInfo",
       "toolset": "PCGToolset.PCGToolset",
       "writes": false
@@ -7382,15 +7400,15 @@
       "alias": "ValkyrieToolset/GetPrefab",
       "args": {
         "prefab": {
-          "refPath": ""
+          "refPath": "{prefab}"
         }
       },
       "arguments": {
         "prefab": {
-          "refPath": ""
+          "refPath": "{prefab}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -7398,16 +7416,13 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "one entity and one component"
+        "one entity and one component",
+        "prefab = a Verse prefab created in the lab (EntityEditor/CreatePrefab {folderPath, assetName})"
       ],
       "id": "w2-229",
-      "needs_fixture": [
-        "prefab"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "ValkyrieToolset/GetPrefab",
-      "status": "NEEDS_FIXTURE",
       "tool": "ValkyrieToolset.PrefabToolset.GetPrefab",
       "toolset": "ValkyrieToolset.PrefabToolset",
       "writes": false

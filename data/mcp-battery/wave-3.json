@@ -7745,8 +7745,13 @@
         "nativeNodeType": "",
         "nodeName": ""
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "write",
+      "dropped_args": [
+        "deformer",
+        "graphPath",
+        "position"
+      ],
       "expected_shape": {
         "error_free": true,
         "read_back_matches_staged_fixture": true,
@@ -7755,7 +7760,8 @@
       "fixture_needs": [
         "F6 effects",
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "deformer = a Deformer Graph asset created in the lab (OptimusScripting/CreateDeformer {assetPath})"
       ],
       "id": "w3-164",
       "needs_fixture": [
@@ -7768,9 +7774,9 @@
       "staged_fixture_first": true,
       "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "delete the scratch deformer asset",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F6 effects, F1 scratch level, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F6 effects, F1 scratch level, /root_ai_lab/_MCPTest, deformer = a Deformer Graph asset created in the lab (OptimusScripting/CreateDeformer {assetPath})",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "PCGToolset.PCGToolset.AddNode",
@@ -11158,14 +11164,14 @@
     {
       "alias": "ValkyrieToolset/CreatePrefab",
       "args": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "{name}",
+        "folderPath": "{lab_mount}/McpScratch"
       },
       "arguments": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "{name}",
+        "folderPath": "{lab_mount}/McpScratch"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -11174,7 +11180,8 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "one entity and one component"
+        "one entity and one component",
+        "lab_mount"
       ],
       "id": "w3-241",
       "not_run": false,
@@ -11183,9 +11190,9 @@
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "AssetToolset/Delete {path: lab scratch asset or folder}; the editor may show a confirm dialog for a folder: delete single assets",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, one entity and one component",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, one entity and one component, lab_mount",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "ValkyrieToolset.PrefabToolset.CreatePrefab",

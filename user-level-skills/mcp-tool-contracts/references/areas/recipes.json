@@ -8023,5 +8023,1076 @@
     "writes": false,
     "cleanup": "",
     "status": "tool-ok"
+  },
+  "LevelSequenceEditor/CreateLevelSequence": {
+    "args": {
+      "packagePath": "{lab_mount}/McpScratch",
+      "assetName": "{name}"
+    },
+    "needs": [
+      "lab_mount = /<guid>/root_ai_lab"
+    ],
+    "writes": true,
+    "cleanup": "AssetToolset/Delete {path: lab scratch asset or folder}; the editor may show a confirm dialog for a folder: delete single assets",
+    "status": "tool-ok"
+  },
+  "CanvasToolset/CreateCanvas": {
+    "args": {
+      "name": "{name}",
+      "path": "{lab_mount}/McpScratch"
+    },
+    "needs": [
+      "lab_mount"
+    ],
+    "writes": true,
+    "cleanup": "AssetToolset/Delete {path: lab scratch asset or folder}; the editor may show a confirm dialog for a folder: delete single assets",
+    "status": "tool-ok"
+  },
+  "OptimusScripting/CreateDeformer": {
+    "args": {
+      "assetPath": "{lab_mount}/McpScratch/{name}"
+    },
+    "needs": [
+      "lab_mount"
+    ],
+    "writes": true,
+    "cleanup": "AssetToolset/Delete {path: lab scratch asset or folder}; the editor may show a confirm dialog for a folder: delete single assets",
+    "status": "tool-ok"
+  },
+  "EntityEditor/CreatePrefab": {
+    "args": {
+      "folderPath": "{lab_mount}/McpScratch",
+      "assetName": "{name}"
+    },
+    "needs": [
+      "lab_mount"
+    ],
+    "writes": true,
+    "cleanup": "AssetToolset/Delete {path: lab scratch asset or folder}; the editor may show a confirm dialog for a folder: delete single assets",
+    "status": "tool-ok"
+  },
+  "OptimusScripting/GetDeformerInfo": {
+    "args": {
+      "deformer": {
+        "refPath": "{deformer}"
+      }
+    },
+    "needs": [
+      "deformer = a Deformer Graph asset created in the lab (OptimusScripting/CreateDeformer {assetPath})"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "OptimusScripting/ListNodeTypes": {
+    "args": {
+      "deformer": {
+        "refPath": "{deformer}"
+      },
+      "filter": "Kernel"
+    },
+    "needs": [
+      "deformer = a Deformer Graph asset created in the lab (OptimusScripting/CreateDeformer {assetPath})"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "OptimusScripting/GetGraphInfo": {
+    "args": {
+      "deformer": {
+        "refPath": "{deformer}"
+      },
+      "graphPath": "UpdateGraph"
+    },
+    "needs": [
+      "deformer = a Deformer Graph asset created in the lab (OptimusScripting/CreateDeformer {assetPath})"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "OptimusScripting/AddKernel": {
+    "args": {
+      "deformer": {
+        "refPath": "{deformer}"
+      },
+      "graphPath": "UpdateGraph",
+      "kernelName": "{kernel_name}",
+      "executionDomain": "Vertex",
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "needs": [
+      "deformer = a Deformer Graph asset created in the lab (OptimusScripting/CreateDeformer {assetPath})"
+    ],
+    "writes": true,
+    "cleanup": "delete the scratch deformer asset",
+    "status": "tool-ok"
+  },
+  "OptimusScripting/AddNode": {
+    "args": {
+      "deformer": {
+        "refPath": "{deformer}"
+      },
+      "graphPath": "UpdateGraph",
+      "nodeType": "LoopTerminal/Entry",
+      "position": {
+        "x": 100,
+        "y": 0
+      }
+    },
+    "needs": [
+      "deformer = a Deformer Graph asset created in the lab (OptimusScripting/CreateDeformer {assetPath})"
+    ],
+    "writes": true,
+    "cleanup": "delete the scratch deformer asset",
+    "status": "tool-ok"
+  },
+  "OptimusScripting/GetKernelInfo": {
+    "args": {
+      "deformer": {
+        "refPath": "{deformer}"
+      },
+      "nodePath": "UpdateGraph/OptimusNode_CustomComputeKernel"
+    },
+    "needs": [
+      "deformer = a Deformer Graph asset created in the lab (OptimusScripting/CreateDeformer {assetPath})",
+      "node added with AddKernel / AddNode (LoopTerminal/Entry for GetLoopInfo)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "OptimusScripting/GetNodeInfo": {
+    "args": {
+      "deformer": {
+        "refPath": "{deformer}"
+      },
+      "nodePath": "UpdateGraph/OptimusNode_CustomComputeKernel"
+    },
+    "needs": [
+      "deformer = a Deformer Graph asset created in the lab (OptimusScripting/CreateDeformer {assetPath})",
+      "node added with AddKernel / AddNode (LoopTerminal/Entry for GetLoopInfo)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "OptimusScripting/GetLoopInfo": {
+    "args": {
+      "deformer": {
+        "refPath": "{deformer}"
+      },
+      "nodePath": "UpdateGraph/OptimusNode_LoopTerminal_Entry"
+    },
+    "needs": [
+      "deformer = a Deformer Graph asset created in the lab (OptimusScripting/CreateDeformer {assetPath})",
+      "node added with AddKernel / AddNode (LoopTerminal/Entry for GetLoopInfo)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/DescribePrefab": {
+    "args": {
+      "prefab": {
+        "refPath": "{prefab}"
+      }
+    },
+    "needs": [
+      "prefab = a Verse prefab created in the lab (EntityEditor/CreatePrefab {folderPath, assetName})"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/DescribePrefabPackingContext": {
+    "args": {
+      "prefab": {
+        "refPath": "{prefab}"
+      }
+    },
+    "needs": [
+      "prefab = a Verse prefab created in the lab (EntityEditor/CreatePrefab {folderPath, assetName})"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/GetPrefab": {
+    "args": {
+      "prefab": {
+        "refPath": "{prefab}"
+      }
+    },
+    "needs": [
+      "prefab = a Verse prefab created in the lab (EntityEditor/CreatePrefab {folderPath, assetName})"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CanvasToolset/GetCanvasId": {
+    "args": {
+      "canvasPath": "{canvas}"
+    },
+    "needs": [
+      "canvas = a Canvas asset created in the lab (CanvasToolset/CreateCanvas {name, path})"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CanvasToolset/ListCards": {
+    "args": {
+      "canvasPath": "{canvas}"
+    },
+    "needs": [
+      "canvas = a Canvas asset created in the lab (CanvasToolset/CreateCanvas {name, path})"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CanvasToolset/GetSelectedCards": {
+    "args": {
+      "canvasPath": "{canvas}"
+    },
+    "needs": [
+      "canvas = a Canvas asset created in the lab (CanvasToolset/CreateCanvas {name, path})"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CanvasToolset/IsRestricted": {
+    "args": {
+      "canvasPath": "{canvas}"
+    },
+    "needs": [
+      "canvas = a Canvas asset created in the lab (CanvasToolset/CreateCanvas {name, path})"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CanvasToolset/ListCardActions": {
+    "args": {
+      "canvasPath": "{canvas}",
+      "cardGuids": [
+        "{card_guid}"
+      ]
+    },
+    "needs": [
+      "canvas = a Canvas asset created in the lab (CanvasToolset/CreateCanvas {name, path})",
+      "card_guid = guid from CanvasToolset/AddCard (ok:<guid>) or ListCards"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CanvasToolset/AddCard": {
+    "args": {
+      "canvasPath": "{canvas}",
+      "cardType": "Text",
+      "frameGuid": "",
+      "x": 0,
+      "y": 0
+    },
+    "needs": [
+      "canvas = a Canvas asset created in the lab (CanvasToolset/CreateCanvas {name, path})"
+    ],
+    "writes": true,
+    "cleanup": "delete the scratch canvas asset",
+    "status": "tool-ok"
+  },
+  "CanvasToolset/DescribeItem": {
+    "args": {
+      "canvasPath": "{canvas}",
+      "guid": "{card_guid}"
+    },
+    "needs": [
+      "canvas = a Canvas asset created in the lab (CanvasToolset/CreateCanvas {name, path})",
+      "card_guid = guid from CanvasToolset/AddCard (ok:<guid>) or ListCards"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok",
+    "note": "answers {error: run it first} until the card has run"
+  },
+  "CanvasToolset/GetItemResult": {
+    "args": {
+      "canvasPath": "{canvas}",
+      "guid": "{card_guid}"
+    },
+    "needs": [
+      "canvas = a Canvas asset created in the lab (CanvasToolset/CreateCanvas {name, path})",
+      "card_guid = guid from CanvasToolset/AddCard (ok:<guid>) or ListCards"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok",
+    "note": "answers {error: run it first} until the card has run"
+  },
+  "CanvasToolset/GetArtifactMetadata": {
+    "args": {
+      "canvasPath": "{canvas}",
+      "artifactId": "{card_guid}",
+      "key": "k"
+    },
+    "needs": [
+      "canvas = a Canvas asset created in the lab (CanvasToolset/CreateCanvas {name, path})",
+      "card_guid = guid from CanvasToolset/AddCard (ok:<guid>) or ListCards"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok",
+    "note": "answers {error: no artifact} for an unrun card"
+  },
+  "CanvasToolset/GetProvenanceLog": {
+    "args": {
+      "canvasPath": "{canvas}",
+      "artifactId": "{card_guid}",
+      "runId": ""
+    },
+    "needs": [
+      "canvas = a Canvas asset created in the lab (CanvasToolset/CreateCanvas {name, path})",
+      "card_guid = guid from CanvasToolset/AddCard (ok:<guid>) or ListCards"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CanvasToolset/GetProvenanceRecord": {
+    "args": {
+      "canvasPath": "{canvas}",
+      "actionId": "{card_guid}"
+    },
+    "needs": [
+      "canvas = a Canvas asset created in the lab (CanvasToolset/CreateCanvas {name, path})",
+      "card_guid = guid from CanvasToolset/AddCard (ok:<guid>) or ListCards"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok",
+    "note": "answers {error: no action} until a run exists"
+  },
+  "SequencerScripting/AddTrack": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      },
+      "trackType": {
+        "refPath": "/Script/MovieScene.MovieSceneFloatTrack"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence created in the lab (LevelSequenceEditor/CreateLevelSequence {packagePath, assetName})"
+    ],
+    "writes": true,
+    "cleanup": "delete the scratch Level Sequence",
+    "status": "tool-ok",
+    "note": "vector tracks live in /Script/MovieSceneTracks (MovieSceneDoubleTrack, MovieSceneDoubleVectorTrack, MovieSceneFloatVectorTrack)"
+  },
+  "SequencerScripting/AddRootFolderToSequence": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      },
+      "newFolderName": "{folder_name}"
+    },
+    "needs": [
+      "level_sequence = a Level Sequence created in the lab (LevelSequenceEditor/CreateLevelSequence {packagePath, assetName})"
+    ],
+    "writes": true,
+    "cleanup": "delete the scratch Level Sequence",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/AddSection": {
+    "args": {
+      "track": {
+        "refPath": "{float_track}"
+      }
+    },
+    "needs": [
+      "float_track = a float track added with SequencerScripting/AddTrack to a lab Level Sequence"
+    ],
+    "writes": true,
+    "cleanup": "delete the scratch Level Sequence",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetBlendType": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetCompletionMode": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetEndFrame": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetStartFrame": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetPostRollFrames": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetPreRollFrames": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetSectionRowIndex": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/HasEndFrame": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/HasStartFrame": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/IsDeactivated": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetChannelNames": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetNumericChannels": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetEaseInDuration": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetEaseOutDuration": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetSectionCondition": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetChannelKeys": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      },
+      "channelName": "None"
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetChannelKeysByIndex": {
+    "args": {
+      "section": {
+        "refPath": "{float_section}"
+      },
+      "channelName": "None",
+      "indices": [
+        0
+      ]
+    },
+    "needs": [
+      "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/AddFloatKey": {
+    "args": {
+      "channel": {
+        "section": {
+          "refPath": "{float_section}"
+        },
+        "channelType": "Float",
+        "channelIndex": 0,
+        "channelName": "None"
+      },
+      "inTime": {
+        "value": 10
+      },
+      "newValue": 2.5
+    },
+    "needs": [
+      "float_section = section of a float track in a lab Level Sequence; channel = GetNumericChannels entry (channelType Float)"
+    ],
+    "writes": true,
+    "cleanup": "delete the scratch Level Sequence",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/AddDoubleKey": {
+    "args": {
+      "channel": {
+        "section": {
+          "refPath": "{double_section}"
+        },
+        "channelType": "Double",
+        "channelIndex": 0,
+        "channelName": "None"
+      },
+      "inTime": {
+        "value": 5
+      },
+      "newValue": 1.25
+    },
+    "needs": [
+      "double_section = section of a MovieSceneDoubleTrack in a lab Level Sequence; channel = GetNumericChannels entry (channelType Double)"
+    ],
+    "writes": true,
+    "cleanup": "delete the scratch Level Sequence",
+    "status": "tool-ok",
+    "note": "needs a MovieSceneDoubleTrack section; a float channel answers 'A double numeric channel is required'"
+  },
+  "SequencerScripting/GetKeys": {
+    "args": {
+      "channel": {
+        "section": {
+          "refPath": "{float_section}"
+        },
+        "channelType": "Float",
+        "channelIndex": 0,
+        "channelName": "None"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track in a lab Level Sequence; channel = GetNumericChannels entry (channelType Float)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/HasDefault": {
+    "args": {
+      "channel": {
+        "section": {
+          "refPath": "{float_section}"
+        },
+        "channelType": "Float",
+        "channelIndex": 0,
+        "channelName": "None"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track in a lab Level Sequence; channel = GetNumericChannels entry (channelType Float)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetFloatDefault": {
+    "args": {
+      "channel": {
+        "section": {
+          "refPath": "{float_section}"
+        },
+        "channelType": "Float",
+        "channelIndex": 0,
+        "channelName": "None"
+      }
+    },
+    "needs": [
+      "float_section = section of a float track in a lab Level Sequence; channel = GetNumericChannels entry (channelType Float)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetDoubleDefault": {
+    "args": {
+      "channel": {
+        "section": {
+          "refPath": "{double_section}"
+        },
+        "channelType": "Double",
+        "channelIndex": 0,
+        "channelName": "None"
+      }
+    },
+    "needs": [
+      "double_section = section of a MovieSceneDoubleTrack in a lab Level Sequence; channel = GetNumericChannels entry (channelType Double)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetKeyTime": {
+    "args": {
+      "channel": {
+        "section": {
+          "refPath": "{float_section}"
+        },
+        "channelType": "Float",
+        "channelIndex": 0,
+        "channelName": "None"
+      },
+      "key": {
+        "channel": {
+          "section": {
+            "refPath": "{float_section}"
+          },
+          "channelType": "Float",
+          "channelIndex": 0,
+          "channelName": "None"
+        },
+        "keyHandleId": 0
+      }
+    },
+    "needs": [
+      "float_section = section of a float track in a lab Level Sequence; channel = GetNumericChannels entry (channelType Float)",
+      "key = a key returned by AddFloatKey/GetKeys"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetFloatKeyValue": {
+    "args": {
+      "channel": {
+        "section": {
+          "refPath": "{float_section}"
+        },
+        "channelType": "Float",
+        "channelIndex": 0,
+        "channelName": "None"
+      },
+      "key": {
+        "channel": {
+          "section": {
+            "refPath": "{float_section}"
+          },
+          "channelType": "Float",
+          "channelIndex": 0,
+          "channelName": "None"
+        },
+        "keyHandleId": 0
+      }
+    },
+    "needs": [
+      "float_section = section of a float track in a lab Level Sequence; channel = GetNumericChannels entry (channelType Float)",
+      "key = a key returned by AddFloatKey/GetKeys"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetDoubleKeyValue": {
+    "args": {
+      "channel": {
+        "section": {
+          "refPath": "{double_section}"
+        },
+        "channelType": "Double",
+        "channelIndex": 0,
+        "channelName": "None"
+      },
+      "key": {
+        "channel": {
+          "section": {
+            "refPath": "{double_section}"
+          },
+          "channelType": "Double",
+          "channelIndex": 0,
+          "channelName": "None"
+        },
+        "keyHandleId": 0
+      }
+    },
+    "needs": [
+      "double_section = section of a MovieSceneDoubleTrack in a lab Level Sequence; channel = GetNumericChannels entry (channelType Double)",
+      "key = a key returned by AddDoubleKey"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetSectionToKey": {
+    "args": {
+      "track": {
+        "refPath": "{float_track}"
+      }
+    },
+    "needs": [
+      "float_track = a float track added with SequencerScripting/AddTrack to a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetSections": {
+    "args": {
+      "track": {
+        "refPath": "{float_track}"
+      }
+    },
+    "needs": [
+      "float_track = a float track added with SequencerScripting/AddTrack to a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/IsDeactivated#track": {
+    "args": {
+      "track": {
+        "refPath": "{float_track}"
+      }
+    },
+    "needs": [
+      "float_track = a float track added with SequencerScripting/AddTrack to a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetTrackCondition": {
+    "args": {
+      "track": {
+        "refPath": "{float_track}"
+      }
+    },
+    "needs": [
+      "float_track = a float track added with SequencerScripting/AddTrack to a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/IsRowDeactivated": {
+    "args": {
+      "track": {
+        "refPath": "{float_track}"
+      },
+      "rowIndex": 0
+    },
+    "needs": [
+      "float_track = a float track added with SequencerScripting/AddTrack to a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetTrackRowCondition": {
+    "args": {
+      "track": {
+        "refPath": "{float_track}"
+      },
+      "rowIndex": 0
+    },
+    "needs": [
+      "float_track = a float track added with SequencerScripting/AddTrack to a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetNumChannelsUsed": {
+    "args": {
+      "track": {
+        "refPath": "{vector_track}"
+      }
+    },
+    "needs": [
+      "vector_track = a MovieSceneDoubleVectorTrack or FloatVectorTrack added to a lab Level Sequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/AddChildTrack": {
+    "args": {
+      "folder": {
+        "refPath": "{seq_folder}"
+      },
+      "inTrack": {
+        "refPath": "{float_track}"
+      }
+    },
+    "needs": [
+      "seq_folder = SequencerScripting/AddRootFolderToSequence result",
+      "float_track = a float track added with SequencerScripting/AddTrack to a lab Level Sequence"
+    ],
+    "writes": true,
+    "cleanup": "delete the scratch Level Sequence",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetChildFolders": {
+    "args": {
+      "folder": {
+        "refPath": "{seq_folder}"
+      }
+    },
+    "needs": [
+      "seq_folder = SequencerScripting/AddRootFolderToSequence result"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetChildObjectBindings": {
+    "args": {
+      "folder": {
+        "refPath": "{seq_folder}"
+      }
+    },
+    "needs": [
+      "seq_folder = SequencerScripting/AddRootFolderToSequence result"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetChildTracks": {
+    "args": {
+      "folder": {
+        "refPath": "{seq_folder}"
+      }
+    },
+    "needs": [
+      "seq_folder = SequencerScripting/AddRootFolderToSequence result"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetFolderColor": {
+    "args": {
+      "folder": {
+        "refPath": "{seq_folder}"
+      }
+    },
+    "needs": [
+      "seq_folder = SequencerScripting/AddRootFolderToSequence result"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetFolderName": {
+    "args": {
+      "folder": {
+        "refPath": "{seq_folder}"
+      }
+    },
+    "needs": [
+      "seq_folder = SequencerScripting/AddRootFolderToSequence result"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/FindBindingByTag": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      },
+      "tagName": "{tag}"
+    },
+    "needs": [
+      "level_sequence = a Level Sequence created in the lab (LevelSequenceEditor/CreateLevelSequence {packagePath, assetName})"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/FindBindingsByTag": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      },
+      "tagName": "{tag}"
+    },
+    "needs": [
+      "level_sequence = a Level Sequence created in the lab (LevelSequenceEditor/CreateLevelSequence {packagePath, assetName})"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/AddMarkedFrameRangeToSequence": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      },
+      "startFrame": {
+        "value": 0
+      },
+      "endFrame": {
+        "value": 30
+      },
+      "label": "{label}"
+    },
+    "needs": [
+      "level_sequence = a Level Sequence created in the lab (LevelSequenceEditor/CreateLevelSequence {packagePath, assetName})"
+    ],
+    "writes": true,
+    "cleanup": "delete the scratch Level Sequence",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/FindMarkedFrameByLabel": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      },
+      "inLabel": "{label}"
+    },
+    "needs": [
+      "level_sequence = a Level Sequence created in the lab (LevelSequenceEditor/CreateLevelSequence {packagePath, assetName})",
+      "label = a label added with AddMarkedFrameRangeToSequence"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
   }
 }
