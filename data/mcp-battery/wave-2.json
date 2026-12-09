@@ -2332,7 +2332,7 @@
           "refPath": ""
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), missing required arguments filled from the live schema",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3832,7 +3832,7 @@
       "alias": "EmporiumToolset/SearchFabMyLibrary",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -5512,15 +5512,15 @@
       "alias": "PCGToolset/GetGraphDescription",
       "args": {
         "graph": {
-          "refPath": ""
+          "refPath": "{pcg_graph}"
         }
       },
       "arguments": {
         "graph": {
-          "refPath": ""
+          "refPath": "{pcg_graph}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -5529,16 +5529,13 @@
       "fixture_needs": [
         "F6 effects",
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "pcg_graph = a PCG graph asset path"
       ],
       "id": "w2-161",
-      "needs_fixture": [
-        "graph"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "PCGToolset/GetGraphDescription",
-      "status": "NEEDS_FIXTURE",
       "tool": "PCGToolset.PCGToolset.GetGraphDescription",
       "toolset": "PCGToolset.PCGToolset",
       "writes": false
@@ -5582,15 +5579,15 @@
       "alias": "PCGToolset/GetGraphSchema",
       "args": {
         "graph": {
-          "refPath": ""
+          "refPath": "{pcg_graph}"
         }
       },
       "arguments": {
         "graph": {
-          "refPath": ""
+          "refPath": "{pcg_graph}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -5599,16 +5596,13 @@
       "fixture_needs": [
         "F6 effects",
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "pcg_graph = a PCG graph asset path"
       ],
       "id": "w2-163",
-      "needs_fixture": [
-        "graph"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "PCGToolset/GetGraphSchema",
-      "status": "NEEDS_FIXTURE",
       "tool": "PCGToolset.PCGToolset.GetGraphSchema",
       "toolset": "PCGToolset.PCGToolset",
       "writes": false
@@ -5617,15 +5611,15 @@
       "alias": "PCGToolset/GetGraphStructure",
       "args": {
         "graph": {
-          "refPath": ""
+          "refPath": "{pcg_graph}"
         }
       },
       "arguments": {
         "graph": {
-          "refPath": ""
+          "refPath": "{pcg_graph}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -5634,16 +5628,13 @@
       "fixture_needs": [
         "F6 effects",
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "pcg_graph = a PCG graph asset path"
       ],
       "id": "w2-164",
-      "needs_fixture": [
-        "graph"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "PCGToolset/GetGraphStructure",
-      "status": "NEEDS_FIXTURE",
       "tool": "PCGToolset.PCGToolset.GetGraphStructure",
       "toolset": "PCGToolset.PCGToolset",
       "writes": false
@@ -5651,12 +5642,12 @@
     {
       "alias": "PCGToolset/GetNativeNodeSchema",
       "args": {
-        "nodeName": ""
+        "nodeName": "Wait"
       },
       "arguments": {
-        "nodeName": ""
+        "nodeName": "Wait"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -5679,15 +5670,15 @@
       "alias": "PCGToolset/GetNodeInfo",
       "args": {
         "node": {
-          "refPath": ""
+          "refPath": "{pcg_graph}:DefaultInputNode"
         }
       },
       "arguments": {
         "node": {
-          "refPath": ""
+          "refPath": "{pcg_graph}:DefaultInputNode"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -5696,16 +5687,13 @@
       "fixture_needs": [
         "F6 effects",
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "pcg_graph = a PCG graph asset path"
       ],
       "id": "w2-166",
-      "needs_fixture": [
-        "node"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "PCGToolset/GetNodeInfo",
-      "status": "NEEDS_FIXTURE",
       "tool": "PCGToolset.PCGToolset.GetNodeInfo",
       "toolset": "PCGToolset.PCGToolset",
       "writes": false
@@ -5714,8 +5702,11 @@
       "alias": "PCGToolset/ListAvailableSubgraphs",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "read",
+      "dropped_args": [
+        "packagePaths"
+      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
@@ -5723,7 +5714,8 @@
       "fixture_needs": [
         "F6 effects",
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "widget_folder = a project folder that holds Widget Blueprints"
       ],
       "id": "w2-167",
       "not_run": false,
@@ -5737,7 +5729,7 @@
       "alias": "PCGToolset/ListGraphInstances",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -5760,7 +5752,7 @@
       "alias": "PCGToolset/ListNativeNodes",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -6645,15 +6637,15 @@
       "alias": "UMGToolSet/GetContainerWidgetNavigationDoc",
       "args": {
         "widgetClass": {
-          "refPath": ""
+          "refPath": "/Script/UMG.CanvasPanel"
         }
       },
       "arguments": {
         "widgetClass": {
-          "refPath": ""
+          "refPath": "/Script/UMG.CanvasPanel"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -6664,13 +6656,9 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-203",
-      "needs_fixture": [
-        "widgetClass"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "UMGToolSet/GetContainerWidgetNavigationDoc",
-      "status": "NEEDS_FIXTURE",
       "tool": "UMGToolSet.UMGToolSet.GetContainerWidgetNavigationDoc",
       "toolset": "UMGToolSet.UMGToolSet",
       "writes": false
@@ -6679,12 +6667,12 @@
       "alias": "UMGToolSet/GetNamedSlots",
       "args": {
         "widgetBlueprint": {
-          "refPath": "{child_bp}"
+          "refPath": "{widget_bp}"
         }
       },
       "arguments": {
         "widgetBlueprint": {
-          "refPath": "{child_bp}"
+          "refPath": "{widget_bp}"
         }
       },
       "arguments_source": "recipes.json (recorded arguments)",
@@ -6696,7 +6684,7 @@
       "fixture_needs": [
         "F5 widget set",
         "/root_ai_lab/_MCPTest",
-        "a child blueprint whose parent class has a NamedSlot widget (Slot1)"
+        "widget_bp = a Widget Blueprint asset path"
       ],
       "id": "w2-204",
       "not_run": false,
@@ -6741,7 +6729,7 @@
       "alias": "UMGToolSet/GetWidgetLifetimeEvents",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -6763,7 +6751,7 @@
       "alias": "UMGToolSet/GetWidgetLifetimeLogStatus",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -6802,7 +6790,7 @@
       "fixture_needs": [
         "F5 widget set",
         "/root_ai_lab/_MCPTest",
-        "widget_bp"
+        "widget_bp = a Widget Blueprint asset path"
       ],
       "id": "w2-208",
       "not_run": false,
@@ -6829,7 +6817,7 @@
       "fixture_needs": [
         "F5 widget set",
         "/root_ai_lab/_MCPTest",
-        "folder inside the lab mount (GUID form)"
+        "widget_folder = a project folder that holds Widget Blueprints"
       ],
       "id": "w2-209",
       "not_run": false,
@@ -6841,12 +6829,8 @@
     },
     {
       "alias": "UMGToolSet/ListWidgetClasses",
-      "args": {
-        "filter": "Overlay"
-      },
-      "arguments": {
-        "filter": "Overlay"
-      },
+      "args": {},
+      "arguments": {},
       "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
@@ -6855,8 +6839,7 @@
       },
       "fixture_needs": [
         "F5 widget set",
-        "/root_ai_lab/_MCPTest",
-        "always give a filter"
+        "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-210",
       "not_run": false,
@@ -6892,12 +6875,12 @@
       "alias": "ValkyrieFortniteToolset/GetBindingOptions",
       "args": {
         "devicePath": {
-          "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.Device_Timer_V2_C_UAID_30C59915E3BAE40F03_1820704195"
+          "refPath": "{device_actor}"
         }
       },
       "arguments": {
         "devicePath": {
-          "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.Device_Timer_V2_C_UAID_30C59915E3BAE40F03_1820704195"
+          "refPath": "{device_actor}"
         }
       },
       "arguments_source": "recipes.json (recorded arguments)",
@@ -6910,7 +6893,7 @@
         "F1 scratch level",
         "one placed device",
         "owner opt-in for session tools",
-        "placed device actorPath from find_actors"
+        "device_actor = a placed device actorPath (from LevelToolset/FindActors)"
       ],
       "id": "w2-212",
       "not_run": false,
@@ -6924,17 +6907,17 @@
       "alias": "ValkyrieFortniteToolset/GetClassicDeviceOptionValues",
       "args": {
         "devicePath": {
-          "refPath": ""
+          "refPath": "{device_actor}"
         },
-        "optionName": ""
+        "optionName": "Message Recipient"
       },
       "arguments": {
         "devicePath": {
-          "refPath": ""
+          "refPath": "{device_actor}"
         },
-        "optionName": ""
+        "optionName": "Message Recipient"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -6943,16 +6926,13 @@
       "fixture_needs": [
         "F1 scratch level",
         "one placed device",
-        "owner opt-in for session tools"
+        "owner opt-in for session tools",
+        "device_actor = a placed device actorPath (from LevelToolset/FindActors)"
       ],
       "id": "w2-213",
-      "needs_fixture": [
-        "devicePath"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "ValkyrieFortniteToolset/GetClassicDeviceOptionValues",
-      "status": "NEEDS_FIXTURE",
       "tool": "ValkyrieFortniteToolset.DeviceToolset.GetClassicDeviceOptionValues",
       "toolset": "ValkyrieFortniteToolset.DeviceToolset",
       "writes": false
@@ -7021,15 +7001,15 @@
       "alias": "ValkyrieFortniteToolset/GetPlaysetActorCounts",
       "args": {
         "playset": {
-          "refPath": ""
+          "refPath": "/CR_Legacy/Playsets/PID_019_PG_Arctic_Gallery_b.PID_019_PG_Arctic_Gallery_b"
         }
       },
       "arguments": {
         "playset": {
-          "refPath": ""
+          "refPath": "/CR_Legacy/Playsets/PID_019_PG_Arctic_Gallery_b.PID_019_PG_Arctic_Gallery_b"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -7041,13 +7021,9 @@
         "owner opt-in for session tools"
       ],
       "id": "w2-216",
-      "needs_fixture": [
-        "playset"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: listed/get/find/describe/query, no recorded failure or change",
       "recipe": "ValkyrieFortniteToolset/GetPlaysetActorCounts",
-      "status": "NEEDS_FIXTURE",
       "tool": "ValkyrieFortniteToolset.PlaysetEditorSubsystem.GetPlaysetActorCounts",
       "toolset": "ValkyrieFortniteToolset.PlaysetEditorSubsystem",
       "writes": false
@@ -7056,15 +7032,15 @@
       "alias": "ValkyrieFortniteToolset/GetPlaysetFingerprint",
       "args": {
         "playset": {
-          "refPath": ""
+          "refPath": "/CR_Legacy/Playsets/PID_019_PG_Arctic_Gallery_b.PID_019_PG_Arctic_Gallery_b"
         }
       },
       "arguments": {
         "playset": {
-          "refPath": ""
+          "refPath": "/CR_Legacy/Playsets/PID_019_PG_Arctic_Gallery_b.PID_019_PG_Arctic_Gallery_b"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -7076,13 +7052,9 @@
         "owner opt-in for session tools"
       ],
       "id": "w2-217",
-      "needs_fixture": [
-        "playset"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: listed/get/find/describe/query, no recorded failure or change",
       "recipe": "ValkyrieFortniteToolset/GetPlaysetFingerprint",
-      "status": "NEEDS_FIXTURE",
       "tool": "ValkyrieFortniteToolset.PlaysetEditorSubsystem.GetPlaysetFingerprint",
       "toolset": "ValkyrieFortniteToolset.PlaysetEditorSubsystem",
       "writes": false
@@ -7137,15 +7109,15 @@
       "alias": "ValkyrieFortniteToolset/ListClassicDeviceOptions",
       "args": {
         "devicePath": {
-          "refPath": ""
+          "refPath": "{device_actor}"
         }
       },
       "arguments": {
         "devicePath": {
-          "refPath": ""
+          "refPath": "{device_actor}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -7154,16 +7126,13 @@
       "fixture_needs": [
         "F1 scratch level",
         "one placed device",
-        "owner opt-in for session tools"
+        "owner opt-in for session tools",
+        "device_actor = a placed device actorPath (from LevelToolset/FindActors)"
       ],
       "id": "w2-220",
-      "needs_fixture": [
-        "devicePath"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "ValkyrieFortniteToolset/ListClassicDeviceOptions",
-      "status": "NEEDS_FIXTURE",
       "tool": "ValkyrieFortniteToolset.DeviceToolset.ListClassicDeviceOptions",
       "toolset": "ValkyrieFortniteToolset.DeviceToolset",
       "writes": false
@@ -7208,8 +7177,7 @@
       "fixture_needs": [
         "F1 scratch level",
         "one placed device",
-        "owner opt-in for session tools",
-        "always give nameFilter"
+        "owner opt-in for session tools"
       ],
       "id": "w2-222",
       "not_run": false,
@@ -7258,12 +7226,12 @@
       "alias": "ValkyrieFortniteToolset/ListEventBindings",
       "args": {
         "devicePath": {
-          "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.Device_Timer_V2_C_UAID_30C59915E3BAE40F03_1820704195"
+          "refPath": "{device_actor}"
         }
       },
       "arguments": {
         "devicePath": {
-          "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.Device_Timer_V2_C_UAID_30C59915E3BAE40F03_1820704195"
+          "refPath": "{device_actor}"
         }
       },
       "arguments_source": "recipes.json (recorded arguments)",
@@ -7276,7 +7244,7 @@
         "F1 scratch level",
         "one placed device",
         "owner opt-in for session tools",
-        "placed device actorPath from find_actors"
+        "device_actor = a placed device actorPath (from LevelToolset/FindActors)"
       ],
       "id": "w2-224",
       "not_run": false,
@@ -7383,12 +7351,12 @@
       "alias": "ValkyrieToolset/GetEntityTransform",
       "args": {
         "entity": {
-          "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.LevelEntity.LevelEntity.simulation_entity_ikt4fa0kvzia_1819901392"
+          "refPath": "{entity}"
         }
       },
       "arguments": {
         "entity": {
-          "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.LevelEntity.LevelEntity.simulation_entity_ikt4fa0kvzia_1819901392"
+          "refPath": "{entity}"
         }
       },
       "arguments_source": "recipes.json (recorded arguments)",
@@ -7400,7 +7368,7 @@
       "fixture_needs": [
         "F1 scratch level",
         "one entity and one component",
-        "entity"
+        "entity = a Scene Graph entity path (from EntitySceneGraph ListEntities)"
       ],
       "id": "w2-228",
       "not_run": false,
@@ -7490,15 +7458,19 @@
           "refPath": ""
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "read",
+      "dropped_args": [
+        "maxResults"
+      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
       },
       "fixture_needs": [
         "F1 scratch level",
-        "one entity and one component"
+        "one entity and one component",
+        "entity = a Scene Graph entity path (from EntitySceneGraph ListEntities)"
       ],
       "id": "w2-231",
       "needs_fixture": [
@@ -7536,12 +7508,8 @@
     },
     {
       "alias": "ValkyrieToolset/ListComponentClasses",
-      "args": {
-        "nameFilter": "mesh"
-      },
-      "arguments": {
-        "nameFilter": "mesh"
-      },
+      "args": {},
+      "arguments": {},
       "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
@@ -7550,8 +7518,7 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "one entity and one component",
-        "always give nameFilter"
+        "one entity and one component"
       ],
       "id": "w2-233",
       "not_run": false,
@@ -7608,8 +7575,7 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "one entity and one component",
-        "always give nameFilter (1508 classes unfiltered)"
+        "one entity and one component"
       ],
       "id": "w2-235",
       "not_run": false,
@@ -7675,12 +7641,14 @@
     {
       "alias": "VerseToolset/FileTree",
       "args": {
-        "path": ""
+        "maxDepth": 1,
+        "path": "{project_guid_root}/custom_verse"
       },
       "arguments": {
-        "path": ""
+        "maxDepth": 1,
+        "path": "{project_guid_root}/custom_verse"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -7688,16 +7656,13 @@
       },
       "fixture_needs": [
         "F8 Verse scratch",
-        "lab-only build"
+        "lab-only build",
+        "project_guid_root = /<project GUID> mount (GetProjectInfo.rootPath)"
       ],
       "id": "w2-238",
-      "needs_fixture": [
-        "path"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "VerseToolset/FileTree",
-      "status": "NEEDS_FIXTURE",
       "tool": "VerseToolset.VerseToolset.FileTree",
       "toolset": "VerseToolset.VerseToolset",
       "writes": false
@@ -7748,7 +7713,8 @@
       },
       "fixture_needs": [
         "F8 Verse scratch",
-        "lab-only build"
+        "lab-only build",
+        "project_guid_root = /<project GUID> mount (GetProjectInfo.rootPath)"
       ],
       "id": "w2-240",
       "not_run": false,
@@ -7761,21 +7727,21 @@
     {
       "alias": "VerseToolset/ReadFile",
       "args": {
-        "path": "{lab_mount}/LabProbeTest.verse",
+        "path": "{verse_file}",
         "span": {
-          "endCharacter": 200,
-          "endLine": 19,
+          "endCharacter": 0,
+          "endLine": 20,
           "startCharacter": 0,
-          "startLine": 17
+          "startLine": 1
         }
       },
       "arguments": {
-        "path": "{lab_mount}/LabProbeTest.verse",
+        "path": "{verse_file}",
         "span": {
-          "endCharacter": 200,
-          "endLine": 19,
+          "endCharacter": 0,
+          "endLine": 20,
           "startCharacter": 0,
-          "startLine": 17
+          "startLine": 1
         }
       },
       "arguments_source": "recipes.json (recorded arguments)",
@@ -7787,7 +7753,7 @@
       "fixture_needs": [
         "F8 Verse scratch",
         "lab-only build",
-        "verse file"
+        "verse_file = a .verse file path inside the project (from ListFiles)"
       ],
       "id": "w2-241",
       "not_run": false,

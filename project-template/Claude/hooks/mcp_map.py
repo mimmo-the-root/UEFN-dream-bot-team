@@ -306,6 +306,14 @@ def fetch(client, deadline):
         for t in tools:
             ts = t["name"].split(".")[0] if "." in t["name"] else (t["name"].split("__")[0] if "__" in t["name"] else "server")
             key = "%s/%s" % (ts, td.short(t["name"]))
+            if key in entries:
+                # T-721: two tools of one toolset can share the short name (Sequencer GetTracks of a sequence and of a binding). The old key
+                # overwrote the first one, so the map held 27 tools fewer than the live list (1402 instead of 1429). Keep both: the second
+                # key gets the tool class after a "#" (recipes use the same "#" variant mark; everything that reads a key cuts it at "#").
+                parts = t["name"].split(".")
+                key = "%s#%s" % (key, parts[-2] if len(parts) >= 3 else str(len(entries)))
+                while key in entries:
+                    key += "_"
             catalog[key] = str(t.get("description", ""))
             entries[key] = {"toolset": ts, "name": td.short(t["name"]), "call": t["name"], "required": required_of(t), "readonly": readonly_of(t),
                              "schema": t.get("inputSchema") if isinstance(t.get("inputSchema"), dict) else None}

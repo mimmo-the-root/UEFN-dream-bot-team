@@ -258,6 +258,19 @@ def _class_file(claude, given=None):
     return ""
 
 
+def _map_total():
+    """Tools in the saved MCP map (latest.json of mcp_map.py), or None when there is no map. Never raises."""
+    try:
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        import toolset_diff
+        m = _json(os.path.join(toolset_diff.default_dir(), "latest.json"), {}) or {}
+        n = len(m.get("tools") or {})
+        return n or None
+    except Exception:
+        return None
+
+
 def _real_args(args):
     """A call had real arguments: a non-empty object whose values are not placeholders ({...}, NEEDS_FIXTURE, FIXTURE)."""
     if not isinstance(args, dict) or not args:
@@ -278,6 +291,11 @@ def mcp_numbers(claude, class_file=None, telemetry=None):
     cf = _class_file(claude, class_file)
     tools = (_json(cf, {}) or {}).get("tools") if cf else None
     tools = set(tools) if isinstance(tools, dict) else None
+    map_total = None
+    if tools is None and not class_file:
+        # T-721: the class file lives in the kit repo (data/), not in a project, so a project always said "class file missing". The saved MCP map
+        # (mcp_map.py, one entry per live tool) is in the user folder and always there: its count is the live total then. Never when a path was given.
+        map_total = _map_total()
     tele = telemetry or os.path.join(claude, "plan", "telemetry")
     state, last = {}, ""
     for d in sorted(glob.glob(os.path.join(tele, "mcp-battery-*"))):
@@ -316,9 +334,13 @@ def mcp_numbers(claude, class_file=None, telemetry=None):
     out = {"total": len(tools) if tools is not None else None, "proven": count("proven") if live else None, "answered": answered,
            "rejected": count("rejected"), "skipped": count("skipped"), "last_live_call": last if live else "", "ledger": ledger,
            "status": "no-class-file" if tools is None else ("ok" if live else ("ledger-only" if ledger_ok else "no-live-call"))}
+    if tools is None and map_total:
+        out["total"], out["total_source"] = map_total, "saved MCP map"
     bits = []
     if out["total"] is None:
         bits.append("live tool total unknown (class file missing)")
+    elif tools is None:
+        bits.append("%d live tools (saved MCP map)" % out["total"])
     else:
         bits.append("%d live tools" % out["total"])
     if live:

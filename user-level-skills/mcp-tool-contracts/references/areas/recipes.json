@@ -6533,5 +6533,1495 @@
     "cleanup": "",
     "status": "proven",
     "note": "crashed the editor once on a NON-dynamic input; only call on a verified dynamic input, after the level is saved"
+  },
+  "SolarisEditor/GetProjectInfo": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CrashDiagnosticsToolset/GetRecentCrashes": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "Forge/ListPanels": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EmporiumToolset/SearchFabMyLibrary": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGToolset/GetExecutionSources": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "VerseTagsEditor/ListTags": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "UMGEditor/GetWidgetLifetimeEvents": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "UMGEditor/GetWidgetLifetimeLogStatus": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieFortniteToolset/GetSummary": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieFortniteToolset/ListResults": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CreativeDeviceTools/ListDeviceAssets": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "WidgetFinder/GetQuerySyntax": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "WidgetFinder/GetServiceStatus": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "RigMapperEditor/GetContentBrowserSelection": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SceneCaptureToolset/ListEditorViewports": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SceneCaptureToolset/ListViewportRecordings": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "BYOKGenericProvider/GetGuide": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "BYOKGenericProvider/GetSchema": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "BYOKGenericProvider/ListProviders": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SolarisEditor/GetLastBuildDiagnostics": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SolarisEditor/GetWorkspaceFolders": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieEditor/GetAllProjects": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieEditor/GetMainOpenedProject": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieEditor/GetPreferredProjectFileExtension": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieEditor/GetVerseDomain": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieEditor/IsClosingProject": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieEditor/IsCreatingProject": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieEditor/IsOpeningProject": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieEditor/ListOpenedProjects": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CanvasToolset/ListCardTypes": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "DoodleEditor/IsDebugCanvasOpen": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "DoodleEditor/IsLevelEditorOverlayOpen": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "UMGEditor/ListWidgetClasses": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/DescribeArchetypeGraph": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/DescribeWorld": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/ListComponentClasses": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/ListEntities": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/ListEntityClasses": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/ListPrefabs": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetCurrentLevelSequence": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetDirectlySelectedFolders": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetFocusedLevelSequence": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetGlobalPosition": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetLoopMode": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetPlaybackSpeed": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetSelectedBindings": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetSelectedChannels": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetSelectedFolders": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetSelectedSections": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetSelectedTracks": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetSelectionRangeEnd": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetSelectionRangeStart": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetSubSequenceHierarchy": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetTrackFilterNames": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/IsCameraCutLockedToViewport": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/IsLevelSequenceLocked": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/IsPlaying": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "RigMapperEditor/ListSessions": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGEditor/GetExecutionSources": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGEditor/ListGraphInstances": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGEditor/ListNativeNodes": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "DataflowEditor/ListDataflowAssetClasses": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "OptimusScripting/ListComponentSources": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "OptimusScripting/ListDataTypes": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ControlRigEditor/GetAnimationModeSettings": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ControlRigEditor/GetDefaultParentKey": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ControlRigEditor/GetWorldSpaceReferenceKey": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetBindings": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetTracks": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetDisplayName": {
+    "args": {
+      "inBinding": {
+        "bindingId": "{binding_id}",
+        "sequence": {
+          "refPath": "{level_sequence}"
+        }
+      }
+    },
+    "needs": [
+      "binding_id = a binding GUID of the level sequence (from GetBindings)",
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/IsValid": {
+    "args": {
+      "inBinding": {
+        "bindingId": "{binding_id}",
+        "sequence": {
+          "refPath": "{level_sequence}"
+        }
+      }
+    },
+    "needs": [
+      "binding_id = a binding GUID of the level sequence (from GetBindings)",
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetTracks#binding": {
+    "args": {
+      "inBinding": {
+        "bindingId": "{binding_id}",
+        "sequence": {
+          "refPath": "{level_sequence}"
+        }
+      }
+    },
+    "needs": [
+      "binding_id = a binding GUID of the level sequence (from GetBindings)",
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetChildPossessables": {
+    "args": {
+      "inBinding": {
+        "bindingId": "{binding_id}",
+        "sequence": {
+          "refPath": "{level_sequence}"
+        }
+      }
+    },
+    "needs": [
+      "binding_id = a binding GUID of the level sequence (from GetBindings)",
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetBindingTags": {
+    "args": {
+      "binding": {
+        "bindingId": "{binding_id}",
+        "sequence": {
+          "refPath": "{level_sequence}"
+        }
+      }
+    },
+    "needs": [
+      "binding_id = a binding GUID of the level sequence (from GetBindings)",
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetAllBindingTags": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetMarkedFramesFromSequence": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetRootFoldersInSequence": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/FindTracksByType": {
+    "args": {
+      "inBinding": {
+        "bindingId": "{binding_id}",
+        "sequence": {
+          "refPath": "{level_sequence}"
+        }
+      },
+      "trackType": {
+        "refPath": "/Script/MovieSceneTracks.MovieScene3DTransformTrack"
+      }
+    },
+    "needs": [
+      "binding_id = a binding GUID of the level sequence (from GetBindings)",
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/FindBindingByName": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      },
+      "name": "{binding_name}"
+    },
+    "needs": [
+      "binding_name = a binding display name of the level sequence",
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetBindingID": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      },
+      "inBinding": {
+        "bindingId": "{binding_id}",
+        "sequence": {
+          "refPath": "{level_sequence}"
+        }
+      }
+    },
+    "needs": [
+      "binding_id = a binding GUID of the level sequence (from GetBindings)",
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetPortableBindingID": {
+    "args": {
+      "rootSequence": {
+        "refPath": "{level_sequence}"
+      },
+      "destinationSequence": {
+        "refPath": "{level_sequence}"
+      },
+      "inBinding": {
+        "bindingId": "{binding_id}",
+        "sequence": {
+          "refPath": "{level_sequence}"
+        }
+      }
+    },
+    "needs": [
+      "binding_id = a binding GUID of the level sequence (from GetBindings)",
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetClockSource": {
+    "args": {
+      "inSequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetEvaluationType": {
+    "args": {
+      "inSequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetViewRangeEnd": {
+    "args": {
+      "inSequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetViewRangeStart": {
+    "args": {
+      "inSequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetWorkRangeEnd": {
+    "args": {
+      "inSequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetWorkRangeStart": {
+    "args": {
+      "inSequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetDisplayRate": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetPlaybackEnd": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetPlaybackStart": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/GetTickResolution": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScripting/IsPlaybackRangeLocked": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CaptureManagerToolset/DiscoverDevices": {
+    "args": {
+      "listenTimeoutSeconds": 1,
+      "maxResults": 5
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CrashDiagnosticsToolset/GetCrashDetails": {
+    "args": {
+      "crashGUId": "{crash_guid}"
+    },
+    "needs": [
+      "crash_guid = a crash GUID from GetRecentCrashes (needs at least one recent crash)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EditorToolset/GetPropertySchema": {
+    "args": {
+      "instance": {
+        "refPath": "{material}"
+      },
+      "maxDepth": 1
+    },
+    "needs": [
+      "material = a Material asset path"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EmporiumToolset/SearchFabSellers": {
+    "args": {
+      "sellerName": "Epic Games",
+      "count": 3
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieFortniteToolset/FindPlaysetItemsForActorClass": {
+    "args": {
+      "actorClassPath": "/Game/Building/ActorBlueprints/Wall/Fence_Picket01.Fence_Picket01_C"
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SequencerScriptingEditor/GetAnimSequenceLinkFromLevelSequence": {
+    "args": {
+      "inLevelSequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "VerseTagsEditor/GetActorTags": {
+    "args": {
+      "actor": {
+        "refPath": "{device_actor}"
+      }
+    },
+    "needs": [
+      "device_actor = a placed device actorPath (from LevelToolset/FindActors)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieFortniteToolset/GetPlaysetActorCounts": {
+    "args": {
+      "playset": {
+        "refPath": "/CR_Legacy/Playsets/PID_019_PG_Arctic_Gallery_b.PID_019_PG_Arctic_Gallery_b"
+      }
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieFortniteToolset/GetPlaysetFingerprint": {
+    "args": {
+      "playset": {
+        "refPath": "/CR_Legacy/Playsets/PID_019_PG_Arctic_Gallery_b.PID_019_PG_Arctic_Gallery_b"
+      }
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "VerseTagsEditor/FindActorsWithTags": {
+    "args": {
+      "tags": [
+        "/unrealengine.com/HealthPipeline/damage_tag"
+      ],
+      "bMatchAll": false
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieEditor/GetInfo": {
+    "args": {
+      "instance": {
+        "refPath": "{valkyrie_project}"
+      }
+    },
+    "needs": [
+      "valkyrie_project = refPath returned by ValkyrieProjectManager/GetMainOpenedProject"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieEditor/GetReferencedContent": {
+    "args": {
+      "instance": {
+        "refPath": "{valkyrie_project}"
+      }
+    },
+    "needs": [
+      "valkyrie_project = refPath returned by ValkyrieProjectManager/GetMainOpenedProject"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieFortniteToolset/ListSamples": {
+    "args": {
+      "resultId": 28,
+      "world": 0,
+      "maxResults": 3
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieFortniteToolset/FindSample": {
+    "args": {
+      "resultId": 28,
+      "world": 0,
+      "location": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieFortniteToolset/ListPackages": {
+    "args": {
+      "filter": {
+        "resultId": 28,
+        "sampleIndex": 0
+      },
+      "maxResults": 3
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieFortniteToolset/ListPackageGroups": {
+    "args": {
+      "filter": {
+        "resultId": 28,
+        "sampleIndex": 0
+      },
+      "groupBy": "AssetType",
+      "maxResults": 3
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieFortniteToolset/GetPackageDetails": {
+    "args": {
+      "resultId": 28,
+      "packageName": "/Game/Characters/Player/Male/Male_Avg_Base/Fortnite_M_Avg_Player_Skeleton",
+      "maxResults": 3
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CreativeDeviceTools/ListClassicDeviceOptions": {
+    "args": {
+      "devicePath": {
+        "refPath": "{device_actor}"
+      }
+    },
+    "needs": [
+      "device_actor = a placed device actorPath (from LevelToolset/FindActors)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CreativeDeviceTools/ListEventBindings": {
+    "args": {
+      "devicePath": {
+        "refPath": "{device_actor}"
+      }
+    },
+    "needs": [
+      "device_actor = a placed device actorPath (from LevelToolset/FindActors)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CreativeDeviceTools/GetBindingOptions": {
+    "args": {
+      "devicePath": {
+        "refPath": "{device_actor}"
+      }
+    },
+    "needs": [
+      "device_actor = a placed device actorPath (from LevelToolset/FindActors)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CreativeDeviceTools/GetClassicDeviceOptionValues": {
+    "args": {
+      "devicePath": {
+        "refPath": "{device_actor}"
+      },
+      "optionName": "Message Recipient"
+    },
+    "needs": [
+      "device_actor = a placed device actorPath (from LevelToolset/FindActors)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "InsightsToolset/ListTargets": {
+    "args": {},
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "RigMapperEditor/ListDefinitions": {
+    "args": {
+      "pathFilter": "{project_guid_root}/"
+    },
+    "needs": [
+      "project_guid_root = /<project GUID> mount (GetProjectInfo.rootPath)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SolarisEditor/FileTree": {
+    "args": {
+      "path": "{project_guid_root}/custom_verse",
+      "maxDepth": 1
+    },
+    "needs": [
+      "project_guid_root = /<project GUID> mount (GetProjectInfo.rootPath)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SolarisEditor/ListFiles": {
+    "args": {
+      "path": "{project_guid_root}/custom_verse",
+      "bRecursive": false
+    },
+    "needs": [
+      "project_guid_root = /<project GUID> mount (GetProjectInfo.rootPath)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SolarisEditor/ReadFile": {
+    "args": {
+      "path": "{verse_file}",
+      "span": {
+        "startLine": 1,
+        "startCharacter": 0,
+        "endLine": 20,
+        "endCharacter": 0
+      }
+    },
+    "needs": [
+      "verse_file = a .verse file path inside the project (from ListFiles)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "SolarisEditor/SearchFiles": {
+    "args": {
+      "pattern": "{search_text}",
+      "bRegex": false,
+      "bCaseSensitive": true,
+      "pathGlob": "custom_verse/*.verse",
+      "maxResults": 5
+    },
+    "needs": [
+      "search_text = text to find in Verse files"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ValkyrieEditor/GetProject": {
+    "args": {
+      "projectFilePath": "{project_file}"
+    },
+    "needs": [
+      "project_file = the .uefnproject file path (GetAllProjects)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "UMGEditor/GetContainerWidgetNavigationDoc": {
+    "args": {
+      "widgetClass": {
+        "refPath": "/Script/UMG.CanvasPanel"
+      }
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "UMGEditor/GetNamedSlots": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{widget_bp}"
+      }
+    },
+    "needs": [
+      "widget_bp = a Widget Blueprint asset path"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "UMGEditor/GetWidgets": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{widget_bp}"
+      }
+    },
+    "needs": [
+      "widget_bp = a Widget Blueprint asset path"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "UMGEditor/ListWidgetBlueprints": {
+    "args": {
+      "folderPath": "{widget_folder}"
+    },
+    "needs": [
+      "widget_folder = a project folder that holds Widget Blueprints"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CanvasToolset/ListBackends": {
+    "args": {
+      "generatorType": "GenerateMesh"
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "CanvasToolset/GetCardSchema": {
+    "args": {
+      "cardType": "Text"
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/DescribeArchetypeChain": {
+    "args": {
+      "object": {
+        "refPath": "{entity}"
+      },
+      "maxChainDepth": 5
+    },
+    "needs": [
+      "entity = a Scene Graph entity path (from EntitySceneGraph ListEntities)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/GetComponents": {
+    "args": {
+      "entity": {
+        "refPath": "{entity}"
+      }
+    },
+    "needs": [
+      "entity = a Scene Graph entity path (from EntitySceneGraph ListEntities)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/GetEntityBounds": {
+    "args": {
+      "entity": {
+        "refPath": "{entity}"
+      }
+    },
+    "needs": [
+      "entity = a Scene Graph entity path (from EntitySceneGraph ListEntities)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/GetEntityTransform": {
+    "args": {
+      "entity": {
+        "refPath": "{entity}"
+      }
+    },
+    "needs": [
+      "entity = a Scene Graph entity path (from EntitySceneGraph ListEntities)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "EntityEditor/GetPrefabOverrides": {
+    "args": {
+      "entity": {
+        "refPath": "{entity}"
+      },
+      "maxResults": 10
+    },
+    "needs": [
+      "entity = a Scene Graph entity path (from EntitySceneGraph ListEntities)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGEditor/GetGraphStructure": {
+    "args": {
+      "graph": {
+        "refPath": "{pcg_graph}"
+      }
+    },
+    "needs": [
+      "pcg_graph = a PCG graph asset path"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGEditor/GetGraphDescription": {
+    "args": {
+      "graph": {
+        "refPath": "{pcg_graph}"
+      }
+    },
+    "needs": [
+      "pcg_graph = a PCG graph asset path"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGEditor/GetGraphSchema": {
+    "args": {
+      "graph": {
+        "refPath": "{pcg_graph}"
+      }
+    },
+    "needs": [
+      "pcg_graph = a PCG graph asset path"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGEditor/IsGraphAutomaticRegenerationPaused": {
+    "args": {
+      "graph": {
+        "refPath": "{pcg_graph}"
+      }
+    },
+    "needs": [
+      "pcg_graph = a PCG graph asset path"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGEditor/ListEmbeddedSubgraphs": {
+    "args": {
+      "graph": {
+        "refPath": "{pcg_graph}"
+      }
+    },
+    "needs": [
+      "pcg_graph = a PCG graph asset path"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGEditor/ListAvailableSubgraphs": {
+    "args": {
+      "packagePaths": [
+        "{widget_folder}"
+      ]
+    },
+    "needs": [
+      "widget_folder = a project folder that holds Widget Blueprints"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGToolset/GetGraphStructure": {
+    "args": {
+      "graph": {
+        "refPath": "{pcg_graph}"
+      }
+    },
+    "needs": [
+      "pcg_graph = a PCG graph asset path"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGEditor/GetNodeInfo": {
+    "args": {
+      "node": {
+        "refPath": "{pcg_graph}:DefaultInputNode"
+      }
+    },
+    "needs": [
+      "pcg_graph = a PCG graph asset path"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGEditor/ValidateEdge": {
+    "args": {
+      "from": {
+        "refPath": "{pcg_graph}:DefaultInputNode"
+      },
+      "fromPinLabel": "In",
+      "to": {
+        "refPath": "{pcg_graph}:DefaultOutputNode"
+      },
+      "toPinLabel": "Out"
+    },
+    "needs": [
+      "pcg_graph = a PCG graph asset path"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "PCGEditor/GetNativeNodeSchema": {
+    "args": {
+      "nodeName": "Wait"
+    },
+    "needs": [],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "LevelSequenceEditor/GetPreviewLanguage": {
+    "args": {
+      "sequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ControlRigEditor/GetControlRigs": {
+    "args": {
+      "levelSequence": {
+        "refPath": "{level_sequence}"
+      }
+    },
+    "needs": [
+      "level_sequence = a Level Sequence asset path in the project (read: Asset/FindAssets)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
+  },
+  "ControlRigEditor/GetConstraintsForObject": {
+    "args": {
+      "world": {
+        "refPath": "{level}"
+      },
+      "object": {
+        "refPath": "{actor}"
+      },
+      "attachment": ""
+    },
+    "needs": [
+      "actor = any placed actor path (from LevelToolset/FindActors)",
+      "level = the open level path (GetCurrentLevel)"
+    ],
+    "writes": false,
+    "cleanup": "",
+    "status": "tool-ok"
   }
 }

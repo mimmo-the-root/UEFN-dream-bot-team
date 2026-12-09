@@ -130,6 +130,10 @@ def reconcile(key, live_tool, args, source, safe):
     record does not have are filled from the schema. Returns (args, source, needs_fixture, renamed, dropped)."""
     schema = live_tool.get("inputSchema") or {}
     args, renamed, dropped = rename_args(args, schema.get("properties"))
+    if args and not schema.get("properties"):
+        # T-721: a live tool that takes no arguments cannot take a record made for another tool (a recipe of PCGEditor resolved to the
+        # same-named PCGToolset tool): every recorded name is dropped and the arguments are rebuilt from the schema.
+        dropped = sorted(set(dropped) | set(args))
     if dropped:
         args, needs = schema_args(key, live_tool, safe)
         return args, "inputSchema (recorded arguments did not fit the live schema)", needs, {}, dropped

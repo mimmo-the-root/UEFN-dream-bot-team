@@ -8,6 +8,7 @@
 - [fix] **The Models page says why the plan is paused.** A 429 from your Claude plan no longer parks everything as "limit": the error type, a short redacted message, the model, retry-after and reset time go to the router error list, and the page shows "plan paused until HH:MM: reason". Only a reached usage limit pauses until the reset; any other 429 pauses for retry-after (60 s when absent). No keys, tokens or prompt text are logged; tests in `tests/test_plan_429.py`.
 - [other] **Eight tools that no longer exist live are removed from the recipes, the tool list and the area notes** (`GetCVarValue`, `SearchCVars`, `SetCVarValue`, `GetWidgetDescription`, `EnablePythonInUEFN`, `IsPythonEnabledInUEFN`, `save_assets`, `is_nanite_enabled`); the 1.43 "gone" list keeps them as history.
 - [other] **Tests** in `tests/test_hot_mode_switch.py` use temporary settings files only; the older router tests pin "no login" so they describe the same cases on any computer.
+- [fix] **MCP recipes and numbers (T-721).** 144 recipes from the lab calls of tonight are added and replayed, so the console counts them as proven (379 to 523); the saved MCP map no longer drops the 27 tools that share a short name inside one toolset (1402 instead of 1429), and a project without the kit class file takes the live total from the saved map instead of saying "class file missing".
 
 ## v1.124.69 — Cod claims every package by script, so the Tasks page is right while it works
 
