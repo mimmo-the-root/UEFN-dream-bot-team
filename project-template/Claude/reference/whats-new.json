@@ -4,13 +4,13 @@
   "1.124.70": {
    "title": "Switch Free, Mixed and Paid without restarting Cod",
    "features": 0,
-   "fixes": 6,
+   "fixes": 7,
    "other": 2,
    "headlines": [
+    "MCP write tools in small areas tested live (T-707)",
     "Switching Free, Mixed and Paid no longer needs a restart of Cod",
     "Free never sends anything to Anthropic",
-    "The router repairs settings that do not match the mode",
-    "The Models page says why the plan is paused"
+    "The router repairs settings that do not match the mode"
    ]
   },
   "1.124.69": {

@@ -4670,12 +4670,20 @@
     {
       "alias": "EditorToolset/SetPivotLocation",
       "args": {
-        "location": {}
+        "location": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
       },
       "arguments": {
-        "location": {}
+        "location": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "scratch",
       "expected_shape": {
         "error_free": true,
@@ -4687,7 +4695,8 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "location as {x,y,z} numbers"
       ],
       "id": "w3-103",
       "not_run": false,
@@ -4696,9 +4705,9 @@
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "EditorToolset/SetPivotLocation with the previous location",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, location as {x,y,z} numbers",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.EditorAppToolset.SetPivotLocation",
@@ -9625,7 +9634,7 @@
       "arguments": {
         "assetPath": "/Engine/BasicShapes/Cube"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "scratch",
       "expected_shape": {
         "error_free": true,
@@ -9634,7 +9643,8 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "assetPath of an existing asset"
       ],
       "id": "w3-205",
       "not_run": false,
@@ -9645,7 +9655,7 @@
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, /root_ai_lab/_MCPTest, assetPath of an existing asset",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "SemanticSearchToolset.RenderToolset.RenderAsset",

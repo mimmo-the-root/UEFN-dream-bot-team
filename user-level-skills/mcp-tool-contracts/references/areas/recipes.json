@@ -9094,5 +9094,49 @@
     "writes": false,
     "cleanup": "",
     "status": "tool-ok"
+  },
+  "ValkyrieEditor/ValkyrieProjectSize.FetchProjectLimits": {
+    "args": {},
+    "needs": [
+      "callable via EditorToolset-style dispatcher; no arguments"
+    ],
+    "writes": true,
+    "cleanup": "",
+    "status": "proven"
+  },
+  "ValkyrieEditor/ValkyrieProjectSize.FetchProjectSizeStats": {
+    "args": {},
+    "needs": [
+      "callable via EditorToolset-style dispatcher; no arguments"
+    ],
+    "writes": true,
+    "cleanup": "",
+    "status": "proven"
+  },
+  "EditorToolset.EditorAppToolset.SetPivotLocation": {
+    "args": {
+      "location": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    "needs": [
+      "location as {x,y,z} numbers"
+    ],
+    "writes": true,
+    "cleanup": "EditorToolset/SetPivotLocation with the previous location",
+    "status": "proven"
+  },
+  "SemanticSearchToolset.RenderToolset.RenderAsset": {
+    "args": {
+      "assetPath": "/Engine/BasicShapes/Cube"
+    },
+    "needs": [
+      "assetPath of an existing asset"
+    ],
+    "writes": true,
+    "cleanup": "",
+    "status": "proven"
   }
 }
