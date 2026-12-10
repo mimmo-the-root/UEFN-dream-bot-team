@@ -26,7 +26,18 @@ def load(path, name, stub_exit=False):
 GLOBAL_HOOK = os.path.join(ROOT, "user-level-hooks", "kit-sync-global.py")
 KSYNC = os.path.join(ROOT, "project-template", "Claude", "hooks", "kit_sync.py")
 
-ghook = load(GLOBAL_HOOK, "kit_sync_global_t725", stub_exit=True)
+def load_hook(path, name):
+    """The global hook ends with a line that RUNS main() (it reads stdin: it blocks on a real console and syncs real projects).
+    Like test_kit_autoupdate, take only the code before that line."""
+    import types
+    text = open(path, encoding="utf-8").read().split("try:\n    sys.exit(main())")[0]
+    mod = types.ModuleType(name)
+    mod.__file__ = path
+    exec(compile(text, path, "exec"), mod.__dict__)
+    return mod
+
+
+ghook = load_hook(GLOBAL_HOOK, "kit_sync_global_t725")
 ks = load(KSYNC, "kit_sync_t725")
 
 

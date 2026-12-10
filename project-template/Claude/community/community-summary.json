@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.124.68"
+   "tag": "v1.124.69"
   },
   "state": {
    "genres": [],
@@ -22,18 +22,21 @@
   }
  },
  "release": {
-  "date": "2026-12-08",
+  "date": "2026-12-10",
   "items": [
-   "[fix] The Tasks page is right while Cod works. A new script, `relay_claim.py`, claims a package mechanically: it moves to running/, gets a live lease, HEARTBEAT is written and its roadmap task goes In progress; each step updates the percent and note, and the end sets Done or Blocked and moves the package to done/. `/relay` calls it and refuses a package that was not claimed.",
-   "[fix] The automatic pipeline starts stopped after a restart, in existing projects too. At session start, if no pipeline guardian of the project is alive, `ensure-pipeline.ps1` writes `Claude/STOP` and does not launch it; the console shows Stopped and Start runs it for the session. A guardian that is already alive is left alone, `Claude/relay/STOP` is never touched (so `/relay` keeps working) and Exit still closes the pipeline.",
-   "[fix] Code scanning alerts closed. The router reads the `name:` / `name(` prefix with string methods instead of a regex (same result, linear on very long input), and the four console page tests read inline scripts with `html.parser` through one shared helper (`tests/html_scripts.py`), skipping scripts with a src, with a check that the number of scripts checked does not drop. The fake secrets in `test_debug_bundle.py` are on purpose and unchanged.",
-   "[fix] Model scan works with api.airforce and Cloudflare. Every HTTP call of the model sweep, keeper, health probe and provider scan now sends the same `DreamRouter/...` User-Agent as the router (api.airforce answered 403 to Python-urllib), and the Cloudflare listing uses its `models_url` (accounts/{account}/ai/models/search, names under `result`) from `data/provider-catalog.json` instead of `/models`, which answered 405. Dry run: airforce 787 listed, 0 free; cloudflare 25 listed, 5 free.",
-   "[fix] Free mode: the safety check goes only to models that can answer it. For the auto-mode safety check only, a model that answers 400 or model_unavailable is left out of safety checks for 6 hours (kept in `safety-excluded.json`), a 429 rests it, and the same request goes on to the next free model before any error is returned. With no answer the check still fails closed; it is never skipped and no verdict is invented, and no paid model or Anthropic key is used. New setting `classifier_log` (off by default) writes `~/.dream-router/classifier.log` (time, mode, model, status, usable; no keys, no prompt text).",
-   "[fix] The name scan skips the git-ignored `_private/` folder (backups and local notes that are never published). The deny list and the checks on shipped files are unchanged, and a folder named `private` is still scanned.",
-   "[other] Tests with fake files for the claim, the lease, HEARTBEAT, the roadmap row and the page count (`tests/test_relay_claim.py`)."
+   "[fix] MCP write tools in small areas tested live (T-707). Every write tool in the 154-tool set whose area totals 8 or fewer was tried on the lab island with real arguments in a scratch folder, read back where a read tool exists and removed again; 21 write calls pass (tags, label, primitives, actor folder/hidden/save, project size, set pivot, render), the rest are recorded in Claude/relay/outbox/707-excluded.md with a reason (MetaHuman/session/revision-control/dangerous editor actions), and 4 new recipes (project size limits/stats, set pivot, render asset) are added proven.",
+   "[fix] Switching Free, Mixed and Paid no longer needs a restart of Cod. When this computer has a Claude login, every router mode, Free included, writes the same Claude Code settings with no placeholder token, so a mode change applies to the next request and you keep your plan. Without a Claude login Free keeps the placeholder as before. The login is only checked for existence, never read or copied.",
+   "[fix] Free never sends anything to Anthropic. In Free mode no request path (messages, token count, the safety check, any other call) is forwarded to Anthropic, even when it carries your real login; a hard guard in the forwarding code and a test with a fake Anthropic that fails when called, for every path.",
+   "[fix] The router repairs settings that do not match the mode. At start, when you change the mode and when `routing.json` changes, a leftover value the router wrote (for example the Free token while the mode is Mixed) is removed; your own values are never touched. It is logged, and the Models page says when a Cod that was already running must be restarted once.",
+   "[fix] The Models page says why the plan is paused. A 429 from your Claude plan no longer parks everything as \"limit\": the error type, a short redacted message, the model, retry-after and reset time go to the router error list, and the page shows \"plan paused until HH:MM: reason\". Only a reached usage limit pauses until the reset; any other 429 pauses for retry-after (60 s when absent). No keys, tokens or prompt text are logged; tests in `tests/test_plan_429.py`.",
+   "[other] Eight tools that no longer exist live are removed from the recipes, the tool list and the area notes (`GetCVarValue`, `SearchCVars`, `SetCVarValue`, `GetWidgetDescription`, `EnablePythonInUEFN`, `IsPythonEnabledInUEFN`, `save_assets`, `is_nanite_enabled`); the 1.43 \"gone\" list keeps them as history.",
+   "[other] Tests in `tests/test_hot_mode_switch.py` use temporary settings files only; the older router tests pin \"no login\" so they describe the same cases on any computer.",
+   "[fix] MCP recipes and numbers (T-721). 144 recipes from the lab calls of tonight are added and replayed, so the console counts them as proven (379 to 523); the saved MCP map no longer drops the 27 tools that share a short name inside one toolset (1402 instead of 1429), and a project without the kit class file takes the live total from the saved map instead of saying \"class file missing\".",
+   "[fix] MCP object tests (T-722). 72 more recipes from tools that need an object (Level Sequence tracks, sections, keys and folders, Canvas, Deformer Graph, Verse prefab), created in a scratch folder, called with real arguments, replayed and removed again; the console counts them proven (523 to 595). RigMapper definitions and Dataflow assets cannot be created through MCP here.",
+   "[fix] The kit acts only on UEFN projects (T-725, thanks for the report). The sync now runs only when a `.uefnproject` file is in the folder or its parent, or the folder carries the explicit marker the kit installer writes; a foreign folder that merely has `Claude/hooks` and `CLAUDE.md` is left byte for byte alone. The console's `/whoami` answers a kit id and its own pid, and a sync stops only that process, never a foreign listener on the port. Tests build fake projects with a fake `.uefnproject` and prove a non-UEFN folder stays untouched and a foreign listener is not killed."
   ],
-  "tag": "v1.124.69",
-  "title": "v1.124.69 \u2014 Cod claims every package by script, so the Tasks page is right while it works"
+  "tag": "v1.124.70",
+  "title": "v1.124.70 \u2014 Switch Free, Mixed and Paid without restarting Cod"
  },
  "schema": 1,
  "skills": [],

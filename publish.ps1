@@ -3,6 +3,12 @@
 # Before: raise project-template\Claude\KIT-VERSION, the 5 agent-console*.html versions, and add a "## vX.Y.Z - title" entry at the top of CHANGELOG.md.
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
+# Log of EVERY run: the same text as on screen goes to _private\publish.log, overwritten at each run (a failed run leaves its reason in the file too).
+$logFile = Join-Path $PSScriptRoot "_private\publish.log"
+New-Item -ItemType Directory -Force -Path (Split-Path $logFile) | Out-Null
+try { Stop-Transcript | Out-Null } catch { }
+Start-Transcript -Path $logFile -Force | Out-Null
+trap { Write-Host ("PUBLISH STOPPED: " + $_.Exception.Message); try { Stop-Transcript | Out-Null } catch { }; break }
 $hasPy = [bool](Get-Command py -ErrorAction SilentlyContinue)
 
 # 1. version consistency
@@ -48,8 +54,12 @@ if ($hasPy) { py -3 tools/build_kit_wiki.py } else { python tools/build_kit_wiki
 if ($LASTEXITCODE -ne 0) { throw "build_kit_wiki.py failed: nothing was published" }
 
 # 2. tests (tests, privacy scan, skill validator, token budget)
-if ($hasPy) { py -3 tests/run_all.py } else { python tests/run_all.py }
-if ($LASTEXITCODE -ne 0) { throw "Tests failed: nothing was published" }
+# the test output goes through the PowerShell pipeline so the log keeps EVERY line (which test failed, and why), not only the last ones
+$prevEap = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+if ($hasPy) { py -3 tests/run_all.py 2>&1 | ForEach-Object { "$_" } } else { python tests/run_all.py 2>&1 | ForEach-Object { "$_" } }
+$testExit = $LASTEXITCODE
+$ErrorActionPreference = $prevEap
+if ($testExit -ne 0) { throw "Tests failed (see the FAIL lines above): nothing was published" }
 
 # 3. commit + push (every git step is checked: a failed commit must stop the script BEFORE the tag)
 function Run-Git { & git.exe -c core.pager=cat @args; if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' ') failed (exit $LASTEXITCODE)" } }
@@ -91,3 +101,4 @@ Run-Git tag $tag
 Run-Git push origin $tag
 # The GitHub Release is created by .github/workflows/release.yml when the tag arrives (tests, title and notes from CHANGELOG.md): no gh needed here.
 Write-Host "Published $tag. GitHub is now building the Release (about 1 minute): https://github.com/mimmo-the-root/UEFN-dream-bot-team/releases and the run:  https://github.com/mimmo-the-root/UEFN-dream-bot-team/actions"
+try { Stop-Transcript | Out-Null } catch { }
