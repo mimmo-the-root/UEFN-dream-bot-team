@@ -128,6 +128,16 @@ $projectDir = Split-Path -Parent (Split-Path -Parent $root)
 $serverStartedAt = (Get-Date).ToUniversalTime().ToString("o")
 $kitVersionAtStart = ""
 try { $kitVersionAtStart = (Get-Content -LiteralPath (Join-Path (Split-Path -Parent $root) "KIT-VERSION") -Raw -ErrorAction Stop).Trim() } catch {}
+# v1.124.70: the kit id of this console. /whoami returns it, so a sync can stop THIS console
+# (the pid that answered) and never a foreign listener on the same port.
+$buildId = ""
+try {
+    $gitHead = (& git -C $root rev-parse --short=8 HEAD 2>$null)
+    if ($LASTEXITCODE -eq 0 -and $gitHead) { $buildId = $gitHead.Trim() }
+} catch {}
+if (-not $buildId) { $buildId = (Get-Item -LiteralPath $root).LastWriteTime.ToString("yyyyMMdd-HHmmss") }
+$kitId = "kit-$(Split-Path -Leaf $projectDir)-$buildId"
+$serverPid = $PID
 $genreSkillsDir = Join-Path $env:USERPROFILE ".claude\skills\genre"
 $tagsKnownFile = Join-Path $genreSkillsDir "fortnite-tags-known.json"
 
@@ -173,6 +183,10 @@ $State = [hashtable]::Synchronized(@{
     ProjectDir          = $projectDir
     ServerStartedAt     = $serverStartedAt
     KitVersion          = $kitVersionAtStart
+    KitId               = $kitId
+    ServerPid           = $serverPid
+    BuildId             = $buildId
+    FabLab              = $env:UEFN_FAB_LAB
     TagsKnownFile       = $tagsKnownFile
     Port                = $Port
     # Fortnite API in-memory caches (shared, mutable — same role as the old $script:* variables)
@@ -441,7 +455,7 @@ $RequestHandler = {
             $response.ContentLength64 = $bytes.Length
             $response.OutputStream.Write($bytes, 0, $bytes.Length)
         } elseif ($request.Url.AbsolutePath -eq "/whoami") {
-            $json = (@{ project = $State.ProjectDir; started_at = $State.ServerStartedAt; kit_version = $State.KitVersion } | ConvertTo-Json -Compress)
+            $json = (@{ project = $State.ProjectDir; started_at = $State.ServerStartedAt; kit_version = $State.KitVersion; build_id = $State.BuildId; kit_id = $State.KitId; pid = $State.ServerPid; fab = [bool]$State.FabLab; caps = @("quit", "fab_product") } | ConvertTo-Json -Compress)
             $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
             $response.ContentType = "application/json"
             $response.ContentLength64 = $bytes.Length

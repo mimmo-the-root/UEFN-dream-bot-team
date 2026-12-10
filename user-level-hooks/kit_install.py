@@ -99,6 +99,14 @@ def apply(content, tpl=None):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy2(os.path.join(tpl, rel), dst)  # copy only, never replaces an existing file (plan() skips those)
         done.append(rel)
+    # v1.124.70: write the explicit kit marker. Only the installer writes it, never a sync:
+    # a foreign folder that merely looks like a kit project stays untouched.
+    marker = os.path.join(content, "Claude", "KIT-UEFN-PROJECT")
+    if not os.path.exists(marker):
+        os.makedirs(os.path.dirname(marker), exist_ok=True)
+        with open(marker, "w", encoding="utf-8") as f:
+            f.write("UEFN kit project\nthis folder was registered by the kit installer (kit_install.py)\n")
+        done.append("Claude/KIT-UEFN-PROJECT")
     return done
 
 

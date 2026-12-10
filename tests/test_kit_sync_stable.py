@@ -69,6 +69,8 @@ def test_cli_refuses_untagged_tree_before_copying():
         repo = make_repo(root)
         project = os.path.join(root, "project")
         os.makedirs(project)
+        # v1.124.70: fake projects need a .uefnproject file for the sync guard
+        open(os.path.join(project, "project.uefnproject"), "w").close()
         env = clean_env()
         proc = subprocess.run([sys.executable, SYNC, project, "--require-stable", "--kit-repo", repo],
                               capture_output=True, text=True, env=env)
@@ -82,6 +84,8 @@ def test_cli_prints_tag_and_copies_from_clean_tagged_tree():
         repo = make_repo(root, "v9.9.9")
         project = os.path.join(root, "project")
         os.makedirs(project)
+        # v1.124.70: fake projects need a .uefnproject file for the sync guard
+        open(os.path.join(project, "project.uefnproject"), "w").close()
         env = clean_env()
         proc = subprocess.run([sys.executable, SYNC, project, "--require-stable", "--kit-repo", repo],
                               capture_output=True, text=True, env=env)

@@ -34,6 +34,38 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANAGED = ("Claude/hooks/", "Claude/reference/", "Claude/SETUP-INSTRUCTIONS.md", "Claude/KIT-VERSION", "Claude/community/", "Claude/community-revoked.json", "Claude/relay/RELAY-README.md", ".claude/commands/kit-update.md", ".claude/commands/kit-doctor.md", ".claude/commands/riavvia-server.md", ".claude/commands/restore-point.md", ".claude/commands/verse-map.md", ".claude/commands/learn-map.md", ".claude/commands/learn-slice.md", ".claude/commands/verse-check.md", ".claude/commands/verse-test.md", ".claude/commands/text-scan.md", ".claude/commands/handoff.md", ".claude/commands/ui-kit-check.md", ".claude/commands/mcp-snapshot.md", ".claude/commands/devlog.md", ".claude/commands/jam-check.md", ".claude/commands/concept-card.md", ".claude/commands/editor-changes.md", ".claude/commands/pieces.md", ".claude/commands/release-run.md")
+
+# v1.124.70: the kit acts only on UEFN projects: a .uefnproject file in the folder or its parent,
+# or the explicit marker written by the kit installer. A foreign folder that merely has Claude/hooks
+# and CLAUDE.md is left byte for byte alone.
+def is_uefn_project(folder):
+    """True when `folder` is a UEFN project root or its Content folder: a .uefnproject
+    file sits in the folder itself or in its parent."""
+    folder = os.path.abspath(folder)
+    for cand in (folder, os.path.dirname(folder)):
+        try:
+            if any(n.endswith(".uefnproject") for n in os.listdir(cand)):
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def has_marker(folder):
+    """True when the kit installer wrote the explicit marker in this folder.
+    The marker is NEVER created by a sync: only the installer writes it."""
+    folder = os.path.abspath(folder)
+    for cand in (folder, os.path.join(folder, "Claude")):
+        if os.path.isfile(os.path.join(cand, "KIT-UEFN-PROJECT")):
+            return True
+    return False
+
+
+def eligible_for_sync(folder):
+    """The kit acts only on UEFN projects: a .uefnproject file in the folder or its parent,
+    or the explicit marker written by the kit installer. A foreign folder that merely has
+    Claude/hooks and CLAUDE.md is left byte for byte alone."""
+    return is_uefn_project(folder) or has_marker(folder)
 CREATE_ONLY = ("Claude/docs-template/", "Claude/relay/")   # v1.123.8: the mailbox folders (inbox, running, done, outbox) exist in every updated project, so /relay can start and the Fix button has somewhere to write
 SKIP_PARTS = ("__pycache__",)
 FAILED = []
@@ -550,7 +582,9 @@ def whats_new(project, frm, to):
 
 def restart_console(project):
     """After the kit files changed, restart THIS project's console server so it serves the new files
-    (v1.86.8). Only touches a listener on 8765 that answers /whoami with this project. Best effort."""
+    (v1.86.8). Only touches a listener on 8765 that answers /whoami with this project. Best effort.
+    v1.124.70: /whoami must return a kit_id and the pid; only that process is stopped, never every
+    listener on the port."""
     import subprocess
     port = 8765
     try:
@@ -560,17 +594,19 @@ def restart_console(project):
         norm = lambda x: os.path.normcase(os.path.abspath(str(x))).rstrip("\\/")
         if norm(who.get("project", "")) != norm(project):
             return ""
+        # v1.124.70: require the kit id and the pid: stop only that process, never every listener.
+        if not who.get("kit_id") or not who.get("pid"):
+            return ""
     except Exception:
         return ""
     server_ps1 = os.path.join(project, "Claude", "hooks", "agent-console-server.ps1")
     server_py = os.path.join(project, "Claude", "hooks", "agent-console-server.py")
     try:
         if os.name == "nt":
-            out = subprocess.run(["netstat", "-ano"], capture_output=True, text=True, timeout=10).stdout
-            pids = {l.split()[-1] for l in out.splitlines() if (":%d " % port) in l and "LISTENING" in l}
-            for pid in pids:
-                if pid.isdigit():
-                    subprocess.run(["taskkill", "/F", "/PID", pid], capture_output=True, timeout=10)
+            # v1.124.70: stop only the pid that answered /whoami, never every listener on the port.
+            pid = who.get("pid")
+            if pid and str(pid).isdigit():
+                subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True, timeout=10)
             time.sleep(0.6)
             flags = 0x00000008 | 0x08000000  # DETACHED_PROCESS | CREATE_NO_WINDOW
             # 2026-11-24: the full Python server (it has /config, /architecture, every page route) comes first; the PowerShell
@@ -582,7 +618,10 @@ def restart_console(project):
                 subprocess.Popen(["powershell", "-ExecutionPolicy", "Bypass", "-File", server_ps1],
                                  creationflags=flags, close_fds=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         else:
-            subprocess.run("lsof -ti tcp:%d | xargs -r kill" % port, shell=True, timeout=10)
+            # v1.124.70: stop only the pid that answered /whoami, never every listener on the port.
+            pid = who.get("pid")
+            if pid and str(pid).isdigit():
+                subprocess.run(["kill", str(pid)], timeout=10)
             time.sleep(0.6)
             if os.path.isfile(server_py):
                 subprocess.Popen([sys.executable, server_py], cwd=project, start_new_session=True,
@@ -826,6 +865,12 @@ def main(argv=None):
         repo = args[k + 1] if k + 1 < len(args) else ""
         del args[k:k + 2]
     project = os.environ.get("CLAUDE_PROJECT_DIR") or (args[0] if args else os.getcwd())
+    # v1.124.70: the kit acts only on UEFN projects: a .uefnproject file in the folder or its parent,
+    # or the explicit marker written by the kit installer. A foreign folder that merely has Claude/hooks
+    # and CLAUDE.md is left byte for byte alone.
+    if not eligible_for_sync(project):
+        print("kit-sync: refusing to sync a folder that is not a UEFN project and has no kit marker: %s" % project, file=sys.stderr)
+        return 1
     if require_stable:
         repo = repo or os.environ.get("UEFN_KIT_REPO") or ""
         if not repo or not os.path.isdir(repo):

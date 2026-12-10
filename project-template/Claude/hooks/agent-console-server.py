@@ -205,6 +205,10 @@ def _console_build_id():
 
 
 BUILD_ID = _console_build_id()
+# v1.124.70: the kit id of this console. /whoami returns it, so a sync can stop THIS console
+# (the pid that answered) and never a foreign listener on the same port.
+KIT_ID = "kit-%s-%s" % (os.path.basename(PROJECT_DIR), BUILD_ID)
+SERVER_PID = os.getpid()
 LOGS_DIR = os.path.join(_DATA, "logs")
 LOG_FILE = os.path.join(LOGS_DIR, "agent-console.jsonl")
 TOKENS_FILE = os.path.join(LOGS_DIR, "agent-console-tokens.json")
@@ -1440,7 +1444,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except Exception as e:
                 self._send_json_bytes(json.dumps({"ok": False, "error": "console state failed: %s" % e}, ensure_ascii=False).encode("utf-8"))
         elif self.path.startswith("/whoami"):
-            self._send_json_bytes(json.dumps({"project": PROJECT_DIR, "started_at": SERVER_STARTED_AT, "kit_version": KIT_VERSION_AT_START, "build_id": BUILD_ID, "fab": bool(FAB_LAB), "caps": ["quit", "fab_product"]}).encode("utf-8"))
+            self._send_json_bytes(json.dumps({"project": PROJECT_DIR, "started_at": SERVER_STARTED_AT, "kit_version": KIT_VERSION_AT_START, "build_id": BUILD_ID, "kit_id": KIT_ID, "pid": SERVER_PID, "fab": bool(FAB_LAB), "caps": ["quit", "fab_product"]}).encode("utf-8"))
         elif self.path.startswith("/island-metrics"):
             self._send_json_bytes(json.dumps(_get_island_metrics()).encode("utf-8"))
         elif self.path.startswith("/island-info"):

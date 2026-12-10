@@ -19,7 +19,7 @@ Loaded every session. Each rule says what to do; full text is in `~/.claude/kit-
 <!-- KIT:END base-rules -->
 
 <!-- KIT:BEGIN kit-self-update -->
-14. **Kit self-update** — first action in a project with `Claude/` next to `CLAUDE.md`: compare `Claude/KIT-VERSION` with `~/.claude/kit-template/Claude/KIT-VERSION`; if missing, older or no `kit-sync`, run `python ~/.claude/kit-template/Claude/hooks/kit_sync.py <project folder>` once, tell the owner, restart; keep `.uplugin` `"EnableVerseAssetReflection": true`. Full: `~/.claude/hooks/kit_sync.py`.
+14. **Kit self-update** — first action in a project with `Claude/` next to `CLAUDE.md`: compare `Claude/KIT-VERSION` with `~/.claude/kit-template/Claude/KIT-VERSION`; if missing, older or no `kit-sync`, run `python ~/.claude/kit-template/Claude/hooks/kit_sync.py <project folder>` once, tell the owner, restart; keep `.uplugin` `"EnableVerseAssetReflection": true`. The kit acts only on UEFN projects: a `.uefnproject` file in the folder or its parent, or the explicit marker written by the kit installer. A foreign folder that merely has `Claude/hooks` and `CLAUDE.md` is left byte for byte alone. Full: `~/.claude/hooks/kit_sync.py`.
 <!-- KIT:END kit-self-update -->
 
 <!-- KIT:BEGIN no-delete -->

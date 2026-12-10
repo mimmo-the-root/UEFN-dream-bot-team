@@ -102,6 +102,36 @@ def maybe_auto_update(tpl):
     subprocess.Popen([sys.executable, fetch, "--auto"], **kw)
     return True
 
+def is_uefn_project(folder):
+    """(v1.124.70) True when `folder` is a UEFN project root or its Content folder: a .uefnproject
+    file sits in the folder itself or in its parent."""
+    folder = os.path.abspath(folder)
+    for cand in (folder, os.path.dirname(folder)):
+        try:
+            if any(n.endswith(".uefnproject") for n in os.listdir(cand)):
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def has_marker(folder):
+    """(v1.124.70) True when the kit installer wrote the explicit marker in this folder.
+    The marker is NEVER created by a sync: only the installer writes it."""
+    folder = os.path.abspath(folder)
+    for cand in (folder, os.path.join(folder, "Claude")):
+        if os.path.isfile(os.path.join(cand, "KIT-UEFN-PROJECT")):
+            return True
+    return False
+
+
+def eligible_for_sync(folder):
+    """(v1.124.70) The kit acts only on UEFN projects: a .uefnproject file in the folder or its
+    parent, or the explicit marker written by the kit installer. A foreign folder that merely has
+    Claude/hooks and CLAUDE.md is left byte for byte alone."""
+    return is_uefn_project(folder) or has_marker(folder)
+
+
 def main():
     try:
         data = json.load(sys.stdin)
@@ -119,8 +149,12 @@ def main():
     project = None
     for c in (base, os.path.join(base, "Content"), os.path.dirname(base)):
         if os.path.isdir(os.path.join(c, "Claude", "hooks")) and os.path.isfile(os.path.join(c, "CLAUDE.md")):
-            project = c
-            break
+            if eligible_for_sync(c):
+                project = c
+                break
+            else:
+                # Folder has kit files but is not a UEFN project and has no marker: leave it alone.
+                return 0
     if project:  # a project that already has the kit but is called ..._FAB_... and was never classified: it is a Fab product
         ctx = new_map_context(project, fab_only=True)
         if ctx:
