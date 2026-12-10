@@ -275,7 +275,7 @@ Every tool of the UEFN MCP that the kit has met, grouped by toolset, with the pa
 | GetRecordedChannels | see mcp_map.py --find | ? | no recipe |
 | ListCaptures | see mcp_map.py --find | ? | no recipe |
 | ListSavedCaptures | see mcp_map.py --find | ? | no recipe |
-| ListTargets | see mcp_map.py --find | ? | no recipe |
+| ListTargets | none | no | tool-ok |
 | StartCapture | see mcp_map.py --find | ? | no recipe |
 | StopCapture | see mcp_map.py --find | ? | no recipe |
 | TakeSnapshot | see mcp_map.py --find | ? | no recipe |
@@ -398,7 +398,7 @@ Every tool of the UEFN MCP that the kit has met, grouped by toolset, with the pa
 | GetGraphDescription | see mcp_map.py --find | ? | no recipe |
 | GetGraphInstanceParams | see mcp_map.py --find | ? | no recipe |
 | GetGraphSchema | see mcp_map.py --find | ? | no recipe |
-| GetGraphStructure | see mcp_map.py --find | ? | no recipe |
+| GetGraphStructure | graph (asset ref) | no | tool-ok |
 | GetNativeNodeSchema | see mcp_map.py --find | ? | no recipe |
 | GetNodeDataView | see mcp_map.py --find | ? | no recipe |
 | GetNodeInfo | see mcp_map.py --find | ? | no recipe |

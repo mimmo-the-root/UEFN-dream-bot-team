@@ -142,6 +142,7 @@ try:
     shutil.rmtree(os.path.join(proj, "Claude", "docs"), ignore_errors=True); shutil.rmtree(os.path.join(proj, "Claude", "logs"), ignore_errors=True)
     # bootstrap: a project with more than 5 Verse files and no map gets one at session start; learning is announced when a genre is set
     p2 = os.path.join(d, "proj2"); os.makedirs(os.path.join(p2, "src")); os.makedirs(os.path.join(p2, "Claude", "docs"))
+    open(os.path.join(p2, "proj2.uefnproject"), "w").close()   # v1.124.70: the kit syncs only UEFN projects
     for i in range(6):
         open(os.path.join(p2, "src", "F%d.verse" % i), "w").write("c%d := class:\n    Run() : void = {}\n" % i)
     r = kit_sync.run(p2); assert os.path.isfile(os.path.join(p2, "Claude", "docs", "map", "meta.json")), r

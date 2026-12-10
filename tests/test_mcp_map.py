@@ -134,6 +134,8 @@ p = fresh(); json.dump({"mcpServers": {"unreal-mcp": {"url": "http://127.0.0.1:8
 ok(mcp_map.find_url(p) == "http://127.0.0.1:8123/mcp", "the MCP address is read from the project's .mcp.json")
 # the session-start hook (kit_sync) hands the news to the agent end to end
 mp = fresh(); proj = fresh(); tpl = fresh()
+# v1.124.70: the kit syncs only UEFN projects: a fake project needs a fake .uefnproject
+open(os.path.join(proj, "fake.uefnproject"), "w").close()
 open(os.path.join(mp, "NEWS.md"), "w").write("# UEFN MCP news\n\n2026-10-15. 5 tools in 2 toolsets.\n"); open(os.path.join(mp, "NEWS.pending"), "w").write("x")
 env = dict(os.environ, CLAUDE_PROJECT_DIR=proj, UEFN_KIT_MCP_DIR=mp, UEFN_KIT_TEMPLATE=tpl, UEFN_MCP_URL=dead, HOME=tpl, USERPROFILE=tpl)
 env.pop("CLAUDE_CODE_ENTRYPOINT", None)
