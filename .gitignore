@@ -51,3 +51,10 @@ Claude outputs/*.py
 
 # package worktrees (deleted after the merge)
 /.par/
+
+# OpenCode / OpenChamber local runtime artifacts
+/.opencode/
+.openchamber/
+opencode.db
+opencode.db-shm
+opencode.db-wal
