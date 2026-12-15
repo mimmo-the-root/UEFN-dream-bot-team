@@ -1,7 +1,7 @@
 ---
-description: Break the approved plan into tasks (T-xxx) with verifiable criteria, stories, dependencies and parallel marks, ready for coder
-allowed-tools: Bash(py:*), Bash(python:*), Bash(python3:*), Read, Write, Edit, Agent, AskUserQuestion
+description: "Break the approved plan into tasks (T-xxx) with verifiable criteria, stories, dependencies and parallel marks, ready for coder"
 ---
+
 
 You turn the approved `PLAN.md` into the task list in `Claude/docs/ROADMAP.md`. The owner of that file is `planner-docs`: do it through that agent, which keeps the ID rules and the table contract. Run scripts from `Claude/hooks` (`py -3` on Windows).
 

@@ -5,59 +5,73 @@ Usage: python tools/lab_permissions.py PROJECT_DIR [--remove]
 
 Acts only when LAB-PROJECT.txt (project root or Claude/) has the line
 'lab-permissions: prudent'. Otherwise it does nothing and says so.
-The block only ADDS deny rules (git push, rm -rf, curl|sh, writes to keys.env, ~/.ssh and,
-when a second brain path is set, Edit on its raw/ folder); it allows nothing new. Other keys
-of .claude/settings.json are kept. Writes go to a temp file, then rename. The entries really
-added are remembered in .claude/lab_permissions.json so --remove takes out exactly those.
-Stdlib only; touches nothing outside the project dir.
+The block only ADDS deny rules to the project's opencode.json `permissions`
+list (git push, rm -rf, curl|sh, writes to keys.env, ~/.ssh and, when a second
+brain path is set, edits on its raw/ folder); it allows nothing new. Other keys
+of opencode.json are kept. Writes go to a temp file, then rename. The entries
+really added are remembered in .opencode/lab_permissions.json so --remove takes
+out exactly those. Stdlib only; touches nothing outside the project dir.
 """
 import json, os, re, sys, tempfile
 
 MARKER = "lab-permissions: prudent"
 VAULT_PATH = re.compile(r"\*\*Second brain path\*\*:\s*`([^`]*)`", re.I)
+
+# OpenCode permission rules ({action, resource, effect}); last matching rule wins.
 DENY = [
-    "Bash(git push:*)",
-    "Bash(rm -rf:*)",
-    "Bash(curl * | sh:*)",
-    "Bash(curl * | bash:*)",
-    "Bash(wget * | sh:*)",
-    "Bash(wget * | bash:*)",
-    "Write(**/keys.env)",
-    "Edit(**/keys.env)",
-    "Write(~/.ssh/**)",
-    "Edit(~/.ssh/**)",
+    {"action": "shell", "resource": "git push *", "effect": "deny"},
+    {"action": "shell", "resource": "rm -rf *", "effect": "deny"},
+    {"action": "shell", "resource": "curl * | sh*", "effect": "deny"},
+    {"action": "shell", "resource": "curl * | bash*", "effect": "deny"},
+    {"action": "shell", "resource": "wget * | sh*", "effect": "deny"},
+    {"action": "shell", "resource": "wget * | bash*", "effect": "deny"},
+    {"action": "edit", "resource": "*keys.env", "effect": "deny"},
+    {"action": "edit", "resource": "~/.ssh/**", "effect": "deny"},
 ]
 
 
 def _paths(project_dir):
     root = os.path.realpath(project_dir)
-    return root, os.path.join(root, ".claude", "settings.json"), os.path.join(root, ".claude", "lab_permissions.json")
+    return root, os.path.join(root, "opencode.json"), os.path.join(root, ".opencode", "lab_permissions.json")
+
+
+def _key(rule):
+    return (rule.get("action"), rule.get("resource"), rule.get("effect")) if isinstance(rule, dict) else None
 
 
 def vault_path(home=None):
     """The configured second brain path, or '' when it is unset or still the placeholder."""
     p = os.environ.get("SECOND_BRAIN", "").strip()
     if not p:
-        base = home or os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
-        try:
-            with open(os.path.join(base, "CLAUDE.md"), encoding="utf-8", errors="replace") as f:
-                m = VAULT_PATH.search(f.read())
-            p = m.group(1).strip() if m else ""
-        except OSError:
-            p = ""
+        base = home or os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
+        m = None
+        for fn in ("AGENTS.md", "CLAUDE.md"):
+            try:
+                with open(os.path.join(base, fn), encoding="utf-8", errors="replace") as f:
+                    m = VAULT_PATH.search(f.read())
+                if m:
+                    break
+            except OSError:
+                continue
+        p = m.group(1).strip() if m else ""
     return "" if p == "<SECOND_BRAIN_PATH>" else p
 
 
 def vault_raw_rule(home=None):
-    """Deny rule for the vault's raw folder (the owner's inbox), or '' with no vault path."""
+    """Deny rule for the vault's raw folder (the owner's inbox), or None with no vault path."""
     p = vault_path(home)
-    return "Edit(%s/raw/**)" % p.replace("\\", "/").rstrip("/") if p else ""
+    if not p:
+        return None
+    return {"action": "edit", "resource": "%s/raw/**" % p.replace("\\", "/").rstrip("/"), "effect": "deny"}
 
 
 def rules(home=None):
     """The complete deny list for this machine: the static block plus the vault rule, if any."""
     rule = vault_raw_rule(home)
-    return DENY + ([rule] if rule and rule not in DENY else [])
+    out = [dict(r) for r in DENY]
+    if rule and _key(rule) not in {_key(r) for r in out}:
+        out.append(rule)
+    return out
 
 
 def opted_in(project_dir):
@@ -106,10 +120,9 @@ def _write(root, path, data):
 
 def _deny_list(settings):
     perms = settings.get("permissions")
-    if not isinstance(perms, dict):
+    if not isinstance(perms, list):
         return []
-    d = perms.get("deny")
-    return d if isinstance(d, list) else []
+    return [r for r in perms if isinstance(r, dict) and r.get("effect") == "deny"]
 
 
 def check_missing(project_dir, home=None):
@@ -118,42 +131,40 @@ def check_missing(project_dir, home=None):
         if not opted_in(project_dir):
             return ""
         _root, sp, _st = _paths(project_dir)
-        have = _deny_list(_load(sp))
-        missing = [e for e in rules(home) if e not in have]
+        have = {_key(r) for r in _deny_list(_load(sp))}
+        missing = [r for r in rules(home) if _key(r) not in have]
         if missing:
-            return ("LAB-PROJECT.txt asks for 'lab-permissions: prudent' but %d deny rule(s) are missing in .claude/settings.json. "
+            return ("LAB-PROJECT.txt asks for 'lab-permissions: prudent' but %d deny rule(s) are missing in opencode.json. "
                     "Run: python tools/lab_permissions.py %s" % (len(missing), project_dir))
     except (OSError, ValueError):
-        return "lab-permissions: could not read .claude/settings.json (check that it is valid JSON)."
+        return "lab-permissions: could not read opencode.json (check that it is valid JSON)."
     return ""
 
 
 def _add(project_dir, wanted):
     root, sp, st = _paths(project_dir)
     if not _inside(root, sp):
-        return False, "settings.json resolves outside the project: nothing done."
+        return False, "opencode.json resolves outside the project: nothing done."
     settings = _load(sp)
     perms = settings.get("permissions")
     if perms is None:
-        perms = settings["permissions"] = {}
-    if not isinstance(perms, dict):
-        return False, "permissions is not an object: nothing done."
-    deny = perms.get("deny")
-    if deny is None:
-        deny = perms["deny"] = []
-    if not isinstance(deny, list):
-        return False, "permissions.deny is not a list: nothing done."
-    add = [e for e in wanted if e not in deny]
+        perms = settings["permissions"] = []
+    if not isinstance(perms, list):
+        return False, "permissions is not a list: nothing done."
+    have = {_key(r) for r in perms if isinstance(r, dict)}
+    add = [r for r in wanted if _key(r) not in have]
     if not add:
         return False, "Block already present: no change."
-    deny.extend(add)
+    # The lab block must be the LAST matching rules (OpenCode: last matching rule wins).
+    perms.extend(add)
     _write(root, sp, settings)
     try:
         prev = _load(st).get("added", [])
     except (OSError, ValueError):
         prev = []
-    _write(root, st, {"added": prev + [e for e in add if e not in prev]})
-    return True, "Added %d deny rule(s) to .claude/settings.json." % len(add)
+    prev_keys = {_key(r) for r in prev}
+    _write(root, st, {"added": prev + [r for r in add if _key(r) not in prev_keys]})
+    return True, "Added %d deny rule(s) to opencode.json." % len(add)
 
 
 def apply(project_dir, home=None):
@@ -175,18 +186,18 @@ def remove(project_dir):
     root, sp, st = _paths(project_dir)
     if not os.path.isfile(st):
         return False, "No block recorded: nothing to remove."
-    added = _load(st).get("added", [])
+    added = {_key(r) for r in _load(st).get("added", [])}
     settings = _load(sp)
-    deny = _deny_list(settings)
-    keep = [e for e in deny if e not in added]
-    changed = len(keep) != len(deny)
+    perms = settings.get("permissions")
+    if not isinstance(perms, list):
+        perms = []
+    keep = [r for r in perms if not (isinstance(r, dict) and _key(r) in added)]
+    changed = len(keep) != len(perms)
     if changed:
         if keep:
-            settings["permissions"]["deny"] = keep
+            settings["permissions"] = keep
         else:
-            del settings["permissions"]["deny"]
-            if not settings["permissions"]:
-                del settings["permissions"]
+            settings.pop("permissions", None)
         _write(root, sp, settings)
     os.remove(st)
     return changed, "Removed the lab block." if changed else "Block was already gone."

@@ -10,7 +10,7 @@ States (exit code):
   agents_changed   3  AGENTS.md differs from every version reviewed so far: Epic changed it
 
 Epic's AGENTS.md is never copied into the kit (Fab EULA). It lives once on your computer, for all
-projects: ~/.claude/skills/verse-ui-kit/references/epic/AGENTS.md (a copy inside a project's
+projects: ~/.config/opencode/skills/verse-ui-kit/references/epic/AGENTS.md (a copy inside a project's
 VerseUIKit folder is used first when present). Only its SHA-256 is compared, against
 Claude/reference/ui-kit-reviewed-hashes.json (shipped) and epic/reviewed.json next to it (yours).
 
@@ -39,7 +39,7 @@ def find_kit(project):
         if os.path.relpath(d, project).count(os.sep) >= 3:
             dirs[:] = []
             continue
-        dirs[:] = [x for x in dirs if x not in ("Claude", ".claude", "__ExternalActors__", "__ExternalObjects__")]
+        dirs[:] = [x for x in dirs if x not in ("Claude", ".opencode", "__ExternalActors__", "__ExternalObjects__")]
     for c in cands:
         if os.path.isfile(os.path.join(c, "ui_modules.verse")) and os.path.isdir(os.path.join(c, "Widgets")):
             return c
@@ -47,7 +47,7 @@ def find_kit(project):
 
 
 def epic_dir():
-    return os.environ.get("UEFN_KIT_EPIC_DIR") or os.path.join(os.path.expanduser("~"), ".claude", "skills", "verse-ui-kit", "references", "epic")
+    return os.environ.get("UEFN_KIT_EPIC_DIR") or os.path.join(os.path.expanduser("~"), ".config", "opencode", "skills", "verse-ui-kit", "references", "epic")
 
 
 def find_agents(project, kit):

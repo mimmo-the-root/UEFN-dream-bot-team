@@ -6,11 +6,11 @@
 # a broader trigger than agent-console-log.ps1/agent-console-stop.ps1.
 #
 # EXPERIMENTAL / best-effort, more so than the rest of this console. It works by incrementally
-# reading the session transcript file Claude Code itself writes (`transcript_path` in the hook
+# reading the session transcript file OpenCode itself writes (`transcript_path` in the hook
 # payload — a JSONL file, one line per message) and summing whatever `usage` object it finds on
 # each assistant message. This is NOT the official/guaranteed way to read token usage — there is
 # no documented API for it — it's inferred from the transcript's on-disk shape, which could
-# change between Claude Code versions. If the numbers look wrong or stay at zero, see the
+# change between OpenCode versions. If the numbers look wrong or stay at zero, see the
 # Troubleshooting note in SETUP-GUIDE.md section 5b; the fix is almost always adjusting the
 # `$usage = ...` lookup below to match the real shape (uncomment the debug line to capture one
 # raw transcript line and see for yourself).

@@ -20,8 +20,8 @@ try:
     sl.init_genre("platformer")
     sl.propose("platformer", "*", "a round starts", "reset the scores", "Reset the scores when a round starts", "MyIsland")
     home = os.path.join(base, "home")
-    os.makedirs(os.path.join(home, ".claude"))
-    json.dump({os.path.join(base, "MyIsland"): {"kind": "map", "name": "MyIsland"}}, open(os.path.join(home, ".claude", "kit-projects.json"), "w"))
+    os.makedirs(os.path.join(home, ".config", "opencode"))
+    json.dump({os.path.join(base, "MyIsland"): {"kind": "map", "name": "MyIsland"}}, open(os.path.join(home, ".config", "opencode", "kit-projects.json"), "w"))
     old_home = os.environ.get("USERPROFILE"), os.environ.get("HOME")
     os.environ["HOME"] = os.environ["USERPROFILE"] = home
     rows = sl.summary()["projects"]

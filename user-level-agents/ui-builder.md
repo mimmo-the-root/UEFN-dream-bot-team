@@ -1,9 +1,32 @@
 ---
 name: ui-builder
-description: Builds game interfaces in UEFN: widget blueprints, widget trees and text, view models and bindings, widget animations, and the static checks of a widget. Use for HUD and menus.
-model: sonnet
-tools: Read, Grep, Glob, Bash, Edit, Write, mcp__unreal-mcp
+description: "Builds game interfaces in UEFN: widget blueprints, widget trees and text, view models and bindings, widget animations, and the static checks of a widget. Use for HUD and menus."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: "unreal-mcp_*"
+    resource: "*"
+    effect: allow
 ---
+
 
 # ui-builder
 

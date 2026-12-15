@@ -87,7 +87,7 @@ def main():
                 json.dump(fl, f)
             print(json.dumps({"decision": "block", "reason":
                 "The owner pressed LEARN on the console for this map. Do it now, without asking, then say in ONE line what you learned: "
-                "follow `.claude/commands/learn-map.md` completely (code, documents, devices, the map blueprint). Then queue up to 5 general lessons about HOW things are done in this map "
+                "follow `.opencode/commands/learn-map.md` completely (code, documents, devices, the map blueprint). Then queue up to 5 general lessons about HOW things are done in this map "
                 "(the steps and settings that worked for a mechanic, device, widget or Verse feature, and in which order; mistakes only as a short 'avoid' note) with "
                 "`python Claude/hooks/skills_lib.py propose <genre> --variant <type> ...` after checking `skills_lib.py patterns <genre>`. "
                 "The recipes of the mechanics and devices of this map were already prepared by the kit from its Verse code: complete one only if the owner confirms a step is wrong. "
@@ -157,7 +157,7 @@ def main():
         what.append("weekly NEVER review (%d active dead-end rule(s))" % len(never_rules(project)))
         mark_weekly(project)
     reason = ("LEARN (automatic, a release was just closed): " + "; ".join(what) + ". "
-              "Do it now without asking and without a long preamble, then go back to the owner's work: follow `.claude/commands/learn-map.md` "
+              "Do it now without asking and without a long preamble, then go back to the owner's work: follow `.opencode/commands/learn-map.md` "
               "(code with `verse_map.py learn`, documents with `verse_map.py docs`, devices only if they changed, then the map blueprint, step 8). "
               "Only what changed is read. Finish with ONE line saying what was updated.")
     log_nudge(project, "learn", same + 1)

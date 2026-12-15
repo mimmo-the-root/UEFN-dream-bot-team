@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Closes a task when the gate the kit prescribes has really passed (1.124.65). A SubagentStop hook; never blocks, always exits 0. Stdlib only.
 
-The gate (CLAUDE.md rule 13): intent-reviewer PASS, then compliance-reviewer PASS, then planner-docs marks Done. Nothing made sure the last step
+The gate (AGENTS.md rule 13): intent-reviewer PASS, then compliance-reviewer PASS, then planner-docs marks Done. Nothing made sure the last step
 happened (Cod went on to the next task and the finished one stayed In progress). This hook reads Claude/logs/agent-console.jsonl, where the
 reviewers write their own "verdict" lines, and for every task that is not Done yet:
   * compliance-reviewer's latest verdict is pass, AND intent-reviewer ran for the task (a verdict, or a start/stop line naming it) and

@@ -2,7 +2,7 @@
 
 A team of 35 AI agents for your UEFN maps, a console to watch them work, and a kit that learns from every map you build.
 
-Dream Bot Team is a setup for [Claude Code](https://claude.com/claude-code) made for UEFN (Unreal Editor for Fortnite). Instead of one assistant doing everything, you get specialists with one narrow job each: one writes the Verse code, others check it, one keeps your plan and documents honest, one gives a go or no-go before a release. It was built by a creator juggling about 50 islands, to keep them from getting mixed up.
+Dream Bot Team is a setup for [OpenCode](https://opencode.ai/docs/) with DeepSeek made for UEFN (Unreal Editor for Fortnite). Instead of one assistant doing everything, you get specialists with one narrow job each: one writes the Verse code, others check it, one keeps your plan and documents honest, one gives a go or no-go before a release. It was built by a creator juggling about 50 islands, to keep them from getting mixed up.
 
 ## What it does for you
 
@@ -15,7 +15,7 @@ Dream Bot Team is a setup for [Claude Code](https://claude.com/claude-code) made
 
 ## What it does not do
 
-- It does not replace UEFN or Claude Code. It runs inside Claude Code, in a terminal opened in your project's `Content/` folder.
+- It does not replace UEFN or OpenCode. It runs inside OpenCode, in a terminal opened in your project's `Content/` folder.
 - It does not send anything to anyone by itself. Sharing lessons with the community is on by default but nothing leaves until you press a button, lessons only, and only after you press a button. See [Community](ch:community).
 - Every real change still goes through you. The console says it plainly: *every real change still waits on you*.
 
@@ -24,7 +24,7 @@ Dream Bot Team is a setup for [Claude Code](https://claude.com/claude-code) made
 ## What you need
 
 - UEFN installed, with the project you want to work on.
-- Claude Code, signed in.
+- OpenCode, signed in.
 - Python 3, used by the console server and the learning scripts. Windows is the main platform; `.sh` versions of the hooks exist for macOS and Linux.
 
 Ready? Go to the [quick start](ch:quick-start).

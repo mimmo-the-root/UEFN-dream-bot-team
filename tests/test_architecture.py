@@ -32,12 +32,14 @@ try:
     cd = os.path.join(tmp, "Claude")
     for sub in ("logs", "relay/inbox", "relay/running", "relay/done", "relay/outbox", "docs"):
         os.makedirs(os.path.join(cd, sub))
-    os.makedirs(os.path.join(tmp, ".claude", "agents"))
-    open(os.path.join(tmp, ".claude", "agents", "coder.md"), "w").write("---\nname: coder\ndescription: writes code\n---\n")
-    open(os.path.join(tmp, ".claude", "agents", "second-brain-scout.md"), "w").write("---\ndescription: reads the vault\n---\n")
-    os.makedirs(os.path.join(tmp, ".claude", "skills", "verse-patterns"))
-    open(os.path.join(tmp, ".claude", "skills", "verse-patterns", "SKILL.md"), "w").write("---\ndescription: verse\n---\n")
-    json.dump({"hooks": {"PreToolUse": [{"matcher": "Read", "hooks": [{"command": "python \"x/read_guard.py\""}]}], "SessionStart": [{"hooks": [{"command": "python brain_brief.py start"}]}]}}, open(os.path.join(tmp, ".claude", "settings.json"), "w"))
+    os.makedirs(os.path.join(tmp, ".opencode", "agents"))
+    open(os.path.join(tmp, ".opencode", "agents", "coder.md"), "w").write("---\nname: coder\ndescription: writes code\n---\n")
+    open(os.path.join(tmp, ".opencode", "agents", "second-brain-scout.md"), "w").write("---\ndescription: reads the vault\n---\n")
+    os.makedirs(os.path.join(tmp, ".opencode", "skills", "verse-patterns"))
+    open(os.path.join(tmp, ".opencode", "skills", "verse-patterns", "SKILL.md"), "w").write("---\ndescription: verse\n---\n")
+    os.makedirs(os.path.join(tmp, ".opencode", "plugins", "dream-team"))
+    open(os.path.join(tmp, ".opencode", "plugins", "dream-team", "bridge.py"), "w", encoding="utf-8").write(
+        'run_py("read_guard.py", [], payload)\nrun_wrapper("session-start-reminder", payload)\nrun_py("brain_brief.py", ["start"], payload)\n')
     now = int(time.time())
     loc = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now - 30))
     open(os.path.join(cd, "logs", "task-status.log"), "w").write("%s T-129 -> In progress 10%% - picked up package 313\n" % loc)
@@ -59,7 +61,7 @@ try:
     r = p["registry"]
     checks.append(("registry lists the agents of the folder", [a["name"] for a in r["agents"]] == ["coder", "second-brain-scout"] or {"coder", "second-brain-scout"} <= {a["name"] for a in r["agents"]}))
     checks.append(("registry lists the skills", any(s["name"] == "verse-patterns" for s in r["skills"])))
-    checks.append(("registry reads hooks from settings.json", {h["script"] for h in r["hooks"]} >= {"read_guard.py", "brain_brief.py"}))
+    checks.append(("registry reads hooks from the OpenCode plugin bridge", {h["script"] for h in r["hooks"]} >= {"read_guard.py", "brain_brief.py"}))
     checks.append(("second brain block lists its agent and hook", r["brain"]["agents"] == ["second-brain-scout"] and r["brain"]["hooks"] == ["brain_brief.py"]))
     ids_t = {t["id"]: t for t in p["tracks"]}
     checks.append(("the running command becomes an active track", "cmd-313" in ids_t and ids_t["cmd-313"]["state"] == "active"))

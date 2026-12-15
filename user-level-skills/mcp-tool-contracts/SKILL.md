@@ -88,6 +88,6 @@ When a new MCP-tool gotcha gets discovered (a tool that seems right by name but 
 expected, or two tools that both technically work but one is clearly the intended one for this
 kit), add it here as a new `## Contract:` section with the same three fields — Use / Don't use /
 Procedure — rather than describing it inline in whichever agent file happened to discover it. Also
-add a short entry to `~/.claude/skills/uefn-lessons/SKILL.md` if the gotcha would help on a
+add a short entry to `~/.config/opencode/skills/uefn-lessons/SKILL.md` if the gotcha would help on a
 different island, not just this project (see that skill's own guidance on the "would this help on
 a different island?" test).

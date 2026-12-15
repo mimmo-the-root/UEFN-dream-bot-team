@@ -9,7 +9,7 @@
   python Claude/hooks/telemetry_run.py sync-answers [--answers PATH] [--events PATH] [--state PATH]
 
 `record` is the relay path: one row per finished Cod, OpenCode or background-agent command, not only
-when a Claude Code subagent stops. Malformed runs.jsonl lines are never fatal: they are ignored when
+when a OpenCode subagent stops. Malformed runs.jsonl lines are never fatal: they are ignored when
 reading and quarantined in runs.jsonl.corrupt before the next row is appended.
 
 Provider/model come from the router (Dream Router, %USERPROFILE%/.dream-router): usage-72h.json (hourly buckets per

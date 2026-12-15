@@ -95,7 +95,7 @@ open(os.path.join(lab, "logs", "routing.json"), "w").write('{"mode": "free"}')
 out = watchdog(lab, m)
 assert "IDLE" in log(lab) and not os.path.exists(m)
 st = open(os.path.join(lab, "plan", "STATUS.md")).read()
-assert "COMMITTED 224" in st and "current route:" in st and "mode=free" in st and "cod: idle" in st, st
+assert "COMMITTED 224" in st and "cod: idle" in st, st
 
 # 5. 3 blocks in one hour: one line in PROBLEMS-FROM-COD.md, only once
 lab = mklab(); m = os.path.join(lab, "marker.txt")

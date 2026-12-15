@@ -47,7 +47,7 @@ try:
     checks.append(("path ends at the release", path[-1] == "release_notes" and path.index("gate") > path.index("cod")))
     checks.append(("release event carries the merged sha", any("abc1234" in e["text"] for e in t["events"] if e["node"] == "release_notes")))
     checks.append(("router call with agent stays on the package", t["router_calls"] >= 1 and any(e["node"] == "router" and "coder" in e["text"] for e in t["events"])))
-    checks.append(("every path node exists in the map", all(n in {x["id"] for x in json.load(open(os.path.join(HOOKS, "architecture.json")))["nodes"]} for n in path)))
+    checks.append(("every path node exists in the map", all(n in {x["id"] for x in json.load(open(os.path.join(HOOKS, "architecture.json"), encoding="utf-8"))["nodes"]} for n in path)))
     # writer: assigned once
     cd2 = os.path.join(tmp, "Claude2")
     checks.append(("emit writes assigned", pe.emit(cd2, "assigned", "400", "opencode")))
@@ -57,13 +57,8 @@ try:
     open(os.path.join(cd, "logs", "router-calls.jsonl"), "a").write(json.dumps({"ts": iso(3), "event": "router_call", "track": "session", "model": "x", "agent": ""}) + "\n")
     p2 = ad.payload(cd, since=3600, now=now, map_path=os.path.join(HOOKS, "architecture.json"))
     checks.append(("old session track still renders", "session" in {x["id"] for x in p2["tracks"]}))
-    # router: env var names the package
-    sys.path.insert(0, os.path.join(ROOT, "user-level-hooks"))
-    import dream_router as dr
-    os.environ["DREAM_PACKAGE_ID"] = "pkg-395"
-    checks.append(("router call without header takes the package env var", dr._call_track({}, {}) == "cmd-395"))
-    os.environ.pop("DREAM_PACKAGE_ID")
-    checks.append(("router call without env stays session", dr._call_track({}, {}) == "session"))
+    # Dream Router removed: old router log rows are still rendered as history by the console
+    checks.append(("old router rows remain readable in history", t["router_calls"] >= 1))
 finally:
     for k, v in old.items():
         if v is None:

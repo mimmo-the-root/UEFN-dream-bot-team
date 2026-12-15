@@ -1,6 +1,6 @@
 # Claude/hooks/ensure-brain.ps1
 # Makes the second brain start by itself, the way the router and the console do: refreshes the profile hooks
-# from the kit copy (no restart), fills rule 11 in ~/.claude/CLAUDE.md from SECOND_BRAIN or
+# from the kit copy (no restart), fills rule 11 in ~/.config/opencode/AGENTS.md from SECOND_BRAIN or
 # Claude/brain-vault.txt when it still holds the placeholder, then prints brain_brief.py start.
 # Best effort, silent when the second brain is off. Writes Claude/logs/console-start.log. Always exits 0.
 param([string]$ProjectDir = "")
@@ -16,7 +16,7 @@ try {
         } catch {}
     }
     $profile = $env:USERPROFILE
-    $claudeDir = if ($env:UEFN_HOME) { $env:UEFN_HOME } else { Join-Path $profile ".claude" }
+    $claudeDir = if ($env:UEFN_HOME) { $env:UEFN_HOME } else { Join-Path $profile ".config\opencode" }
     $python = Get-Command py -ErrorAction SilentlyContinue
     $pythonArgs = @()
     if ($python) { $pythonExe = $python.Source; $pythonArgs = @("-3") }
@@ -37,7 +37,7 @@ try {
         }
     }
 
-    $rules = Join-Path $claudeDir "CLAUDE.md"
+    $rules = Join-Path $claudeDir "AGENTS.md"
     $vault = $env:SECOND_BRAIN
     $vaultFile = ""
     if ($ProjectDir) { $vaultFile = Join-Path $ProjectDir "Claude\brain-vault.txt" }
@@ -70,7 +70,7 @@ try {
                 $end = $text.Substring($found.Index + $found.Length)
                 $updated = $start + $found.Groups['before'].Value + $vault + $found.Groups['after'].Value + $end
                 [System.IO.File]::WriteAllText($rules, $updated, (New-Object System.Text.UTF8Encoding($false)))
-                Log ("rule 11 vault path set to {0} (backup: CLAUDE.md.backup)" -f $vault)
+                Log ("rule 11 vault path set to {0} (backup: AGENTS.md.backup)" -f $vault)
             } else {
                 Log "rule 11 already set or not a placeholder"
             }

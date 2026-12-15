@@ -5,12 +5,12 @@ No AI, no network. A rule in a skill is a request; this is a key.
 What it refuses: a Read with no offset and no limit of a .md .txt .json .jsonl .log .csv file bigger than 40 KB
 (UEFN_KIT_READ_KB changes the size). What it answers: the headings of a markdown file with their line numbers, the keys of a
 json file, or the first lines of anything else, and how to read one part (offset and limit).
-Never refused: CLAUDE.md, SKILL.md, code files, small files, and any Read that already has an offset or a limit.
+Never refused: AGENTS.md, SKILL.md, code files, small files, and any Read that already has an offset or a limit.
 Switch off with UEFN_KIT_READ_GUARD=0. Never fails loudly: any error allows the read."""
 import json, os, re, sys
 
 DOC_EXT = (".md", ".txt", ".json", ".jsonl", ".log", ".csv")
-ALWAYS = ("claude.md", "skill.md", "kit-version")
+ALWAYS = ("agents.md", "skill.md", "kit-version")
 
 
 def outline(path, text):

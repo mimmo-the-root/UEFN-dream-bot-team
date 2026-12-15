@@ -1,9 +1,9 @@
 """tools/copy-profile-skills.py - skill-copy step of update-my-profile.cmd (T-142).
 
-Cross-platform replacement for:
-    robocopy "<kit>\\user-level-skills" "<profile>\\.claude\\skills" /E /XD local pack
+Copies into the OpenCode profile:
+    <profile>/skills
 
-Usage: python tools/copy-profile-skills.py <kit user-level-skills> <profile .claude folder>
+Usage: python tools/copy-profile-skills.py <kit user-level-skills> <profile opencode folder>
 
 Learned folders named local or pack are never copied. A second run leaves identical files
 untouched, so it does not change the profile. Prints one line: skills copied: N
@@ -43,7 +43,7 @@ def copy_skills(src, profile):
 
 def main(argv):
     if len(argv) != 3:
-        print("usage: copy-profile-skills.py <kit user-level-skills> <profile .claude folder>")
+        print("usage: copy-profile-skills.py <kit user-level-skills> <profile opencode folder>")
         return 2
     print("skills copied: %d" % copy_skills(argv[1], argv[2]))
     return 0

@@ -56,7 +56,7 @@ try:
     c, b = call("GET", "/agent-console.html")
     html = b.decode("utf-8", "replace")
     check("html serves", c == 200)
-    check("default language attr", 'data-console-language="en"' in html)
+    check("default language attr", 'data-console-language="zh"' in html)
     check("default palette attr", 'data-console-palette="dark"' in html)
     check("default page size attr", 'data-console-page-size="20"' in html)
     check("settings payload injected", "window.__KIT_CONSOLE_SETTINGS=" in html)

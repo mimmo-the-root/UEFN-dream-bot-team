@@ -25,11 +25,11 @@ vm.profile_pending = lambda outdir, project=None: False
 assert nxt()["slice"] == "done" and not os.path.exists(os.path.join(out, vm.SLICE_FILE))   # done clears the guard
 assert vm.cmd_next(d, out, reset=True)["slice"] == "reset"
 print("learn next OK")
-cmd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "project-template", ".claude", "commands")
+cmd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "project-template", ".opencode", "commands")
 om, sl = open(os.path.join(cmd, "learn-map.md"), encoding="utf-8").read(), open(os.path.join(cmd, "learn-slice.md"), encoding="utf-8").read()
 assert "verse_map.py` `next`" in om.replace("python Claude/hooks/verse_map.py next", "verse_map.py` `next") and "Agent" in om and "stuck" in om and len(om) < 4000, "learn-map is the thin orchestrator"
 assert all(k in sl for k in ("genre", "code", "docs", "devices", "blueprint")) and "verse_map.py learn" in sl and len(sl) > 10000, "learn-slice keeps the full steps"
-import kit_sync; assert ".claude/commands/learn-slice.md" in kit_sync.MANAGED
+import kit_sync; assert ".opencode/commands/learn-slice.md" in kit_sync.MANAGED
 print("learn slice files OK")
 import subprocess   # the command line must reach cmd_next (it once printed the usage text: `next` was missing from the list of commands)
 _o = subprocess.run([sys.executable, os.path.join(os.path.dirname(vm.__file__), "verse_map.py"), "next", "--project", d, "--out", out], capture_output=True, text=True).stdout

@@ -1,9 +1,26 @@
 ---
 name: mcp-session
-description: Use to run a play-in-editor smoke test and read the editor logs through the UEFN MCP (StartSession, StartGame, log verdict, StopGame, StopSession). Gives the PASS/FAIL verdict.
-model: sonnet
-tools: Read, Grep, Glob, Bash
+description: "Use to run a play-in-editor smoke test and read the editor logs through the UEFN MCP (StartSession, StartGame, log verdict, StopGame, StopSession). Gives the PASS/FAIL verdict."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
 ---
+
 
 # mcp-session
 

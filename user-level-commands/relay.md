@@ -1,8 +1,7 @@
 ---
-description: Be the worker of the mailbox: poll Claude/relay/inbox, run up to 5 commands in parallel (relay_plan.py), answer in outbox (or show the state with `status`)
-argument-hint: "[status | stop]"
-allowed-tools: Bash(py:*), Bash(python:*), Bash(python3:*), Read, Write, Edit, Agent
+description: "Be the worker of the mailbox: poll Claude/relay/inbox, run up to 5 commands in parallel (relay_plan.py), answer in outbox (or show the state with `status`)"
 ---
+
 
 Input: `$ARGUMENTS`. The mailbox is `Claude/relay/` (from the project's `Content` folder); the full protocol is `Claude/relay/RELAY-README.md`. Read it first and follow it exactly.
 

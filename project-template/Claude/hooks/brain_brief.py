@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""brain_brief.py - the second brain, wired into Claude Code. No AI tokens. Silent and harmless when the second brain is off.
+"""brain_brief.py - the second brain, wired into OpenCode. No AI tokens. Silent and harmless when the second brain is off.
 
   python brain_brief.py start        SessionStart hook: prints wiki/hot.md and how many raw sources wait to be ingested,
                                      runs daily free checks (links, dups, stats, status, clippings count).
@@ -9,12 +9,12 @@
   python brain_brief.py turn          UserPromptSubmit hook: prints plan/HOT.md (at most 40 lines) at EVERY turn for Cod, even while
                                       the second brain is off. The cache is written by hooks/hot_update.py.
 
-The vault is $SECOND_BRAIN, else the "Second brain path" in ~/.claude/CLAUDE.md (rule 11). While that is still the placeholder, the vault modes are silent; the turn cache is not.
+The vault is $SECOND_BRAIN, else the "Second brain path" in ~/.config/opencode/AGENTS.md (rule 11). While that is still the placeholder, the vault modes are silent; the turn cache is not.
 Everything is best effort: a failure here never blocks a session.
 """
 import json, os, re, subprocess, sys
 
-HOME = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
+HOME = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
 CHECK = os.path.join(HOME, "skills", "second-brain-query", "scripts", "vault_check.py")
 UPKEEP = os.path.join(os.path.dirname(__file__), "brain_upkeep.py")
 
@@ -31,11 +31,16 @@ def _project_vault():
 def vault():
     p = os.environ.get("SECOND_BRAIN", "") or _project_vault()
     if not p:
-        try:
-            m = re.search(r"\*\*Second brain path\*\*:\s*`([^`]*)`", open(os.path.join(HOME, "CLAUDE.md"), encoding="utf-8").read())
-            p = m.group(1) if m else ""
-        except OSError:
+        m = None
+        for fn in ("AGENTS.md", "CLAUDE.md"):
+            try:
+                m = re.search(r"\*\*Second brain path\*\*:\s*`([^`]*)`", open(os.path.join(HOME, fn), encoding="utf-8").read())
+                break
+            except OSError:
+                continue
+        if not m:
             return ""
+        p = m.group(1)
     if not p or p == "<SECOND_BRAIN_PATH>" or not os.path.isdir(p):
         return ""
     return os.path.abspath(p)

@@ -1,6 +1,6 @@
 # When Epic updates its guide
 
-`/ui-kit-check` compares a fingerprint (SHA-256) of Epic's `AGENTS.md` (kept once in `~/.claude/skills/verse-ui-kit/references/epic/`, shared by all projects; a copy inside a project's `VerseUIKit` folder wins when present) with the versions this kit was written against. Epic's text is never copied into the kit (Fab EULA); only fingerprints are kept.
+`/ui-kit-check` compares a fingerprint (SHA-256) of Epic's `AGENTS.md` (kept once in `~/.config/opencode/skills/verse-ui-kit/references/epic/`, shared by all projects; a copy inside a project's `VerseUIKit` folder wins when present) with the versions this kit was written against. Epic's text is never copied into the kit (Fab EULA); only fingerprints are kept.
 
 When the state is `agents_changed`:
 1. Tell the owner in one line. Do not edit this skill yet.

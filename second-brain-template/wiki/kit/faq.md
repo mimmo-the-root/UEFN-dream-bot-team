@@ -50,7 +50,7 @@ Run `/kit-update --fetch` in a session, then open a new session. See [[troublesh
 
 ## Can I change an agent?
 
-Yes. Put an agent with the same name in the project's `.claude/agents/` folder. It overrides the user-level one in that project only.
+Yes. Put an agent with the same name in the project's `.opencode/agents/` folder. It overrides the user-level one in that project only.
 
 ## Where do I report a mistake or ask for a feature?
 

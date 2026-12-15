@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """uefn_mcp.py - keeps the work going when the session loses UEFN's MCP server (v1.124.54).
 
-Claude Code connects to UEFN's MCP server (http://127.0.0.1:8000/mcp) once. When the server drops (a heavy call, a
-build, the editor busy for a while) Claude Code may give up on it, and the unreal-mcp tools fail or disappear until
+OpenCode connects to UEFN's MCP server (http://127.0.0.1:8000/mcp) once. When the server drops (a heavy call, a
+build, the editor busy for a while) OpenCode may give up on it, and the unreal-mcp tools fail or disappear until
 someone types /mcp. Nobody is there at night: the session waited 3 hours for the owner. This script talks to the
 server directly, a new connection every time, so it never stays disconnected.
 

@@ -2,7 +2,7 @@
 """
 skills_lib.py — Skill Harness for the UEFN Claude Team Starter Kit (v1.81+).
 
-Makes the GENRE skills (~/.claude/skills/genre/<slug>/) learn from every map you build, with you
+Makes the GENRE skills (~/.config/opencode/skills/genre/<slug>/) learn from every map you build, with you
 approving each lesson. Pure Python standard library, no third-party packages, works on Windows,
 macOS and Linux. Used three ways:
   * imported by agent-console-server.py (the Knowledge page),
@@ -58,7 +58,7 @@ SECTION_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
 
 # ----------------------------------------------------------------------------- paths / io
 def skills_root():
-    return os.environ.get("UEFN_SKILLS_DIR") or os.path.join(os.path.expanduser("~"), ".claude", "skills")
+    return os.environ.get("UEFN_SKILLS_DIR") or os.path.join(os.path.expanduser("~"), ".config", "opencode", "skills")
 
 
 def genre_root():
@@ -1981,7 +1981,7 @@ def materials_inventory(project_dir):
 # profile updates). A learned recipe starts as hypothesis, confirmed when reused in a 2nd map (maps are counted once);
 # one learned in a Fab product is confirmed at once.
 def _fab_lab_base():
-    return os.environ.get("UEFN_FAB_LAB_DIR") or os.path.join(os.path.expanduser("~"), ".claude", "fab-lab")
+    return os.environ.get("UEFN_FAB_LAB_DIR") or os.path.join(os.path.expanduser("~"), ".config", "opencode", "fab-lab")
 
 
 def _fab_products():
@@ -1991,7 +1991,7 @@ def _fab_products():
     except OSError:
         pass
     try:   # products registered as Fab (kit_install.py --kind): the name an agent gives may be the project folder or the registered name
-        with open(os.path.join(os.path.expanduser("~"), ".claude", "kit-projects.json"), encoding="utf-8") as f:
+        with open(os.path.join(os.path.expanduser("~"), ".config", "opencode", "kit-projects.json"), encoding="utf-8") as f:
             for path, v in json.load(f).items():
                 if isinstance(v, dict) and v.get("kind") == "fab":
                     names += [os.path.basename(path.rstrip("/\\")), v.get("name", "")]
@@ -2376,7 +2376,7 @@ def projects_overview():
             k = _map_key(n)
             rows.setdefault(k, {"name": n, "kind": "fab", "genre": "", "lessons": 0, "recipes": 0, "first_seen": ""})["kind"] = "fab"
         try:   # every project registered with the kit (kit_install.py --kind), maps included: a map that only has recipes is still listed
-            with open(os.path.join(os.path.expanduser("~"), ".claude", "kit-projects.json"), encoding="utf-8") as f:
+            with open(os.path.join(os.path.expanduser("~"), ".config", "opencode", "kit-projects.json"), encoding="utf-8") as f:
                 for path, v in json.load(f).items():
                     if isinstance(v, dict) and v.get("kind") in ("map", "fab"):
                         n = v.get("name") or os.path.basename(path.rstrip("/\\"))
@@ -2403,7 +2403,7 @@ def second_brain_state():
     Counts wiki pages (not index/hot/log) and the raw sources not yet ingested (the same registry as vault_check.py status). Never raises."""
     out = {"on": False, "pages": 0, "pending": 0}
     try:
-        home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
+        home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
         vault = os.environ.get("SECOND_BRAIN", "")
         if not vault:
             try:   # the project's own Claude/brain-vault.txt (same file ensure-brain.ps1 reads)
@@ -2411,7 +2411,13 @@ def second_brain_state():
             except OSError:
                 vault = ""
         if not vault:
-            m = re.search(r"\*\*Second brain path\*\*:\s*`([^`]*)`", open(os.path.join(home, "CLAUDE.md"), encoding="utf-8").read())
+            m = None
+            for fn in ("AGENTS.md", "CLAUDE.md"):
+                try:
+                    m = re.search(r"\*\*Second brain path\*\*:\s*`([^`]*)`", open(os.path.join(home, fn), encoding="utf-8").read())
+                    break
+                except OSError:
+                    continue
             vault = m.group(1) if m else ""
         if not vault or vault == "<SECOND_BRAIN_PATH>" or not os.path.isdir(os.path.join(vault, "wiki")):
             return out
@@ -2634,7 +2640,7 @@ def _cli(argv=None):
     s = sub.add_parser("recipe-add"); s.add_argument("genre"); s.add_argument("recipe_json_file"); s.add_argument("map_name")
     s = sub.add_parser("consult"); s.add_argument("genre")
     s = sub.add_parser("consult-path"); s.add_argument("file_path")
-    sub.add_parser("consult-hook")  # reads a Claude Code hook payload (JSON) from stdin
+    sub.add_parser("consult-hook")  # reads a OpenCode hook payload (JSON) from stdin
     s = sub.add_parser("proposals"); s.add_argument("genre", nargs="?")
     s = sub.add_parser("patterns"); s.add_argument("genre")  # exact wording of existing patterns (reuse it to add support)
     s = sub.add_parser("act"); s.add_argument("genre"); s.add_argument("proposal")

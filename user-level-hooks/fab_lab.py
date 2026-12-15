@@ -2,10 +2,10 @@
 """Fab lab (v1.109.1, console and checklist since v1.110): collect lessons from a Fab product WITHOUT putting a single file in the project.
 
 A Fab product is zipped whole, so the kit installs nothing in it (no Claude/ folder, no hooks). The learning data
-therefore lives in your profile: ~/.claude/fab-lab/<ProductName>/Claude/logs/..., laid out like a map project so the
+therefore lives in your profile: ~/.config/opencode/fab-lab/<ProductName>/Claude/logs/..., laid out like a map project so the
 console and the lesson tools can read it.
 
-Lives in ~/.claude/hooks.
+Lives in ~/.config/opencode/hooks.
 
   fab_lab.py hook                      # global PostToolUse / PostToolUseFailure hook (reads the payload on stdin)
   fab_lab.py status <project>          # where the data is, how many MCP calls were recorded
@@ -22,7 +22,7 @@ Nothing is sent anywhere. Nothing is written in the project. The hook never bloc
 import json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HOME = os.path.join(os.path.expanduser("~"), ".claude")
+HOME = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
 
 
 def lab_base():

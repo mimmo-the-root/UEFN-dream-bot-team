@@ -8,7 +8,7 @@
 # serving, so a same-port server from a different project is recognized as stale and replaced
 # instead of being mistaken for "already running").
 #
-# Requires `jq` and `curl`; if either is missing this exits quietly and CLAUDE.md's own reminder
+# Requires `jq` and `curl`; if either is missing this exits quietly and AGENTS.md's own reminder
 # (the guaranteed fallback, see that file's "Rules for this project's agents" section) still
 # covers it. Everything here is best-effort — any failure is swallowed, this must never block a
 # session from starting.
@@ -16,8 +16,8 @@
 set -uo pipefail
 
 project_dir="${CLAUDE_PROJECT_DIR:-$(pwd)}"
-# v1.124.39: a one-shot run (claude -p) does only its prompt: no console, no /relay, no learning notes.
-if [ "${UEFN_KIT_HEADLESS:-}" = "1" ] || [[ "${CLAUDE_CODE_ENTRYPOINT:-}" == sdk* ]]; then
+# a one-shot run does only its prompt: no console, no /relay, no learning notes.
+if [ "${UEFN_KIT_HEADLESS:-}" = "1" ]; then
   printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"One-shot run: do only what the prompt asks. Do not start /relay, the console or any learning."}}'
   exit 0
 fi

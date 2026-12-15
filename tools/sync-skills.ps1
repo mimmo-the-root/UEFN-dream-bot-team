@@ -8,7 +8,7 @@ Every copy needs explicit confirmation, and every promotion is logged in a manif
 history of what you released and when stays traceable (and can go to git with the rest).
 
 Default paths (can be overridden on the command line):
-  Profile (source, evolves)    : $env:USERPROFILE\.claude\skills
+  Profile (source, evolves)    : $env:USERPROFILE\.config\opencode\skills
   Project (destination, git)   : <kit folder>\user-level-skills (the folder above tools\)
   (The kit folder is the kit repo itself - the "project" skills to release live under
   user-level-skills, not under Claude\skills, which is the structure used INSIDE every
@@ -25,12 +25,12 @@ really modified does not show up as changed.
 #>
 
 param(
-    [string]$ProfilePath = (Join-Path $env:USERPROFILE ".claude\skills"),
+    [string]$ProfilePath = (Join-Path $env:USERPROFILE ".config\opencode\skills"),
     [string]$ProjectPath = (Join-Path (Split-Path -Parent $PSScriptRoot) "user-level-skills"),
     [switch]$Apply,
     [switch]$All,
     # Folders under $ProfilePath to always ignore: they are not real skills, they are
-    # Claude Code internal bookkeeping (e.g. "synced" only holds GUID folders and empty
+    # OpenCode internal bookkeeping (e.g. "synced" only holds GUID folders and empty
     # .bucket-* files). Add other names here if you find more.
     # "genre" is excluded on purpose (v1.81, Skill Harness): in your profile the genre skills hold
     # PRIVATE data from your maps (local/ folder: map names, task IDs, notes) and learned patterns.

@@ -40,7 +40,7 @@ The kit saves:
 
 This works on its own, whether or not a new kit release is published: it reads your UEFN, not the kit repository.
 
-The MCP belongs to UEFN, not to a project, so there is **one map for all your projects**. It lives in `.claude\skills\mcp-tool-contracts\references\map\` in your user folder. The descriptions in it are Epic's text, so this folder stays on your computer and is never published or copied into a project.
+The MCP belongs to UEFN, not to a project, so there is **one map for all your projects**. It lives in `.opencode\skills\mcp-tool-contracts\references\map\` in your user folder. The descriptions in it are Epic's text, so this folder stays on your computer and is never published or copied into a project.
 
 ## The tests
 
@@ -95,7 +95,7 @@ Three more suites repeat things to find what a single call hides: `soak` repeats
 
 Each recipe in `recipes.json` has one of three states. **Not verified** means nobody has called it. **Tool answered** (`tool-ok`) means the tool replied once, but that exact call has not been repeated while working. **Proven** means that exact kind of call (same tool, same argument names, same on/off switches; the text and numbers do not matter) worked while someone was really working. Only calls made during real work count (the hook marks them `work`). Calls made by exploring in the lab or by the long batteries never count as proof.
 
-You do not have to do anything. Every call your agents make to UEFN during real work is noted by a small hook (`Claude/hooks/mcp_work_log.py`) in `Claude/logs/explore-ledger.jsonl`, on your computer only, and the proof builds up by itself. The proof is also kept in your profile (`~/.claude/mcp-evidence.json`, only the names of the argument fields), so deleting a project from the disk does not lose it. To see where you stand, run `python Claude/hooks/recipes_status.py --report`: it only reads and prints, it writes nothing. The Knowledge tab shows the same count in the UEFN MCP tools card: four rings with the percentage of recipes (proven, tool answered, not verified, failed), one bar per area to see where proof is missing, and a small line with the proven recipes of the last weeks.
+You do not have to do anything. Every call your agents make to UEFN during real work is noted by a small hook (`Claude/hooks/mcp_work_log.py`) in `Claude/logs/explore-ledger.jsonl`, on your computer only, and the proof builds up by itself. The proof is also kept in your profile (`~/.config/opencode/mcp-evidence.json`, only the names of the argument fields), so deleting a project from the disk does not lose it. To see where you stand, run `python Claude/hooks/recipes_status.py --report`: it only reads and prints, it writes nothing. The Knowledge tab shows the same count in the UEFN MCP tools card: four rings with the percentage of recipes (proven, tool answered, not verified, failed), one bar per area to see where proof is missing, and a small line with the proven recipes of the last weeks.
 
 ![The UEFN MCP tools card with the recipe progress (demo data)](shot-mcp-map.png)
 
@@ -114,7 +114,7 @@ You can also skip the long batteries completely: if enough people share what the
 
 ## UEFN 43.00: 807 tools, named one by one
 
-On 43.00 the server offers **807 tools in 24 toolsets**. Each tool has its own name for Claude Code (`mcp__unreal-mcp__<Toolset>_<Tool>`) instead of one generic `call_tool`; scripts are asynchronous (`async def run()` with `await execute_tool(...)`); argument names are camelCase and the filter of `FindAssets` is nested. The kit's guards, the console and the recipes read both the old and the new shape, and a shipped table (`mcp-names-43.json`) joins the old tool names to the new ones, so a recipe or a proof is not lost when a tool is only renamed. UEFN is also the container of other Unreal Editor tools (MetaSound, Niagara, PCG, Sequencer, MetaHuman and more): they appear as toolsets of the same server and are covered like the rest.
+On 43.00 the server offers **807 tools in 24 toolsets**. Each tool has its own name for OpenCode (`mcp__unreal-mcp__<Toolset>_<Tool>`) instead of one generic `call_tool`; scripts are asynchronous (`async def run()` with `await execute_tool(...)`); argument names are camelCase and the filter of `FindAssets` is nested. The kit's guards, the console and the recipes read both the old and the new shape, and a shipped table (`mcp-names-43.json`) joins the old tool names to the new ones, so a recipe or a proof is not lost when a tool is only renamed. UEFN is also the container of other Unreal Editor tools (MetaSound, Niagara, PCG, Sequencer, MetaHuman and more): they appear as toolsets of the same server and are covered like the rest.
 
 **A silent update is noticed.** The 43.00 server reports no version at all, so the kit compares a fingerprint of the whole catalog and finds renames (same description, or the same name with other case or underscores), new tools with their first-seen date, reworded tools and removed tools, even between two UEFN releases. A cheap look at the list of tools runs at most every ten minutes; the full map and tests only when the fingerprint changed.
 

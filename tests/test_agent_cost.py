@@ -7,7 +7,7 @@ ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
 
 home = tempfile.mkdtemp(); proj = os.path.join(tempfile.mkdtemp(), "My Proj_1")
 os.makedirs(proj)
-os.environ["CLAUDE_CONFIG_DIR"] = home
+os.environ["OPENCODE_CONFIG_DIR"] = home
 tdir = ac.transcripts_dir(proj)
 ok(os.path.basename(tdir) == re.sub(r"[^A-Za-z0-9]", "-", os.path.abspath(proj)), "folder name follows Claude Code's rule")
 ok(ac.summary(proj)["available"] is False, "no transcripts -> not available, not zero")
@@ -48,7 +48,7 @@ import subprocess, urllib.request, socket
 srv = os.path.join(root, "project-template", "Claude", "hooks", "agent-console-server.py")
 proj_kit = os.path.dirname(os.path.dirname(os.path.dirname(srv)))
 s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
-env = dict(os.environ, CLAUDE_CONFIG_DIR=tempfile.mkdtemp(), UEFN_KIT_CACHE_DIR=tempfile.mkdtemp())   # empty config dir: no transcripts
+env = dict(os.environ, OPENCODE_CONFIG_DIR=tempfile.mkdtemp(), UEFN_KIT_CACHE_DIR=tempfile.mkdtemp())   # empty config dir: no transcripts
 pr = subprocess.Popen([sys.executable, srv, str(port)], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
     body = None
@@ -58,7 +58,7 @@ try:
         except Exception:
             time.sleep(0.25)
     ok(body is not None and body.get("available") is False and "reason" in body, "server: /agent-costs says 'not available' with a reason when there are no transcripts")
-    tdir2 = os.path.join(env["CLAUDE_CONFIG_DIR"], "projects", re.sub(r"[^A-Za-z0-9]", "-", proj_kit), "s1", "subagents"); os.makedirs(tdir2)
+    tdir2 = os.path.join(env["OPENCODE_CONFIG_DIR"], "projects", re.sub(r"[^A-Za-z0-9]", "-", proj_kit), "s1", "subagents"); os.makedirs(tdir2)
     open(os.path.join(tdir2, "agent-z1.jsonl"), "w", encoding="utf-8").write(line("q1", 5, 6, 7, 8) + "\n")
     open(os.path.join(tdir2, "agent-z1.meta.json"), "w", encoding="utf-8").write(json.dumps({"agentType": "qa-regression"}))
     body = json.loads(urllib.request.urlopen("http://127.0.0.1:%d/agent-costs" % port, timeout=5).read())

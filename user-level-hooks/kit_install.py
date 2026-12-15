@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Install the kit into a NEW UEFN map, and remember whether a project is a map or a Fab product (v1.108).
 
-Lives in ~/.claude/hooks. The kit template is ~/.claude/kit-template (a copy of project-template).
+Lives in ~/.config/opencode/hooks. The kit template is ~/.config/opencode/kit-template (a copy of project-template).
 
   python kit_install.py <Content folder or UEFN project root> --dry-run   # list what would be copied
   python kit_install.py <Content folder or UEFN project root> --apply     # copy it (never overwrites a file)
@@ -10,12 +10,12 @@ Lives in ~/.claude/hooks. The kit template is ~/.claude/kit-template (a copy of 
 
 Rules: the kit is installed ONLY in a map. A Fab product is a small UEFN project whose components are
 added to the customer's project later, so project-template is NEVER put in it. The answer
-("map" or "fab") is kept in ~/.claude/kit-projects.json, outside the project, so the question is
+("map" or "fab") is kept in ~/.config/opencode/kit-projects.json, outside the project, so the question is
 asked once. Existing files are never overwritten; Claude/docs is never touched. Nothing is deleted.
 """
 import re, json, os, shutil, sys
 
-HOME = os.path.join(os.path.expanduser("~"), ".claude")
+HOME = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
 REGISTRY = os.path.join(HOME, "kit-projects.json")
 SKIP_NAMES = {"KIT-VERSION.tmp", "__pycache__", ".git"}
 SKIP_TOP = {"logs"}  # per-project data, created by the hooks
@@ -72,7 +72,7 @@ def set_kind(root, kind):
 
 
 def kit_installed(content):
-    return os.path.isfile(os.path.join(content, "Claude", "hooks", "kit_sync.py")) and os.path.isfile(os.path.join(content, "CLAUDE.md"))
+    return os.path.isfile(os.path.join(content, "Claude", "hooks", "kit_sync.py")) and os.path.isfile(os.path.join(content, "AGENTS.md"))
 
 
 def plan(content, tpl=None):
@@ -148,7 +148,7 @@ def main(argv):
     if get_kind(root) == "fab":
         print("this is a Fab product: the kit is NOT installed in it (components get added to the customer's project)")
         print("its console is not the kit's: start it with `python fab_lab.py console \"%s\"` from the profile hooks folder (the session hook does it by itself)" % root); return 3
-    if not os.path.isdir(os.path.join(os.path.expanduser("~"), ".claude")) or not os.path.isdir(template_dir()):
+    if not os.path.isdir(os.path.join(os.path.expanduser("~"), ".config", "opencode")) or not os.path.isdir(template_dir()):
         print("kit template not found: run update-my-profile.cmd from the kit first"); return 4
     os.makedirs(content, exist_ok=True)
     files = plan(content)

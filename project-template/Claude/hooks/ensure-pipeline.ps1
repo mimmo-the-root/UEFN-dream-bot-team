@@ -23,8 +23,8 @@ try {
     if (-not $guard -or -not (Test-Path $guard)) {
         $candidates = @(
             (Join-Path $ProjectDir "Claude\tools\pipeline_guardian.py"),
-            (Join-Path $env:USERPROFILE ".claude\hooks\pipeline_guardian.py"),
-            (Join-Path $env:USERPROFILE ".claude\kit-template\tools\pipeline_guardian.py"),
+            (Join-Path $env:USERPROFILE ".config\opencode\hooks\pipeline_guardian.py"),
+            (Join-Path $env:USERPROFILE ".config\opencode\kit-template\tools\pipeline_guardian.py"),
             (Join-Path $PSScriptRoot "..\..\tools\pipeline_guardian.py"),
             (Join-Path $PSScriptRoot "..\..\..\tools\pipeline_guardian.py")
         )

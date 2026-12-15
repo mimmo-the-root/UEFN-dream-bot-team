@@ -1,9 +1,29 @@
 ---
 name: perf-profiler
-description: Measures performance in UEFN: Spatial Profiler samples and Insights captures, before and after a change. Use when a map is slow or before a release. It measures; it does not change the map.
-model: sonnet
-tools: Read, Grep, Glob, Bash, mcp__unreal-mcp
+description: "Measures performance in UEFN: Spatial Profiler samples and Insights captures, before and after a change. Use when a map is slow or before a release. It measures; it does not change the map."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: "unreal-mcp_*"
+    resource: "*"
+    effect: allow
 ---
+
 
 # perf-profiler
 

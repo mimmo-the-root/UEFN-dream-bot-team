@@ -16,7 +16,7 @@ Why: Cod and OpenCode work fast and alone, and twice a stale copy or an unreview
 6. A GitHub Release is cut by the owner from a tag, never from a branch head. The planner prepares the notes from `docs/RELEASE-CONTRACT.md` and the smoke result.
 
 ## Protected files (a change needs the planner's review, never an auto-merge)
-`Claude/hooks/relay_plan.py`, `Claude/hooks/task_status.py`, `Claude/hooks/kit_sync.py`, `Claude/hooks/agent-console-server.py`, `Claude/hooks/agent-console-server.ps1`, `Claude/hooks/session-start-reminder.ps1`, `Claude/hooks/console_restart.py`, `tests/run_all.py`, `.claude/settings.json`, `tools/release_gate.py`.
+`Claude/hooks/relay_plan.py`, `Claude/hooks/task_status.py`, `Claude/hooks/kit_sync.py`, `Claude/hooks/agent-console-server.py`, `Claude/hooks/agent-console-server.ps1`, `Claude/hooks/session-start-reminder.ps1`, `Claude/hooks/console_restart.py`, `tests/run_all.py`, `opencode.json`, `.opencode/plugins/dream-team/index.ts`, `.opencode/plugins/dream-team/bridge.py`, `tools/release_gate.py`.
 
 ## Rules that stop the known regressions
 - The Lab changes only from a tagged stable (kit-sync one way, T-158). A fix made directly in the Lab is lost at the next sync unless it is also committed in the kit.

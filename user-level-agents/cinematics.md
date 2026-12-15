@@ -1,9 +1,32 @@
 ---
 name: cinematics
-description: Builds Sequencer cinematics in UEFN: level sequences, bindings, tracks, sections, keys, conditions, folders, control rig and import or export. Use for cutscenes and animated intros.
-model: sonnet
-tools: Read, Grep, Glob, Bash, Edit, Write, mcp__unreal-mcp
+description: "Builds Sequencer cinematics in UEFN: level sequences, bindings, tracks, sections, keys, conditions, folders, control rig and import or export. Use for cutscenes and animated intros."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: "unreal-mcp_*"
+    resource: "*"
+    effect: allow
 ---
+
 
 # cinematics
 

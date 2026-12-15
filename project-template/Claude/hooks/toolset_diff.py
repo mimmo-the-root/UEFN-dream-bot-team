@@ -4,7 +4,7 @@
 The agent (which has the MCP tools) lists the toolsets and their tools and pipes them in as JSON; this
 script only compares, remembers and writes the map. It never talks to UEFN and sends nothing anywhere.
 The MCP server belongs to UEFN, not to a project, so ONE map serves all projects, kept on your computer:
-  ~/.claude/skills/mcp-tool-contracts/references/map/   (override: UEFN_KIT_MCP_DIR or --dir)
+  ~/.config/opencode/skills/mcp-tool-contracts/references/map/   (override: UEFN_KIT_MCP_DIR or --dir)
     latest.json    the current snapshot (tool -> description hash, first sentence, read/write guess)
     MAP.md         the readable catalog, grouped by toolset, with how much of it the kit already uses
     changes.jsonl  one line per change: date, UEFN version, added / removed / changed tools
@@ -27,7 +27,7 @@ WRITE = ("set", "add", "create", "delete", "remove", "replace", "save", "build",
 
 
 def default_dir():
-    return os.environ.get("UEFN_KIT_MCP_DIR") or os.path.join(os.path.expanduser("~"), ".claude", "skills", "mcp-tool-contracts", "references", "map")
+    return os.environ.get("UEFN_KIT_MCP_DIR") or os.path.join(os.path.expanduser("~"), ".config", "opencode", "skills", "mcp-tool-contracts", "references", "map")
 
 
 def normalize(data):

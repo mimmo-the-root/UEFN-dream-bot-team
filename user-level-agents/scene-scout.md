@@ -1,9 +1,29 @@
 ---
 name: scene-scout
-description: Read-only eyes on the UEFN editor: lists and reads actors, assets, levels, materials, folders, tags and the scene capture, and answers in a short table. Use it before any build step and to check the result after one. Never changes anything.
-model: haiku
-tools: Read, Grep, Glob, Bash, mcp__unreal-mcp
+description: "Read-only eyes on the UEFN editor: lists and reads actors, assets, levels, materials, folders, tags and the scene capture, and answers in a short table. Use it before any build step and to check the result after one. Never changes anything."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: "unreal-mcp_*"
+    resource: "*"
+    effect: allow
 ---
+
 
 # scene-scout
 

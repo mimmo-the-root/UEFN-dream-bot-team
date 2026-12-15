@@ -13,8 +13,8 @@ for k in ("HEARTBEAT", "STOP", "approved: yes", "needs_mcp", "running/", "not co
     need(k.lower() in readme.lower(), "RELAY-README missing: " + k)
 cmd = open(os.path.join(ROOT, "user-level-commands", "relay.md"), encoding="utf-8").read()
 need("RELAY-README.md" in cmd and "STOP" in cmd and "HEARTBEAT" in cmd, "/relay command incomplete")
-cl = open(os.path.join(ROOT, "project-template", "CLAUDE.md"), encoding="utf-8").read()
-need("KIT:BEGIN relay" in cl and "KIT:END relay" in cl, "CLAUDE.md relay rule missing")
+cl = open(os.path.join(ROOT, "project-template", "AGENTS.md"), encoding="utf-8").read()
+need("KIT:BEGIN relay" in cl and "KIT:END relay" in cl, "AGENTS.md relay rule missing")
 if fails:
     print("FAIL relay template"); [print(" -", f) for f in fails]; sys.exit(1)
 print("PASS Relay mailbox template, command and rule")

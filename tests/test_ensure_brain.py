@@ -19,21 +19,18 @@ class EnsureBrain(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="ensure-brain-test-"))
         self.home = self.tmp / "home"
-        self.claude = self.home / ".claude"
+        self.claude = self.home / ".config" / "opencode"
         self.project = self.tmp / "project"
         self.hooks = self.project / "Claude" / "hooks"
         self.vault = self.tmp / "vault"
         self.hooks.mkdir(parents=True)
         (self.project / "Claude" / "logs").mkdir()
         (self.project / "Claude" / "plan").mkdir()
-        (self.project / ".claude").mkdir()
         (self.claude).mkdir(parents=True)
         for name in ("ensure-brain.ps1", "brain_brief.py", "brain_upkeep.py", "short_cache.py"):
             shutil.copy2(TEMPLATE_HOOKS / name, self.hooks / name)
         shutil.copy2(TOOLS / "brain_hot.py", self.hooks / "brain_hot.py")
-        settings = json.loads((TEMPLATE / ".claude" / "settings.json").read_text(encoding="utf-8-sig"))
-        (self.project / ".claude" / "settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
-        self.rules = self.claude / "CLAUDE.md"
+        self.rules = self.claude / "AGENTS.md"
         self.rules.write_text("**Second brain path**: `<SECOND_BRAIN_PATH>` (while it is this placeholder the feature is off: skip it).\n", encoding="utf-8")
         self.log = self.project / "Claude" / "logs" / "console-start.log"
 
@@ -94,19 +91,13 @@ class EnsureBrain(unittest.TestCase):
         self.assertIn(str(self.vault), self.rules.read_text(encoding="utf-8"))
 
     def test_template_settings_are_valid_and_wired(self):
-        settings = json.loads((TEMPLATE / ".claude" / "settings.json").read_text(encoding="utf-8-sig"))
-        session = settings["hooks"]["SessionStart"]
-        commands = [h["command"] for entry in session for h in entry["hooks"]]
-        self.assertTrue(any("brain_brief.py\" start" in c for c in commands))
-        self.assertTrue(any("short_cache.py" in c for c in commands))
-        self.assertTrue(any("session-start-reminder.ps1" in c for c in commands))
-        post = [c for entry in settings["hooks"]["PostToolUse"] for c in
-                (h["command"] for h in entry["hooks"])]
-        self.assertTrue(any("brain_brief.py\" after-edit" in c for c in post))
-        self.assertTrue(any(entry.get("matcher") == "Edit|Write" for entry in settings["hooks"]["PostToolUse"]))
-        json.loads((self.project / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        cfg = json.loads((TEMPLATE / "opencode.json").read_text(encoding="utf-8"))
+        self.assertEqual(cfg["mcp"]["servers"]["unreal-mcp"]["url"], "http://127.0.0.1:8000/mcp")
+        bridge = (TEMPLATE / ".opencode" / "plugins" / "dream-team" / "bridge.py").read_text(encoding="utf-8")
+        for token in ("brain_brief.py", "short_cache.py", "session-start-reminder", "after-edit"):
+            self.assertIn(token, bridge)
         reminder = (TEMPLATE_HOOKS / "session-start-reminder.ps1").read_text(encoding="utf-8")
-        self.assertEqual(reminder.count("ensure-brain.ps1"), 2)
+        self.assertEqual(reminder.count("ensure-brain.ps1"), 1)
 
     def test_hot_update_copies_newer_hooks_with_old_backup(self):
         sys.path.insert(0, str(TOOLS))

@@ -18,7 +18,7 @@ HOT_CAP = 6000
 SECTION = "## Lessons"
 SEED = [
     "A status call takes 12 s: write the roadmap in one batch before long tests.",
-    "The Claude Code classifier blocks some Cod commands: the planner or integrator does the git steps.",
+    "The OpenCode classifier blocks some Cod commands: the planner or integrator does the git steps.",
     "The planner channel only fires when Cod ends a turn: Cod must never idle and loops with relay.",
     "Agent names must match exactly (learn-slicer).",
     "A test must never start the real integrator or the real suite.",

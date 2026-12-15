@@ -1,4 +1,4 @@
-# RELAY - the mailbox between the planner (Claude in the cloud or in another session) and the worker (Claude Code next to the editor)
+# RELAY - the mailbox between the planner (Claude in the cloud or in another session) and the worker (OpenCode next to the editor)
 
 Why: the owner is not always at the computer. The planner drops commands here; the worker on the owner's machine, which owns the editor and the MCP, runs them one by one and answers. The owner only watches, and can stop it at any time.
 
@@ -85,29 +85,22 @@ Parallel commands that use the editor: a sub-agent started with the Agent tool m
 - The owner can always answer in chat; `STOP` is the brake.
 
 ## When the usage limit is reached (1.123.19)
-Claude Code stops at the 5-hour or the weekly limit and waits for a person. The `StopFailure` hook (matcher `rate_limit`, `Claude/hooks/limit-resume.ps1` -> `limit_resume.py`) keeps the SAME session going, so Cod works while the owner sleeps:
-1. It records the limit in `outbox/LIMIT.json` (`state: waiting`, when it was hit, when it resets, the process of the Claude Code session) and starts ONE watcher in the background.
-2. The watcher waits for the reset (plus 90 seconds), then types a short "continue" message plus Enter into the console of that same session (`limit-wake.ps1`: Windows console input, no focus needed, no new window). The message tells Cod to finish the task in progress and go on with the next open task of `ROADMAP.md`, without waiting for the owner.
-3. It then checks that the session really moved (its transcript changed). If not (still limited, or the text did not arrive) it tries again every 5 minutes, with NO limit on the number of tries. When the reset time is not known it tries every 10 minutes.
-4. It stops when the session moved, when the session was closed (nothing to type into; the next session starts `/relay` by itself), when the owner already continued, or when `NO-RESUME` or `STOP` exists. Everything is written to `Claude/logs/limit-resume.log`.
-- Off switch: create `Claude/relay/NO-RESUME`.
-- Settings (optional) in `Claude/relay/RESUME.json`: `prompt`, `extra_wait_seconds` (90), `retry_seconds` (300), `unknown_reset_seconds` (600).
-- Check: `python Claude/hooks/limit_resume.py status <project folder>`.
-- For a night of work: keep the computer awake (power settings: never sleep), and keep Cod on a permission mode that does not stop at questions, because nobody can answer them.
+DeepSeek rate limits and server errors are retried by OpenCode itself (see the `retry` hook in `.opencode/plugins/dream-team/index.ts`). The old Claude terminal-injection watcher (`limit_resume.py`, `limit-resume.ps1`, `limit-wake.ps1`, `busy-resume.ps1`) and the Dream Router's `LIMIT.json`/budget flow were removed with the OpenCode + DeepSeek migration.
+- For a night of work: keep the computer awake (power settings: never sleep), and run the worker with `opencode run --auto` (or a permission mode that does not stop at questions), because nobody can answer them.
 
 ## Start the worker (once per session)
-`/relay` in Claude Code, in the project. It reads this file and starts the polling loop. `/relay status` shows HEARTBEAT and the folders.
+`/relay` in OpenCode, in the project. It reads this file and starts the polling loop. `/relay status` shows HEARTBEAT and the folders.
 
-## Workers: Cod and OpenCode use the same mailbox (2026-11-24)
+## Workers: OpenCode and OpenCode use the same mailbox (2026-11-24)
 One mailbox, one set of folders (`inbox/`, `running/`, `done/`, `outbox/`), one number series. A command says who runs it with a header line `worker: cod | opencode` (no line = `cod`, so every old command keeps working).
-- Each worker runs `python Claude/hooks/relay_plan.py --worker <name>` at every poll (Cod: no flag) and sees only its own commands; the slots (`agents.max_parallel`) count per worker.
+- Each worker runs `python Claude/hooks/relay_plan.py --worker <name>` at every poll (OpenCode: no flag) and sees only its own commands; the slots (`agents.max_parallel`) count per worker.
 - `STOP` stops every worker, `STOP-opencode` stops only OpenCode.
-- Heartbeat: Cod writes `outbox/HEARTBEAT.md`, OpenCode writes `outbox/HEARTBEAT-opencode.md` (same fields). The result of a command is `outbox/NNN-name.result.md` for both.
+- Heartbeat: OpenCode writes `outbox/HEARTBEAT.md`, OpenCode writes `outbox/HEARTBEAT-opencode.md` (same fields). The result of a command is `outbox/NNN-name.result.md` for both.
 - The rules of this file (one package at a time, never push, never delete, results in outbox, `after:` waits) are the same for both workers; OpenCode reads them in `Claude/relay/OPENCODE-WORKER.md`.
 
 ## Leases: who owns a package in `running/` (T-234)
 - One queue keeper moves a package out of `running/` because of silence: `tools/watchdog.py` (with `relay_lease.py`). The orchestrator and the planner only ask; they never move it.
-- At claim the keeper writes `relay/lease/NNN.json` (worker, pid, token, attempt, cursor). The Cod hook moves the cursor at every tool call. A lease is alive only if the cursor moved in the last 10 min (Cod) / 20 min (OpenCode); a package with no lease and no result has no owner and is requeued after the same time.
+- At claim the keeper writes `relay/lease/NNN.json` (worker, pid, token, attempt, cursor). The OpenCode hook moves the cursor at every tool call. A lease is alive only if the cursor moved in the last 10 min (OpenCode) / 20 min (OpenCode); a package with no lease and no result has no owner and is requeued after the same time.
 - A dead lease sends the package back to `inbox/` with attempt+1; the third time it goes to `relay/abandoned/` with the last tool errors (`NNN.reason.md`) and ONE line for the owner in `plan/PROBLEMS-FROM-COD.md`.
 - One lab-wide lock (`logs/lab-cycle.lock`) covers the whole guardian cycle (orchestrate + watchdog + integrate); a dead pid is reclaimed.
 - How a change reaches the stable branch (who integrates, protected files, tags, rollback) is in `docs/RELEASE-POLICY.md` of the kit repo; workers never commit to stable.

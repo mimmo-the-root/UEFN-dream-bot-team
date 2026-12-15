@@ -8,7 +8,7 @@ does not count: the next session start tries again, but not more often than ever
   attempt(home)  a check was started (throttles the retries)
   done(home)     a check finished (up to date, or the new release is in the profile): the 6 hours start here
 
-Stamps live in the profile (~/.claude): kit-update-check.stamp (last finished check), kit-update-attempt.stamp (last start)."""
+Stamps live in the profile (~/.config/opencode): kit-update-check.stamp (last finished check), kit-update-attempt.stamp (last start)."""
 import os
 import time
 

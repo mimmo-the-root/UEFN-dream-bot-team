@@ -32,7 +32,7 @@ A recipe says: start from this known asset, change these parameters. Faster than
    recipe is close, build a new parent material and say why.
 3. The coder (who has the UEFN MCP) tries the MCP tools that create material assets or instances; if none
    exists, give the owner the recipe steps to do in the editor. Note the MCP tool names that worked in
-   `~/.claude/skills/genre/materials/local/mcp-notes.md` so next time starts from them.
+   `~/.config/opencode/skills/genre/materials/local/mcp-notes.md` so next time starts from them.
 4. After the owner confirms the result works, save it as a recipe: write a JSON file (name, parent, use, steps,
    params) and run `python Claude/hooks/skills_lib.py recipe-add materials <file> "<map name>"`. A learned
    recipe is a hypothesis; used in a second map it becomes confirmed (each map counts once).

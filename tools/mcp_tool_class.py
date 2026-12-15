@@ -64,7 +64,7 @@ def classify(key):
 
 
 def _tested():
-    p = os.path.join(os.path.expanduser("~"), ".claude", "skills", "mcp-tool-contracts", "references", "map", "tests.json")
+    p = os.path.join(os.path.expanduser("~"), ".config", "opencode", "skills", "mcp-tool-contracts", "references", "map", "tests.json")
     try:
         r = json.load(open(p, encoding="utf-8"))["results"]
         return {k for k, v in r.items() if v == "ok"}

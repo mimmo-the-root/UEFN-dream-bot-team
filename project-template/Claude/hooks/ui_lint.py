@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CHEAP = {"transform", "opacity", "offset-distance", "visibility"}
 TOKEN_FILES = [
     os.environ.get("UEFN_CONSOLE_TOKENS", ""),
-    os.path.join(os.path.expanduser("~"), ".claude", "skills", "console-ui", "references", "tokens.css"),
+    os.path.join(os.path.expanduser("~"), ".config", "opencode", "skills", "console-ui", "references", "tokens.css"),
     os.path.join(HERE, "..", "..", "..", "user-level-skills", "console-ui", "references", "tokens.css"),
 ]
 

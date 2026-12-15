@@ -8,7 +8,7 @@ Decision values: `taken`, `not-taken`, `deferred`. Carrier is `skill:<name>` (mu
 | Analysis | Source | Item | Decision | Carrier | Reason |
 |---|---|---|---|---|---|
 | analisi2 | S2-token-tool | Loop and cost detection idea for a product-manager routine | taken | file:plan.json | Idea only, written independently as the PM routine task; no code copied |
-| analisi2 | S2-model-catalogue | Public model catalogue with cache and backup copy | deferred | file:docs/HOW-TO-HYBRID.md | Listed as a router v2 leftover, not built yet |
+| analisi2 | S2-model-catalogue | Public model catalogue with cache and backup copy | not-taken | - | Dream Router removed in the OpenCode + DeepSeek migration |
 | analisi2 | S2-agent-cli | Terminal agent client integration | taken | file:docs/OPENCODE-INTEGRATION.md | Integration page written for the kit |
 | analisi3 | S3-studio-template | Balance outliers and degenerate strategies | taken | skill:balance-check | Rewritten from scratch for UEFN; no text copied |
 | analisi3 | S3-studio-template | Art production rules before asset generation | taken | skill:art-bible | Rewritten from scratch for UEFN; no text copied |
@@ -27,8 +27,8 @@ Decision values: `taken`, `not-taken`, `deferred`. Carrier is `skill:<name>` (mu
 | analisi3 | S3-editor-toolkit | Editor automation capability map (level health, arenas, Verse bridge, quirks) | taken | skill:uefn-editor-automation | Original mapping, no code; copyleft source so nothing was copied |
 | analisi3 | S3-visual-polish | Web visual polishing skill | not-taken | - | Web only, no Verse or UEFN content |
 | analisi3 | S3-design-reference | Game-design review checklist (hit stop, rewards, onboarding, difficulty) | taken | skill:game-design-review | Principles rewritten; source has no licence so nothing was copied |
-| analisi1 | S1-routing-set | Free-model routing, fallback and local router ideas | taken | file:docs/HOW-TO-HYBRID.md | Router modes and automatic provider fallback described for the kit; no code copied; evidence plan.json T-016 |
-| analisi1 | S1-token-reduction-set | Token reduction and use without a paid subscription | taken | file:docs/MCP-PARALLEL-FREE.md | Free parallel lanes plan; evidence plan.json T-017 |
+| analisi1 | S1-routing-set | Free-model routing, fallback and local router ideas | not-taken | - | Dream Router removed in the OpenCode + DeepSeek migration |
+| analisi1 | S1-token-reduction-set | Token reduction and use without a paid subscription | not-taken | - | Dream Router removed in the OpenCode + DeepSeek migration |
 | analisi1 | S1-routing-set | Per-source analysis notes for routing and token projects | deferred | - | no kit item yet: analysis notes live only in private notes, not in the repo |
 | analisi4 | S4-harness-guide | Whole repo | deferred | - | no kit item yet: no analysis record in the repo, so nothing can be traced; decision is written when the analysis runs |
 | analisi4 | S4-loop-kit | Whole repo | deferred | - | no kit item yet: no analysis record in the repo, so nothing can be traced; decision is written when the analysis runs |

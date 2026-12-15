@@ -1,7 +1,7 @@
 ---
-description: Read-only coherence check of spec, plan and tasks with a severity per finding, before building or after a change
-allowed-tools: Bash(py:*), Bash(python:*), Bash(python3:*), Read
+description: "Read-only coherence check of spec, plan and tasks with a severity per finding, before building or after a change"
 ---
+
 
 Run from `Claude/hooks` (`py -3` on Windows): `python plan_check.py` (add `--stage plan` before the tasks exist). This command is READ ONLY: it never edits a file. Output: at most 50 findings, sorted CRITICAL, HIGH, MEDIUM, LOW.
 

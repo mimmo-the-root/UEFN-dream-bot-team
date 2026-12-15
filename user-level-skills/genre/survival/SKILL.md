@@ -34,7 +34,7 @@ the maps the owner actually builds, one map at a time — no need to wait for 3 
 
 See `references/variants.md`: **loop-100** (structured cycle/wave loop with a fixed count), **loop-infinito**
 (continuous loop, no ending), **space-war-2team** (space setting, two opposing teams). These are the
-creator's labels, not official Epic tags (see `~/.claude/skills/genre/fortnite-tags-known.json`).
+creator's labels, not official Epic tags (see `~/.config/opencode/skills/genre/fortnite-tags-known.json`).
 
 
 ## Dependencies (one-way, never the reverse)

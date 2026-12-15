@@ -8,7 +8,7 @@ base = tempfile.mkdtemp()
 srv = None
 try:
     home = os.path.join(base, "home")
-    os.makedirs(os.path.join(home, ".claude", "hooks"))
+    os.makedirs(os.path.join(home, ".config", "opencode", "hooks"))
     os.environ["UEFN_FAB_LAB_DIR"] = os.path.join(base, "labs")
     os.environ["UEFN_FAB_LESSONS"] = os.path.join(base, "fab-lessons.json")
     import fab_lab as FL
@@ -53,7 +53,7 @@ try:
 
     # console endpoints (real server, temp profile)
     json.dump({"name": "Prod", "project": root, "kind": "fab"}, open(os.path.join(lab, "product.json"), "w"))
-    shutil.copy(os.path.join(UL, "fab_lab.py"), os.path.join(home, ".claude", "hooks"))
+    shutil.copy(os.path.join(UL, "fab_lab.py"), os.path.join(home, ".config", "opencode", "hooks"))
     s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
     server = os.path.join(HERE, "..", "project-template", "Claude", "hooks", "agent-console-server.py")
     env = dict(os.environ, HOME=home, USERPROFILE=home, UEFN_FAB_LAB=lab)

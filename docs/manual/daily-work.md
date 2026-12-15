@@ -65,11 +65,11 @@ A feature request, step by step:
 6. **intent-reviewer** checks that the result matches the criteria, then **compliance-reviewer** checks the kit's mechanical rules. Either can send the work back.
 7. The planner marks the task Done and updates `STATUS.md`. Before a release, **release-gate** checks that every MVP task is Done.
 
-> **Note** `growth-manager`, `second-brain-librarian` and small fixes that live in `BUGS.md` do not need a task. Rule 13 in `~/.claude/CLAUDE.md` draws the exact line.
+> **Note** `growth-manager`, `second-brain-librarian` and small fixes that live in `BUGS.md` do not need a task. Rule 13 in `~/.config/opencode/AGENTS.md` draws the exact line.
 
 ## The base rules
 
-A few rules live in `~/.claude/CLAUDE.md` and apply to every project without being repeated in each one:
+A few rules live in `~/.config/opencode/AGENTS.md` and apply to every project without being repeated in each one:
 
 - **Naming:** new content in `custom_*` folders, Outliner folders named for the areas of the map, devices named `<DeviceType>_<Function>`.
 - **One logger:** a single `DebugLoggingEnabled` pattern. When logs are not enough, the first move is to add logging, not to guess.
@@ -83,7 +83,7 @@ A few rules live in `~/.claude/CLAUDE.md` and apply to every project without bei
 
 ## After every playtest
 
-Claude Code has hooks: commands that run when an event happens. The kit uses one that fires after a playtest ends. The MCP server exposes a single generic tool, so the hook cannot tell a stop from any other call by its name. A small script reads the call and acts only when it is really a game stop. Then, by itself:
+OpenCode has hooks: commands that run when an event happens. The kit uses one that fires after a playtest ends. The MCP server exposes a single generic tool, so the hook cannot tell a stop from any other call by its name. A small script reads the call and acts only when it is really a game stop. Then, by itself:
 
 1. **qa-regression** reads the logs and adds any problem to `BUGS.md`, under "Newly reported";
 2. **planner-docs** updates `STATUS.md` and sorts the new bugs;
@@ -99,9 +99,9 @@ A long session slows down and gets expensive because the conversation fills up. 
 
 - **`/handoff`** writes a short note, `Claude/docs/HANDOFF.md` (goal, what is done and verified, files touched, what failed, next steps). Then run `/clear` (or switch model with `/model`) and start the new session with "read Claude/docs/HANDOFF.md and continue". The new session reads a page, not the whole old conversation.
 - **`/compact` with instructions**, for example `/compact keep the plan, the failing builds and the files we changed; drop the exploration`. Without instructions the summary keeps whatever it guesses matters.
-- **`/rewind`** (or press Esc twice) goes back to an earlier point, in the code, the conversation or both. It only undoes edits Claude made with its own file tools: changes made through shell commands, by helper agents, or by you outside Claude Code are not undone. Your project's restore points (`/restore-point`) and Git cover those.
+- **`/rewind`** (or press Esc twice) goes back to an earlier point, in the code, the conversation or both. It only undoes edits Claude made with its own file tools: changes made through shell commands, by helper agents, or by you outside OpenCode are not undone. Your project's restore points (`/restore-point`) and Git cover those.
 
-If you leave a session running overnight with UEFN open, Claude Code can wait out "overloaded" errors instead of stopping. Set `CLAUDE_CODE_RETRY_WATCHDOG=1` (needs a recent Claude Code, 2.1.186 or later) and, to cap the wait, `CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS=1800000` (30 minutes; 2.1.295 or later). The computer and UEFN must stay awake and open, and an error about a spending limit still stops the run.
+If you leave a session running overnight with UEFN open, OpenCode can wait out "overloaded" errors instead of stopping. Set `CLAUDE_CODE_RETRY_WATCHDOG=1` (needs a recent OpenCode, 2.1.186 or later) and, to cap the wait, `CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS=1800000` (30 minutes; 2.1.295 or later). The computer and UEFN must stay awake and open, and an error about a spending limit still stops the run.
 
 ## Looking a mechanic up before you build it
 
@@ -113,7 +113,7 @@ About every 15 days. The skill `uefn-version-upgrade` is the routine: save the V
 
 ## Commands that run without asking
 
-New projects come with a short list of pre-approved commands in `.claude/settings.json`: the kit's read-only checks (`verse_check`, `verse_map`, `text_scan`, `agent_cost`, and `ui_kit_check` with `--check` or `--diff`, run with `py -3`, `python` or `python3`) and the read-only Git commands `git status`, `git diff` and `git log`. Everything that writes, deletes or publishes still asks you. Projects made before 1.105.0 keep their own settings untouched: to get the same convenience, copy the `allow` list from the kit's `project-template/.claude/settings.json` into your project's file, or add the rules one by one with `/permissions`.
+New projects come with a short list of pre-approved commands in `opencode.json`: the kit's read-only checks (`verse_check`, `verse_map`, `text_scan`, `agent_cost`, and `ui_kit_check` with `--check` or `--diff`, run with `py -3`, `python` or `python3`) and the read-only Git commands `git status`, `git diff` and `git log`. Everything that writes, deletes or publishes still asks you. Projects made before 1.105.0 keep their own settings untouched: to get the same convenience, copy the `allow` list from the kit's `project-template/opencode.json` into your project's file, or add the rules one by one with `/permissions`.
 
 ## Many projects at once
 

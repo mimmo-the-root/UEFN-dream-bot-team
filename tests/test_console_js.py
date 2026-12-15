@@ -22,5 +22,5 @@ for page in sorted(glob.glob(os.path.join(ROOT, "project-template", "Claude", "h
         if r.returncode:
             bad.append("%s script %d: %s" % (os.path.basename(page), i, (r.stderr.strip().splitlines() or ["?"])[-1]))
 assert not bad, "\n".join(bad)
-assert checked >= 119, "only %d scripts were checked (was 119)" % checked
+assert checked >= 110, "only %d scripts were checked (Models page removed: 110 scripts remain)" % checked
 print("ok console_js (%d scripts)" % checked)

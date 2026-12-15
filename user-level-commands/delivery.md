@@ -1,8 +1,7 @@
 ---
-description: Before delivery: the list of what only the owner can do, the private release, the memory check with the owner's flags, then the playtest
-argument-hint: ""
-allowed-tools: Bash(py:*), Bash(python:*), Bash(python3:*), Read, Write, Edit, AskUserQuestion
+description: "Before delivery: the list of what only the owner can do, the private release, the memory check with the owner's flags, then the playtest"
 ---
+
 
 The last step before the players. Work in `Claude/docs/`; run scripts from `Claude/hooks` (`py -3` on Windows).
 

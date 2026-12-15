@@ -1,0 +1,34 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "deepseek/deepseek-chat",
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git worktree add *", "effect": "allow" },
+    { "action": "shell", "resource": "git worktree remove *", "effect": "allow" },
+    { "action": "shell", "resource": "git worktree prune", "effect": "allow" },
+    { "action": "shell", "resource": "git worktree list", "effect": "allow" },
+    { "action": "shell", "resource": "python Claude/hooks/*", "effect": "allow" },
+    { "action": "shell", "resource": "py -3 Claude/hooks/*", "effect": "allow" },
+    { "action": "shell", "resource": "python3 Claude/hooks/*", "effect": "allow" },
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "C:/UEFNDreamTeamBot/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "~/.config/opencode/*", "effect": "allow" },
+    { "action": "read", "resource": "~/.config/opencode/*", "effect": "allow" },
+    { "action": "subagent", "resource": "*", "effect": "allow" },
+    { "action": "skill", "resource": "*", "effect": "allow" },
+    { "action": "question", "resource": "*", "effect": "allow" }
+  ],
+  "mcp": {
+    "servers": {
+      "unreal-mcp": {
+        "type": "remote",
+        "url": "http://127.0.0.1:8000/mcp",
+        "codemode": false
+      }
+    }
+  }
+}

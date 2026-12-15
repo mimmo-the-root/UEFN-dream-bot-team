@@ -14,7 +14,7 @@ Short definitions of the words this manual uses.
 The word the kit writes in place of a personal identifier (a Windows user name, an email, a home path) in reports, documents and logs, following the GDPR (Regulation (EU) 2016/679) principle of data minimisation. In binary assets the name is overwritten with asterisks of the same length. It applies only to your own files, never to assets created by Epic.
 
 ## Agent
-A helper with one narrow job and its own instructions, for example the coder or the QA agent. Agents are files in `~/.claude/agents/`. See [[your-team|Your team]].
+A helper with one narrow job and its own instructions, for example the coder or the QA agent. Agents are files in `~/.config/opencode/agents/`. See [[your-team|Your team]].
 
 ## Aura
 The accent colour of the console (six choices, picked with small cubes under the title). Status colours are never part of it.
@@ -29,7 +29,7 @@ The local web page, at `http://127.0.0.1:8765/`, that shows the agents working. 
 The one-page rules of a game, written by `/game-plan` in `CONSTITUTION.md`: principles with their reason, forbidden words, names and budget, and the Self-healing block. A plan or task that breaks it is a CRITICAL finding. See [[from-idea-to-game|From an idea to a playable game]].
 
 ## Content folder
-The `Content/` folder of a UEFN project. Claude Code is started here, and the kit's project files live inside it.
+The `Content/` folder of a UEFN project. OpenCode is started here, and the kit's project files live inside it.
 
 ## Curator
 A step in the community pipeline that proposes which lessons to promote. The maintainer validates every proposal before a release. See [[community|Community]].
@@ -50,7 +50,7 @@ What `/kit-doctor` checks in a project: instructions, state, verification, scope
 One of Epic's official Discover genres. The kit asks you to confirm the genre and the map type before it saves anything.
 
 ## Hook
-A command that Claude Code runs by itself when an event happens, such as the end of a playtest.
+A command that OpenCode runs by itself when an event happens, such as the end of a playtest.
 
 ## Kit
 This whole package: agents, skills, rules, project scaffold and console.

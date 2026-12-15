@@ -5,7 +5,7 @@ description: Shared cross-project knowledge base of what actually worked or flop
 
 # Fortnite growth/marketing lessons learned
 
-Same idea as `~/.claude/skills/uefn-lessons/` but for the growth/marketing side instead of Verse
+Same idea as `~/.config/opencode/skills/uefn-lessons/` but for the growth/marketing side instead of Verse
 code: this file is shared across every project set up with this kit, persists across sessions and
 islands, and only earns its keep if `growth-manager` and the 8 `fortnite-*` skills are disciplined
 about reading it before producing a new asset and adding to it once a real outcome is known.
@@ -62,6 +62,6 @@ Remove the "(example — replace)" placeholders once real entries exist; they on
 - (example — replace) ...
 
 ## Retention/design proposals that were actually adopted and measured
-Cross-references `~/.claude/skills/discover-retention/` for validated proposal outcomes — that
+Cross-references `~/.config/opencode/skills/discover-retention/` for validated proposal outcomes — that
 skill already tracks this category specifically; don't duplicate entries here, link to it instead
 if a growth decision and a retention proposal are tied to the same real outcome.

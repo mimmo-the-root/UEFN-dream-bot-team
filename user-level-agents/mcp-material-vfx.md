@@ -1,9 +1,26 @@
 ---
 name: mcp-material-vfx
-description: EXPLORATION LAB ONLY, never for building the owner's game: experiments with materials, material instances and Niagara systems through the UEFN MCP (create, set parameters and modules, read back and restore). Runs through the guarded wrapper mcp_lab.py in a disposable lab project (Claude/LAB-PROJECT.txt) and removes what it created. The game itself (scenery, devices, Verse) is built by the coder with direct MCP calls, read back and kept.
-model: haiku
-tools: Read, Grep, Glob, Bash
+description: "EXPLORATION LAB ONLY, never for building the owner's game: experiments with materials, material instances and Niagara systems through the UEFN MCP (create, set parameters and modules, read back and restore). Runs through the guarded wrapper mcp_lab.py in a disposable lab project (Claude/LAB-PROJECT.txt) and removes what it created. The game itself (scenery, devices, Verse) is built by the coder with direct MCP calls, read back and kept."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
 ---
+
 
 # mcp-material-vfx
 

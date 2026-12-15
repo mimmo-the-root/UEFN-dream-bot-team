@@ -11,7 +11,7 @@ import os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-SKIP = {"Claude", ".claude", "__ExternalActors__", "__ExternalObjects__", "Saved", "Intermediate", ".git"}
+SKIP = {"Claude", ".opencode", "__ExternalActors__", "__ExternalObjects__", "Saved", "Intermediate", ".git"}
 ASSET_EXT = (".uasset", ".umap")
 MAX_PATH = 140
 

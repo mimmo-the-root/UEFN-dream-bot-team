@@ -82,7 +82,7 @@ def main(argv):
             print("A previous demo was here: %d file(s) moved to _to_delete (you decide when to clean it)." % len(moved))
             s = ""
         if s:
-            print("This project already has %s: the demo runs only in a NEW empty test project (create one in UEFN, open Claude Code in it, run /kit-update, then /demo)." % s)
+            print("This project already has %s: the demo runs only in a NEW empty test project (create one in UEFN, open OpenCode in it, run /kit-update, then /demo)." % s)
             return 1
         done, skipped = put(d, [n for n in names if n != "README.md"])
     else:

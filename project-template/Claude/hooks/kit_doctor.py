@@ -3,7 +3,7 @@
 
 Usage (from the project folder): python Claude/hooks/kit_doctor.py [--fix] [--project DIR]
 Prints one line per check: OK / FIXED / PROBLEM / NOT ASSESSED (a check that could not run), then a one-line summary. Never deletes anything.
-Env UEFN_KIT_TEMPLATE and UEFN_HOME (profile dir, default ~/.claude) exist for tests.
+Env UEFN_KIT_TEMPLATE and UEFN_HOME (profile dir, default ~/.config/opencode) exist for tests.
 """
 import json, os, re, subprocess, sys
 
@@ -30,8 +30,8 @@ def load_on_startup_check(path=None):
             "Set Editor Preferences > Loading & Saving > Load on Startup to Most Recent Project (or, with UEFN closed: python Claude/hooks/uefn_session.py set-load-on-startup LastProject).")
 
 
-DEBUG_FLAGS = ["exchange_log", "problems_log", "pending_tests", "task_status_log", "router_error_log", "safety_samples"]
-DEBUG_DEFAULTS = {"exchange_log": True, "problems_log": True, "pending_tests": True, "task_status_log": True, "router_error_log": True, "safety_samples": False}
+DEBUG_FLAGS = ["exchange_log", "problems_log", "pending_tests", "task_status_log", "safety_samples"]
+DEBUG_DEFAULTS = {"exchange_log": True, "problems_log": True, "pending_tests": True, "task_status_log": True, "safety_samples": False}
 
 
 def debug_flags_check(project):
@@ -178,7 +178,7 @@ def temp_worktree_check(project):
 def check(project, fix=False):
     out = []  # (status, text)
     add = lambda s, t: out.append((s, t))
-    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
+    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
     tpl = kit_sync.template_dir()
 
     # 1. kit versions
@@ -228,32 +228,37 @@ def check(project, fix=False):
     else:
         add("OK", "No compilable .verse copies in Claude/logs.")
 
-    # 4. settings.json valid + reminder hook
-    sp = os.path.join(project, ".claude", "settings.json")
+    # 4. opencode.json valid + OpenCode plugin present
+    sp = os.path.join(project, "opencode.json")
     if not os.path.isfile(sp):
-        add("PROBLEM", "No .claude/settings.json: hooks are not active. Run /kit-update.")
+        add("PROBLEM", "No opencode.json: OpenCode configuration and permissions are not active. Run /kit-update.")
     else:
         try:
             json.load(open(sp, encoding="utf-8"))
-            if fix:
+            plugin_ok = os.path.isfile(os.path.join(project, ".opencode", "plugins", "dream-team", "index.ts"))
+            if not plugin_ok:
+                add("PROBLEM", "OpenCode plugin .opencode/plugins/dream-team is missing. Run /kit-update.")
+            elif fix:
                 notes = kit_sync.repair_settings(project)
-                add("FIXED" if notes else "OK", notes[0] if notes else "Hook settings are valid.")
+                add("FIXED" if notes else "OK", notes[0] if notes else "OpenCode configuration is valid and the plugin is in place.")
             else:
-                add("OK", "Hook settings are valid JSON.")
+                add("OK", "OpenCode configuration is valid JSON and the plugin is in place.")
         except ValueError as e:
-            add("PROBLEM", "settings.json is not valid JSON (%s). Hooks are off; restore it or run /kit-update." % e)
+            add("PROBLEM", "opencode.json is not valid JSON (%s). Fix it or run /kit-update." % e)
 
     # 5. second brain path
-    cm = os.path.join(home, "CLAUDE.md")
-    try:
-        m = re.search(r"\*\*Second brain path\*\*:\s*`([^`]*)`", open(cm, encoding="utf-8").read())
-    except OSError:
-        m = None
+    m = None
+    for fn in ("AGENTS.md", "CLAUDE.md"):
+        try:
+            m = re.search(r"\*\*Second brain path\*\*:\s*`([^`]*)`", open(os.path.join(home, fn), encoding="utf-8").read())
+            break
+        except OSError:
+            continue
     if not m:
         add("OK", "Second brain: not configured (feature off).")
     elif m.group(1).strip() == "<SECOND_BRAIN_PATH>":
-        add("OK", "Second brain: off (placeholder). Set the path in ~/.claude/CLAUDE.md rule 11 to enable it.")
-    elif os.path.isfile(os.path.join(m.group(1), "CLAUDE.md")) and os.path.isdir(os.path.join(m.group(1), "wiki")):
+        add("OK", "Second brain: off (placeholder). Set the path in ~/.config/opencode/AGENTS.md rule 11 to enable it.")
+    elif (os.path.isfile(os.path.join(m.group(1), "AGENTS.md")) or os.path.isfile(os.path.join(m.group(1), "CLAUDE.md"))) and os.path.isdir(os.path.join(m.group(1), "wiki")):
         add("OK", "Second brain vault found.")
         wk = os.path.join(m.group(1), "wiki")
         if not os.path.isdir(os.path.join(wk, "kit")):
@@ -261,9 +266,9 @@ def check(project, fix=False):
         if not os.path.isfile(os.path.join(wk, "hot.md")):
             add("NOTE", "Second brain: no wiki/hot.md yet. The librarian writes it after the next compile or handoff; until then sessions start without the short cache.")
         if not os.path.isfile(os.path.join(home, "skills", "second-brain-query", "scripts", "vault_check.py")):
-            add("NOTE", "Second brain: the free checks are missing (~/.claude/skills/second-brain-query). Run update-my-profile.cmd.")
+            add("NOTE", "Second brain: the free checks are missing (~/.config/opencode/skills/second-brain-query). Run update-my-profile.cmd.")
     else:
-        add("PROBLEM", "Second brain path %s is not a valid vault (needs CLAUDE.md and wiki/). Fix rule 11 in ~/.claude/CLAUDE.md." % m.group(1))
+        add("PROBLEM", "Second brain path %s is not a valid vault (needs AGENTS.md and wiki/). Fix rule 11 in ~/.config/opencode/AGENTS.md." % m.group(1))
 
     # 6. docs format
     try:
@@ -372,9 +377,12 @@ def five_needs(project):
     rows = [l for l in road.splitlines() if re.match(r"^\|\s*T-\d+", l)]
     done = [l for l in rows if re.match(r"^\|[^|]*\|[^|]*\|\s*done", l, re.I)]
     # 1 instructions (critical)
-    cm = os.path.join(project, "CLAUDE.md")
+    cm = os.path.join(project, "AGENTS.md")
+    legacy = os.path.join(project, "CLAUDE.md")
+    if not os.path.isfile(cm) and os.path.isfile(legacy):
+        cm = legacy
     add(os.path.isfile(cm) and "KIT:BEGIN" in open(cm, encoding="utf-8", errors="replace").read(), True, "Instructions",
-        "the project rules are in place.", "the project has no kit rules (CLAUDE.md). Run /kit-update.")
+        "the project rules are in place.", "the project has no kit rules (AGENTS.md). Run /kit-update.")
     # 2 state (critical): a plan with tasks, and a status page that is not stale
     st = os.path.join(docs, "STATUS.md")
     age = (_t.time() - os.path.getmtime(st)) / 86400 if os.path.isfile(st) else None
@@ -394,7 +402,7 @@ def five_needs(project):
     run = os.path.join(project, "Claude", "relay", "running")
     stuck = [n for n in (os.listdir(run) if os.path.isdir(run) else []) if n.lower() != ".gitkeep" and os.path.isfile(os.path.join(run, n)) and (_t.time() - os.path.getmtime(os.path.join(run, n))) > 3600]
     add(not stuck, True, "Hand-over", "no command was left half done.",
-        "a command stopped half way: %s. Ask Claude Code to finish it or write why it cannot." % ", ".join(stuck[:3]))
+        "a command stopped half way: %s. Ask OpenCode to finish it or write why it cannot." % ", ".join(stuck[:3]))
     hand = any(n.lower().startswith("handoff") for n in os.listdir(docs)) or os.path.isdir(os.path.join(project, "Claude", "logs", "handoff"))
     add(hand or not done, False, "Hand-over note", "a hand-over note exists.", "no hand-over note. Run /handoff at the end of a long session.")
     return out

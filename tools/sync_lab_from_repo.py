@@ -47,11 +47,11 @@ def main(argv):
                     shutil.copy2(dst, bk)
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 shutil.copy2(src, dst)
-    # the kit's own slash commands (.claude/commands/*.md of the kit_sync MANAGED list) live outside Claude/: the lab needs the new learn-map / learn-slice too
+    # the kit's own slash commands (.opencode/commands/*.md of the kit_sync MANAGED list) live outside Claude/: the lab needs the new learn-map / learn-slice too
     sys.path.insert(0, os.path.join(ROOT, "hooks"))
     try:
         import kit_sync
-        cmds = [m for m in kit_sync.MANAGED if m.startswith(".claude/commands/")]
+        cmds = [m for m in kit_sync.MANAGED if m.startswith(".opencode/commands/")]
     except Exception:
         cmds = []
     proj = argv[0]

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""import_worker_fixes.py - takes into the kit the fixes the worker (Claude Code next to the editor) made to kit files in a project.
+"""import_worker_fixes.py - takes into the kit the fixes the worker (OpenCode next to the editor) made to kit files in a project.
 
 The worker learns the real behaviour of the editor first; the kit learns from the worker, not the other way round. When a kit file blocks a
 command, the worker may fix it in its project (owner's standing permission, see Claude/relay/RELAY-README.md, "Kit fixes") and puts a copy of
 every file it changed in  <project>/Claude/relay/fixes/files/<path inside the project>  with a note  fixes/NNN-name.md.
 
   python tools/import_worker_fixes.py PROJECT_CONTENT_DIR            lists what differs from the kit source and shows each diff (nothing is written)
-  python tools/import_worker_fixes.py PROJECT_CONTENT_DIR --apply    copies the changed files into project-template/ (never settings.json: merge it by hand)
+  python tools/import_worker_fixes.py PROJECT_CONTENT_DIR --apply    copies the changed files into project-template/ (never opencode.json: merge it by hand)
 
-Mapping: Claude/<x> -> project-template/Claude/<x>; .claude/commands/<x> -> project-template/.claude/commands/<x>. Anything else is listed, not copied.
+Mapping: Claude/<x> -> project-template/Claude/<x>; .opencode/commands/<x> -> project-template/.opencode/commands/<x>. Anything else is listed, not copied.
 After --apply run the tests and read the note of each fix before you publish."""
 import difflib, os, shutil, sys
 
@@ -17,9 +17,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 def target(rel):
     rel = rel.replace("\\", "/")
-    if rel == ".claude/settings.json":
+    if rel in ("opencode.json", ".opencode/opencode.json"):
         return None, "merge by hand (hook settings)"
-    if rel.startswith("Claude/") or rel.startswith(".claude/commands/"):
+    if rel.startswith("Claude/") or rel.startswith(".opencode/commands/") or rel.startswith(".opencode/plugins/"):
         return os.path.join(ROOT, "project-template", *rel.split("/")), ""
     return None, "not a kit file"
 

@@ -136,7 +136,7 @@ try:
         check(path + " has the queue card", 'id="' + card + '"' in html)
         check(path + " reads the queue endpoint", "/queue-depth" in html)
         check(path + " names the five numbers and both workers",
-              all(x in html for x in ("inbox", "running", "ready", "done today", "idle since", "Cod", "OpenCode")))
+              all(x in html for x in ("收件箱", "运行中", "就绪", "今日完成", "空闲始于", "Cod", "OpenCode")))
     check("the build id is still injected in every page", all(health["build_id"] in pages[p] for p in pages))
     check("the Architecture build banner is untouched",
           'id="archBuildBanner"' in pages["/flow"] and "new version: press Ctrl+F5" in pages["/flow"])

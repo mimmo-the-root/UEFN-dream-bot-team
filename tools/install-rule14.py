@@ -2,7 +2,7 @@ import os, re, sys
 src, dst = sys.argv[1], sys.argv[2]
 new = open(src, encoding="utf-8").read().replace("\r\n", "\n").strip("\n")
 if not os.path.isfile(dst):
-    open(dst, "w", encoding="utf-8", newline="").write(new + "\n"); print("  created CLAUDE.md with rule 14"); sys.exit(0)
+    open(dst, "w", encoding="utf-8", newline="").write(new + "\n"); print("  created AGENTS.md with rule 14"); sys.exit(0)
 t = open(dst, encoding="utf-8", newline="").read(); nl = "\r\n" if "\r\n" in t else "\n"; t = t.replace("\r\n", "\n")
 blk = re.compile(r"<!-- KIT:BEGIN kit-self-update -->.*?<!-- KIT:END kit-self-update -->", re.S)
 old = re.compile(r"\n## 14\. Kit self-update.*?(?=\n## |\Z)", re.S)

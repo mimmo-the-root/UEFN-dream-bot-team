@@ -74,7 +74,7 @@ There are two ways to run it and the work is exactly the same: **`/demo`** asks 
 **Do not run it in your real map.** The demo needs a test project:
 
 1. In UEFN make a **new empty project** just for tests (Fortnite > Create).
-2. Open Claude Code in its `Content` folder and install the kit (`/kit-update`).
+2. Open OpenCode in its `Content` folder and install the kit (`/kit-update`).
 3. On the Docs page, **Documents** tab, press **Copy /demo** or **Copy /demo --auto** and paste it in the chat. That is all.
 
 The demo refuses when the project already has your own spec, a plan or tasks, and it never overwrites a file. To run it again in the same test project, just run it again: the files of the earlier demo are moved to `_to_delete`. It never launches UEFN and never deletes anything.

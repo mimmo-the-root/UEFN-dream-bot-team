@@ -14,7 +14,7 @@ import tempfile
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 KIT_SKILLS = os.path.join(REPO, "user-level-skills")
 HELPER = os.path.join(REPO, "tools", "copy-profile-skills.py")
-COMMAND = os.path.join(REPO, "update-my-profile.cmd")
+COMMAND = os.path.join(REPO, "tools", "install-opencode-profile.py")
 SKIP = {"local", "pack"}
 
 
@@ -41,7 +41,7 @@ def snapshot(root):
 
 
 def copy(src, profile):
-    result = subprocess.run([sys.executable, HELPER, src, os.path.join(profile, ".claude")],
+    result = subprocess.run([sys.executable, HELPER, src, os.path.join(profile, ".config", "opencode")],
                             capture_output=True, text=True)
     assert result.returncode == 0, "skill-copy step failed: %s" % (result.stdout + result.stderr)
     return result.stdout.strip()
@@ -50,7 +50,7 @@ def copy(src, profile):
 def test_command_uses_the_tested_skill_copy_step():
     with open(COMMAND, encoding="utf-8", errors="replace") as handle:
         text = handle.read()
-    assert "copy-profile-skills.py" in text, "update-my-profile.cmd does not call the tested skill-copy step"
+    assert "copy-profile-skills.py" in text, "the profile installer does not call the tested skill-copy step"
     assert "/XD local pack" not in text, "the old robocopy skill-copy step is still present"
 
 
@@ -75,7 +75,7 @@ def test_every_kit_skill_copied_local_and_pack_skipped_second_run_unchanged():
         print("skills copied: %d (kit SKILL.md count: %d)" % (printed, len(expected)))
         assert printed == len(expected), "printed count differs from the kit SKILL.md count"
 
-        dest = os.path.join(profile, ".claude", "skills")
+        dest = os.path.join(profile, ".config", "opencode", "skills")
         assert skill_files(dest) == expected, "the copied skills differ from the kit skills"
         for skip_name in sorted(SKIP):
             assert not os.path.exists(os.path.join(dest, "animation", skip_name)), "%s folder was copied" % skip_name

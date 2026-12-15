@@ -14,7 +14,7 @@ NAMES = ("brain_brief.py", "brain_upkeep.py")
 
 
 def profile_home(home=None):
-    return os.path.abspath(home or os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude"))
+    return os.path.abspath(home or os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode"))
 
 
 def kit_hooks(home=None, kit=None):

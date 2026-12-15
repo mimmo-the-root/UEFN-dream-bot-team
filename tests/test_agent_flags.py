@@ -17,9 +17,9 @@ def check(c, m):
 
 
 rd = lambda *p: open(os.path.join(ROOT, *p), encoding="utf-8").read()
-cm = rd("project-template", "CLAUDE.md")
+cm = rd("project-template", "AGENTS.md")
 m = re.search(r"<!-- KIT:BEGIN debug-flags -->(.*?)<!-- KIT:END debug-flags -->", cm, re.S)
-check(m and "kit-settings.json" in m.group(1) and "debug_log.py" in m.group(1), "CLAUDE.md template has the flags rule")
+check(m and "kit-settings.json" in m.group(1) and "debug_log.py" in m.group(1), "AGENTS.md template has the flags rule")
 for f in kit_config.DEBUG_FLAGS:
     check(m and f in m.group(1), "rule names flag " + f)
 check("kit-settings.json" in rd("project-template", "Claude", "plan", "ANSWERS.md"), "ANSWERS.md template has the rule")

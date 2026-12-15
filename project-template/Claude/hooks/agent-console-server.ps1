@@ -12,12 +12,12 @@
 #              (same shape/pattern as "/log") — UEFN MCP server call start/stop events, see
 #              agent-console-mcp.ps1.
 #   - "/session" serves the current content of Claude/logs/agent-console-session.json (or
-#              '{"active":false}' if it doesn't exist yet) — whether the main Claude Code
+#              '{"active":false}' if it doesn't exist yet) — whether the main OpenCode
 #              session is actively working or waiting on you, see agent-console-tokens.ps1 (sets
 #              active:true) and agent-console-session-stop.ps1 (sets active:false).
 #   - "/active-task" serves the current content of Claude/docs/.active-task (or "" if it doesn't
 #              exist) — the ROADMAP task ID coder is currently working, per rule 13a in
-#              ~/.claude/CLAUDE.md. Used only as a best-effort label on the console's miniflow
+#              ~/.config/opencode/AGENTS.md. Used only as a best-effort label on the console's miniflow
 #              rail; the rail itself works fine without this file ever existing.
 #   - "/stats" serves agent-console-stats.html — the "Stats" tab, real island metrics from the
 #              public Fortnite Ecosystem API.
@@ -138,7 +138,7 @@ try {
 if (-not $buildId) { $buildId = (Get-Item -LiteralPath $root).LastWriteTime.ToString("yyyyMMdd-HHmmss") }
 $kitId = "kit-$(Split-Path -Leaf $projectDir)-$buildId"
 $serverPid = $PID
-$genreSkillsDir = Join-Path $env:USERPROFILE ".claude\skills\genre"
+$genreSkillsDir = Join-Path $env:USERPROFILE ".config\opencode\skills\genre"
 $tagsKnownFile = Join-Path $genreSkillsDir "fortnite-tags-known.json"
 
 if (-not (Test-Path $htmlPath)) {
@@ -443,7 +443,7 @@ $RequestHandler = {
             $response.ContentLength64 = $bytes.Length
             $response.OutputStream.Write($bytes, 0, $bytes.Length)
         } elseif ($request.Url.AbsolutePath -eq "/kit-status") {
-            $tplDir = if ($env:UEFN_KIT_TEMPLATE) { $env:UEFN_KIT_TEMPLATE } else { Join-Path $env:USERPROFILE ".claude\kit-template" }
+            $tplDir = if ($env:UEFN_KIT_TEMPLATE) { $env:UEFN_KIT_TEMPLATE } else { Join-Path $env:USERPROFILE ".config\opencode\kit-template" }
             $pv = ""; $tv = ""
             try { $pv = (Get-Content -Raw (Join-Path $State.ProjectDir "Claude\KIT-VERSION")).Trim() } catch {}
             try { $tv = (Get-Content -Raw (Join-Path $tplDir "Claude\KIT-VERSION")).Trim() } catch {}
@@ -672,15 +672,7 @@ $RequestHandler = {
                 $response.OutputStream.Write($bytes, 0, $bytes.Length)
             }
         } elseif ($request.Url.AbsolutePath -eq "/models" -or $request.Url.AbsolutePath -eq "/agent-console-models.html") {
-            try { & (Join-Path (Split-Path $State.ModelsHtmlPath -Parent) "ensure-router.ps1") } catch { }
-            if (-not (Test-Path $State.ModelsHtmlPath)) {
-                $response.StatusCode = 404
-            } else {
-                $bytes = [System.IO.File]::ReadAllBytes($State.ModelsHtmlPath)
-                $response.ContentType = "text/html; charset=utf-8"
-                $response.ContentLength64 = $bytes.Length
-                $response.OutputStream.Write($bytes, 0, $bytes.Length)
-            }
+            $response.StatusCode = 410
         } elseif ($request.Url.AbsolutePath -eq "/skills" -or $request.Url.AbsolutePath -eq "/agent-console-skills.html") {
             if (-not (Test-Path $State.SkillsHtmlPath)) {
                 $response.StatusCode = 404
@@ -740,8 +732,6 @@ function Complete-FinishedDispatches {
     }
 }
 
-# v1.124.7: the Dream Router (free models) runs with the console; ensure-router.ps1 starts or replaces it
-try { & (Join-Path $root "ensure-router.ps1") -ProjectDir (Split-Path (Split-Path $root -Parent) -Parent) } catch { }
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://127.0.0.1:$Port/")
 try {

@@ -1,23 +1,78 @@
 # OpenCode integration
 
-OpenCode is a first-class relay worker: it takes commands with `worker: opencode` from the same mailbox as Cod, works in its own worktree and reports through `Claude/relay/outbox/HEARTBEAT-opencode.md`.
+The kit runs on **OpenCode + DeepSeek**. The old Claude Code setup and the Dream Router
+(free/mixed/paid model routing) were removed. The project data folder `Claude/` and the
+`CLAUDE_PROJECT_DIR` environment variable keep their names for compatibility; they are
+just internal names now, not a dependency on Claude Code.
 
-## Where OpenCode keeps its messages
+## Layout
 
-On this machine the storage is `%USERPROFILE%\.local\share\opencode\opencode.db` (path anonymized; the real user folder is never written to docs, logs or telemetry). It is a SQLite database with `message` and `session` tables. The telemetry reader opens it read-only and reads only `providerID`, `modelID` and token counters: `tokens.input`, `tokens.output`, `tokens.reasoning`, `tokens.cache.read`, `tokens.cache.write`. Prompt text, token values and personal paths are never printed or stored.
+| What | Where |
+|---|---|
+| Project configuration | `<project>/opencode.json` (permissions, DeepSeek default model, `mcp.servers.unreal-mcp`) |
+| Project instructions | `<project>/AGENTS.md` (was `CLAUDE.md`) |
+| Project commands | `<project>/.opencode/commands/` |
+| Automation plugin | `<project>/.opencode/plugins/dream-team/` (`index.ts` + `bridge.py`) |
+| Global profile | `~/.config/opencode/` (agents, commands, skills, `AGENTS.md`, plugins, `kit-template`, `kit-rules`, `hooks`, `tools`) |
+| Global plugin | `<profile>/plugins/uefn-dream-team-global/` (registered in global `opencode.json`) |
 
-## Commands
+Install the global profile with `update-my-profile.cmd` or
+`python tools/install-opencode-profile.py` (override `UEFN_HOME` for a custom profile path).
 
-1. `python tools/opencode_telemetry.py read` — print the provider, model and token totals of the newest session; safe for a quick probe.
-2. `python tools/opencode_telemetry.py watch --cmd NNN-name --interval 30` — write a `worker_heartbeat` every 30 seconds while the session runs, then a `worker_end` with the token sums and one `runs.jsonl` row.
-3. `python tools/opencode_telemetry.py probe --cmd NNN-name --events <temp>\events.jsonl --runs <temp>\runs.jsonl` — one heartbeat, one end and one run row for acceptance tests; use a temp folder, never a real telemetry file.
+## DeepSeek
 
-`plan/telemetry/events.jsonl` keeps `worker_heartbeat` and `worker_end` rows. `plan/telemetry/runs.jsonl` gets one row per command with `worker`, `provider`, `model`, `tokens_in`, `tokens_out` and `tokens_cache` (cache read plus cache write).
+OpenCode has a built-in DeepSeek provider. Set `DEEPSEEK_API_KEY` in the environment, or
+run `/connect` inside OpenCode and choose DeepSeek. The project template defaults to
+`deepseek/deepseek-chat` (supports tool calling). Run `opencode models deepseek` to see the
+models available to your account; change `model` in `opencode.json` or an agent's `model:`
+line to use another one. The legacy model strengths are mapped in `data/model-map.json`.
 
-## Solo mode
+## How the existing Python hooks are reused
 
-`relay_plan.py --worker opencode` normally lists only OpenCode commands. When the planner creates `Claude/relay/OPENCODE-SOLO` and Cod's heartbeat is older than 10 minutes, it also starts Cod's commands marked `parallel: yes`. Commands marked `parallel: no` stay with their own worker, and the marker never lets either worker take the other's serial lane.
+`project-template/.opencode/plugins/dream-team/index.ts` is an OpenCode V2 plugin
+(`Plugin.define` / `setup(ctx)`). It registers:
 
-## Two lanes in separate worktrees
+- `ctx.session.hook("context")` for the first request of a session → SessionStart scripts
+  (`kit_sync`, `session-start-reminder`, `brain_brief start`, `short_cache`);
+- `ctx.session.hook("prompt")` → `brain_brief turn`, `island_code_capture`;
+- `ctx.permission.hook("evaluate")` → PreToolUse allow/ask/deny (read-only UEFN MCP tools);
+- `ctx.tool.hook("execute.before")` → PreToolUse guards (`read_guard`, `mcp_heavy_guard`,
+  `editor_lock`, `task_progress_auto`, console sub-agent logging, skill consult);
+- `ctx.tool.hook("execute.after")` → PostToolUse / PostToolUseFailure scripts (`docs_lint`,
+  `plan_check --post-edit`, `brain_brief after-edit`, `skill_read_log`, `mcp_work_log`,
+  `mcp_reconnect`, `repeat_guard`, `after-playtest`, `cod_activity`, OpenCode token snapshot);
+- `ctx.session.hook("retry")` and event subscription for session/subagent lifecycle
+  (SubagentStop, Stop, SessionEnd);
+- `ctx.shell.hook("create.before")` to inject `CLAUDE_PROJECT_DIR`, `UEFN_PROJECT_DIR`,
+  `UEFN_HOME`, `UEFN_LAB`, `UEFN_WORKER=opencode` into shell commands.
 
-Each OpenCode worktree polls the same mailbox with its own lane number: `python Claude/hooks/relay_plan.py --worker opencode --lane 1 --lanes 2` and `--lane 2 --lanes 2`. Serial commands without `parallel: yes` are handed to lanes in turn, so two independent packages are returned as `run_now` in two different worktrees and no lane claims another lane's command. When a command is moved to `running/`, copy the lane number into a `lane:` header; a command without that header belongs to lane 1. `tools/check_edges.py <lab>/Claude/relay` reports the `after:` waits that name no artifact crossing between two packages, so those waits can be removed instead of serialising unrelated work.
+`bridge.py` translates OpenCode tool names and input keys to the Claude-shaped payloads the
+Python scripts already read (`read`→`Read`, `write`→`Write`, `edit`→`Edit`, `patch`→`MultiEdit`,
+`shell`→`Bash`, `subagent`→`Task`, `question`→`AskUserQuestion`, `unreal-mcp_<tool>`→
+`mcp__unreal-mcp__<tool>`, `path`→`file_path`, `oldString`→`old_string`, ...). The project
+`opencode.json` sets `"codemode": false` on the UEFN MCP server so each MCP call reaches the
+guards as a direct `unreal-mcp_<tool>` tool.
+
+The global plugin (`uefn-dream-team-global`) runs profile-level scripts (`kit-sync-global.py`,
+`fab_lab.py`) for every project, including new projects without the kit and Fab products.
+
+Standalone bridge test:
+`python <project>/.opencode/plugins/dream-team/bridge.py tool.before < payload.json`.
+
+## Worker / relay
+
+- `tools/watchdog.py` starts packages with `opencode run --auto ...` (`--run-cmd` / `--oc-cmd`).
+- `Claude/hooks/pieces.py` runs pieces with `opencode run --auto [--model ...]`.
+- `after-playtest.ps1` / `.sh` call `opencode run --auto --agent <qa-regression|planner-docs|skill-reflector>`.
+- `tools/opencode_telemetry.py` reads OpenCode's SQLite database (`opencode.db`) for provider,
+  model and token counters; `opencode_telemetry.py watch` writes worker heartbeats.
+- The Claude terminal-injection scripts (`limit_resume.py`, `limit-resume.ps1`, `busy-resume.ps1`,
+  `limit-wake.ps1`, `cod.cmd`) were removed.
+
+## Removed with the Dream Router
+
+`user-level-hooks/dream_router.py`, `cod.cmd`, `dream-router.cmd`, `bandit_routing.py`,
+`shadow_sampling.py`, `router_errors.py`, `model_history.py`, the router/free-model/budget
+tools (`tools/model_route.py`, `router_select.py`, `mode_cost.py`, `budget_*.py`, `provider_*.py`,
+`model_*.py`, `free_tokens.py`, ...), the Models page and `/models` server endpoint, and the
+free-models manual chapter were deleted. `/models` now returns HTTP 410.

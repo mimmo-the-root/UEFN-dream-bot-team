@@ -59,7 +59,7 @@ def avoided(call):
     try:
         key = "%s/%s" % (call["toolset"], call["tool"])
         here = os.path.dirname(os.path.abspath(__file__))
-        places = [os.path.join(here, "mcp-avoid.json"), os.path.join(os.environ.get("UEFN_KIT_MCP_DIR") or os.path.join(os.path.expanduser("~"), ".claude", "skills", "mcp-tool-contracts", "references", "map"), "avoid.json")]
+        places = [os.path.join(here, "mcp-avoid.json"), os.path.join(os.environ.get("UEFN_KIT_MCP_DIR") or os.path.join(os.path.expanduser("~"), ".config", "opencode", "skills", "mcp-tool-contracts", "references", "map"), "avoid.json")]
         low = key.lower()
         for p in places:
             try:

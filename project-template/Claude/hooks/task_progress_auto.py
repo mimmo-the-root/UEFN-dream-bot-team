@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Automatic task progress (1.124.64): the owner sees WHICH task is running and HOW FAR it is, without relying on the model to remember.
 
-A Claude Code hook (stdin = the hook JSON). It never blocks and always exits 0. Stdlib only. Switch off with UEFN_TASK_AUTO=0.
+A OpenCode hook (stdin = the hook JSON). It never blocks and always exits 0. Stdlib only. Switch off with UEFN_TASK_AUTO=0.
 What it does, using Claude/hooks/task_status.py (the only writer of ROADMAP status cells):
   * A subagent dispatch whose description names a task ("... (T-001)")  -> that task is In progress, 10%, and becomes the active task.
   * Writing or editing a .verse file                                      -> 30%  (code written)

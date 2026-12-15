@@ -46,14 +46,13 @@ with tempfile.TemporaryDirectory() as d:
     check(kc.level("problems_log", d) == "full", "true = full")
     cfg(d, {"problems_log": False})
     check(kc.level("problems_log", d) == "off", "false = off")
-    # router_error is an error kind
-    rp = os.path.join(d, "errors.log")
-    cfg(d, {"router_error_log": "errors"})
-    check(dl.debug_line("router_error", "e", d, path=rp) is True, "router_error writes at errors")
+    # an error line is written at level errors
+    cfg(d, {"problems_log": "errors"})
+    check(dl.debug_line("problems", "e", d, error=True) is True, "error line writes at errors")
     # global switch
-    cfg(d, {"problems_log": "full", "router_error_log": "full", "all_off": True})
+    cfg(d, {"problems_log": "full", "safety_samples": "full", "all_off": True})
     check(kc.level("problems_log", d) == "off", "all_off forces off")
-    check(dl.debug_line("router_error", "e2", d, path=rp) is False, "all_off blocks writes")
+    check(dl.debug_line("problems", "e2", d, error=True) is False, "all_off blocks writes")
     cfg(d, {"all_off": False})
     check(kc.level("problems_log", d) == "full", "all_off false = normal")
     # validation and fallback

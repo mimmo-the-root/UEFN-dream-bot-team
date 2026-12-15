@@ -269,7 +269,7 @@ def other_project_names(root):
     """Names of the owner's OTHER projects (registry + lab folders), at least 4 characters, longest first."""
     me = os.path.basename(os.path.abspath(root)).lower()
     names = set()
-    home = os.path.join(os.path.expanduser("~"), ".claude")
+    home = os.path.join(os.path.expanduser("~"), ".config", "opencode")
     try:
         import kit_install
         for v in kit_install.load_registry().values():
@@ -363,7 +363,7 @@ def main(argv):
         return 2
     if "--clean" in argv:  # only when the owner asks: the owner's own files, personal names overwritten by asterisks (GDPR)
         import time
-        bk = os.path.join(os.path.expanduser("~"), ".claude", "fab-lab", "asset-backup", time.strftime("%Y%m%d-%H%M%S"))
+        bk = os.path.join(os.path.expanduser("~"), ".config", "opencode", "fab-lab", "asset-backup", time.strftime("%Y%m%d-%H%M%S"))
         changed, problems = clean(argv[0], True, bk)
         print("cleaned %d asset(s) (personal names are now asterisks of the same length, written ***anonymized*** in reports); originals kept in your profile outside the project" % len(changed))
         for x in problems:

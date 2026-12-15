@@ -1,8 +1,8 @@
-<!-- Full text of the project rule "Plan-first and the team". The short version is in this project's CLAUDE.md (KIT block team-roles); kit_sync keeps this file current. -->
+<!-- Full text of the project rule "Plan-first and the team". The short version is in this project's AGENTS.md (KIT block team-roles); kit_sync keeps this file current. -->
 
 # Plan-first and who does what
 
-- **Plan-first (rule 13 in `~/.claude/CLAUDE.md`): no code without a tracked task.** Every task
+- **Plan-first (rule 13 in `~/.config/opencode/AGENTS.md`): no code without a tracked task.** Every task
   `coder` works on must already have a row in `Claude/docs/ROADMAP.md`'s `Tasks` table (ID, Status,
   acceptance criteria). No row yet → describe it in one line so **planner-docs** can open it
   first. This is the plan → code → review → close order the whole team follows; see rule 13 for

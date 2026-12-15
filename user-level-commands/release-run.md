@@ -1,8 +1,7 @@
 ---
-description: Run a release end-to-end from ROADMAP rows: create relay packages, pm_routine/integrate/gate/task_status loop, stop with digest
-argument-hint: "<release> [--dry-run] [--json]"
-allowed-tools: Bash(py:*), Bash(python:*), Bash(python3:*), Read
+description: "Run a release end-to-end from ROADMAP rows: create relay packages, pm_routine/integrate/gate/task_status loop, stop with digest"
 ---
+
 
 Input: `$ARGUMENTS`. Run from the kit/project repo root.
 

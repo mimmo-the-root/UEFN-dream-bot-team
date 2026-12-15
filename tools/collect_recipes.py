@@ -2,7 +2,7 @@
 """collect_recipes.py - put the recipes you approved on the Knowledge page ("Share in the kit") into the kit's official recipes.
 
 Run by publish.ps1 on the maintainer's computer (and by hand: `python tools/collect_recipes.py [--dry]`).
-Reads ~/.claude/skills/genre/<skill>/local/recipes.json (or $UEFN_SKILLS_DIR), takes only the recipes with share = approved, and merges
+Reads ~/.config/opencode/skills/genre/<skill>/local/recipes.json (or $UEFN_SKILLS_DIR), takes only the recipes with share = approved, and merges
 them by name into user-level-skills/genre/<skill>/official/recipes-official.json. Nothing else leaves your profile: the map keys, the
 decision and the dates are dropped. A recipe whose text has a token, a personal path or an e-mail address is NOT collected (it is reported).
 Then update-my-profile.cmd gives the official recipes to everybody who updates the kit.
@@ -19,7 +19,7 @@ _MODULE_PATH = re.compile(r"/[A-Za-z0-9._-]+@fortnite\.com/[A-Za-z0-9._-]+")   #
 
 
 def skills_dir():
-    return os.environ.get("UEFN_SKILLS_DIR") or os.path.join(os.path.expanduser("~"), ".claude", "skills")
+    return os.environ.get("UEFN_SKILLS_DIR") or os.path.join(os.path.expanduser("~"), ".config", "opencode", "skills")
 
 
 def findings(text):

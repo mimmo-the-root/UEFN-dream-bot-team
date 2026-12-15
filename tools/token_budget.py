@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """token_budget.py - keep the text the kit loads into every session from growing unnoticed.
 
-Measures (characters; ~4 chars = 1 token): project CLAUDE.md template, user-level CLAUDE.md,
+Measures (characters; ~4 chars = 1 token): project AGENTS.md template, user-level AGENTS.md,
 all agent files, all skill entry points (SKILL.md). Compares with tests/token-budget.json.
 Fails when a group is more than 10% above its baseline. After a deliberate, justified growth run:
     python tools/token_budget.py --update      (and say why in the CHANGELOG)
@@ -16,8 +16,8 @@ def size(pattern):
 
 def measure():
     return {
-        "project CLAUDE.md": size("project-template/CLAUDE.md"),
-        "user CLAUDE.md": size("user-level-memory/CLAUDE.md"),
+        "project AGENTS.md": size("project-template/AGENTS.md"),
+        "user AGENTS.md": size("user-level-memory/AGENTS.md"),
         "agents": size("user-level-agents/*.md"),
         "skill entry points": size("user-level-skills/**/SKILL.md"),
     }

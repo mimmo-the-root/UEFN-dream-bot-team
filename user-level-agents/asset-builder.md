@@ -1,9 +1,32 @@
 ---
 name: asset-builder
-description: Creates and edits assets through the UEFN MCP: materials and their expressions, textures, data tables, collections, mesh LODs, collisions and sockets, imports and exports. Use for anything that lives in the content browser.
-model: sonnet
-tools: Read, Grep, Glob, Bash, Edit, Write, mcp__unreal-mcp
+description: "Creates and edits assets through the UEFN MCP: materials and their expressions, textures, data tables, collections, mesh LODs, collisions and sockets, imports and exports. Use for anything that lives in the content browser."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: "unreal-mcp_*"
+    resource: "*"
+    effect: allow
 ---
+
 
 # asset-builder
 

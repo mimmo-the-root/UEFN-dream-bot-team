@@ -1,10 +1,10 @@
 # Exploration mission for UEFN's MCP (reusable)
 
-Use it to learn what the MCP really does after a UEFN update, or to cover tools nobody has tried. The agent that runs it is Claude Code in a project; the lab module is `Claude/hooks/mcp_lab.py` (every call is logged to `Claude/logs/explore-ledger.jsonl`, refusals are enforced by the code).
+Use it to learn what the MCP really does after a UEFN update, or to cover tools nobody has tried. The agent that runs it is OpenCode in a project; the lab module is `Claude/hooks/mcp_lab.py` (every call is logged to `Claude/logs/explore-ledger.jsonl`, refusals are enforced by the code).
 
 ## Where to run it
 
-- **Laboratory (preferred, aggressive):** a clean, disposable project. Steps: copy the project template into it, create the file `Claude/LAB-PROJECT.txt` (any text), enable "Python Editor Scripting" and "UEFN MCP Toolsets", open Claude Code in it, and in PowerShell set `$env:LAB_AGGRESSIVE = "1"` and `$env:LAB_ROOT = "/<project name>"` (for example `/lab_mcp`) before running any script. The lab refuses to start unless the marker file exists AND the open level lives under `LAB_ROOT`. Inside it everything is allowed (delete, level writes, sessions, Verse edits, Python); quitting or restarting the editor and any disk path outside the project are still refused.
+- **Laboratory (preferred, aggressive):** a clean, disposable project. Steps: copy the project template into it, create the file `Claude/LAB-PROJECT.txt` (any text), enable "Python Editor Scripting" and "UEFN MCP Toolsets", open OpenCode in it, and in PowerShell set `$env:LAB_AGGRESSIVE = "1"` and `$env:LAB_ROOT = "/<project name>"` (for example `/lab_mcp`) before running any script. The lab refuses to start unless the marker file exists AND the open level lives under `LAB_ROOT`. Inside it everything is allowed (delete, level writes, sessions, Verse edits, Python); quitting or restarting the editor and any disk path outside the project are still refused.
 - **A real project (careful):** do not set LAB_AGGRESSIVE. Assets only in `<root>/KitTest`; `LAB_LEVEL=1` and `LAB_SESSION=1` only for the phases that need them.
 
 ## Phases (one knowledge file per area after each discovery)

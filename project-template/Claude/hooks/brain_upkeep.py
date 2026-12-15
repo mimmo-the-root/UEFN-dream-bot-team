@@ -46,20 +46,24 @@ def _project_vault():
 
 
 def get_vault_path():
-    """Get the vault path from the environment, the project's Claude/brain-vault.txt or ~/.claude/CLAUDE.md"""
+    """Get the vault path from the environment, the project's Claude/brain-vault.txt or ~/.config/opencode/AGENTS.md"""
     if os.environ.get("SECOND_BRAIN"):
         return os.path.abspath(os.environ["SECOND_BRAIN"])
     pv = _project_vault()
     if pv and os.path.isdir(pv):
         return os.path.abspath(pv)
 
-    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
-    claude_md = os.path.join(home, "CLAUDE.md")
-
-    if not os.path.isfile(claude_md):
+    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
+    text = ""
+    for fn in ("AGENTS.md", "CLAUDE.md"):
+        path = os.path.join(home, fn)
+        if os.path.isfile(path):
+            text = open(path, encoding="utf-8").read()
+            break
+    if not text:
         return None
 
-    m = re.search(r"\*\*Second brain path\*\*:\s*`([^`]*)`", open(claude_md, encoding="utf-8").read())
+    m = re.search(r"\*\*Second brain path\*\*:\s*`([^`]*)`", text)
     if not m or m.group(1) == "<SECOND_BRAIN_PATH>":
         return None
 
@@ -72,7 +76,7 @@ def get_vault_path():
 
 def get_check_script():
     """Get the path to vault_check.py"""
-    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
+    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
     return os.path.join(home, "skills", "second-brain-query", "scripts", "vault_check.py")
 
 
@@ -213,7 +217,7 @@ def write_inbox_command(vault):
     """Write a command to the mailbox inbox to start the real pass"""
     # Find the project root (where Claude/relay/inbox is)
     # This assumes we're running from a project that has the kit installed
-    project_root = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
+    project_root = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
     # Go up to find the project that contains Content/Claude/relay
     # Actually, the relay is in the project's Content/Claude/relay
     # We need to find the project that has the current vault path set
@@ -287,7 +291,7 @@ def maybe_start_real_pass(vault, project_root=None):
 
     # Check if inbox exists and is empty (mailbox worker will pick it up)
     if project_root is None:
-        project_root = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
+        project_root = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
     inbox_dir = os.path.join(project_root, "Claude", "relay", "inbox")
 
     # If inbox doesn't exist, relay system isn't set up - don't start

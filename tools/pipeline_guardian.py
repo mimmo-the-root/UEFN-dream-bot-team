@@ -573,9 +573,6 @@ def resolve_component(component, lab):
         if name == "brain_hot_update":
             hot = brain_hot_script(lab)
             return name, [sys.executable, hot] if hot else None
-        if name == "model_keeper":
-            script = os.path.join(TOOLS_DIR, "model_keeper.py")
-            return name, [sys.executable, script, "once", "--lab", lab]
         return name, None
     if isinstance(component, dict):
         name = str(component.get("name") or "custom")
@@ -621,17 +618,9 @@ def safe_component(component, lab):
 
 
 def component_interval(component, lab):
-    """Minutes between runs for one component; 0 means every cycle. The keeper default lives in kit settings."""
+    """Minutes between runs for one component; 0 means every cycle."""
     data = component if isinstance(component, dict) else {"name": component}
     raw = data.get("interval_min")
-    if raw is None and str(data.get("name")) == "model_keeper":
-        try:
-            if TOOLS_DIR not in sys.path:
-                sys.path.insert(0, TOOLS_DIR)
-            import kit_config
-            raw = kit_config.get("pipeline.component_examples.model_keeper.interval_min", project_dir(lab), None)
-        except Exception:
-            raw = None
     try:
         minutes = int(raw)
     except (TypeError, ValueError):
@@ -648,7 +637,7 @@ def run_cycle(lab, cycle, components, logger=None, now=None, last=None):
     for component in components:
         name, cmd, warning = safe_component(component, lab)
         if cmd is None:
-            if name not in OPTIONAL and name != "unknown" and name != "model_keeper":
+            if name not in OPTIONAL and name != "unknown":
                 log("cycle %d | %s | skipped (%s)" % (cycle, name, warning or "not installed"))
             continue
         interval = component_interval(component, lab)

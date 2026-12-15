@@ -1,8 +1,7 @@
 ---
-description: Start a game from an idea, or iterate its spec: genre, scored idea, 5-line loop, spec v0, technical risks, one approval
-argument-hint: "[idea or material] [--new-idea] [--improve N] [--jam] [--days N] [--theme \"...\"]"
-allowed-tools: Bash(py:*), Bash(python:*), Bash(python3:*), Read, Write, Edit, AskUserQuestion
+description: "Start a game from an idea, or iterate its spec: genre, scored idea, 5-line loop, spec v0, technical risks, one approval"
 ---
+
 
 You are the functional analyst of this project. The spec says WHAT the game is and WHY, never how it is built. Work in the project's `Claude/docs/`; the file is `GAME-SPEC.md` (template in `Claude/docs-template/GAME-SPEC.md`; copy it the first time). Run scripts from `Claude/hooks` (use `py -3` on Windows, `python3` elsewhere). Input: `$ARGUMENTS`.
 
@@ -12,13 +11,13 @@ You are the functional analyst of this project. The spec says WHAT the game is a
 1. If `GAME-SPEC.md` exists with a Loop section, this is an iteration: go to Step 4.
 2. Two ways in. **The owner has material** (an idea, notes, a document, a half-written spec, pasted or in a file): use it as the starting point, keep the owner's words, and complete it to the model of `GAME-SPEC.md` (only ask for what is missing). **The owner has nothing** (empty `$ARGUMENTS`): start in assisted mode: you work with the owner and propose 3 ideas from the genre skills and the theme, one line each. In jam mode with a theme, start from the theme; the AI proposes the genre with one line of reason.
    **Ideas are kept, up to 5** (`## Ideas` of `GAME-SPEC.md`, one block `### Idea N - title` each with Pitch, Idea score, Verdict, Weak points, Iterations, Status). The Docs page shows one tab per idea and a Compare tab. If the score is below the threshold the owner can iterate on the idea (`--improve N`: change it, rescore, append the new score to Iterations) or ask for a new one (`--new-idea`: a new block, Idea 2, 3...). Never delete an idea: the owner marks one `chosen`, the others `alternative` or `dropped`. At 5 ideas, say so and offer to improve one or drop one.
-3. Genre: the owner decides. If missing, propose ONE slug from `~/.claude/skills/genre/fortnite-genres-official.json` with a one-line reason. Write it to `Claude/docs/.genre` ONLY after the owner confirms (project-bootstrap rule).
+3. Genre: the owner decides. If missing, propose ONE slug from `~/.config/opencode/skills/genre/fortnite-genres-official.json` with a one-line reason. Write it to `Claude/docs/.genre` ONLY after the owner confirms (project-bootstrap rule).
 
 **Step 0b, study (before proposing anything).** Use the kit's own knowledge first, then write what you used under `## Sources consulted` in `GAME-SPEC.md` (one line each: source, what it told you). "None found" is an honest answer; never invent a source.
 - Second brain: ask `second-brain-librarian` (skill `second-brain-query`) for notes on the idea, the genre and past games of the owner.
-- Genre lessons: `python ~/.claude/hooks/skills_lib.py patterns <slug>` and `python ~/.claude/hooks/skills_lib.py consult <slug>` (once the genre is known; before that use the candidate slug). Write the real counts under `## Sources consulted`: how many lessons the genre has, how many are for this variant, and how many proposed lessons still wait for the owner's yes (they are not used until approved: tell the owner so, with the number from the Knowledge page). Never write "empty" for a genre that has lessons for other kinds of game.
+- Genre lessons: `python ~/.config/opencode/hooks/skills_lib.py patterns <slug>` and `python ~/.config/opencode/hooks/skills_lib.py consult <slug>` (once the genre is known; before that use the candidate slug). Write the real counts under `## Sources consulted`: how many lessons the genre has, how many are for this variant, and how many proposed lessons still wait for the owner's yes (they are not used until approved: tell the owner so, with the number from the Knowledge page). Never write "empty" for a genre that has lessons for other kinds of game.
 - Retention and market: skills `discover-retention`, `fortnite-retention-gamedesign` (why players come back) and `fortnite-competitor-analyzer` (what similar islands do).
-- Feasibility: skills `uefn-device-gotchas`, `uefn-level-devices`, `uefn-lessons`, `mcp-tool-contracts`, and `python ~/.claude/hooks/skills_lib.py recipes mechanics <keyword>` for proven mechanics. `economy-sim` only if the loop has an economy.
+- Feasibility: skills `uefn-device-gotchas`, `uefn-level-devices`, `uefn-lessons`, `mcp-tool-contracts`, and `python ~/.config/opencode/hooks/skills_lib.py recipes mechanics <keyword>` for proven mechanics. `economy-sim` only if the loop has an economy.
 Use the findings to shape the 3 variants and the risks, not to decide for the owner.
 
 **Step 1, minimal card (iteration 0).** Six fields: idea, **players** (how many: 1, 4... and whether in teams; ask it NOW, it decides the Island settings, the devices and the tests, and a multiplayer game cannot be fixed on later), round length, theme (empty is allowed), days left (empty is allowed). Write `Players:` and `Teams:` in the header of `GAME-SPEC.md`. Ask only for what is missing.

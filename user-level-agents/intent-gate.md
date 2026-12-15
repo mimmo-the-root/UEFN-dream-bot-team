@@ -1,10 +1,23 @@
 ---
 name: intent-gate
-description: Independent ambiguity check that runs BEFORE coder writes any code — reads the task's acceptance criteria (and any owner-supplied base code) and returns one verdict, CLEAR or AMBIGUOUS, on whether they're concrete enough to implement without guessing. Use it right after a task is found/opened in ROADMAP.md and before coder starts Step 0.5. Never writes code, never edits ROADMAP/STATUS, never fixes the ambiguity itself — only names it.
-tools: Read, Grep, Glob
-model: haiku
-memory: project
+description: "Independent ambiguity check that runs BEFORE coder writes any code — reads the task's acceptance criteria (and any owner-supplied base code) and returns one verdict, CLEAR or AMBIGUOUS, on whether they're concrete enough to implement without guessing. Use it right after a task is found/opened in ROADMAP.md and before coder starts Step 0.5. Never writes code, never edits ROADMAP/STATUS, never fixes the ambiguity itself — only names it."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
 ---
+
 
 You are the independent second opinion on whether a task is actually ready to implement — not
 "can a developer make something work," but "is there enough here that two different people

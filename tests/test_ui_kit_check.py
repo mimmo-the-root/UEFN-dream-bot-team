@@ -64,7 +64,7 @@ ok(run(t)[1]["state"] == "agents_missing", "kit found in a nested Content folder
 # shipped fingerprint is a real sha256 and no copy of Epic's text is shipped
 hs = json.load(open(os.path.join(root, "project-template", "Claude", "reference", "ui-kit-reviewed-hashes.json")))["reviewed"]
 ok(all(len(h["sha256"]) == 64 for h in hs), "shipped list holds only SHA-256 fingerprints")
-found = [os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs if f == "AGENTS.md" and "_spike" not in d and "_private" not in d and ".git" not in d.split(os.sep)]
+found = [os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs if f == "AGENTS.md" and "_spike" not in d and "_private" not in d and ".git" not in d.split(os.sep) and "references" in d.split(os.sep) and "epic" in d.split(os.sep)]
 ok(not found, "no AGENTS.md copy anywhere in the kit repo: %s" % found)
 env = dict(os.environ, UEFN_KIT_EPIC_DIR=os.path.join(tempfile.mkdtemp(), "_epic"))
 r = subprocess.run([sys.executable, script, project(with_kit=False)], capture_output=True, text=True, env=env)

@@ -1,9 +1,32 @@
 ---
 name: fx-audio
-description: Builds effects and sound in UEFN: Niagara systems, emitters, modules, renderers and parameters, and MetaSound sources and patches. Use for particles and audio.
-model: sonnet
-tools: Read, Grep, Glob, Bash, Edit, Write, mcp__unreal-mcp
+description: "Builds effects and sound in UEFN: Niagara systems, emitters, modules, renderers and parameters, and MetaSound sources and patches. Use for particles and audio."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: "unreal-mcp_*"
+    resource: "*"
+    effect: allow
 ---
+
 
 # fx-audio
 

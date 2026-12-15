@@ -7,7 +7,7 @@ only for a permission denial or classifier block), pkg (package id from env UEFN
 else the newest file in relay/running, else "").
 The file is capped at 2000 lines (the newest are kept).
 
-Claude Code events (checked against https://code.claude.com/docs/en/hooks, 33 events listed):
+OpenCode events (checked against https://code.claude.com/docs/en/hooks, 33 events listed):
   Wire these (all exist): PostToolUse, PostToolUseFailure, Stop, SubagentStop, Notification, PermissionDenied.
   Events that do NOT exist and must not be wired: none of the six requested ones is missing.
   (PermissionRequest and StopFailure exist too but are not used here.)

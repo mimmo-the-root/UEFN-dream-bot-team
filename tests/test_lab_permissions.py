@@ -5,46 +5,48 @@ import lab_permissions as lp
 
 d = tempfile.mkdtemp()
 try:
-    proj = os.path.join(d, "p"); os.makedirs(os.path.join(proj, ".claude"))
-    sp = os.path.join(proj, ".claude", "settings.json")
-    orig = {"hooks": {"Stop": [{"x": 1}]}, "permissions": {"allow": ["Bash(ls:*)"], "deny": ["Bash(sudo:*)"]}, "model": "m"}
-    def write(o): open(sp, "w").write(json.dumps(o, indent=2) + "\n")
-    def read(): return json.load(open(sp))
-    write(orig); raw = open(sp).read()
+    proj = os.path.join(d, "p"); os.makedirs(os.path.join(proj, ".opencode"))
+    sp = os.path.join(proj, "opencode.json")
+    orig = {"mcp": {"servers": {}}, "permissions": [{"action": "shell", "resource": "*", "effect": "ask"},
+                                                       {"action": "shell", "resource": "sudo *", "effect": "deny"}], "model": "m"}
+    def write(o): open(sp, "w", encoding="utf-8", newline="\n").write(json.dumps(o, indent=2) + "\n")
+    def read(): return json.load(open(sp, encoding="utf-8"))
+    write(orig); raw = open(sp, encoding="utf-8").read()
     # no marker = no change
     open(os.path.join(proj, "LAB-PROJECT.txt"), "w").write("name: x\n")
-    assert lp.apply(proj)[0] is False and open(sp).read() == raw
+    assert lp.apply(proj)[0] is False and open(sp, encoding="utf-8").read() == raw
     assert lp.check_missing(proj) == ""
-    # marker = block added, other keys kept, nothing allowed
+    # marker = rules added at the end, other keys kept, nothing allowed
     open(os.path.join(proj, "LAB-PROJECT.txt"), "a").write("lab-permissions: prudent\n")
     assert lp.check_missing(proj)
     assert lp.apply(proj)[0] is True
     s = read()
-    assert s["hooks"] == orig["hooks"] and s["model"] == "m" and s["permissions"]["allow"] == ["Bash(ls:*)"]
-    assert "Bash(sudo:*)" in s["permissions"]["deny"] and "Bash(git push:*)" in s["permissions"]["deny"]
+    assert s["mcp"] == orig["mcp"] and s["model"] == "m"
+    rules = [(r["action"], r["resource"], r["effect"]) for r in s["permissions"]]
+    assert ("shell", "sudo *", "deny") in rules and ("shell", "git push *", "deny") in rules and ("edit", "*keys.env", "deny") in rules
     assert lp.check_missing(proj) == ""
     # second run = no change
-    after = open(sp).read()
-    assert lp.apply(proj)[0] is False and open(sp).read() == after
+    after = open(sp, encoding="utf-8").read()
+    assert lp.apply(proj)[0] is False and open(sp, encoding="utf-8").read() == after
     # --remove restores
     assert lp.main([proj, "--remove"]) == 0
     assert read() == orig
     # vault path set: the raw folder is denied too, and --remove takes it out
     home = os.path.join(d, "home"); os.makedirs(home)
     vault = os.path.join(d, "vault"); os.makedirs(vault)
-    open(os.path.join(home, "CLAUDE.md"), "w").write("**Second brain path**: `%s`\n" % vault)
+    open(os.path.join(home, "AGENTS.md"), "w").write("**Second brain path**: `%s`\n" % vault)
     assert lp.apply(proj, home=home)[0] is True
-    rule = "Edit(%s/raw/**)" % vault.replace("\\", "/")
-    assert rule in read()["permissions"]["deny"] and rule not in orig["permissions"]["deny"]
+    rule = ("edit", "%s/raw/**" % vault.replace("\\", "/"), "deny")
+    assert rule in [(r["action"], r["resource"], r["effect"]) for r in read()["permissions"]]
     assert lp.check_missing(proj, home=home) == ""
     assert lp.apply(proj, home=home)[0] is False
     assert lp.main([proj, "--remove"]) == 0 and read() == orig
     # placeholder path: no vault rule
     empty = os.path.join(d, "empty-home"); os.makedirs(empty)
-    open(os.path.join(empty, "CLAUDE.md"), "w").write("**Second brain path**: `<SECOND_BRAIN_PATH>`\n")
-    assert lp.vault_raw_rule(home=empty) == ""
+    open(os.path.join(empty, "AGENTS.md"), "w").write("**Second brain path**: `<SECOND_BRAIN_PATH>`\n")
+    assert lp.vault_raw_rule(home=empty) is None
     assert lp.apply(proj, home=empty)[0] is True
-    assert not any("raw/**" in e for e in read()["permissions"]["deny"])
+    assert not any("raw/**" in r.get("resource", "") for r in read()["permissions"])
     assert lp.main([proj, "--remove"]) == 0 and read() == orig
     # doctor warns when missing
     sys.path.insert(0, os.path.join(root, "project-template", "Claude", "hooks"))

@@ -1,0 +1,15 @@
+{
+  "_note": "DeepSeek model mapping used by the kit after the OpenCode migration. Defaults to deepseek/deepseek-chat (tool calling). Change these ids to models your account can use (opencode models deepseek).",
+  "provider": "deepseek",
+  "default": "deepseek/deepseek-chat",
+  "roles": {
+    "heavy": "deepseek/deepseek-chat",
+    "light": "deepseek/deepseek-chat",
+    "reasoning": "deepseek/deepseek-chat"
+  },
+  "legacy": {
+    "sonnet": "deepseek/deepseek-chat",
+    "haiku": "deepseek/deepseek-chat",
+    "opus": "deepseek/deepseek-chat"
+  }
+}

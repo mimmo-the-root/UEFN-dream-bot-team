@@ -15,6 +15,6 @@ run = lambda t, env=None: subprocess.run([sys.executable, os.path.join(H, "mcp_r
                                         capture_output=True, text=True, env=dict(os.environ, **(env or {}))).stdout
 assert json.loads(run(ALLOW[0]))["hookSpecificOutput"]["permissionDecision"] == "allow"
 assert run(ASK[0]) == "" and run(ALLOW[0], {"UEFN_KIT_MCP_READ_ALLOW": "0"}) == ""
-s = json.load(open(os.path.join(root, "project-template", ".claude", "settings.json"), encoding="utf-8"))
-assert any("mcp_readonly_allow.py" in h["command"] for b in s["hooks"]["PreToolUse"] if b["matcher"] == "mcp__unreal-mcp__.*" for h in b["hooks"])
+bridge = open(os.path.join(root, "project-template", ".opencode", "plugins", "dream-team", "bridge.py"), encoding="utf-8").read()
+assert "mcp_readonly_allow.py" in bridge and "permission.evaluate" in bridge
 print("ok mcp_readonly_allow")

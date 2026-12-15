@@ -1,7 +1,7 @@
 # Claude/hooks/agent-console-stop.ps1
 #
 # Logs the "stop" half of a subagent invocation for the real-time Agent Console. Wired in
-# .claude/settings.json as a SubagentStop hook — the hook Claude Code fires on a subagent's
+# .claude/settings.json as a SubagentStop hook — the hook OpenCode fires on a subagent's
 # REAL completion, whether it ran in the foreground or was dispatched to the background (unlike
 # PostToolUse on the dispatch tool itself, which fires as soon as the dispatch returns — see
 # agent-console-log.ps1's header comment for the real test that showed why that was wrong for a

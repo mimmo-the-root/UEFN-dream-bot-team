@@ -56,7 +56,7 @@ def after_failure(p, wait=None):
     if ok:
         gone = ("again (it was gone for about %d s)" % s) if s else "now"
         return ("UEFN's MCP server answers " + gone + ". Retry the call once. If the unreal-mcp tool still "
-                "fails or is missing, Claude Code's own connection stayed closed: do the rest of the work with "
+                "fails or is missing, OpenCode's own connection stayed closed: do the rest of the work with "
                 "`python Claude/hooks/uefn_mcp.py call <tool name> '<arguments as JSON>'` (same guards, a new connection every "
                 "call). Do not stop to wait for the owner.")
     return ("UEFN's MCP server has not answered for %d s. Do not stop to wait for the owner: run "

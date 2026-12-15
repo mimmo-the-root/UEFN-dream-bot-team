@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Tokens per agent, from the transcripts Claude Code keeps for each sub-agent run.
+"""Tokens per agent, from the transcripts OpenCode keeps for each sub-agent run.
 
-Reads (never writes) ~/.claude/projects/<this project>/<session>/subagents/agent-*.jsonl and the
+Reads (never writes) ~/.config/opencode/projects/<this project>/<session>/subagents/agent-*.jsonl and the
 agent-*.meta.json next to each (the agent's name). One model answer can be written on several lines with
 partial counts, so each request is counted once, from the line with the most output tokens. The main session
 is not included (the console already shows it). Nothing here is a price: counts only, because prices change.
@@ -18,7 +18,9 @@ CACHE_V = 1
 
 
 def config_dir():
-    return os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+    return (os.environ.get("OPENCODE_CONFIG_DIR") or os.environ.get("UEFN_HOME")
+            or os.environ.get("CLAUDE_CONFIG_DIR")
+            or os.path.join(os.path.expanduser("~"), ".config", "opencode"))
 
 
 def transcripts_dir(project):
@@ -78,7 +80,7 @@ def load_cache(p):
 def summary(project, days=30, budget=6.0):
     tdir = transcripts_dir(project)
     if not os.path.isdir(tdir):
-        return {"available": False, "reason": "no Claude Code transcripts found for this project on this computer"}
+        return {"available": False, "reason": "no OpenCode transcripts found for this project on this computer"}
     cutoff = time.time() - days * 86400
     files = []
     for p in glob.glob(os.path.join(tdir, "*", "subagents", "agent-*.jsonl")):

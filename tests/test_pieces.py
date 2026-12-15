@@ -28,7 +28,7 @@ def runner(prompt, cmd):
     if "piece 2.1 " in prompt:
         return "PIECE DONE: widget made"
     if "piece 2.2 " in prompt:
-        return "PIECE DONE: bound" if model == "dream:p4/m4" else "PIECE BLOCKED: model cannot do it"
+        return "PIECE DONE: bound" if model == "p4/m4" else "PIECE BLOCKED: model cannot do it"
     if "piece 3 " in prompt:
         return "PIECE BLOCKED: no editor"
     return ""

@@ -1,4 +1,4 @@
-<!-- Full text of base rule 7. The short version is in ~/.claude/CLAUDE.md; this file is installed to ~/.claude/kit-rules/ by update-my-profile.cmd. -->
+<!-- Full text of base rule 7. The short version is in ~/.config/opencode/AGENTS.md; this file is installed to ~/.config/opencode/kit-rules/ by update-my-profile.cmd. -->
 
 ## 7. DemoDisplay for every Verse device (since 2026-08-26, refined 2026-08-26)
 
@@ -9,7 +9,7 @@ or "Item Pool" — not one `DemoDisplay` per individual connected device.
 
 **Sizing, orientation, the `get_actor_bounds` gotcha, and how devices are placed on the
 stand**: full detail (exact `width`/`depth`/`height` defaults and math, yaw/axis rules, the
-asymmetric-bounds pitfall) now lives in `~/.claude/skills/uefn-device-gotchas/references/
+asymmetric-bounds pitfall) now lives in `~/.config/opencode/skills/uefn-device-gotchas/references/
 demodisplay-sizing.md` — read it before sizing or placing a `DemoDisplay`, don't reason about the
 math from scratch here.
 

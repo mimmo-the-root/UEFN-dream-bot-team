@@ -3,7 +3,7 @@
 <!-- Owned by planner-docs: it creates new task rows (ID, Feature, Acceptance criteria, Priority)
      and is the only one who marks a task "Done" or edits its Feature/Acceptance
      criteria/Priority. coder may flip a task's own Status between "To do" / "In progress" /
-     "Blocked" while working on it — a narrow, mechanical exception (see coder.md and CLAUDE.md
+     "Blocked" while working on it — a narrow, mechanical exception (see coder.md and AGENTS.md
      rule 13), never touching Feature/Acceptance criteria/Priority, and never inventing a new row.
      No code gets written against a task that doesn't already have a row here with a real ID. -->
 

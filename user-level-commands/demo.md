@@ -1,12 +1,11 @@
 ---
-description: The whole kit flow on a pilot game, from idea to playtest, timed: /demo with you, /demo --auto without a single question
-argument-hint: "[--auto]"
-allowed-tools: Bash(py:*), Bash(python:*), Bash(python3:*), Read, Write, Edit, AskUserQuestion
+description: "The whole kit flow on a pilot game, from idea to playtest, timed: /demo with you, /demo --auto without a single question"
 ---
+
 
 The demo does the COMPLETE round of the kit on the pilot game Chicken Roundup (the Epic farm example): idea, spec, plan, tasks, the map built in UEFN, audit, delivery list, playtest. `/demo` and `/demo --auto` do exactly the same work; the ONLY difference is that `--auto` never stops to ask. Run it in a NEW empty test project, never in a real map (if there is already the owner's own spec, plan or tasks, stop and say so). Run scripts from `Claude/hooks` (`py -3` on Windows). Input: `$ARGUMENTS`.
 
-- **`/demo` (interactive):** at every approval point ask the owner with AskUserQuestion; the answers are theirs.
+- **`/demo` (interactive):** at every approval point ask the owner with question tool; the answers are theirs.
 - **`/demo --auto`:** no questions. The AI approves every point of the flow on the owner's behalf and writes "approved by the AI (--auto demo)" next to it. It starts, works and finishes by itself.
 
 **First action, always:** `python demo_timer.py start --mode interactive` (or `--mode auto`). If a clock is already running: interactive asks whether to stop it, `--auto` stops it and starts again. If a previous demo is in the docs, `python demo_pilot.py load` moves its files to `_to_delete` (never deletes) and you start from an empty project.

@@ -15,7 +15,7 @@ try:
     ok(r["State"] == "PROBLEM", "no status page is critical")
     ok(r["Verification"] == "PROBLEM", "a Done task with no playtest, audit or delivery list is critical")
     ok(r["Scope"] == "NOTE", "a task without a check is only recommended")
-    open(os.path.join(d, "CLAUDE.md"), "w").write("<!-- KIT:BEGIN x -->\nrules\n<!-- KIT:END x -->\n")
+    open(os.path.join(d, "AGENTS.md"), "w").write("<!-- KIT:BEGIN x -->\nrules\n<!-- KIT:END x -->\n")
     open(os.path.join(docs, "STATUS.md"), "w").write("status")
     open(os.path.join(docs, "PLAYTEST.md"), "w").write("checks")
     r = dict((t.split(":")[0], s) for s, t in kit_doctor.five_needs(d))

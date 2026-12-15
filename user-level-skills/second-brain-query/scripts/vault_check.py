@@ -5,13 +5,13 @@
   python vault_check.py links  [--vault DIR]   broken [[wikilinks]] (path-style and name-style, Obsidian rules)
   python vault_check.py stats  [--vault DIR]   articles per folder, missing sections/fields, articles no index lists
   python vault_check.py dups   [--vault DIR]   possible duplicate articles (shared alias, or near-identical titles)
-  python vault_check.py sections [--vault DIR]          headings of the vault CLAUDE.md with line ranges and ~tokens
+  python vault_check.py sections [--vault DIR]          headings of the vault AGENTS.md with line ranges and ~tokens
   python vault_check.py section "TEXT" [--vault DIR]    print only the section(s) whose heading contains TEXT
   python vault_check.py status [--vault DIR]            raw/ files that are NEW, CHANGED or DELETED since the last ingest (by content hash)
   python vault_check.py done RAW PAGE... [--vault DIR]  record that RAW was ingested into these wiki pages (writes .brain/manifest.json)
   python vault_check.py quotes [--vault DIR]            every quoted claim  > "text" - raw/file  must exist word for word in that raw file (exit 2 if not)
   python vault_check.py hot    [--vault DIR]            print wiki/hot.md (the short cache of what is going on), if there is one
-The vault is --vault, else $SECOND_BRAIN, else the "Second brain path" in ~/.claude/CLAUDE.md. Names come from names.json
+The vault is --vault, else $SECOND_BRAIN, else the "Second brain path" in ~/.config/opencode/AGENTS.md. Names come from names.json
 (English canonical + Italian synonyms), so a vault that mixes both languages is handled as it is.
 """
 import hashlib, json, os, re, sys
@@ -22,19 +22,27 @@ LINK = re.compile(r"\[\[([^\]\|#]+)(?:#[^\]\|]*)?(?:\|[^\]]*)?\]\]")
 MAXLINES = int(os.environ.get("VAULT_CHECK_MAX", "40"))
 
 
+def _read_doc(folder):
+    for fn in ("AGENTS.md", "CLAUDE.md"):
+        p = os.path.join(folder, fn)
+        if os.path.isfile(p):
+            return read(p)
+    raise FileNotFoundError(os.path.join(folder, "AGENTS.md"))
+
+
 def vault_path(argv):
     if "--vault" in argv:
         return argv[argv.index("--vault") + 1]
     if os.environ.get("SECOND_BRAIN"):
         return os.environ["SECOND_BRAIN"]
-    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
+    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
     try:
-        m = re.search(r"\*\*Second brain path\*\*:\s*`([^`]*)`", open(os.path.join(home, "CLAUDE.md"), encoding="utf-8").read())
+        m = re.search(r"\*\*Second brain path\*\*:\s*`([^`]*)`", _read_doc(home))
     except OSError:
         m = None
     if m and m.group(1) != "<SECOND_BRAIN_PATH>":
         return m.group(1)
-    sys.exit("No vault: pass --vault DIR (rule 11 in ~/.claude/CLAUDE.md still has the placeholder).")
+    sys.exit("No vault: pass --vault DIR (rule 11 in ~/.config/opencode/AGENTS.md still has the placeholder).")
 
 
 def articles(vault):
@@ -167,14 +175,14 @@ def _spans(lines):
 
 
 def cmd_sections(vault):
-    lines = read(os.path.join(vault, "CLAUDE.md")).splitlines()
+    lines = _read_doc(vault).splitlines()
     for i, end, lvl, title in _spans(lines):
         if lvl <= 2:
             print("%4d-%-4d ~%4d tok  %s%s" % (i + 1, end, sum(len(x) for x in lines[i:end]) // 4, "  " * (lvl - 1), title))
 
 
 def cmd_section(vault, query):
-    lines = read(os.path.join(vault, "CLAUDE.md")).splitlines()
+    lines = _read_doc(vault).splitlines()
     shown = 0
     for i, end, lvl, title in _spans(lines):
         if query.lower() in title.lower() and lvl <= 3:

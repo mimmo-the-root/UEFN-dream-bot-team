@@ -3,11 +3,11 @@
 # UEFN Dream Bot Team: AI agents and MCP tools for Fortnite maps
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/mimmo-the-root/UEFN-dream-bot-team?style=flat-square)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/releases) [![Tests](https://img.shields.io/github/actions/workflow/status/mimmo-the-root/UEFN-dream-bot-team/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/actions/workflows/tests.yml) [![GitHub stars](https://img.shields.io/github/stars/mimmo-the-root/UEFN-dream-bot-team?style=flat-square)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/stargazers)
-![UEFN: Unreal Editor for Fortnite](https://img.shields.io/badge/UEFN-Unreal_Editor_for_Fortnite-blueviolet?style=flat-square&logo=fortnite&logoColor=white) ![Verse code](https://img.shields.io/badge/Verse-code-informational?style=flat-square) ![format: Agent Skills](https://img.shields.io/badge/format-Agent_Skills-0A7BBF?style=flat-square) ![last commit](https://img.shields.io/github/last-commit/mimmo-the-root/UEFN-dream-bot-team?style=flat-square) ![Claude Code kit](https://img.shields.io/badge/Claude_Code-kit-orange?style=flat-square) ![Fortnite maps](https://img.shields.io/badge/Fortnite-maps-blue?style=flat-square) [![Sitemap](https://img.shields.io/badge/sitemap-xml-lightgrey?style=flat-square)](https://mimmo-the-root.github.io/UEFN-dream-bot-team/sitemap.xml) [![Downloads](https://img.shields.io/github/downloads/mimmo-the-root/UEFN-dream-bot-team/total?style=flat-square&label=kit%20downloads&color=success)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/releases)
+![UEFN: Unreal Editor for Fortnite](https://img.shields.io/badge/UEFN-Unreal_Editor_for_Fortnite-blueviolet?style=flat-square&logo=fortnite&logoColor=white) ![Verse code](https://img.shields.io/badge/Verse-code-informational?style=flat-square) ![format: Agent Skills](https://img.shields.io/badge/format-Agent_Skills-0A7BBF?style=flat-square) ![last commit](https://img.shields.io/github/last-commit/mimmo-the-root/UEFN-dream-bot-team?style=flat-square) ![OpenCode kit](https://img.shields.io/badge/OpenCode%20%2B%20DeepSeek-kit-orange?style=flat-square) ![Fortnite maps](https://img.shields.io/badge/Fortnite-maps-blue?style=flat-square) [![Sitemap](https://img.shields.io/badge/sitemap-xml-lightgrey?style=flat-square)](https://mimmo-the-root.github.io/UEFN-dream-bot-team/sitemap.xml) [![Downloads](https://img.shields.io/github/downloads/mimmo-the-root/UEFN-dream-bot-team/total?style=flat-square&label=kit%20downloads&color=success)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/releases)
 ![UEFN MCP tools mapped](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.mcp_tools&label=UEFN%20MCP%20tools%20mapped&color=informational&style=flat-square) ![proven UEFN MCP recipes](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.recipes_proven&label=proven%20MCP%20recipes&color=success&style=flat-square) ![AI agents](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.agents&label=AI%20agents&color=success&style=flat-square) ![skills](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.skills&label=skills&color=informational&style=flat-square) ![lessons](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.lessons&label=genre%20lessons&color=success&style=flat-square)
 
 
-**Dream Bot Team** is a free, open-source Claude Code kit that builds, tests and improves **UEFN** (Unreal Editor for Fortnite) maps with a team of AI agents. You describe the game; the team plans it, builds it through the **UEFN MCP**, writes the **Verse** code, checks its own work with two independent reviewers, and stops to ask you whenever a step is yours. Nothing is deleted behind your back and nothing is published until you say so.
+**Dream Bot Team** is a free, open-source **OpenCode + DeepSeek** kit that builds, tests and improves **UEFN** (Unreal Editor for Fortnite) maps with a team of AI agents. You describe the game; the team plans it, builds it through the **UEFN MCP**, writes the **Verse** code, checks its own work with two independent reviewers, and stops to ask you whenever a step is yours. Nothing is deleted behind your back and nothing is published until you say so.
 
 **[The idea behind it](docs/PHILOSOPHY.md)** (five minutes) | **[The story](docs/MANIFESTO.md)** | **[The manual](https://mimmo-the-root.github.io/UEFN-dream-bot-team/)**
 
@@ -37,10 +37,10 @@ We separate what ran on a real editor from what was only checked offline. Every 
 
 ## When you do NOT need this kit
 
-- You are changing one device or one line of Verse. Ask Claude Code directly; the kit's plan, review and documents are overhead for a ten-minute fix.
+- You are changing one device or one line of Verse. Ask OpenCode directly; the kit's plan, review and documents are overhead for a ten-minute fix.
 - You already write Verse comfortably and one assistant is enough. The kit pays off when you juggle many maps or want an audit trail.
 - Your project is not UEFN. The recipes, the MCP map and the agents are all about Unreal Editor for Fortnite.
-- You do not use Claude Code, or you want no extra files in your project. A map project gets a `Claude/` folder and project rules (a Fab product gets none).
+- You do not use OpenCode, or you want no extra files in your project. A map project gets a `Claude/` folder and project rules (a Fab product gets none).
 - You want the cheapest possible token use. Two reviewers and living documents cost tokens on purpose.
 
 ## From an idea to a playable game
@@ -57,7 +57,7 @@ We separate what ran on a real editor from what was only checked offline. Every 
 
 ### Try the pilot demo
 
-The kit ships Chicken Roundup: spec, plan, tasks and a playtest checklist. **Do not use your real map.** Make a new empty UEFN project, open Claude Code in its `Content` folder, run `/kit-update`, then `/demo` (with you) or `/demo --auto` (the AI approves every step). A stopwatch on the Docs page times the run. If it stops on red, do only what it says and continue.
+The kit ships Chicken Roundup: spec, plan, tasks and a playtest checklist. **Do not use your real map.** Make a new empty UEFN project, open OpenCode in its `Content` folder, run `/kit-update`, then `/demo` (with you) or `/demo --auto` (the AI approves every step). A stopwatch on the Docs page times the run. If it stops on red, do only what it says and continue.
 
 ## The Agent Console
 
@@ -83,7 +83,7 @@ Also: **Stats** (time and tokens), **Score** (the game against its plan, criteri
 
 ## What's new (v1.108 - v1.124.70)
 
-- **v1.124.70**: Cod claims every relay package by script (running folder, live lease, HEARTBEAT, roadmap task), so the Tasks page is right while it works.
+- **v1.124.70**: OpenCode claims every relay package by script (running folder, live lease, HEARTBEAT, roadmap task), so the Tasks page is right while it works.
 - **v1.124.68**: the What's new page drops the game jam card and the parked files list retries by itself.
 - **v1.124.67**: `exit` closes the console server and the pipeline guardian, and the Stop hook error after a kit update is gone.
 - **v1.124.66**: the release checks pass on GitHub: a hung test no longer crashes the runner, the Windows-only reset-lab test skips elsewhere.
@@ -114,15 +114,26 @@ Read **[the manual](https://mimmo-the-root.github.io/UEFN-dream-bot-team/)**: a 
 ## Repo layout
 
 ```
-project-template/       Files copied into each map project's Content/ folder (hooks, document
-                         templates, the Agent Console, the project rules)
-user-level-agents/       The 35 agent definitions, installed once into ~/.claude/agents/
-user-level-memory/       Base rules loaded in every session
-user-level-skills/       Shared skills, installed once into ~/.claude/skills/
+project-template/       Files copied into each map project's Content/ folder:
+                         AGENTS.md, opencode.json, .opencode/commands, .opencode/plugins/dream-team
+                         (the OpenCode V2 plugin + bridge), Claude/ hooks, templates, Agent Console
+user-level-agents/       The 35 agent definitions, installed into ~/.config/opencode/agents/
+user-level-commands/     The 13 global slash commands, installed into ~/.config/opencode/commands/
+user-level-memory/       Base rules (AGENTS.md) loaded in every OpenCode session
+user-level-skills/       Shared skills, installed into ~/.config/opencode/skills/
+user-level-hooks/        Profile-level Python helpers (Fab lab, kit install/sync)
 second-brain-template/   Optional Obsidian vault for reusable mechanics
-docs/                    The manual, the console design, the philosophy and manifesto, decisions
+docs/                    The manual, OpenCode integration notes, console design, philosophy, decisions
 CHANGELOG.md             Version history
 ```
+
+## OpenCode + DeepSeek quick facts
+
+- **Install the computer once:** run `update-my-profile.cmd` (or `python tools/install-opencode-profile.py`). It merges `~/.config/opencode/opencode.json` and installs the agents, commands, skills, base rules, hooks and OpenCode plugins.
+- **DeepSeek:** set `DEEPSEEK_API_KEY` or run `/connect` in OpenCode and choose DeepSeek. The kit defaults to `deepseek/deepseek-chat`; see `data/model-map.json` and `docs/OPENCODE-INTEGRATION.md`.
+- **UEFN MCP:** `opencode mcp add unreal-mcp --global --url http://127.0.0.1:8000/mcp` (the installer also adds it to the global config).
+- **Project:** copy `project-template/` into `Content/`, start `opencode` in `Content/`, and ask it to read `Claude/SETUP-INSTRUCTIONS.md`.
+- The project data folder `Claude/` and the `CLAUDE_PROJECT_DIR` environment variable keep their historical names; the kit no longer needs Claude Code.
 
 ## Contributing
 

@@ -27,7 +27,7 @@ import os
 import re
 import sys
 
-SKIP_DIRS = {"Claude", ".claude", "__ExternalActors__", "__ExternalObjects__", "Saved", "Intermediate", ".git", "VerseUIKit"}
+SKIP_DIRS = {"Claude", ".opencode", "__ExternalActors__", "__ExternalObjects__", "Saved", "Intermediate", ".git", "VerseUIKit"}
 
 # Common Verse modules and their commonly used exports
 COMMON_MODULES = {

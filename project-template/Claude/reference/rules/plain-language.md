@@ -1,4 +1,4 @@
-<!-- Full text of the project rule "Plain language for the owner". The short version is in this project's CLAUDE.md (KIT block plain-language); kit_sync keeps this file current. -->
+<!-- Full text of the project rule "Plain language for the owner". The short version is in this project's AGENTS.md (KIT block plain-language); kit_sync keeps this file current. -->
 
 # Plain language for the owner
 

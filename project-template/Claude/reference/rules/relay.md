@@ -1,4 +1,4 @@
-<!-- Full text of the project rule "The mailbox". The short version is in this project's CLAUDE.md (KIT block relay); kit_sync keeps this file current. -->
+<!-- Full text of the project rule "The mailbox". The short version is in this project's AGENTS.md (KIT block relay); kit_sync keeps this file current. -->
 
 # The mailbox
 

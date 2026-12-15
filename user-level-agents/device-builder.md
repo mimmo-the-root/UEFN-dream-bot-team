@@ -1,9 +1,32 @@
 ---
 name: device-builder
-description: Places and wires UEFN devices: place a device, set its properties and options, bind events, gameplay tags. Use for the playable logic that is made of devices and not of Verse.
-model: sonnet
-tools: Read, Grep, Glob, Bash, Edit, Write, mcp__unreal-mcp
+description: "Places and wires UEFN devices: place a device, set its properties and options, bind events, gameplay tags. Use for the playable logic that is made of devices and not of Verse."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: "unreal-mcp_*"
+    resource: "*"
+    effect: allow
 ---
+
 
 # device-builder
 

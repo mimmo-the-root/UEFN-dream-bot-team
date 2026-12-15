@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""kit_fetch.py - bring the kit in your profile (~/.claude) to the newest GitHub release, then sync this project.
+"""kit_fetch.py - bring the kit in your profile (~/.config/opencode) to the newest GitHub release, then sync this project.
 
 Usage (from the project folder):  python Claude/hooks/kit_fetch.py [--check] [--zip FILE] [--force]
   --check   only print the installed and the latest version, change nothing
   --zip     use a release zip you already downloaded (offline / tests); default: download the latest release
   --force   apply even if the release is not newer
-Updates: ~/.claude/kit-template, ~/.claude/agents, ~/.claude/skills, ~/.claude/hooks (never local/ or pack/ folders), each replaced file
-is first copied to ~/.claude/kit-backup/<timestamp>/. Then runs the normal project sync. Does not touch ~/.claude/CLAUDE.md.
+Updates: ~/.config/opencode/kit-template, ~/.config/opencode/agents, ~/.config/opencode/skills, ~/.config/opencode/hooks (never local/ or pack/ folders), each replaced file
+is first copied to ~/.config/opencode/kit-backup/<timestamp>/. Then runs the normal project sync. Does not touch ~/.config/opencode/AGENTS.md.
 Safety: HTTPS to api.github.com only, zip paths checked (no ../), size cap 60 MB, only these four folders are read from the zip.
 Env: UEFN_KIT_REPO (default mimmo-the-root/UEFN-dream-bot-team), UEFN_HOME (profile dir), UEFN_KIT_TEMPLATE.
 """
@@ -19,7 +19,7 @@ import kit_sync  # noqa: E402
 REPO = os.environ.get("UEFN_KIT_REPO", "mimmo-the-root/UEFN-dream-bot-team")
 CAP = 60 * 1024 * 1024
 TIMEOUT = 30
-PARTS = {"project-template": "kit-template", "user-level-agents": "agents", "user-level-skills": "skills", "user-level-hooks": "hooks"}  # hooks: the global SessionStart hook updates itself too
+PARTS = {"project-template": "kit-template", "user-level-agents": "agents", "user-level-commands": "commands", "user-level-skills": "skills", "user-level-hooks": "hooks"}  # hooks: the global SessionStart hook updates itself too
 SKIP_DIRS = {"local", "pack", "__pycache__"}  # skills' private/learned data and caches are never replaced
 
 
@@ -128,7 +128,7 @@ def _clock_done(home):
 def auto():
     """Background mode (started by the global SessionStart hook, never blocks a session): if a newer release exists,
     download it into the profile. Projects pick it up at their next session start (kit_sync). Quiet; one log line."""
-    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
+    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
     log = os.path.join(home, "kit-auto-update.log")
     lock = os.path.join(home, "kit-auto-update.lock")
 
@@ -181,7 +181,7 @@ def main():
         global TIMEOUT
         TIMEOUT = 20
         return auto()
-    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
+    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
     project = os.getcwd()
     cur = ""
     try:

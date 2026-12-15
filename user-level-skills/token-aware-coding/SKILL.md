@@ -19,7 +19,7 @@ These are habits, not a checklist to run every time — apply them by default.
   reuse what's already in context instead of re-fetching it "to be safe."
 - **Grep ROADMAP.md's `Tasks` table for the one task ID/row you need instead of reading the whole
   file** once it has grown to dozens of tasks across several releases — the plan-first workflow
-  (`~/.claude/CLAUDE.md` rule 13) means this table only grows, and most operations (flipping a
+  (`~/.config/opencode/AGENTS.md` rule 13) means this table only grows, and most operations (flipping a
   Status, checking one acceptance criterion) only ever need one row.
 - **Don't restate the whole conversation or task back to the user** before acting — a one-line
   "doing X" (or nothing, straight into the tool call) beats a paragraph of preamble.

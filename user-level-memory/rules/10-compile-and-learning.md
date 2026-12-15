@@ -1,4 +1,4 @@
-<!-- Full text of base rule 10. The short version is in ~/.claude/CLAUDE.md; this file is installed to ~/.claude/kit-rules/ by update-my-profile.cmd. -->
+<!-- Full text of base rule 10. The short version is in ~/.config/opencode/AGENTS.md; this file is installed to ~/.config/opencode/kit-rules/ by update-my-profile.cmd. -->
 
 ## 10. Code that doesn't compile is not a finished task, and learning from errors
 
@@ -19,7 +19,7 @@ to maintain. Check it before starting a task, so you don't always start from zer
 **Learning across projects, not just within one.** Per-project memory resets on every new
 island — it never helps on project #37 with something learned on project #12. For lessons
 about Verse, UEFN, or the MCP tooling itself (not this project's specific devices or design),
-there's a second, shared layer: `~/.claude/skills/uefn-lessons/SKILL.md`, installed once
+there's a second, shared layer: `~/.config/opencode/skills/uefn-lessons/SKILL.md`, installed once
 (Phase 1 of the setup guide) and read/added to by `coder` and `qa-regression` on every project
 from then on. The rule for where a lesson goes: "would this help on a different island?" — if
 yes, it's a `uefn-lessons` entry, not per-project memory. This is the actual mechanism for
@@ -28,7 +28,7 @@ it only works if entries stay short and are added consistently, not skipped beca
 is in a hurry to finish the task.
 
 **One canonical answer per recurring MCP question, not one prose description per agent file.**
-`~/.claude/skills/mcp-tool-contracts/SKILL.md` is the single source of truth for "which exact MCP
+`~/.config/opencode/skills/mcp-tool-contracts/SKILL.md` is the single source of truth for "which exact MCP
 tool does X" (e.g. verifying which project UEFN has open). Every agent file that needs this
 references the contract by name instead of describing the check in its own words — see that
 skill's own header for why (a v1.67 incident traced back to the same instruction, worded slightly

@@ -19,7 +19,7 @@ import argparse, hashlib, json, os, re, sys, tempfile
 
 REPO = os.environ.get("UEFN_KIT_REPO") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ap = argparse.ArgumentParser()
-ap.add_argument("--profile", default=os.path.join(os.path.expanduser("~"), ".claude", "skills"))
+ap.add_argument("--profile", default=os.path.join(os.path.expanduser("~"), ".config", "opencode", "skills"))
 ap.add_argument("--apply", action="store_true")
 ap.add_argument("--all", action="store_true")
 ap.add_argument("--auto", action="store_true", help="what publish.ps1 runs: a skill already in the kit gets only its lessons pack; a NEW skill with something to ship goes in whole")

@@ -8,7 +8,7 @@ sources: [original]
 # UEFN device gotchas
 
 Device-specific quirks and edge cases — the "this device does something non-obvious" layer.
-Complementary to `~/.claude/skills/uefn-lessons/SKILL.md`, which stays for generic
+Complementary to `~/.config/opencode/skills/uefn-lessons/SKILL.md`, which stays for generic
 Verse/UEFN/MCP tooling gotchas (syntax, the MCP dispatcher, and similar) — this skill is
 specifically about individual device TYPES behaving in ways their name/UI doesn't suggest.
 
@@ -23,10 +23,10 @@ symptom + how to recognize/avoid it, not a paragraph.
 - `references/elimination-item-devices.md` — Elimination Manager, Item Granter, Accolade, Timer.
 - `references/storm-spawner-position-critical.md` — Storm Controller/Beacon, Player Spawner, and
   other devices whose WORLD POSITION is itself gameplay-functional (never move these onto a
-  DemoDisplay stand — see `~/.claude/CLAUDE.md` rule 7's gameplay-critical-position exception).
+  DemoDisplay stand — see `~/.config/opencode/AGENTS.md` rule 7's gameplay-critical-position exception).
 - `references/demodisplay-sizing.md` — the full DemoDisplay sizing/orientation/placement math
   (how to find and place it: it is a content-hall Blueprint, not in `ListDeviceAssets`; width/depth/height via `ObjectTools`, yaw-based relative positioning, the `get_actor_bounds`
-  asymmetry gotcha). `~/.claude/CLAUDE.md` rule 7 keeps only the summary; read this file when
+  asymmetry gotcha). `~/.config/opencode/AGENTS.md` rule 7 keeps only the summary; read this file when
   you're actually about to size or place a stand, not for the general rule.
 
 Read only the file matching the device you're touching, not all three.

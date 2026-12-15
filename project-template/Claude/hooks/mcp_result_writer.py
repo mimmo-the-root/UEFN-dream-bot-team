@@ -50,7 +50,7 @@ else:
 
 def default_dir() -> Path:
     """Default directory for tests.json (skill map directory)."""
-    return Path(os.environ.get("UEFN_KIT_MCP_DIR") or os.path.join(os.path.expanduser("~"), ".claude", "skills", "mcp-tool-contracts", "references", "map"))
+    return Path(os.environ.get("UEFN_KIT_MCP_DIR") or os.path.join(os.path.expanduser("~"), ".config", "opencode", "skills", "mcp-tool-contracts", "references", "map"))
 
 
 def atomic_write(path: Path, data: dict):

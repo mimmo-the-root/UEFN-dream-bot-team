@@ -5,7 +5,7 @@ description: How to query second-brain-librarian efficiently — ask for exactly
 
 # Querying the second brain efficiently
 
-`second-brain-librarian` reads the vault's own `CLAUDE.md` and can produce a thorough answer —
+`second-brain-librarian` reads the vault's own `AGENTS.md` and can produce a thorough answer —
 but a vague, broad question makes it read more of the vault and write a longer answer than the
 task needs. Ask narrowly.
 

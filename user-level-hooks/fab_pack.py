@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Fab product helper (v1.109). Lives in your profile (~/.claude/hooks), never inside a Fab project.
+"""Fab product helper (v1.109). Lives in your profile (~/.config/opencode/hooks), never inside a Fab project.
 
   python fab_pack.py check [project folder]          check the package against Epic's rules for an UEFN Source upload
   python fab_pack.py docs  [project folder] [--apply] create the Fab documents (dry run unless --apply); never overwrites
   python fab_pack.py listing-fill [project folder]   fill the TODO lines of "Technical details" in listing.md from the code and assets (never touches a line you wrote)
   python fab_pack.py zip   [project folder]          build <ProjectName>.zip next to the project, the way Fab wants it
-  python fab_pack.py signature save <verse file>     keep the owner's signature block (ASCII art + links) from a finished file, in ~/.claude/fab-signature.txt
+  python fab_pack.py signature save <verse file>     keep the owner's signature block (ASCII art + links) from a finished file, in ~/.config/opencode/fab-signature.txt
   python fab_pack.py signature show                  print the saved signature block
   python fab_pack.py header <Name> [project folder]  print the header for a new Verse file of a Fab product (layout + saved signature)
   python fab_pack.py grid  <images folder> [out.png] [--cols N] [--size WxH] [--bg #RRGGBB]   panoramic grid of images on a plain background (needs Pillow)
@@ -24,8 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 MAX_PATH = 140
 NAME_OK = re.compile(r"[A-Za-z0-9_]+")
-FORBIDDEN_DIRS = ("Claude", ".claude", "Saved", "Intermediate")
-FORBIDDEN_FILES = ("CLAUDE.md",)
+FORBIDDEN_DIRS = ("Claude", ".opencode", "Saved", "Intermediate")
+FORBIDDEN_FILES = ("AGENTS.md",)
 VAGUE = {"assets", "newfolder", "new_folder", "folder", "untitled", "temp", "test", "misc", "stuff"}
 UEFN_INTERNAL = {"__ExternalActors__", "__ExternalObjects__", ".git"}
 THIRD_PARTY_DIRS = {"VerseUIKit": "Epic's Verse UI Kit: check its licence and declare it in the listing"}
@@ -503,7 +503,7 @@ def zip_package(root):
 
 # ---- Verse header style for Fab products ------------------------------------
 
-SIG_FILE = os.path.join(os.path.expanduser("~"), ".claude", "fab-signature.txt")
+SIG_FILE = os.path.join(os.path.expanduser("~"), ".config", "opencode", "fab-signature.txt")
 RULE = "# " + "-" * 90
 HEADER_PARTS = ("WHAT IT DOES", "QUICK SETUP", "Author:")
 

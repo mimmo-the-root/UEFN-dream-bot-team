@@ -13,7 +13,7 @@
     However, the daily free checks still run at session start via brain_brief.py start hook.
 
 .PARAMETER Vault
-    Path to the second brain vault. Defaults to $env:SECOND_BRAIN or the path in ~/.claude/CLAUDE.md.
+    Path to the second brain vault. Defaults to $env:SECOND_BRAIN or the path in ~/.config/opencode/AGENTS.md.
 
 .PARAMETER Python
     Path to python executable. Defaults to "python" (must be in PATH).
@@ -38,7 +38,7 @@ param(
 if (-not $Vault) {
     $Vault = $env:SECOND_BRAIN
     if (-not $Vault) {
-        $claudeMd = Join-Path $env:USERPROFILE ".claude\CLAUDE.md"
+        $claudeMd = Join-Path $env:USERPROFILE ".claude\AGENTS.md"
         if (Test-Path $claudeMd) {
             $content = Get-Content $claudeMd -Raw
             if ($content -match '\*\*Second brain path\*\*:\s*`([^`]*)`') {

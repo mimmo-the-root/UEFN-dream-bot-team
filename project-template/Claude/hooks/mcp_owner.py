@@ -81,7 +81,7 @@ def refusal(agent, toolset, tool, access=None):
 
 def split_map(path=None):
     """{owner: [keys]} over a saved tool map (latest.json); {} when there is none."""
-    path = path or os.path.join(os.environ.get("UEFN_KIT_MCP_DIR") or os.path.join(os.path.expanduser("~"), ".claude", "skills", "mcp-tool-contracts", "references", "map"), "latest.json")
+    path = path or os.path.join(os.environ.get("UEFN_KIT_MCP_DIR") or os.path.join(os.path.expanduser("~"), ".config", "opencode", "skills", "mcp-tool-contracts", "references", "map"), "latest.json")
     try:
         tools = json.load(open(path, encoding="utf-8-sig")).get("tools", {})
     except (OSError, ValueError):

@@ -2,14 +2,14 @@
 # weekly-release-notes-sync.sh
 #
 # Runs the second-brain-librarian agent's UEFN release-notes sync workflow (defined in the
-# kit's second-brain-librarian.md, installed at ~/.claude/agents/second-brain-librarian.md).
+# kit's second-brain-librarian.md, installed at ~/.config/opencode/agents/second-brain-librarian.md).
 #
 # Meant to be registered as a weekly cron job (Thursdays) - see second-brain-template/README.md,
 # "Automate the weekly sync" section, for the exact crontab line. Can also be run by hand any
 # time to force a sync.
 #
-# Requires: Claude Code CLI ("claude") available on PATH, and this vault's path already set in
-# ~/.claude/CLAUDE.md rule 11 ("Second brain path"). Uses claude -p (non-interactive/print mode)
+# Requires: OpenCode CLI ("claude") available on PATH, and this vault's path already set in
+# ~/.config/opencode/AGENTS.md rule 11 ("Second brain path"). Uses claude -p (non-interactive/print mode)
 # so it can run unattended without anyone watching a terminal.
 #
 # Same two gotchas as the Windows .ps1 version, fixed here too even though bash's single-quoting

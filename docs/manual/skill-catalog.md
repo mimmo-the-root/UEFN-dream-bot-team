@@ -151,4 +151,4 @@ Fourteen skills built from the 388 tools of Epic's MCP, tested in a lab project.
 
 ## Where they live
 
-User-level skills are installed in `~/.claude/skills/<name>/`. The kit does not delete skills you added yourself. A project can override any agent by putting an agent with the same name in its own `.claude/agents/` folder; the project's version wins, only there.
+User-level skills are installed in `~/.config/opencode/skills/<name>/`. The kit does not delete skills you added yourself. A project can override any agent by putting an agent with the same name in its own `.opencode/agents/` folder; the project's version wins, only there.

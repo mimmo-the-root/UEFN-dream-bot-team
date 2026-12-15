@@ -97,7 +97,7 @@ def _frontmatter_desc(path):
 def _dirs(claude_dir, sub):
     proj = os.path.dirname(os.path.abspath(claude_dir))
     home = os.path.expanduser("~")
-    return [(os.path.join(proj, ".claude", sub), "project"), (os.path.join(home, ".claude", sub), "user")]
+    return [(os.path.join(proj, ".opencode", sub), "project"), (os.path.join(home, ".config", "opencode", sub), "user")]
 
 
 def _md_names(d):
@@ -125,18 +125,18 @@ def registry(claude_dir):
         for n in _md_names(d):
             cm[n] = {"name": n, "where": where}
     reg["commands"] = sorted(cm.values(), key=lambda a: a["name"])
-    # hooks from settings.json
+    # hooks from the OpenCode plugin bridge (replaces settings.json hooks)
     hooks = []
-    try:
-        st = json.loads(_read(os.path.join(os.path.dirname(os.path.abspath(claude_dir)), ".claude", "settings.json"), "{}") or "{}")
-    except ValueError:
-        st = {}
-    for ev, arr in (st.get("hooks") or {}).items():
-        for e in arr or []:
-            for h in e.get("hooks", []):
-                cmd = h.get("command", "")
-                m = re.findall(r"[\w.-]+\.(?:py|ps1|sh|cmd)", cmd)
-                hooks.append({"event": ev, "matcher": e.get("matcher", ""), "script": m[0] if m else cmd[:40]})
+    proj = os.path.dirname(os.path.abspath(claude_dir))
+    bridge_txt = _read(os.path.join(proj, ".opencode", "plugins", "dream-team", "bridge.py"))
+    if not bridge_txt:
+        bridge_txt = _read(os.path.join(proj, ".opencode", "plugins", "dream-team", "index.ts"))
+    seen_scripts = set()
+    for m in re.finditer(r'(?:run_py|_profile_py|run_wrapper)\(\s*"([\w.-]+)"', bridge_txt):
+        script = m.group(1)
+        if script not in seen_scripts:
+            seen_scripts.add(script)
+            hooks.append({"event": "OpenCode", "matcher": "", "script": script})
     reg["hooks"] = hooks
     # MCP toolsets: counts from the explore ledger
     cnt, last = {}, {}
@@ -261,26 +261,26 @@ def events(claude_dir, now, since):
         t, tool = r.get("ts"), str(r.get("tool") or "")
         if not isinstance(t, (int, float)) or r.get("event") != "PostToolUse":
             continue
-        add(t - 0.4, "cod", "session", "Cod: " + (tool or "tool"), "Claude Code session", "Cod")
+        add(t - 0.4, "cod", "session", "Cod: " + (tool or "tool"), "OpenCode session", "Cod")
         if tool.startswith("mcp__"):
-            add(t - 0.3, "hook_pre", "session", "MCP guard: " + tool[5:60], "Claude Code session", "Cod")
-            add(t - 0.2, "mcp", "session", tool[5:60], "Claude Code session", "Cod")
-            add(t - 0.1, "toolsets", "session", tool[5:60], "Claude Code session", "Cod")
+            add(t - 0.3, "hook_pre", "session", "MCP guard: " + tool[5:60], "OpenCode session", "Cod")
+            add(t - 0.2, "mcp", "session", tool[5:60], "OpenCode session", "Cod")
+            add(t - 0.1, "toolsets", "session", tool[5:60], "OpenCode session", "Cod")
         elif r.get("agent"):
-            add(t - 0.1, "agents", "session", "agent " + r["agent"], "Claude Code session", "Cod")
+            add(t - 0.1, "agents", "session", "agent " + r["agent"], "OpenCode session", "Cod")
         elif r.get("skill"):
-            add(t - 0.1, "skills", "session", "skill " + r["skill"], "Claude Code session", "Cod")
-    # Claude Code session (hooks log)
+            add(t - 0.1, "skills", "session", "skill " + r["skill"], "OpenCode session", "Cod")
+    # OpenCode session (hooks log)
     for r in _jsonl(os.path.join(logs, "agent-console.jsonl"), 800):
-        add((_epoch_iso(r.get("ts", "")) or 0) - 0.1 if _epoch_iso(r.get("ts", "")) else None, "cod", "session", "Cod", "Claude Code session", "Cod")
-        add(_epoch_iso(r.get("ts", "")), "agents", "session", "%s %s: %s" % (r.get("event", ""), r.get("agent", ""), r.get("desc", "")), "Claude Code session", "Cod")
+        add((_epoch_iso(r.get("ts", "")) or 0) - 0.1 if _epoch_iso(r.get("ts", "")) else None, "cod", "session", "Cod", "OpenCode session", "Cod")
+        add(_epoch_iso(r.get("ts", "")), "agents", "session", "%s %s: %s" % (r.get("event", ""), r.get("agent", ""), r.get("desc", "")), "OpenCode session", "Cod")
     for r in _jsonl(os.path.join(logs, "agent-console-mcp.jsonl"), 800):
         t = _epoch_iso(r.get("ts", ""))
-        add(t, "hook_pre", "session", "MCP guard: " + str(r.get("label", ""))[:60], "Claude Code session", "Cod")
-        add(t, "mcp", "session", "%s %s" % (r.get("event", ""), str(r.get("label", ""))[:60]), "Claude Code session", "Cod")
-        add(t, "toolsets", "session", str(r.get("label", ""))[:60], "Claude Code session", "Cod")
+        add(t, "hook_pre", "session", "MCP guard: " + str(r.get("label", ""))[:60], "OpenCode session", "Cod")
+        add(t, "mcp", "session", "%s %s" % (r.get("event", ""), str(r.get("label", ""))[:60]), "OpenCode session", "Cod")
+        add(t, "toolsets", "session", str(r.get("label", ""))[:60], "OpenCode session", "Cod")
     for r in _jsonl(os.path.join(logs, "explore-ledger.jsonl"), 800):
-        add(_epoch_local((r.get("d", "") + " " + r.get("t", "")).strip()), "toolsets", "session", "%s.%s %s" % (r.get("toolset", ""), r.get("tool", ""), r.get("r", "")), "Claude Code session", "Cod")
+        add(_epoch_local((r.get("d", "") + " " + r.get("t", "")).strip()), "toolsets", "session", "%s.%s %s" % (r.get("toolset", ""), r.get("tool", ""), r.get("r", "")), "OpenCode session", "Cod")
     # router: one call line per request, in the project log or the router's own home
     router_home = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
     seen_paths = set()

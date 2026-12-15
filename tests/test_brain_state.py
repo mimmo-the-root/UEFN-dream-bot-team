@@ -9,9 +9,9 @@ try:
     os.environ["UEFN_HOME"] = home; os.environ.pop("SECOND_BRAIN", None)
     def w(rel, t):
         p = os.path.join(vault, *rel.split("/")); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "w", encoding="utf-8").write(t)
-    open(os.path.join(home, "CLAUDE.md"), "w").write("**Second brain path**: `<SECOND_BRAIN_PATH>`\n")
+    open(os.path.join(home, "AGENTS.md"), "w").write("**Second brain path**: `<SECOND_BRAIN_PATH>`\n")
     ok(skills_lib.second_brain_state() == {"on": False, "pages": 0, "pending": 0}, "the placeholder means off")
-    open(os.path.join(home, "CLAUDE.md"), "w").write("**Second brain path**: `%s`\n" % vault)
+    open(os.path.join(home, "AGENTS.md"), "w").write("**Second brain path**: `%s`\n" % vault)
     ok(skills_lib.second_brain_state()["on"] is False, "a folder without wiki/ is off")
     w("wiki/index.md", "# i"); w("wiki/hot.md", "# h"); w("wiki/kit/wiki-index.md", "# k"); w("wiki/kit/a.md", "a"); w("wiki/mechanics/b.md", "b")
     w("raw/s1.md", "one"); w("raw/s2.md", "two")

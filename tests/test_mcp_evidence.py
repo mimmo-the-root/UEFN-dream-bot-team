@@ -13,7 +13,7 @@ rp = os.path.join(d, "recipes.json")
 rec = {"T.Set/DoIt": {"args": {"name": "x"}, "status": "unverified"}, "T.Set/Done": {"args": {"name": "x"}, "status": "proven"}, "T.Set/Other": {"args": {"a": 1}, "status": "tool-ok"}}
 open(rp, "w", encoding="utf-8", newline="").write(json.dumps(rec, indent=2, ensure_ascii=False))
 proj = os.path.join(d, "MyFab"); os.makedirs(os.path.join(proj, "Claude", "logs"))
-json.dump({proj: {"kind": "fab", "name": "MyFab"}}, open((os.makedirs(os.path.join(d, ".claude"), exist_ok=True) or os.path.join(d, ".claude", "kit-projects.json")), "w"))
+json.dump({proj: {"kind": "fab", "name": "MyFab"}}, open((os.makedirs(os.path.join(d, ".config", "opencode"), exist_ok=True) or os.path.join(d, ".config", "opencode", "kit-projects.json")), "w"))
 led = os.path.join(proj, "Claude", "logs", "explore-ledger.jsonl")
 open(led, "w").write(json.dumps({"toolset": "T.Set", "tool": "DoIt", "src": "work", "r": "ok", "args": json.dumps({"name": "abc"})}) + "\n")
 RS.sync()

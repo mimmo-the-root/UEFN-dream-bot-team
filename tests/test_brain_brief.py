@@ -23,9 +23,9 @@ try:
 
     def w(rel, txt):
         p = os.path.join(vault, *rel.split("/")); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "w", encoding="utf-8").write(txt)
-    open(os.path.join(home, "CLAUDE.md"), "w").write("**Second brain path**: `<SECOND_BRAIN_PATH>`\n")
+    open(os.path.join(home, "AGENTS.md"), "w").write("**Second brain path**: `<SECOND_BRAIN_PATH>`\n")
     r = run("start"); ok(r.returncode == 0 and r.stdout == "", "the placeholder keeps the second brain off and silent")
-    open(os.path.join(home, "CLAUDE.md"), "w").write("**Second brain path**: `%s`\n" % vault)
+    open(os.path.join(home, "AGENTS.md"), "w").write("**Second brain path**: `%s`\n" % vault)
     w("raw/memex.md", "The essential feature is the association of ideas.\n")
     w("wiki/hot.md", "# Hot\n- working on the round timer\n")
     r = run("start")

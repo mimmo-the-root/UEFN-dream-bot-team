@@ -28,11 +28,10 @@ try:
     os.remove(page)
 
     lab = os.path.join(d, "lab")
-    os.makedirs(os.path.join(lab, ".claude"))
     os.makedirs(os.path.join(lab, "docs"))
     os.makedirs(os.path.join(lab, "plan"))
-    settings = os.path.join(lab, ".claude", "settings.json")
-    open(settings, "w").write('{"permissions": {"deny": []}}\n')
+    settings = os.path.join(lab, "opencode.json")
+    open(settings, "w").write('{"permissions": []}\n')
     open(os.path.join(lab, "docs", "ROADMAP.md"), "w").write(
         "| ID | Task | Status | Acceptance | Prio | Release | Kind | Source |\n"
         "|---|---|---|---|---|---|---|---|\n"
@@ -42,7 +41,7 @@ try:
     os.makedirs(vault)
     home = os.path.join(d, "home")
     os.makedirs(home)
-    open(os.path.join(home, "CLAUDE.md"), "w").write("**Second brain path**: `%s`\n" % vault)
+    open(os.path.join(home, "AGENTS.md"), "w").write("**Second brain path**: `%s`\n" % vault)
     env = dict(os.environ, UEFN_HOME=home)
     env.pop("SECOND_BRAIN", None)
     env["UEFN_KIT_NO_CONSOLE"] = "1"
@@ -56,12 +55,12 @@ try:
     chk = subprocess.run([sys.executable, os.path.join(repo, "tools", "build_kit_wiki.py"), "--check"],
                          cwd=repo, capture_output=True, text=True)
     ok(chk.returncode == 0, "the temp copy's wiki now matches its manual: " + chk.stdout.strip()[:200])
-    rule = "Edit(%s/raw/**)" % vault.replace("\\", "/")
-    deny = json.load(open(settings, encoding="utf-8"))["permissions"]["deny"]
-    ok(rule in deny, "a vault path set writes an Edit deny rule for its raw folder")
+    rule = {"action": "edit", "resource": "%s/raw/**" % vault.replace("\\", "/"), "effect": "deny"}
+    perms = json.load(open(settings, encoding="utf-8"))["permissions"]
+    ok(rule in perms, "a vault path set writes an edit deny rule for its raw folder")
 
     p2 = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, env=env)
-    ok(p2.returncode == 0 and json.load(open(settings, encoding="utf-8"))["permissions"]["deny"] == deny,
+    ok(p2.returncode == 0 and json.load(open(settings, encoding="utf-8"))["permissions"] == perms,
        "a second release step is idempotent")
 finally:
     shutil.rmtree(d, ignore_errors=True)

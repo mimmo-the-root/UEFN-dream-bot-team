@@ -18,7 +18,7 @@ Goal: nobody has to remind the docs. Classify every change once, update every to
 - C Idea or philosophy: docs/PHILOSOPHY.md and docs/manual/how-the-kit-thinks.md (same text, only paths differ); a concept that matters gets its own manual chapter (manual.json).
 - D Any change to docs/manual/*.md or manual.json: python tools/build_manual.py, then python tools/build_kit_wiki.py (the test fails if the wiki is stale), then python tests/run_all.py; copy project-template/Claude/hooks/manual/ to the Lab.
 - E Version or release: Claude/KIT-VERSION (tools/bump_version.py), CHANGELOG heading and one-line user-visible bullets, README numbers, tools/build_whats_new.py. Publish only when the owner says. ADR in docs/adr for a decision with a reason.
-- F Lab or demo state: Project docs under claude/ (Italian) and a relay command for Cod when needed.
+- F Lab or demo state: Project docs under claude/ (Italian) and a relay command for OpenCode when needed.
 
 ## 2. Console rules
 

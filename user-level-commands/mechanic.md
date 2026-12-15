@@ -1,8 +1,7 @@
 ---
-description: Look up a game mechanic (what it needs, its parameters, edge cases, bugs, how UEFN does it) or check a set of mechanics before you build them
-argument-hint: "find WORDS | show ID | check ID ID ..."
-allowed-tools: Bash(py:*), Bash(python:*), Bash(python3:*), Read
+description: "Look up a game mechanic (what it needs, its parameters, edge cases, bugs, how UEFN does it) or check a set of mechanics before you build them"
 ---
+
 
 Input: `$ARGUMENTS`. Run from the project folder: `py -3 Claude/hooks/mechanic_catalog.py $ARGUMENTS` (use `python` if `py` is missing). It reads the catalog of 223 mechanics shipped with the kit and prints the answer; nothing is changed.
 

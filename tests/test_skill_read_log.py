@@ -51,9 +51,8 @@ with tempfile.TemporaryDirectory() as d:
     rows2 = [json.loads(ln) for ln in open(log, encoding="utf-8") if ln.strip()]
     check("a normal file adds no line", p2.returncode == 0 and len(rows2) == 1)
 
-st = json.load(open(os.path.join(ROOT, "project-template", ".claude", "settings.json"), encoding="utf-8-sig"))
-wired = any(e.get("matcher") == "Read" and any("skill_read_log.py" in h.get("command", "") for h in e.get("hooks", []))
-            for e in (st.get("hooks", {}).get("PostToolUse") or []))
-check("the PostToolUse Read hook is wired in the template settings", wired)
+bridge = open(os.path.join(ROOT, "project-template", ".opencode", "plugins", "dream-team", "bridge.py"), encoding="utf-8").read()
+wired = 'run_py("skill_read_log.py"' in bridge and "tool.after" in bridge
+check("the tool.after hook is wired in the OpenCode plugin bridge", wired)
 print("ALL PASS" if not fails else "%d FAIL" % len(fails))
 sys.exit(1 if fails else 0)

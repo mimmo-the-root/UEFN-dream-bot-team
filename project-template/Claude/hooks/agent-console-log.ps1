@@ -11,12 +11,12 @@
 # wrong for a subagent dispatched to run in the BACKGROUND: the tool call returns (and
 # PostToolUse fires) the moment the subagent is dispatched, not when it actually finishes — so
 # the console showed "finished" a couple seconds after "started" while the agent was still
-# genuinely working. `SubagentStop` is the hook Claude Code actually fires on real completion
+# genuinely working. `SubagentStop` is the hook OpenCode actually fires on real completion
 # (foreground or background), so that's now the only source of "stop" events — see
 # agent-console-stop.ps1. This script now only ever logs "start".
 #
-# Wired in .claude/settings.json as a PreToolUse hook, matched on "Task|Agent" — Claude Code's
-# internal subagent-dispatch tool; the exact name has been observed to vary by Claude Code
+# Wired in .claude/settings.json as a PreToolUse hook, matched on "Task|Agent" — OpenCode's
+# internal subagent-dispatch tool; the exact name has been observed to vary by OpenCode
 # build/version (confirmed via a real payload capture: one setup used "Agent", not "Task"),
 # hence matching both rather than assuming one.
 #
@@ -42,7 +42,7 @@
 #
 # Troubleshooting: if the console never lights up, uncomment the two $debug lines below once,
 # reproduce, and check Claude/logs/raw-agent-console-payloads.log for the exact field names —
-# same approach as after-playtest.ps1 uses for the post-playtest hook. If a future Claude Code
+# same approach as after-playtest.ps1 uses for the post-playtest hook. If a future OpenCode
 # version renames the subagent-invocation tool to something other than "Task"/"Agent", that
 # capture will show you the real name — add it to the check below and to settings.json's
 # matcher the same way "Agent" was added.

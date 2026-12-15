@@ -42,7 +42,7 @@ finally:
 # privacy rule (v1.114): written in the skill, the command, the manual and the project rules; Epic's content is never cleaned
 import os as _os
 _R = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
-for _f in ("user-level-skills/fab-product/SKILL.md", "user-level-commands/fab-check.md", "docs/manual/fab-product-project.md", "project-template/CLAUDE.md"):
+for _f in ("user-level-skills/fab-product/SKILL.md", "user-level-commands/fab-check.md", "docs/manual/fab-product-project.md", "project-template/AGENTS.md"):
     _t = open(_os.path.join(_R, _f), encoding="utf-8").read()
     assert "***anonymized***" in _t and "GDPR" in _t and "Epic" in _t, _f
 for _d in ("Fortnite", "FortniteGame", "Engine", "Epic"):

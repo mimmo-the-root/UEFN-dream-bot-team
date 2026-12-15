@@ -13,7 +13,7 @@ def ok(condition, message):
 
 
 pages = sorted(glob.glob(os.path.join(H, "agent-console*.html")))
-ok(len(pages) == 9, "nine console pages carry the shared header")
+ok(len(pages) == 8, "eight console pages carry the shared header")
 for page in pages:
     text = open(page, encoding="utf-8").read()
     ok('(t.cache_read>0?n(t.cache_read):"%s")' % LABEL in text, os.path.basename(page) + ": zero cache read is labelled as not reported")

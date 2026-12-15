@@ -1,16 +1,16 @@
-<!-- Full text of base rule 11. The short version is in ~/.claude/CLAUDE.md; this file is installed to ~/.claude/kit-rules/ by update-my-profile.cmd. -->
+<!-- Full text of base rule 11. The short version is in ~/.config/opencode/AGENTS.md; this file is installed to ~/.config/opencode/kit-rules/ by update-my-profile.cmd. -->
 
 ## 11. Second brain (Obsidian) integration — optional
 
 **Second brain path**: `<SECOND_BRAIN_PATH>` (replace it with the absolute path of your Obsidian
-vault root — the folder containing `raw/`, `wiki/`, `output/`, and its own `CLAUDE.md`, see
+vault root — the folder containing `raw/`, `wiki/`, `output/`, and its own `AGENTS.md`, see
 `second-brain-template/` in this kit. While it stays the literal placeholder, this feature is off.)
 
 `uefn-lessons` (rule 10 above) captures short, one-line tooling/syntax gotchas. This is a
 different, complementary layer: a full Obsidian wiki of **game mechanics and Verse device
 implementations**, kept current per device/mechanic so a pattern that already works on one
 island can be reused by copying its up-to-date snippet, instead of rebuilt from scratch — see
-`second-brain-template/CLAUDE.md` (or the copy already installed in your vault) for the full
+`second-brain-template/AGENTS.md` (or the copy already installed in your vault) for the full
 article format and the update-in-place rule for device/mechanic articles.
 
 A dedicated agent, `second-brain-librarian`, owns all reads/writes to this vault — it's the only
@@ -31,11 +31,11 @@ invoke `second-brain-librarian`, don't mention it every session, it's simply off
 - **When `project-bootstrap` hands off**: as a closing step after its initial analysis (its A6
   step — see `project-bootstrap.md`), for generalizable mechanics/devices it identified while
   mapping an existing project. Same handoff, not a direct write.
-- **What `second-brain-librarian` does with a handoff**: reads `<SECOND_BRAIN_PATH>/CLAUDE.md`
+- **What `second-brain-librarian` does with a handoff**: reads `<SECOND_BRAIN_PATH>/AGENTS.md`
   for that vault's actual current conventions (frontmatter fields, folder naming, the
   update-in-place rule for device/mechanic articles) rather than assuming any summary elsewhere
   is exhaustive — the owner may have adjusted their own vault's rules over time, and the vault's
-  own `CLAUDE.md` is the authority. In short: finds or creates the matching wiki (e.g.
+  own `AGENTS.md` is the authority. In short: finds or creates the matching wiki (e.g.
   `wiki/device/`, `wiki/meccaniche/`) and article, updates its `## Implementazione Verse (ultima
   versione)` section in place (bumps version/date, doesn't append a second snippet), cites the
   source as `conversazione: <date>, progetto <name>`, updates that wiki's `indice_wiki.md` (and
@@ -59,5 +59,5 @@ invoke `second-brain-librarian`, don't mention it every session, it's simply off
   note it once and move on, this is a nice-to-have layer on top of the actual UEFN work, never a
   reason to stop or fail a task.
 - **Never write to `raw/` or `output/` in the vault**: those are the owner's own inbox and scratch
-  space per that vault's `CLAUDE.md` — only `wiki/` (plus its indexes) is this integration's
+  space per that vault's `AGENTS.md` — only `wiki/` (plus its indexes) is this integration's
   target. The ingest registry, not a renamed source file, records what was compiled.

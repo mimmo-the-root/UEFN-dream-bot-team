@@ -18,7 +18,6 @@
       "chapters": [
         "your-team",
         "daily-work",
-        "free-models",
         "from-idea-to-game",
         "commands",
         "the-console",
@@ -52,7 +51,7 @@
     "quick-start": "From zero to a first working session.",
     "commands": "Every custom command of the kit, what it does and when to use it.",
     "your-team": "The 35 agents, the model each one runs on, and when to call them.",
-    "the-console": "The seven pages of the local console, one by one (the Docs page has tabs).",
+    "the-console": "The pages of the local console, one by one (the Docs page has tabs).",
     "skills-and-lessons": "How the kit learns from your maps and what you approve.",
     "community": "Share a lesson, get everyone's: how it works and what stays private.",
     "troubleshooting": "Updates, the doctor, and the most common problems.",
@@ -73,18 +72,18 @@
   "seo": {
     "index": [
       "Dream Bot Team for UEFN: AI agents and MCP tools for Fortnite maps",
-      "Free, open-source manual for Dream Bot Team: a Claude Code kit with AI agents, skills and proven UEFN MCP recipes to build, test and improve Fortnite maps."
+      "Free, open-source manual for Dream Bot Team: a OpenCode kit with AI agents, skills and proven UEFN MCP recipes to build, test and improve Fortnite maps."
     ],
     "welcome": [
       "What is Dream Bot Team? AI agents for UEFN maps",
       "A team of AI agents for Unreal Editor for Fortnite (UEFN): safe Verse coding, plan-first workflow, two reviewers, and a kit that learns from your maps."
     ],
     "quick-start": [
-      "Quick start: UEFN AI agents with Claude Code in 15 minutes",
-      "Install Claude Code, add the Dream Bot Team kit and run your first working session on a UEFN project in about 15 minutes."
+      "Quick start: UEFN AI agents with OpenCode in 15 minutes",
+      "Install OpenCode, add the Dream Bot Team kit and run your first working session on a UEFN project in about 15 minutes."
     ],
     "install": [
-      "Install the UEFN AI agent kit for Claude Code",
+      "Install the UEFN AI agent kit for OpenCode",
       "Full installation guide for the Dream Bot Team kit: plugins, upgrades, and how to update a UEFN project safely."
     ],
     "your-team": [
@@ -125,11 +124,11 @@
     ],
     "troubleshooting": [
       "Troubleshooting the UEFN AI agent kit: updates and the doctor",
-      "Fix the most common problems with the Dream Bot Team kit: updates, the doctor check, Claude Code and UEFN MCP connection issues."
+      "Fix the most common problems with the Dream Bot Team kit: updates, the doctor check, OpenCode and UEFN MCP connection issues."
     ],
     "faq": [
-      "FAQ: Claude Code, UEFN MCP and the Dream Bot Team",
-      "Short answers to the questions people ask first about using Claude Code and AI agents with UEFN."
+      "FAQ: OpenCode, UEFN MCP and the Dream Bot Team",
+      "Short answers to the questions people ask first about using OpenCode and AI agents with UEFN."
     ],
     "glossary": [
       "Glossary: UEFN, Verse, MCP, agents and skills",

@@ -1,6 +1,6 @@
 # Claude/hooks/session-start-reminder.ps1
 #
-# Fires once when a new Claude Code session starts on this project (wired in
+# Fires once when a new OpenCode session starts on this project (wired in
 # .claude/settings.json as a SessionStart hook, matcher "startup" — so it fires when you launch
 # `claude` fresh, not every time you /clear or /compact mid-session).
 #
@@ -25,9 +25,9 @@
 #      already correctly running — left untouched, no restart needed just because a session
 #      started.
 #
-# There's also a backup: `CLAUDE.md`'s own "Rules for this project's agents" section carries the
-# same deterministic-start instruction in plain prose, since CLAUDE.md is always loaded reliably
-# — this hook is the faster/earlier path when it works, CLAUDE.md is the guaranteed fallback
+# There's also a backup: `AGENTS.md`'s own "Rules for this project's agents" section carries the
+# same deterministic-start instruction in plain prose, since AGENTS.md is always loaded reliably
+# — this hook is the faster/earlier path when it works, AGENTS.md is the guaranteed fallback
 # either way.
 #
 # Only fires if this project actually has the optional Agent Console installed
@@ -46,10 +46,7 @@ $ErrorActionPreference = "SilentlyContinue"
 $projectDir = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Get-Location).Path }
 # v1.124.39: a one-shot run (claude -p: a piece, a test) does only its prompt. No console, no /relay, no learning notes:
 # they made a `claude -p` test answer about the mailbox instead of calling the tool it was asked to call.
-if ($env:UEFN_KIT_HEADLESS -eq "1" -or ("$env:CLAUDE_CODE_ENTRYPOINT" -like "sdk*")) {
-    try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-router.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
-    try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-brain.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
-    try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-pipeline.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
+if ($env:UEFN_KIT_HEADLESS -eq "1") {
     @{ hookSpecificOutput = @{ hookEventName = "SessionStart"; additionalContext = "One-shot run: do only what the prompt asks. Do not start /relay, the console or any learning." } } | ConvertTo-Json -Depth 5 -Compress
     exit 0
 }
@@ -104,9 +101,6 @@ if (Test-Path $consolePath) {
         } catch {}
     }
 
-    # v1.124.15: the Dream Router (free models) is started first and WITHOUT waiting (a hidden process), so the 10-second
-    # limit of this hook can never stop it: a Cod session in free mode needs it before its first request.
-    try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-router.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
     try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-brain.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
     try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-pipeline.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
 
@@ -114,7 +108,8 @@ if (Test-Path $consolePath) {
     # OLDER than the reference copy, so the console does not restart with old files. A newer or equal project never waits
     # (in 1.124.4-1.124.14 a 25-second wait got this hook stopped: no console restart, no router).
     try {
-        $refVer = Join-Path $env:USERPROFILE ".claude\kit-template\Claude\KIT-VERSION"
+        $profileHome = if ($env:UEFN_HOME) { $env:UEFN_HOME } else { Join-Path $env:USERPROFILE ".config\opencode" }
+        $refVer = Join-Path $profileHome "kit-template\Claude\KIT-VERSION"
         $projVer = Join-Path $projectDir "Claude\KIT-VERSION"
         if (Test-Path $refVer) {
             $want = (Get-Content -LiteralPath $refVer -Raw).Trim()

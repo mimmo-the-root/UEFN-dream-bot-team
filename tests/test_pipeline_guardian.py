@@ -204,13 +204,6 @@ class Guardian(unittest.TestCase):
         self.assertEqual(self.steps(), ["keeper", "keeper"])
         self.assertIn("cycle 2 | keeper | waiting (runs every 10 min)", seen)
 
-    def test_model_keeper_component_uses_kit_tool(self):
-        name, cmd = pg.resolve_component("model_keeper", self.lab)
-        self.assertEqual(name, "model_keeper")
-        self.assertIn("model_keeper.py", cmd[1])
-        self.assertIn("once", cmd)
-        self.assertIn("--lab", cmd)
-
     def test_stale_absolute_script_uses_kit_tool_and_reports_once(self):
         stale = os.path.join(self.tmp, "oc-run", "tools", "pm_routine.py")
         os.makedirs(os.path.dirname(stale), exist_ok=True)
@@ -283,12 +276,12 @@ class Guardian(unittest.TestCase):
         self.assertEqual(pg.stop_path(self.lab), os.path.join(self.lab, "STOP"))
 
     def test_profile_installer_copies_guardian_and_runtime(self):
-        path = os.path.join(ROOT, "update-my-profile.cmd")
-        with open(path, encoding="utf-8") as f:
-            script = f.read()
-        self.assertIn('copy /Y "%SRC%tools\\pipeline_guardian.py" "%DST%\\hooks\\pipeline_guardian.py"', script)
-        for name in ("kit_config.py", "orchestrate.py", "watchdog.py", "pm_routine.py", "dc_auto.py",
-                     "lab_permissions.py", "auditor.py", "dc_rows.py", "plan_json.py", "pm_queue.py", "brain_hot.py"):
+        path = os.path.join(ROOT, "tools", "install-opencode-profile.py")
+        with open(path, encoding="utf-8") as f:
+            script = f.read()
+        self.assertIn("pipeline_guardian.py", script)
+        for name in ("kit_config.py", "orchestrate.py", "watchdog.py", "pm_routine.py", "dc_auto.py",
+                     "lab_permissions.py", "auditor.py", "dc_rows.py", "plan_json.py", "pm_queue.py", "brain_hot.py"):
             self.assertIn(name, script)
 
     def test_brain_hot_script_uses_lab_hooks(self):

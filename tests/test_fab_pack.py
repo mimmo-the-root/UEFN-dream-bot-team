@@ -23,17 +23,17 @@ try:
     ok(not b, "clean project has no blocks")
     ok(any("Documentation" in x or "FabListing" in x for x in n), "missing Documentation/FabListing is a note")
     # blocks
-    w(os.path.join(root, "tool.py")); w(os.path.join(root, "Claude", "a.md")); w(os.path.join(root, "CLAUDE.md"))
+    w(os.path.join(root, "tool.py")); w(os.path.join(root, "Claude", "a.md")); w(os.path.join(root, "AGENTS.md"))
     w(os.path.join(root, "Content", "Bad Name", "x.uasset"))
     w(os.path.join(root, "Content", "L" * 130, "Deep_File_Name_Long.uasset"))
     b, wa, n = fab_pack.check(root)
     t = "\n".join(b)
-    ok("tool.py" in t and "Claude" in t and "CLAUDE.md" in t, "kit files and .py block")
+    ok("tool.py" in t and "Claude" in t and "AGENTS.md" in t, "kit files and .py block")
     ok("Bad Name" in t, "bad name blocks")
     ok("140" in t or "characters" in t, "over-long path blocks")
     out, probs = fab_pack.zip_package(root)
     ok(out is None and probs, "zip refuses while names/paths are wrong")
-    for p in ("tool.py", "Claude", "CLAUDE.md"):
+    for p in ("tool.py", "Claude", "AGENTS.md"):
         q = os.path.join(root, p)
         shutil.rmtree(q) if os.path.isdir(q) else os.remove(q)
     shutil.rmtree(os.path.join(root, "Content", "Bad Name")); shutil.rmtree(os.path.join(root, "Content", "L" * 130))

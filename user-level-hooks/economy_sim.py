@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Economy simulator for tycoon / arena style maps (v1.109). Lives in your profile (~/.claude/hooks).
+"""Economy simulator for tycoon / arena style maps (v1.109). Lives in your profile (~/.config/opencode/hooks).
 
   python economy_sim.py init <file.json>         write an example economy to fill in (never overwrites)
   python economy_sim.py run  <file.json> [--json] simulate a player who always buys the best-payback generator

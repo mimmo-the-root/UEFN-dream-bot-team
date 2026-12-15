@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Global SessionStart hook (lives in ~/.claude/hooks, registered in ~/.claude/settings.json).
+"""Global SessionStart hook (lives in ~/.config/opencode/hooks, called by the global OpenCode plugin).
 Brings ANY project that already has the kit (even a very old one, with no hook of its own) up to the
-version in ~/.claude/kit-template. Silent when there is nothing to do. Never fails a session."""
+version in ~/.config/opencode/kit-template. Silent when there is nothing to do. Never fails a session."""
 import json, os, sys
 
 def new_map_context(base, fab_only=False):
@@ -53,12 +53,12 @@ def new_map_context(base, fab_only=False):
                 "LEARNED: the lessons the owner approved from earlier Fab products are printed by `python fab_lab.py lessons` in the profile hooks folder: read them before you start. "
                 "MATERIALS: when the owner confirms a material works, save it with `skills_lib.py recipe-add materials <file.json> \"<product name>\"` so the materials skill learns it. "
                 "MECHANICS: before building a stand-alone device, a mechanic or a map template, look for a recipe: `skills_lib.py recipes mechanics <keyword>` and follow it (devices, settings, wiring, Verse files, assets, verify). When the owner confirms one works, run `fab_lab.py draft-recipe <project> \"<name>\"`, fill every TODO and save it with `skills_lib.py recipe-add mechanics <file.json> \"<product name>\"`. "
-                "LESSONS: your UEFN MCP calls are recorded OUTSIDE the project (hook in the profile, folder ~/.claude/fab-lab/<Product>/), never inside it. "
+                "LESSONS: your UEFN MCP calls are recorded OUTSIDE the project (hook in the profile, folder ~/.config/opencode/fab-lab/<Product>/), never inside it. "
                 "When a material or mechanic is finished, run `python \"%s\" card \"%s\"`, fill in the TODO parts of the draft card and ask the owner whether to promote it into a skill or recipe. "
                 "%s"
                 % (fp, root, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "kit-template", "Claude", "hooks")), lab, root, console_msg))
     return ("NEW UEFN PROJECT WITHOUT THE KIT (%s). Before anything else, in your first reply: "
-            "1) ask ONE question with AskUserQuestion: 'Is this a map (island) or a Fab product?' "
+            "1) ask ONE question with the question tool: 'Is this a map (island) or a Fab product?' "
             "(skip it only if the owner already said which). "
             "2) If MAP: run `%s \"%s\" --dry-run`, tell the owner in one line how many files will be copied, ask for a yes, "
             "then run it again with --apply (it never overwrites a file), then read Claude/SETUP-INSTRUCTIONS.md and run it "
@@ -71,9 +71,9 @@ def new_map_context(base, fab_only=False):
 def maybe_auto_update(tpl):
     """Once every 6 hours start a detached background check of the newest GitHub release (kit_fetch.py --auto). It never
     delays or fails the session; the new kit reaches this project at the NEXT session start. Off: set UEFN_KIT_AUTOUPDATE=0
-    or create ~/.claude/kit-auto-update.off."""
+    or create ~/.config/opencode/kit-auto-update.off."""
     import subprocess, time
-    home = os.path.join(os.path.expanduser("~"), ".claude")
+    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
     if os.environ.get("UEFN_KIT_AUTOUPDATE") == "0" or os.path.exists(os.path.join(home, "kit-auto-update.off")):
         return False
     fetch = os.path.join(tpl, "Claude", "hooks", "kit_fetch.py")
@@ -128,7 +128,7 @@ def has_marker(folder):
 def eligible_for_sync(folder):
     """(v1.124.70) The kit acts only on UEFN projects: a .uefnproject file in the folder or its
     parent, or the explicit marker written by the kit installer. A foreign folder that merely has
-    Claude/hooks and CLAUDE.md is left byte for byte alone."""
+    Claude/hooks and AGENTS.md is left byte for byte alone."""
     return is_uefn_project(folder) or has_marker(folder)
 
 
@@ -138,7 +138,7 @@ def main():
     except Exception:
         data = {}
     base = data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
-    tpl = os.path.join(os.path.expanduser("~"), ".claude", "kit-template")
+    tpl = os.path.join(os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode"), "kit-template")
     sync = os.path.join(tpl, "Claude", "hooks", "kit_sync.py")
     try:
         maybe_auto_update(tpl)
@@ -148,7 +148,7 @@ def main():
         return 0
     project = None
     for c in (base, os.path.join(base, "Content"), os.path.dirname(base)):
-        if os.path.isdir(os.path.join(c, "Claude", "hooks")) and os.path.isfile(os.path.join(c, "CLAUDE.md")):
+        if os.path.isdir(os.path.join(c, "Claude", "hooks")) and os.path.isfile(os.path.join(c, "AGENTS.md")):
             if eligible_for_sync(c):
                 project = c
                 break

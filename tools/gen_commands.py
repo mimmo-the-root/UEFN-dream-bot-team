@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """gen_commands.py - writes docs/manual/commands.md, the list of every custom command of the kit, from the command files themselves
-(user-level-commands/ and project-template/.claude/commands/). The description of each command is the 'description' line of its file,
+(user-level-commands/ and project-template/.opencode/commands/). The description of each command is the 'description' line of its file,
 so the list can never drift from the commands. build_manual.py runs it first; run it alone with: python tools/gen_commands.py"""
 import os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DIRS = [os.path.join(ROOT, "user-level-commands"), os.path.join(ROOT, "project-template", ".claude", "commands")]
+DIRS = [os.path.join(ROOT, "user-level-commands"), os.path.join(ROOT, "project-template", ".opencode", "commands")]
 OUT = os.path.join(ROOT, "docs", "manual", "commands.md")
 GROUPS = [
     ("From idea to game, in order", ["spec", "mechanic", "game-plan", "task-list", "consistency", "environment", "audit", "delivery"]),
@@ -44,7 +44,7 @@ def collect():
 def build():
     c = collect()
     L = ["# All the commands", "",
-         "Type a command in Claude Code's chat. A command never runs by itself: you type it, and every change still waits for your approval. "
+         "Type a command in OpenCode's chat. A command never runs by itself: you type it, and every change still waits for your approval. "
          "This list is written from the command files, so it is always the real one.", ""]
     seen = set()
     for title, names in GROUPS:

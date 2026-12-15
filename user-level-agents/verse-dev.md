@@ -1,9 +1,32 @@
 ---
 name: verse-dev
-description: Builds and runs Verse in UEFN: reads Verse and the symbol index, builds, pushes changes, starts and stops a session or a game, reads the Verse output and the logs. Use after the coder has written the code.
-model: sonnet
-tools: Read, Grep, Glob, Bash, Edit, Write, mcp__unreal-mcp
+description: "Builds and runs Verse in UEFN: reads Verse and the symbol index, builds, pushes changes, starts and stops a session or a game, reads the Verse output and the logs. Use after the coder has written the code."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: "unreal-mcp_*"
+    resource: "*"
+    effect: allow
 ---
+
 
 # verse-dev
 

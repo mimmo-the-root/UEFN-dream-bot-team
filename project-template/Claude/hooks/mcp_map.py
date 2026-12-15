@@ -3,7 +3,7 @@
 
 It talks to the MCP server like any MCP client (JSON over HTTP, default http://127.0.0.1:8000/mcp), lists every
 toolset and tool, and saves ONE map for all projects on this computer (toolset_diff.py holds the storage):
-~/.claude/skills/mcp-tool-contracts/references/map/  (override UEFN_KIT_MCP_DIR). The map holds Epic's tool
+~/.config/opencode/skills/mcp-tool-contracts/references/map/  (override UEFN_KIT_MCP_DIR). The map holds Epic's tool
 descriptions, so it stays on this computer and is never published.
 
 Tests: only tools that are read-only (the server says so, or the name starts with get/list/find/describe/query/
@@ -62,32 +62,55 @@ class ToolError(Exception):
 def find_url(project=None):
     if os.environ.get("UEFN_MCP_URL"):
         return os.environ["UEFN_MCP_URL"]
-    files = []
+    home_cfg = os.path.join(os.path.expanduser("~"), ".config", "opencode")
+    # OpenCode configuration: project opencode.json / .opencode/opencode.json first, then global
+    candidates = []
     if project:
-        files.append(os.path.join(project, ".mcp.json"))
-    files.append(os.path.join(os.path.expanduser("~"), ".claude.json"))
-    for f in files:
+        for rel in ("opencode.json", "opencode.jsonc", os.path.join(".opencode", "opencode.json"),
+                    os.path.join(".opencode", "opencode.jsonc")):
+            candidates.append(os.path.join(project, rel))
+    # legacy / UEFN files kept as fallback, but project files still win over a global profile
+    if project:
+        candidates.append(os.path.join(project, ".mcp.json"))
+    for rel in ("opencode.json", "opencode.jsonc"):
+        candidates.append(os.path.join(home_cfg, rel))
+    candidates.append(os.path.join(os.path.expanduser("~"), ".claude.json"))
+
+    def pick(servers):
+        for name, cfg in (servers or {}).items():
+            u = cfg.get("url") if isinstance(cfg, dict) else None
+            if u and ("unreal" in name.lower() or "uefn" in name.lower() or "127.0.0.1" in u or "localhost" in u):
+                return u
+        return None
+
+    for f in candidates:
         try:
-            servers = json.load(open(f, encoding="utf-8-sig")).get("mcpServers") or {}
-        except (OSError, ValueError, AttributeError):
+            raw = open(f, encoding="utf-8-sig").read()
+        except OSError:
             continue
-        for name, cfg in servers.items():
-            u = cfg.get("url") if isinstance(cfg, dict) else None
-            if u and ("unreal" in name.lower() or "uefn" in name.lower() or "127.0.0.1" in u or "localhost" in u):
-                return u
-    # Claude Code keeps the servers added with `claude mcp add` for one project under projects.<path>.mcpServers of ~/.claude.json
-    try:
-        projs = json.load(open(os.path.join(os.path.expanduser("~"), ".claude.json"), encoding="utf-8-sig")).get("projects") or {}
-    except (OSError, ValueError, AttributeError):
-        projs = {}
-    norm = lambda x: os.path.normcase(os.path.normpath(x)).replace("\\", "/").rstrip("/")
-    here = norm(project) if project else ""
-    ordered = sorted(projs.items(), key=lambda kv: 0 if here and norm(kv[0]) in (here, norm(os.path.dirname(here))) else 1)
-    for _path, pj in ordered:
-        for name, cfg in ((pj or {}).get("mcpServers") or {}).items():
-            u = cfg.get("url") if isinstance(cfg, dict) else None
-            if u and ("unreal" in name.lower() or "uefn" in name.lower() or "127.0.0.1" in u or "localhost" in u):
-                return u
+        # tolerate JSONC comments in opencode.jsonc
+        raw = re.sub(r"(?m)^\s*//.*$", "", raw)
+        raw = re.sub(r"/\*.*?\*/", "", raw, flags=re.S)
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            continue
+        if not isinstance(data, dict):
+            continue
+        servers = data.get("mcpServers") or ((data.get("mcp") or {}).get("servers") if isinstance(data.get("mcp"), dict) else {}) or {}
+        u = pick(servers)
+        if u:
+            return u
+        # legacy ~/.claude.json: projects.<path>.mcpServers
+        projs = data.get("projects") if isinstance(data.get("projects"), dict) else {}
+        if projs and project:
+            norm = lambda x: os.path.normcase(os.path.normpath(x)).replace("\\", "/").rstrip("/")
+            here = norm(project)
+            ordered = sorted(projs.items(), key=lambda kv: 0 if norm(kv[0]) in (here, norm(os.path.dirname(here))) else 1)
+            for _path, pj in ordered:
+                u = pick((pj or {}).get("mcpServers"))
+                if u:
+                    return u
     return "http://127.0.0.1:8000/mcp"
 
 

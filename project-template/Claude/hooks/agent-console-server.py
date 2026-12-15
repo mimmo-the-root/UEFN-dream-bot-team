@@ -85,14 +85,14 @@ def music_files():
         return []
 
 
-# Skill Harness (v1.81+): the Knowledge page reads/writes the genre skills under ~/.claude/skills/genre
+# Skill Harness (v1.81+): the Knowledge page reads/writes the genre skills under ~/.config/opencode/skills/genre
 # through skills_lib.py (same folder). If the module is missing the rest of the console still works.
 try:
     sys.path.insert(0, ROOT)
     import skills_lib
 except Exception:  # pragma: no cover - missing/broken module must never take the console down
     skills_lib = None
-# Fab lab (v1.109.1): a Fab product holds no kit files, so its learning data lives in ~/.claude/fab-lab/<Product>/ (laid out like a project).
+# Fab lab (v1.109.1): a Fab product holds no kit files, so its learning data lives in ~/.config/opencode/fab-lab/<Product>/ (laid out like a project).
 # fab_lab.py console starts this server with UEFN_FAB_LAB pointing at that folder.
 FAB_LAB = os.environ.get("UEFN_FAB_LAB") or ""
 PROJECT_DIR = FAB_LAB if FAB_LAB else os.path.dirname(os.path.dirname(ROOT))
@@ -132,10 +132,10 @@ def _problems_result(names=None):
 
 
 def _fab_mod():
-    """fab_checklist.py lives in the profile (~/.claude/hooks), never in a project. Returns (module, project root, lab) or raises."""
+    """fab_checklist.py lives in the profile (~/.config/opencode/hooks), never in a project. Returns (module, project root, lab) or raises."""
     if not FAB_LAB:
         raise RuntimeError("not a Fab product")
-    hd = os.path.join(os.path.expanduser("~"), ".claude", "hooks")
+    hd = os.path.join(os.path.expanduser("~"), ".config", "opencode", "hooks")
     if hd not in sys.path:
         sys.path.insert(0, hd)
     import fab_checklist
@@ -148,7 +148,7 @@ def _fab_lab_mod():
     """fab_lab.py (profile hooks) and the project root of this Fab lab."""
     if not FAB_LAB:
         raise RuntimeError("not a Fab product")
-    hd = os.path.join(os.path.expanduser("~"), ".claude", "hooks")
+    hd = os.path.join(os.path.expanduser("~"), ".config", "opencode", "hooks")
     if hd not in sys.path:
         sys.path.insert(0, hd)
     import fab_lab
@@ -379,7 +379,7 @@ def _get_island_rankings():
         return {"error": f"could not reach the Fortnite API ({e})"}
 
 
-GENRE_SKILLS_DIR = os.path.expanduser("~/.claude/skills/genre")
+GENRE_SKILLS_DIR = os.path.expanduser("~/.config/opencode/skills/genre")
 TAGS_KNOWN_FILE = os.path.join(GENRE_SKILLS_DIR, "fortnite-tags-known.json")
 
 
@@ -465,7 +465,7 @@ def _read_jsonl(path):
 
 def _console_runtime_settings():
     defaults = {
-        "console": {"language": "en", "palette": "dark", "page_size": 20},
+        "console": {"language": "zh", "palette": "dark", "page_size": 20},
         "skills": {"enabled": [], "learn_mode": "gated", "second_brain": False},
     }
     try:
@@ -475,7 +475,7 @@ def _console_runtime_settings():
         cfg, _note = kc.load(PROJECT_DIR)
         c = cfg.get("console") if isinstance(cfg.get("console"), dict) else {}
         s = cfg.get("skills") if isinstance(cfg.get("skills"), dict) else {}
-        lang = c.get("language") if c.get("language") in ("it", "en") else "en"
+        lang = c.get("language") if c.get("language") in ("zh", "it", "en") else "zh"
         pal = c.get("palette") if c.get("palette") in ("dark", "light", "contrast") else "dark"
         ps = c.get("page_size")
         ps = ps if isinstance(ps, int) and not isinstance(ps, bool) and 5 <= ps <= 200 else 20
@@ -498,17 +498,17 @@ def _inject_console_settings(html_bytes):
         return html_bytes
     cfg = _console_runtime_settings()
     cset = cfg.get("console", {})
-    lang = str(cset.get("language", "en"))
+    lang = str(cset.get("language", "zh"))
     pal = str(cset.get("palette", "dark"))
     ps = str(cset.get("page_size", 20))
     payload = json.dumps(cfg, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     snippet = (
         "<script>window.__KIT_CONSOLE_SETTINGS=" + payload + ";"
         "(function(){var c=window.__KIT_CONSOLE_SETTINGS||{};var k=c.console||{};var d=document.documentElement;"
-        "d.setAttribute('data-console-language',k.language||'en');"
+        "d.setAttribute('data-console-language',k.language||'zh');"
         "d.setAttribute('data-console-palette',k.palette||'dark');"
         "d.setAttribute('data-console-page-size',String(k.page_size||20));"
-        "d.lang=(k.language||'en');"
+        "d.lang=(k.language||'zh');"
         "var pal=k.palette||'dark';var css='';"
         "if(pal==='light'){css=':root{--bg:#f4f7fb;--panel:#ffffff;--panel2:#eef3f8;--text:#182230;--dim:#5b6b7f;--line:#c9d7e6;--cyan:#0b7285;--green:#1f8a4c;--amber:#b7791f;--red:#c53030;--blue:#2b6cb0;--violet:#6b46c1;--magenta:#b83280;}body{background:var(--bg)!important;color:var(--text)!important;}';}"
         "if(pal==='contrast'){css=':root{--bg:#000;--panel:#000;--panel2:#111;--text:#fff;--dim:#ddd;--line:#fff;--cyan:#0ff;--green:#0f0;--amber:#ff0;--red:#f66;--blue:#7bf;--violet:#d8f;--magenta:#f8d;}body{background:#000!important;color:#fff!important;}a{color:#0ff!important;}';}"
@@ -611,7 +611,7 @@ def _kit_status():
                 return f.read().strip()
         except OSError:
             return ""
-    tpl = os.environ.get("UEFN_KIT_TEMPLATE") or os.path.join(os.path.expanduser("~"), ".claude", "kit-template")
+    tpl = os.environ.get("UEFN_KIT_TEMPLATE") or os.path.join(os.path.expanduser("~"), ".config", "opencode", "kit-template")
     proj_v = rd(os.path.join(PROJECT_DIR, "Claude", "KIT-VERSION"))
     tpl_v = rd(os.path.join(tpl, "Claude", "KIT-VERSION"))
     def t(v):
@@ -620,34 +620,8 @@ def _kit_status():
 
 
 def ensure_router():
-    """v1.124.7: start the Dream Router (free models) when it is not running or an older version is running."""
-    try:
-        dr = os.path.join(os.path.expanduser("~"), ".claude", "hooks", "dream_router.py")
-        if not os.path.isfile(dr):
-            return
-        want = ""
-        with open(dr, encoding="utf-8") as f:
-            m = re.search(r'^VERSION = "([0-9.]+)"', f.read(), re.M)
-            want = m.group(1) if m else ""
-        have = ""
-        try:
-            with urllib.request.urlopen("http://127.0.0.1:8787/health", timeout=2) as r:
-                have = json.loads(r.read().decode("utf-8")).get("version", "")
-        except (OSError, ValueError):
-            pass
-        if have and have == want:
-            return
-        import subprocess
-        if have:
-            try:
-                urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8787/router/quit", data=b"{}", method="POST", headers={"X-Router-Action": "1"}), timeout=3).close()
-                time.sleep(0.8)
-            except OSError:
-                pass
-        kw = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": True}
-        subprocess.Popen([sys.executable, dr, "supervise"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kw)
-    except Exception:
-        pass
+    """The Dream Router was removed in the OpenCode + DeepSeek migration (no-op kept for old callers)."""
+    return None
 
 
 # ---- T-105: server-side token ledger -------------------------------------------------------------
@@ -808,23 +782,24 @@ def _active_release(path=None):
 
 
 def ledger_poll_once(path=None, fetch=None, task_id=None, release_id=None):
-    """One poll: fetch router state, update and save the ledger. Returns the ledger or None on error."""
+    """The Dream Router was removed: no router poll happens. Callers may still supply a fetch
+    (unit tests / custom usage sources); without one this is a no-op returning None."""
+    if fetch is None:
+        return None
     path = path or LEDGER_FILE
     try:
-        state = (fetch or (lambda: _http_get_json(ROUTER_STATE_URL, timeout=5)))()
+        state = fetch()
         ledger = ledger_apply(ledger_load(path), (state or {}).get("models"),
                               _active_task_id() if task_id is None else task_id,
                               _active_release() if release_id is None else release_id)
         ledger_save(path, ledger)
         return ledger
     except Exception:
-        return None  # router down or file locked: try again at the next poll
+        return None
 
 
 def _ledger_loop():
-    while True:
-        ledger_poll_once()
-        time.sleep(LEDGER_POLL_SECONDS)
+    return None
 
 
 # T-089: GET/POST /config, the kit settings (tools/kit_config.py) for the Configurazione page.
@@ -866,16 +841,8 @@ def _lab_dir():
 
 
 def _router_up(path=None):
-    path = path or os.path.join(os.path.expanduser("~"), ".dream-router", "guardian.json")
-    gm = _guardian_mod()
-    try:
-        with open(path, encoding="utf-8") as f:
-            d = json.load(f)
-    except (OSError, ValueError):
-        return False
-    if isinstance(d, dict) and isinstance(d.get("pid"), int) and gm:
-        return bool(gm.pid_alive(d["pid"]))
-    return isinstance(d, dict)
+    """The Dream Router was removed: it is never reported as running."""
+    return False
 
 
 def pipeline_status(lab=None, now=None, router_path=None):
@@ -1235,16 +1202,7 @@ def cors_origin(origin, port):
 
 
 def _model_health_mod():
-    """T-228: tools/model_health.py (project tools folder, kit tools folder or next to this file); None when this project does not carry it."""
-    for d in (os.path.join(ROOT, "..", "..", "tools"), os.path.join(ROOT, "..", "..", "..", "tools"), ROOT):
-        if os.path.isfile(os.path.join(d, "model_health.py")):
-            if d not in sys.path:
-                sys.path.insert(0, d)
-            try:
-                import model_health
-                return model_health
-            except Exception:  # pragma: no cover - a broken module must never take the console down
-                return None
+    """The free-model health probe was removed with the Dream Router."""
     return None
 
 
@@ -1262,8 +1220,7 @@ def _tool_module(name):
 
 
 def _model_keeper_view():
-    mk = _tool_module("model_keeper")
-    return mk.status(lab=PROJECT_DIR)["text"] if mk else "keeper: unavailable"
+    return "keeper: removed with the Dream Router"
 
 
 def _model_health_path():
@@ -1403,7 +1360,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send_json_bytes(json.dumps({"name": filename, "exists": exists, "content": content}).encode("utf-8"))
         elif self.path.startswith("/project-genre"):
             # Serves the raw content of Claude/docs/.genre — the genre slug the OWNER assigned to
-            # this project (via CLAUDE.md's "Genre check" rule / project-bootstrap's Step 0.5).
+            # this project (via AGENTS.md's "Genre check" rule / project-bootstrap's Step 0.5).
             # Deliberately a separate source from whatever genre the live Fortnite API happens to
             # report in /island-rankings — those usually agree but aren't the same thing, and the
             # Stats page shows both labeled distinctly rather than only the API-derived one.
@@ -1469,14 +1426,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except Exception as e:
                 self._send_json_status(200, {"pending": [], "decided": 0, "error": "%s" % e})
         elif self.path.startswith("/free-tokens"):
-            try:
-                tools_dir = os.path.join(os.path.dirname(__file__), "..", "..", "tools")
-                if tools_dir not in sys.path:
-                    sys.path.insert(0, tools_dir)
-                import free_tokens
-                self._send_json_bytes(json.dumps(free_tokens.read_payload(PROJECT_DIR)).encode("utf-8"))
-            except Exception as e:
-                self._send_json_bytes(json.dumps({"available": False, "reason": "could not read free tokens (%s)" % e.__class__.__name__}).encode("utf-8"))
+            self._send_json_bytes(json.dumps({"available": False, "reason": "free-model routing was removed; OpenCode + DeepSeek is used"}).encode("utf-8"))
         elif self.path.startswith("/kit-numbers"):
             self._send_json_bytes(json.dumps(_kit_numbers()).encode("utf-8"))
         elif self.path.startswith("/community-state"):
@@ -1550,6 +1500,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     self._send_json_bytes(json.dumps(d).encode("utf-8"))
                 except Exception as e:
                     self._send_json_bytes(json.dumps({"error": "could not read skills: %s" % e}).encode("utf-8"))
+        elif self.path.split("?")[0] == "/console-zh.js":
+            p = os.path.join(ROOT, "console-zh.js")
+            try:
+                with open(p, "rb") as f:
+                    body = f.read()
+            except OSError:
+                self.send_response(404)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Type", "application/javascript; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
         elif self.path.startswith("/console-settings"):
             self._send_json_bytes(json.dumps(_console_runtime_settings()).encode("utf-8"))
         elif self.path == "/music" or self.path.startswith("/music?"):
@@ -1567,8 +1532,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif self.path.startswith("/score") or self.path.startswith("/agent-console-score.html"):
             self._serve_html_file(SCORE_HTML_PATH)
         elif self.path.startswith("/models") or self.path.startswith("/agent-console-models.html"):
-            ensure_router()
-            self._serve_html_file(MODELS_HTML_PATH)
+            self._send_json_status(410, {"ok": False, "error": "The Models page was removed with the Dream Router. Configure DeepSeek in OpenCode settings (opencode.json)."})
         elif self.path.startswith("/skills") or self.path.startswith("/agent-console-skills.html"):
             self._serve_html_file(SKILLS_HTML_PATH)
         elif self.path.startswith("/stats") or self.path.startswith("/agent-console-stats.html"):

@@ -64,7 +64,7 @@ def test_catalog():
     ok('cfgPost({key:"skills.disabled", value:next})' in html, "page writes skills.disabled through /config")
 
 
-def test_live_switch_and_router():
+def test_live_switch_and_settings():
     with tempfile.TemporaryDirectory(prefix="pkg335-") as tmp:
         project = Path(tmp)
         config = project / "Claude" / "config"
@@ -102,9 +102,7 @@ def test_live_switch_and_router():
             ok(written["skills"]["disabled"] == ["console-ui"], "fixture settings file records the switch")
             os.environ["CLAUDE_PROJECT_DIR"] = str(project)
             os.environ["KIT_GLOBAL_SETTINGS"] = str(project / "global.json")
-            router = load_module("dream_router_t144", ROOT / "user-level-hooks" / "dream_router.py")
-            ok(router.lookup_tier("console-ui") == "OFF", "router returns OFF for the switched-off skill")
-            ok(router.lookup_tier("genre/survival") == "T1", "genre subskills still use their genre tier")
+            ok(written["skills"]["disabled"] == ["console-ui"], "the router-free skill switch is persisted")
         finally:
             server.terminate()
             try:
@@ -114,6 +112,6 @@ def test_live_switch_and_router():
 
 
 if __name__ == "__main__":
-    for test in (test_catalog, test_live_switch_and_router):
+    for test in (test_catalog, test_live_switch_and_settings):
         test()
     print("PASS console_skills_page: 2/2 cases")

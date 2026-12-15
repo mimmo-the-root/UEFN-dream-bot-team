@@ -77,7 +77,7 @@ def measure_fix(fix_id: str, intake: Path, root: Path) -> dict:
     hooks = root / "Claude" / "hooks"
     docs = root / "Claude" / "docs"
     plan = root / "Claude" / "plan" / "intake"
-    settings = root / ".claude" / "settings.json"
+    settings = root  / "opencode.json"
 
     def add_evidence(name, value, label="Measured", proof=""):
         base["evidence"].append({"name": name, "value": value, "label": label, "proof": proof})
@@ -126,15 +126,15 @@ def measure_fix(fix_id: str, intake: Path, root: Path) -> dict:
         base["result"] = "PARTIAL"
     elif fix_id == "token-05":
         # startup context diet
-        claude_md = root / "CLAUDE.md"
-        global_claude = Path.home() / ".claude" / "CLAUDE.md"
-        skill_files = list((Path.home() / ".claude" / "skills").glob("*/SKILL.md"))
+        claude_md = root / "AGENTS.md"
+        global_claude = Path.home() / ".config" / "opencode" / "AGENTS.md"
+        skill_files = list((Path.home() / ".config" / "opencode" / "skills").glob("*/SKILL.md"))
         skill_total = sum(bytes_chars(p)[0] for p in skill_files)
         b1, c1 = bytes_chars(claude_md)
         b2, c2 = bytes_chars(global_claude)
         add_evidence("project_CLAUDE_bytes", b1, "Measured", str(claude_md))
         add_evidence("global_CLAUDE_bytes", b2, "Measured", str(global_claude))
-        add_evidence("skill_md_count", len(skill_files), "Measured", "~/.claude/skills/*/SKILL.md")
+        add_evidence("skill_md_count", len(skill_files), "Measured", "~/.config/opencode/skills/*/SKILL.md")
         add_evidence("skill_md_total_bytes", skill_total, "Measured", "sum of SKILL.md sizes")
         add_evidence("skill_md_total_tokens_est", est_tokens(sum(len(read_text(p)) for p in skill_files)), "ESTIMATE", "chars/4 over SKILL.md files")
         add_evidence("first_turn_under_35k_observed", False, "Not directly measurable", "Needs live session first-turn token measurement")
@@ -183,7 +183,7 @@ def measure_fix(fix_id: str, intake: Path, root: Path) -> dict:
         base["result"] = "PARTIAL"
     elif fix_id == "token-11":
         # slash commands from repeated requests
-        cmds = exists_any(root, [".claude/commands/*.md", "Claude/.claude/commands/*.md"])
+        cmds = exists_any(root, [".opencode/commands/*.md", "Claude/.opencode/commands/*.md"])
         cmd_names = [Path(c).stem for c in cmds]
         add_evidence("command_files_count", len(cmds), "Measured", "command dirs")
         for wanted in ["relay-once", "resume", "mcp-ready"]:

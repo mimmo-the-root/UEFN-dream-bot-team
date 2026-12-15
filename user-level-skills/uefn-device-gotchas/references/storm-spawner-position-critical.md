@@ -1,7 +1,7 @@
 # Position-critical devices — never relocate these
 
 These devices' WORLD POSITION is itself gameplay data, not just placement. Per
-`~/.claude/CLAUDE.md` rule 7's gameplay-critical-position exception: never move one onto a
+`~/.config/opencode/AGENTS.md` rule 7's gameplay-critical-position exception: never move one onto a
 DemoDisplay stand or anywhere else for organizational reasons — reference it by name in the
 matching DemoDisplay's description instead, and always check position-criticality before moving
 ANY device, not just the ones already listed here.

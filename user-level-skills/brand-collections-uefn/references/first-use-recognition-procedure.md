@@ -35,7 +35,7 @@ markers instead of general reusable mechanics).
 
 ## Step 3 — write it down in TWO places
 
-1. **This skill's own reference file**, `~/.claude/skills/brand-collections-uefn/references/known-brand-markers.md`
+1. **This skill's own reference file**, `~/.config/opencode/skills/brand-collections-uefn/references/known-brand-markers.md`
    — move the collection from "weak" to "strong" (or add a new entry if it wasn't there at all),
    with the exact markers just captured. This makes the recognition work immediately for every
    future project on this machine, with no vault required.
@@ -45,7 +45,7 @@ markers instead of general reusable mechanics).
    dedicated "brand" type — `pattern` is the closest fit: "how to recognize and build within the
    `<Brand>` Game Collection" is a reusable technical pattern, not a one-off device). Let
    `second-brain-librarian` decide the exact wiki/article placement per that vault's own
-   `CLAUDE.md` conventions, same as any other handoff — don't prescribe a path here.
+   `AGENTS.md` conventions, same as any other handoff — don't prescribe a path here.
 
 Both writes matter: the skill file is what actually gets read during `project-bootstrap`'s A1 (fast,
 no vault dependency), the vault entry is what makes the same knowledge available on every other

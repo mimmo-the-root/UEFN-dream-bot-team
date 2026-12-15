@@ -11,8 +11,8 @@ This file is shared across every project set up with this kit — unlike per-pro
 memory (`memory: project` in `coder`/`qa-regression`, which resets on every new island),
 entries here persist and apply everywhere. It only becomes useful if agents are disciplined
 about reading it before starting work and adding to it when they learn something new. Read it
-directly (`~/.claude/skills/uefn-lessons/SKILL.md`) at the start of a coding or debugging task,
-the same way you'd read `CLAUDE.md`.
+directly (`~/.config/opencode/skills/uefn-lessons/SKILL.md`) at the start of a coding or debugging task,
+the same way you'd read `AGENTS.md`.
 
 ## When to add an entry here vs. per-project memory
 
@@ -20,7 +20,7 @@ the same way you'd read `CLAUDE.md`.
   apply on any island, not just this one. Example: "`@editable` on a field whose type isn't
   `<persistable>` fails to compile with a misleading 'Unknown identifier' error."
 - **Per-project memory** (`coder`'s or `qa-regression`'s own memory, see
-  `~/.claude/CLAUDE.md` rule 10): the lesson is specific to THIS project's devices, assets, or
+  `~/.config/opencode/AGENTS.md` rule 10): the lesson is specific to THIS project's devices, assets, or
   design decisions and wouldn't mean anything on a different island. Example: "this project's
   RespawnManager ignores calls made before BeginPlay finishes."
 
@@ -48,7 +48,7 @@ only there to show the expected format, not to be kept as real lessons.
 ## Device behavior surprises
 Device-TYPE-specific quirks (exact sizing math, orientation gotchas, and similar for
 `DemoDisplay`, Elimination Manager, Item Granter, Storm Controller, Player Spawner, and others)
-now live in `~/.claude/skills/uefn-device-gotchas/` instead of growing here — read that skill for
+now live in `~/.config/opencode/skills/uefn-device-gotchas/` instead of growing here — read that skill for
 device-specific behavior. Keep this category for genuinely generic device-handling surprises that
 don't fit a single device type.
 
@@ -84,5 +84,5 @@ don't fit a single device type.
 - (example — replace) ...
 
 ## Discover / retention signals
-Moved to the dedicated `~/.claude/skills/discover-retention/` skill (which also tracks validated
+Moved to the dedicated `~/.config/opencode/skills/discover-retention/` skill (which also tracks validated
 proposal outcomes across projects, not just the static signal facts) — read that instead.

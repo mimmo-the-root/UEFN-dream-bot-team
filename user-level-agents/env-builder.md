@@ -1,9 +1,32 @@
 ---
 name: env-builder
-description: Builds the world in the UEFN editor: spawns, moves, labels and folders actors and components, data layers, camera, and generates with PCG, geometry and physics assets. One area of the level per task. Use after scene-scout has read the scene.
-model: sonnet
-tools: Read, Grep, Glob, Bash, Edit, Write, mcp__unreal-mcp
+description: "Builds the world in the UEFN editor: spawns, moves, labels and folders actors and components, data layers, camera, and generates with PCG, geometry and physics assets. One area of the level per task. Use after scene-scout has read the scene."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: "unreal-mcp_*"
+    resource: "*"
+    effect: allow
 ---
+
 
 # env-builder
 

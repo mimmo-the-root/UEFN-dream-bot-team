@@ -33,7 +33,7 @@ def candidate_dirs(name, project):
 
     add(os.path.join(here, name + ".py"))
     add(os.path.join(project, "tools", name + ".py"))
-    add(os.path.join(os.path.expanduser("~"), ".claude", "tools", name + ".py"))
+    add(os.path.join(os.path.expanduser("~"), ".config", "opencode", "tools", name + ".py"))
     tpl = os.environ.get("UEFN_KIT_TEMPLATE", "")
     if tpl:
         add(os.path.join(tpl, "tools", name + ".py"))

@@ -1,27 +1,34 @@
-"""Template permissions stay safe and narrow; every kit command reaches existing projects through /kit-update."""
+"""Template OpenCode configuration stays safe and narrow; every kit command reaches existing projects through /kit-update."""
 import os, sys, json, re
 root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 tpl = os.path.join(root, "project-template")
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
-allow = json.load(open(os.path.join(tpl, ".claude", "settings.json"), encoding="utf-8-sig"))["permissions"]["allow"]
-ok(len(allow) > 0, "safe commands are pre-approved")
-bad = [r for r in allow if re.search(r"Bash\((py|python|python3)(\s+-3)?(:\*|\s\*)\)|:\*\)$|\brm\b|\bmv\b|\bpush\b|\bcommit\b|\breset\b|\bcurl\b|\bchmod\b|\bdel\b", r)]
-ok(not bad, "no broad interpreter rule and nothing that writes, deletes or publishes: %s" % bad)
-ok(not any(re.search(r"verse_map\.py \*", r) for r in allow) and all(re.search(r"verse_map\.py (check|symbol|build) ", r) for r in allow if "verse_map" in r), "verse_map is limited to check, symbol and build (not docpatch)")
-scripts = os.listdir(os.path.join(tpl, "Claude", "hooks"))
-named = [re.search(r"Claude/hooks/([\w.]+)[ )]", r).group(1) for r in allow if "Claude/hooks/" in r]
-ok(all(n in scripts for n in named), "every allowed script exists in the kit")
-git_rules = [r for r in allow if "Claude/hooks/" not in r]
-
+config = json.load(open(os.path.join(tpl, "opencode.json"), encoding="utf-8-sig"))
+perms = config["permissions"]
+ok(isinstance(perms, list) and len(perms) > 0, "permissions are an ordered OpenCode rule list")
+allow = [r for r in perms if r.get("effect") == "allow" and r.get("resource", "").startswith(("python", "py -3", "python3"))]
+ok(len(allow) > 0, "kit scripts are pre-approved for the three python spellings")
+ok(all(r["resource"].startswith(("python Claude/hooks/", "py -3 Claude/hooks/", "python3 Claude/hooks/")) for r in allow),
+   "only the kit's own Claude/hooks scripts are pre-approved (no broad interpreter rule)")
+bad = [r for r in perms if r.get("effect") == "allow" and re.search(r"\b(rm|mv|push|commit|reset|curl|chmod|del)\b", r.get("resource", ""))]
+ok(not bad, "nothing that writes, deletes or publishes is pre-approved: %s" % bad)
+ok(any(r.get("action") == "shell" and r.get("resource") == "*" and r.get("effect") == "ask" for r in perms),
+   "shell commands not on the allow list ask the owner")
+git_rules = [r["resource"] for r in perms if r.get("action") == "shell" and r.get("effect") == "allow" and r.get("resource", "").startswith("git ")]
 def safe_git(r):
-    w = [x.rstrip(")") for x in r.split()]
-    return r.startswith("Bash(git ") and (w[1] in ("status", "diff", "log") or
+    w = r.split()
+    return r.startswith("git ") and (w[1] in ("status", "diff", "log") or
            (w[1] == "worktree" and len(w) > 2 and w[2] in ("add", "remove", "prune", "list")))
-
 ok(all(safe_git(r) for r in git_rules), "only read-only git commands and the four package worktree commands")
+scripts = os.listdir(os.path.join(tpl, "Claude", "hooks"))
+ok("bridge.py" in os.listdir(os.path.join(tpl, ".opencode", "plugins", "dream-team")), "OpenCode plugin bridge is in the template")
+ok(os.path.isfile(os.path.join(tpl, ".opencode", "plugins", "dream-team", "index.ts")), "OpenCode plugin entry is in the template")
 src = open(os.path.join(tpl, "Claude", "hooks", "kit_sync.py"), encoding="utf-8").read()
 managed = re.search(r"^MANAGED = \((.*?)\)$", src, re.M).group(1)
-for f in os.listdir(os.path.join(tpl, ".claude", "commands")):
-    ok(".claude/commands/%s" % f in managed, "command %s is delivered to existing projects" % f)
-ok(all(re.search(r"mcp_map\.py --find \*\)$", r) for r in allow if "mcp_map" in r), "mcp_map is pre-approved only for --find (searching the map), never for --now")
-ok(all(re.search(r"ui_kit_check\.py --(check|diff)\)$", r) for r in allow if "ui_kit_check" in r), "ui_kit_check is pre-approved only for --check and --diff (never --accept)")
+for f in os.listdir(os.path.join(tpl, ".opencode", "commands")):
+    ok(".opencode/commands/%s" % f in managed, "command %s is delivered to existing projects" % f)
+ok('"codemode": false' in open(os.path.join(tpl, "opencode.json"), encoding="utf-8").read(),
+   "UEFN MCP is configured with codemode false so the plugin bridge sees each call")
+ok(config["mcp"]["servers"]["unreal-mcp"]["url"].startswith("http://127.0.0.1:"), "UEFN MCP server URL is configured")
+ok(config["model"].startswith("deepseek/"), "default model is DeepSeek")
+print("ok template settings")

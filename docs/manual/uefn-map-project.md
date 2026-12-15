@@ -14,8 +14,8 @@ The kit reads the Verse code, the documents and the devices at every session sta
 
 | Where | What |
 |---|---|
-| `CLAUDE.md` | The project's identity and the rules the agents follow. |
-| `.claude/` | Commands (`/verse-check`, `/handoff`, `/devlog`, `/jam-check`, `/concept-card` and more) and the pre-approved safe commands. |
+| `AGENTS.md` | The project's identity and the rules the agents follow. |
+| `.opencode/` | Commands (`/verse-check`, `/handoff`, `/devlog`, `/jam-check`, `/concept-card` and more) and the pre-approved safe commands. |
 | `Claude/hooks/` | The scripts and the console pages. Updated by the kit itself. |
 | `Claude/docs/` | The project's own documents, listed below. This is YOUR data: the kit never overwrites it. |
 | `Claude/logs/` | Logs: Verse changes, build errors, console events. |

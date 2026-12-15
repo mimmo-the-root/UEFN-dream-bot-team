@@ -14,7 +14,7 @@ This skill covers how an in-game screen is built and wired, whether or not Epic'
 ## Before any UI work
 1. Run `/ui-kit-check` (it runs `Claude/hooks/ui_kit_check.py --check`). Act on the state:
    - `package_missing`: do not stop. Build without the kit (`references/without-kit.md`) and mention once that the free kit can save time.
-   - `agents_missing`: Epic's `AGENTS.md` is a separate download on the Fab page. It lives once on this computer for all projects (`~/.claude/skills/verse-ui-kit/references/epic/AGENTS.md`); the message says how to put it there. Ask the owner.
+   - `agents_missing`: Epic's `AGENTS.md` is a separate download on the Fab page. It lives once on this computer for all projects (`~/.config/opencode/skills/verse-ui-kit/references/epic/AGENTS.md`); the message says how to put it there. Ask the owner.
    - `agents_changed`: Epic changed its guide. Tell the owner and offer to analyze the difference (`references/when-epic-updates.md`). Change nothing without a yes.
    - `ok`: go on.
 2. Read Epic's `AGENTS.md` (the path is in `agents_path` of the check): it is Epic's own, current text. Order of trust when sources disagree: the assets in the project, then Epic's AGENTS.md, then this skill.

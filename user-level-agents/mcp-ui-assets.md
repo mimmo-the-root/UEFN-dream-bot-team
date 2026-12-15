@@ -1,9 +1,26 @@
 ---
 name: mcp-ui-assets
-description: Use for Widget Blueprints (widget tree, text, bindings, animations) and for creating, finding, copying and moving assets and data tables through the UEFN MCP. One narrow task from the coder.
-model: haiku
-tools: Read, Grep, Glob, Bash
+description: "Use for Widget Blueprints (widget tree, text, bindings, animations) and for creating, finding, copying and moving assets and data tables through the UEFN MCP. One narrow task from the coder."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
 ---
+
 
 # mcp-ui-assets
 

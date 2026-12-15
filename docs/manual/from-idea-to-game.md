@@ -76,7 +76,7 @@ There are two ways to run it and the work is exactly the same: **`/demo`** asks 
 **Do not run it in your real map.** The demo needs a test project:
 
 1. In UEFN make a **new empty project** just for tests (Fortnite > Create).
-2. Open Claude Code in its `Content` folder and install the kit (`/kit-update`).
+2. Open OpenCode in its `Content` folder and install the kit (`/kit-update`).
 3. On the Docs page, **Documents** tab, press **Copy /demo** or **Copy /demo --auto** and paste it in the chat. That is all.
 
 

@@ -6,7 +6,7 @@ Errors (exit 1):
   - name does not match the folder name; description empty, too long (>1024) or containing < >
   - SKILL.md larger than HARD_SKILL chars; any reference file larger than HARD_REF chars
   - a relative link or `references/...` path that points to a file that does not exist
-  - a `~/.claude/skills/<name>` mention of a skill that does not exist in the kit
+  - a `~/.config/opencode/skills/<name>` mention of a skill that does not exist in the kit
 Warnings (exit 0, exit 1 with --strict):
   - SKILL.md larger than SOFT_SKILL chars (keep the entry point short, move detail to references/)
   - missing `last_reviewed` (YYYY-MM-DD) or `sources` (list of URLs, or [original]) in the frontmatter
@@ -104,7 +104,7 @@ def main():
             for m in re.finditer(r"(?<![\w/.-])(references/[A-Za-z0-9_./-]+\.md)", line):
                 if not os.path.exists(os.path.join(d, m.group(1))):
                     errors.append("%s: missing file %s" % (rel, m.group(1)))
-        for m in re.finditer(r"~/\.claude/skills/([a-z0-9][a-z0-9-]*)", body):
+        for m in re.finditer(r"~/\.config/opencode/skills/([a-z0-9][a-z0-9-]*)", body):
             if m.group(1) not in names and m.group(1) not in ("genre",):
                 errors.append("%s: refers to unknown skill %s" % (rel, m.group(1)))
     for w in warns:

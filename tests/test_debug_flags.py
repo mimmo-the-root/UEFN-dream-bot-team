@@ -43,10 +43,9 @@ for kind, flag in KIND_FLAG.items():
 
 with tempfile.TemporaryDirectory() as d:
     p = os.path.join(d, "x", "errors.log")
-    check(dl.debug_line("router_error", "e1", d, path=p) and rd(p) == "e1\n", "router_error default on writes")
-    setflag(d, "router_error_log", False)
-    check(not dl.debug_line("router_error", "e2", d, path=p) and rd(p) == "e1\n", "router_error off skips")
-    check(dl.debug_line("router_error", "e3", d) is False, "router_error without path does nothing")
+    check(dl.debug_line("task_status", "e1", d, path=p) and rd(p) == "e1\n", "task_status default on writes")
+    setflag(d, "task_status_log", False)
+    check(not dl.debug_line("task_status", "e2", d, path=p) and rd(p) == "e1\n", "task_status off skips")
     check(dl.debug_line("nope", "x", d) is False, "unknown kind does nothing")
 
 # task_status.py: copy the script into a temp project so the real repo is untouched

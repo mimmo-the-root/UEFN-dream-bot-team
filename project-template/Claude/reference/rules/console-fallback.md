@@ -1,4 +1,4 @@
-<!-- Full text of the project rule "Agent Console fallback start". The short version is in this project's CLAUDE.md (KIT block console-fallback); kit_sync keeps this file current. -->
+<!-- Full text of the project rule "Agent Console fallback start". The short version is in this project's AGENTS.md (KIT block console-fallback); kit_sync keeps this file current. -->
 
 # Agent Console fallback start
 
@@ -6,7 +6,7 @@
   starts itself automatically via the `SessionStart` hook (`session-start-reminder.ps1`/`.sh`,
   see the manual, chapter "The console") before your first reply — don't ask permission, it's already
   handled. Use this fallback ONLY if that hook's context note didn't reach you (e.g. an older
-  Claude Code build that doesn't support hook `additionalContext`): check whether a server is
+  OpenCode build that doesn't support hook `additionalContext`): check whether a server is
   already correctly serving THIS project by requesting `http://127.0.0.1:8765/whoami` and
   comparing its `"project"` field to this project's own folder path. If it matches, nothing to
   do. If it doesn't match (or nothing answers), whatever's bound to port 8765 is stale — kill it

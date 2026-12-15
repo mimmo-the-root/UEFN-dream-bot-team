@@ -25,8 +25,8 @@ def find_template_path() -> Path:
     template_path = project_root / "Claude" / "reference" / "verse-test-device.verse.txt"
     if template_path.exists():
         return template_path
-    # Fallback to ~/.claude/kit-template/
-    home_template = Path.home() / ".claude" / "kit-template" / "Claude" / "reference" / "verse-test-device.verse.txt"
+    # Fallback to ~/.config/opencode/kit-template/
+    home_template = Path.home() / ".config" / "opencode" / "kit-template" / "Claude" / "reference" / "verse-test-device.verse.txt"
     if home_template.exists():
         return home_template
     raise FileNotFoundError("Could not find verse-test-device.verse.txt template")

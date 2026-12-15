@@ -1,9 +1,32 @@
 ---
 name: entity-builder
-description: Works with Scene Graph entities and prefabs in UEFN: create, rename, reparent and delete entities, add components and set their properties, make and edit prefabs. Use when the plan is made of entities and not of classic devices.
-model: sonnet
-tools: Read, Grep, Glob, Bash, Edit, Write, mcp__unreal-mcp
+description: "Works with Scene Graph entities and prefabs in UEFN: create, rename, reparent and delete entities, add components and set their properties, make and edit prefabs. Use when the plan is made of entities and not of classic devices."
+mode: subagent
+model: deepseek/deepseek-chat
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: "unreal-mcp_*"
+    resource: "*"
+    effect: allow
 ---
+
 
 # entity-builder
 

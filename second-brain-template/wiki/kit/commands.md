@@ -8,26 +8,26 @@ status: current
 ---
 # All the commands
 
-Type a command in Claude Code's chat. A command never runs by itself: you type it, and every change still waits for your approval. This list is written from the command files, so it is always the real one.
+Type a command in OpenCode's chat. A command never runs by itself: you type it, and every change still waits for your approval. This list is written from the command files, so it is always the real one.
 
 ## From idea to game, in order
 
 | Command | What it does | When |
 |---|---|---|
-| `/spec [idea or material] [--new-idea] [--improve N] [--jam] [--days N] [--theme "..."]` | Start a game from an idea, or iterate its spec: genre, scored idea, 5-line loop, spec v0, technical risks, one approval | You have an idea, or none: start here. |
-| `/mechanic find WORDS | show ID | check ID ID ...` | Look up a game mechanic (what it needs, its parameters, edge cases, bugs, how UEFN does it) or check a set of mechanics before you build them | You are choosing what the game does: look a mechanic up, or check a set before building. |
-| `/game-plan [--jam]` | Turn the approved game spec into the principles (CONSTITUTION.md) and the technical plan (PLAN.md), with one approval | The spec is approved. |
+| `/spec` | Start a game from an idea, or iterate its spec: genre, scored idea, 5-line loop, spec v0, technical risks, one approval | You have an idea, or none: start here. |
+| `/mechanic` | Look up a game mechanic (what it needs, its parameters, edge cases, bugs, how UEFN does it) or check a set of mechanics before you build them | You are choosing what the game does: look a mechanic up, or check a set before building. |
+| `/game-plan` | Turn the approved game spec into the principles (CONSTITUTION.md) and the technical plan (PLAN.md), with one approval | The spec is approved. |
 | `/task-list` | Break the approved plan into tasks (T-xxx) with verifiable criteria, stories, dependencies and parallel marks, ready for coder | The plan is approved. |
 | `/consistency` | Read-only coherence check of spec, plan and tasks with a severity per finding, before building or after a change | Before building: do spec, plan and tasks agree? |
-| `/environment [--playtest]` | Check the environment for the planned game (read only), fix safe things, list what only the owner can do, then the playtest checklist | Before building and before the playtest. |
-| `/audit [fix]` | Audit the finished game for bugs: fix the minor ones by itself within the limits, list the serious ones for the owner | A build is ready: check it against the rules, Fab and island compliance. |
+| `/environment` | Check the environment for the planned game (read only), fix safe things, list what only the owner can do, then the playtest checklist | Before building and before the playtest. |
+| `/audit` | Audit the finished game for bugs: fix the minor ones by itself within the limits, list the serious ones for the owner | A build is ready: check it against the rules, Fab and island compliance. |
 | `/delivery` | Before delivery: the list of what only the owner can do, the private release, the memory check with the owner's flags, then the playtest | Before the private release. |
 
 ## See the kit work
 
 | Command | What it does | When |
 |---|---|---|
-| `/demo [--auto]` | The whole kit flow on a pilot game, from idea to playtest, timed: /demo with you, /demo --auto without a single question | You want to watch the whole flow on a pilot game, in a new empty test project. |
+| `/demo` | The whole kit flow on a pilot game, from idea to playtest, timed: /demo with you, /demo --auto without a single question | You want to watch the whole flow on a pilot game, in a new empty test project. |
 
 ## Fab and jam
 
@@ -49,7 +49,7 @@ Type a command in Claude Code's chat. A command never runs by itself: you type i
 | `/editor-changes` | What the agents changed in the open editor, session by session, and a plan to undo the newest session |  |
 | `/mcp-snapshot` | Map UEFN's MCP now (the kit also does it by itself) and show what is new |  |
 | `/learn-map` | Learn now from the Verse code, the project documents and the devices in the level, one slice at a time with a fresh agent per slice; queue skill proposals; report where documents disagree with code |  |
-| `/performance [memory | spatial | trace]` | Measure the open map with the profiler during a play session and write Claude/docs/PERFORMANCE.md (metrics against budget, worst areas, fixes); never changes the map | The map lags or is heavy: measure it in a play session (new, not tried on a real map yet). |
+| `/performance` | Measure the open map with the profiler during a play session and write Claude/docs/PERFORMANCE.md (metrics against budget, worst areas, fixes); never changes the map | The map lags or is heavy: measure it in a play session (new, not tried on a real map yet). |
 
 ## Safety and continuity
 

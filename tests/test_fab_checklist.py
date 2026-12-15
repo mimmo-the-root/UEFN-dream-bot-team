@@ -200,7 +200,7 @@ try:
 
     # ---- the console endpoints, real server with a temp profile -----------------
     home = os.path.join(base, "home")
-    hk = os.path.join(home, ".claude", "hooks")
+    hk = os.path.join(home, ".config", "opencode", "hooks")
     os.makedirs(hk)
     for f in ("fab_checklist.py", "fab_pack.py", "fab_assets.py"):
         shutil.copy(os.path.join(UL, f), hk)

@@ -1,15 +1,15 @@
-"""install-lean-profile.py - v1.124.19: replace the long base rules 1-13 in ~/.claude/CLAUDE.md with the short
-version (KIT block base-rules) and install the full texts in ~/.claude/kit-rules/.
+"""install-lean-profile.py - v1.124.19: replace the long base rules 1-13 in ~/.config/opencode/AGENTS.md with the short
+version (KIT block base-rules) and install the full texts in ~/.config/opencode/kit-rules/.
 
-  python tools/install-lean-profile.py <kit user-level-memory folder> <~/.claude folder>
+  python tools/install-lean-profile.py <kit user-level-memory folder> <~/.config/opencode folder>
 
-Safe: a backup CLAUDE.md.before-lean-<timestamp> is written first; the owner's second brain path is kept;
+Safe: a backup AGENTS.md.before-lean-<timestamp> is written first; the owner's second brain path is kept;
 sections the owner added (headings that are not base rules 1-13) and every KIT block are kept untouched.
 Running it again only refreshes the block."""
 import os, re, shutil, sys, time
 
 src, dst = sys.argv[1], sys.argv[2]
-core_src = open(os.path.join(src, "CLAUDE.md"), encoding="utf-8").read().replace("\r\n", "\n")
+core_src = open(os.path.join(src, "AGENTS.md"), encoding="utf-8").read().replace("\r\n", "\n")
 block = re.search(r"<!-- KIT:BEGIN base-rules -->.*?<!-- KIT:END base-rules -->", core_src, re.S).group(0)
 intro = core_src[:core_src.index("<!-- KIT:BEGIN base-rules -->")]
 
@@ -19,9 +19,9 @@ for n in sorted(os.listdir(os.path.join(src, "rules"))):
     if n.endswith(".md"):
         shutil.copyfile(os.path.join(src, "rules", n), os.path.join(rules_dst, n))
 
-path = os.path.join(dst, "CLAUDE.md")
+path = os.path.join(dst, "AGENTS.md")
 if not os.path.isfile(path):
-    open(path, "w", encoding="utf-8").write(core_src); print("  created CLAUDE.md (short base rules)"); sys.exit(0)
+    open(path, "w", encoding="utf-8").write(core_src); print("  created AGENTS.md (short base rules)"); sys.exit(0)
 raw = open(path, encoding="utf-8", newline="").read()
 nl = "\r\n" if "\r\n" in raw else "\n"
 t = raw.replace("\r\n", "\n")

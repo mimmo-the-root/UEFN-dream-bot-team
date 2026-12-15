@@ -1,4 +1,4 @@
-<!-- Full text of the project rule "Docs format". The short version is in this project's CLAUDE.md (KIT block docs-format); kit_sync keeps this file current. -->
+<!-- Full text of the project rule "Docs format". The short version is in this project's AGENTS.md (KIT block docs-format); kit_sync keeps this file current. -->
 
 # Docs format
 

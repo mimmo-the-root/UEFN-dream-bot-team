@@ -123,20 +123,6 @@ d = last(lab, "cod")
 check("no-ready: decision is no-ready with the plan reason", d.get("decision") == "no-ready" and "after 999" in d.get("reason", ""), str(d))
 check("no-ready: ready count is zero", d.get("ready_count") == 0, str(d))
 
-# 5. limit: the budget governor holds a paid start and no free route is configured
-lab = mklab()
-pkg(lab, "inbox", "550-e.md")
-# T-696: pkg-438 made model_route the route picker; budget_gate is only the fallback when model_route cannot be imported.
-# The limit now comes from model_route.governor(), so that is what this case simulates (same answer: free mode, usage limit reached).
-original = W.model_route.governor
-W.model_route.governor = lambda _view, _project, _now, _func=None: ("free", "the usage limit was reached", NOW + 3600, "weekly_used_pct=99")
-try:
-    cycle(lab, marker_cmd(lab), free_cmd="")
-finally:
-    W.model_route.governor = original
-d = last(lab, "cod")
-check("limit: decision is limit with the reason in plain words", d.get("decision") == "limit" and "limit" in d.get("reason", ""), str(d))
-
 # 6. OpenCode: its decisions use the same line, one per cycle
 lab = mklab()
 pkg(lab, "inbox", "560-f.md", worker="opencode")

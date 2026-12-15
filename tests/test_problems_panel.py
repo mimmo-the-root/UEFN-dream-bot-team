@@ -8,7 +8,7 @@ ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
 
 BASE_REV = {"agent-console-docs.html": 11, "agent-console-models.html": 9}
 node = shutil.which("node")
-ok(len(pages) == 9, "expected nine agent-console pages, found %d" % len(pages))
+ok(len(pages) == 8, "expected eight agent-console pages, found %d" % len(pages))
 for p in pages:
     name = os.path.basename(p)
     t = open(p, encoding="utf-8").read()

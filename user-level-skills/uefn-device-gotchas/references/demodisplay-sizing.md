@@ -1,6 +1,6 @@
 # DemoDisplay sizing, orientation, and placement (full detail)
 
-`~/.claude/CLAUDE.md` rule 7 states the summary and the two things that must never be violated
+`~/.config/opencode/AGENTS.md` rule 7 states the summary and the two things that must never be violated
 (function-based grouping, the gameplay-critical-position exception). This file has the actual
 mechanics — read it when you're about to size or place a stand, not for the general rule.
 

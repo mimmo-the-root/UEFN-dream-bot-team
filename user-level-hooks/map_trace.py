@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Traces of other projects in a map's assets (v1.110). Lives in ~/.claude/hooks. Never blocks anything.
+"""Traces of other projects in a map's assets (v1.110). Lives in ~/.config/opencode/hooks. Never blocks anything.
 
 Assets copied by hand between your projects keep the internal name of the project they came from, imports of assets that do not
 exist here, and the Windows user name of the import paths. Epic's duplicate-island check (no multiple copies of the same island or

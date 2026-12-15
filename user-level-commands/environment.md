@@ -1,8 +1,7 @@
 ---
-description: Check the environment for the planned game (read only), fix safe things, list what only the owner can do, then the playtest checklist
-argument-hint: "[--playtest]"
-allowed-tools: Bash(py:*), Bash(python:*), Bash(python3:*), Read, Write, Edit, AskUserQuestion
+description: "Check the environment for the planned game (read only), fix safe things, list what only the owner can do, then the playtest checklist"
 ---
+
 
 You prepare the ground before building. Work in `Claude/docs/`; run scripts from `Claude/hooks` (`py -3` on Windows). Input: `$ARGUMENTS`. Never write game code here.
 

@@ -6,7 +6,7 @@ This is the one narrow exception in this kit to "agents don't touch files outsid
 **above** `Content/`, not inside it.
 
 ## 1. Find the project root
-`Content/CLAUDE.md`'s "Project identity" section has the project name already detected during
+`Content/AGENTS.md`'s "Project identity" section has the project name already detected during
 setup (never recompute it from the current folder — `Content` is named identically in every
 project). The project root is the folder that *contains* `Content/`, i.e. one level up from
 where this session is normally working — named after that same identity value (e.g. the island's

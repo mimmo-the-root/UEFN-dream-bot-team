@@ -7,6 +7,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+import urllib.error
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SERVER = os.path.join(ROOT, "project-template", "Claude", "hooks", "agent-console-server.py")
@@ -47,10 +48,16 @@ def test_tasks_models_skills_pages_answer_200():
                     time.sleep(0.2)
             assert ready, "console server did not start"
             codes = {}
-            for path in ("/", "/models", "/skills"):
+            for path in ("/", "/skills"):
                 with urllib.request.urlopen(base + path, timeout=10) as response:
                     codes[path] = response.status
-            assert codes == {"/": 200, "/models": 200, "/skills": 200}, codes
+            assert codes == {"/": 200, "/skills": 200}, codes
+            try:
+                urllib.request.urlopen(base + "/models", timeout=10)
+                models_code = 200
+            except urllib.error.HTTPError as e:
+                models_code = e.code
+            assert models_code == 410, models_code
         finally:
             server.terminate()
             try:

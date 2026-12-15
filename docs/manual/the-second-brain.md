@@ -15,7 +15,7 @@ Every new chat starts blank. Plans, decisions and what worked last week are gone
 | `wiki/hot.md` | A dozen lines: what you are working on, what changed last, what is open | The librarian, after every compile |
 | `wiki/kit/` | This manual, written as wiki pages, so the kit can answer "how does the kit do this?" | Built by the kit on every release |
 | `output/` | Answers and drafts that can be thrown away | Any helper |
-| `CLAUDE.md` | The rules of the vault: page format, the update-in-place rule, the workflows | You, once (the kit gives you the template) |
+| `AGENTS.md` | The rules of the vault: page format, the update-in-place rule, the workflows | You, once (the kit gives you the template) |
 
 The first things it holds are **mechanics** that worked (a pickup, a round timer, a score panel in Verse), what did **not** work (kept as counter-evidence), the **lessons** of every map, and the **kit's own knowledge**. A mechanic has one page, not one page per project: when something better is built, the old version moves to a dated history and a different but valid approach stays as a variant.
 
@@ -24,12 +24,12 @@ The first things it holds are **mechanics** that worked (a pickup, a round timer
 Five steps, once. They are also in [Install](ch:install).
 
 1. Create a folder anywhere outside your UEFN projects, for example `C:\UEFN_Progetti\second-brain`, with `raw`, `wiki` and `output` inside.
-2. Copy `second-brain-template/CLAUDE.md` of the kit to the root of that folder. Check the real file name in a terminal (`dir CLAUDE*`): it must be exactly `CLAUDE.md`.
+2. Copy `second-brain-template/AGENTS.md` of the kit to the root of that folder. Check the real file name in a terminal (`dir CLAUDE*`): it must be exactly `AGENTS.md`.
 3. Copy `second-brain-template/wiki/kit/` into the vault's `wiki/` folder, and create `wiki/index.md` with a line for it.
-4. Run `update-my-profile.cmd` of the kit, then put the vault's full path in rule 11 ("Second brain path") of `~/.claude/CLAUDE.md`. The update also adds rule 15, the short rule that tells every session how to use it.
+4. Run `update-my-profile.cmd` of the kit, then put the vault's full path in rule 11 ("Second brain path") of `~/.config/opencode/AGENTS.md`. The update also adds rule 15, the short rule that tells every session how to use it.
 5. Restart your Claude session, then run `/kit-doctor`. It says whether the vault is found and what is still missing (usually only `wiki/hot.md`, which the librarian writes after its first compile).
 
-> **Tip** You can ask Cod to do all of it: the relay command "turn the second brain on" does the five steps and proves each one with real output.
+> **Tip** You can ask OpenCode to do all of it: the relay command "turn the second brain on" does the five steps and proves each one with real output.
 
 ## What happens in a session
 
@@ -70,7 +70,7 @@ The checks prove that a page copies its source, not that the source is right. A 
 | You see | What it means |
 | --- | --- |
 | `/kit-doctor`: "second brain: off (placeholder)" | Rule 11 still has `<SECOND_BRAIN_PATH>`. Set the path (step 4) |
-| "not a valid vault" | The folder needs `CLAUDE.md` and `wiki/` at its root |
+| "not a valid vault" | The folder needs `AGENTS.md` and `wiki/` at its root |
 | "the kit's own knowledge is not in the vault yet" | Copy `wiki/kit/` (step 3) |
 | Nothing is printed at the start of a session | The project has no `brain_brief.py` hook yet: run `/kit-update` and restart the session |
 | A page keeps failing `quotes` | The quote is not in the raw file word for word: copy it exactly, or remove the quote line |

@@ -18,7 +18,7 @@ job), it's what to look for when reading code before a playtest even happens.
 - [ ] Heavy logic left running after it's no longer needed — not cleaned up on round end or
       device reset.
 - [ ] Calls to a deprecated Verse/UEFN API or device feature (check `BUGS.md`'s "Deprecated
-      functions" section and Epic's official docs if unsure — see `~/.claude/CLAUDE.md` rule 4).
+      functions" section and Epic's official docs if unsure — see `~/.config/opencode/AGENTS.md` rule 4).
 
 Each hit goes in `Claude/docs/BUGS.md` as its own entry (title, where it is, likely impact,
 suggested fix), noted as a static finding for `qa-regression` to confirm at actual playtest.

@@ -25,7 +25,7 @@ html = read(os.path.join(ROOT, "project-template", "Claude", "hooks", "manual", 
 for phrase in ("Price of undo", "One click", "Cleanup needed", "No undo", "green checks", "second opinion", "owner decision only"):
     assert phrase in html, phrase
 
-for path in (os.path.join(ROOT, "project-template", "CLAUDE.md"), os.path.join(PROJECT, "CLAUDE.md")):
+for path in (os.path.join(ROOT, "project-template", "AGENTS.md"), os.path.join(PROJECT, "AGENTS.md")):
     if not os.path.exists(path):
         print("skip (project copy not on this machine):", path)
         continue

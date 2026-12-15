@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Console button "Fix these tasks": turns a list of ROADMAP task ids into ONE relay command for Claude Code.
+"""Console button "Fix these tasks": turns a list of ROADMAP task ids into ONE relay command for OpenCode.
 Only validated ids go in: each must be T-<3 digits>, exist in Claude/docs/ROADMAP.md and still be open. The command text is a fixed
 template; no task text, path or free text from the page is ever copied into it.
 Usage: python fix_request.py <project dir> [--dry] T-002 T-003      (prints one JSON line {"ok", "id", "file", "ids", "prompt"} or {"ok": false, "error"})"""
@@ -67,7 +67,7 @@ def _fix_cmds(project):
                 continue
             t = re.search(r"^title:.*?:\s*((?:T-\d{3}(?:,\s*)?)+)", head, re.M)
             item = {"id": m.group(1), "state": state, "ids": re.findall(r"T-\d{3}", t.group(1)) if t else []}
-            if state == "done":   # the outcome Claude Code wrote: finished does not mean every task was fixed
+            if state == "done":   # the outcome OpenCode wrote: finished does not mean every task was fixed
                 try:
                     rt = open(os.path.join(project, "Claude", "relay", "outbox", f.replace(".md", ".result.md")), encoding="utf-8", errors="replace").read(2000)
                     sm = re.search(r"^Status:\s*(.+)$", rt, re.M)
@@ -121,7 +121,7 @@ def enqueue(project, ids, dry=False):
             return {"ok": False, "error": "%s is not open (status: %s)" % (i, tasks[i].get("status", ""))}
     busy = status(project)["busy"]
     dup = [i for i in ids if i in busy]
-    if dup:   # the same task twice would give two commands editing the same work; other tasks may queue behind (Claude Code takes the inbox in order)
+    if dup:   # the same task twice would give two commands editing the same work; other tasks may queue behind (OpenCode takes the inbox in order)
         return {"ok": False, "error": "%s already in a fix that is %s: pick other tasks" % (", ".join(dup), "in progress" if any(busy[i] == "running" for i in dup) else "scheduled")}
     rdir = os.path.join(project, "Claude", "relay")
     if not os.path.isdir(os.path.join(rdir, "inbox")):

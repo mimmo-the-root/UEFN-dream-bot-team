@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fab checklist (v1.110): every check the kit can do on a Fab product, grouped in six stations, for the console "Checklist" page.
 
-Lives in ~/.claude/hooks, next to fab_pack.py and fab_assets.py. Writes only in the lab folder (~/.claude/fab-lab/<Product>/), never in the project.
+Lives in ~/.config/opencode/hooks, next to fab_pack.py and fab_assets.py. Writes only in the lab folder (~/.config/opencode/fab-lab/<Product>/), never in the project.
 
   fab_checklist.py [project folder]        print the verdict and the items that are not green
   fab_checklist.py tags                    the tags the portal suggests, by category (choose the listing tags only among these)
@@ -192,7 +192,7 @@ VAL_PATTERN = "UEFNValidation|LogContentValidation"
 
 
 def _mcp_map():
-    d = os.path.join(os.environ.get("UEFN_KIT_TEMPLATE") or os.path.join(os.path.expanduser("~"), ".claude", "kit-template"), "Claude", "hooks")
+    d = os.path.join(os.environ.get("UEFN_KIT_TEMPLATE") or os.path.join(os.path.expanduser("~"), ".config", "opencode", "kit-template"), "Claude", "hooks")
     if d not in sys.path:
         sys.path.insert(0, d)
     import mcp_map
@@ -252,7 +252,7 @@ def read_editor_validation(root, lab, client=None):
 
 
 def _verse_check():
-    d = os.path.join(os.environ.get("UEFN_KIT_TEMPLATE") or os.path.join(os.path.expanduser("~"), ".claude", "kit-template"), "Claude", "hooks")
+    d = os.path.join(os.environ.get("UEFN_KIT_TEMPLATE") or os.path.join(os.path.expanduser("~"), ".config", "opencode", "kit-template"), "Claude", "hooks")
     if d not in sys.path:
         sys.path.insert(0, d)
     import verse_check
@@ -636,7 +636,7 @@ def stations(root, st, lab):
     over, near = [r for r in pf["rows"] if r["state"] == "over"], [r for r in pf["rows"] if r["state"] == "near"]
     if not pf["rows"]:
         perf_item = _item("b-perf", pft, "todo", "ed", "Not measured yet." if not pf["exists"] else "PERFORMANCE.md has no measurement (the play session was missing).",
-                          "Start a play session in UEFN, then run /performance in Claude Code: the profiler compares the product with its budget and the result shows here after Run all checks.")
+                          "Start a play session in UEFN, then run /performance in OpenCode: the profiler compares the product with its budget and the result shows here after Run all checks.")
     elif over:
         perf_item = _item("b-perf", pft, "warn", "ed", "%s: %d metric(s) over the budget: %s." % (pf["at"] or "measured", len(over), _short(["%s %s (budget %s)" % (r["metric"], r["value"], r["budget"]) for r in over], 3)),
                           "Fix the worst area (%s), then measure again with /performance." % (over[0]["area"] or "see PERFORMANCE.md"))

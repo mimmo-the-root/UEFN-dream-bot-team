@@ -8,7 +8,7 @@ def ok(c, m):
     if not c:
         fails += 1; print("FAIL", m)
 def rd(p): return open(p, encoding="utf-8").read().replace("\r\n", "\n")
-cm = rd(os.path.join(T, "CLAUDE.md"))
+cm = rd(os.path.join(T, "AGENTS.md"))
 links = set(re.findall(r"Claude/reference/rules/([\w-]+\.md)", cm))
 ok("hard-rules.md" in links, "map links the hard-rules file")
 linked = ""
@@ -25,7 +25,7 @@ RULES = {  # old hard rule -> a distinctive phrase that must survive in map or l
     "skill-harness": ["skill-reflector"], "ui-harvest": ["ui-screenshots-pending"],
     "console-fallback": ["8765/whoami"], "technique-skills": ["skills_lib.py techniques"],
     "brain-before-asking": ["wiki/hot.md"], "delivery-standard": ["P<phase>-R<n>"],
-    "first-choices": ["AskUserQuestion"], "island-code": [".island-code"],
+    "first-choices": ["question tool"], "island-code": [".island-code"],
     "docs-format": ["docs_lint.py"], "cost-discipline": ["S = compliance-reviewer only"],
     "token-discipline": ["Identical calls batching", "never read ROADMAP.md"],
     "learning-first": ["learn_gate.py"], "relay": ["relay_plan.py"],
@@ -42,6 +42,6 @@ for name in ["mcp-reconnect", "team-roles", "debug-flags", "relay", "island-code
 body = re.sub(r"<!--.*?-->", "", cm, flags=re.S)
 lines = len([l for l in body.splitlines() if l.strip()])
 ok(lines <= 60, "map is short (%d content lines)" % lines)
-base = json.load(open(os.path.join(root, "tests", "token-budget.json")))["project CLAUDE.md"]
+base = json.load(open(os.path.join(root, "tests", "token-budget.json")))["project AGENTS.md"]
 ok(len(cm) <= base * 0.70, "fixed context fell >= 30%%: %d chars vs baseline %d" % (len(cm), base))
 print("%d FAIL" % fails if fails else "ok map not manual (%d lines, %d chars, baseline %d)" % (lines, len(cm), base)); sys.exit(1 if fails else 0)

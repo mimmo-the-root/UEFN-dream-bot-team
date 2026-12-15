@@ -1,4 +1,4 @@
-<!-- Full text of base rule 4. The short version is in ~/.claude/CLAUDE.md; this file is installed to ~/.claude/kit-rules/ by update-my-profile.cmd. -->
+<!-- Full text of base rule 4. The short version is in ~/.config/opencode/AGENTS.md; this file is installed to ~/.config/opencode/kit-rules/ by update-my-profile.cmd. -->
 
 ## 4. Performance, FPS, and deprecated APIs
 

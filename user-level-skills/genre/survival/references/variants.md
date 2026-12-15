@@ -16,7 +16,7 @@ any pattern: the variant starts empty and gets populated map by map (map names a
 
 ## Note on official Epic tags
 
-Once `~/.claude/skills/genre/fortnite-tags-known.json` has enough real, confirmed
+Once `~/.config/opencode/skills/genre/fortnite-tags-known.json` has enough real, confirmed
 entries (captured via `/islands/{code}` on known islands), it should be
 checked whether the Epic tags already offer a finer or different
 classification than these variants — if so, the variants should be

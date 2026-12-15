@@ -45,7 +45,7 @@ def scan(pattern):
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
     pattern = argv[0] if argv else os.environ.get("CLAUDE_TRANSCRIPTS_GLOB") or os.path.join(
-        os.path.expanduser("~"), ".claude", "projects", "*", "*.jsonl")
+        os.path.expanduser("~"), ".config", "opencode", "projects", "*", "*.jsonl")
     files, with_read, with_create, totals = scan(pattern)
     print("files scanned", files)
     print("files with cache_read>0", with_read)

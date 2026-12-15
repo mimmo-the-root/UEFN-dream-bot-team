@@ -4,14 +4,14 @@ Updates, the doctor, and the problems people meet most.
 
 ## Keep the kit up to date
 
-Every time you start `claude` in a project, the kit compares that project's files with the copy in `~/.claude/kit-template/` and updates what is old or missing. The previous version of a replaced file is saved in `Claude/logs/kit-backup/`. Your own data is never touched: `Claude/docs/`, `Claude/logs/` and your `CLAUDE.md` outside the kit blocks.
+Every time you start `claude` in a project, the kit compares that project's files with the copy in `~/.config/opencode/kit-template/` and updates what is old or missing. The previous version of a replaced file is saved in `Claude/logs/kit-backup/`. Your own data is never touched: `Claude/docs/`, `Claude/logs/` and your `AGENTS.md` outside the kit blocks.
 
 > **Note** Kits older than v1.108.3 do not update themselves: run `/kit-update --fetch` once (see [Installing](ch:install)).
 
-The copy in `~/.claude/` updates itself too: at most once every 6 hours the session start checks GitHub in the background and, if a newer release exists, downloads it without slowing the session. The project then updates at its next session start. The update downloads the release file `kit.zip`; GitHub counts those downloads, which is how the author knows roughly how many machines take each version (nothing is sent from your computer). The check logs one line in `~/.claude/kit-auto-update.log`. To switch it off, create an empty file `~/.claude/kit-auto-update.off`. Both the project hook and the global hook start the check. The very first time, run `/kit-update --fetch` (or `update-my-profile.cmd`) once, so that the new files are in place.
+The copy in `~/.config/opencode/` updates itself too: at most once every 6 hours the session start checks GitHub in the background and, if a newer release exists, downloads it without slowing the session. The project then updates at its next session start. The update downloads the release file `kit.zip`; GitHub counts those downloads, which is how the author knows roughly how many machines take each version (nothing is sent from your computer). The check logs one line in `~/.config/opencode/kit-auto-update.log`. To switch it off, create an empty file `~/.config/opencode/kit-auto-update.off`. Both the project hook and the global hook start the check. The very first time, run `/kit-update --fetch` (or `update-my-profile.cmd`) once, so that the new files are in place.
 
 - `/kit-update` updates the current project now.
-- `/kit-update --fetch` first downloads the latest release from GitHub into `~/.claude/kit-template/`, then updates the project.
+- `/kit-update --fetch` first downloads the latest release from GitHub into `~/.config/opencode/kit-template/`, then updates the project.
 - After an update, **open a new session** (rules, agents and hooks are read at the start) and reload the console page.
 - At the first start after an update the kit tells you what changed, in numbers: for example "Updated to v1.119.0. Got 8 features, 4 fixes and 1 other change", counted over every release since the one you had, with up to three highlights. The numbers come from the release notes (`CHANGELOG.md`); a note that starts with `[feature]`, `[fix]` or `[other]` is counted as that kind, others are sorted by their wording.
 
@@ -72,7 +72,7 @@ python3 Claude/hooks/agent-console-server.py
 
 ## The console is quiet while agents work
 
-Nothing shows until an agent actually runs. If agents run and the page stays empty, check that the project's `.claude/settings.json` still has the kit's hooks, which `/kit-doctor` does for you. After a Claude Code update that renames its internal dispatch tool, the console goes quiet the same way until the hooks are updated by a kit update.
+Nothing shows until an agent actually runs. If agents run and the page stays empty, check that the project's `opencode.json` still has the kit's hooks, which `/kit-doctor` does for you. After a OpenCode update that renames its internal dispatch tool, the console goes quiet the same way until the hooks are updated by a kit update.
 
 ## The round starts with 0 participants after I changed references
 
@@ -82,7 +82,7 @@ A reference (device to device, widget, asset) or a list of references was set th
 
 The UEFN server listens on `http://127.0.0.1:8000/mcp` by default.
 
-**The kit gets it back by itself (v1.124.54).** When an MCP call fails because the server is gone, the session waits up to 8 minutes for UEFN to answer again, then goes on; if Claude Code's own connection stays closed, it calls the tools through `python Claude/hooks/uefn_mcp.py call`, a new connection every time. A session that tries to end its turn waiting for you because of the MCP is sent back to work (`uefn_mcp.py wait`, then the tasks that do not need the editor). What happened is in `Claude/logs/mcp-reconnect.log`. `python Claude/hooks/uefn_mcp.py status` tells you at once whether the server answers.
+**The kit gets it back by itself (v1.124.54).** When an MCP call fails because the server is gone, the session waits up to 8 minutes for UEFN to answer again, then goes on; if OpenCode's own connection stays closed, it calls the tools through `python Claude/hooks/uefn_mcp.py call`, a new connection every time. A session that tries to end its turn waiting for you because of the MCP is sent back to work (`uefn_mcp.py wait`, then the tasks that do not need the editor). What happened is in `Claude/logs/mcp-reconnect.log`. `python Claude/hooks/uefn_mcp.py status` tells you at once whether the server answers.
 
 If it stays down, go in this order:
 
@@ -91,9 +91,9 @@ If it stays down, go in this order:
 3. **It listens but does not answer?** Run `npx @modelcontextprotocol/inspector` and connect to `http://127.0.0.1:8000/mcp` with the Streamable HTTP transport. If the tools are listed, the server is fine and the problem is on the Claude side: restart the session.
 4. **Restart the server by hand** from the editor console: `ModelContextProtocol.StartServer`, optionally with a port, such as `ModelContextProtocol.StartServer 8000`.
 
-## There are two files called settings.json
+## There are two files called opencode.json
 
-They are different and must never be merged by hand. `~/.claude/settings.json` is yours: Claude Code's own preferences. `<project>/.claude/settings.json` belongs to that project: the kit's hooks and permissions. Claude Code reads both and combines them. The full table is in [Full installation](ch:install#two-files-called-settings-json).
+They are different and must never be merged by hand. `~/.config/opencode/opencode.json` is yours: OpenCode's own preferences and the global plugin registration. `<project>/opencode.json` belongs to that project: the kit's permissions, MCP server and DeepSeek default. OpenCode reads both and combines them. The full table is in [Full installation](ch:install#two-configuration-files-called-opencode-json). The automation hooks live in `.opencode/plugins/dream-team/`.
 
 ## The Knowledge page of a Fab product looks old, or has no Checklist tab
 The console you see was started before the last update. Run `update-my-profile.cmd`, then start the console again with `fab_lab.py console <project> --foreground`: it now replaces an older console of the same product by itself. Press Ctrl+F5 in the browser.

@@ -5,12 +5,12 @@ Runs at every fresh Claude session (SessionStart hook, via kit-sync.ps1/.sh). Do
 all silent and safe when there is nothing to do:
 
 1. KIT UPDATE  - compares this project's kit files with the reference copy kept in your user
-   profile (~/.claude/kit-template, copied there once at install). Files that are missing or
+   profile (~/.config/opencode/kit-template, copied there once at install). Files that are missing or
    older are replaced automatically; the previous version of a replaced file is saved under
    Claude/logs/kit-backup/<timestamp>/. settings.json is only ever ADDED to (new hooks), never
-   rewritten, and CLAUDE.md only changes inside <!-- KIT:BEGIN x --> ... <!-- KIT:END x --> blocks.
+   rewritten, and AGENTS.md only changes inside <!-- KIT:BEGIN x --> ... <!-- KIT:END x --> blocks.
 2. GENRE INIT  - creates the genre skill folders for the genre in Claude/docs/.genre (no manual init).
-3. COMMUNITY INBOX - packs dropped into ~/.claude/skills/genre/<slug>/local/incoming/*.json are
+3. COMMUNITY INBOX - packs dropped into ~/.config/opencode/skills/genre/<slug>/local/incoming/*.json are
    validated and turned into ONE proposal each (approve on the Knowledge page); files are then moved
    to incoming/done/. Nothing changes in your skill until you approve.
 4. Prints the hook JSON, including the "kit updated - restart the session" message when files changed.
@@ -20,7 +20,7 @@ CLEAN git tree on an exact tag. The source is --kit-repo / UEFN_KIT_REPO, or the
 the tag is printed. A dirty or untagged source exits 2 before any copy. The ordinary session hook keeps working with an
 installed profile copy (no git checkout), so existing projects are not blocked.
 
-Files that cannot be deleted are parked in _to_delete/. Never touches: Claude/docs, Claude/logs (except backups), your settings.json permissions, your CLAUDE.md
+Files that cannot be deleted are parked in _to_delete/. Never touches: Claude/docs, Claude/logs (except backups), your settings.json permissions, your AGENTS.md
 outside KIT blocks. Best effort: any failure is swallowed so a session can always start.
 """
 import hashlib, contextlib, io
@@ -33,11 +33,11 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MANAGED = ("Claude/hooks/", "Claude/reference/", "Claude/SETUP-INSTRUCTIONS.md", "Claude/KIT-VERSION", "Claude/community/", "Claude/community-revoked.json", "Claude/relay/RELAY-README.md", ".claude/commands/kit-update.md", ".claude/commands/kit-doctor.md", ".claude/commands/riavvia-server.md", ".claude/commands/restore-point.md", ".claude/commands/verse-map.md", ".claude/commands/learn-map.md", ".claude/commands/learn-slice.md", ".claude/commands/verse-check.md", ".claude/commands/verse-test.md", ".claude/commands/text-scan.md", ".claude/commands/handoff.md", ".claude/commands/ui-kit-check.md", ".claude/commands/mcp-snapshot.md", ".claude/commands/devlog.md", ".claude/commands/jam-check.md", ".claude/commands/concept-card.md", ".claude/commands/editor-changes.md", ".claude/commands/pieces.md", ".claude/commands/release-run.md")
+MANAGED = ("Claude/hooks/", "Claude/reference/", "Claude/SETUP-INSTRUCTIONS.md", "Claude/KIT-VERSION", "Claude/community/", "Claude/community-revoked.json", "Claude/relay/RELAY-README.md", ".opencode/plugins/dream-team/", ".opencode/commands/kit-update.md", ".opencode/commands/kit-doctor.md", ".opencode/commands/riavvia-server.md", ".opencode/commands/restore-point.md", ".opencode/commands/verse-map.md", ".opencode/commands/learn-map.md", ".opencode/commands/learn-slice.md", ".opencode/commands/verse-check.md", ".opencode/commands/verse-test.md", ".opencode/commands/text-scan.md", ".opencode/commands/handoff.md", ".opencode/commands/ui-kit-check.md", ".opencode/commands/mcp-snapshot.md", ".opencode/commands/devlog.md", ".opencode/commands/jam-check.md", ".opencode/commands/concept-card.md", ".opencode/commands/editor-changes.md", ".opencode/commands/pieces.md", ".opencode/commands/release-run.md")
 
 # v1.124.70: the kit acts only on UEFN projects: a .uefnproject file in the folder or its parent,
 # or the explicit marker written by the kit installer. A foreign folder that merely has Claude/hooks
-# and CLAUDE.md is left byte for byte alone.
+# and AGENTS.md is left byte for byte alone.
 def is_uefn_project(folder):
     """True when `folder` is a UEFN project root or its Content folder: a .uefnproject
     file sits in the folder itself or in its parent."""
@@ -64,25 +64,25 @@ def has_marker(folder):
 def eligible_for_sync(folder):
     """The kit acts only on UEFN projects: a .uefnproject file in the folder or its parent,
     or the explicit marker written by the kit installer. A foreign folder that merely has
-    Claude/hooks and CLAUDE.md is left byte for byte alone."""
+    Claude/hooks and AGENTS.md is left byte for byte alone."""
     return is_uefn_project(folder) or has_marker(folder)
 CREATE_ONLY = ("Claude/docs-template/", "Claude/relay/")   # v1.123.8: the mailbox folders (inbox, running, done, outbox) exist in every updated project, so /relay can start and the Fix button has somewhere to write
 SKIP_PARTS = ("__pycache__",)
 FAILED = []
-# v1.124.19 lean profile: rules that were plain text in older CLAUDE.md files and are now KIT blocks. The old copy is
+# v1.124.19 lean profile: rules that were plain text in older AGENTS.md files and are now KIT blocks. The old copy is
 # replaced only when it is found intact; an edited copy (marker still present) is left alone instead of adding a duplicate.
 MIGRATE = {
     "skill-harness": (r"^- \*\*Skill Harness — the genre skill learns.*?(?=^- \*\*|^<!-- KIT|\Z)", None),
     "ui-harvest": (r"^- \*\*UI reference harvest \(automatic, every session, independent.*?explicit \"analyze this\" request required\.\n", "UI reference harvest"),
     "console-fallback": (r"^- \*\*Agent Console \(if `Claude/hooks/agent-console\.html` exists.*?Never ask permission first — just do it and say so\.\n", "agent-console-server"),
     "mcp-reconnect": (r"^If the MCP connection drops \(refused, closed, the unreal-mcp tools fail or disappear\).*?'<json>'`\.\n", "uefn_mcp.py wait"),   # v1.124.54: the plain copy added by hand on 15 Nov
-    "team-roles": (r"^- \*\*Plan-first \(rule 13 in `~/\.claude/CLAUDE\.md`\): no code without a tracked task\.\*\*.*?that level\.\n", "intent-reviewer"),
+    "team-roles": (r"^- \*\*Plan-first \(rule 13 in `~/\.config/opencode/AGENTS\.md`\): no code without a tracked task\.\*\*.*?that level\.\n", "intent-reviewer"),
 }
 BLOCK_RE = re.compile(r"<!-- KIT:BEGIN ([\w-]+) -->.*?<!-- KIT:END \1 -->", re.S)
 
 
 def template_dir():
-    return os.environ.get("UEFN_KIT_TEMPLATE") or os.path.join(os.path.expanduser("~"), ".claude", "kit-template")
+    return os.environ.get("UEFN_KIT_TEMPLATE") or os.path.join(os.path.expanduser("~"), ".config", "opencode", "kit-template")
 
 
 def _git(repo, *args):
@@ -215,36 +215,30 @@ def _cmd_key(cmd):
 
 
 def merge_settings(project, tpl):
-    """Additive merge: add hook entries whose script the project does not reference yet."""
-    tp = os.path.join(tpl, ".claude", "settings.json")
-    pp = os.path.join(project, ".claude", "settings.json")
+    """OpenCode config merge: add the MCP server entry / plugin declaration when the project
+    opencode.json is missing them. Permissions and model choices the owner edited are kept."""
+    tp = os.path.join(tpl, "opencode.json")
+    pp = os.path.join(project, "opencode.json")
     if not os.path.isfile(tp):
         return []
-    with open(tp, encoding="utf-8") as f:
-        tset = json.load(f)
-    if os.path.isfile(pp):
-        with open(pp, encoding="utf-8") as f:
-            pset = json.load(f)
-    else:
-        pset = {"hooks": {}}
+    try:
+        with open(tp, encoding="utf-8") as f:
+            tset = json.load(f)
+        if os.path.isfile(pp):
+            with open(pp, encoding="utf-8") as f:
+                pset = json.load(f)
+        else:
+            pset = json.loads(json.dumps(tset))
+    except (OSError, ValueError):
+        return []
     added = []
-    phooks = pset.setdefault("hooks", {})
-    for event, entries in (tset.get("hooks") or {}).items():
-        have = {_cmd_key(h.get("command")) for e in phooks.get(event, []) for h in e.get("hooks", [])}
-        for e in entries:
-            keys = {_cmd_key(h.get("command")) for h in e.get("hooks", [])}
-            if keys and keys <= have:
-                continue
-            missing = [h for h in e.get("hooks", []) if _cmd_key(h.get("command")) not in have]
-            if not missing:
-                continue
-            ne = dict(e)
-            ne["hooks"] = missing
-            phooks.setdefault(event, []).append(ne)
-            added.append("%s:%s" % (event, ",".join(sorted(keys))))
-            have |= keys
+    tmcp = ((tset.get("mcp") or {}).get("servers") or {})
+    pmcp = pset.setdefault("mcp", {}).setdefault("servers", {})
+    for name, cfg in tmcp.items():
+        if name not in pmcp:
+            pmcp[name] = cfg
+            added.append("mcp." + name)
     if added:
-        os.makedirs(os.path.dirname(pp), exist_ok=True)
         with open(pp, "w", encoding="utf-8", newline="\n") as f:
             json.dump(pset, f, indent=2, ensure_ascii=False)
             f.write("\n")
@@ -256,46 +250,32 @@ REMINDER_OLD_PREFIX = "echo Reminder:"
 
 
 def repair_settings(project):
-    """Replace the old / broken unquoted 'echo Reminder: ...' Stop hooks (parentheses broke bash) by the fixed
-    one, and drop duplicates. Only touches commands that start with that exact echo."""
-    pp = os.path.join(project, ".claude", "settings.json")
+    """OpenCode projects keep their automation in .opencode/plugins/dream-team.  Make sure that
+    plugin bridge exists; an old project migrated from Claude Code also gets its leftover
+    .claude/settings.json hook syntax removed from opencode.json if one was created by mistake."""
+    pp = os.path.join(project, "opencode.json")
     if not os.path.isfile(pp):
         return []
-    with open(pp, encoding="utf-8") as f:
-        d = json.load(f)
-    changed, seen = 0, False
-    for ev in (d.get("hooks") or {}).values():
-        for e in ev:
-            keep = []
-            for h in e.get("hooks", []):
-                c = h.get("command", "")
-                if re.match(r"^echo\s+[\"']?Reminder:", c):
-                    if seen:
-                        changed += 1
-                        continue
-                    seen = True
-                    if c != REMINDER_NEW:
-                        h["command"] = REMINDER_NEW
-                        changed += 1
-                keep.append(h)
-            e["hooks"] = keep
-    notes = ["settings.json: reminder hook repaired"] if changed else []
-    # the console hook must also fire when a session is RESUMED (after a reboot the app resumes the old session)
-    for e in (d.get("hooks") or {}).get("SessionStart", []):
-        if e.get("matcher") == "startup" and any("session-start-reminder" in h.get("command", "") for h in e.get("hooks", [])):
-            e["matcher"] = "startup|resume"
-            changed += 1
-            notes.append("settings.json: console hook now also runs when a session is resumed")
-    if changed:
+    try:
+        with open(pp, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return []
+    notes = []
+    if isinstance(d.get("hooks"), dict):
+        d.pop("hooks", None)
+        notes.append("opencode.json: removed legacy Claude hooks block (automation lives in .opencode/plugins/dream-team)")
         with open(pp, "w", encoding="utf-8", newline="\n") as f:
             json.dump(d, f, indent=2, ensure_ascii=False)
             f.write("\n")
+    if not os.path.isfile(os.path.join(project, ".opencode", "plugins", "dream-team", "index.ts")):
+        notes.append("opencode.json: plugin .opencode/plugins/dream-team is missing; run /kit-update")
     return notes
 
 
 def merge_claude_md(project, tpl):
-    tp = os.path.join(tpl, "CLAUDE.md")
-    pp = os.path.join(project, "CLAUDE.md")
+    tp = os.path.join(tpl, "AGENTS.md")
+    pp = os.path.join(project, "AGENTS.md")
     if not (os.path.isfile(tp) and os.path.isfile(pp)):
         return []
     with open(tp, encoding="utf-8") as f:
@@ -761,7 +741,7 @@ def _run(project, out):
             except Exception:
                 pass
             if not genre and has_content:
-                out["notes"].append("GENRE (MANDATORY, do it now before answering the owner's first message, never ask): Claude/docs/.genre is empty (Epic's data may be missing: no island code, unpublished map or API error 403). Work the genre out YOURSELF from the project: its Verse files, SPEC.md and other documents, the devices in the level. Pick the closest slug in ~/.claude/skills/genre/fortnite-genres-official.json; "
+                out["notes"].append("GENRE (MANDATORY, do it now before answering the owner's first message, never ask): Claude/docs/.genre is empty (Epic's data may be missing: no island code, unpublished map or API error 403). Work the genre out YOURSELF from the project: its Verse files, SPEC.md and other documents, the devices in the level. Pick the closest slug in ~/.config/opencode/skills/genre/fortnite-genres-official.json; "
                                     "The genre is ALWAYS one slug of that list (it is Epic's own Discover category, never a new one, never a mechanic): choose by the STRUCTURE of the game, using each genre's `hint` in that file: players per match, round length, lobby, how a match ends, not by single words in the documents ('last one standing' or 'elimination' do not make a Battle Royale: Battle Royale is a large map with 50-100 players and a long match; short rounds in an arena with a lobby are Party & Mini Games). When the island configuration is readable (max players, rounds, time limit), use it. A new mechanic such as pillars is learned INSIDE its genre: the core loop and mechanics become patterns of that genre. If the owner corrects the genre or the type on the console, that is final; if he tells you in chat that it is wrong, run `python Claude/hooks/skills_lib.py confirm-genre <right> --variant <type> --project .` (moves the lessons still waiting for approval). Do NOT write .genre or create the genre skill yourself: run `python Claude/hooks/skills_lib.py propose-genre <slug> --variant <map-type> --why \"<the facts that decided it: players, rounds, lobby, key mechanic>\" --project .` (the map type is a short free name for what this map is, e.g. pillars, red-vs-blue, checkpoint-race; reuse a type already known in that genre when it fits). It writes only a PROPOSAL: the owner confirms genre and type on the console (Knowledge page), and until then nothing is written to the genre skills (`skills_lib.py` tells you GENRE NOT CONFIRMED: lessons are held and the blueprint stays in Claude/docs/map/profile.json; both are saved by themselves when the owner confirms on the console, nothing for you to retry). IP RULE: if the documents (INDEX/SPEC/README/design notes) say the map is a version of the same base game dressed for an IP or franchise, the map TYPE is that IP as a short kebab-case name (the same base game with a different IP = the same genre, a different type); a map with no IP, or the shared base itself, is type `base`. Take it from the documents, never ask the owner in chat; he confirms it on the console. The blueprint of an IP variant records only what DIFFERS from the base (custom devices, rules, numbers) and points to the base blueprint for the rest. Then learn the core loop and the basic mechanics of this map (learn-map.md: the Verse files, the documents including planned design, the devices) so the next session starts from it.")
             if genre and genre != "epic-template" and (has_map or no_code or any(True for _ in verse_map.verse_files(project))):
                 try:
@@ -784,11 +764,11 @@ def _run(project, out):
             code_txt = "no Verse files" if not nverse else "only %d Verse file(s), too few for a map: READ THEM COMPLETELY yourself (Read tool) before the documents" % nverse
             if no_code and (pend_docs or dev_todo or prof_todo):
                 out["notes"].append("LEARN (MANDATORY, before answering the owner's first message whatever it is; never ask, never offer it as optional, never skip it because the message was about something else): this map has no Verse code map (%s). Learn from %d project document(s) not read yet%s and from the devices in the level. "
-                                    "Follow `.claude/commands/learn-slice.md` steps 1, 2, 6 and 7 (skip 3-5): documents first (`verse_map.py docs`, compared with the level and the device map; apply corrections with `docpatch`, record a decision for every document), "
+                                    "Follow `.opencode/commands/learn-slice.md` steps 1, 2, 6 and 7 (skip 3-5): documents first (`verse_map.py docs`, compared with the level and the device map; apply corrections with `docpatch`, record a decision for every document), "
                                     "then read the wiring and settings of the devices through the MCP and write `Claude/docs/map/DEVICES.md` with the `WIRING-READ:`/`SETTINGS-READ:`/`ISLAND-CONFIG-READ:` lines (the island configuration too: max players, teams, rounds, time limit, spawn mode). Then write the MAP BLUEPRINT (learn-map step 8): what this map is made of, its game loop, devices, rules and build order, so the genre skill knows how to build such a map. Queue generalized patterns with `skills_lib.py propose --section` (devices, architecture, run-loop, ...), "
                                     "never ask. If the session stops early, unmarked work restarts at the next session start (`Claude/docs/map/PROGRESS.md`)." % (code_txt, pend_docs, " (first pass)" if dp[0] else ""))
             if (pend or pend_docs or prof_todo) and not no_code:
-                out["notes"].append("LEARN (MANDATORY, before answering the owner's first message whatever it is; never ask, never offer it as optional, never skip it because the message was about something else): %d Verse file(s) (complete source) and %d project document(s) not learned yet%s. Follow `.claude/commands/learn-map.md` (planner-docs step 4b): "
+                out["notes"].append("LEARN (MANDATORY, before answering the owner's first message whatever it is; never ask, never offer it as optional, never skip it because the message was about something else): %d Verse file(s) (complete source) and %d project document(s) not learned yet%s. Follow `.opencode/commands/learn-map.md` (planner-docs step 4b): "
                                     "If the session stops early, nothing is needed: unmarked work is read again at the next start (`Claude/docs/map/PROGRESS.md` lists what is missing). "
                                     "code first (`verse_map.py learn`, complete sources), then documents (`verse_map.py docs`) compared with the code, then the devices in the level read through the MCP, then the MAP BLUEPRINT (learn-map step 8: what the map is made of, game loop, devices, rules, build order); queue proposals for the owner's approval, report discrepancies, never edit documents."
                                     % (pend, pend_docs, " (first pass: whole map and all documentation)" if lr[0] else ""))
@@ -826,9 +806,9 @@ def _log_run(project, r, emitted, announce):
 def auto_update_check():
     """v1.108.3: at most once every 6 hours, start a detached background check of the newest GitHub release
     (kit_fetch.py --auto). Never delays or fails a session; the new kit reaches this project at the NEXT session start.
-    Off: UEFN_KIT_AUTOUPDATE=0 or an empty ~/.claude/kit-auto-update.off. The global hook does the same (shared stamp)."""
+    Off: UEFN_KIT_AUTOUPDATE=0 or an empty ~/.config/opencode/kit-auto-update.off. The global hook does the same (shared stamp)."""
     import subprocess
-    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
+    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".config", "opencode")
     fetch = os.path.join(HERE, "kit_fetch.py")
     stamp = os.path.join(home, "kit-update-check.stamp")
     if os.environ.get("UEFN_KIT_AUTOUPDATE") == "0" or os.path.exists(os.path.join(home, "kit-auto-update.off")) or not os.path.isfile(fetch):
@@ -851,7 +831,7 @@ def auto_update_check():
 
 def headless():
     """A one-shot run (claude -p: pieces, tests, scripts) must do only its prompt: no session-start chores.
-    UEFN_KIT_HEADLESS=1 is set by pieces.py and the kit's test scripts; Claude Code marks -p runs as sdk-*."""
+    UEFN_KIT_HEADLESS=1 is set by pieces.py and the kit's test scripts; OpenCode marks -p runs as sdk-*."""
     return os.environ.get("UEFN_KIT_HEADLESS") == "1" or os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk")
 
 
@@ -867,7 +847,7 @@ def main(argv=None):
     project = os.environ.get("CLAUDE_PROJECT_DIR") or (args[0] if args else os.getcwd())
     # v1.124.70: the kit acts only on UEFN projects: a .uefnproject file in the folder or its parent,
     # or the explicit marker written by the kit installer. A foreign folder that merely has Claude/hooks
-    # and CLAUDE.md is left byte for byte alone.
+    # and AGENTS.md is left byte for byte alone.
     if not eligible_for_sync(project):
         print("kit-sync: refusing to sync a folder that is not a UEFN project and has no kit marker: %s" % project, file=sys.stderr)
         return 1
@@ -886,7 +866,7 @@ def main(argv=None):
             os.environ["UEFN_KIT_TEMPLATE"] = src
     try:
         # Hooks must print ONE JSON object and nothing else: anything a helper prints (e.g. "map built: ...")
-        # would make Claude Code ignore the whole message, so all helper output is captured here.
+        # would make OpenCode ignore the whole message, so all helper output is captured here.
         with contextlib.redirect_stdout(io.StringIO()):
             r = run(project)
     except Exception:
@@ -914,7 +894,7 @@ def main(argv=None):
         if r["settings"]:
             parts.append("%d hook setting%s" % (len(r["settings"]), "" if len(r["settings"]) == 1 else "s"))
         if r["claude_md"]:
-            parts.append("CLAUDE.md block%s: %s" % ("" if len(r["claude_md"]) == 1 else "s", ", ".join(r["claude_md"])))
+            parts.append("AGENTS.md block%s: %s" % ("" if len(r["claude_md"]) == 1 else "s", ", ".join(r["claude_md"])))
         project = os.environ.get("CLAUDE_PROJECT_DIR") or (sys.argv[1] if len(sys.argv) > 1 else os.getcwd())
         marker = os.path.join(project, "Claude", "logs", ".kit-sync-reported")
         recent = False
@@ -931,7 +911,7 @@ def main(argv=None):
         else:
             frm = ("from v%s " % r.get("from")) if r.get("from") else "from an old kit "
             news = whats_new(project, r.get("from"), r.get("version"))
-            msgs.append("✅ KIT UPDATED %sto v%s. %s(%s.) Restart Claude Code (close and reopen) so the new files are read. "
+            msgs.append("✅ KIT UPDATED %sto v%s. %s(%s.) Restart OpenCode (close and reopen) so the new files are read. "
                         "Old versions are saved in Claude/logs/kit-backup/." % (frm, r["version"] or "?", (news + " ") if news else "", "; ".join(parts)))
     msgs += r["notes"]
     announce = bool(changed) or any("post-update check done" in n for n in r["notes"])
@@ -942,9 +922,9 @@ def main(argv=None):
         if announce:
             # The UI may not show a hook's systemMessage: also ask the model to say it in its first reply.
             ctx += (" ACTION (kit): in your FIRST reply tell the owner, in one short line, what the kit just did above"
-                    " (version, the \"Got N features, N fixes and N other changes\" counts if present, and that Claude Code must be closed and reopened once if it says so). Say it once only."
+                    " (version, the \"Got N features, N fixes and N other changes\" counts if present, and that OpenCode must be closed and reopened once if it says so). Say it once only."
                     " If a LEARN line is present, do not ask permission: after that line, run the learning at once"
-                    " (`.claude/commands/learn-slice.md` steps); it only queues proposals, nothing changes without the owner's approval.")
+                    " (`.opencode/commands/learn-slice.md` steps); it only queues proposals, nothing changes without the owner's approval.")
         print(json.dumps({"systemMessage": text,
                           "hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": ctx}}))
     return 0

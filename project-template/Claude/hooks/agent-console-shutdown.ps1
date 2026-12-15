@@ -47,12 +47,6 @@ try {
         $_.CommandLine -notmatch '--type=' })
     foreach ($s in $sessions) { Log "session pid=$($s.ProcessId) name=$($s.Name) path=$($s.ExecutablePath)" }
 
-    if ($sessions.Count -le 1) {
-        Stop-Matching "router-guardian" ($all | Where-Object { $_.CommandLine -match 'dream_router\.py' -and $_.CommandLine -match 'supervise' })
-        Stop-Matching "router" ($all | Where-Object { $_.CommandLine -match 'dream_router\.py' -and $_.CommandLine -notmatch 'supervise' })
-    } else {
-        Log "router left running: $($sessions.Count) CLI sessions"
-    }
     Log "hook finished"
 } catch {
     if ($debug) { Add-Content -LiteralPath (Join-Path $logs "shutdown.log") -Value "error: $($_.Exception.Message)" }

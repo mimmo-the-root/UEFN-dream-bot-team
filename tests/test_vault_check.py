@@ -19,7 +19,7 @@ try:
     assert "1 broken link" in o and "missing-one" in o, o
     o = run("stats")
     assert "with a Verse implementation section: 1" in o and "missing created/sources fields: 1" in o, o
-    w("CLAUDE.md", "## Role\nr\n## Workflow: Query\nq1\n```\n## not a heading\n```\n### Sub\ns\n## Other\no\n")
+    w("AGENTS.md", "## Role\nr\n## Workflow: Query\nq1\n```\n## not a heading\n```\n### Sub\ns\n## Other\no\n")
     o = run("sections")
     assert "Workflow: Query" in o and "not a heading" not in o, o
     r = subprocess.run([sys.executable, S, "section", "Workflow: Query", "--vault", d], capture_output=True, text=True).stdout

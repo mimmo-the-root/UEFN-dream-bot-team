@@ -6,16 +6,16 @@ free models then take minutes per answer). So a big task is cut into small piece
 session that reads only its brief and the notes of the pieces before it.
 
 A piece that fails was too big: it goes back to the orchestrator and is cut again into 2-6 smaller pieces (up to 3 levels).
-A piece that still fails at the smallest size is tried on other free models, one after the other (at least 10 when the
-router offers them: `dream:<provider>/<model>`). Only when every model failed is it SKIPPED, and the run goes on with the
-next pieces, which are told what was skipped. The run never stops on a failure: it completes as many pieces as it can.
+A piece that still fails at the smallest size is tried on the other DeepSeek models configured in UEFN_PIECE_MODELS
+(comma separated provider/model ids; default deepseek/deepseek-chat). Only when every model failed is it SKIPPED, and the
+run goes on with the next pieces, which are told what was skipped. The run never stops on a failure: it completes as many pieces as it can.
 
   python Claude/hooks/pieces.py split T-012 "goal | files | done when" ...
   python Claude/hooks/pieces.py status [T-012]
   python Claude/hooks/pieces.py next T-012              the brief of the next piece (to do it by hand in a fresh session)
   python Claude/hooks/pieces.py done T-012 2.1 --note "what changed, where, what the next piece must know"
   python Claude/hooks/pieces.py fail T-012 2.1 --note "exact error"
-  python Claude/hooks/pieces.py run T-012 [--mode free|auto|plan] [--max 40] [--timeout 900] [--models 12]
+  python Claude/hooks/pieces.py run T-012 [--max 40] [--timeout 900] [--models 12]
 
 Pieces live in Claude/docs/pieces/<task>.json; every try is recorded in the piece (model, result). Standard library only."""
 import json, os, re, subprocess, sys, time, urllib.request
@@ -103,7 +103,7 @@ def brief(d, p):
         lines += notes
     if p["tries"]:
         lines.append("Earlier tries of this piece failed: " + "; ".join(t.get("why", t["result"])[:120] for t in p["tries"][-2:]) + " - do not repeat them.")
-    lines += ["Follow CLAUDE.md (task %s is the active task; do not open new tasks, do not mark it Done)." % d["task"],
+    lines += ["Follow AGENTS.md (task %s is the active task; do not open new tasks, do not mark it Done)." % d["task"],
               "If something is missing, find a way around it inside this piece; never stop to ask.",
               "End with ONE line: `PIECE DONE: <what changed, where, what the next piece must know>` (under 300 characters),",
               "or `PIECE BLOCKED: <the exact reason>` if you cannot finish it."]
@@ -139,44 +139,43 @@ def status_text(d):
 
 
 def session_settings(mode):
-    """Same per-session settings as cod.cmd (dream_router.py session-settings): a forced mode for the piece sessions."""
-    r = os.path.join(os.path.expanduser("~"), ".claude", "hooks", "dream_router.py")
-    if not mode or not os.path.isfile(r):
-        return None
-    try:
-        out = subprocess.run([sys.executable, r, "session-settings", mode], capture_output=True, text=True, timeout=20).stdout.strip()
-        return out if out and os.path.isfile(out) else None
-    except (OSError, subprocess.SubprocessError):
-        return None
+    """Kept for callers from older kits: OpenCode model selection is static (agents + opencode.json)."""
+    return None
 
 
-def router_candidates(n):
-    """Free models the router offers right now, best first, one provider after the other."""
-    try:
-        with urllib.request.urlopen(ROUTER + "/router/candidates?n=%d" % n, timeout=60) as r:
-            return json.loads(r.read().decode("utf-8")).get("models", [])
-    except (OSError, ValueError):
-        return []
+def model_candidates(n):
+    """DeepSeek models to try on a failed piece (env UEFN_PIECE_MODELS, comma separated)."""
+    raw = os.environ.get("UEFN_PIECE_MODELS", "deepseek/deepseek-chat")
+    models = [m.strip() for m in raw.split(",") if m.strip()]
+    return models[:max(1, n)]
 
 
-def _claude(prompt, sf, model, claude, timeout):
-    cmd = [claude, "-p", prompt, "--permission-mode", "acceptEdits"] + (["--settings", sf] if sf else []) + (["--model", "dream:" + model] if model else [])
+# name kept for imports/tests from older kits; patch this function to override the candidate list
+router_candidates = model_candidates
+
+
+def _opencode(prompt, sf, model, cli, timeout):
+    cmd = [cli, "run", "--auto"] + (["--model", model] if model else []) + [prompt]
     try:
         env = dict(os.environ, UEFN_KIT_HEADLESS="1", UEFN_KIT_NO_NUDGE="1")  # a piece does only its brief: no session-start chores
         return cmd, subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout, encoding="utf-8", errors="replace", env=env).stdout or ""
     except subprocess.TimeoutExpired:
         return cmd, "PIECE BLOCKED: no answer in %d s" % timeout
     except OSError as e:
-        return cmd, "PIECE BLOCKED: cannot start claude (%s)" % e
+        return cmd, "PIECE BLOCKED: cannot start opencode (%s)" % e
 
 
-def run(task, mode=None, max_pieces=40, timeout=900, n_models=12, claude="claude", runner=None, models=None):
+# legacy name kept for imports
+_claude = _opencode
+
+
+def run(task, mode=None, max_pieces=40, timeout=900, n_models=12, claude="opencode", runner=None, models=None):
     """Run the pieces until none is left to try. runner(prompt, cmd) -> output and models(n) -> list are replaceable in tests.
     Returns [(piece, result)]: done / split into N / done on <model> / skipped."""
     sf = session_settings(mode)
-    get_models = models or (router_candidates if mode != "plan" else (lambda n: []))
-    call = (lambda prompt, model: (lambda c: (c, runner(prompt, c)))([claude, "-p", prompt] + (["--model", "dream:" + model] if model else []))) if runner \
-        else (lambda prompt, model: _claude(prompt, sf, model, claude, timeout))
+    get_models = models or router_candidates
+    call = (lambda prompt, model: (lambda c: (c, runner(prompt, c)))([claude, "run", "--auto"] + (["--model", model] if model else []) + [prompt])) if runner \
+        else (lambda prompt, model: _opencode(prompt, sf, model, claude, timeout))
     log, started = [], 0
     while started < max_pieces:
         d = load(task)

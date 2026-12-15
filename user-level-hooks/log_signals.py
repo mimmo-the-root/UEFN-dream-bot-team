@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structured signals in the map's logs (v1.109). Lives in your profile (~/.claude/hooks).
+"""Structured signals in the map's logs (v1.109). Lives in your profile (~/.config/opencode/hooks).
 
 The Verse code prints one line per important event:   Print("[SIGNAL] round_end winner=3 seconds=212")
 This script reads log text and answers questions a human would otherwise answer by scrolling:

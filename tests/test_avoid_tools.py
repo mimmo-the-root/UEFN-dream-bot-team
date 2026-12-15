@@ -8,7 +8,7 @@ avoid = [k for k, v in rec.items() if v.get("status") == "avoid"]
 ok(bool(avoid), "at least one recipe is marked avoid")
 ALLOWED = ("user-level-skills/uefn-mcp-lab-guard/", "user-level-skills/mcp-tool-contracts/", "docs/", "CHANGELOG.md", "tests/", "README.md", "project-template/Claude/reference/", "project-template/Claude/hooks/manual/")
 files = []
-for pat in ("user-level-skills/*/SKILL.md", "user-level-skills/*/references/**/*.md", "user-level-agents/*.md", "project-template/.claude/commands/*.md"):
+for pat in ("user-level-skills/*/SKILL.md", "user-level-skills/*/references/**/*.md", "user-level-agents/*.md", "project-template/.opencode/commands/*.md"):
     files += glob.glob(os.path.join(root, pat), recursive=True)
 bad = []
 for f in files:

@@ -13,4 +13,4 @@ A real, complete example of the kit's flow from zero, based on the Epic farm exa
 
 Run it again: `/demo` copies these files to `Claude/docs/demo-chicken-roundup/` (nothing of yours is touched). `/demo --load` puts them in `Claude/docs/` of a NEW EMPTY test project, so the Docs page shows the Idea, Spec and Plan tabs filled and you can follow the steps. It never overwrites an existing file.
 
-Do not load it in your real map. Create a test project first: in UEFN make a new empty project (Fortnite > Create), open Claude Code in its folder and run the kit setup (`/kit-update`). When you want to start the demo again, discard that test project, make a new one and run `/demo --load`.
+Do not load it in your real map. Create a test project first: in UEFN make a new empty project (Fortnite > Create), open OpenCode in its folder and run the kit setup (`/kit-update`). When you want to start the demo again, discard that test project, make a new one and run `/demo --load`.

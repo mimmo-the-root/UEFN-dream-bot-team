@@ -42,7 +42,7 @@ A useful bug report should include:
 * The affected agent, skill, hook, template, or workflow.
 * Relevant error messages or logs.
 * UEFN / Verse version when relevant.
-* Claude Code or other AI tooling version when relevant.
+* OpenCode or other AI tooling version when relevant.
 * Screenshots or examples when useful.
 
 ### Good bug report

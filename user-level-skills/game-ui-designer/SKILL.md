@@ -9,7 +9,7 @@ maturity: partial
 
 > **Reference images are private.** The public kit contains no example screenshots (they would be third-party material). Put your own in `references/examples/<archetype>/` and list them in `manifest.md`; the folder is git-ignored, so they stay on your computer.
 
-Personal, user-level design skill (`~/.claude/skills/game-ui-designer/`) for building UEFN
+Personal, user-level design skill (`~/.config/opencode/skills/game-ui-designer/`) for building UEFN
 in-game UI screens (menus, shops, HUDs — built with UMG/Verse widgets, not literal web pages)
 in a consistent, polished "chunky cartoon game UI" style, learned from real examples the owner
 has collected rather than invented from scratch.
@@ -70,7 +70,7 @@ a stop-and-ask:
    into that project's `Claude/docs/ui-screenshots-pending/`. When `planner-docs` closes that task,
    it files the staged screenshot straight into `references/examples/<archetype>/` and logs it in
    `references/examples/manifest.md` — mechanical bookkeeping, done automatically at task close.
-2. **Per-session catch-up**: every project's `CLAUDE.md` includes a "UI reference harvest" rule
+2. **Per-session catch-up**: every project's `AGENTS.md` includes a "UI reference harvest" rule
    that checks `Claude/docs/ui-screenshots-pending/` on every session start (cheap, always safe)
    and files anything still sitting there that a previous task close didn't have an image for yet
    (owner dropped it in later, or an export happened after the fact).
@@ -125,7 +125,7 @@ Two things stay genuinely manual, by design:
    assume a screen went through a tracked `coder` task. If the owner designs/edits UI screens by
    hand, directly, outside any task — the actual common case for someone hand-authoring UEFN
    widgets rather than asking `coder` to generate them from scratch — none of those fire. For that
-   case, `CLAUDE.md`'s "UI reference harvest" rule hashes every real UI/widget file in the project
+   case, `AGENTS.md`'s "UI reference harvest" rule hashes every real UI/widget file in the project
    on every session start and diffs against `Claude/docs/.ui-code-ingested.json`; anything new or
    changed since last session gets the same "Direct source-code analysis" treatment automatically,
    no task and no explicit request needed. This is the primary feeding path when the owner is the

@@ -7,7 +7,7 @@ import kit_fetch
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
 d = tempfile.mkdtemp()
 try:
-    home = os.path.join(d, "home", ".claude")
+    home = os.path.join(d, "home", ".config", "opencode")
     os.environ["UEFN_HOME"] = home
     # a release zip made from this repo
     buf = io.BytesIO()

@@ -6,8 +6,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "project-template", "Claude", "hooks"))
 import skills_lib as S
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
-os.makedirs(os.path.join(d, ".claude")); os.makedirs(os.path.join(d, "lab", "root_Fab_Barrier_Material"))
-json.dump({os.path.join(d, "root_Fab_Barrier_Material"): {"kind": "fab", "name": "root_Fab_Barrier_Material"}}, open(os.path.join(d, ".claude", "kit-projects.json"), "w"))
+os.makedirs(os.path.join(d, ".config", "opencode")); os.makedirs(os.path.join(d, "lab", "root_Fab_Barrier_Material"))
+json.dump({os.path.join(d, "root_Fab_Barrier_Material"): {"kind": "fab", "name": "root_Fab_Barrier_Material"}}, open(os.path.join(d, ".config", "opencode", "kit-projects.json"), "w"))
 S.init_genre("materials")
 rec = {"name": "barrier test recipe", "parent": "M_Base", "use": "a barrier", "steps": ["do it"], "params": []}
 ok(S.recipe_add("materials", rec, "Barrier Material").get("ok"), "a recipe is saved with the product named in the agent's words")

@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 import mcp_lessons as ML  # noqa: E402
 
 RECIPES = os.path.join(HERE, "..", "..", "..", "user-level-skills", "mcp-tool-contracts", "references", "areas", "recipes.json")
-DEFAULT_RECIPES = [RECIPES, os.path.join(os.path.expanduser("~"), ".claude", "skills", "mcp-tool-contracts", "references", "areas", "recipes.json")]
+DEFAULT_RECIPES = [RECIPES, os.path.join(os.path.expanduser("~"), ".config", "opencode", "skills", "mcp-tool-contracts", "references", "areas", "recipes.json")]
 
 
 def shape(v):
@@ -425,13 +425,13 @@ def ledger_paths(extra=()):
     out = [x for x in extra if x]
     out += [x for x in os.environ.get("UEFN_MCP_LEDGERS", "").split(os.pathsep) if x]
     try:
-        with open(os.path.join(home, ".claude", "kit-projects.json"), encoding="utf-8") as f:
+        with open(os.path.join(home, ".config", "opencode", "kit-projects.json"), encoding="utf-8") as f:
             for path in json.load(f):
                 for sub in ("", "Content"):
                     out.append(os.path.join(path, sub, "Claude", "logs", "explore-ledger.jsonl"))
     except (OSError, ValueError, TypeError):
         pass
-    lab = os.environ.get("UEFN_FAB_LAB_DIR") or os.path.join(home, ".claude", "fab-lab")
+    lab = os.environ.get("UEFN_FAB_LAB_DIR") or os.path.join(home, ".config", "opencode", "fab-lab")
     try:
         for d in os.listdir(lab):
             out.append(os.path.join(lab, d, "Claude", "logs", "explore-ledger.jsonl"))
@@ -447,11 +447,11 @@ def ledger_paths(extra=()):
 
 
 def store_path():
-    return os.environ.get("UEFN_MCP_EVIDENCE") or os.path.join(os.path.expanduser("~"), ".claude", "mcp-evidence.json")
+    return os.environ.get("UEFN_MCP_EVIDENCE") or os.path.join(os.path.expanduser("~"), ".config", "opencode", "mcp-evidence.json")
 
 
 def load_store():
-    """What your work proved, kept in YOUR profile (~/.claude/mcp-evidence.json), so deleting a project from the disk loses nothing:
+    """What your work proved, kept in YOUR profile (~/.config/opencode/mcp-evidence.json), so deleting a project from the disk loses nothing:
     {"proven": {"toolset/tool": ["<call form>", ...]}}. Only the names of the argument fields, never values, paths or project names."""
     try:
         with open(store_path(), encoding="utf-8") as f:

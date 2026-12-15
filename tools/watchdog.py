@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Watchdog for Cod (T-111). Called by a schedule every 5 minutes. It reads FILES only, never the terminal of Cod.
+"""Watchdog for OpenCode (T-111). Called by a schedule every 5 minutes. It reads FILES only, never the terminal of OpenCode.
 
 Looks at: LAB/relay/inbox, LAB/relay/running, LAB/logs/cod-activity.jsonl (written by hooks/cod_activity.py) and the mtime of
 LAB/plan/FEEDBACK-FROM-COD.md.
@@ -13,7 +13,7 @@ Also: counts classifier blocks (last hour) and idle minutes in LAB/logs/watchdog
 line to LAB/plan/PROBLEMS-FROM-COD.md (at most once per hour); writes LAB/plan/STATUS.md (max 15 lines). One plain JSON decision
 line per worker and cycle goes to LAB/logs/watchdog-decisions.jsonl (rolled at 2 MB) for the Architecture page.
 
-Usage: watchdog.py [--lab DIR] [--run-cmd "claude -p {do} --permission-mode acceptEdits"] [--idle-min 10] [--dry-run]
+Usage: watchdog.py [--lab DIR] [--run-cmd "opencode run --auto {do}{loop} {model}"] [--idle-min 10] [--dry-run]
 LAB defaults to $UEFN_LAB, else $CLAUDE_PROJECT_DIR/Claude, else ./Claude. Exit code is always 0 unless the arguments are wrong.
 Stdlib only.
 """
@@ -56,16 +56,16 @@ MAX_REQUEUES = 3      # after this many returns to inbox a package is left alone
 START_GUARD_MIN = 3   # minutes between two starts of Cod (a run that ended must not block the next one for 10 minutes)
 PARK_MIN = 3   # minutes after a Stop event before Cod counts as waiting (owner 2026-11-25: it must not sit idle)
 COD_INTERACTIVE_IDLE_MIN = 5  # T-270: interactive Cod with no tool call for N minutes is idle even if window open
-DEFAULT_OC_CMD = "opencode run {do}"
+DEFAULT_OC_CMD = "opencode run --auto {do}"
 OC_PROMPT = ("You are the relay worker for opencode. Read Claude/relay/OPENCODE-WORKER.md and follow it: run "
              "python Claude/hooks/relay_plan.py --worker opencode, take the next package from Claude/relay/inbox and keep working "
              "until nothing is left for opencode. Never ask the owner; write a DECISION line when unclear.")
 # A headless run is ONE turn: without the loop suffix it did one package and ended, leaving the rest of the queue waiting (analysis T-228, 2026-11-25).
-LOOP_SUFFIX = ("\n\nWhen this package is finished and its result is written, run `python Claude/hooks/relay_plan.py --worker cod`; "
-               "if it names a next package (run_now), take it from Claude/relay/inbox and do it too. Keep going until it says nothing is left for Cod. "
+LOOP_SUFFIX = ("\n\nWhen this package is finished and its result is written, run `python Claude/hooks/relay_plan.py --worker opencode`; "
+               "if it names a next package (run_now), take it from Claude/relay/inbox and do it too. Keep going until it says nothing is left for OpenCode. "
                "Never ask the owner; write a DECISION line when unclear.")
-DEFAULT_RUN_CMD = "claude -p {do}{loop} --permission-mode acceptEdits {model}"   # T-218: {model} becomes --model when routing picked one
-DEFAULT_FREE_CMD = "opencode run {do}{loop} {model}"   # T-213: free route; T-218: with the selected free model when known
+DEFAULT_RUN_CMD = "opencode run --auto {do}{loop} {model}"
+DEFAULT_FREE_CMD = "opencode run --auto {do}{loop} {model}"
 LIMIT_RE = re.compile(r"usage limit reached|rate[ _-]?limit(?:ed| reached| exceeded)?|limit (?:will )?reset|you.ve hit your (?:usage )?limit|out of extra usage|429 too many", re.I)
 LIMIT_FALLBACK_MIN = 30   # DECISION: a limit message with no readable reset time holds paid starts for this long
 OC_FROZEN_MIN = 20

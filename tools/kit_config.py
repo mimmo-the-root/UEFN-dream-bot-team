@@ -22,13 +22,13 @@ LOG_REL = os.path.join("Claude", "logs", "config-changes.log")
 RISKY_KEYS = ("permissions", "safety_check")
 LEVELS = ("off", "errors", "full")
 TIERS = ("T0", "T1", "T2", "T3")
-LANGUAGES = ("it", "en")
+LANGUAGES = ("zh", "it", "en")
 PALETTES = ("dark", "light", "contrast")
 LEARN_MODES = ("every-change", "gated")
 ROUTER_MODES = ("auto", "plan", "free", "safe", "paid")
 SAFETY_CHECK_MODES = ("off", "short", "mixed-safe")
 BUDGET_PCT_KEYS = ("warn_pct", "throttle_pct", "block_pct")
-DEBUG_FLAGS = ["exchange_log", "problems_log", "pending_tests", "task_status_log", "router_error_log", "safety_samples"]
+DEBUG_FLAGS = ["exchange_log", "problems_log", "pending_tests", "task_status_log", "safety_samples"]
 _DEFAULTS = {
     "debug": {
         "description": "Which debug files the agent writes (see docs/DEBUG-EXCHANGE.md). Each flag: off | errors | full (true = full, false = skip). all_off = true silences all.",
@@ -36,7 +36,6 @@ _DEFAULTS = {
         "problems_log": True,
         "pending_tests": True,
         "task_status_log": True,
-        "router_error_log": True,
         "safety_samples": False,
         "all_off": False,
         "max_lines": 2000,
@@ -65,13 +64,13 @@ _DEFAULTS = {
         "lab_permission_block": True,
     },
     "console": {
-        "description": "Agent Console look. language = it | en. palette = dark | light | contrast. page_size = rows per page in console lists (5-200). Invalid values fall back to the default with a note.",
-        "language": "en",
+        "description": "Agent Console look. language = zh | it | en. palette = dark | light | contrast. page_size = rows per page in console lists (5-200). Invalid values fall back to the default with a note.",
+        "language": "zh",
         "palette": "dark",
         "page_size": 20,
     },
     "skills": {
-        "description": "Skill loading. enabled = list of skill names that are on ([] = none switched on). disabled = list of skill keys the router must not use (OFF). learn_mode = every-change (learn from each change) | gated (learn only when a gate passes). second_brain = true keeps the second brain on.",
+        "description": "Skill loading. enabled = list of skill names that are on ([] = none switched on). disabled = list of skill keys switched off (OFF). learn_mode = every-change (learn from each change) | gated (learn only when a gate passes). second_brain = true keeps the second brain on.",
         "enabled": [],
         "disabled": [],
         "learn_mode": "gated",
@@ -82,14 +81,7 @@ _DEFAULTS = {
         "enabled": True,
         "interval_min": 5,
         "components": ["orchestrate", "watchdog", "pm_routine", "dc_auto", "brain_hot_update"],
-        "component_examples": {
-            "model_keeper": {
-                "enabled": False,
-                "description": "T-217 slow free-only model prober. Leave disabled by default; add the shown command to components only after enabling it.",
-                "interval_min": 10,
-                "cmd": ["python", "{lab}/../../tools/model_keeper.py", "once", "--lab", "{lab}"]
-            }
-        },
+        "component_examples": {},
     },
 }
 
@@ -196,7 +188,7 @@ def _bad_keys(data):
     c = data.get("console")
     if isinstance(c, dict):
         if "language" in c and c["language"] not in LANGUAGES:
-            bad["console.language"] = "console.language must be \"it\" or \"en\""
+            bad["console.language"] = "console.language must be \"zh\", \"it\" or \"en\""
         if "palette" in c and c["palette"] not in PALETTES:
             bad["console.palette"] = "console.palette must be one of: " + ", ".join(PALETTES)
         ps = c.get("page_size")
