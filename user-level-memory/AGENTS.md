@@ -16,6 +16,7 @@ Loaded every session. Each rule says what to do; full text is in `~/.config/open
 11. **Second brain (optional)** — **Second brain path**: `<SECOND_BRAIN_PATH>` (placeholder means off); only `second-brain-librarian` writes `wiki/`; query vault before asking, never block. Full: `~/.config/opencode/kit-rules/11-second-brain.md`.
 12. **Brand collections** — brand-looking projects check the brand skill; unknown brands are a SPEC.md note, never an error. Full: `~/.config/opencode/kit-rules/12-brand-collections.md`.
 13. **Plan-first** — no code without a ROADMAP row; planner-docs owns Done, coder flips To do/In progress/Blocked and writes `.active-task`; gates intent-gate → coder → reviewers → planner-docs, max 5 rejections; STATUS says in progress/next/done/next step. Full: `~/.config/opencode/kit-rules/13-plan-first-gates.md`.
+16. **Lean briefs and progress updates** — the main session gives subagents exact facts, paths, names and criteria (no bulk rule/skill reading; about 3 lookups max; first write/placement within the first few tool calls; blocker after 3 attempts); every running task refreshes ROADMAP at each milestone with `python Claude/hooks/task_status.py <T-id> "In progress" "<short note>" --pct N` (10 started, 30 placement read back, 50 code written, 70 compile clean, 80 verification done, 90 closing report; never 100 without Done). Full: `~/.config/opencode/kit-rules/16-subagent-briefs-progress.md`.
 <!-- KIT:END base-rules -->
 
 <!-- KIT:BEGIN kit-self-update -->

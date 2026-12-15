@@ -71,6 +71,12 @@ Each line is a pointer; the full text of every rule is in `Claude/reference/rule
 <!-- KIT:BEGIN token-discipline -->
 - **Token discipline**: never read ROADMAP.md, STATUS.md or BUGS.md whole (Grep the id); Verse files you touch are read fully; small sub-agent pieces; 3+ identical calls become one script. Full: `Claude/reference/rules/token-discipline.md` and hard-rules.md.
 <!-- KIT:END token-discipline -->
+<!-- KIT:BEGIN subagent-briefs -->
+- **Lean subagent briefs**: the main session writes the exact facts, paths, names and acceptance criteria into a short brief; subagents read only the rule/skill file that step needs, timebox research to about 3 lookups, make the first concrete write/placement within the first few tool calls, and report a blocker after 3 attempts instead of stalling. Full: `Claude/reference/rules/subagent-briefs-progress.md`.
+<!-- KIT:END subagent-briefs -->
+<!-- KIT:BEGIN progress-updates -->
+- **Progress updates**: every running task refreshes its ROADMAP status at each milestone with `python Claude/hooks/task_status.py <T-id> "In progress" "<short note>" --pct N` (10 started, 30 placement read back, 50 code written, 70 compile clean, 80 verification done, 90 closing report; never 100 without Done). Full: `Claude/reference/rules/subagent-briefs-progress.md`.
+<!-- KIT:END progress-updates -->
 <!-- KIT:BEGIN learning-first -->
 - **Learning announced at session start** (a `LEARN` or `GENRE` line) is done FIRST, without asking: `.opencode/commands/learn-map.md`. Full: hard-rules.md.
 <!-- KIT:END learning-first -->

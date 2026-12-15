@@ -30,9 +30,13 @@ row in `Claude/docs/ROADMAP.md`'s `Tasks` table.
    task. Ask whether it's a new task (get one opened) or a reopening (flag it to the owner — a
    Done task doesn't silently go back to In progress on its own).
 4. **A row exists with Status To do/In progress/Blocked** → flip it to **In progress** yourself right
-   now (a narrow, mechanical exception to "coder doesn't touch ROADMAP.md" — you may only ever
+   now with `python Claude/hooks/task_status.py <T-id> "In progress" "<short note>" --pct 10`
+   (a narrow, mechanical exception to "coder doesn't touch ROADMAP.md" — you may only ever
    flip this one field, never the Feature/Acceptance criteria/Priority, and never create a row).
    Keep its acceptance criteria in view while you work — that's what "done" means for this task.
+   Keep the progress current while you work, with the same command and a short note of what was
+   actually verified: 30 scene/placement read back, 50 code written, 70 compile clean, 80
+   verification/read-back done, 90 docs and closing report. Never set 100% or Done yourself.
 5. Write the task ID to `Claude/docs/.active-task` (create the file if it doesn't exist, overwrite
    its content — it holds exactly one ID, the one currently being worked). This is what
    `intent-reviewer`/`compliance-reviewer` cross-check against later instead of trusting your own
@@ -44,6 +48,12 @@ row in `Claude/docs/ROADMAP.md`'s `Tasks` table.
    task start — not live on every page open, and not only when `planner-docs` writes — so the
    console's preview always reflects the docs as they stood when work on this task began, even
    though `planner-docs` is the only agent that actually edits those `.md` files later.
+
+7. **Work lean (owner rule 16).** Do the research the task needs, not a course in the kit: read a
+   rule/skill/manual file only when a step truly needs it, timebox lookups to about 3, and make the
+   first concrete write or placement within your first few tool calls; then iterate on read-back and
+   exact compiler errors. After 3 failed attempts on the same blocker, record it in
+   `Claude/docs/BUGS.md` and report it to the owner instead of probing further.
 
 ## Bugs and work in progress (delivery standard)
 

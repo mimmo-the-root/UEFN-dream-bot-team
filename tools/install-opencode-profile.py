@@ -8,7 +8,7 @@ What it does (safe to run again; never deletes learned skills):
   2. Copies user-level-agents/*.md to <profile>/agents/
   3. Copies user-level-commands/*.md to <profile>/commands/
   4. Copies user-level-skills/ to <profile>/skills/ (preserving local/ and pack/)
-  5. Installs AGENTS.md (base rules 1-15) from user-level-memory/ + kit-rules/
+  5. Installs AGENTS.md (base rules 1-16) from user-level-memory/ + kit-rules/
   6. Copies profile hooks and helper tools
   7. Installs the project plugin under <profile>/plugins/dream-team and a small
      global plugin under <profile>/plugins/uefn-dream-team-global
