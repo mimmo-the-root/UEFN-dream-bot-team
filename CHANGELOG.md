@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.71 — The kit reads the gateway's 109 toolsets
+
+- [fix] **The kit's map now reads the gateway's real tools (MCP-1A).** The UEFN gateway lists only 4 tools (`call_tool`, `describe_tools`, `describe_toolsets`, `list_toolsets`) and keeps the real ones in toolsets. `mcp_map.py` now reads them with `list_toolsets` + `describe_toolsets` (the plural form, 12 toolsets per request) when the server has no singular `describe_toolset`; any other server behaves as before. Measured live: 109 toolsets, 1676 tools (before: 4). Each map entry carries `toolset_name` and `tool_name` apart, the form `call_tool` accepts. `mcp_lab.describe` falls back to the plural form, so `mcp_cover.py` sees the same tools. Reads only; the diagnostic line goes to stderr only when the `exchange_log` debug flag is on. Test: `tests/test_mcp_gateway.py` (stub client, no HTTP).
+
 ## v1.124.70 — Switch Free, Mixed and Paid without restarting Cod
 
 - [fix] **MCP write tools in small areas tested live (T-707).** Every write tool in the 154-tool set whose area totals 8 or fewer was tried on the lab island with real arguments in a scratch folder, read back where a read tool exists and removed again; 21 write calls pass (tags, label, primitives, actor folder/hidden/save, project size, set pivot, render), the rest are recorded in Claude/relay/outbox/707-excluded.md with a reason (MetaHuman/session/revision-control/dangerous editor actions), and 4 new recipes (project size limits/stats, set pivot, render asset) are added proven.

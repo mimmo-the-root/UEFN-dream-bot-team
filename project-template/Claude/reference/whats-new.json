@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.71": {
+   "title": "The kit reads the gateway's 109 toolsets",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Notes to write"
+   ]
+  },
   "1.124.70": {
    "title": "Switch Free, Mixed and Paid without restarting Cod",
    "features": 0,

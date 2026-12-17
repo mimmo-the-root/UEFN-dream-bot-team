@@ -162,3 +162,7 @@ The kit does not only map the tools; it tries them. The first full map of the li
 - **Scripts save reading.** The same work done as 5 scripts instead of 52 direct calls returned 9,658 characters instead of 185,086 (-94.8%).
 - **Recipes repair themselves.** When a tool changes an argument name, the repair tool maps the old recipe to the new name, queues one live re-check, and marks a recipe that cannot be saved as not working so it is never sent again. On real recipes this has not run yet: not measured.
 - **Not yet tested.** The 411 write tools (they need a scratch level and test assets) and the 253 tools that need real arguments. The 38 dangerous tools stay untouched. The list with the reason for each is in `docs/R17-REPORT.md` and `docs/MCP-OPEN-TESTS.md`.
+
+## The gateway form (MCP-1A)
+
+Some UEFN builds show only four tools (`call_tool`, `describe_tools`, `describe_toolsets`, `list_toolsets`) and keep the real tools in toolsets: measured 109 toolsets and 1676 tools. The map reads them with `list_toolsets` and `describe_toolsets` (plural, a list of names, 12 per request) and saves each tool with its toolset name and tool name apart, because `call_tool` takes `toolset_name` and `tool_name` separately and answers "not found" for a name prefixed by its toolset. Only reads are made.

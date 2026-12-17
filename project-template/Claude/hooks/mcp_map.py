@@ -274,12 +274,55 @@ def readonly_of(t):
     return None
 
 
+def _debug(text):
+    """Diagnostic line, only when the exchange_log debug flag is on (default on); never raises."""
+    try:
+        import kit_config
+        if kit_config.level("exchange_log") == "full":
+            sys.stderr.write("[mcp_map] %s\n" % text)
+    except Exception:  # noqa
+        pass
+
+
 def fetch(client, deadline):
     """Return (catalog {Toolset/Tool: description}, entries {key: info}, mode, meta)."""
     client.start()
     tools = client.list_tools()
     names = {t["name"]: t for t in tools}
     entries, catalog = {}, {}
+    if "list_toolsets" in names and "describe_toolsets" in names and "describe_toolset" not in names:
+        # MCP-1A: the gateway lists 4 tools but holds the real ones in toolsets. describe_toolsets takes a list of names and returns
+        # {"toolsets": {name: {"tools": [{"name": "Toolset.Tool", "description", "annotations": {"accessMode"}}]}}}.
+        lt = client.call("list_toolsets", {})
+        sets = toolset_names(parse_text(lt)) if looks_json(lt) else toolset_names_from_text(lt)
+        if not sets:
+            raise Odd("list_toolsets returned no toolsets")
+        sets = list(dict.fromkeys(sets))
+        for i in range(0, len(sets), 12):
+            if time.time() > deadline:
+                raise Odd("ran out of time before all toolsets were read")
+            batch = sets[i:i + 12]
+            try:
+                got = (parse_text(client.call("describe_toolsets", {"toolset_names": batch})) or {}).get("toolsets") or {}
+            except ToolError as ex:
+                _debug("describe_toolsets failed for %d toolsets: %s" % (len(batch), ex))
+                continue
+            for ts, info in got.items():
+                for t in (info or {}).get("tools") or []:
+                    if not isinstance(t, dict) or not isinstance(t.get("name"), str):
+                        continue
+                    n = td.short(t["name"])
+                    key = "%s/%s" % (ts, n)
+                    while key in entries:  # two tools of one toolset can share a short name
+                        key += "_"
+                    mode_a = (t.get("annotations") or {}).get("accessMode")
+                    ro = True if mode_a == "read" else False if mode_a in ("write", "execute") else None
+                    sch = t.get("inputSchema") if isinstance(t.get("inputSchema"), dict) else None
+                    catalog[key] = str(t.get("description", ""))
+                    # toolset_name and tool_name travel separately: that is the form call_tool accepts (prefixed names answer "not found")
+                    entries[key] = {"toolset": ts, "toolset_name": ts, "tool_name": n, "name": n, "required": required_of(t), "readonly": ro, "schema": sch}
+        _debug("gateway mapped: %d toolsets asked, %d tools" % (len(sets), len(entries)))
+        return catalog, entries, "meta", names.get("call_tool")
     if "list_toolsets" in names and "describe_toolset" in names:
         lt = client.call("list_toolsets", {})
         sets = toolset_names(parse_text(lt)) if looks_json(lt) else toolset_names_from_text(lt)
@@ -973,6 +1016,9 @@ def main():
             if any(t["name"] == "list_toolsets" for t in tools):
                 lt = c.call("list_toolsets", {})
                 sets = toolset_names(parse_text(lt)) if looks_json(lt) else toolset_names_from_text(lt)
+                if any(t["name"] == "describe_toolsets" for t in tools) and not any(t["name"] == "describe_toolset" for t in tools):
+                    c.call("describe_toolsets", {"toolset_names": sets[:3]})
+                    raise ToolError("probe done")
                 dtool = next((t for t in tools if t["name"] == "describe_toolset"), {})
                 props = (dtool.get("inputSchema") or {}).get("properties") or {}
                 req = (dtool.get("inputSchema") or {}).get("required") or []

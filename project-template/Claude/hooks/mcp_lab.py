@@ -121,7 +121,10 @@ def describe(ts):
                 t["annotations"] = ann
         d = {"tools": tools}
     else:
-        d = m.parse_text(client().call("describe_toolset", {"toolset_name": ts}))
+        try:
+            d = m.parse_text(client().call("describe_toolset", {"toolset_name": ts}))
+        except m.ToolError:  # MCP-1A: the gateway has only the plural form, with a list of names
+            d = ((m.parse_text(client().call("describe_toolsets", {"toolset_names": [ts], "include_schemas": True})) or {}).get("toolsets") or {}).get(ts) or {}
     out = []
     for t in d.get("tools", []):
         n = t["name"].split(".")[-1]
