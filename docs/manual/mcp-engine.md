@@ -118,6 +118,8 @@ You can also skip the long batteries completely: if enough people share what the
 
 ## UEFN 43.00: 807 tools, named one by one
 
+Before the first map exists (a fresh install), the Editor tools card says so: the tool list that ships with the kit is the 43.00 baseline and the list of your own UEFN is read from the gateway at the first connect.
+
 Today the server of UEFN 6.0.0 offers **109 toolsets and 1676 tools** (668 read, 905 write and 103 execute by the server's own accessMode); proven on this UEFN: 0. This section is the story of 43.00.
 
 On 43.00 the server offers **807 tools in 24 toolsets**. Each tool has its own name for Claude Code (`mcp__unreal-mcp__<Toolset>_<Tool>`) instead of one generic `call_tool`; scripts are asynchronous (`async def run()` with `await execute_tool(...)`); argument names are camelCase and the filter of `FindAssets` is nested. The kit's guards, the console and the recipes read both the old and the new shape, and a shipped table (`mcp-names-43.json`) joins the old tool names to the new ones, so a recipe or a proof is not lost when a tool is only renamed. UEFN is also the container of other Unreal Editor tools (MetaSound, Niagara, PCG, Sequencer, MetaHuman and more): they appear as toolsets of the same server and are covered like the rest.

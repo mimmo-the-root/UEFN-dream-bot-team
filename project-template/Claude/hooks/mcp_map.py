@@ -765,6 +765,17 @@ def session_check(project=None, dirpath=None, url=None, interval_hours=INTERVAL_
         return None
 
 
+def baseline_note():
+    """T-755: the tool list that ships with the kit is the old UEFN 43.00 baseline, not the list of the UEFN the user has open. Said in one sentence wherever no map exists yet."""
+    try:
+        k = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mcp-known-tools.json"), encoding="utf-8-sig"))
+        n, v = k.get("count") or len(k.get("tools", {})), k.get("uefn") or "an earlier UEFN"
+    except (OSError, ValueError):
+        return "The list of the UEFN tools is read from the gateway at the first connect."
+    return ("The tool list that comes with the kit is the UEFN %s baseline (%s tools) and every recipe was proven on an earlier UEFN; "
+            "the list of your own UEFN is read from the gateway at the first connect, and none of it is proven on your UEFN until you run the tests." % (v, n))
+
+
 def summary(dirpath=None):
     """What the Console shows: counts, kit coverage, test results and the latest news. Reads saved files only; never raises."""
     d = dirpath or td.default_dir()
@@ -780,7 +791,7 @@ def summary(dirpath=None):
         why = "No map yet. The kit makes it by itself the first time a session starts with UEFN open (or run /mcp-snapshot)."
         if err:
             why = "No map yet. The last attempt (%s) failed: %s" % (err.get("when", ""), err.get("text", ""))
-        return {"available": False, "reason": why, "last_error": err}
+        return {"available": False, "reason": why + " " + baseline_note(), "last_error": err}
     known = td.kit_known()
     used = sum(1 for k in tools if td.is_known(k, known))
     out = {"available": True, "saved": m.get("saved", ""), "uefn_version": m.get("uefn_version", ""), "count": len(tools),

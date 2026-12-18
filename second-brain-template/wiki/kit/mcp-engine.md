@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.90
-updated: kit-1.124.90
+created: kit-1.124.91
+updated: kit-1.124.91
 sources: [docs/manual/mcp-engine.md]
 type: kit
 status: current
@@ -122,6 +122,8 @@ You can also skip the long batteries completely: if enough people share what the
 
 ## UEFN 43.00: 807 tools, named one by one
 
+Before the first map exists (a fresh install), the Editor tools card says so: the tool list that ships with the kit is the 43.00 baseline and the list of your own UEFN is read from the gateway at the first connect.
+
 Today the server of UEFN 6.0.0 offers **109 toolsets and 1676 tools** (668 read, 905 write and 103 execute by the server's own accessMode); proven on this UEFN: 0. This section is the story of 43.00.
 
 On 43.00 the server offers **807 tools in 24 toolsets**. Each tool has its own name for Claude Code (`mcp__unreal-mcp__<Toolset>_<Tool>`) instead of one generic `call_tool`; scripts are asynchronous (`async def run()` with `await execute_tool(...)`); argument names are camelCase and the filter of `FindAssets` is nested. The kit's guards, the console and the recipes read both the old and the new shape, and a shipped table (`mcp-names-43.json`) joins the old tool names to the new ones, so a recipe or a proof is not lost when a tool is only renamed. UEFN is also the container of other Unreal Editor tools (MetaSound, Niagara, PCG, Sequencer, MetaHuman and more): they appear as toolsets of the same server and are covered like the rest.
@@ -186,4 +188,4 @@ Read, write and execute come from the server's `accessMode`; the tool's name is 
 `python Claude/hooks/recipes_map.py --report` checks every recipe against the saved map without running anything: is its tool there (toolset name plus tool name), what accessMode does the server declare for it, and are the argument names the recipe sends still the tool's (the schemas come from `describe_tools`, only for the tools the recipes use). A recipe whose tool only changed toolset name is *renamed*; one whose arguments changed, whose tool is gone or whose match is not unique is listed in `Claude/logs/recipes-to-replay.md` and counts as to replay on the Editor tools page. `--apply` first copies the recipes and the registry of proven calls into `Claude/logs/recipes-backup-<time>/`, then gives the renamed recipes their new name. It never edits the registry and never marks a recipe proven: only a successful call in real work does that. If any schema could not be read, nothing is written.
 
 ## Sources
-- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.90. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.91. Rebuilt on every kit release: do not edit this page, edit the manual.

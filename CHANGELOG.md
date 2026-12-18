@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.91 — A fresh install says the shipped tool list is the 43.00 baseline
+
+- [fix] **A fresh install no longer lets the shipped tool list pass for the user's own.** Before the first map exists, the Editor tools card now says that the list that comes with the kit is the UEFN 43.00 baseline (807 tools, read from the shipped file), that every recipe was proven on an earlier UEFN, and that the list of the user's own UEFN is read from the gateway at the first connect. The list itself is not regenerated (a later package).
+- [other] **Test.** `test_mcp_map_baseline_label` (new).
+
 ## v1.124.90 — The test run no longer dirties git: telemetry file untracked
 
 - [fix] **A test run no longer changes a tracked file.** `plan/telemetry/t-023-pinning.json` was tracked and `test_dream_router` rewrote it with a new timestamp on every run, so the working tree was dirty after every suite. The file is no longer tracked (it stays on disk and in `.gitignore`) and the test writes its numbers in a temporary folder.
