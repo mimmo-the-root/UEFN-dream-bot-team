@@ -363,7 +363,8 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
             text = response
         score = score_answer(text)
         outcome = {"ok": score == 3, "latency_ms": latency, "tool_call_ok": score >= 1, "context_ok": score >= 2}
-        if isinstance(response, dict) and response.get("ok") is False and not text:
+        if isinstance(response, dict) and not text and (response.get("ok") is False or (status and status != 200)):
+            # KEEPER-4: the HTTP status used to be dropped here (404/410/400 all became "other", retried every hour)
             outcome = {"ok": False, "status": status or response.get("error") or "other", "latency_ms": latency}
         mh.record_result(store, provider, model, outcome, now)
         row = {"provider": provider, "model": model, "ts": now, "day": day, "score": score}
@@ -501,15 +502,16 @@ def settings_path(lab):
 
 
 def read_keeper_settings(lab):
-    """{"enabled", "interval_min", "script"} from Claude/config/kit-settings.json -> model_keeper; off by default."""
-    out = {"enabled": False, "interval_min": LOOP_DEFAULT_MIN, "script": ""}
+    """{"enabled", "interval_min", "script"} from Claude/config/kit-settings.json -> model_keeper; ON by default (KEEPER-4):
+    a missing block or value means on; only an explicit false turns it off."""
+    out = {"enabled": True, "interval_min": LOOP_DEFAULT_MIN, "script": ""}
     try:
         with open(settings_path(lab), encoding="utf-8-sig") as handle:
             block = (json.load(handle) or {}).get("model_keeper")
     except (OSError, ValueError, AttributeError):
         block = None
     if isinstance(block, dict):
-        out["enabled"] = block.get("enabled") is True
+        out["enabled"] = block.get("enabled") is not False
         try:
             out["interval_min"] = min(60, max(1, int(block.get("interval_min", LOOP_DEFAULT_MIN))))
         except (TypeError, ValueError):

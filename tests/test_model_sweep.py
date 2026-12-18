@@ -154,15 +154,15 @@ check("list failure falls back to catalog models", sorted(seen) == ["m/one", "m/
 
 # 14. explicitly paid models that work are flagged paid (router keeps them out of free routing); free ones are not
 result, called, store, _ = run(lambda m: GOOD)
-check("non-free model is flagged paid, free is not", store[mh.key_of("kilo", "d/paid")].get("paid") is True if mh.key_of("kilo", "d/paid") in store else True)
+check("a sweep stores no paid flag any more (KEEPER-4)", not any(r.get("paid") for r in store.values()))
 lab = lab_dir()
 data = os.path.join(os.path.dirname(lab), "data")
 pa = {"health": os.path.join(data, "model-health.json"), "state": os.path.join(data, "model-keeper.json"), "catalog": ""}
 ms.run_sweep(lab, provider="kilo", list_fn=lambda e: LISTING, entry=ENTRY, paths=pa, caller=lambda p, m, pr: GOOD,
              tool_caller=lambda p, m: True, all_models=True)
 st = mh.load(pa["health"])
-check("--all flags paid, leaves free alone", st[mh.key_of("kilo", "d/paid")].get("paid") is True
-      and not st[mh.key_of("kilo", "a/one:free")].get("paid"), str(st[mh.key_of("kilo", "d/paid")]))
+check("--all probes everything but stores no paid flag; paid is worked out when read", not any(r.get("paid") for r in st.values())
+      and ms.explicit_paid(LISTING, ENTRY) == {"d/paid"}, str(ms.explicit_paid(LISTING, ENTRY)))
 
 # 15. unknown price is not flagged (free-tier keys list no price); a catalog paid pattern is
 rows15 = [{"id": "g/free-tier", "price": None}, {"id": "g/costs", "price": None}]

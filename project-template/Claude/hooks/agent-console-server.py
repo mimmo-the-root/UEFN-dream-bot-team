@@ -1234,9 +1234,13 @@ def cors_origin(origin, port):
     return None
 
 
+# KEEPER-4: update-my-profile.cmd ships the model tools here; the project hooks folder no longer carries its own (old, different) copy
+PROFILE_TOOLS = os.path.join(os.path.expanduser("~"), ".claude", "kit-template", "tools")
+
+
 def _model_health_mod():
     """T-228: tools/model_health.py (project tools folder, kit tools folder or next to this file); None when this project does not carry it."""
-    for d in (os.path.join(ROOT, "..", "..", "tools"), os.path.join(ROOT, "..", "..", "..", "tools"), ROOT):
+    for d in (os.path.join(ROOT, "..", "..", "tools"), os.path.join(ROOT, "..", "..", "..", "tools"), PROFILE_TOOLS, ROOT):
         if os.path.isfile(os.path.join(d, "model_health.py")):
             if d not in sys.path:
                 sys.path.insert(0, d)
@@ -1250,7 +1254,7 @@ def _model_health_mod():
 
 def _tool_module(name):
     """A kit/project tool, loaded next to model_health.py; never imports a network client at module load."""
-    for d in (os.path.join(ROOT, "..", "..", "tools"), os.path.join(ROOT, "..", "..", "..", "tools"), ROOT):
+    for d in (os.path.join(ROOT, "..", "..", "tools"), os.path.join(ROOT, "..", "..", "..", "tools"), PROFILE_TOOLS, ROOT):
         if os.path.isfile(os.path.join(d, name + ".py")):
             if d not in sys.path:
                 sys.path.insert(0, d)
@@ -1271,15 +1275,16 @@ def _keeper_module():
             script = str(((json.load(f) or {}).get("model_keeper") or {}).get("script") or "")
     except (OSError, ValueError, AttributeError):
         script = ""
-    d = os.path.dirname(script) if script else ""
-    if d and os.path.isfile(os.path.join(d, "model_keeper.py")):
-        if d not in sys.path:
-            sys.path.insert(0, d)
-        try:
-            import model_keeper
-            return model_keeper
-        except Exception:  # pragma: no cover
-            return None
+    # KEEPER-4: then the profile copy that update-my-profile.cmd ships (kit-template/tools)
+    for d in (os.path.dirname(script) if script else "", os.path.join(os.path.expanduser("~"), ".claude", "kit-template", "tools")):
+        if d and os.path.isfile(os.path.join(d, "model_keeper.py")):
+            if d not in sys.path:
+                sys.path.insert(0, d)
+            try:
+                import model_keeper
+                return model_keeper
+            except Exception:  # pragma: no cover
+                return None
     return None
 
 

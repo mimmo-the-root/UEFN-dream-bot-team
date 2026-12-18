@@ -103,7 +103,13 @@ def tier_of(package, tiers=None, tiers_path=None):
 def is_paid(record):
     """A provider is paid when the record says so or its name is one of the router's paid upstreams."""
     provider = str(record.get("provider") or "").strip().lower()
-    return bool(record.get("paid")) or bool(record.get("plan")) or provider in PAID_PROVIDERS
+    # KEEPER-4: the stored record["paid"] is an old cache and is ignored; price is worked out from the catalog on every read.
+    if bool(record.get("plan")) or provider in PAID_PROVIDERS:
+        return True
+    try:
+        return model_catalog.price_class(provider, record.get("model"))[0] == "paid"
+    except Exception:
+        return False
 
 
 def _future(value, now):

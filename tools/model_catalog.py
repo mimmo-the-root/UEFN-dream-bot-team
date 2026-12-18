@@ -63,6 +63,28 @@ def is_free(provider, model, catalog=None):
     return _matches(entry, "free_patterns", name)
 
 
+def price_class(provider, model, entry=None, listing=None, catalog=None):
+    """KEEPER-4: "paid", "free" or "unknown", worked out on every read. Nothing stored decides it.
+    paid: the catalog says so (paid_patterns) or the provider's own listing shows a price above zero.
+    free: free_patterns, the :free suffix, or a listing that shows every price at zero. Anything else is unknown (never called)."""
+    name = str(model or "").strip()
+    if not name:
+        return "unknown", "unknown: no model name"
+    meta = entry if isinstance(entry, dict) and entry else entry_for(provider, catalog)
+    row = listing if isinstance(listing, dict) else {}
+    if _matches(meta, "paid_patterns", name):
+        return "paid", "catalog: known paid model pattern"
+    if row.get("paid") is True:
+        return "paid", "listing: price above zero"
+    if name.lower().endswith(":free"):
+        return "free", "catalog: :free suffix"
+    if _matches(meta, "free_patterns", name):
+        return "free", "catalog: free rule"
+    if row.get("price") == "free":
+        return "free", "listing: price is zero"
+    return "unknown", "unknown: no price data"
+
+
 def free_reason(provider, model, catalog=None):
     name = str(model or "").strip()
     if name.lower().endswith(":free"):

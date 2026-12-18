@@ -78,8 +78,8 @@ _DEFAULTS = {
         "second_brain": False,
     },
     "model_keeper": {
-        "description": "Model keeper (KEEPER-1): a separate process that probes free models only, every interval_min minutes, with no pipeline. enabled = true starts it at session start (ensure-keeper.ps1); the Models page switch writes it. script = full path of tools/model_keeper.py. Off by default.",
-        "enabled": False,
+        "description": "Model keeper (KEEPER-1): a separate process that probes free models only, every interval_min minutes, with no pipeline. enabled = true starts it at session start (ensure-keeper.ps1); on by default, the Models page switch writes it. script = custom path of tools/model_keeper.py, normally empty (the starter finds it in ~/.claude/kit-template/tools). On by default.",
+        "enabled": True,
         "interval_min": 10,
         "script": "",
     },

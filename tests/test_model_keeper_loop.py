@@ -152,10 +152,10 @@ code = mk.loop(lab, interval_min=1, max_cycles=3, caller=lambda p, m, t: (times.
                sleep=clock.sleep, clock=clock, router=router, log=lambda m: None, paths=paths)
 check("two calls to one provider are at least 2 minutes apart", len(times) == 2 and times[1] - times[0] >= 120, str(times))
 
-# 9. the switch: off by default, writes enabled and KEEPER-STOP, nothing else
+# 9. the switch: ON by default (KEEPER-4), writes enabled and KEEPER-STOP, nothing else
 lab, paths, router = setup({"a": ["m1:free"]})
 json.dump({"pipeline": {"enabled": True}, "model_keeper": {"interval_min": 10, "script": "s.py"}}, open(os.path.join(lab, "config", "kit-settings.json"), "w"))
-check("off by default", mk.read_keeper_settings(lab)["enabled"] is False)
+check("on by default: no value means on", mk.read_keeper_settings(lab)["enabled"] is True)
 mk.set_enabled(lab, True)
 cfg = json.load(open(os.path.join(lab, "config", "kit-settings.json")))
 check("switch on: enabled true, no KEEPER-STOP, other settings kept", cfg["model_keeper"]["enabled"] is True and cfg["pipeline"] == {"enabled": True} and cfg["model_keeper"]["script"] == "s.py" and not os.path.isfile(mk.stop_path(lab)))
@@ -177,7 +177,7 @@ check("deepseek and zenmux are still defined (paid mode, pinned model)", {"deeps
 # 11. wiring: the template, the starter, the page and the console
 rd = lambda *a: open(os.path.join(ROOT, *a), encoding="utf-8").read()
 tpl = json.loads(rd("project-template", "Claude", "config", "kit-settings.json"))
-check("the template has model_keeper.enabled false", tpl["model_keeper"]["enabled"] is False)
+check("the template has model_keeper.enabled true (KEEPER-4)", tpl["model_keeper"]["enabled"] is True)
 check("the starter reads model_keeper.enabled and KEEPER-STOP, not STOP", "model_keeper.enabled" in rd("project-template", "Claude", "hooks", "ensure-keeper.ps1") and "KEEPER-STOP" in rd("project-template", "Claude", "hooks", "ensure-keeper.ps1") and '"STOP"' not in rd("project-template", "Claude", "hooks", "ensure-keeper.ps1"))
 check("the session start launches the starter", rd("project-template", "Claude", "hooks", "session-start-reminder.ps1").count("ensure-keeper.ps1") == 2)
 page = rd("project-template", "Claude", "hooks", "agent-console-models.html")

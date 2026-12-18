@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.79": {
+   "title": "Keeper on by default, better candidates, computed paid flag, shipped to profiles",
+   "features": 2,
+   "fixes": 2,
+   "other": 0,
+   "headlines": [
+    "[new] **The model keeper is on by default (KEEPER-4).** `model_keeper.enabled` is true in the template and a m",
+    "[new] **The keeper ships to every profile.** `update-my-profile.cmd` copies `model_keeper.py` and every module",
+    "The next candidate is chosen in a better order, and a failed model really waits longer",
+    "\"Paid\" is worked out on every read, never stored"
+   ]
+  },
   "1.124.78": {
    "title": "The keeper runs in every router mode",
    "features": 0,

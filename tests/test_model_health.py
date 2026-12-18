@@ -57,7 +57,7 @@ check("402 stays permanent after another test", s["p/paid"]["permanent"] is True
 # 404 weekly
 s = {}
 r = mh.record_result(s, "p", "gone", 404, NOW)
-check("404: +7 days", r["error_class"] == "gone_404" and r["next_test"] == NOW + 7 * 86400)
+check("404: first time, 1 h (KEEPER-4: no more 7 days)", r["error_class"] == "gone_404" and r["next_test"] == NOW + 3600 and not r["permanent"])
 
 # 5xx and timeout double up to 24 h
 s = {}
@@ -134,7 +134,7 @@ mh.record_result(s, "a", "future", 503, NOW)               # retest not yet
 mh.record_result(s, "a", "good", {"ok": True}, NOW - 2 * 86400)   # +24h passed
 order = [r["model"] for r in mh.due(s, NOW)]
 check("untested come first", order[:2] == ["never1", "never2"], str(order))
-check("then least recently tested first", order[2:] == ["old", "recent", "good"], str(order))
+check("then working to refresh, then failed (KEEPER-4 order)", order[2:] == ["good", "old", "recent"], str(order))
 check("a future next_test is not due", "future" not in order)
 
 # summary: counts agree with the three states of the Providers page

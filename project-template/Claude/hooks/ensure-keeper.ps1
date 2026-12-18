@@ -3,7 +3,7 @@
 # Claude/config/kit-settings.json (default false; the Models page switch writes it). One hidden process per project, no pipeline.
 # Does nothing when Claude/KEEPER-STOP exists. Called at every session start and when the Models page switch is turned on.
 # Writes in Claude/logs/console-start.log. Always exits 0.
-param([string]$ProjectDir = "")
+param([string]$ProjectDir = "", [switch]$Resolve)
 try {
     if (-not $ProjectDir) { $ProjectDir = $env:CLAUDE_PROJECT_DIR }
     if (-not $ProjectDir) { exit 0 }
@@ -13,9 +13,10 @@ try {
     $settings = Join-Path $lab "config\kit-settings.json"
     if (-not (Test-Path $settings)) { exit 0 }
     $cfg = Get-Content -LiteralPath $settings -Raw | ConvertFrom-Json
-    if (-not $cfg -or -not $cfg.model_keeper -or $cfg.model_keeper.enabled -ne $true) { exit 0 }
+    # KEEPER-4: on by default: a missing block or value means on; only an explicit false turns it off
+    if ($cfg -and $cfg.model_keeper -and $cfg.model_keeper.enabled -eq $false) { exit 0 }
     if (Test-Path (Join-Path $lab "KEEPER-STOP")) { exit 0 }
-    $script = [string]$cfg.model_keeper.script
+    $script = if ($cfg -and $cfg.model_keeper) { [string]$cfg.model_keeper.script } else { "" }
     if (-not $script -or -not (Test-Path $script)) {
         $candidates = @(
             (Join-Path $lab "tools\model_keeper.py"),
@@ -25,7 +26,8 @@ try {
         )
         $script = $candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
     }
-    if (-not $script -or -not (Test-Path $script)) { Log "model_keeper.py not found (set model_keeper.script in kit-settings.json)"; exit 0 }
+    if (-not $script -or -not (Test-Path $script)) { Log "model_keeper.py not found (run update-my-profile.cmd, or set model_keeper.script in kit-settings.json)"; exit 0 }
+    if ($Resolve) { Write-Output $script; exit 0 }   # test mode: print the script that would run, start nothing
     $here = [regex]::Escape($lab)
     $running = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
         $_.CommandLine -match 'model_keeper\.py' -and $_.CommandLine -match '\bloop\b' -and $_.CommandLine -match $here

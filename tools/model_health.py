@@ -46,6 +46,7 @@ USER_AGENT = "DreamRouter/scan (+https://github.com/mimmo-the-root/UEFN-dream-bo
 HOUR = 3600
 DAY = 86400
 BACKOFF_CAP = 24 * HOUR
+GONE_LIMIT = 3   # 404/410 this many times in a row: permanent until the sweep lists the model again
 # Provider windows: how a quota resets. Anything missing = daily at 00:00 UTC. Edit here, nothing else changes.
 PROVIDER_WINDOWS = {
     "groq": {"reset": "per_minute"},
@@ -173,7 +174,7 @@ def classify(outcome):
         return False, "auth_401_403", extras
     if s.startswith("5") and s[:3].isdigit():
         return False, "server_5xx", extras
-    return False, {"429": "quota_429", "402": "paid_402", "404": "gone_404", "timeout": "timeout", "timed out": "timeout"}.get(s, "other"), extras
+    return False, {"429": "quota_429", "402": "paid_402", "404": "gone_404", "410": "gone_404", "timeout": "timeout", "timed out": "timeout"}.get(s, "other"), extras
 
 
 def next_reset(provider, now):
@@ -213,29 +214,53 @@ def record_result(store, provider, model, outcome, now=None):
                  next_test=now + 6 * HOUR, block_reason="auth_401_403")
         r["fail_streak"] = int(r.get("fail_streak", 0)) + 1
     else:
+        previous = r.get("error_class") if r.get("state") == "failing" else ""
         r["state"], r["error_class"] = "failing", err
         r["fail_streak"] = int(r.get("fail_streak", 0)) + 1
-        r["permanent"] = err == "paid_402"
-        if err == "paid_402":
-            r["next_test"] = None
-        elif err == "gone_404":
-            r["next_test"] = now + 7 * DAY
+        r["gone_streak"] = (int(r.get("gone_streak", 0)) + 1) if (err == "gone_404" and previous == "gone_404") else (1 if err == "gone_404" else 0)
+        r["permanent"] = err == "paid_402" or (err == "gone_404" and r["gone_streak"] >= GONE_LIMIT)
+        if r["permanent"]:
+            r["next_test"] = None   # paid, or gone (404/410) three times in a row: only a new listing from the sweep brings it back
         elif err == "quota_429":
             r["next_test"] = next_reset(provider, now)
-        elif err in ("server_5xx", "timeout"):
+        else:   # KEEPER-4: 1 h, doubled at every failure in a row, up to 24 h (404/410, 5xx, timeouts and everything else)
             r["next_test"] = now + min(HOUR * (2 ** (r["fail_streak"] - 1)), BACKOFF_CAP)
-        else:
-            r["next_test"] = now + HOUR
     r["success_rate"] = round(r["successes"] / r["tests_count"], 3)
     return r
 
 
+def _due_group(record):
+    state = record.get("state")
+    if state == "untested":
+        return 0   # never tested (news from the sweep)
+    if state == "working":
+        return 1   # working, to refresh: the oldest first
+    if state == "failing":
+        return 2   # failed, with a growing delay (only those whose delay has passed are here)
+    return 3       # needs a key
+
+
 def due(store, now=None):
-    """Records whose next_test has passed: untested first, then the least recently tested. Permanent failures never."""
+    """Records whose next_test has passed. Order (KEEPER-4): never tested, then working to refresh (oldest first),
+    then failed ones (their delay grows at every failure). Permanent failures never."""
     now = time.time() if now is None else now
     rows = [r for r in store.values() if not r.get("permanent") and r.get("next_test") is not None and r["next_test"] <= now]
-    rows.sort(key=lambda r: (0 if r.get("state") == "untested" else 1, r.get("last_test") or 0, r["provider"], r["model"]))
+    rows.sort(key=lambda r: (_due_group(r), r.get("last_test") or 0, r["provider"], r["model"]))
     return rows
+
+
+def relist(store, provider, ids, now=None):
+    """The sweep listed these models again: a model that was made permanent because it was gone (404/410) gets a new chance.
+    A paid (402) permanent record stays. Returns how many records came back."""
+    now = time.time() if now is None else now
+    wanted = set(ids)
+    back = 0
+    for r in store.values():
+        if (isinstance(r, dict) and r.get("provider") == provider and r.get("model") in wanted and r.get("permanent")
+                and r.get("error_class") == "gone_404"):
+            r.update(permanent=False, gone_streak=0, fail_streak=0, state="untested", error_class="", next_test=now)
+            back += 1
+    return back
 
 
 def summary(store):

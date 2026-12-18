@@ -54,6 +54,11 @@ copy /Y "%SRC%tools\pipeline_guardian.py" "%DST%\hooks\pipeline_guardian.py" >nu
 for %%F in (kit_config.py orchestrate.py watchdog.py pm_routine.py dc_auto.py lab_permissions.py auditor.py dc_rows.py plan_json.py pm_queue.py brain_hot.py) do copy /Y "%SRC%tools\%%F" "%DST%\tools\%%F" >nul
 rem v1.124.0: Dream Router (free models for Cod) and the cod.cmd launcher
 copy /Y "%SRC%user-level-hooks\dream_router.py" "%DST%\hooks\dream_router.py" >nul
+rem KEEPER-4: the model keeper and every module it imports, in kit-template\tools (ensure-keeper.ps1 looks there), with the data they read
+if not exist "%DST%\kit-template\tools" mkdir "%DST%\kit-template\tools"
+if not exist "%DST%\kit-template\data" mkdir "%DST%\kit-template\data"
+for %%F in (model_keeper.py model_health.py model_sweep.py model_catalog.py model_route.py router_select.py budget_governor.py budget_read.py kit_config.py mcp_battery.py mcp_manifest.py) do copy /Y "%SRC%tools\%%F" "%DST%\kit-template\tools\%%F" >nul
+for %%F in (provider-catalog.json tiers.json mcp-tool-class.json) do if exist "%SRC%data\%%F" copy /Y "%SRC%data\%%F" "%DST%\kit-template\data\%%F" >nul
 copy /Y "%SRC%user-level-hooks\model_history.py" "%DST%\hooks\model_history.py" >nul
 copy /Y "%SRC%user-level-hooks\bandit_routing.py" "%DST%\hooks\bandit_routing.py" >nul
 copy /Y "%SRC%user-level-hooks\shadow_sampling.py" "%DST%\hooks\shadow_sampling.py" >nul
