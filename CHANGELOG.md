@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.124.73 — The Editor tools area list opens on demand
+
+- [fix] **The "By area" list of the Editor tools page is one line you open (MCP-UI-1).** Closed by default, like Autodiscovery: the line says how many areas there are, how many have a proven tool and the three largest. Open, the list has two columns (one on a narrow screen). The page remembers whether you opened it (`localStorage` `kit-mcp-areas`, with try/catch).
+- [fix] **Validation: a tool nobody called is "not tried", not "failed" (MCP-UI-1).** The Editor tools Validation line now says ok, failed and not tried: failed (red, only when there is one) counts a call that gave an error; not tried (grey) counts the tools never called. `mcp_map.validation()` adds `not_tried` and `remaining_not_tried`; the map data is unchanged. Test in `tests/test_mcp_validation.py`.
+- [fix] **The keyboard focus ring is visible again on the Skills page.** Its rule used `--cyan`, which this page never defined, so the browser dropped the outline; it now falls back to the console cyan. The MCP card also keeps keyboard focus and does not redraw when nothing changed (it refreshed every 15 seconds).
+- [fix] **Area names no longer overlap the bars.** The name is shown without the module prefix, on one line with an ellipsis, and the full name appears as a tooltip; the bar keeps its own column, the counts never wrap. The order (by number of tools) is unchanged. Interface only: no data and no map change.
+
 ## v1.124.72 — The server's accessMode decides read, write and execute
 
 - [fix] **The map takes read, write and execute from the server (MCP-1A2).** Each tool keeps the `accessMode` the server declares (`m`); the name only fills in when the server gives none. When the two disagree (name says read, server says write or execute; or name says write, server says read) the tool counts as writing and the kit never calls it. Measured on the live gateway: 671 read, 902 write, 103 execute declared; 42 contrasts (39 named like a read but declared write or execute, for example `CheckIn`, 3 named like a write but declared read, for example `LoadAsset`), so the kit treats 668 as read, 905 as write and 103 as execute. The 248 tools whose name the kit did not recognise are classified by the server and no longer shown as "?".

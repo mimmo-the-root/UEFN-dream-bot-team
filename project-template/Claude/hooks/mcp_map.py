@@ -834,7 +834,7 @@ def validation(dirpath=None, tools=None, limit=8):
         tools = tools if tools is not None else json.load(open(os.path.join(d, "latest.json"), encoding="utf-8"))["tools"]
     except (OSError, ValueError, KeyError, TypeError):
         return {"available": False, "total": 0, "tested": 0, "remaining": 0, "pct": 0, "ok": 0, "failed": 0,
-                "remaining_ok": 0, "remaining_failed": 0, "updated": 0, "running": False, "failed_evidence": []}
+                "remaining_ok": 0, "remaining_failed": 0, "not_tried": 0, "remaining_not_tried": 0, "updated": 0, "running": False, "failed_evidence": []}
     try:
         tp = os.path.join(d, "tests.json")
         results = json.load(open(tp, encoding="utf-8")).get("results", {})
@@ -842,7 +842,7 @@ def validation(dirpath=None, tools=None, limit=8):
     except (OSError, ValueError, AttributeError):
         results, updated = {}, 0
     lab, avoid = lab_known(), avoid_list(d)
-    ok = failed = remaining_ok = remaining_failed = 0
+    ok = failed = remaining_ok = remaining_failed = not_tried = remaining_not_tried = 0
     evidence = []
     for key in sorted(tools):
         v = results.get(key)
@@ -859,11 +859,15 @@ def validation(dirpath=None, tools=None, limit=8):
             detail = " (%s)" % row["why"] if row.get("why") else ""
             if s in ("ok", "recipe"):
                 verdict, why, source = "ok", "the lab says %s%s" % (s, detail), "lab"
+            elif s == "never":   # MCP-UI-1: a tool nobody called is "not tried", never "failed"; only a call that gave an error is failed
+                verdict, why, source = "not_tried", "never called", "none"
             else:
-                verdict = "failed"
-                why = ("the lab says %s%s" % (s, detail)) if s != "never" else "no result yet: never called"
-                source = "lab" if s != "never" else "none"
-        if verdict == "ok":
+                verdict, why, source = "failed", "the lab says %s%s" % (s, detail), "lab"
+        if verdict == "not_tried":
+            not_tried += 1
+            if not tested:
+                remaining_not_tried += 1
+        elif verdict == "ok":
             ok += 1
             if not tested:
                 remaining_ok += 1
@@ -876,7 +880,7 @@ def validation(dirpath=None, tools=None, limit=8):
     total, tested_n = len(tools), sum(1 for k in tools if k in results)
     return {"available": True, "total": total, "tested": tested_n, "remaining": total - tested_n,
             "pct": round(100.0 * tested_n / max(1, total)), "ok": ok, "failed": failed,
-            "remaining_ok": remaining_ok, "remaining_failed": remaining_failed,
+            "remaining_ok": remaining_ok, "remaining_failed": remaining_failed, "not_tried": not_tried, "remaining_not_tried": remaining_not_tried,
             "updated": updated, "running": bool(updated and time.time() - updated < 120), "failed_evidence": evidence}
 
 

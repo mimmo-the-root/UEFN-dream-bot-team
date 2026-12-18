@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.73": {
+   "title": "The Editor tools area list opens on demand",
+   "features": 0,
+   "fixes": 4,
+   "other": 0,
+   "headlines": [
+    "The \"By area\" list of the Editor tools page is one line you open (MCP-UI-1)",
+    "Validation: a tool nobody called is \"not tried\", not \"failed\" (MCP-UI-1)",
+    "The keyboard focus ring is visible again on the Skills page",
+    "Area names no longer overlap the bars"
+   ]
+  },
   "1.124.72": {
    "title": "The server's accessMode decides read, write and execute",
    "features": 0,

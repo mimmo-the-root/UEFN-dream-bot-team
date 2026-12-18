@@ -97,7 +97,9 @@ Each recipe in `recipes.json` has one of three states. **Not verified** means no
 
 You do not have to do anything. Every call your agents make to UEFN during real work is noted by a small hook (`Claude/hooks/mcp_work_log.py`) in `Claude/logs/explore-ledger.jsonl`, on your computer only, and the proof builds up by itself. The proof is also kept in your profile (`~/.claude/mcp-evidence.json`, only the names of the argument fields), so deleting a project from the disk does not lose it. To see where you stand, run `python Claude/hooks/recipes_status.py --report`: it only reads and prints, it writes nothing. The Knowledge tab shows the same count in the UEFN MCP tools card: four rings with the percentage of recipes (proven, tool answered, not verified, failed), one bar per area to see where proof is missing, and a small line with the proven recipes of the last weeks.
 
-![The UEFN MCP tools card with the recipe progress (demo data)](shot-mcp-map.png)
+![The Editor tools card: tools by state, validation (ok, failed, not tried) and the closed By area line](shot-mcp-map.png)
+
+![The same card with By area open: two columns, short names, the full name in a tooltip](shot-mcp-map-areas.png)
 
 To share what you proved, open the Knowledge tab (Contribute to the community is on by default) and press **Contribute** next to *UEFN MCP evidence* in *To share*. In the *UEFN MCP* tab the box *Not in the kit yet* lists the recipes your work proved with their state and the same **Keep private** / **Promote all** buttons. You see the exact JSON, then finish on GitHub with your own account; nothing is sent by the kit. (From a terminal, `recipes_status.py --export out.json` makes the same file.) The file holds only a count per recipe (how many times it worked, how many failed, the last short error). It has no arguments, no paths and no project names, so it cannot reveal your islands. The maintainer merges the counts from many people and, with `--apply --write`, marks the recipes as proven in the next release. The next battery skips recipes that are already proven, and a recipe it replays with its own arguments and that works becomes proven too.
 

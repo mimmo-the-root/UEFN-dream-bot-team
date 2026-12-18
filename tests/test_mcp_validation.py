@@ -91,9 +91,22 @@ ok(len(live) == 4 and live["Ed/GetOne"] == "ok" and live["Ed/FindTwo"] == "ok" a
 ok("Ed.AddFour" not in called and "Ed/AddFour" not in live, "a writer is never called and never marked ok")
 ok(os.path.isfile(os.path.join(d3, "deep-tests.json")) and os.path.isfile(os.path.join(d3, "DEEP-TESTS.md")), "the detailed report still exists")
 v3 = mcp_map.validation(d3)
-ok(v3["total"] == 5 and v3["tested"] == 4 and v3["remaining"] == 1 and v3["ok"] == 3 and v3["failed"] == 2, "the panel count moves with the results saved during the sweep")
+ok(v3["total"] == 5 and v3["tested"] == 4 and v3["remaining"] == 1 and v3["ok"] == 3 and v3["failed"] == 1 and v3["not_tried"] == 1, "the panel count moves with the results saved during the sweep; a tool nobody called is not tried, not failed")
 srv.shutdown()
 
 page = open(os.path.join(hooks, "agent-console-skills.html"), encoding="utf-8").read()
 ok("m.validation" in page and 'role="progressbar"' in page and "failed_evidence" in page and "setTimeout(loadMcp,4000)" in page, "the console panel shows the moving validation bar and asks for a new reading while a sweep runs")
+# MCP-UI-1: never called = "not tried" (grey); only a call that gave an error is "failed" (red)
+d4 = tempfile.mkdtemp()
+td.apply_map({"B/One": "one", "B/Two": "two", "B/Three": "three"}, d4, "", True)
+rw.write_result("B/One", "ok", dirpath=Path(d4))
+rw.write_result("B/Two", "err", error_msg="boom", dirpath=Path(d4))
+mcp_map.lab_known = lambda: {}
+try:
+    v4 = mcp_map.validation(d4)
+finally:
+    mcp_map.lab_known = original_lab
+ok(v4["ok"] == 1 and v4["failed"] == 1 and v4["not_tried"] == 1 and v4["remaining_not_tried"] == 1 and v4["remaining_failed"] == 0, "a tool nobody called is 'not tried'; failed counts only a call that gave an error")
+ok(all(x["tool"] != "B/Three" for x in v4["failed_evidence"]), "a not-tried tool is not listed as failed evidence")
+ok("not tried" in page and "color:var(--dim)\">'+esc(v.not_tried" in page and "color:var(--red" in page, "the page shows not tried in grey and failed in red only when there is one")
 print("mcp validation tests OK")

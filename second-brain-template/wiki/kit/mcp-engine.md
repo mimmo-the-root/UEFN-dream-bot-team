@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.72
-updated: kit-1.124.72
+created: kit-1.124.73
+updated: kit-1.124.73
 sources: [docs/manual/mcp-engine.md]
 type: kit
 status: current
@@ -176,4 +176,4 @@ Some UEFN builds show only four tools (`call_tool`, `describe_tools`, `describe_
 Read, write and execute come from the server's `accessMode`; the tool's name is used only when the server gives none. If the name and the server disagree, the tool counts as writing and the kit never calls it. `python Claude/hooks/mcp_map.py --contrasts` lists those tools (toolset, tool, what the name says, what the server says) in `Claude/logs/mcp-access-contrasts.md`. The Editor tools page shows read, write and execute separately.
 
 ## Sources
-- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.72. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.73. Rebuilt on every kit release: do not edit this page, edit the manual.
