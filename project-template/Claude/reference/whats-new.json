@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.88": {
+   "title": "What changed since 1.124.70, in one place",
+   "features": 0,
+   "fixes": 3,
+   "other": 3,
+   "headlines": [
+    "[feat] **The whole range 1.124.71 to 1.124.88 in one entry (the per-version entries below stay as the detail).",
+    "[feat] **A free-model keeper, on by default.** A small background process checks free models only: one round e",
+    "Free-only is a rule, not a hope",
+    "The editor tools follow UEFN 6.0.0"
+   ]
+  },
   "1.124.87": {
    "title": "Four tests follow the changes made on purpose",
    "features": 0,

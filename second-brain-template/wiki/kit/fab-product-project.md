@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.87
-updated: kit-1.124.87
+created: kit-1.124.88
+updated: kit-1.124.88
 sources: [docs/manual/fab-product-project.md]
 type: kit
 status: current
@@ -97,11 +97,11 @@ Existing documents are never overwritten. Nothing is written without `--apply`.
 
 ### Images for the listing
 
-Take the captures in the editor (the skill uses the proven recipes and the lab guard), keep them as PNG in `FabListing/images/`, then run `grid` to make the panoramic image. Epic gives no image sizes: check the current Fab pages before you choose `--size`.
+Take the captures in the editor (the skill uses the recipes (proven on an earlier UEFN) and the lab guard), keep them as PNG in `FabListing/images/`, then run `grid` to make the panoramic image. Epic gives no image sizes: check the current Fab pages before you choose `--size`.
 
 ### Not part of the kit
 
 Shortening over-long paths and checking third-party licences are done by hand: `check` lists the paths over the limit and the third-party content, and you decide what to rename or declare.
 
 ## Sources
-- The kit manual, chapter "A Fab product project" (docs/manual/fab-product-project.md), kit v1.124.87. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "A Fab product project" (docs/manual/fab-product-project.md), kit v1.124.88. Rebuilt on every kit release: do not edit this page, edit the manual.

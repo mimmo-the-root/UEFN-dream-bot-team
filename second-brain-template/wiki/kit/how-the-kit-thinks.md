@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.87
-updated: kit-1.124.87
+created: kit-1.124.88
+updated: kit-1.124.88
 sources: [docs/manual/how-the-kit-thinks.md]
 type: kit
 status: current
@@ -71,7 +71,7 @@ We did not copy a method. For four months we read, studied and compared other pr
 |---|---|---|
 | **1. Idea** (understand) | `/spec` proposes three ideas (or starts from yours), scores them, asks the minimum, writes the loop of the game in five lines and the measurable criteria. Genre lessons from earlier maps, and your second brain if you keep one, shape the questions. | Choose the idea, confirm the genre, one approval |
 | **2. Plan** (try small, on paper) | `/game-plan` writes the principles and the plan, `/task-list` cuts it into small tasks that each carry a check, `/consistency` finds contradictions before any code exists. | One approval |
-| **3. Build** (try small, for real) | One helper writes the code, two try to break it. Every editor tool is mapped and the recipes were proven on a live editor. `/environment` builds the scenery and lists what only a person can do. | Link the few things the tools cannot reach |
+| **3. Build** (try small, for real) | One helper writes the code, two try to break it. Every editor tool is mapped and the recipes were proven on a live editor of an earlier UEFN; none is yet proven on the current build, so they are replayed here. `/environment` builds the scenery and lists what only a person can do. | Link the few things the tools cannot reach |
 | **4. Play: the MVP** (check) | `/demo` runs the whole path on a pilot game. The playtest checklist comes from your own spec, with a "Break the game" part (nobody in the round, a player who leaves, a tie, the last second). `/delivery` is the last gate. | Play one round, say what you saw, tick the gate yourself |
 | **5. Improve** (short steps, again and again) | `/audit` fixes small bugs alone and brings you the serious ones. The Score page compares the game with its own plan and ends in one honest number, Readiness. `/kit-doctor` checks the five needs of the project. Every mistake becomes a lesson you approve, and what worked goes into the second brain. | Decide on the serious findings, approve the lessons |
 | **6. Grow** | Skills for what comes after launch: analytics, retention and game design, competitors, titles and descriptions, thumbnails, update notes, trailers, a launch plan. The Stats page reads public data once the map is published. A Fab mode checks and documents products you sell. | Publish, and decide what to change next |
@@ -196,4 +196,4 @@ The goal was never a system that does not need you. It is a system that needs yo
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "How the kit thinks" (docs/manual/how-the-kit-thinks.md), kit v1.124.87. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "How the kit thinks" (docs/manual/how-the-kit-thinks.md), kit v1.124.88. Rebuilt on every kit release: do not edit this page, edit the manual.

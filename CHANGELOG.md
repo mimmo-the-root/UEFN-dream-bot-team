@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.124.88 — What changed since 1.124.70, in one place
+
+- [feat] **The whole range 1.124.71 to 1.124.88 in one entry (the per-version entries below stay as the detail).**
+- [feat] **A free-model keeper, on by default.** A small background process checks free models only: one round every 10 minutes, at most 100 calls a day, two minutes between two calls to the same provider, never a paid or unknown-price model, in every router mode. It also finds new free text models by itself once a day (Kilo Gateway needs no key and is the first card of the Models page). Turn it off with the Keeper switch on the Models page or the file `Claude/KEEPER-STOP`; it costs nothing.
+- [fix] **Free-only is a rule, not a hope.** The free chain has 12 providers (no deepseek, no zenmux); a pin of a paid provider (`claude-plan`, `anthropic`, `deepseek`, `zenmux`) is refused in a free mode with the reason "paid" and no call is made, also when the provider is not in the router's table. The Models page counts working, not working and untested only over the models in each provider's current list.
+- [fix] **The editor tools follow UEFN 6.0.0.** The kit reads 109 toolsets and 1676 tools (668 read, 905 write, 103 execute, as the server declares them); a proof only counts on the UEFN it was made on, so "proven on this UEFN" is 0 and 599 recipes are shown as proven on an earlier UEFN. The pre-flight takes required arguments from the server's own schemas, and the avoid list has the 6.0.0 names.
+- [fix] **The router recovers from a damaged usage file.** A 72-hour usage file turned into zeros by a power cut stopped the counting for six days; it is now kept aside and a new one starts, so the "tokens" and "models used" panels fill again.
+- [other] **Tests and tools.** Four tests follow changes made on purpose; the version bump now rebuilds the skills catalog; the scans skip the git-ignored scratch folder; screenshots and browser profiles are no longer in the repository.
+
 ## v1.124.87 — Four tests follow the changes made on purpose
 
 - [fix] **The version bump no longer breaks the Skills page catalog (T-736).** `bump_version.py` replaced the old version everywhere in the console pages, also inside the installed-skills catalog embedded in the Skills page, where one skill was released in `v1.124.70`: after each bump the page and the filesystem disagreed and `test_console_skills_page` failed (since 1.124.71). The bump now regenerates the catalog (`build_skills_catalog.py`) as its last step.

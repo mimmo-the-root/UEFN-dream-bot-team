@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.87
-updated: kit-1.124.87
+created: kit-1.124.88
+updated: kit-1.124.88
 sources: [docs/manual/epic-ai-megajam.md]
 type: kit
 status: current
@@ -28,7 +28,7 @@ So: start the game when the jam starts. Do not bring an existing map or its game
 ## What the kit helps with
 
 - **A team of agents** that plan first, write Verse, and pass two reviews before a change counts as done. See *Your team*.
-- **The UEFN MCP, mapped and proven**, with a guard against calls that save or delete too much. See *The UEFN MCP engine*.
+- **The UEFN MCP, mapped, with recipes proven on an earlier UEFN** (none yet on the current build), with a guard against calls that save or delete too much. See *The UEFN MCP engine*.
 - **`/verse-check`** compiles the project and reports clean, errors, or not analysed.
 - **Memory between sessions** in `Claude/docs/`, and `/handoff` for a fresh session.
 - **Skills** for Verse, devices, UI, Niagara, materials and retention. See *Skill catalog*.
@@ -89,4 +89,4 @@ The steps are the ones in *A working day*, section "Starting a new game: from th
 The kit checks what it can see in your files. It cannot know the private version code, the video, the licences or whether your idea honours the theme, so `/jam-check` lists them from the rules for you to tick. The "How AI was used" part of the dev log is your own account of what you decided: the kit proposes a draft and you correct it.
 
 ## Sources
-- The kit manual, chapter "2026 Epic AI MegaJam" (docs/manual/epic-ai-megajam.md), kit v1.124.87. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "2026 Epic AI MegaJam" (docs/manual/epic-ai-megajam.md), kit v1.124.88. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -1,6 +1,6 @@
 # Tool reference
 
-807 tools, 0 with a proven recipe.
+807 tools known from UEFN 43.00, 0 with a recipe proven on this UEFN. (The server of UEFN 6.0.0 offers 109 toolsets and 1676 tools; this page is built from the 43.00 list and its names, and the recipes proven so far were proven on an earlier UEFN.)
 
 Every tool of the UEFN MCP that the kit has met, grouped by toolset, with the parameters its tested recipe uses. The last column says how far the kit trusts the recipe: proven (used in real work or replayed), tool-ok (answered in a test), unverified, avoid (known trap, do not call). This page is generated; the full live description of each tool stays on your computer: run `mcp_map.py --find <word>` to see it.
 
@@ -275,7 +275,7 @@ Every tool of the UEFN MCP that the kit has met, grouped by toolset, with the pa
 | GetRecordedChannels | see mcp_map.py --find | ? | no recipe |
 | ListCaptures | see mcp_map.py --find | ? | no recipe |
 | ListSavedCaptures | see mcp_map.py --find | ? | no recipe |
-| ListTargets | none | no | tool-ok |
+| ListTargets | see mcp_map.py --find | ? | no recipe |
 | StartCapture | see mcp_map.py --find | ? | no recipe |
 | StopCapture | see mcp_map.py --find | ? | no recipe |
 | TakeSnapshot | see mcp_map.py --find | ? | no recipe |
@@ -398,7 +398,7 @@ Every tool of the UEFN MCP that the kit has met, grouped by toolset, with the pa
 | GetGraphDescription | see mcp_map.py --find | ? | no recipe |
 | GetGraphInstanceParams | see mcp_map.py --find | ? | no recipe |
 | GetGraphSchema | see mcp_map.py --find | ? | no recipe |
-| GetGraphStructure | graph (asset ref) | no | tool-ok |
+| GetGraphStructure | see mcp_map.py --find | ? | no recipe |
 | GetNativeNodeSchema | see mcp_map.py --find | ? | no recipe |
 | GetNodeDataView | see mcp_map.py --find | ? | no recipe |
 | GetNodeInfo | see mcp_map.py --find | ? | no recipe |

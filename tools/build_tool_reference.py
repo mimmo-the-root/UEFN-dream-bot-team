@@ -51,7 +51,7 @@ def main():
                 params, w, st = "see mcp_map.py --find", "yes" if info.get("w") else "?", "no recipe"
             L.append(f"| {cell(tool)} | {cell(params)} | {w} | {st} |")
         L.append("")
-    L.insert(2, f"{n} tools, {p} with a proven recipe.\n")
+    L.insert(2, f"{n} tools known from UEFN 43.00, {p} with a recipe proven on this UEFN. (The server of UEFN 6.0.0 offers 109 toolsets and 1676 tools; this page is built from the 43.00 list and its names, and the recipes proven so far were proven on an earlier UEFN.)\n")
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(L))
     print(n, "tools,", p, "proven ->", OUT)

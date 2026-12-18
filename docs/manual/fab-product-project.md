@@ -89,7 +89,7 @@ Existing documents are never overwritten. Nothing is written without `--apply`.
 
 ### Images for the listing
 
-Take the captures in the editor (the skill uses the proven recipes and the lab guard), keep them as PNG in `FabListing/images/`, then run `grid` to make the panoramic image. Epic gives no image sizes: check the current Fab pages before you choose `--size`.
+Take the captures in the editor (the skill uses the recipes (proven on an earlier UEFN) and the lab guard), keep them as PNG in `FabListing/images/`, then run `grid` to make the panoramic image. Epic gives no image sizes: check the current Fab pages before you choose `--size`.
 
 ### Not part of the kit
 
