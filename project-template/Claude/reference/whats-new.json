@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.83": {
+   "title": "Kilo Gateway first on the Models page",
+   "features": 1,
+   "fixes": 0,
+   "other": 0,
+   "headlines": [
+    "[new] **Kilo Gateway is always first on the Models page (UI-2).** In the provider list, Kilo comes first in ev"
+   ]
+  },
   "1.124.82": {
    "title": "Conflicting price signals are not registered by the discovery",
    "features": 0,

@@ -51,3 +51,4 @@ Claude outputs/*.py
 
 # package worktrees (deleted after the merge)
 /.par/
+docs/ui-2/.profile/

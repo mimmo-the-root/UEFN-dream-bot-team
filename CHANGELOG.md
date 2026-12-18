@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.83 — Kilo Gateway first on the Models page
+
+- [new] **Kilo Gateway is always first on the Models page (UI-2).** In the provider list, Kilo comes first in every state and for every user; the other providers keep their order. Its card is set apart by a cyan border and a cyan label, "No key needed - start here" (cyan, not the green and red of the working and not working counts, which are unchanged), with the line "Works out of the box. Free models are discovered automatically." underneath, and "Add a provider key to unlock more models." too when no other provider has a key saved. The card has the same markup in every refresh, so the list does not jump; on narrow screens the label wraps under the name. Screenshots before and after: `docs/ui-2/`.
+
 ## v1.124.82 — Conflicting price signals are not registered by the discovery
 
 - [fix] **Discovery leaves out models whose listing contradicts itself (KEEPER-6).** A model with price zero but `isFree` false (or `isFree` true with a price above zero) is not registered. It is registered when the signals agree, when only one signal exists, or when the catalog settles it with the `:free` suffix or a `free_patterns` rule. On Kilo's list, 14 of the 21 zero-price models remain (all text, all `isFree` true); the 7 left out are `google/lyria-4`, `lyria-3-pro-preview`, `lyria-3-clip-preview` (audio), and `quiverai/arrow-2.5`, `recursive/flint-v1.1`, `subquadratic/subq-savant-1.4`, `scaledown/toolcall` (text, but `isFree` false). Test: `tests/test_keeper_discovery.py`.
