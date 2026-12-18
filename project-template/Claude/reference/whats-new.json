@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.85": {
+   "title": "The 72 hour usage file recovers from damage",
+   "features": 0,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "The Models page shows the models used again (T-737)"
+   ]
+  },
   "1.124.84": {
    "title": "Paid pins always refused, Models counts follow the current list",
    "features": 0,

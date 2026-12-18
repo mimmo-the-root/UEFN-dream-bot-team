@@ -551,7 +551,19 @@ def _record_usage(provider, model, tin, tout, ok=True, cache_read=None, cache_cr
         except OSError as e:
             STATE["usage_error"] = "usage.json write failed: %s" % e
         # last 72 hours, by hour (the Models page lists only these): its own file, so a new month does not empty it
-        r = _read_json("usage-72h.json", {}, keep=True)
+        try:
+            r = _read_json("usage-72h.json", {}, keep=True)
+        except StateReadError as e:
+            if not e.corrupt:
+                raise   # only locked: skip this call, keep the history
+            # T-737: a damaged 72 hour file (a power cut left it as zero bytes) used to stop the 72 hour counting for good; keep it aside and start a new one, as usage.json does
+            try:
+                os.replace(_path("usage-72h.json"), _path("usage-72h.json.bad-%d" % int(time.time())))
+                STATE["usage_error"] = "usage-72h.json was damaged: kept as usage-72h.json.bad-*, counting restarted"
+            except OSError:
+                STATE["usage_error"] = "usage-72h.json is damaged and cannot be moved"
+                raise
+            r = {}
         h, cut = str(int(time.time() // 3600)), int(time.time() // 3600) - RECENT_HOURS
         e = r.setdefault(k, {"provider": provider, "model": model, "hours": {}})
         b = e["hours"].setdefault(h, [0, 0, 0, 0])

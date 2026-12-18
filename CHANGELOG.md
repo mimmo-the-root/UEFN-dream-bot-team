@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.85 — The 72 hour usage file recovers from damage
+
+- [fix] **The Models page shows the models used again (T-737).** The router's 72 hour file `usage-72h.json` had been turned into zero bytes (a power cut, 2026-12-12): every later read failed and the error was swallowed, so "Where the tokens go" read 0 tokens and "Models used in the last 72 hours" was empty while the monthly counters went on. The router now keeps a damaged 72 hour file aside as `usage-72h.json.bad-<time>` and starts a new one, as it already did for `usage.json`; a file that is only locked is still left alone. A running router needs a restart to load the change. Test: `tests/test_usage_72h_recovery.py`.
+
 ## v1.124.84 — Paid pins always refused, Models counts follow the current list
 
 - [fix] **A pinned paid provider is always refused in a free mode (KEEPER-7).** `dream:claude-plan/...`, `dream:anthropic/...`, `dream:deepseek/...` and `dream:zenmux/...` are refused with a "paid" reason even when the provider is not in the router's table; before, an unknown paid name fell into the normal chain (no paid call was made, but the reason was wrong). `tests/test_never_paid_guarantee.py` passes with its original assertion, sections 6 and 7 included. `tests/test_dream_router.py` had a second stale assertion on the chain from 1.124.77; it now says the chain holds neither deepseek nor zenmux.
