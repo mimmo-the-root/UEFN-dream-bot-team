@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.82 — Conflicting price signals are not registered by the discovery
+
+- [fix] **Discovery leaves out models whose listing contradicts itself (KEEPER-6).** A model with price zero but `isFree` false (or `isFree` true with a price above zero) is not registered. It is registered when the signals agree, when only one signal exists, or when the catalog settles it with the `:free` suffix or a `free_patterns` rule. On Kilo's list, 14 of the 21 zero-price models remain (all text, all `isFree` true); the 7 left out are `google/lyria-4`, `lyria-3-pro-preview`, `lyria-3-clip-preview` (audio), and `quiverai/arrow-2.5`, `recursive/flint-v1.1`, `subquadratic/subq-savant-1.4`, `scaledown/toolcall` (text, but `isFree` false). Test: `tests/test_keeper_discovery.py`.
+
 ## v1.124.81 — The keeper finds free text models by itself
 
 - [new] **The keeper finds free text models by itself (KEEPER-5).** Once a day, and at start when no model works, the keeper loop reads the model list of every usable provider (Kilo needs no key; the others once their key is ready; a provider whose key is added later is read on the next round; a list that fails is asked again after an hour). It only reads the list: no model is called, so the cap of 100 a day and the 2 minutes per provider are unchanged. A model is registered as "never tested" only when it is free (price zero in the listing, the `:free` suffix, or the catalog's `free_patterns`; never paid) AND the listing itself says it answers with text only (`architecture.output_modalities` is exactly `["text"]`, or the older `modality` "...->text"). A listing without that field is not guessed from the name: no registration. The normal order then tries the new models first.

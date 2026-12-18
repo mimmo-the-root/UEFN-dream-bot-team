@@ -50,6 +50,22 @@ check("new models are never tested and due at once", all(r["state"] == "untested
 check("audio/image output, paid, no modality field and bare ids are not registered",
       not any(n in store_keys for store_keys in [" ".join(store)] for n in ("music", "image-gen", "paid-text", "no-modality", "plain-string")))
 
+# 1b. KEEPER-6: signals that disagree are not registered, unless the catalog's :free / free_patterns settles it
+cat_entry = {"base_url": "https://x.invalid/v1", "auth": {"type": "keyless"}, "free_patterns": ["^known/"]}
+CONFLICT = [
+    item("c/zero-and-isfree", isFree=True),                    # agree: price zero + isFree true -> registered
+    item("c/zero-no-flag"),                                     # price zero, no isFree field: only one signal -> registered
+    item("c/zero-but-not-free", isFree=False),                  # price zero but isFree false -> left out
+    item("c/not-free-flag:free", isFree=False),                 # the :free suffix settles it -> registered
+    item("known/rule-model", isFree=False),                     # a catalog free_patterns rule settles it -> registered
+    item("c/free-flag-but-priced", price="0.000001", isFree=True),   # isFree true but a price above zero -> left out
+]
+store = {}
+listed, free_text, registered = mk.discover_provider("kilo", cat_entry, CONFLICT, store, 100.0)
+names = sorted(k.split("/", 1)[1] for k in store)
+check("conflicting signals are not registered; agreeing ones, :free and free_patterns are",
+      names == ["c/not-free-flag:free", "c/zero-and-isfree", "c/zero-no-flag", "known/rule-model"], str(names))
+
 # 2. the loop in a clean profile: no keys, no health data. Run from the shipped module folder, as another user would
 sim = os.path.join(ROOT, "data", "sim-profile")
 shutil.rmtree(sim, ignore_errors=True)

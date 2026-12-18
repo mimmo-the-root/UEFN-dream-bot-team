@@ -711,6 +711,19 @@ def listing_is_text(item):
     return False
 
 
+def _signals_conflict(item, row):
+    """True when the listing's own signals disagree: a price of zero with isFree false, or isFree true with a price above zero."""
+    is_free_flag = item.get("isFree")
+    pricing = item.get("pricing") if isinstance(item.get("pricing"), dict) else {}
+    nonzero = any(str(pricing[k]).strip() not in ("0", "0.0", "0.00", "0.000000") for k in ("prompt", "completion") if k in pricing)
+    return (row["price"] == "free" and is_free_flag is False) or (is_free_flag is True and nonzero)
+
+
+def _catalog_says_free(model, entry):
+    """The :free suffix or a free_patterns rule of the catalog: the one signal that settles a conflict."""
+    return str(model).lower().endswith(":free") or mc._matches(entry if isinstance(entry, dict) else {}, "free_patterns", str(model))
+
+
 def discover_provider(provider, entry, items, store, now):
     """Register the free text models of one listing as untested. Returns (listed, free_text, registered). Doubt means not registered."""
     listed = free_text = registered = 0
@@ -722,6 +735,8 @@ def discover_provider(provider, entry, items, store, now):
         row = _listing_row(item)
         if not listing_is_text(item) or row["paid"] or mc.price_class(provider, model, entry, row)[0] != "free":
             continue
+        if _signals_conflict(item, row) and not _catalog_says_free(model, entry):
+            continue   # KEEPER-6: price zero but isFree false (or the other way round): the listing contradicts itself, so not registered
         meta = dict(entry, price="free") if row["price"] == "free" else entry
         if not is_free(provider, model, meta)[0]:
             continue
