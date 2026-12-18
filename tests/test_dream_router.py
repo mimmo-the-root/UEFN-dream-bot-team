@@ -310,7 +310,7 @@ dr.note_size({"system": "x" * 4000, "tools": [{"name": "Read"}], "messages": [{"
 dr.note_size({"system": "You are a security monitor " + "z" * 40000, "messages": [{"role": "user", "content": "w" * 4000}]})
 z = dr.size_summary(); assert z["requests"] == 1 and z["system"] < 1100 and z["side"]["requests"] == 1 and z["side"]["system"] > 9000, z
 assert z["side"]["sample"]["system_start"].startswith("You are a security monitor")
-assert dr.DEFAULT_SETTINGS["chain"][-1] == "zenmux" and dr.PROVIDERS["deepseek"]["paid"] and dr.PROVIDERS["zenmux"]["paid"]
+assert dr.DEFAULT_SETTINGS["chain"][-1] == "cloudflare" and len(dr.DEFAULT_SETTINGS["chain"]) == 12 and not ({"deepseek", "zenmux"} & set(dr.DEFAULT_SETTINGS["chain"])) and dr.PROVIDERS["deepseek"]["paid"] and dr.PROVIDERS["zenmux"]["paid"]  # 12 free providers; the two paid ones stay known but out of the chain (1.124.77)
 # 23. the auto-mode safety check is sent short to the free models: owner messages + the recent part of the session
 tr = "User: build the score counter in ScoreManager.verse\n" + "".join("Bash: step %d\n  output %s\n" % (i, "x" * 300) for i in range(400)) + "User: now run the tests\nBash: python test_calc.py\n"
 sc = {"model": "claude-sonnet", "max_tokens": 64, "system": "You are a security monitor. Respond with <block>yes</block> or <block>no</block>.",
@@ -543,7 +543,10 @@ assert len(small["messages"][0]["content"]) == 1 and len(txt) < 25000 and "CLAUD
 with open(os.path.join(home, "usage-72h.json"), "w") as f:
     f.write('{"half written')
 dr.record_usage("x", "y", 10, 1)
-assert open(os.path.join(home, "usage-72h.json")).read() == '{"half written', "kept as it was"
+# 1.124.85 (T-737): the damaged bytes are kept aside as usage-72h.json.bad-<time> (never overwritten, never lost) and counting starts again in a new file
+bads = [n for n in os.listdir(home) if n.startswith("usage-72h.json.bad-")]
+assert len(bads) == 1 and open(os.path.join(home, bads[0])).read() == '{"half written', "the damaged file is kept as it was"
+assert list(json.load(open(os.path.join(home, "usage-72h.json")))) == ["x/y"], "counting went on in a new file"
 assert dr.STATE["last"]["model"] == "y"
 dr._write_json("usage-72h.json", {})
 # 33. the router starts even when model_history.py was not installed next to it (owner's router died so, 1.124.51)

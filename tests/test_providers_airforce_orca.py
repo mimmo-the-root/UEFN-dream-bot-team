@@ -18,5 +18,7 @@ ok(pick("airforce", "grok-4.1-mini:free") and not pick("airforce", "claude-sonne
 ok(pick("orcarouter", "orcarouter/free") and not pick("orcarouter", "orcarouter/auto"), "orcarouter takes orcarouter/free only")
 ok(not P["airforce"].get("paid") and not P["orcarouter"].get("paid"), "not marked paid")
 ch = dr.DEFAULT_SETTINGS["chain"]
-ok("airforce" in ch and "orcarouter" in ch and ch.index("airforce") < ch.index("deepseek"), "both are in the default chain before the paid one")
+FREE12 = ["gemini", "zai", "nvidia", "openrouter", "kilo", "llm7", "groq", "ollama", "cohere", "airforce", "orcarouter", "cloudflare"]
+ok(ch == FREE12, "the default chain is exactly the 12 free providers, airforce and orcarouter among them")
+ok(not ({"deepseek", "zenmux", "claude-plan", "anthropic"} & set(ch)), "no paid provider is in the default chain (since 1.124.77)")
 print("ALL PASS")

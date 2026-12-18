@@ -19,6 +19,11 @@ sys.path.insert(0, os.path.join(root, "tools"))
 import model_health as mh  # noqa: E402
 
 tmp = tempfile.mkdtemp(prefix="mhpage_")
+# since 1.124.84 the page counts only the models in the provider's current list, which the router keeps in lists.json under its home folder:
+# point that home to a folder of this run (inside the kit's git-ignored local-evidence), never to the real ~/.dream-router
+_home = os.path.join(root, "local-evidence", "test-home-model-health-page-%d" % os.getpid())
+os.makedirs(_home, exist_ok=True)
+os.environ["DREAM_ROUTER_HOME"] = _home
 os.environ["KIT_GLOBAL_SETTINGS"] = os.path.join(tmp, "global.json")
 os.environ["CLAUDE_PROJECT_DIR"] = tmp
 spec = importlib.util.spec_from_file_location("console_server", os.path.join(hooks, "agent-console-server.py"))

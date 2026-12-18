@@ -41,7 +41,7 @@ check("the README badge reads the key", "query=%24." + key + "&" in rd("README.m
 check("both console servers and the builder read or write the key", all(key in rd(*f) for f in (("project-template", "Claude", "hooks", "agent-console-server.py"), ("project-template", "Claude", "hooks", "agent-console-server.ps1"), ("tools", "build_kit_stats.py"))))
 old = []
 for dp, dn, fn in os.walk(ROOT):
-    dn[:] = [x for x in dn if x not in (".git", "data", "__pycache__")]
+    dn[:] = [x for x in dn if x not in (".git", "data", "__pycache__", "local-evidence")]  # local-evidence: git-ignored scratch (screenshots, archives of old versions for audits)
     for f in fn:
         if f.endswith((".py", ".ps1", ".html", ".json", ".md", ".yml")) and f not in ("CHANGELOG.md", "whats-new.json", "test_work_log_uefn.py"):
             try:

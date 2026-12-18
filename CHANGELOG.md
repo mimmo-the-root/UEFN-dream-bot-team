@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.87 — Four tests follow the changes made on purpose
+
+- [fix] **The version bump no longer breaks the Skills page catalog (T-736).** `bump_version.py` replaced the old version everywhere in the console pages, also inside the installed-skills catalog embedded in the Skills page, where one skill was released in `v1.124.70`: after each bump the page and the filesystem disagreed and `test_console_skills_page` failed (since 1.124.71). The bump now regenerates the catalog (`build_skills_catalog.py`) as its last step.
+- [other] **Four tests follow changes made on purpose.** `test_providers_airforce_orca` and `test_dream_router` check the 12-provider free chain without deepseek and zenmux (a third stale line, 313, and the damaged 72 hour file that is now kept aside, 1.124.85); `test_model_health_page` runs with its own router home folder in the git-ignored `local-evidence/`, so it no longer reads the real `lists.json`; `test_console_skills_page` passes again after the catalog fix. Nothing was weakened or skipped.
+
 ## v1.124.86 — Pre-flight and avoid list follow the 6.0.0 server schemas
 
 - [fix] **The pre-flight takes required arguments from the server's input schemas (T-735).** `mcp-required-args.json` is rebuilt by `tools/build_required_args.py` from the describe results of UEFN 6.0.0: 1676 tools, 1427 with required arguments, one entry per current full name (`Toolset.Class.Tool`), also when nothing is required. The lookup is exact; a short name or a recipe never lends arguments to another tool (before, FindAssets was refused for asset_type, folder_path and recursive, which are 43.00 names). A tool with no schema passes and is noted once a day in `Claude/logs/mcp-preflight-ledger.jsonl`. `mcp-rejection-hints.json`: 14 keys on current names, 4 removed (3 tools gone, 1 with nothing required).
