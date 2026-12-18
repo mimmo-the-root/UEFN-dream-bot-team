@@ -101,6 +101,49 @@ def _router_module():
         return None
 
 
+def _norm_id(model):
+    return str(model)[7:] if str(model).startswith("models/") else str(model)
+
+
+def router_home():
+    return os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
+
+
+def read_lists(directory=None):
+    """KEEPER-7: {provider: set(model ids)} from the router's lists.json: the models each provider lists NOW. {} when the router never wrote it."""
+    try:
+        with open(os.path.join(directory or router_home(), "lists.json"), encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for name, row in (data.items() if isinstance(data, dict) else []):
+        ids = row.get("ids") if isinstance(row, dict) else None
+        if isinstance(ids, list):
+            out[name] = {_norm_id(i) for i in ids if i}
+    return out
+
+
+def listed_counts(store, provider, ids):
+    """Working / failing / untested over the models in `ids` only (the provider's current list). A listed model with no record, an
+    untested one and one waiting for a key all count as untested; records that left the list are not counted. The three add up to len(ids)."""
+    working = failing = 0
+    seen = set()
+    for record in store.values():
+        if not isinstance(record, dict) or record.get("provider") != provider:
+            continue
+        model = _norm_id(record.get("model", ""))
+        if model not in ids or model in seen:
+            continue
+        seen.add(model)
+        state = record.get("state")
+        if state == "working":
+            working += 1
+        elif state == "failing":
+            failing += 1
+    return {"listed": len(ids), "working": working, "failing": failing, "untested": len(ids) - working - failing}
+
+
 def router_table(providers=None):
     """The router provider table: injected in tests, real providers() otherwise."""
     if providers is not None:

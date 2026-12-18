@@ -51,4 +51,5 @@ Claude outputs/*.py
 
 # package worktrees (deleted after the merge)
 /.par/
-docs/ui-2/.profile/
+# (moved) screenshots and browser profile live in local-evidence/ (ignored)
+local-evidence/

@@ -209,7 +209,7 @@ r = dr.to_anthropic({"choices": [{"message": {"content": "<block>yes"}, "finish_
 assert r["stop_reason"] == "stop_sequence" and r["stop_sequence"] == "</block>"
 P = dr.PROVIDERS
 assert len(dr.DEFAULT_SETTINGS["chain"]) == 12 and set(dr.DEFAULT_SETTINGS["chain"]) == set(P) - {"deepseek", "zenmux"} and "mistral" not in P and "longcat" not in P, "twelve free providers (airforce and orcarouter included); DeepSeek and ZenMux stay defined (paid mode) but are not in the chain (KEEPER-1)"
-assert dr.DEFAULT_SETTINGS["chain"][-2:] == ["deepseek", "zenmux"] and P["zenmux"]["paid"] and P["deepseek"]["paid"]
+assert not ({"deepseek", "zenmux"} & set(dr.DEFAULT_SETTINGS["chain"])) and P["zenmux"]["paid"] and P["deepseek"]["paid"]   # KEEPER-1: still defined and paid, but not in the free chain
 dr.STATE.setdefault("cf_acct", {})["cfut_tok"] = "acct9"   # 1.124.57: a Cloudflare token alone; the account is looked up once
 assert dr.endpoint(P["cloudflare"], "cfut_tok") == ("https://api.cloudflare.com/client/v4/accounts/acct9/ai/v1", "cfut_tok")
 assert dr.endpoint({"base": "https://x/{account}/v1"}, "acc123:tok456") == ("https://x/acc123/v1", "tok456")  # ACCOUNT:TOKEN keys still work for custom providers

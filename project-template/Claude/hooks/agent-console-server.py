@@ -1341,6 +1341,18 @@ def _model_health_view():
         nt = r.get("next_test")
         if not r.get("permanent") and nt is not None and (p["next_retest"] is None or nt < p["next_retest"]):
             p["next_retest"] = nt
+    try:   # KEEPER-7: with the provider's current list known, count only the models in it (working + failing + untested == listed)
+        lists = mh.read_lists()
+    except Exception:
+        lists = {}
+    for name, ids in lists.items():
+        p = rows.setdefault(name, {"provider": name, "working": 0, "failing": 0, "needs_key": 0, "untested": 0, "errors": {}, "next_retest": None})
+        p.update(mh.listed_counts(store, name, ids))
+        p["errors"] = {}
+        for r in store.values():
+            if isinstance(r, dict) and r.get("provider") == name and r.get("state") == "failing" and mh._norm_id(r.get("model", "")) in ids:
+                ec = r.get("error_class") or "other"
+                p["errors"][ec] = p["errors"].get(ec, 0) + 1
     provs = sorted(rows.values(), key=lambda x: x["provider"])
     nexts = [p["next_retest"] for p in provs if p["next_retest"] is not None]
     return {"ok": True, "available": True, "summary": mh.summary(store), "providers": provs,

@@ -1,6 +1,17 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.84": {
+   "title": "Paid pins always refused, Models counts follow the current list",
+   "features": 0,
+   "fixes": 2,
+   "other": 1,
+   "headlines": [
+    "A pinned paid provider is always refused in a free mode (KEEPER-7)",
+    "The Models page counts only the models in the provider's current list",
+    "UI-2 screenshots are no longer in the repository"
+   ]
+  },
   "1.124.83": {
    "title": "Kilo Gateway first on the Models page",
    "features": 1,

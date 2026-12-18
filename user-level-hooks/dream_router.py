@@ -1016,9 +1016,7 @@ def pick_model(name, prov, key):
     model = (prov.get("models") or [None])[0]
     try:
         ids = list_models(prov, key)
-        ids = [i[7:] if i.startswith("models/") else i for i in ids]
-        STATE.setdefault("counts", {})[name] = len(ids)
-        STATE.setdefault("lists", {})[name] = (ids, time.time())
+        ids = _note_list(name, ids)
         locked = STATE["lockout"]
         small = re.compile(r"(?<![0-9.])(0\.[0-9]+|[1-9]|1[0-9]|2[0-9])(\.[0-9])?b\b|[-/](mini|nano|tiny|micro)\b", re.I)
         ids = [i for i in ids if not small.search(i)]
@@ -1294,9 +1292,7 @@ def provider_models(name, prov, key, limit=MODEL_TRIES, explore=False):
     ids = cached[0] if cached and time.time() - cached[1] < 6 * 3600 else None
     if ids is None:
         try:
-            ids = [i[7:] if i.startswith("models/") else i for i in list_models(prov, key)]
-            STATE.setdefault("lists", {})[name] = (ids, time.time())
-            STATE.setdefault("counts", {})[name] = len(ids)
+            ids = _note_list(name, list_models(prov, key))
         except ProviderError:
             ids = list(prov.get("models") or [])
     small = re.compile(r"(?<![0-9.])(0\.[0-9]+|[1-9]|1[0-9]|2[0-9])(\.[0-9])?b\b|[-/](mini|nano|tiny|micro)\b", re.I)
@@ -1868,7 +1864,8 @@ def route(req):
     pin = pinned(req)
     free_only = s.get("mode") in ("free", "safe") or not budget_allows_plan()   # T-238: free mode = ONLY free models, never a paid provider
     if free_only:
-        paid_names = {n for n, pv in provs.items() if pv.get("paid") or n in PAID_PROVIDER_NAMES or n in NOT_IN_FREE_CHAIN}
+        # KEEPER-7: the paid names count even when the provider is not in the router table (a pin of claude-plan or anthropic must be refused, never routed on)
+        paid_names = {n for n, pv in provs.items() if pv.get("paid")} | set(PAID_PROVIDER_NAMES) | set(NOT_IN_FREE_CHAIN)
         if pin and pin[0] in paid_names:
             e = ProviderError("paid_refused", 403, "%s/%s refused: %s is a paid provider and the mode is free (free models only)" % (pin[0], pin[1], pin[0]))
             log_error(pin[0], pin[1], e, req)
@@ -2425,6 +2422,37 @@ def _scan_model_status(name, s):
     return good, bad
 
 
+def _norm_id(i):
+    return i[7:] if str(i).startswith("models/") else str(i)
+
+
+def _note_list(name, ids):
+    """KEEPER-7: remember a provider's CURRENT model list (memory and ~/.dream-router/lists.json), so the Models page counts only the models
+    that are listed now. A model that left the list stays in the health table but is not counted."""
+    ids = list(dict.fromkeys(_norm_id(i) for i in ids if i))
+    STATE.setdefault("counts", {})[name] = len(ids)
+    STATE.setdefault("lists", {})[name] = (ids, time.time())
+    try:
+        data = _read_json("lists.json", {})
+        if (data.get(name) or {}).get("ids") != ids:
+            data[name] = {"ids": ids, "ts": time.time()}
+            _write_json("lists.json", data)
+    except Exception:
+        pass   # the counts are a display: never let them break a request
+    return ids
+
+
+def _current_ids(name):
+    cached = STATE.get("lists", {}).get(name)
+    if cached:
+        return set(cached[0])
+    try:
+        ids = (_read_json("lists.json", {}).get(name) or {}).get("ids")
+    except Exception:
+        ids = None
+    return set(ids) if isinstance(ids, list) else None
+
+
 def _model_counts(name, count, s):
     if name in STATE["bad"]:
         return 0, (count or 0), 0
@@ -2442,6 +2470,10 @@ def _model_counts(name, count, s):
     ok.update(scan_ok)
     bad.update(scan_bad)
     bad.difference_update(ok)
+    listed = _current_ids(name)
+    if listed is not None:   # KEEPER-7: only models in the current list count; working + not working + untested is exactly the list
+        ok, bad = ok & listed, bad & listed
+        return len(ok), len(bad), len(listed) - len(ok) - len(bad)
     n_ok, n_bad = len(ok), len(bad)
     return n_ok, n_bad, None if count is None else max(0, count - n_ok - n_bad)
 
@@ -2802,8 +2834,7 @@ def check_all():
             out.append({"provider": name, "ok": False, "why": "no key"})
             continue
         try:
-            n = len(list_models(p, k))
-            STATE.setdefault("counts", {})[name] = n
+            n = len(_note_list(name, list_models(p, k)))
             STATE["models"].pop(name, None)
             STATE["cooldown"].pop(name, None)
             STATE["bad"].pop(name, None)

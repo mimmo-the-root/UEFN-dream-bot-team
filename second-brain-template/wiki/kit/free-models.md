@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.83
-updated: kit-1.124.83
+created: kit-1.124.84
+updated: kit-1.124.84
 sources: [docs/manual/free-models.md]
 type: kit
 status: current
@@ -54,7 +54,7 @@ Open the console, page **Models**, paste each key in its box and press **Save** 
 ## The Models page
 
 - **Free models**: switches the router on or off. **How Cod works**: the three modes above.
-- **Providers and keys**: which providers are ready, paused (and when they come back) or not working, the model each one uses, and the key boxes. **Kilo Gateway is always the first card**, with a cyan border and the label "No key needed - start here": it works without a key and its free models are found automatically; while no other provider has a key, the card also says "Add a provider key to unlock more models."
+- **Providers and keys**: which providers are ready, paused (and when they come back) or not working, the model each one uses, and the key boxes. **Kilo Gateway is always the first card** (the model counts of every card are over the models the provider lists now: working, not working and untested add up to the number listed; a model that left the list is not counted), with a cyan border and the label "No key needed - start here": it works without a key and its free models are found automatically; while no other provider has a key, the card also says "Add a provider key to unlock more models."
 - **Models used in the last 72 hours** (8 per page): each model appears as it works, with a bar of its tokens, the most used first. Your plan shows as `claude-plan`.
 - **Where the tokens go**: for every Claude Code request, how much is instructions, tools and conversation, and for the last request how many UEFN tools were sent and which ones tool search loaded.
 - **Last errors**: which provider and model failed, the provider's own message and how big the request was.
@@ -148,4 +148,4 @@ A small link **"history"** next to the **learned** chip on the Models page opens
 | In Plan, then free, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Plan only or Free only |
 
 ## Sources
-- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.83. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.84. Rebuilt on every kit release: do not edit this page, edit the manual.
