@@ -1,54 +1,49 @@
 {
-  "editor_toolset.toolsets.programmatic.ProgrammaticToolset.execute_tool_script": [
-    "instance"
-  ],
-  "editor_toolset.toolsets.object.ObjectTools.get_properties": [
-    "properties"
-  ],
-  "ValkyrieToolset.VerseToolset.Grep": [
-    "pathGlob"
-  ],
-  "ValkyrieToolset.VerseToolset.WriteFile": [
+  "SolarisEditor.VerseSourceEditorSubsystem.WriteFile": [
+    "path",
+    "content",
     "bCreateIfMissing"
   ],
-  "ConsoleToolset.GetVerbosity": [
+  "Engine.LogSubsystem.GetVerbosity": [
     "logCategory"
   ],
-  "EditorToolset.SearchSubclasses": [
+  "EditorToolset.ObjectToolset.SearchSubclasses": [
     "baseClass"
   ],
-  "EditorToolset.GetReferencers": [
+  "EditorToolset.AssetToolset.GetReferencers": [
     "assetPath"
   ],
-  "EditorToolset.GetSchema": [
+  "EditorToolset.DataTableToolset.GetSchema": [
     "dataTable"
   ],
-  "EditorToolset.ListFolders": [
+  "EditorToolset.AssetToolset.ListFolders": [
     "rootPath"
   ],
-  "EditorToolset.GetReferencingMaterials": [
+  "EditorToolset.MaterialToolset.GetReferencingMaterials": [
     "materialFunction"
   ],
-  "MVVMToolset.ListBindableWidgetProperties": [
+  "MVVMToolset.MVVMToolset.ListBindableWidgetProperties": [
+    "widgetBlueprint",
     "widget"
   ],
-  "VerseToolset.ListFiles": [
-    "bRecursive",
-    "path"
+  "SolarisEditor.VerseSourceEditorSubsystem.ListFiles": [
+    "path",
+    "bRecursive"
   ],
-  "EditorToolset.GetActorTransform": [
+  "EditorToolset.ActorToolset.GetActorTransform": [
     "actor"
   ],
-  "EditorToolset.Exists": [
+  "EditorToolset.AssetToolset.Exists": [
     "path"
   ],
-  "EditorToolset.ListParameters": [
+  "EditorToolset.MaterialInstanceToolset.ListParameters": [
     "material"
   ],
-  "NiagaraToolsets.GetScriptStackTopology": [
+  "NiagaraToolsets.NiagaraToolset_System.GetScriptStackTopology": [
     "scriptRef"
   ],
-  "WidgetAnimationToolset.FindWidgetAnimation": [
-    "widgetBlueprint"
+  "UMGEditor.WidgetBlueprintEditorSubsystem.FindWidgetAnimation": [
+    "widgetBlueprint",
+    "animationName"
   ]
 }

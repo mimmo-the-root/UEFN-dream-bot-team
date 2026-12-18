@@ -39,21 +39,21 @@
       "alias": "EditorToolset/DeleteExpression",
       "args": {
         "expression": {
-          "refPath": ""
+          "refPath": "{fc}"
         },
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
       "arguments": {
         "expression": {
-          "refPath": ""
+          "refPath": "{fc}"
         },
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "dangerous",
       "expected_shape": {
         "error_free": true,
@@ -64,17 +64,17 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material",
+        "expression (e.g. a MaterialFunctionCall)"
       ],
       "id": "w4-002",
-      "needs_fixture": [
-        "expression",
-        "materialOrFunction"
-      ],
       "not_run": true,
       "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
       "recipe": "EditorToolset/DeleteExpression",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "material_or_function": "materialOrFunction"
+      },
       "tool": "EditorToolset.MaterialToolset.DeleteExpression",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": true
@@ -82,12 +82,12 @@
     {
       "alias": "EditorToolset/DeleteFolder",
       "args": {
-        "folderPath": "/Engine/BasicShapes"
+        "folderPath": "T/Tmp"
       },
       "arguments": {
-        "folderPath": "/Engine/BasicShapes"
+        "folderPath": "T/Tmp"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "dangerous",
       "expected_shape": {
         "error_free": true,
@@ -98,12 +98,16 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "the folder must exist (T/Tmp is made by SceneTools/set_actor_folder on an actor; on a missing folder it returns an error): create it first, then delete it"
       ],
       "id": "w4-003",
       "not_run": true,
       "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
       "recipe": "EditorToolset/DeleteFolder",
+      "renamed_args": {
+        "folder_path": "folderPath"
+      },
       "tool": "EditorToolset.LevelToolset.DeleteFolder",
       "toolset": "EditorToolset.LevelToolset",
       "writes": true
@@ -111,18 +115,18 @@
     {
       "alias": "EditorToolset/DeleteParameterGroup",
       "args": {
-        "groupName": "",
+        "groupName": "GrpC",
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
       "arguments": {
-        "groupName": "",
+        "groupName": "GrpC",
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "dangerous",
       "expected_shape": {
         "error_free": true,
@@ -133,16 +137,17 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "group exists"
       ],
       "id": "w4-004",
-      "needs_fixture": [
-        "materialOrFunction"
-      ],
       "not_run": true,
       "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
       "recipe": "EditorToolset/DeleteParameterGroup",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "group_name": "groupName",
+        "material_or_function": "materialOrFunction"
+      },
       "tool": "EditorToolset.MaterialToolset.DeleteParameterGroup",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": true
@@ -151,15 +156,15 @@
       "alias": "EditorToolset/DeleteUnusedExpressions",
       "args": {
         "material": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
       "arguments": {
         "material": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "dangerous",
       "expected_shape": {
         "error_free": true,
@@ -170,16 +175,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
-      ],
-      "id": "w4-005",
-      "needs_fixture": [
+        "/root_ai_lab/_MCPTest",
         "material"
       ],
+      "id": "w4-005",
       "not_run": true,
       "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
       "recipe": "EditorToolset/DeleteUnusedExpressions",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.MaterialToolset.DeleteUnusedExpressions",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": true
@@ -318,15 +320,15 @@
       "alias": "EditorToolset/RemoveFromScene",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "dangerous",
       "expected_shape": {
         "error_free": true,
@@ -337,16 +339,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w4-010",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": true,
       "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
       "recipe": "EditorToolset/RemoveFromScene",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.LevelToolset.RemoveFromScene",
       "toolset": "EditorToolset.LevelToolset",
       "writes": true
@@ -354,14 +353,22 @@
     {
       "alias": "EditorToolset/ReplaceActorsWithAsset",
       "args": {
-        "actors": [],
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "actors": [
+          {
+            "refPath": "{actor}"
+          }
+        ],
+        "assetPath": "/Engine/BasicShapes/Sphere"
       },
       "arguments": {
-        "actors": [],
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "actors": [
+          {
+            "refPath": "{actor}"
+          }
+        ],
+        "assetPath": "/Engine/BasicShapes/Sphere"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "dangerous",
       "expected_shape": {
         "error_free": true,
@@ -372,12 +379,16 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w4-011",
       "not_run": true,
       "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
       "recipe": "EditorToolset/ReplaceActorsWithAsset",
+      "renamed_args": {
+        "asset_path": "assetPath"
+      },
       "tool": "EditorToolset.LevelToolset.ReplaceActorsWithAsset",
       "toolset": "EditorToolset.LevelToolset",
       "writes": true
@@ -386,17 +397,25 @@
       "alias": "EditorToolset/ReplaceActorsWithClass",
       "args": {
         "actorType": {
-          "refPath": ""
+          "refPath": "/Script/Engine.PointLight"
         },
-        "actors": []
+        "actors": [
+          {
+            "refPath": "{actor}"
+          }
+        ]
       },
       "arguments": {
         "actorType": {
-          "refPath": ""
+          "refPath": "/Script/Engine.PointLight"
         },
-        "actors": []
+        "actors": [
+          {
+            "refPath": "{actor}"
+          }
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "dangerous",
       "expected_shape": {
         "error_free": true,
@@ -407,16 +426,17 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "actor created in the same process (lab guard)",
+        "actor_type: a native Actor class with a factory that needs no source asset (lights)"
       ],
       "id": "w4-012",
-      "needs_fixture": [
-        "actorType"
-      ],
       "not_run": true,
       "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
       "recipe": "EditorToolset/ReplaceActorsWithClass",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "actor_type": "actorType"
+      },
       "tool": "EditorToolset.LevelToolset.ReplaceActorsWithClass",
       "toolset": "EditorToolset.LevelToolset",
       "writes": true
@@ -1042,13 +1062,13 @@
       "alias": "VerseToolset/Delete",
       "args": {
         "bRecursive": false,
-        "path": "{lab_mount}/LabProbeTest.verse"
+        "path": ""
       },
       "arguments": {
         "bRecursive": false,
-        "path": "{lab_mount}/LabProbeTest.verse"
+        "path": ""
       },
-      "arguments_source": "recipes.json (recorded arguments)",
+      "arguments_source": "inputSchema",
       "class": "dangerous",
       "expected_shape": {
         "error_free": true,
@@ -1059,9 +1079,13 @@
         "lab-only build"
       ],
       "id": "w4-033",
+      "needs_fixture": [
+        "path"
+      ],
       "not_run": true,
       "reason": "dangerous class: high-risk change or editor/session control; listed only, never run offline",
       "recipe": "VerseToolset/Delete",
+      "status": "NEEDS_FIXTURE",
       "tool": "VerseToolset.VerseToolset.Delete",
       "toolset": "VerseToolset.VerseToolset",
       "writes": true

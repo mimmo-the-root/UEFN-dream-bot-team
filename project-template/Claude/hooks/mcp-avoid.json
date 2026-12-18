@@ -1,30 +1,80 @@
 {
- "note": "Tools that stopped the editor (the connection was reset right after the call). The guard refuses them, the map tests skip them. Remove an entry only after the owner has tried the tool in a throwaway project.",
+ "note": "Tools that stopped the editor (the connection was reset right after the call). The guard refuses them, the map tests skip them. Remove an entry only after the owner has tried the tool in a throwaway project. Entries are Toolset/Tool with the 6.0.0 names; the 43.00 names stay at the end.",
  "avoid": {
+  "SceneCaptureToolset.SceneCaptureToolset/ListViews": {
+   "why": "the same tool under its 6.0.0 name: it reset the editor connection when called with made-up arguments (43.00 deep test, 2026-11-03)",
+   "date": "2026-12-18",
+   "state": "suspected"
+  },
+  "PCGToolset.PCGToolset/DrawSpline": {
+   "why": "interactive: waits for the owner to draw in the viewport, times out and leaves a PCG Area Tool actor. Call it only with the owner at the editor",
+   "date": "2026-12-18",
+   "state": "interactive"
+  },
+  "PCGEditor.PCGEditorSubsystem/DrawSpline": {
+   "why": "interactive, same as PCGToolset DrawSpline (a second tool with the same name in 6.0.0); blocked because in doubt we block",
+   "date": "2026-12-18",
+   "state": "interactive"
+  },
+  "SequencerAnimTools.SequencerAnimToolsEditorLibrary/TimePoseActorWorldTransform": {
+   "why": "looks like the old animation_toolset get_actor_transform_at_frame, which crashed the editor (2026-11-04); not the same name, blocked because in doubt we block",
+   "date": "2026-12-18",
+   "state": "suspected"
+  },
+  "SequencerAnimTools.SequencerAnimToolsEditorLibrary/TimePoseControlRigWorldTransform": {
+   "why": "looks like the old animation_toolset get_actor_transform_at_frame, which crashed the editor (2026-11-04); not the same name, blocked because in doubt we block",
+   "date": "2026-12-18",
+   "state": "suspected"
+  },
+  "SequencerScripting.MovieSceneTrackExtensions/SetDisplayName": {
+   "why": "looks like the old animation_toolset set_track_display_name, after which the editor lost its connection once (2026-11-04); blocked because in doubt we block",
+   "date": "2026-12-18",
+   "state": "suspected"
+  },
+  "SequencerScripting.MovieSceneBindingExtensions/SetDisplayName": {
+   "why": "same family as the old set_track_display_name (suspected stop of the editor, 2026-11-04); blocked because in doubt we block",
+   "date": "2026-12-18",
+   "state": "suspected"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/DeleteMarkedFrame": {
+   "why": "the old animation_toolset delete_marked_frame is a CONFIRMED crash (2026-11-04); this is the closest 6.0.0 tool, blocked",
+   "date": "2026-12-18",
+   "state": "confirmed-by-name"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/DeleteMarkedFrames": {
+   "why": "sibling of DeleteMarkedFrame, whose old twin delete_marked_frame is a CONFIRMED crash (2026-11-04); blocked because in doubt we block",
+   "date": "2026-12-18",
+   "state": "suspected"
+  },
   "SceneCaptureToolset/ListViews": {
    "why": "the editor connection was reset when it was called with made-up arguments in the 43.00 deep test (2026-11-03); the editor stopped answering",
    "date": "2026-11-03",
-   "state": "suspected"
+   "state": "suspected",
+   "legacy": "43.00 name, kept so an older UEFN is still protected"
   },
   "animation_toolset/get_actor_transform_at_frame": {
    "why": "the editor crashed (crash reporter dialog) right after this call with made-up arguments (SequencerControlRigTools.get_actor_transform_at_frame, 2026-11-04, validation 044)",
    "date": "2026-11-04",
-   "state": "suspected"
+   "state": "suspected",
+   "legacy": "43.00 name, kept so an older UEFN is still protected"
   },
   "PCGToolset/DrawSpline": {
    "why": "interactive: it waits for the owner to draw in the viewport, times out and leaves a PCG Area Tool actor (validation 042, 2026-11-04). Call it only with the owner at the editor",
    "date": "2026-11-04",
-   "state": "interactive"
+   "state": "interactive",
+   "legacy": "43.00 name, kept so an older UEFN is still protected"
   },
   "animation_toolset/set_track_display_name": {
    "why": "suspected: the editor lost its connection right at this call in one run; not reproduced (the run that skipped it was stable). Test alone with the owner at the editor",
    "date": "2026-11-04",
-   "state": "suspected"
+   "state": "suspected",
+   "legacy": "43.00 name, kept so an older UEFN is still protected"
   },
   "animation_toolset/delete_marked_frame": {
    "why": "CONFIRMED crash: called alone on a healthy editor with a made-up frame it dropped the connection and the crash dialog appeared (validation 047, 2026-11-04)",
    "date": "2026-11-04",
-   "state": "confirmed"
+   "state": "confirmed",
+   "legacy": "43.00 name, kept so an older UEFN is still protected"
   }
  }
 }

@@ -44,14 +44,22 @@
     {
       "alias": "EditorToolset/AddActorsToDataLayer",
       "args": {
-        "actors": [],
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "actors": [
+          {
+            "refPath": "{actor}"
+          }
+        ],
+        "assetPath": "{lab_mount}/T_DL"
       },
       "arguments": {
-        "actors": [],
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "actors": [
+          {
+            "refPath": "{actor}"
+          }
+        ],
+        "assetPath": "{lab_mount}/T_DL"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -63,18 +71,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "create_data_layer_asset",
+        "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w3-002",
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddActorsToDataLayer",
+      "renamed_args": {
+        "asset_path": "assetPath"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "remove_actors_from_data_layer",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, create_data_layer_asset, actor created in the same Python process as the write (lab guard, see level-devices.md section 3)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.LevelToolset.AddActorsToDataLayer",
@@ -191,17 +204,21 @@
       "alias": "EditorToolset/AddCone",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{lab_actor}"
         },
-        "name": "Cube"
+        "height": 60,
+        "name": "P_cone",
+        "radius": 30
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{lab_actor}"
         },
-        "name": "Cube"
+        "height": 60,
+        "name": "P_cone",
+        "radius": 30
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -213,22 +230,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_actor from the same process"
       ],
       "id": "w3-005",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddCone",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "remove_from_scene {actor}",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab_actor from the same process",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.PrimitiveToolset.AddCone",
@@ -239,17 +253,27 @@
       "alias": "EditorToolset/AddCube",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{lab_actor}"
         },
-        "name": "Cube"
+        "dimensions": {
+          "x": 50,
+          "y": 50,
+          "z": 50
+        },
+        "name": "P_cube"
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{lab_actor}"
         },
-        "name": "Cube"
+        "dimensions": {
+          "x": 50,
+          "y": 50,
+          "z": 50
+        },
+        "name": "P_cube"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -261,22 +285,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_actor created in the SAME process (scene write guard)"
       ],
       "id": "w3-006",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddCube",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "SceneTools/remove_from_scene {actor} in the same script (removes its components)",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab_actor created in the SAME process (scene write guard)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.PrimitiveToolset.AddCube",
@@ -287,17 +308,21 @@
       "alias": "EditorToolset/AddCylinder",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{lab_actor}"
         },
-        "name": "Cube"
+        "height": 60,
+        "name": "P_cyl",
+        "radius": 30
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{lab_actor}"
         },
-        "name": "Cube"
+        "height": 60,
+        "name": "P_cyl",
+        "radius": 30
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -309,22 +334,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_actor from the same process"
       ],
       "id": "w3-007",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddCylinder",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "remove_from_scene {actor}",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab_actor from the same process",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.PrimitiveToolset.AddCylinder",
@@ -335,21 +357,25 @@
       "alias": "EditorToolset/AddExpression",
       "args": {
         "expressionClass": {
-          "refPath": ""
+          "refPath": "/Script/Engine.MaterialExpressionScalarParameter"
         },
         "materialOrFunction": {
-          "refPath": ""
-        }
+          "refPath": "{material}"
+        },
+        "x": -400,
+        "y": 0
       },
       "arguments": {
         "expressionClass": {
-          "refPath": ""
+          "refPath": "/Script/Engine.MaterialExpressionScalarParameter"
         },
         "materialOrFunction": {
-          "refPath": ""
-        }
+          "refPath": "{material}"
+        },
+        "x": -400,
+        "y": 0
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -361,23 +387,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material"
       ],
       "id": "w3-008",
-      "needs_fixture": [
-        "expressionClass",
-        "materialOrFunction"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddExpression",
+      "renamed_args": {
+        "expression_class": "expressionClass",
+        "material_or_function": "materialOrFunction"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "delete_expression or delete the material; name it with ObjectTools/set_properties values as JSON text",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, material",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialToolset.AddExpression",
@@ -441,19 +467,25 @@
       "alias": "EditorToolset/AddKey",
       "args": {
         "curveTable": {
-          "refPath": ""
+          "refPath": "{ct}"
         },
-        "key": {},
-        "rowName": ""
+        "key": {
+          "time": 5.0,
+          "value": 9.0
+        },
+        "rowName": "Speed"
       },
       "arguments": {
         "curveTable": {
-          "refPath": ""
+          "refPath": "{ct}"
         },
-        "key": {},
-        "rowName": ""
+        "key": {
+          "time": 5.0,
+          "value": 9.0
+        },
+        "rowName": "Speed"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -465,22 +497,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "ct"
       ],
       "id": "w3-010",
-      "needs_fixture": [
-        "curveTable"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddKey",
+      "renamed_args": {
+        "curve_table": "curveTable",
+        "row_name": "rowName"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, ct",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.CurveTableToolset.AddKey",
@@ -491,17 +524,19 @@
       "alias": "EditorToolset/AddRow",
       "args": {
         "curveTable": {
-          "refPath": ""
+          "refPath": "{ct}"
         },
-        "rowName": ""
+        "defaultValue": 1.0,
+        "rowName": "Speed"
       },
       "arguments": {
         "curveTable": {
-          "refPath": ""
+          "refPath": "{ct}"
         },
-        "rowName": ""
+        "defaultValue": 1.0,
+        "rowName": "Speed"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -513,22 +548,24 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "ct = {lab_mount}/Assets_X/CT_X.CT_X"
       ],
       "id": "w3-011",
-      "needs_fixture": [
-        "curveTable"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddRow",
+      "renamed_args": {
+        "curve_table": "curveTable",
+        "default_value": "defaultValue",
+        "row_name": "rowName"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "remove_row",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, ct = {lab_mount}/Assets_X/CT_X.CT_X",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.CurveTableToolset.AddRow",
@@ -539,21 +576,23 @@
       "alias": "EditorToolset/AddRows",
       "args": {
         "dataTable": {
-          "refPath": ""
+          "refPath": "{dt}"
         },
         "rowNames": [
-          "Row_1"
+          "RowA",
+          "RowB"
         ]
       },
       "arguments": {
         "dataTable": {
-          "refPath": ""
+          "refPath": "{dt}"
         },
         "rowNames": [
-          "Row_1"
+          "RowA",
+          "RowB"
         ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -565,22 +604,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "dt"
       ],
       "id": "w3-012",
-      "needs_fixture": [
-        "dataTable"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddRows",
+      "renamed_args": {
+        "data_table": "dataTable",
+        "row_names": "rowNames"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "remove_rows",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, dt",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.DataTableToolset.AddRows",
@@ -590,20 +630,20 @@
     {
       "alias": "EditorToolset/AddSocket",
       "args": {
-        "boneName": "",
+        "boneName": "Body",
         "mesh": {
-          "refPath": ""
+          "refPath": "{drone}"
         },
-        "socketName": ""
+        "socketName": "T015_Sock"
       },
       "arguments": {
-        "boneName": "",
+        "boneName": "Body",
         "mesh": {
-          "refPath": ""
+          "refPath": "{drone}"
         },
-        "socketName": ""
+        "socketName": "T015_Sock"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -615,22 +655,24 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab skeletal mesh copy",
+        "bone name from get_bone_names"
       ],
       "id": "w3-013",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddSocket",
+      "renamed_args": {
+        "bone_name": "boneName",
+        "socket_name": "socketName"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "remove_socket",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab skeletal mesh copy, bone name from get_bone_names",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.SkeletalMeshToolset.AddSocket",
@@ -641,17 +683,19 @@
       "alias": "EditorToolset/AddSphere",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{lab_actor}"
         },
-        "name": "Cube"
+        "name": "P_sphere",
+        "radius": 40
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{lab_actor}"
         },
-        "name": "Cube"
+        "name": "P_sphere",
+        "radius": 40
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -663,22 +707,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_actor from the same process"
       ],
       "id": "w3-014",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddSphere",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "remove_from_scene {actor}",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab_actor from the same process",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.PrimitiveToolset.AddSphere",
@@ -689,17 +730,17 @@
       "alias": "EditorToolset/AddTag",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "tag": ""
+        "tag": "t_tag"
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "tag": ""
+        "tag": "t_tag"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -711,22 +752,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w3-015",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddTag",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "remove_tag",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, actor created in the same Python process as the write (lab guard, see level-devices.md section 3)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.ActorToolset.AddTag",
@@ -737,15 +775,47 @@
       "alias": "EditorToolset/AddToSceneFromAsset",
       "args": {
         "assetPath": "/Engine/BasicShapes/Cube",
-        "name": "Cube",
-        "xform": {}
+        "name": "T_Cube",
+        "xform": {
+          "location": {
+            "x": 0,
+            "y": 0,
+            "z": 200
+          },
+          "rotation": {
+            "pitch": 0,
+            "roll": 0,
+            "yaw": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          }
+        }
       },
       "arguments": {
         "assetPath": "/Engine/BasicShapes/Cube",
-        "name": "Cube",
-        "xform": {}
+        "name": "T_Cube",
+        "xform": {
+          "location": {
+            "x": 0,
+            "y": 0,
+            "z": 200
+          },
+          "rotation": {
+            "pitch": 0,
+            "roll": 0,
+            "yaw": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          }
+        }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -763,10 +833,13 @@
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddToSceneFromAsset",
+      "renamed_args": {
+        "asset_path": "assetPath"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "SceneTools/remove_from_scene",
         "read_back": "read the staged fixture back and compare it with expected_shape",
         "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
@@ -779,19 +852,51 @@
       "alias": "EditorToolset/AddToSceneFromClass",
       "args": {
         "actorType": {
-          "refPath": ""
+          "refPath": "/Script/Engine.TargetPoint"
         },
-        "name": "Cube",
-        "xform": {}
+        "name": "T_Point",
+        "xform": {
+          "location": {
+            "x": 0,
+            "y": 0,
+            "z": 200
+          },
+          "rotation": {
+            "pitch": 0,
+            "roll": 0,
+            "yaw": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          }
+        }
       },
       "arguments": {
         "actorType": {
-          "refPath": ""
+          "refPath": "/Script/Engine.TargetPoint"
         },
-        "name": "Cube",
-        "xform": {}
+        "name": "T_Point",
+        "xform": {
+          "location": {
+            "x": 0,
+            "y": 0,
+            "z": 200
+          },
+          "rotation": {
+            "pitch": 0,
+            "roll": 0,
+            "yaw": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          }
+        }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -803,22 +908,22 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "class under /Script/; returns the actor refPath"
       ],
       "id": "w3-017",
-      "needs_fixture": [
-        "actorType"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddToSceneFromClass",
+      "renamed_args": {
+        "actor_type": "actorType"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "SceneTools/remove_from_scene {actor}",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, class under /Script/; returns the actor refPath",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.LevelToolset.AddToSceneFromClass",
@@ -869,21 +974,21 @@
       "alias": "EditorToolset/AssignPhysicsAsset",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{drone}"
         },
         "physicsAsset": {
-          "refPath": ""
+          "refPath": "{pa}"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{drone}"
         },
         "physicsAsset": {
-          "refPath": ""
+          "refPath": "{pa}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -895,23 +1000,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab skeletal mesh",
+        "its physics asset (CreateFromMesh)"
       ],
       "id": "w3-019",
-      "needs_fixture": [
-        "mesh",
-        "physicsAsset"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AssignPhysicsAsset",
+      "renamed_args": {
+        "physics_asset": "physicsAsset"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "none (the copy is deleted)",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab skeletal mesh, its physics asset (CreateFromMesh)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.SkeletalMeshToolset.AssignPhysicsAsset",
@@ -1031,15 +1136,15 @@
       "alias": "EditorToolset/ClearParameters",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         }
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "scratch",
       "expected_shape": {
         "error_free": true,
@@ -1051,22 +1156,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material_instance"
       ],
       "id": "w3-023",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "scratch class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/ClearParameters",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "none",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, material_instance",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialInstanceToolset.ClearParameters",
@@ -1077,25 +1179,25 @@
       "alias": "EditorToolset/ConnectExpressions",
       "args": {
         "fromExpression": {
-          "refPath": ""
+          "refPath": "{expr_a}"
         },
         "fromOutputName": "",
         "toExpression": {
-          "refPath": ""
+          "refPath": "{expr_multiply}"
         },
-        "toInputName": ""
+        "toInputName": "A"
       },
       "arguments": {
         "fromExpression": {
-          "refPath": ""
+          "refPath": "{expr_a}"
         },
         "fromOutputName": "",
         "toExpression": {
-          "refPath": ""
+          "refPath": "{expr_multiply}"
         },
-        "toInputName": ""
+        "toInputName": "A"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -1107,23 +1209,25 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "two expressions in one material"
       ],
       "id": "w3-024",
-      "needs_fixture": [
-        "fromExpression",
-        "toExpression"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/ConnectExpressions",
+      "renamed_args": {
+        "from_expression": "fromExpression",
+        "from_output_name": "fromOutputName",
+        "to_expression": "toExpression",
+        "to_input_name": "toInputName"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "disconnect_expressions {to_expression,to_input_name}",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, two expressions in one material",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialToolset.ConnectExpressions",
@@ -1134,19 +1238,19 @@
       "alias": "EditorToolset/ConnectToOutput",
       "args": {
         "expression": {
-          "refPath": ""
+          "refPath": "{expression}"
         },
-        "materialProperty": "MP_EmissiveColor",
+        "materialProperty": "MP_BaseColor",
         "outputName": ""
       },
       "arguments": {
         "expression": {
-          "refPath": ""
+          "refPath": "{expression}"
         },
-        "materialProperty": "MP_EmissiveColor",
+        "materialProperty": "MP_BaseColor",
         "outputName": ""
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -1158,22 +1262,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "expression from add_expression"
       ],
       "id": "w3-025",
-      "needs_fixture": [
-        "expression"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/ConnectToOutput",
+      "renamed_args": {
+        "material_property": "materialProperty",
+        "output_name": "outputName"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "disconnect_from_output {material, material_property}",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, expression from add_expression",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialToolset.ConnectToOutput",
@@ -1408,12 +1513,12 @@
     {
       "alias": "EditorToolset/CreateDataLayerAsset",
       "args": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/T_DL"
       },
       "arguments": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/T_DL"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -1425,18 +1530,22 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
       ],
       "id": "w3-031",
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/CreateDataLayerAsset",
+      "renamed_args": {
+        "asset_path": "assetPath"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "AssetTools/delete {path:{lab_mount}/T_DL}",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.LevelToolset.CreateDataLayerAsset",
@@ -1446,12 +1555,12 @@
     {
       "alias": "EditorToolset/CreateFolder",
       "args": {
-        "path": ""
+        "path": "{lab_mount}/Assets_X"
       },
       "arguments": {
-        "path": ""
+        "path": "{lab_mount}/Assets_X"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -1463,22 +1572,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
       ],
       "id": "w3-032",
-      "needs_fixture": [
-        "path"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/CreateFolder",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "AssetTools/delete {path: {lab_mount}/Assets_X} (removes folder and content)",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.AssetToolset.CreateFolder",
@@ -1488,14 +1594,14 @@
     {
       "alias": "EditorToolset/CreateFunction",
       "args": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "MF_X",
+        "folderPath": "{lab_mount}/Mat_X"
       },
       "arguments": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "MF_X",
+        "folderPath": "{lab_mount}/Mat_X"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -1507,18 +1613,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount"
       ],
       "id": "w3-033",
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/CreateFunction",
+      "renamed_args": {
+        "asset_name": "assetName",
+        "folder_path": "folderPath"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "AssetTools/delete the folder",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab_mount",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialToolset.CreateFunction",
@@ -1610,14 +1721,14 @@
     {
       "alias": "EditorToolset/CreateMaterial",
       "args": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "M_X",
+        "folderPath": "{lab_mount}/Mat_X"
       },
       "arguments": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "M_X",
+        "folderPath": "{lab_mount}/Mat_X"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -1629,18 +1740,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
       ],
       "id": "w3-036",
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/CreateMaterial",
+      "renamed_args": {
+        "asset_name": "assetName",
+        "folder_path": "folderPath"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "AssetTools/delete {path: pkg path without .Name}",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialToolset.CreateMaterial",
@@ -1650,14 +1766,14 @@
     {
       "alias": "EditorToolset/CreateParameterCollection",
       "args": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "MPC_X",
+        "folderPath": "{lab_mount}/Mat_X"
       },
       "arguments": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "MPC_X",
+        "folderPath": "{lab_mount}/Mat_X"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -1669,18 +1785,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount"
       ],
       "id": "w3-037",
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/CreateParameterCollection",
+      "renamed_args": {
+        "asset_name": "assetName",
+        "folder_path": "folderPath"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "AssetTools/delete the folder",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab_mount",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialToolset.CreateParameterCollection",
@@ -1691,17 +1812,17 @@
       "alias": "EditorToolset/DisconnectExpressions",
       "args": {
         "toExpression": {
-          "refPath": ""
+          "refPath": "{em}"
         },
-        "toInputName": ""
+        "toInputName": "B"
       },
       "arguments": {
         "toExpression": {
-          "refPath": ""
+          "refPath": "{em}"
         },
-        "toInputName": ""
+        "toInputName": "B"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -1713,22 +1834,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "connected expression input"
       ],
       "id": "w3-038",
-      "needs_fixture": [
-        "toExpression"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/DisconnectExpressions",
+      "renamed_args": {
+        "to_expression": "toExpression",
+        "to_input_name": "toInputName"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "connect_expressions again",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, connected expression input",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialToolset.DisconnectExpressions",
@@ -1739,17 +1861,17 @@
       "alias": "EditorToolset/DisconnectFromOutput",
       "args": {
         "material": {
-          "refPath": ""
+          "refPath": "{material}"
         },
         "materialProperty": "MP_EmissiveColor"
       },
       "arguments": {
         "material": {
-          "refPath": ""
+          "refPath": "{material}"
         },
         "materialProperty": "MP_EmissiveColor"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -1761,22 +1883,22 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "expression connected to that property"
       ],
       "id": "w3-039",
-      "needs_fixture": [
-        "material"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/DisconnectFromOutput",
+      "renamed_args": {
+        "material_property": "materialProperty"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "connect_to_output again",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, expression connected to that property",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialToolset.DisconnectFromOutput",
@@ -1831,18 +1953,18 @@
     {
       "alias": "EditorToolset/ExportPng",
       "args": {
-        "filePath": "",
+        "filePath": "{explore}/out.png",
         "texture": {
-          "refPath": ""
+          "refPath": "{lab_mount}/Imp/T_I.T_I"
         }
       },
       "arguments": {
-        "filePath": "",
+        "filePath": "{explore}/out.png",
         "texture": {
-          "refPath": ""
+          "refPath": "{lab_mount}/Imp/T_I.T_I"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "scratch",
       "expected_shape": {
         "error_free": true,
@@ -1854,23 +1976,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "texture asset",
+        "target inside <project>/Claude/logs/_explore/"
       ],
       "id": "w3-041",
-      "needs_fixture": [
-        "filePath",
-        "texture"
-      ],
       "not_run": false,
       "reason": "scratch class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/ExportPng",
+      "renamed_args": {
+        "file_path": "filePath"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "delete the png",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, texture asset, target inside <project>/Claude/logs/_explore/",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.TextureToolset.ExportPng",
@@ -1919,16 +2041,22 @@
     {
       "alias": "EditorToolset/GenerateConvexCollisions",
       "args": {
+        "hullCount": 2,
+        "hullPrecision": 100000,
+        "maxHullVerts": 16,
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         }
       },
       "arguments": {
+        "hullCount": 2,
+        "hullPrecision": 100000,
+        "maxHullVerts": 16,
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -1940,22 +2068,24 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab static mesh"
       ],
       "id": "w3-043",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/GenerateConvexCollisions",
+      "renamed_args": {
+        "hull_count": "hullCount",
+        "hull_precision": "hullPrecision",
+        "max_hull_verts": "maxHullVerts"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "remove_collisions",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab static mesh",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.StaticMeshToolset.GenerateConvexCollisions",
@@ -1966,17 +2096,21 @@
       "alias": "EditorToolset/GenerateLods",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         },
-        "trianglePercents": []
+        "trianglePercents": [
+          0.5
+        ]
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         },
-        "trianglePercents": []
+        "trianglePercents": [
+          0.5
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -1988,22 +2122,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab static mesh",
+        "triangle_percents are fractions in (0,1], not percents"
       ],
       "id": "w3-044",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/GenerateLods",
+      "renamed_args": {
+        "triangle_percents": "trianglePercents"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "remove_lods",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab static mesh, triangle_percents are fractions in (0,1], not percents",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.StaticMeshToolset.GenerateLods",
@@ -2013,18 +2148,18 @@
     {
       "alias": "EditorToolset/ImportFile",
       "args": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes",
+        "assetName": "CT_I",
+        "folderPath": "{lab_mount}/Imp",
         "interpMode": "RCIM_Linear",
-        "sourceFile": ""
+        "sourceFile": "{explore}/ct.csv"
       },
       "arguments": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes",
+        "assetName": "CT_I",
+        "folderPath": "{lab_mount}/Imp",
         "interpMode": "RCIM_Linear",
-        "sourceFile": ""
+        "sourceFile": "{explore}/ct.csv"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2036,18 +2171,26 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "source file inside <project>/Claude/logs/_explore/",
+        "first column = row name, then sample times"
       ],
       "id": "w3-045",
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/ImportFile",
+      "renamed_args": {
+        "asset_name": "assetName",
+        "folder_path": "folderPath",
+        "interp_mode": "interpMode",
+        "source_file": "sourceFile"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "AssetTools/delete the folder",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, source file inside <project>/Claude/logs/_explore/, first column = row name, then sample times",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.CurveTableToolset.ImportFile",
@@ -2278,15 +2421,15 @@
       "alias": "EditorToolset/LayoutExpressions",
       "args": {
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
       "arguments": {
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2298,22 +2441,22 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material"
       ],
       "id": "w3-051",
-      "needs_fixture": [
-        "materialOrFunction"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/LayoutExpressions",
+      "renamed_args": {
+        "material_or_function": "materialOrFunction"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "none",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, material",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialToolset.LayoutExpressions",
@@ -2361,12 +2504,12 @@
     {
       "alias": "EditorToolset/LoadAsset",
       "args": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/Assets_X/DT_X"
       },
       "arguments": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/Assets_X/DT_X"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2378,18 +2521,22 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
       ],
       "id": "w3-053",
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/LoadAsset",
+      "renamed_args": {
+        "asset_path": "assetPath"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.AssetToolset.LoadAsset",
@@ -2442,17 +2589,25 @@
       "alias": "EditorToolset/LookAt",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "target": {}
+        "target": {
+          "x": 400,
+          "y": 0,
+          "z": 200
+        }
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "target": {}
+        "target": {
+          "x": 400,
+          "y": 0,
+          "z": 200
+        }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2464,22 +2619,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w3-055",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/LookAt",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, actor created in the same Python process as the write (lab guard, see level-devices.md section 3)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.ActorToolset.LookAt",
@@ -2573,12 +2725,12 @@
     {
       "alias": "EditorToolset/ReloadAsset",
       "args": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/Assets_X/DT_X"
       },
       "arguments": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/Assets_X/DT_X"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2590,18 +2742,22 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
       ],
       "id": "w3-058",
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/ReloadAsset",
+      "renamed_args": {
+        "asset_path": "assetPath"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.AssetToolset.ReloadAsset",
@@ -2611,14 +2767,22 @@
     {
       "alias": "EditorToolset/RemoveActorsFromDataLayer",
       "args": {
-        "actors": [],
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "actors": [
+          {
+            "refPath": "{actor}"
+          }
+        ],
+        "assetPath": "{lab_mount}/T_DL"
       },
       "arguments": {
-        "actors": [],
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "actors": [
+          {
+            "refPath": "{actor}"
+          }
+        ],
+        "assetPath": "{lab_mount}/T_DL"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2630,18 +2794,22 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w3-059",
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RemoveActorsFromDataLayer",
+      "renamed_args": {
+        "asset_path": "assetPath"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, actor created in the same Python process as the write (lab guard, see level-devices.md section 3)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.LevelToolset.RemoveActorsFromDataLayer",
@@ -2703,15 +2871,15 @@
       "alias": "EditorToolset/RemoveCollisions",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2723,22 +2891,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab static mesh"
       ],
       "id": "w3-061",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RemoveCollisions",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "none",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab static mesh",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.StaticMeshToolset.RemoveCollisions",
@@ -2848,15 +3013,15 @@
       "alias": "EditorToolset/RemoveLods",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2868,22 +3033,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab static mesh"
       ],
       "id": "w3-064",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RemoveLods",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "none",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab static mesh",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.StaticMeshToolset.RemoveLods",
@@ -2894,17 +3056,17 @@
       "alias": "EditorToolset/RemoveRow",
       "args": {
         "curveTable": {
-          "refPath": ""
+          "refPath": "{ct}"
         },
-        "rowName": ""
+        "rowName": "Velocity"
       },
       "arguments": {
         "curveTable": {
-          "refPath": ""
+          "refPath": "{ct}"
         },
-        "rowName": ""
+        "rowName": "Velocity"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2916,22 +3078,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "ct"
       ],
       "id": "w3-065",
-      "needs_fixture": [
-        "curveTable"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RemoveRow",
+      "renamed_args": {
+        "curve_table": "curveTable",
+        "row_name": "rowName"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, ct",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.CurveTableToolset.RemoveRow",
@@ -2942,21 +3105,21 @@
       "alias": "EditorToolset/RemoveRows",
       "args": {
         "dataTable": {
-          "refPath": ""
+          "refPath": "{dt}"
         },
         "rowNames": [
-          "Row_1"
+          "RowB"
         ]
       },
       "arguments": {
         "dataTable": {
-          "refPath": ""
+          "refPath": "{dt}"
         },
         "rowNames": [
-          "Row_1"
+          "RowB"
         ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2968,22 +3131,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "dt"
       ],
       "id": "w3-066",
-      "needs_fixture": [
-        "dataTable"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RemoveRows",
+      "renamed_args": {
+        "data_table": "dataTable",
+        "row_names": "rowNames"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, dt",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.DataTableToolset.RemoveRows",
@@ -2994,17 +3158,17 @@
       "alias": "EditorToolset/RemoveSocket",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{drone}"
         },
-        "socketName": ""
+        "socketName": "T015_Sock2"
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{drone}"
         },
-        "socketName": ""
+        "socketName": "T015_Sock2"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -3016,22 +3180,22 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "socket"
       ],
       "id": "w3-067",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RemoveSocket",
+      "renamed_args": {
+        "socket_name": "socketName"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "none",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, socket",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.SkeletalMeshToolset.RemoveSocket",
@@ -3042,17 +3206,17 @@
       "alias": "EditorToolset/RemoveTag",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "tag": ""
+        "tag": "t_tag"
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "tag": ""
+        "tag": "t_tag"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -3064,22 +3228,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w3-068",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RemoveTag",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, actor created in the same Python process as the write (lab guard, see level-devices.md section 3)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.ActorToolset.RemoveTag",
@@ -3129,14 +3290,14 @@
     {
       "alias": "EditorToolset/RenameFolder",
       "args": {
-        "newPath": "",
-        "oldPath": ""
+        "newPath": "T/Spawns",
+        "oldPath": "T/Points"
       },
       "arguments": {
-        "newPath": "",
-        "oldPath": ""
+        "newPath": "T/Spawns",
+        "oldPath": "T/Points"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -3151,18 +3312,17 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w3-070",
-      "needs_fixture": [
-        "newPath",
-        "oldPath"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RenameFolder",
+      "renamed_args": {
+        "new_path": "newPath",
+        "old_path": "oldPath"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "delete_folder",
         "read_back": "read the staged fixture back and compare it with expected_shape",
         "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
@@ -3175,19 +3335,19 @@
       "alias": "EditorToolset/RenameParameterGroup",
       "args": {
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         },
-        "newName": "",
-        "oldName": ""
+        "newName": "GrpC",
+        "oldName": "GrpB"
       },
       "arguments": {
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         },
-        "newName": "",
-        "oldName": ""
+        "newName": "GrpC",
+        "oldName": "GrpB"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -3199,22 +3359,24 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "parameter with group GrpB (ObjectTools/set_properties {group})"
       ],
       "id": "w3-071",
-      "needs_fixture": [
-        "materialOrFunction"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RenameParameterGroup",
+      "renamed_args": {
+        "material_or_function": "materialOrFunction",
+        "new_name": "newName",
+        "old_name": "oldName"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "rename back",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, parameter with group GrpB (ObjectTools/set_properties {group})",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialToolset.RenameParameterGroup",
@@ -3225,19 +3387,19 @@
       "alias": "EditorToolset/RenameRow",
       "args": {
         "curveTable": {
-          "refPath": ""
+          "refPath": "{ct}"
         },
-        "newRowName": "",
-        "rowName": ""
+        "newRowName": "Velocity",
+        "rowName": "Speed"
       },
       "arguments": {
         "curveTable": {
-          "refPath": ""
+          "refPath": "{ct}"
         },
-        "newRowName": "",
-        "rowName": ""
+        "newRowName": "Velocity",
+        "rowName": "Speed"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -3249,22 +3411,24 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "ct"
       ],
       "id": "w3-072",
-      "needs_fixture": [
-        "curveTable"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RenameRow",
+      "renamed_args": {
+        "curve_table": "curveTable",
+        "new_row_name": "newRowName",
+        "row_name": "rowName"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, ct",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.CurveTableToolset.RenameRow",
@@ -3275,17 +3439,21 @@
       "alias": "EditorToolset/RenameRows",
       "args": {
         "dataTable": {
-          "refPath": ""
+          "refPath": "{dt}"
         },
-        "renames": {}
+        "renames": {
+          "RowA": "RowAA"
+        }
       },
       "arguments": {
         "dataTable": {
-          "refPath": ""
+          "refPath": "{dt}"
         },
-        "renames": {}
+        "renames": {
+          "RowA": "RowAA"
+        }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -3297,22 +3465,22 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "dt"
       ],
       "id": "w3-073",
-      "needs_fixture": [
-        "dataTable"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RenameRows",
+      "renamed_args": {
+        "data_table": "dataTable"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "rename back",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, dt",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.DataTableToolset.RenameRows",
@@ -3323,19 +3491,19 @@
       "alias": "EditorToolset/RenameSocket",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{drone}"
         },
-        "newName": "",
-        "oldName": ""
+        "newName": "T015_Sock2",
+        "oldName": "T015_Sock"
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{drone}"
         },
-        "newName": "",
-        "oldName": ""
+        "newName": "T015_Sock2",
+        "oldName": "T015_Sock"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -3347,22 +3515,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "socket"
       ],
       "id": "w3-074",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RenameSocket",
+      "renamed_args": {
+        "new_name": "newName",
+        "old_name": "oldName"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "rename back",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, socket",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.SkeletalMeshToolset.RenameSocket",
@@ -3373,17 +3542,21 @@
       "alias": "EditorToolset/ResetProperties",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "properties": []
+        "properties": [
+          "bHidden"
+        ]
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "properties": []
+        "properties": [
+          "bHidden"
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -3395,22 +3568,20 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "an object created in the same process (lab guard)",
+        "property names (camelCase, b prefix for bools)"
       ],
       "id": "w3-075",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/ResetProperties",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "none",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, an object created in the same process (lab guard), property names (camelCase, b prefix for bools)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.ObjectToolset.ResetProperties",
@@ -3421,15 +3592,15 @@
       "alias": "EditorToolset/SaveActor",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -3441,22 +3612,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w3-076",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SaveActor",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, actor created in the same Python process as the write (lab guard, see level-devices.md section 3)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.LevelToolset.SaveActor",
@@ -3672,17 +3840,17 @@
       "alias": "EditorToolset/SetActorFolder",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "folderPath": "/Engine/BasicShapes"
+        "folderPath": "T/Points"
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "folderPath": "/Engine/BasicShapes"
+        "folderPath": "T/Points"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -3694,22 +3862,22 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w3-082",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetActorFolder",
+      "renamed_args": {
+        "folder_path": "folderPath"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "SceneTools/delete_folder",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, actor created in the same Python process as the write (lab guard, see level-devices.md section 3)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.LevelToolset.SetActorFolder",
@@ -3720,17 +3888,17 @@
       "alias": "EditorToolset/SetActorHidden",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "bHidden": false
+        "bHidden": true
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "bHidden": false
+        "bHidden": true
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -3742,22 +3910,22 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w3-083",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetActorHidden",
+      "renamed_args": {
+        "hidden": "bHidden"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "hidden false",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, actor created in the same Python process as the write (lab guard, see level-devices.md section 3)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.LevelToolset.SetActorHidden",
@@ -3776,8 +3944,11 @@
           "refPath": ""
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "write",
+      "dropped_args": [
+        "xform"
+      ],
       "expected_shape": {
         "error_free": true,
         "read_back_matches_staged_fixture": true,
@@ -3788,7 +3959,8 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w3-084",
       "needs_fixture": [
@@ -3803,7 +3975,7 @@
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, actor created in the same Python process as the write (lab guard, see level-devices.md section 3)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.ActorToolset.SetActorTransform",
@@ -4218,19 +4390,37 @@
       "alias": "EditorToolset/SetKeys",
       "args": {
         "curveTable": {
-          "refPath": ""
+          "refPath": "{ct}"
         },
-        "keys": [],
-        "rowName": ""
+        "keys": [
+          {
+            "time": 0,
+            "value": 0
+          },
+          {
+            "time": 1,
+            "value": 10
+          }
+        ],
+        "rowName": "Speed"
       },
       "arguments": {
         "curveTable": {
-          "refPath": ""
+          "refPath": "{ct}"
         },
-        "keys": [],
-        "rowName": ""
+        "keys": [
+          {
+            "time": 0,
+            "value": 0
+          },
+          {
+            "time": 1,
+            "value": 10
+          }
+        ],
+        "rowName": "Speed"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4242,22 +4432,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "ct"
       ],
       "id": "w3-094",
-      "needs_fixture": [
-        "curveTable"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetKeys",
+      "renamed_args": {
+        "curve_table": "curveTable",
+        "row_name": "rowName"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, ct",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.CurveTableToolset.SetKeys",
@@ -4268,17 +4459,17 @@
       "alias": "EditorToolset/SetLabel",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "label": ""
+        "label": "TargetPoint_Spawn"
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "label": ""
+        "label": "TargetPoint_Spawn"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4290,22 +4481,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w3-095",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetLabel",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, actor created in the same Python process as the write (lab guard, see level-devices.md section 3)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.ActorToolset.SetLabel",
@@ -4316,17 +4504,23 @@
       "alias": "EditorToolset/SetLodThresholds",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         },
-        "thresholds": []
+        "thresholds": [
+          2,
+          0.675
+        ]
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         },
-        "thresholds": []
+        "thresholds": [
+          2,
+          0.675
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4338,22 +4532,20 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab static mesh",
+        "thresholds: exactly one per LOD (read get_lod_thresholds first)"
       ],
       "id": "w3-096",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetLodThresholds",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "set the values read by get_lod_thresholds back",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab static mesh, thresholds: exactly one per LOD (read get_lod_thresholds first)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.StaticMeshToolset.SetLodThresholds",
@@ -4473,18 +4665,18 @@
     {
       "alias": "EditorToolset/SetNaniteEnabled",
       "args": {
-        "bEnabled": false,
+        "bEnabled": true,
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         }
       },
       "arguments": {
-        "bEnabled": false,
+        "bEnabled": true,
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4496,22 +4688,22 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab static mesh"
       ],
       "id": "w3-099",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetNaniteEnabled",
+      "renamed_args": {
+        "enabled": "bEnabled"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "set_nanite_enabled false",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab static mesh",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.StaticMeshToolset.SetNaniteEnabled",
@@ -4521,20 +4713,20 @@
     {
       "alias": "EditorToolset/SetParameterOverride",
       "args": {
-        "bOverride": false,
+        "bOverride": true,
         "instance": {
-          "refPath": ""
+          "refPath": "{mi}"
         },
-        "name": "Cube"
+        "name": "Rough"
       },
       "arguments": {
-        "bOverride": false,
+        "bOverride": true,
         "instance": {
-          "refPath": ""
+          "refPath": "{mi}"
         },
-        "name": "Cube"
+        "name": "Rough"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4546,22 +4738,23 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "instance",
+        "scalar parameter name (connected in the parent)"
       ],
       "id": "w3-100",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetParameterOverride",
+      "renamed_args": {
+        "override": "bOverride"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "override false / clear_parameters",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, instance, scalar parameter name (connected in the parent)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialInstanceToolset.SetParameterOverride",
@@ -4572,21 +4765,21 @@
       "alias": "EditorToolset/SetParent",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         },
         "parent": {
-          "refPath": ""
+          "refPath": "{other_material}"
         }
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         },
         "parent": {
-          "refPath": ""
+          "refPath": "{other_material}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4598,23 +4791,20 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material_instance",
+        "other_material"
       ],
       "id": "w3-101",
-      "needs_fixture": [
-        "instance",
-        "parent"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetParent",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "set_parent back to the original parent",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, material_instance, other_material",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialInstanceToolset.SetParent",
@@ -4625,15 +4815,21 @@
       "alias": "EditorToolset/SetParentComponent",
       "args": {
         "component": {
-          "refPath": ""
+          "refPath": "{actor}.T_Light"
+        },
+        "parent": {
+          "refPath": "{actor}.SceneComp"
         }
       },
       "arguments": {
         "component": {
-          "refPath": ""
+          "refPath": "{actor}.T_Light"
+        },
+        "parent": {
+          "refPath": "{actor}.SceneComp"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4645,22 +4841,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "add_component"
       ],
       "id": "w3-102",
-      "needs_fixture": [
-        "component"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetParentComponent",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, add_component",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.ActorToolset.SetParentComponent",
@@ -4718,17 +4911,17 @@
       "alias": "EditorToolset/SetProperties",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "{widget_bp}:WidgetTree.{widget_name}"
         },
-        "values": ""
+        "values": "{\"text\": \"{text}\"}"
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "{widget_bp}:WidgetTree.{widget_name}"
         },
-        "values": ""
+        "values": "{\"text\": \"{text}\"}"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4740,22 +4933,21 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "widget_bp",
+        "widget_name is a UEFN_TextBlock_C",
+        "values is a JSON TEXT string, camelCase names"
       ],
       "id": "w3-104",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetProperties",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "set the previous text again; read back with get_properties {instance, properties: ['text']}",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, widget_bp, widget_name is a UEFN_TextBlock_C, values is a JSON TEXT string, camelCase names",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.ObjectToolset.SetProperties",
@@ -4862,17 +5054,17 @@
       "alias": "EditorToolset/SetRows",
       "args": {
         "dataTable": {
-          "refPath": ""
+          "refPath": "{dt}"
         },
-        "values": ""
+        "values": "{\"RowA\": {\"devComment\": \"hello\"}}"
       },
       "arguments": {
         "dataTable": {
-          "refPath": ""
+          "refPath": "{dt}"
         },
-        "values": ""
+        "values": "{\"RowA\": {\"devComment\": \"hello\"}}"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4884,22 +5076,24 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "dt",
+        "values is a JSON TEXT string {row:{column:value}}, column names camelCase as get_schema prints them",
+        "row must exist"
       ],
       "id": "w3-107",
-      "needs_fixture": [
-        "dataTable"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetRows",
+      "renamed_args": {
+        "data_table": "dataTable"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, dt, values is a JSON TEXT string {row:{column:value}}, column names camelCase as get_schema prints them, row must exist",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.DataTableToolset.SetRows",
@@ -4910,19 +5104,19 @@
       "alias": "EditorToolset/SetScalarParameter",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         },
-        "name": "Cube",
-        "value": 0
+        "name": "Rough",
+        "value": 0.9
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         },
-        "name": "Cube",
-        "value": 0
+        "name": "Rough",
+        "value": 0.9
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4934,22 +5128,20 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material_instance",
+        "scalar parameter name"
       ],
       "id": "w3-108",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetScalarParameter",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "clear_parameters {instance}; re-read returns float32 (0.8999999761581421)",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, material_instance, scalar parameter name",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialInstanceToolset.SetScalarParameter",
@@ -5010,8 +5202,11 @@
         },
         "socketName": ""
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "write",
+      "dropped_args": [
+        "transform"
+      ],
       "expected_shape": {
         "error_free": true,
         "read_back_matches_staged_fixture": true,
@@ -5022,7 +5217,8 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "socket in the lab copy"
       ],
       "id": "w3-110",
       "needs_fixture": [
@@ -5035,9 +5231,9 @@
       "staged_fixture_first": true,
       "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "set the saved transform back",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, socket in the lab copy",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.SkeletalMeshToolset.SetSocketTransform",
@@ -5048,19 +5244,19 @@
       "alias": "EditorToolset/SetStaticSwitchParameter",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         },
-        "name": "Cube",
-        "value": false
+        "name": "UseX",
+        "value": true
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         },
-        "name": "Cube",
-        "value": false
+        "name": "UseX",
+        "value": true
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -5072,22 +5268,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material_instance"
       ],
       "id": "w3-111",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetStaticSwitchParameter",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "clear_parameters",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, material_instance",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialInstanceToolset.SetStaticSwitchParameter",
@@ -5098,23 +5291,23 @@
       "alias": "EditorToolset/SetTextureParameter",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         },
-        "name": "Cube",
+        "name": "TexA",
         "value": {
-          "refPath": ""
+          "refPath": "/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"
         }
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         },
-        "name": "Cube",
+        "name": "TexA",
         "value": {
-          "refPath": ""
+          "refPath": "/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -5126,23 +5319,19 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material_instance"
       ],
       "id": "w3-112",
-      "needs_fixture": [
-        "instance",
-        "value"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetTextureParameter",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "clear_parameters",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, material_instance",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialInstanceToolset.SetTextureParameter",
@@ -5153,19 +5342,29 @@
       "alias": "EditorToolset/SetVectorParameter",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         },
-        "name": "Cube",
-        "value": {}
+        "name": "TintColor",
+        "value": {
+          "a": 1,
+          "b": 0.3,
+          "g": 0.8,
+          "r": 0.1
+        }
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         },
-        "name": "Cube",
-        "value": {}
+        "name": "TintColor",
+        "value": {
+          "a": 1,
+          "b": 0.3,
+          "g": 0.8,
+          "r": 0.1
+        }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -5177,22 +5376,20 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material_instance",
+        "vector parameter name"
       ],
       "id": "w3-113",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetVectorParameter",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "clear_parameters",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, material_instance, vector parameter name",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.MaterialInstanceToolset.SetVectorParameter",
@@ -5317,12 +5514,18 @@
     {
       "alias": "EditorToolset/UpdateMetadataTags",
       "args": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/Assets_X/DT_X",
+        "setTags": {
+          "MyTag": "v1"
+        }
       },
       "arguments": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/Assets_X/DT_X",
+        "setTags": {
+          "MyTag": "v1"
+        }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -5334,18 +5537,24 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab",
+        "only set_tags works; passing remove_tags fails (see assets.md traps)"
       ],
       "id": "w3-117",
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/UpdateMetadataTags",
+      "renamed_args": {
+        "asset_path": "assetPath",
+        "set_tags": "setTags"
+      },
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
-        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
+        "cleanup": "none known to remove a tag; delete the asset",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_ai_lab/_MCPTest, lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab, only set_tags works; passing remove_tags fails (see assets.md traps)",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.AssetToolset.UpdateMetadataTags",

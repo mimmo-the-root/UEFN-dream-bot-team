@@ -49,14 +49,25 @@ class Change1SchemaArgs(unittest.TestCase):
         cls.tmp.cleanup()
 
     def test_c1_required_scalar_args_built_from_input_schema(self):
-        row = self.by_tool["EditorToolset/GetDependencies"]
+        # 1.124.74 (MCP-1B): tools that have a recipe take its recorded arguments; the schema is the source only for the tools without one.
+        # InsightsToolset/CanCapture has no recipe: its required argument comes from the live inputSchema.
+        row = self.by_tool["InsightsToolset/CanCapture"]
         self.assertEqual(row["arguments_source"], "inputSchema")
-        self.assertIn("assetPath", row["arguments"])
-        self.assertTrue(isinstance(row["arguments"]["assetPath"], str) and row["arguments"]["assetPath"])
+        schema = next(t for t in json.loads(LIVE.read_text(encoding="utf-8")) if t["name"] == row["tool"])["inputSchema"]
+        self.assertTrue(schema.get("required"))
+        self.assertEqual(set(schema["required"]) - set(row["arguments"]), set())
         self.assertEqual(row["args"], row["arguments"])
+        # every schema-sourced row carries all the arguments the schema requires
+        for r in self.rows:
+            if r["alias"] in self.colliding or r["arguments_source"] != "inputSchema":
+                continue
+            sch = next(t for t in json.loads(LIVE.read_text(encoding="utf-8")) if t["name"] == r["tool"])["inputSchema"]
+            self.assertEqual(set(sch.get("required") or []) - set(r["arguments"]), set(), r["tool"])
+        # a tool WITH a recipe keeps naming its source
+        self.assertTrue(self.by_tool["EditorToolset/GetDependencies"]["arguments_source"].startswith("recipes.json"))
 
     def test_c1_no_required_scalar_tool_keeps_empty_args(self):
-        row = self.by_tool["EditorToolset/GetCurrentLevel"]
+        row = self.by_tool["FortGameplayToolset/GetLocalPlayerState"]
         self.assertEqual(row["arguments"], {})
         self.assertEqual(row["arguments_source"], "inputSchema")
 
@@ -132,11 +143,14 @@ class Change2ObjectsAndFixtures(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         marked = [row for row in rows if row.get("needs_fixture")]
         self.assertTrue(marked, "reference-object tools must be marked NEEDS_FIXTURE")
-        row = next(r for r in marked if r["alias"] == "EditorToolset/GetActorBounds")
+        # 1.124.74: a recipe records "{actor}" (a placeholder the fixture registry fills), never a made-up actor path
+        recorded = next(r for r in rows if r["alias"] == "EditorToolset/GetActorBounds")
+        self.assertEqual(recorded["arguments"], {"actor": {"refPath": "{actor}"}})
+        row = next(r for r in marked if r["tool"] == "EditorToolset.DataTableToolset.ListRows")
         self.assertEqual(row["status"], "NEEDS_FIXTURE")
-        self.assertEqual(row["needs_fixture"], ["actor"])
+        self.assertEqual(row["needs_fixture"], ["dataTable"])
         sent = []
-        test = {"id": "x", "toolset": "EditorToolset.ActorToolset", "tool": "GetActorBounds", "tool_key": "k",
+        test = {"id": "x", "toolset": "EditorToolset.DataTableToolset", "tool": "ListRows", "tool_key": "k",
                 "recipe": "k", "args": row["arguments"], "writes": False, "needs_fixture": row["needs_fixture"]}
         result = Battery.run_one(test, lambda *a: sent.append(a) or {"r": "ok"})
         self.assertEqual(sent, [])
@@ -401,7 +415,9 @@ class Change6Regenerate(unittest.TestCase):
         self.assertGreaterEqual(len(rows), 7)
         for row in rows:
             self.assertNotIn("DT_Probe", json.dumps(row["arguments"]), row["tool"])
-            self.assertIn("dataTable", row["needs_fixture"], row["tool"])
+            # either marked NEEDS_FIXTURE (nothing is sent) or a recorded placeholder like "{dt}" that the fixture registry fills
+            ref = (row["arguments"]["dataTable"] or {}).get("refPath", "")
+            self.assertTrue("dataTable" in (row.get("needs_fixture") or []) or (ref.startswith("{") and ref.endswith("}")), row["tool"])
 
     def test_c6_registry_path_beats_the_placeholder(self):
         safe = P.merge_registry({"by_arg": {"dataTable": {"refPath": "/Engine/DataTables/DT_Probe.DT_Probe"}},

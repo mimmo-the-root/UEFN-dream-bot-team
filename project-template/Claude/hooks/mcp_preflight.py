@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mcp_preflight.py - local pre-flight and retry brake before a UEFN MCP call.
 
-Checks required args from mcp-required-args.json and recipe arg names, refuses locally with
+Checks required args from mcp-required-args.json (built from the server input schemas, current tool names), refuses locally with
 ONE correction line (<=200 chars) instead of a server schema echo, and blocks the same call
 with the same arguments after a rejection. No network. Never fails loudly.
 """
@@ -100,28 +100,54 @@ def _lookup(table, toolset, tool, full):
     return None
 
 
+def _lookup_schema(table, toolset, tool, full):
+    """T-735: the required-args table is keyed by the CURRENT full tool name taken from the server schemas. Exact match only (plus the same
+    name with other separators or case): a short name or a suffix must never borrow another tool's arguments. None = no schema known."""
+    if not isinstance(table, dict):
+        return None
+    candidates = [c for c in (full, (toolset + "." + tool) if toolset and tool else "", (toolset + "/" + tool) if toolset and tool else "") if c]
+    for c in candidates:
+        if c in table:
+            return table[c]
+    want = {N.norm(c) for c in candidates}
+    for k, v in table.items():
+        if N.norm(str(k)) in want:
+            return v
+    return None
+
+
 def required_for(call):
-    full = str(call.get("full") or "")
-    toolset = str(call.get("toolset") or "")
-    tool = str(call.get("tool") or "")
-    hit = _lookup(req_map(), toolset, tool, full)
-    req, hints = [], {}
-    if isinstance(hit, dict):
-        req = [str(x) for x in (hit.get("r") or []) if isinstance(x, str)]
-        h = hit.get("h")
-        if isinstance(h, dict):
-            hints = h
-    elif isinstance(hit, list):
-        req = [str(x) for x in hit if isinstance(x, str)]
-    if not req:
-        rr = _lookup(recipe_req_map(), toolset, tool, full)
-        if isinstance(rr, list):
-            req = [str(x) for x in rr if isinstance(x, str)]
-    if not req:
-        hr = _lookup(hint_req_map(), toolset, tool, full)
-        if isinstance(hr, list):
-            req = [str(x) for x in hr if isinstance(x, str)]
-    return req, hints
+    """(required argument names, hints, schema_known). The names come from the server's input schemas only; not from the recipes or the
+    old hint file. A tool without a schema entry is let through (schema_known False)."""
+    hit = _lookup_schema(req_map(), str(call.get("toolset") or ""), str(call.get("tool") or ""), str(call.get("full") or ""))
+    if not isinstance(hit, dict):
+        return [], {}, False
+    req = [str(x) for x in (hit.get("r") or []) if isinstance(x, str)]
+    h = hit.get("h")
+    return req, (h if isinstance(h, dict) else {}), True
+
+
+def note_no_schema(call):
+    """The pre-flight let a call through only because no schema is known for it: one line per tool and day in logs/mcp-preflight-ledger.jsonl."""
+    try:
+        name = str(call.get("full") or ((call.get("toolset") or "") + "." + (call.get("tool") or "")))
+        state = _load_state()
+        seen = state.setdefault("no_schema", {})
+        now = time.time()
+        if now - float(seen.get(name, 0) or 0) < TTL:
+            return
+        seen[name] = now
+        _save_state(state)
+        path = os.environ.get("UEFN_MCP_PREFLIGHT_LEDGER")
+        if not path:
+            if os.path.basename(os.path.dirname(os.path.dirname(HERE))) == "project-template":
+                return   # running from the kit's own template folder (tests): never write into what ships
+            path = os.path.join(HERE, "..", "logs", "mcp-preflight-ledger.jsonl")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": int(now), "tool": name, "note": "no input schema known: call passed the pre-flight unchecked"}) + "\n")
+    except Exception:
+        pass
 
 
 def missing_required(args, req):
@@ -230,11 +256,13 @@ def tool_key(call):
 
 def check(call):
     """Return '' to allow, or correction/refusal line (<=200 chars)."""
-    req, hints = required_for(call)
+    req, hints, known = required_for(call)
     missing = missing_required(call.get("args") if isinstance(call.get("args"), dict) else {}, req)
     tool = str(call.get("tool") or call.get("full") or "tool").rsplit(".", 1)[-1].rsplit("/", 1)[-1]
     if missing:
         return correction_line(tool, missing, hints)
+    if not known:
+        note_no_schema(call)
     state = _load_state()
     now = time.time()
     _prune(state, now)
@@ -267,7 +295,7 @@ def mark_rejected(call):
     _prune(state, now)
     rej = state.setdefault("rejected", {})
     key = call_key(call)
-    req, _h = required_for(call)
+    req, _h, _k = required_for(call)
     missing = missing_required(call.get("args") if isinstance(call.get("args"), dict) else {}, req)
     rec = {"ts": now}
     if missing:

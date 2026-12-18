@@ -14,10 +14,10 @@ Calls by argument state (one row per live tool; arguments built from the live in
 | Wave | Tools | With real arguments | No argument needed | NEEDS_FIXTURE (not sent) | Skipped (never run) |
 |---|---:|---:|---:|---:|---:|
 | 1 | 72 | 13 | 19 | 40 | 0 |
-| 2 | 316 | 118 | 73 | 125 | 0 |
-| 3 | 425 | 179 | 34 | 212 | 0 |
+| 2 | 316 | 165 | 72 | 79 | 0 |
+| 3 | 425 | 230 | 34 | 161 | 0 |
 | 4 | 45 | 0 | 0 | 0 | 45 |
-| all | 858 | 310 | 126 | 377 | 45 |
+| all | 858 | 408 | 125 | 280 | 45 |
 
 Fixed order: WAVE 1 broken or changed tools first; WAVE 2 new read-only tools, inquiry only; WAVE 3 modifying tools on a scratch level only; WAVE 4 dangerous or unknown tools, listed with a reason and NOT run. When a modifying or reading tool needs an asset or actor, WAVE 3 stages the fixture first, then tests the read, then removes it.
 

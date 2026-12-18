@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.85
-updated: kit-1.124.85
+created: kit-1.124.86
+updated: kit-1.124.86
 sources: [docs/manual/mcp-engine.md]
 type: kit
 status: current
@@ -130,6 +130,8 @@ On 43.00 the server offers **807 tools in 24 toolsets**. Each tool has its own n
 
 **Tools that stop the editor.** A tool that closed the connection or crashed the editor goes on an avoid list (`mcp-avoid.json`, plus a list the map learns on your computer). The guard refuses it, the safe tests skip it, and only you can remove it after trying it in a throwaway project. Tools that wait for you to act in the viewport (like the PCG spline drawing) are on the list too.
 
+**Required arguments come from the server (1.124.86).** Before a call the kit checks the arguments the server's own input schema marks as required, for the current tool names (UEFN 6.0.0: 1676 tools, 1427 with required arguments; `python tools/build_required_args.py <schemas.json>` rebuilds the table). A missing one is refused with one line that says what to add. A tool whose schema the kit does not know is let through and noted once a day in `Claude/logs/mcp-preflight-ledger.jsonl`. The avoid list has the 6.0.0 names too: where the old tool no longer exists, its closest 6.0.0 tools are blocked until you try them in a throwaway project.
+
 **One agent per area.** Ten agents each own a slice of the toolset (reads of the editor, the level and PCG, assets, devices, Scene Graph entities, Verse and sessions, UI, effects and audio, profiling, Sequencer), so two of them do not write to the editor at the same time. `python Claude/hooks/mcp_owner.py Toolset/Tool` says who owns a tool; a tool Epic adds tomorrow belongs to the main session until a rule names its owner.
 
 **Epic's own skills.** The server lists about thirty skills of its own. The kit does not copy them: `uefn-epic-skills` says when to read one first and what the kit adds (what to decide and prove).
@@ -182,4 +184,4 @@ Read, write and execute come from the server's `accessMode`; the tool's name is 
 `python Claude/hooks/recipes_map.py --report` checks every recipe against the saved map without running anything: is its tool there (toolset name plus tool name), what accessMode does the server declare for it, and are the argument names the recipe sends still the tool's (the schemas come from `describe_tools`, only for the tools the recipes use). A recipe whose tool only changed toolset name is *renamed*; one whose arguments changed, whose tool is gone or whose match is not unique is listed in `Claude/logs/recipes-to-replay.md` and counts as to replay on the Editor tools page. `--apply` first copies the recipes and the registry of proven calls into `Claude/logs/recipes-backup-<time>/`, then gives the renamed recipes their new name. It never edits the registry and never marks a recipe proven: only a successful call in real work does that. If any schema could not be read, nothing is written.
 
 ## Sources
-- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.85. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.86. Rebuilt on every kit release: do not edit this page, edit the manual.

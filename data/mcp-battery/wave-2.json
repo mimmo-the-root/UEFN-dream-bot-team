@@ -318,14 +318,14 @@
     {
       "alias": "EditorToolset/DiffFunction",
       "args": {
-        "newAssetPath": "",
-        "oldAssetPath": ""
+        "newAssetPath": "{mf2_pkg}",
+        "oldAssetPath": "{mf_pkg}"
       },
       "arguments": {
-        "newAssetPath": "",
-        "oldAssetPath": ""
+        "newAssetPath": "{mf2_pkg}",
+        "oldAssetPath": "{mf_pkg}"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -336,17 +336,17 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "two function package paths without .Name"
       ],
       "id": "w2-011",
-      "needs_fixture": [
-        "newAssetPath",
-        "oldAssetPath"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/DiffFunction",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "new_asset_path": "newAssetPath",
+        "old_asset_path": "oldAssetPath"
+      },
       "tool": "EditorToolset.MaterialToolset.DiffFunction",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": false
@@ -354,14 +354,14 @@
     {
       "alias": "EditorToolset/DiffMaterial",
       "args": {
-        "newAssetPath": "",
-        "oldAssetPath": ""
+        "newAssetPath": "{material_pkg_b}",
+        "oldAssetPath": "{material_pkg_a}"
       },
       "arguments": {
-        "newAssetPath": "",
-        "oldAssetPath": ""
+        "newAssetPath": "{material_pkg_b}",
+        "oldAssetPath": "{material_pkg_a}"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -372,17 +372,17 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "two package paths without .Name"
       ],
       "id": "w2-012",
-      "needs_fixture": [
-        "newAssetPath",
-        "oldAssetPath"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/DiffMaterial",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "new_asset_path": "newAssetPath",
+        "old_asset_path": "oldAssetPath"
+      },
       "tool": "EditorToolset.MaterialToolset.DiffMaterial",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": false
@@ -421,8 +421,12 @@
       "alias": "EditorToolset/FindActors",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "read",
+      "dropped_args": [
+        "collision_channels",
+        "name"
+      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
@@ -432,7 +436,8 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "collision_channels is REQUIRED even when empty"
       ],
       "id": "w2-014",
       "not_run": false,
@@ -461,7 +466,9 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab",
+        "always pass folder_path and/or name/asset_type; unfiltered call is ~120 MB"
       ],
       "id": "w2-015",
       "not_run": false,
@@ -500,15 +507,15 @@
       "alias": "EditorToolset/GetActorAssetPath",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -522,13 +529,9 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-017",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetActorAssetPath",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.LevelToolset.GetActorAssetPath",
       "toolset": "EditorToolset.LevelToolset",
       "writes": false
@@ -537,15 +540,15 @@
       "alias": "EditorToolset/GetActorBounds",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -559,13 +562,9 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-018",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetActorBounds",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.ActorToolset.GetActorBounds",
       "toolset": "EditorToolset.ActorToolset",
       "writes": false
@@ -574,15 +573,15 @@
       "alias": "EditorToolset/GetActorTransform",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -596,13 +595,9 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-019",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetActorTransform",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.ActorToolset.GetActorTransform",
       "toolset": "EditorToolset.ActorToolset",
       "writes": false
@@ -610,12 +605,12 @@
     {
       "alias": "EditorToolset/GetActorsInDataLayer",
       "args": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/T_DL"
       },
       "arguments": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/T_DL"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -632,6 +627,9 @@
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetActorsInDataLayer",
+      "renamed_args": {
+        "asset_path": "assetPath"
+      },
       "tool": "EditorToolset.LevelToolset.GetActorsInDataLayer",
       "toolset": "EditorToolset.LevelToolset",
       "writes": false
@@ -639,12 +637,14 @@
     {
       "alias": "EditorToolset/GetActorsInFolder",
       "args": {
-        "folderPath": "/Engine/BasicShapes"
+        "bRecursive": true,
+        "folderPath": "T"
       },
       "arguments": {
-        "folderPath": "/Engine/BasicShapes"
+        "bRecursive": true,
+        "folderPath": "T"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -661,6 +661,10 @@
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetActorsInFolder",
+      "renamed_args": {
+        "folder_path": "folderPath",
+        "recursive": "bRecursive"
+      },
       "tool": "EditorToolset.LevelToolset.GetActorsInFolder",
       "toolset": "EditorToolset.LevelToolset",
       "writes": false
@@ -760,18 +764,18 @@
     {
       "alias": "EditorToolset/GetBoneChildren",
       "args": {
-        "boneName": "",
+        "boneName": "offset",
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         }
       },
       "arguments": {
-        "boneName": "",
+        "boneName": "offset",
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -782,16 +786,17 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "a skeletal mesh (reads work on an Epic asset outside the lab, e.g. /FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita)",
+        "bone from get_bone_names"
       ],
       "id": "w2-025",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetBoneChildren",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "bone_name": "boneName"
+      },
       "tool": "EditorToolset.SkeletalMeshToolset.GetBoneChildren",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -800,15 +805,15 @@
       "alias": "EditorToolset/GetBoneNames",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{skeletal_mesh}"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{skeletal_mesh}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -819,16 +824,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "skeletal_mesh"
       ],
       "id": "w2-026",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetBoneNames",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.SkeletalMeshToolset.GetBoneNames",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -836,18 +838,18 @@
     {
       "alias": "EditorToolset/GetBoneParent",
       "args": {
-        "boneName": "",
+        "boneName": "offset",
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         }
       },
       "arguments": {
-        "boneName": "",
+        "boneName": "offset",
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -858,16 +860,17 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "a skeletal mesh (reads work on an Epic asset outside the lab, e.g. /FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita)",
+        "bone from get_bone_names"
       ],
       "id": "w2-027",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetBoneParent",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "bone_name": "boneName"
+      },
       "tool": "EditorToolset.SkeletalMeshToolset.GetBoneParent",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -1057,15 +1060,15 @@
       "alias": "EditorToolset/GetClass",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1076,16 +1079,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "any object path"
       ],
       "id": "w2-033",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetClass",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.ObjectToolset.GetClass",
       "toolset": "EditorToolset.ObjectToolset",
       "writes": false
@@ -1130,7 +1130,7 @@
       "alias": "EditorToolset/GetCollisionChannels",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1155,15 +1155,15 @@
       "alias": "EditorToolset/GetComponentActor",
       "args": {
         "component": {
-          "refPath": ""
+          "refPath": "{actor}.T_Light"
         }
       },
       "arguments": {
         "component": {
-          "refPath": ""
+          "refPath": "{actor}.T_Light"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1174,16 +1174,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "add_component"
       ],
       "id": "w2-036",
-      "needs_fixture": [
-        "component"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetComponentActor",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.ActorToolset.GetComponentActor",
       "toolset": "EditorToolset.ActorToolset",
       "writes": false
@@ -1291,7 +1288,7 @@
       "alias": "EditorToolset/GetDataLayers",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1315,12 +1312,12 @@
     {
       "alias": "EditorToolset/GetDependencies",
       "args": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/Assets_X/DT_X"
       },
       "arguments": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/Assets_X/DT_X"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1331,12 +1328,16 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
       ],
       "id": "w2-041",
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetDependencies",
+      "renamed_args": {
+        "asset_path": "assetPath"
+      },
       "tool": "EditorToolset.AssetToolset.GetDependencies",
       "toolset": "EditorToolset.AssetToolset",
       "writes": false
@@ -1345,15 +1346,15 @@
       "alias": "EditorToolset/GetExpressionInputNames",
       "args": {
         "expression": {
-          "refPath": ""
+          "refPath": "{em}"
         }
       },
       "arguments": {
         "expression": {
-          "refPath": ""
+          "refPath": "{em}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1364,16 +1365,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
-      ],
-      "id": "w2-042",
-      "needs_fixture": [
+        "/root_ai_lab/_MCPTest",
         "expression"
       ],
+      "id": "w2-042",
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetExpressionInputNames",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.MaterialToolset.GetExpressionInputNames",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": false
@@ -1382,21 +1380,21 @@
       "alias": "EditorToolset/GetExpressionInputs",
       "args": {
         "expression": {
-          "refPath": ""
+          "refPath": "{em}"
         },
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
       "arguments": {
         "expression": {
-          "refPath": ""
+          "refPath": "{em}"
         },
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1407,17 +1405,17 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material",
+        "expression"
       ],
       "id": "w2-043",
-      "needs_fixture": [
-        "expression",
-        "materialOrFunction"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetExpressionInputs",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "material_or_function": "materialOrFunction"
+      },
       "tool": "EditorToolset.MaterialToolset.GetExpressionInputs",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": false
@@ -1426,15 +1424,15 @@
       "alias": "EditorToolset/GetExpressionOutputNames",
       "args": {
         "expression": {
-          "refPath": ""
+          "refPath": "{et}"
         }
       },
       "arguments": {
         "expression": {
-          "refPath": ""
+          "refPath": "{et}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1445,16 +1443,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
-      ],
-      "id": "w2-044",
-      "needs_fixture": [
+        "/root_ai_lab/_MCPTest",
         "expression"
       ],
+      "id": "w2-044",
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetExpressionOutputNames",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.MaterialToolset.GetExpressionOutputNames",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": false
@@ -1463,15 +1458,15 @@
       "alias": "EditorToolset/GetExpressions",
       "args": {
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
       "arguments": {
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1482,16 +1477,16 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material or function (also works on an Epic material, e.g. /InterchangeAssets/Materials/FBXLegacyPhongSurfaceMaterial)"
       ],
       "id": "w2-045",
-      "needs_fixture": [
-        "materialOrFunction"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetExpressions",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "material_or_function": "materialOrFunction"
+      },
       "tool": "EditorToolset.MaterialToolset.GetExpressions",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": false
@@ -1500,7 +1495,7 @@
       "alias": "EditorToolset/GetFolders",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1605,15 +1600,15 @@
       "alias": "EditorToolset/GetLabel",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1627,13 +1622,9 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-049",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetLabel",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.ActorToolset.GetLabel",
       "toolset": "EditorToolset.ActorToolset",
       "writes": false
@@ -1716,15 +1707,15 @@
       "alias": "EditorToolset/GetLodThresholds",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{static_mesh}"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{static_mesh}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1735,16 +1726,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "static_mesh; returns a list of floats"
       ],
       "id": "w2-052",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetLodThresholds",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.StaticMeshToolset.GetLodThresholds",
       "toolset": "EditorToolset.StaticMeshToolset",
       "writes": false
@@ -1904,12 +1892,12 @@
     {
       "alias": "EditorToolset/GetMetadataTags",
       "args": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/Assets_X/DT_X"
       },
       "arguments": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/Assets_X/DT_X"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1920,12 +1908,16 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
       ],
       "id": "w2-057",
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetMetadataTags",
+      "renamed_args": {
+        "asset_path": "assetPath"
+      },
       "tool": "EditorToolset.AssetToolset.GetMetadataTags",
       "toolset": "EditorToolset.AssetToolset",
       "writes": false
@@ -1934,15 +1926,15 @@
       "alias": "EditorToolset/GetMorphTargetNames",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1953,16 +1945,14 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "a skeletal mesh (reads work on an Epic asset outside the lab, e.g. /FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita)",
+        ""
       ],
       "id": "w2-058",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetMorphTargetNames",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.SkeletalMeshToolset.GetMorphTargetNames",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -1971,15 +1961,15 @@
       "alias": "EditorToolset/GetParentComponent",
       "args": {
         "component": {
-          "refPath": ""
+          "refPath": "{actor}.T_Light"
         }
       },
       "arguments": {
         "component": {
-          "refPath": ""
+          "refPath": "{actor}.T_Light"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1990,16 +1980,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "add_component"
       ],
       "id": "w2-059",
-      "needs_fixture": [
-        "component"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetParentComponent",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.ActorToolset.GetParentComponent",
       "toolset": "EditorToolset.ActorToolset",
       "writes": false
@@ -2008,15 +1995,15 @@
       "alias": "EditorToolset/GetPhysicsAsset",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{skeletal_mesh_with_physics_asset}"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{skeletal_mesh_with_physics_asset}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2027,16 +2014,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "a skeletal mesh that has a physics asset; otherwise error \"has no physics asset assigned\""
       ],
       "id": "w2-060",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetPhysicsAsset",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.SkeletalMeshToolset.GetPhysicsAsset",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -2069,18 +2053,18 @@
     {
       "alias": "EditorToolset/GetProperties",
       "args": {
-        "instance": {
-          "refPath": ""
-        },
-        "properties": []
+        "instance": "{widget_bp}:WidgetTree.{widget_name}",
+        "properties": [
+          "text"
+        ]
       },
       "arguments": {
-        "instance": {
-          "refPath": ""
-        },
-        "properties": []
+        "instance": "{widget_bp}:WidgetTree.{widget_name}",
+        "properties": [
+          "text"
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2091,16 +2075,14 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "widget_bp",
+        "widget_name"
       ],
       "id": "w2-062",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetProperties",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.ObjectToolset.GetProperties",
       "toolset": "EditorToolset.ObjectToolset",
       "writes": false
@@ -2109,17 +2091,17 @@
       "alias": "EditorToolset/GetPropertyInput",
       "args": {
         "material": {
-          "refPath": ""
+          "refPath": "{material}"
         },
-        "materialProperty": "MP_EmissiveColor"
+        "materialProperty": "MP_BaseColor"
       },
       "arguments": {
         "material": {
-          "refPath": ""
+          "refPath": "{material}"
         },
-        "materialProperty": "MP_EmissiveColor"
+        "materialProperty": "MP_BaseColor"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2130,16 +2112,16 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
-      ],
-      "id": "w2-063",
-      "needs_fixture": [
+        "/root_ai_lab/_MCPTest",
         "material"
       ],
+      "id": "w2-063",
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetPropertyInput",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "material_property": "materialProperty"
+      },
       "tool": "EditorToolset.MaterialToolset.GetPropertyInput",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": false
@@ -2163,7 +2145,8 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
       ],
       "id": "w2-064",
       "not_run": false,
@@ -2177,15 +2160,15 @@
       "alias": "EditorToolset/GetReferencingMaterials",
       "args": {
         "materialFunction": {
-          "refPath": ""
+          "refPath": "{mf}"
         }
       },
       "arguments": {
         "materialFunction": {
-          "refPath": ""
+          "refPath": "{mf}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2196,16 +2179,16 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material function"
       ],
       "id": "w2-065",
-      "needs_fixture": [
-        "materialFunction"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetReferencingMaterials",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "material_function": "materialFunction"
+      },
       "tool": "EditorToolset.MaterialToolset.GetReferencingMaterials",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": false
@@ -2214,15 +2197,15 @@
       "alias": "EditorToolset/GetRootComponent",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2236,13 +2219,9 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-066",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetRootComponent",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.ActorToolset.GetRootComponent",
       "toolset": "EditorToolset.ActorToolset",
       "writes": false
@@ -2251,21 +2230,21 @@
       "alias": "EditorToolset/GetRows",
       "args": {
         "dataTable": {
-          "refPath": ""
+          "refPath": "{dt}"
         },
         "rowNames": [
-          "Row_1"
+          "RowA"
         ]
       },
       "arguments": {
         "dataTable": {
-          "refPath": ""
+          "refPath": "{dt}"
         },
         "rowNames": [
-          "Row_1"
+          "RowA"
         ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2276,16 +2255,17 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "dt"
       ],
       "id": "w2-067",
-      "needs_fixture": [
-        "dataTable"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetRows",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "data_table": "dataTable",
+        "row_names": "rowNames"
+      },
       "tool": "EditorToolset.DataTableToolset.GetRows",
       "toolset": "EditorToolset.DataTableToolset",
       "writes": false
@@ -2294,17 +2274,17 @@
       "alias": "EditorToolset/GetScalarParameter",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         },
-        "name": "Cube"
+        "name": "{param_name}"
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "{material_instance}"
         },
-        "name": "Cube"
+        "name": "{param_name}"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2315,16 +2295,14 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material_instance",
+        "param_name exists on the parent"
       ],
       "id": "w2-068",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetScalarParameter",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.MaterialInstanceToolset.GetScalarParameter",
       "toolset": "EditorToolset.MaterialInstanceToolset",
       "writes": false
@@ -2369,16 +2347,18 @@
     {
       "alias": "EditorToolset/GetSectionCount",
       "args": {
+        "lodIndex": 0,
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         }
       },
       "arguments": {
+        "lodIndex": 0,
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2389,16 +2369,17 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "a skeletal mesh (reads work on an Epic asset outside the lab, e.g. /FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita)",
+        ""
       ],
       "id": "w2-070",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetSectionCount",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "lod_index": "lodIndex"
+      },
       "tool": "EditorToolset.SkeletalMeshToolset.GetSectionCount",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -2512,15 +2493,15 @@
       "alias": "EditorToolset/GetSize",
       "args": {
         "texture": {
-          "refPath": ""
+          "refPath": "{texture}"
         }
       },
       "arguments": {
         "texture": {
-          "refPath": ""
+          "refPath": "{texture}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2531,16 +2512,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "texture e.g. /ChaosClothAsset/Textures/WhiteSquareTexture.WhiteSquareTexture; returns {x,y}"
       ],
       "id": "w2-075",
-      "needs_fixture": [
-        "texture"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetSize",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.TextureToolset.GetSize",
       "toolset": "EditorToolset.TextureToolset",
       "writes": false
@@ -2549,15 +2527,15 @@
       "alias": "EditorToolset/GetSkeleton",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2568,16 +2546,14 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "a skeletal mesh (reads work on an Epic asset outside the lab, e.g. /FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita)",
+        ""
       ],
       "id": "w2-076",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetSkeleton",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.SkeletalMeshToolset.GetSkeleton",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -2586,17 +2562,17 @@
       "alias": "EditorToolset/GetSocketBone",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         },
-        "socketName": ""
+        "socketName": "JNT_BikeSocket_FrontWheel"
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         },
-        "socketName": ""
+        "socketName": "JNT_BikeSocket_FrontWheel"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2607,16 +2583,16 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "socket name from get_socket_names"
       ],
       "id": "w2-077",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetSocketBone",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "socket_name": "socketName"
+      },
       "tool": "EditorToolset.SkeletalMeshToolset.GetSocketBone",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -2625,15 +2601,15 @@
       "alias": "EditorToolset/GetSocketNames",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2644,16 +2620,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "skeletal mesh with sockets (SKM_Mannequin has none)"
       ],
       "id": "w2-078",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetSocketNames",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.SkeletalMeshToolset.GetSocketNames",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -2662,17 +2635,17 @@
       "alias": "EditorToolset/GetSocketTransform",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{skeletal_mesh_with_socket}"
         },
-        "socketName": ""
+        "socketName": "{socket}"
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{skeletal_mesh_with_socket}"
         },
-        "socketName": ""
+        "socketName": "{socket}"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2683,16 +2656,16 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "socket name from get_socket_names"
       ],
       "id": "w2-079",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetSocketTransform",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "socket_name": "socketName"
+      },
       "tool": "EditorToolset.SkeletalMeshToolset.GetSocketTransform",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -2701,17 +2674,17 @@
       "alias": "EditorToolset/GetStaticSwitchParameter",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "{mi}"
         },
-        "name": "Cube"
+        "name": "UseX"
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "{mi}"
         },
-        "name": "Cube"
+        "name": "UseX"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2722,16 +2695,14 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "instance",
+        "switch parameter name; the material must be compiled (recompile) and the expression connected, delete_unused_expressions removes unconnected parameters"
       ],
       "id": "w2-080",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetStaticSwitchParameter",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.MaterialInstanceToolset.GetStaticSwitchParameter",
       "toolset": "EditorToolset.MaterialInstanceToolset",
       "writes": false
@@ -2740,15 +2711,15 @@
       "alias": "EditorToolset/GetStatistics",
       "args": {
         "material": {
-          "refPath": ""
+          "refPath": "{material_or_instance}"
         }
       },
       "arguments": {
         "material": {
-          "refPath": ""
+          "refPath": "{material_or_instance}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2759,16 +2730,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material_or_instance"
       ],
       "id": "w2-081",
-      "needs_fixture": [
-        "material"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetStatistics",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.MaterialToolset.GetStatistics",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": false
@@ -2777,15 +2745,15 @@
       "alias": "EditorToolset/GetTags",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2799,13 +2767,9 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-082",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetTags",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.ActorToolset.GetTags",
       "toolset": "EditorToolset.ActorToolset",
       "writes": false
@@ -2814,17 +2778,17 @@
       "alias": "EditorToolset/GetTextureParameter",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "{mi}"
         },
-        "name": "Cube"
+        "name": "TexA"
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "{mi}"
         },
-        "name": "Cube"
+        "name": "TexA"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2835,16 +2799,14 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "instance",
+        "texture parameter name (connected in the parent)"
       ],
       "id": "w2-083",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetTextureParameter",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.MaterialInstanceToolset.GetTextureParameter",
       "toolset": "EditorToolset.MaterialInstanceToolset",
       "writes": false
@@ -2853,15 +2815,15 @@
       "alias": "EditorToolset/GetTriangleCount",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "{sm}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2872,16 +2834,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "a lab static mesh (e.g. from StaticMeshTools/import_file of an .obj)"
       ],
       "id": "w2-084",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetTriangleCount",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.StaticMeshToolset.GetTriangleCount",
       "toolset": "EditorToolset.StaticMeshToolset",
       "writes": false
@@ -2919,17 +2878,17 @@
       "alias": "EditorToolset/GetVectorParameter",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "{mi}"
         },
-        "name": "Cube"
+        "name": "TintColor"
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "{mi}"
         },
-        "name": "Cube"
+        "name": "TintColor"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2940,16 +2899,14 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "instance",
+        "vector parameter name (connected in the parent)"
       ],
       "id": "w2-086",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetVectorParameter",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.MaterialInstanceToolset.GetVectorParameter",
       "toolset": "EditorToolset.MaterialInstanceToolset",
       "writes": false
@@ -3087,17 +3044,17 @@
       "alias": "EditorToolset/HasTag",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "tag": ""
+        "tag": "t_tag"
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         },
-        "tag": ""
+        "tag": "t_tag"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3111,13 +3068,9 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-091",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/HasTag",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.ActorToolset.HasTag",
       "toolset": "EditorToolset.ActorToolset",
       "writes": false
@@ -3126,15 +3079,15 @@
       "alias": "EditorToolset/IsActorHidden",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{actor}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3148,13 +3101,9 @@
         "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-092",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/IsActorHidden",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.LevelToolset.IsActorHidden",
       "toolset": "EditorToolset.LevelToolset",
       "writes": false
@@ -3162,12 +3111,12 @@
     {
       "alias": "EditorToolset/IsDirty",
       "args": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/Assets_X/DT_X"
       },
       "arguments": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/Assets_X/DT_X"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3178,12 +3127,16 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
       ],
       "id": "w2-093",
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/IsDirty",
+      "renamed_args": {
+        "asset_path": "assetPath"
+      },
       "tool": "EditorToolset.AssetToolset.IsDirty",
       "toolset": "EditorToolset.AssetToolset",
       "writes": false
@@ -3242,15 +3195,15 @@
       "alias": "EditorToolset/ListExpressionClasses",
       "args": {
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{mf}"
         }
       },
       "arguments": {
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{mf}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3261,16 +3214,16 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material function"
       ],
       "id": "w2-096",
-      "needs_fixture": [
-        "materialOrFunction"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/ListExpressionClasses",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "material_or_function": "materialOrFunction"
+      },
       "tool": "EditorToolset.MaterialToolset.ListExpressionClasses",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": false
@@ -3278,12 +3231,14 @@
     {
       "alias": "EditorToolset/ListFolders",
       "args": {
-        "rootPath": ""
+        "bRecursive": false,
+        "rootPath": "{lab_mount}/Assets_X"
       },
       "arguments": {
-        "rootPath": ""
+        "bRecursive": false,
+        "rootPath": "{lab_mount}/Assets_X"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3294,16 +3249,18 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab",
+        "a big root with recursive=true is ~2 MB"
       ],
       "id": "w2-097",
-      "needs_fixture": [
-        "rootPath"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/ListFolders",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "recursive": "bRecursive",
+        "root_path": "rootPath"
+      },
       "tool": "EditorToolset.AssetToolset.ListFolders",
       "toolset": "EditorToolset.AssetToolset",
       "writes": false
@@ -3312,15 +3269,15 @@
       "alias": "EditorToolset/ListParameterGroups",
       "args": {
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
       "arguments": {
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "{material}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3331,16 +3288,16 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material"
       ],
       "id": "w2-098",
-      "needs_fixture": [
-        "materialOrFunction"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/ListParameterGroups",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "material_or_function": "materialOrFunction"
+      },
       "tool": "EditorToolset.MaterialToolset.ListParameterGroups",
       "toolset": "EditorToolset.MaterialToolset",
       "writes": false
@@ -3349,15 +3306,15 @@
       "alias": "EditorToolset/ListParameters",
       "args": {
         "material": {
-          "refPath": ""
+          "refPath": "{material_or_instance}"
         }
       },
       "arguments": {
         "material": {
-          "refPath": ""
+          "refPath": "{material_or_instance}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3368,16 +3325,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "material_or_instance"
       ],
       "id": "w2-099",
-      "needs_fixture": [
-        "material"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/ListParameters",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.MaterialInstanceToolset.ListParameters",
       "toolset": "EditorToolset.MaterialInstanceToolset",
       "writes": false
@@ -3386,15 +3340,15 @@
       "alias": "EditorToolset/ListProperties",
       "args": {
         "instance": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
       "arguments": {
         "instance": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3405,16 +3359,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "any object path; returns the JSON schema of the properties"
       ],
       "id": "w2-100",
-      "needs_fixture": [
-        "instance"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/ListProperties",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.ObjectToolset.ListProperties",
       "toolset": "EditorToolset.ObjectToolset",
       "writes": false
@@ -3423,15 +3374,15 @@
       "alias": "EditorToolset/ListRows",
       "args": {
         "curveTable": {
-          "refPath": ""
+          "refPath": "{ct}"
         }
       },
       "arguments": {
         "curveTable": {
-          "refPath": ""
+          "refPath": "{ct}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3442,16 +3393,17 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "ct",
+        "a new table already has a row named Curve"
       ],
       "id": "w2-101",
-      "needs_fixture": [
-        "curveTable"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/ListRows",
-      "status": "NEEDS_FIXTURE",
+      "renamed_args": {
+        "curve_table": "curveTable"
+      },
       "tool": "EditorToolset.CurveTableToolset.ListRows",
       "toolset": "EditorToolset.CurveTableToolset",
       "writes": false
@@ -3523,15 +3475,15 @@
       "alias": "EditorToolset/ReadTexture",
       "args": {
         "texture": {
-          "refPath": ""
+          "refPath": "/Engine/EngineResources/DefaultTexture.DefaultTexture"
         }
       },
       "arguments": {
         "texture": {
-          "refPath": ""
+          "refPath": "/Engine/EngineResources/DefaultTexture.DefaultTexture"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3542,16 +3494,13 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "engine texture; returns a urn:toolresult reference, not bytes"
       ],
       "id": "w2-104",
-      "needs_fixture": [
-        "texture"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/ReadTexture",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.TextureToolset.ReadTexture",
       "toolset": "EditorToolset.TextureToolset",
       "writes": false
@@ -3632,9 +3581,13 @@
     },
     {
       "alias": "EditorToolset/SearchRowStructs",
-      "args": {},
-      "arguments": {},
-      "arguments_source": "inputSchema",
+      "args": {
+        "structName": "*Table*"
+      },
+      "arguments": {
+        "structName": "*Table*"
+      },
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3651,6 +3604,9 @@
       "not_run": false,
       "reason": "read-only inquiry: listed/get/find/describe/query, no recorded failure or change",
       "recipe": "EditorToolset/SearchRowStructs",
+      "renamed_args": {
+        "struct_name": "structName"
+      },
       "tool": "EditorToolset.DataTableToolset.SearchRowStructs",
       "toolset": "EditorToolset.DataTableToolset",
       "writes": false
@@ -3659,15 +3615,15 @@
       "alias": "EditorToolset/SearchSubclasses",
       "args": {
         "baseClass": {
-          "refPath": "/Script/Engine.UserWidget"
+          "refPath": "/Script/Entity.BaseComponent"
         }
       },
       "arguments": {
         "baseClass": {
-          "refPath": "/Script/Engine.UserWidget"
+          "refPath": "/Script/Entity.BaseComponent"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3678,12 +3634,16 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "a base class"
       ],
       "id": "w2-108",
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/SearchSubclasses",
+      "renamed_args": {
+        "base_class": "baseClass"
+      },
       "tool": "EditorToolset.ObjectToolset.SearchSubclasses",
       "toolset": "EditorToolset.ObjectToolset",
       "writes": false
@@ -3691,14 +3651,30 @@
     {
       "alias": "EditorToolset/TraceWorld",
       "args": {
-        "end": {},
-        "start": {}
+        "end": {
+          "x": 0,
+          "y": 0,
+          "z": -1000
+        },
+        "start": {
+          "x": 0,
+          "y": 0,
+          "z": 1000
+        }
       },
       "arguments": {
-        "end": {},
-        "start": {}
+        "end": {
+          "x": 0,
+          "y": 0,
+          "z": -1000
+        },
+        "start": {
+          "x": 0,
+          "y": 0,
+          "z": 1000
+        }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -8707,20 +8683,15 @@
           "refPath": ""
         }
       },
-      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
+      "arguments_source": "inputSchema",
       "class": "read",
-      "dropped_args": [
-        "curve_table",
-        "row_name"
-      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest",
-        "ct"
+        "/root_ai_lab/_MCPTest"
       ],
       "id": "w2-272",
       "needs_fixture": [

@@ -13,6 +13,10 @@ def _tmp(name):
     return os.path.join(_TMP.name, name)
 
 
+# calls of unknown tools note themselves in a ledger: keep it out of the kit folder during the tests
+os.environ["UEFN_MCP_PREFLIGHT_LEDGER"] = _tmp("pf-ledger-default.jsonl")
+
+
 def load_pf(state_path):
     for m in list(sys.modules.keys()):
         if m.startswith("mcp_preflight"):
@@ -24,9 +28,59 @@ def load_pf(state_path):
 
 def test_missing_required():
     pf = load_pf(_tmp("pf-test-missing.json"))
-    msg = pf.check({"toolset":"ValkyrieToolset.VerseToolset","tool":"ListFiles","args":{},"full":"ValkyrieToolset.VerseToolset.ListFiles"})
-    assert "missing" in msg.lower()
+    # 6.0.0 name; the server's schema requires path and bRecursive
+    msg = pf.check({"toolset":"SolarisEditor.VerseSourceEditorSubsystem","tool":"ListFiles","args":{},"full":"SolarisEditor.VerseSourceEditorSubsystem.ListFiles"})
+    assert "missing" in msg.lower() and "path" in msg and "bRecursive" in msg
     assert len(msg) <= 200
+    assert pf.check({"toolset":"SolarisEditor.VerseSourceEditorSubsystem","tool":"ListFiles","args":{"path":"/x","bRecursive":True},"full":"SolarisEditor.VerseSourceEditorSubsystem.ListFiles"}) == ""
+    # a call that supplies what the schema requires is not refused, and a missing one is (real schema: GetActorTransform requires actor)
+    assert pf.check({"toolset":"EditorToolset.ActorToolset","tool":"GetActorTransform","args":{},"full":"EditorToolset.ActorToolset.GetActorTransform"}).lower().count("missing") == 1
+
+
+def test_find_assets_filter_is_not_refused():
+    pf = load_pf(_tmp("pf-test-findassets.json"))
+    call = {"toolset":"EditorToolset.AssetToolset","tool":"FindAssets","args":{"filter":"x"},"full":"EditorToolset.AssetToolset.FindAssets"}
+    assert pf.check(call) == "", "FindAssets requires nothing in 6.0.0: the old file's asset_type/folder_path/recursive must not come back"
+    assert pf.required_for(call) == ([], {}, True)
+
+
+def test_required_args_come_from_the_server_schemas_only():
+    pf = load_pf(_tmp("pf-test-schemas.json"))
+    table = pf.req_map()
+    assert len(table) >= 1600 and all(isinstance(v, dict) and "r" in v for v in table.values())
+    assert sum(1 for v in table.values() if v["r"]) >= 1400
+    # no entry keyed by an old 43.00 name (EditorToolset.<Tool> without the toolset class)
+    assert "EditorToolset.GetActorTransform" not in table and "EditorToolset.ActorToolset.GetActorTransform" in table
+    # a recipe or a short name never lends arguments to another tool
+    assert pf.required_for({"toolset":"X.Y","tool":"FindAssets","full":"X.Y.FindAssets"})[2] is False
+
+
+def test_unknown_tool_passes_and_is_noted():
+    sp = _tmp("pf-test-noschema.json")
+    pf = load_pf(sp)
+    led = _tmp("pf-ledger.jsonl")
+    keep = os.environ.get("UEFN_MCP_PREFLIGHT_LEDGER")
+    os.environ["UEFN_MCP_PREFLIGHT_LEDGER"] = led
+    call = {"toolset":"Made.Up","tool":"NoSuchTool","args":{},"full":"Made.Up.NoSuchTool"}
+    try:
+        assert pf.check(call) == ""
+        assert pf.check(call) == ""
+        text = open(led, encoding="utf-8").read()
+        assert text.count("Made.Up.NoSuchTool") == 1, "noted once per tool and day"
+        assert "no input schema" in text
+    finally:
+        os.environ["UEFN_MCP_PREFLIGHT_LEDGER"] = keep
+
+
+def test_avoid_list_blocks_the_current_names():
+    import mcp_heavy_guard as G
+    importlib.reload(G)
+    for ts, tool in (("SceneCaptureToolset.SceneCaptureToolset", "ListViews"), ("PCGToolset.PCGToolset", "DrawSpline"), ("PCGEditor.PCGEditorSubsystem", "DrawSpline"),
+                     ("SequencerScripting.MovieSceneSequenceExtensions", "DeleteMarkedFrame"), ("SequencerScripting.MovieSceneTrackExtensions", "SetDisplayName"),
+                     ("SequencerAnimTools.SequencerAnimToolsEditorLibrary", "TimePoseActorWorldTransform")):
+        assert G.avoided({"toolset": ts, "tool": tool}), (ts, tool)
+    assert G.avoided({"toolset": "animation_toolset", "tool": "delete_marked_frame"}), "the 43.00 name stays blocked"
+    assert G.avoided({"toolset": "EditorToolset.AssetToolset", "tool": "FindAssets"}) == ""
 
 
 def test_retry_brake_same_call():
@@ -117,7 +171,7 @@ def test_replay_acceptance_if_ledger_present():
 
 
 if __name__ == "__main__":
-    tests = [test_missing_required, test_retry_brake_same_call, test_tool_brake_after_reject_changes_args, test_golden_set_unchanged, test_replay_acceptance_if_ledger_present]
+    tests = [test_missing_required, test_find_assets_filter_is_not_refused, test_required_args_come_from_the_server_schemas_only, test_unknown_tool_passes_and_is_noted, test_avoid_list_blocks_the_current_names, test_retry_brake_same_call, test_tool_brake_after_reject_changes_args, test_golden_set_unchanged, test_replay_acceptance_if_ledger_present]
     for t in tests:
         t()
         print("ok", t.__name__)

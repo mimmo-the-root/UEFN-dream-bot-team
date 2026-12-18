@@ -58,7 +58,8 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
       ],
       "id": "w1-002",
       "not_run": false,
@@ -87,7 +88,8 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_ai_lab/_MCPTest",
+        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
       ],
       "id": "w1-003",
       "not_run": false,
@@ -175,7 +177,7 @@
       "alias": "EditorToolset/GetCurrentLevel",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,

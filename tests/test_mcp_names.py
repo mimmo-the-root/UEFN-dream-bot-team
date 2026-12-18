@@ -1,5 +1,5 @@
 """mcp_names.py reads a UEFN MCP call in both shapes (old call_tool, new one-name-per-tool), and the hooks that use it keep working."""
-import json, os, subprocess, sys
+import json, tempfile, os, subprocess, sys
 H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "project-template", "Claude", "hooks")
 sys.path.insert(0, H)
 import mcp_names as N
@@ -23,7 +23,9 @@ check("is_tool ignores case and underscores", N.is_tool("EditorToolset_AssetTool
 G = os.path.join(H, "mcp_heavy_guard.py")
 def guard(tool_name, tool_input):
     p = json.dumps({"tool_name": P + tool_name, "tool_input": tool_input})
-    o = subprocess.run([sys.executable, G], input=p, capture_output=True, text=True).stdout.strip()
+    # private brake state per run: a rejection remembered from an earlier run (it lives 24 h in the temp folder) must not decide this test
+    env = dict(os.environ, UEFN_MCP_PREFLIGHT_STATE=os.path.join(tempfile.gettempdir(), "mcp-names-test-brake-%d.json" % os.getpid()))
+    o = subprocess.run([sys.executable, G], input=p, capture_output=True, text=True, env=env).stdout.strip()
     return json.loads(o)["hookSpecificOutput"] if o else None
 check("new name FindAssets with no filter is refused", (guard("EditorToolset_AssetToolset_FindAssets", {}) or {}).get("permissionDecision") == "deny")
 check("43.00 nested camelCase filter passes", guard("EditorToolset_AssetToolset_FindAssets", {"filter": {"folderPath": "/CR_Legacy/Playsets/PlaysetProps", "name": "Hay"}}) is None)
