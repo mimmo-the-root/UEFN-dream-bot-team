@@ -476,7 +476,7 @@ def run_once(lab=None, paths=None, settings=None, catalog=None, caller=None, now
 
 # ---- KEEPER-1: the keeper runs by itself (loop), free models only, independent of the pipeline -------------------------------------
 LOOP_DEFAULT_MIN = 10
-ROUTER_REFUSED_MODES = ("plan", "paid")   # the router sends the work to the paid plan: the keeper does not start
+# The keeper runs in every router mode (auto, plan, free, safe, paid): it only ever calls free models, so the mode does not matter to it.
 STOP_NAME = "KEEPER-STOP"
 
 
@@ -669,17 +669,13 @@ def loop_running(lab, now=None):
 def loop(lab, interval_min=None, max_cycles=None, cap=None, caller=None, sleep=time.sleep, clock=time.time,
          router=None, log=print, slice_s=5.0, paths=None):
     """The keeper by itself. Every interval_min minutes one run_once(standalone): nothing else (no package, no pipeline, no work).
-    Returns an exit code: 0 stopped, 2 refused (router in plan/paid mode), 3 another keeper of this project is running."""
+    Returns an exit code: 0 stopped, 3 another keeper of this project is running. The router mode never stops it: only free models are called."""
     lab = _lab_dir(lab)
     cfg = read_keeper_settings(lab)
     minutes = cfg["interval_min"] if interval_min is None else min(60, max(1, interval_min))
     if os.path.isfile(stop_path(lab)):
         log("keeper: %s is present, not starting" % STOP_NAME)
         return 0
-    mode = router_mode(router)
-    if mode in ROUTER_REFUSED_MODES:
-        log("keeper: the router is in %s mode (paid plan), not starting" % mode)
-        return 2
     if not acquire_lock(lab):
         log("keeper: already running for this project")
         return 3
@@ -691,24 +687,19 @@ def loop(lab, interval_min=None, max_cycles=None, cap=None, caller=None, sleep=t
                 log("keeper: %s found, stopping" % STOP_NAME)
                 return 0
             now = clock()
-            mode = router_mode(router)
-            if mode in ROUTER_REFUSED_MODES:
-                decision_line(_paths(lab, paths), {"ts": now, "event": "model_keeper_decision", "decision": "skip", "reason": "router_" + mode,
-                                                   "provider": "", "model": "", "calls_today": 0, "cap": MAX_DAILY_CALLS, "mode": "loop"})
-            else:
-                settings = dict(DEFAULT_SETTINGS)
-                providers = keys = None
-                try:
-                    providers, keys = mh.router_table(), mh.router_keys()
-                except Exception:
-                    pass
-                entries = catalog_entries(_paths(lab, paths)["catalog"])
-                try:
-                    run_once(lab=lab, paths=paths, settings=settings, catalog=entries,
-                             caller=caller or http_caller(entries, providers=providers, keys=keys),
-                             now=now, providers=providers, keys=keys, standalone=True, cap_limit=cap)
-                except Exception as exc:   # one bad cycle never ends the keeper
-                    log("keeper: cycle failed (%s)" % type(exc).__name__)
+            settings = dict(DEFAULT_SETTINGS)
+            providers = keys = None
+            try:
+                providers, keys = mh.router_table(), mh.router_keys()
+            except Exception:
+                pass
+            entries = catalog_entries(_paths(lab, paths)["catalog"])
+            try:
+                run_once(lab=lab, paths=paths, settings=settings, catalog=entries,
+                         caller=caller or http_caller(entries, providers=providers, keys=keys),
+                         now=now, providers=providers, keys=keys, standalone=True, cap_limit=cap)
+            except Exception as exc:   # one bad cycle never ends the keeper
+                log("keeper: cycle failed (%s)" % type(exc).__name__)
             cycles += 1
             if max_cycles is not None and cycles >= max_cycles:
                 return 0

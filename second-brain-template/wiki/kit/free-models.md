@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.77
-updated: kit-1.124.77
+created: kit-1.124.78
+updated: kit-1.124.78
 sources: [docs/manual/free-models.md]
 type: kit
 status: current
@@ -66,7 +66,7 @@ A small helper, the **model keeper**, checks the free models slowly in the backg
 
 The **Keeper** switch at the top of *Providers and keys* turns the model keeper on or off. It is **off** until you switch it on. When it is on, a small separate process (`python tools/model_keeper.py loop --lab <Claude folder>`) checks one free model every 10 minutes, with nothing else: no package, no pipeline, no work, so it keeps running when the pipeline is stopped. The line next to the switch says if it is running, when it last ran, when it runs next and how many calls it made today out of 100.
 
-What it will never do: call a paid provider or a model that is not free (`is_free` and the paid-provider list decide before any request), make more than 100 calls a day (the number is in the code; the command can only lower it), call the same provider twice within 2 minutes, or keep calling a provider that has stopped answering. It does not wait for your agents to be idle. It does not start if the router is in *plan* or *paid* mode, and it ignores `Claude/STOP`, which belongs to the pipeline: only `Claude/KEEPER-STOP` stops it (the switch creates and removes that file). On start it also clears the entries of `lockout.json` and `pauses.json` whose time has already passed. One keeper at a time runs for a project (a lock file in `Claude/logs`).
+What it will never do: call a paid provider or a model that is not free (`is_free` and the paid-provider list decide before any request), make more than 100 calls a day (the number is in the code; the command can only lower it), call the same provider twice within 2 minutes, or keep calling a provider that has stopped answering. It does not wait for your agents to be idle. It runs in every router mode (paid, mixed, free), because it only ever calls free models, and it ignores `Claude/STOP`, which belongs to the pipeline: only `Claude/KEEPER-STOP` stops it (the switch creates and removes that file). On start it also clears the entries of `lockout.json` and `pauses.json` whose time has already passed. One keeper at a time runs for a project (a lock file in `Claude/logs`).
 
 The switch is saved as `model_keeper.enabled` in `Claude/config/kit-settings.json` (with `interval_min` and `script`, the full path of `tools/model_keeper.py`). At every session start `ensure-keeper.ps1` starts the loop if the setting is on.
 
@@ -144,4 +144,4 @@ A small link **"history"** next to the **learned** chip on the Models page opens
 | In Plan, then free, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Plan only or Free only |
 
 ## Sources
-- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.77. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.78. Rebuilt on every kit release: do not edit this page, edit the manual.

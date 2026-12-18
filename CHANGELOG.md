@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.78 — The keeper runs in every router mode
+
+- [fix] **The keeper runs in every router mode.** The rule that stopped the keeper loop from starting when the router was in plan or paid mode is removed (and the per-cycle check with it): the keeper only ever calls free models (`is_free` and `PAID_PROVIDERS`), so the mode does not matter to it. The test now runs the loop with the router in paid, mixed, plan, auto, safe and free and checks it picks only free models each time. Manual updated.
+
 ## v1.124.77 — The model keeper runs by itself, on free models only
 
 - [new] **The model keeper runs by itself (KEEPER-1).** `python tools/model_keeper.py loop --lab <Claude>` runs one probe every 10 minutes and nothing else: no package, no pipeline, no work. Free models only (`is_free` and `PAID_PROVIDERS`), at most 100 calls a day (`MAX_DAILY_CALLS`; `--cap` can only lower it), 2 minutes between calls to one provider, provider stops kept. The "workers busy" gate and the route table are not used in this mode. One process per project (lock in `Claude/logs`); it stops when `Claude/KEEPER-STOP` exists and ignores `Claude/STOP`; it does not start when the router is in plan or paid mode; on start it removes the expired entries of the router's `lockout.json` and `pauses.json`.

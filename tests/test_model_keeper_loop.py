@@ -105,13 +105,14 @@ code = mk.loop(lab, interval_min=10, max_cycles=None, caller=lambda p, m, t: (ca
                sleep=sleep_then_stop, clock=clock, router=router, log=lambda m: None, paths=paths)
 check("a KEEPER-STOP created while it waits ends the loop", code == 0 and len(calls) == 1 and not os.path.isfile(mk.lock_path(lab)), str(calls))
 
-# 4. the router in plan or paid mode: refuse to start
-for mode, expect in (("plan", 2), ("paid", 2), ("auto", 0), ("free", 0)):
-    lab, paths, router = setup({"a": ["m1:free"]})
+# 4. the router mode never stops the keeper, and in every mode it still picks only free models
+for mode in ("paid", "mixed", "plan", "auto", "safe", "free"):
+    lab, paths, router = setup({"a": ["m1:free"], "zenmux": ["z-ai/glm-4.7-flash-free"], "deepseek": ["deepseek-flash"], "paidprov": ["gpt-4o"]})
     json.dump({"mode": mode}, open(os.path.join(router, "routing.json"), "w"))
     calls = []
-    code, _ = run(lab, paths, router, calls)
-    check("router in %s mode: exit %d, %s" % (mode, expect, "no call" if expect else "runs"), code == expect and (bool(calls) == (expect == 0)), "%s %s" % (code, calls))
+    code, _ = run(lab, paths, router, calls, cycles=3)
+    check("router in %s mode: the loop runs and calls only the free model" % mode, code == 0 and calls and set(calls) == {("a", "m1:free")}, "%s %s" % (code, calls))
+check("no code path refuses a router mode any more", not hasattr(mk, "ROUTER_REFUSED_MODES"))
 
 # 5. one process per project
 lab, paths, router = setup({"a": ["m1:free"]})
