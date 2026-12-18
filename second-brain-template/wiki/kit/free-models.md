@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.79
-updated: kit-1.124.79
+created: kit-1.124.80
+updated: kit-1.124.80
 sources: [docs/manual/free-models.md]
 type: kit
 status: current
@@ -70,7 +70,7 @@ What it will never do: call a paid provider or a model that is not free (`is_fre
 
 The keeper is **on by default** (1.124.79): a project without the setting counts as on, and only an explicit `false` (the switch off) or `Claude/KEEPER-STOP` stops it. The switch is saved as `model_keeper.enabled` in `Claude/config/kit-settings.json`. At every session start `ensure-keeper.ps1` starts the loop. It finds the script in `~/.claude/kit-template/tools`, where `update-my-profile.cmd` puts `model_keeper.py` and the modules it needs; `model_keeper.script` is only for a custom location.
 
-**Which model it tries next** (1.124.79): first the ones never tested, then working ones to refresh (oldest first), then failed ones. A failed model waits 1 hour, doubled at each failure in a row, up to 24 hours. A model that answers "not found" (404 or 410) three times in a row is set aside until the sweep lists it again. **Free or paid** is worked out each time from the catalog and the provider's own listing, never from a saved flag; a model with no price information is unknown and is not called.
+**Which model it tries next** (1.124.79): first the ones never tested, then working ones to refresh (oldest first), then failed ones. A model found by the sweep is called at its provider's address like any catalog model. A failed model waits 1 hour, doubled at each failure in a row, up to 24 hours. A model that answers "not found" (404 or 410) three times in a row is set aside until the sweep lists it again. **Free or paid** is worked out each time from the catalog and the provider's own listing, never from a saved flag; a model with no price information is unknown and is not called.
 
 **The free chain** (1.124.77): DeepSeek and ZenMux (pay per token) are no longer in the router's chain of free providers and the free modes never use them; they stay defined for the paid mode. The chain is now the twelve free providers.
 
@@ -146,4 +146,4 @@ A small link **"history"** next to the **learned** chip on the Models page opens
 | In Plan, then free, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Plan only or Free only |
 
 ## Sources
-- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.79. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.80. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -126,6 +126,20 @@ def catalog_entries(catalog):
     return rows
 
 
+class _ProviderEntries(dict):
+    """(provider, model) -> catalog entry; a model the sweep found (not in the catalog) gets its provider's entry (base_url, auth, patterns).
+    KEEPER-4: without this the keeper called such a model with no address and recorded a false failure."""
+    def __init__(self, entries):
+        super().__init__(((row["provider"], row["model"]), row["entry"]) for row in entries)
+        self.by_provider = {}
+        for row in entries:
+            self.by_provider.setdefault(row["provider"], row["entry"])
+
+    def get(self, key, default=None):
+        found = super().get(key)
+        return found if found is not None else self.by_provider.get(key[0], default)
+
+
 def is_free(provider, model, entry=None, paid_ids=None):
     paid_ids = paid_ids or ()
     ident = mh.key_of(provider, model)
@@ -286,7 +300,7 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
     if lab and workers_busy(lab, now, paths=paths, settings=settings):
         return {"probe": None, "reason": "workers_busy", "diff": diff, "skipped": skipped}
     paid_ids = set(state["paid"])
-    by_model = {(row["provider"], row["model"]): row["entry"] for row in entries}
+    by_model = _ProviderEntries(entries)
     free = []
     for row in entries:
         allowed, reason = is_free(row["provider"], row["model"], row["entry"], paid_ids)
@@ -376,7 +390,7 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
 
 
 def http_caller(entries, timeout=20, providers=None, keys=None):
-    by_model = {(row["provider"], row["model"]): row["entry"] for row in entries}
+    by_model = _ProviderEntries(entries)
 
     def call(provider, model, prompt):
         entry = by_model.get((provider, model)) or {}

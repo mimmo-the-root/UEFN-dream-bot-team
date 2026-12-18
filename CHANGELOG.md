@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.80 — The keeper calls models found by the sweep at their provider's address
+
+- [fix] **The keeper no longer marks a working model as failing because it is not in the catalog.** A model found by the sweep (only 15 models are in the catalog, 2307 in the health table) was called with no address, answered "no base_url" and was stored as a failure. It is now called at its provider's address (base URL, key rule and free/paid patterns of the provider's catalog entry). Test: `tests/test_keeper_candidates.py`.
+
 ## v1.124.79 — Keeper on by default, better candidates, computed paid flag, shipped to profiles
 
 - [new] **The model keeper is on by default (KEEPER-4).** `model_keeper.enabled` is true in the template and a missing value means on, so every project, new or old, starts the keeper at session start (`ensure-keeper.ps1`). The Models page switch is still the on/off button and `Claude/KEEPER-STOP` is still the brake. It only calls free models in every router mode; the pipeline stays stopped at start.

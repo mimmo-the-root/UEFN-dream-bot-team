@@ -155,6 +155,22 @@ if ps:
     check("KEEPER-STOP still wins", out.stdout.strip() == "")
 shutil.rmtree(sim, ignore_errors=True)
 
+# 5. a model the sweep found (not in the catalog) is called at its provider's address, not with "no base_url"
+json.dump({"kilo": {"base_url": "https://example.invalid/v1", "auth": {"type": "keyless"}, "models": ["listed:free"]}}, open(cat, "w"))
+os.remove(paths["health"])
+store = {}
+mh.record_result(store, "kilo", "found-by-sweep:free", {"ok": True}, NOW - 5 * 86400)   # working, from the sweep, not in the catalog
+mh.record_result(store, "kilo", "listed:free", {"ok": True}, NOW + 40 * 86400)   # the catalog model was just tested: not due
+mh.save(paths["health"], store)
+seen = []
+entries = mk.catalog_entries(cat)
+real = mk.http_caller(entries, providers={}, keys={})
+mk.urllib.request.urlopen = lambda req, timeout=0: (_ for _ in ()).throw(mk.urllib.error.HTTPError(req.full_url, 404, "x", None, None))
+res = mk.run_once(lab=lab, paths=paths, settings=dict(mk.DEFAULT_SETTINGS, spacing_min=0), catalog=entries,
+                  caller=lambda p, m, t: (seen.append(m) or real(p, m, t)), now=NOW + 40 * 86400, standalone=True)
+rec = mh.load(paths["health"])["kilo/found-by-sweep:free"]
+check("a model from the sweep (not in the catalog) is really called", seen == ["found-by-sweep:free"] and rec["error_class"] == "gone_404", str(rec))
+
 if fails:
     print("FAILED:", fails)
     sys.exit(1)

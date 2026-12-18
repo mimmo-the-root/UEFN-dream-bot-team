@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.80": {
+   "title": "The keeper calls models found by the sweep at their provider's address",
+   "features": 0,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "The keeper no longer marks a working model as failing because it is not in the catalog"
+   ]
+  },
   "1.124.79": {
    "title": "Keeper on by default, better candidates, computed paid flag, shipped to profiles",
    "features": 2,
