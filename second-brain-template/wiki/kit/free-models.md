@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.76
-updated: kit-1.124.76
+created: kit-1.124.77
+updated: kit-1.124.77
 sources: [docs/manual/free-models.md]
 type: kit
 status: current
@@ -61,6 +61,16 @@ Open the console, page **Models**, paste each key in its box and press **Save** 
 - **Model health** (1.124.60): a table with one row per free model: working, failing or not tested yet, why it failed (limit reached, not free, gone, server trouble, too slow), when it is tested next and how often it answered well. **Test keys** records its results here too. A model that turned out to be paid is marked permanent and is never tried again.
 
 A small helper, the **model keeper**, checks the free models slowly in the background, one at a time, with spacing between providers. It refuses a paid or unknown-price model before any request is made, so the check never costs money. The list of allowed free providers (addresses and prices) lives in a catalog file. When the team sends work to a free model, it picks one that is healthy and spreads parallel jobs over different providers so they do not all hit the same limit.
+
+### The keeper runs by itself (1.124.77)
+
+The **Keeper** switch at the top of *Providers and keys* turns the model keeper on or off. It is **off** until you switch it on. When it is on, a small separate process (`python tools/model_keeper.py loop --lab <Claude folder>`) checks one free model every 10 minutes, with nothing else: no package, no pipeline, no work, so it keeps running when the pipeline is stopped. The line next to the switch says if it is running, when it last ran, when it runs next and how many calls it made today out of 100.
+
+What it will never do: call a paid provider or a model that is not free (`is_free` and the paid-provider list decide before any request), make more than 100 calls a day (the number is in the code; the command can only lower it), call the same provider twice within 2 minutes, or keep calling a provider that has stopped answering. It does not wait for your agents to be idle. It does not start if the router is in *plan* or *paid* mode, and it ignores `Claude/STOP`, which belongs to the pipeline: only `Claude/KEEPER-STOP` stops it (the switch creates and removes that file). On start it also clears the entries of `lockout.json` and `pauses.json` whose time has already passed. One keeper at a time runs for a project (a lock file in `Claude/logs`).
+
+The switch is saved as `model_keeper.enabled` in `Claude/config/kit-settings.json` (with `interval_min` and `script`, the full path of `tools/model_keeper.py`). At every session start `ensure-keeper.ps1` starts the loop if the setting is on.
+
+**The free chain** (1.124.77): DeepSeek and ZenMux (pay per token) are no longer in the router's chain of free providers and the free modes never use them; they stay defined for the paid mode. The chain is now the twelve free providers.
 
 ## How the router saves tokens and keeps Cod working
 
@@ -134,4 +144,4 @@ A small link **"history"** next to the **learned** chip on the Models page opens
 | In Plan, then free, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Plan only or Free only |
 
 ## Sources
-- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.76. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.77. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -41,6 +41,16 @@ def read_route(lab):
     return _json(route_path(lab))
 
 
+def router_mode(directory=None):
+    """The mode the Dream Router runs in (its routing.json); "auto" when it cannot be read. KEEPER-1: the keeper loop refuses plan and paid."""
+    base = directory or os.environ.get("DREAM_ROUTER_DIR") or os.path.join(os.path.expanduser("~"), ".dream-router")
+    try:
+        with open(os.path.join(base, "routing.json"), encoding="utf-8-sig") as handle:
+            return str((json.load(handle) or {}).get("mode") or "auto")
+    except (OSError, ValueError, AttributeError):
+        return "auto"
+
+
 def mode_from_lab(lab):
     for name in MODE_FILES:
         d = _json(os.path.join(lab, "logs", name))

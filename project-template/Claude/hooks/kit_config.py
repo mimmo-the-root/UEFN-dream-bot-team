@@ -77,6 +77,12 @@ _DEFAULTS = {
         "learn_mode": "gated",
         "second_brain": False,
     },
+    "model_keeper": {
+        "description": "Model keeper (KEEPER-1): a separate process that probes free models only, every interval_min minutes, with no pipeline. enabled = true starts it at session start (ensure-keeper.ps1); the Models page switch writes it. script = full path of tools/model_keeper.py. Off by default.",
+        "enabled": False,
+        "interval_min": 10,
+        "script": "",
+    },
     "pipeline": {
         "description": "Pipeline guardian. enabled = true keeps the relay pipeline running. interval_min = minutes between cycles (1-60, default 5). components = ordered list of step names (or {name, cmd} command objects); dc_auto and brain_hot_update are skipped when absent.",
         "enabled": True,

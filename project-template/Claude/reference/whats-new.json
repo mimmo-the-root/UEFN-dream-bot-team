@@ -1,6 +1,17 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.77": {
+   "title": "The model keeper runs by itself, on free models only",
+   "features": 2,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "[new] **The model keeper runs by itself (KEEPER-1).** `python tools/model_keeper.py loop --lab <Claude>` runs ",
+    "[new] **Keeper switch on the Models page.** A Keeper on/off button and a status line (last run, next run, call",
+    "DeepSeek and ZenMux are out of the free chain"
+   ]
+  },
   "1.124.76": {
    "title": "Every proof says which UEFN it was made on",
    "features": 0,

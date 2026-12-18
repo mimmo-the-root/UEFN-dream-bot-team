@@ -50,6 +50,7 @@ if ($env:UEFN_KIT_HEADLESS -eq "1" -or ("$env:CLAUDE_CODE_ENTRYPOINT" -like "sdk
     try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-router.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
     try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-brain.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
     try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-pipeline.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
+    try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-keeper.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
     @{ hookSpecificOutput = @{ hookEventName = "SessionStart"; additionalContext = "One-shot run: do only what the prompt asks. Do not start /relay, the console or any learning." } } | ConvertTo-Json -Depth 5 -Compress
     exit 0
 }
@@ -109,6 +110,7 @@ if (Test-Path $consolePath) {
     try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-router.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
     try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-brain.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
     try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-pipeline.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
+    try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot 'ensure-keeper.ps1')`"", "-ProjectDir", "`"$projectDir`"") -WindowStyle Hidden } catch {}
 
     # v1.124.15: kit-sync runs at the same time as this hook. Wait (max 6 s, the hook has 10) only while the project kit is
     # OLDER than the reference copy, so the console does not restart with old files. A newer or equal project never waits

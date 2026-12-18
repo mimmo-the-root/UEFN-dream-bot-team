@@ -276,7 +276,7 @@ def _call_state(state, provider, now):
 
 
 def probe(store, state, catalog, caller, now=None, settings=None, lab=None, paths=None,
-          providers=None, keys=None):
+          providers=None, keys=None, cap_limit=None):
     now = time.time() if now is None else float(now)
     caller = caller or (lambda provider, model, prompt: {"ok": False, "error": "other"})
     entries = catalog_entries(catalog)
@@ -305,6 +305,8 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
     spacing_s = _num(setting(settings, "spacing_min", 2), 2) * 60
     cap = min(MAX_DAILY_CALLS, max(0, int(_num(setting(settings, "daily_quota", 1000), 1000)
                                           * _num(setting(settings, "quota_share", 0.10), 0.10))))
+    if cap_limit is not None:   # KEEPER-1: the loop command may only LOWER the cap (a test run), never raise it
+        cap = min(cap, max(0, int(cap_limit)))
     day = _day(now)
     day_calls = sum(1 for c in state.get("calls", []) if c.get("day") == day)
     stops = state.setdefault("provider_stops", {})
@@ -415,7 +417,9 @@ def decision_line(paths, decision):
 
 
 def run_once(lab=None, paths=None, settings=None, catalog=None, caller=None, now=None,
-             providers=None, keys=None):
+             providers=None, keys=None, standalone=False, cap_limit=None):
+    """standalone=True (the loop command): no route table and no "workers busy" gate; only the free-only filter, the daily cap, the
+    spacing per provider and the provider stops of probe() decide."""
     paths = _paths(lab, paths)
     now = time.time() if now is None else float(now)
     store = mh.load(paths["health"])
@@ -423,7 +427,11 @@ def run_once(lab=None, paths=None, settings=None, catalog=None, caller=None, now
     state["last_run"] = now
     entries = catalog_entries(catalog if catalog is not None else paths["catalog"])
     route = {}
-    if mr and lab:
+    if standalone:
+        result = probe(store, state, entries, caller, now=now, settings=settings, lab=None, paths=paths,
+                       providers=providers, keys=keys, cap_limit=cap_limit)
+        result["route_source"] = "standalone"
+    elif mr and lab:
         route = mr.current_route(lab, "keeper", None, now=now, health_path=paths["health"], require_cli=False)
         if str(route.get("status") or "") in ("parked", "held"):
             result = {"probe": None, "reason": "route_%s" % route["status"], "route_source": route.get("source"),
@@ -462,8 +470,278 @@ def run_once(lab=None, paths=None, settings=None, catalog=None, caller=None, now
                           "decision": "probe" if picked else "skip",
                           "reason": result.get("reason") or ("status %s" % picked["status"] if picked.get("status") else "probed"),
                           "provider": picked.get("provider", ""), "model": picked.get("model", ""),
-                          "calls_today": calls_today, "cap": MAX_DAILY_CALLS})
+                          "calls_today": calls_today, "cap": MAX_DAILY_CALLS, "mode": "loop" if standalone else "once"})
     return result
+
+
+# ---- KEEPER-1: the keeper runs by itself (loop), free models only, independent of the pipeline -------------------------------------
+LOOP_DEFAULT_MIN = 10
+ROUTER_REFUSED_MODES = ("plan", "paid")   # the router sends the work to the paid plan: the keeper does not start
+STOP_NAME = "KEEPER-STOP"
+
+
+def _lab_dir(lab):
+    return os.path.abspath(lab)
+
+
+def stop_path(lab):
+    return os.path.join(_lab_dir(lab), STOP_NAME)
+
+
+def lock_path(lab):
+    return os.path.join(_lab_dir(lab), "logs", "model-keeper.lock")
+
+
+def beat_path(lab):
+    return os.path.join(_lab_dir(lab), "logs", "model-keeper-loop.json")
+
+
+def settings_path(lab):
+    return os.path.join(_lab_dir(lab), "config", "kit-settings.json")
+
+
+def read_keeper_settings(lab):
+    """{"enabled", "interval_min", "script"} from Claude/config/kit-settings.json -> model_keeper; off by default."""
+    out = {"enabled": False, "interval_min": LOOP_DEFAULT_MIN, "script": ""}
+    try:
+        with open(settings_path(lab), encoding="utf-8-sig") as handle:
+            block = (json.load(handle) or {}).get("model_keeper")
+    except (OSError, ValueError, AttributeError):
+        block = None
+    if isinstance(block, dict):
+        out["enabled"] = block.get("enabled") is True
+        try:
+            out["interval_min"] = min(60, max(1, int(block.get("interval_min", LOOP_DEFAULT_MIN))))
+        except (TypeError, ValueError):
+            pass
+        out["script"] = str(block.get("script") or "")
+    return out
+
+
+def set_enabled(lab, on):
+    """The Models page switch: writes model_keeper.enabled and creates (off) or removes (on) Claude/KEEPER-STOP. Nothing else changes."""
+    path = settings_path(lab)
+    try:
+        with open(path, encoding="utf-8-sig") as handle:
+            data = json.load(handle)
+        if not isinstance(data, dict):
+            data = {}
+    except (OSError, ValueError):
+        data = {}
+    block = data.get("model_keeper") if isinstance(data.get("model_keeper"), dict) else {}
+    block.setdefault("description", "Model keeper (KEEPER-1): a separate process that probes free models only, every interval_min minutes, with no pipeline. "
+                                    "enabled = true starts it at session start (ensure-keeper.ps1); the Models page switch writes it. script = full path of tools/model_keeper.py.")
+    block.setdefault("interval_min", LOOP_DEFAULT_MIN)
+    block.setdefault("script", "")
+    block["enabled"] = bool(on)
+    data["model_keeper"] = block
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as handle:
+        json.dump(data, handle, indent=2, ensure_ascii=False)
+        handle.write("\n")
+    os.replace(tmp, path)
+    stop = stop_path(lab)
+    if on:
+        try:
+            os.remove(stop)
+        except OSError:
+            pass
+    else:
+        os.makedirs(os.path.dirname(stop), exist_ok=True)
+        with open(stop, "w", encoding="utf-8") as handle:
+            handle.write("Created by the Models page switch (Keeper off). Delete it, or switch Keeper on, to let the keeper run.\n")
+    return {"enabled": bool(on), "stopped": os.path.isfile(stop)}
+
+
+def router_dir():
+    return os.environ.get("DREAM_ROUTER_DIR") or os.path.join(os.path.expanduser("~"), ".dream-router")
+
+
+def router_mode(directory=None):
+    """The router mode, read by model_route (the one tool that reads the mode files); "auto" when unknown."""
+    return mr.router_mode(directory or router_dir()) if mr and hasattr(mr, "router_mode") else "auto"
+
+
+def prune_router_files(directory=None, now=None):
+    """Drop the entries of lockout.json and pauses.json whose time has passed. {"lockout": n, "pauses": n} removed."""
+    directory = directory or router_dir()
+    now = time.time() if now is None else float(now)
+    removed = {}
+    for name in ("lockout", "pauses"):
+        path = os.path.join(directory, name + ".json")
+        try:
+            with open(path, encoding="utf-8") as handle:
+                data = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        keep = {k: v for k, v in data.items() if not (isinstance(v, (int, float)) and not isinstance(v, bool) and v <= now)}
+        removed[name] = len(data) - len(keep)
+        if removed[name]:
+            tmp = path + ".tmp"
+            with open(tmp, "w", encoding="utf-8", newline="\n") as handle:
+                json.dump(keep, handle)
+            os.replace(tmp, path)
+    return removed
+
+
+def pid_alive(pid):
+    if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
+        return False
+    try:
+        if os.name == "nt":
+            import ctypes
+            handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+            if not handle:
+                return False
+            code = ctypes.c_ulong(0)
+            got = ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
+            ctypes.windll.kernel32.CloseHandle(handle)
+            return bool(got) and code.value == 259
+        os.kill(pid, 0)
+        return True
+    except Exception:
+        return False
+
+
+def acquire_lock(lab, pid=None):
+    """One keeper process per project: an exclusive lock file holding the pid. A lock whose process is dead is replaced. -> True when taken."""
+    path = lock_path(lab)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    pid = os.getpid() if pid is None else pid
+    for _ in range(2):
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(str(pid))
+            return True
+        except FileExistsError:
+            try:
+                other = int(open(path, encoding="utf-8").read().strip() or 0)
+            except (OSError, ValueError):
+                other = 0
+            if other and other != pid and pid_alive(other):
+                return False
+            try:
+                os.remove(path)
+            except OSError:
+                return False
+    return False
+
+
+def release_lock(lab, pid=None):
+    path = lock_path(lab)
+    try:
+        if int(open(path, encoding="utf-8").read().strip() or 0) == (os.getpid() if pid is None else pid):
+            os.remove(path)
+    except (OSError, ValueError):
+        pass
+
+
+def write_beat(lab, interval_min, next_ts, now):
+    path = beat_path(lab)
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as handle:
+            json.dump({"pid": os.getpid(), "ts": now, "interval_min": interval_min, "next_run": next_ts}, handle)
+    except OSError:
+        pass
+
+
+def loop_running(lab, now=None):
+    """True when a keeper loop of this project is alive: the lock holds a live pid and the heartbeat is not older than two intervals."""
+    now = time.time() if now is None else float(now)
+    try:
+        pid = int(open(lock_path(lab), encoding="utf-8").read().strip() or 0)
+    except (OSError, ValueError):
+        return False
+    if not pid_alive(pid):
+        return False
+    try:
+        beat = json.load(open(beat_path(lab), encoding="utf-8"))
+        return now - float(beat.get("ts", 0)) <= 2 * 60 * max(1, int(beat.get("interval_min") or LOOP_DEFAULT_MIN)) + 60
+    except (OSError, ValueError, TypeError):
+        return False
+
+
+def loop(lab, interval_min=None, max_cycles=None, cap=None, caller=None, sleep=time.sleep, clock=time.time,
+         router=None, log=print, slice_s=5.0, paths=None):
+    """The keeper by itself. Every interval_min minutes one run_once(standalone): nothing else (no package, no pipeline, no work).
+    Returns an exit code: 0 stopped, 2 refused (router in plan/paid mode), 3 another keeper of this project is running."""
+    lab = _lab_dir(lab)
+    cfg = read_keeper_settings(lab)
+    minutes = cfg["interval_min"] if interval_min is None else min(60, max(1, interval_min))
+    if os.path.isfile(stop_path(lab)):
+        log("keeper: %s is present, not starting" % STOP_NAME)
+        return 0
+    mode = router_mode(router)
+    if mode in ROUTER_REFUSED_MODES:
+        log("keeper: the router is in %s mode (paid plan), not starting" % mode)
+        return 2
+    if not acquire_lock(lab):
+        log("keeper: already running for this project")
+        return 3
+    try:
+        log("keeper: expired entries removed from the router files: %s" % json.dumps(prune_router_files(router, clock())))
+        cycles = 0
+        while True:
+            if os.path.isfile(stop_path(lab)):
+                log("keeper: %s found, stopping" % STOP_NAME)
+                return 0
+            now = clock()
+            mode = router_mode(router)
+            if mode in ROUTER_REFUSED_MODES:
+                decision_line(_paths(lab, paths), {"ts": now, "event": "model_keeper_decision", "decision": "skip", "reason": "router_" + mode,
+                                                   "provider": "", "model": "", "calls_today": 0, "cap": MAX_DAILY_CALLS, "mode": "loop"})
+            else:
+                settings = dict(DEFAULT_SETTINGS)
+                providers = keys = None
+                try:
+                    providers, keys = mh.router_table(), mh.router_keys()
+                except Exception:
+                    pass
+                entries = catalog_entries(_paths(lab, paths)["catalog"])
+                try:
+                    run_once(lab=lab, paths=paths, settings=settings, catalog=entries,
+                             caller=caller or http_caller(entries, providers=providers, keys=keys),
+                             now=now, providers=providers, keys=keys, standalone=True, cap_limit=cap)
+                except Exception as exc:   # one bad cycle never ends the keeper
+                    log("keeper: cycle failed (%s)" % type(exc).__name__)
+            cycles += 1
+            if max_cycles is not None and cycles >= max_cycles:
+                return 0
+            due = now + minutes * 60
+            write_beat(lab, minutes, due, clock())
+            while clock() < due:
+                if os.path.isfile(stop_path(lab)):
+                    break
+                sleep(min(slice_s, max(0.0, due - clock())))
+                write_beat(lab, minutes, due, clock())
+    finally:
+        release_lock(lab)
+
+
+def view(lab, now=None):
+    """What the Models page shows: switch, running, last and next run, calls today. Reads files only; never probes, never a key."""
+    now = time.time() if now is None else float(now)
+    cfg = read_keeper_settings(lab)
+    state = load_state(_paths(lab)["state"])
+    last = _num(state.get("last_run"), 0)
+    calls = sum(1 for c in state.get("calls", []) if c.get("day") == _day(now))
+    running = loop_running(lab, now)
+    stopped = os.path.isfile(stop_path(lab))
+    nxt = None
+    try:
+        nxt = float(json.load(open(beat_path(lab), encoding="utf-8")).get("next_run")) if running else None
+    except (OSError, ValueError, TypeError):
+        nxt = None
+    fmt = lambda t: time.strftime("%Y-%m-%d %H:%M", time.localtime(t)) if t else "never"
+    text = "Keeper %s: last run %s, next %s, calls today %d of %d" % (
+        "running" if running else ("off" if (stopped or not cfg["enabled"]) else "on, not running yet"), fmt(last), fmt(nxt) if nxt else "-", calls, MAX_DAILY_CALLS)
+    return {"enabled": cfg["enabled"] and not stopped, "stopped": stopped, "running": running, "last_run": last or None, "next_run": nxt,
+            "calls_today": calls, "cap": MAX_DAILY_CALLS, "interval_min": cfg["interval_min"], "router_mode": router_mode(), "text": text}
 
 
 def status(lab=None, paths=None, settings=None, now=None):
@@ -489,6 +767,14 @@ def main(argv=None):
     lab = None
     if "--lab" in argv:
         lab = argv[argv.index("--lab") + 1]
+    if argv and argv[0] == "loop":
+        if not lab:
+            print("usage: python tools/model_keeper.py loop --lab <Claude folder> [--cap N] [--interval-min N] [--max-cycles N]")
+            return 1
+
+        def num(flag):
+            return int(argv[argv.index(flag) + 1]) if flag in argv else None
+        return loop(lab, interval_min=num("--interval-min"), max_cycles=num("--max-cycles"), cap=num("--cap"))
     paths = {}
     for flag, key in (("--catalog", "catalog"), ("--health", "health"), ("--state", "state")):
         if flag in argv:

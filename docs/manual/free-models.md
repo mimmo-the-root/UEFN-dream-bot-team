@@ -54,6 +54,16 @@ Open the console, page **Models**, paste each key in its box and press **Save** 
 
 A small helper, the **model keeper**, checks the free models slowly in the background, one at a time, with spacing between providers. It refuses a paid or unknown-price model before any request is made, so the check never costs money. The list of allowed free providers (addresses and prices) lives in a catalog file. When the team sends work to a free model, it picks one that is healthy and spreads parallel jobs over different providers so they do not all hit the same limit.
 
+### The keeper runs by itself (1.124.77)
+
+The **Keeper** switch at the top of *Providers and keys* turns the model keeper on or off. It is **off** until you switch it on. When it is on, a small separate process (`python tools/model_keeper.py loop --lab <Claude folder>`) checks one free model every 10 minutes, with nothing else: no package, no pipeline, no work, so it keeps running when the pipeline is stopped. The line next to the switch says if it is running, when it last ran, when it runs next and how many calls it made today out of 100.
+
+What it will never do: call a paid provider or a model that is not free (`is_free` and the paid-provider list decide before any request), make more than 100 calls a day (the number is in the code; the command can only lower it), call the same provider twice within 2 minutes, or keep calling a provider that has stopped answering. It does not wait for your agents to be idle. It does not start if the router is in *plan* or *paid* mode, and it ignores `Claude/STOP`, which belongs to the pipeline: only `Claude/KEEPER-STOP` stops it (the switch creates and removes that file). On start it also clears the entries of `lockout.json` and `pauses.json` whose time has already passed. One keeper at a time runs for a project (a lock file in `Claude/logs`).
+
+The switch is saved as `model_keeper.enabled` in `Claude/config/kit-settings.json` (with `interval_min` and `script`, the full path of `tools/model_keeper.py`). At every session start `ensure-keeper.ps1` starts the loop if the setting is on.
+
+**The free chain** (1.124.77): DeepSeek and ZenMux (pay per token) are no longer in the router's chain of free providers and the free modes never use them; they stay defined for the paid mode. The chain is now the twelve free providers.
+
 ## How the router saves tokens and keeps Cod working
 
 - **When every free model is busy at once** (all quotas used for a while), the router does not give up: it keeps the request and tries every provider again every 3 minutes (sooner when one's pause ends). If Claude Code gives up anyway after its own retries, a hook types a short "continue" into the session every 3 minutes until a model answers: Cod never stops to wait for you.

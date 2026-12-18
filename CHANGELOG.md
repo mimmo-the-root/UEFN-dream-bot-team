@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.77 — The model keeper runs by itself, on free models only
+
+- [new] **The model keeper runs by itself (KEEPER-1).** `python tools/model_keeper.py loop --lab <Claude>` runs one probe every 10 minutes and nothing else: no package, no pipeline, no work. Free models only (`is_free` and `PAID_PROVIDERS`), at most 100 calls a day (`MAX_DAILY_CALLS`; `--cap` can only lower it), 2 minutes between calls to one provider, provider stops kept. The "workers busy" gate and the route table are not used in this mode. One process per project (lock in `Claude/logs`); it stops when `Claude/KEEPER-STOP` exists and ignores `Claude/STOP`; it does not start when the router is in plan or paid mode; on start it removes the expired entries of the router's `lockout.json` and `pauses.json`.
+- [new] **Keeper switch on the Models page.** A Keeper on/off button and a status line (last run, next run, calls today of 100) at the top of *Providers and keys*. It writes `model_keeper.enabled` in `kit-settings.json` and creates or removes `Claude/KEEPER-STOP`; turning it on starts the loop through `ensure-keeper.ps1`, which also runs at every session start when the setting is on. Off by default. New console endpoints `GET` and `POST /model-keeper`; new settings `model_keeper.enabled`, `interval_min`, `script` (also on the Configuration tab).
+- [fix] **DeepSeek and ZenMux are out of the free chain.** The router's default chain is the twelve free providers; free modes never hold a pay-per-token provider (`free_chain()`, `NOT_IN_FREE_CHAIN`). Both stay defined for the paid mode and a pinned model. Tests: `tests/test_model_keeper_loop.py`; `tests/test_dream_router.py` follows the new chain.
+
 ## v1.124.76 — Every proof says which UEFN it was made on
 
 - [fix] **Every row of the work log says which UEFN it was made on (MCP-1D).** `mcp_work_log.py` (PostToolUse and PostToolUseFailure) adds `"uefn"`, the build of the saved map (e.g. `6.0.0-61568780`), to each row of `explore-ledger.jsonl`; `null` when there is no map, and an error reading it never stops the call. With it, the *proven on this UEFN* count of 1.124.75 can move: the first successful call of a recipe's exact form on the open build makes that recipe proven here; rows written before this version stay *earlier*.

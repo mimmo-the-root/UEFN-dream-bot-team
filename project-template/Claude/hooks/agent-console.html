@@ -642,7 +642,7 @@ if(id&&localStorage.getItem("dbt.project")!==id){["kitTab","docsTab","dbt.view",
 // heading exactly. This is the single source of truth for the "v1.56" badge next to the title —
 // its whole point is letting a glance at the page settle "is this tab actually running the file
 // I just replaced," so it's only useful if it's never allowed to fall out of sync.
-const KIT_VERSION = "v1.124.76";
+const KIT_VERSION = "v1.124.77";
 {
   const el = document.getElementById("kitVersion"); // already in the DOM — this script runs after it, at the end of <body>
   if (el) el.textContent = KIT_VERSION;
@@ -2634,7 +2634,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     "agents.max_parallel","agents.inuse_window","agents.tier_by_task_kind","agents.tier_by_task_kind.default","agents.tier_by_task_kind.plan","agents.tier_by_task_kind.code","agents.tier_by_task_kind.test","agents.tier_by_task_kind.docs","agents.tier_by_task_kind.review","agents.tier_by_task_kind.research","agents.lab_permission_block",
     "console.language","console.palette","console.page_size",
     "skills.enabled","skills.disabled","skills.learn_mode","skills.second_brain",
-    "pipeline.enabled","pipeline.interval_min","pipeline.components","pipeline.component_examples.model_keeper.enabled","pipeline.component_examples.model_keeper.interval_min","pipeline.component_examples.model_keeper.cmd"];
+    "pipeline.enabled","pipeline.interval_min","pipeline.components","pipeline.component_examples.model_keeper.enabled","pipeline.component_examples.model_keeper.interval_min","pipeline.component_examples.model_keeper.cmd","model_keeper.enabled","model_keeper.interval_min","model_keeper.script"];
   var TIER="agents.tier_by_task_kind.";
   var OWNER="budget.weekly_used_pct";
   var ENUM={

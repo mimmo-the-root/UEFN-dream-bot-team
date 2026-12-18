@@ -145,7 +145,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
   <div class="md-row" style="flex-wrap:wrap"><div class="md-t"><b>How Cod works</b><span id="modeHelp"></span></div><div class="md-seg" id="def"><button data-v="free" title="Free models only: the plan is never used">Free</button><button data-v="paid" title="Your Claude plan only">Paid (plan)</button><button data-v="mixed" title="Plan first, then free models at the limit">Mixed (plan then free)</button><button data-v="safe" title="Work on free models, only the safety check uses your plan" style="font-size:10px;opacity:.8">Safe</button></div><span class="md-note" id="modeRemoteNote">Remote Control needs a plan login (Auto/Safe/Paid keep it; Free does not); --plan bypasses the router.</span></div>
   <div class="md-row" style="flex-wrap:wrap"><div class="md-t"><b>Safety check</b><span>Short: your messages + recent steps only.</span></div><div class="md-seg" id="safe"><button data-v="short">Short</button><button data-v="full">Full</button></div></div>
   <div class="md-msg" id="msg"></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px"><button class="md-fold" id="provFold" aria-expanded="true" aria-controls="provBody"><span class="md-caret">&#9662;</span><h2 style="margin:0">Providers and keys</h2></button><button class="md-btn md-pri" id="testKeys">Test keys</button></div><div id="provBody"><div class="md-msg" id="testMsg"></div><div id="provs"></div><div id="healthTbl" class="md-note"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px"><button class="md-fold" id="provFold" aria-expanded="true" aria-controls="provBody"><span class="md-caret">&#9662;</span><h2 style="margin:0">Providers and keys</h2></button><button class="md-btn md-pri" id="testKeys">Test keys</button></div><div id="provBody"><div class="md-row" id="keeperRow"><div class="md-t"><b>Keeper</b><span id="keeperLine" role="status">Reading the keeper…</span></div><button class="md-btn" id="keeperBtn" type="button" aria-pressed="false" disabled title="Probes free models only, by itself, every 10 minutes, at most 100 calls a day. It does not use the pipeline.">Keeper off</button></div><div class="md-msg" id="testMsg"></div><div id="provs"></div><div id="healthTbl" class="md-note"></div>
   <p class="md-note">Keys are saved only on this PC, in <code>%USERPROFILE%\.dream-router\keys.env</code>, never in the kit or the project. The page shows only the last 4 characters.</p></div>
 </div>
 <div class="md-card card uholder"><div class="md-errhead" style="margin-top:0"><h2 style="margin:0">Models used in the last 72 hours <span id="month"></span></h2><div class="md-pager" id="mpager"></div></div><div class="md-avail" id="avail"></div><div class="md-list" id="list"><div class="md-empty">No model has worked yet.</div></div></div>
@@ -155,7 +155,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
 <p class="md-note" id="off" hidden>The free router is not running. Start it with <code>dream-router.cmd</code> (in the kit folder of your profile, <code>%USERPROFILE%\.claude\hooks</code>), then this page fills by itself.</p>
 
 </div>
-<script>document.getElementById("kitVersion").textContent = "v1.124.76";</script>
+<script>document.getElementById("kitVersion").textContent = "v1.124.77";</script>
 <script>
 var R="http://127.0.0.1:8787",S=null,busy=false,CHECK={};
 function $(i){return document.getElementById(i)}
@@ -271,7 +271,13 @@ $("testKeys").onclick=function(){var b=this;b.disabled=true;$("testMsg").textCon
     $("testMsg").textContent=tot?good+" of "+tot+" keys work.":"No key to test yet.";b.disabled=false;load();
     fetch("/model-health/record",{method:"POST",headers:{"Content-Type":"application/json","X-Router-Action":"1"},body:JSON.stringify({results:r.results||[]})}).then(loadHealth).catch(function(){})})
   .catch(function(){$("testMsg").textContent="The router did not answer.";b.disabled=false})};
-load();loadHealth();setInterval(load,2500);setInterval(loadHealth,30000);
+function renderKeeper(d){var b=$("keeperBtn");if(!b||!d)return;$("keeperLine").textContent=d.text||"";b.disabled=!d.available;var on=!!d.enabled;b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"Keeper on":"Keeper off";b.classList.toggle("md-pri",on)}
+function loadKeeper(){fetch("/model-keeper",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d)renderKeeper(d)}).catch(function(){})}
+$("keeperBtn").onclick=function(){var b=this,want=b.getAttribute("aria-pressed")!=="true";b.disabled=true;
+  fetch("/model-keeper",{method:"POST",headers:{"Content-Type":"application/json","X-Router-Action":"1"},body:JSON.stringify({enabled:want})}).then(function(r){return r.json()})
+  .then(function(d){if(d&&d.ok){renderKeeper(d)}else{$("keeperLine").textContent="The keeper could not be switched: "+((d&&d.error)||"no answer");b.disabled=false}})
+  .catch(function(){$("keeperLine").textContent="The console did not answer.";b.disabled=false})};
+load();loadHealth();loadKeeper();setInterval(load,2500);setInterval(loadHealth,30000);setInterval(loadKeeper,30000);
 </script>
 <!-- tab-counts:begin -->
 <style>.tabcnt{display:inline-block;min-width:16px;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--amber,#ffb454);color:#1a1033;font-size:10px;font-weight:700;line-height:1.5;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:0}.tabcnt[hidden]{display:none}</style>
@@ -785,7 +791,7 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
     "agents.max_parallel","agents.inuse_window","agents.tier_by_task_kind","agents.tier_by_task_kind.default","agents.tier_by_task_kind.plan","agents.tier_by_task_kind.code","agents.tier_by_task_kind.test","agents.tier_by_task_kind.docs","agents.tier_by_task_kind.review","agents.tier_by_task_kind.research","agents.lab_permission_block",
     "console.language","console.palette","console.page_size",
     "skills.enabled","skills.disabled","skills.learn_mode","skills.second_brain",
-    "pipeline.enabled","pipeline.interval_min","pipeline.components","pipeline.component_examples.model_keeper.enabled","pipeline.component_examples.model_keeper.interval_min","pipeline.component_examples.model_keeper.cmd"];
+    "pipeline.enabled","pipeline.interval_min","pipeline.components","pipeline.component_examples.model_keeper.enabled","pipeline.component_examples.model_keeper.interval_min","pipeline.component_examples.model_keeper.cmd","model_keeper.enabled","model_keeper.interval_min","model_keeper.script"];
   var TIER="agents.tier_by_task_kind.";
   var OWNER="budget.weekly_used_pct";
   var ENUM={

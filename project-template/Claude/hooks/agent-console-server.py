@@ -1261,8 +1261,44 @@ def _tool_module(name):
     return None
 
 
-def _model_keeper_view():
+def _keeper_module():
+    """tools/model_keeper.py: next to the other tools, or where model_keeper.script (kit-settings.json) points."""
     mk = _tool_module("model_keeper")
+    if mk is not None:
+        return mk
+    try:
+        with open(os.path.join(PROJECT_DIR, "Claude", "config", "kit-settings.json"), encoding="utf-8-sig") as f:
+            script = str(((json.load(f) or {}).get("model_keeper") or {}).get("script") or "")
+    except (OSError, ValueError, AttributeError):
+        script = ""
+    d = os.path.dirname(script) if script else ""
+    if d and os.path.isfile(os.path.join(d, "model_keeper.py")):
+        if d not in sys.path:
+            sys.path.insert(0, d)
+        try:
+            import model_keeper
+            return model_keeper
+        except Exception:  # pragma: no cover
+            return None
+    return None
+
+
+def _keeper_lab():
+    return os.path.join(PROJECT_DIR, "Claude")
+
+
+def _model_keeper_state():
+    """KEEPER-1: what the Models page shows for the keeper. Files only; never probes."""
+    mk = _keeper_module()
+    if mk is None:
+        return {"available": False, "enabled": False, "running": False, "text": "Keeper: not installed (set model_keeper.script in kit-settings.json)"}
+    out = dict(mk.view(_keeper_lab()))
+    out["available"] = True
+    return out
+
+
+def _model_keeper_view():
+    mk = _keeper_module()
     return mk.status(lab=PROJECT_DIR)["text"] if mk else "keeper: unavailable"
 
 
@@ -1347,6 +1383,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._problems_get()
         if self.path.split("?")[0] == "/model-health":
             return self._send_json_bytes(json.dumps(_model_health_view()).encode("utf-8"))
+        if self.path.split("?")[0] == "/model-keeper":
+            return self._send_json_bytes(json.dumps(_model_keeper_state()).encode("utf-8"))
         if self.path.split("?")[0] == "/pipeline-status":
             return self._send_json_status(200, pipeline_status())
         if self.path.startswith("/log"):
@@ -1716,6 +1754,35 @@ class Handler(http.server.BaseHTTPRequestHandler):
             mh.save(path, store)
         self._send_json_status(200, {"ok": True, "recorded": recorded})
 
+    def _model_keeper_post(self):
+        """KEEPER-1: POST /model-keeper {enabled: true|false}: writes model_keeper.enabled, removes or creates Claude/KEEPER-STOP and, when turned on,
+        starts the loop (ensure-keeper.ps1). Nothing else is touched. Same origin rule as the other Models page actions."""
+        port = self.server.server_address[1]
+        if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
+            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            body = json.loads(self.rfile.read(min(n, 4096)).decode("utf-8") or "{}")
+        except (ValueError, TypeError):
+            return self._send_json_status(400, {"ok": False, "error": "body must be a JSON object"})
+        if not isinstance(body, dict) or not isinstance(body.get("enabled"), bool):
+            return self._send_json_status(400, {"ok": False, "error": "enabled must be true or false"})
+        mk = _keeper_module()
+        if mk is None:
+            return self._send_json_status(503, {"ok": False, "error": "model_keeper.py not found (set model_keeper.script in kit-settings.json)"})
+        mk.set_enabled(_keeper_lab(), body["enabled"])
+        if body["enabled"]:
+            try:
+                ps1 = os.path.join(ROOT, "ensure-keeper.ps1")
+                flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1, "-ProjectDir", PROJECT_DIR],
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags)
+            except Exception:  # pragma: no cover - the switch is saved; the next session start launches it
+                pass
+        out = _model_keeper_state()
+        out["ok"] = True
+        self._send_json_status(200, out)
+
     def _problems_handled_post(self):
         """T-093: POST /problems/handled — marks a problem line as handled via problems_summary.mark_handled()."""
         port = self.server.server_address[1]
@@ -1836,6 +1903,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._problems_handled_post()
         if path == "/model-health/record":
             return self._model_health_record_post()
+        if path == "/model-keeper":
+            return self._model_keeper_post()
         if path == "/pipeline-control":
             if not self._origin_ok():
                 return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
