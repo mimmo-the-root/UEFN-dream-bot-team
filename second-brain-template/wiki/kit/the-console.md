@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.73
-updated: kit-1.124.73
+created: kit-1.124.74
+updated: kit-1.124.74
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
@@ -108,7 +108,7 @@ What the kit has learned, and what waits for you. At the top, four cards (what w
 - **Lessons**, **Recipes**, **Skills**: everything the kit knows, with filters and a search.
 - **Maps & products**: every project the kit learns from, with a bar for how much is learned.
 - **This map** (or **This product** in a Fab product): the genre and type, the steps of the learning, the blueprint and the recipes of the project you are in.
-- **Editor tools** (before 43.00: UEFN MCP): the whole toolset in the same four states, for tools and for recipes: **proven** (the exact call worked while doing real work), **answered** (the tool replied once), **not tried** and **to replay** (a call that failed, or a tool Epic changed, renamed its arguments or removed). The *By area* line is closed by default (it says how many areas there are, how many have a proven tool and the three largest); open it for a bar with the same four colours per area, in two columns. The page remembers if you left it open, and a long area name is shortened with a tooltip that shows the full name. Beside it, *Autodiscovery* shows what was found by itself (new, renamed, reworded, removed tools; first-seen dates; Epic's skills) and a compact *Not in the kit yet* list. The *Validation* line counts every tool as **ok** (it answered), **failed** (a call that gave an error, in red, only when there is one) or **not tried** (nobody has called it yet, in grey): a tool that was never called is never counted as failed. The numbers follow the lab: every answered call in its ledger moves a tool to *answered*. It fills by itself, see [[mcp-engine|The MCP engine]].
+- **Editor tools** (before 43.00: UEFN MCP): the whole toolset in the same four states, for tools and for recipes: **proven** (the exact call worked while doing real work), **answered** (the tool replied once), **not tried** and **to replay** (a call that failed, or a tool Epic changed, renamed its arguments or removed). The *By area* line is closed by default (it says how many areas there are, how many have a proven tool and the three largest); open it for a bar with the same four colours per area, in two columns. The page remembers if you left it open, and a long area name is shortened with a tooltip that shows the full name. Beside it, *Autodiscovery* shows what was found by itself (new, renamed, reworded, removed tools; first-seen dates; Epic's skills) and a compact *Not in the kit yet* list. Under the recipe line, *Checked against the editor tools* says how many recipes are unchanged, renamed (new name), have arguments changed, have their tool gone or are ambiguous, and how many use a tool the server marks write or execute. The *Validation* line counts every tool as **ok** (it answered), **failed** (a call that gave an error, in red, only when there is one) or **not tried** (nobody has called it yet, in grey): a tool that was never called is never counted as failed. The numbers follow the lab: every answered call in its ledger moves a tool to *answered*. It fills by itself, see [[mcp-engine|The MCP engine]].
 - **Community**: the switch to share, covered in [[community|Community]].
 
 In a Fab product the console also has a **Checklist** tab (see [[fab-product-project|A Fab product project]]).
@@ -174,4 +174,4 @@ When your computer holds a newer kit version than the project you are in, the co
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.73. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.74. Rebuilt on every kit release: do not edit this page, edit the manual.

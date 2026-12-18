@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.74 — The recipes follow the gateway's tool names
+
+- [fix] **The recipes are hooked to the gateway's tools (MCP-1B).** New `recipes_map.py` (reads and compares only; no tool is run, none that writes is called). For each of the 601 tool recipes it finds the tool in the saved map by toolset and tool name (same name, same module with the full `Module.Class` toolset, the shipped 43.00 names table, or the same tool name elsewhere when exactly one candidate takes every argument the recipe sends), reads the server's accessMode, and compares the argument names with the schema that `describe_tools` returns for the tools the recipes use (568 schemas, not the 1676 tools). Measured on the live gateway: 127 unchanged, 419 renamed, 11 arguments changed, 27 tool gone, 17 ambiguous; 199 of the 557 recipes whose tool was found use a tool the server marks write or execute (12 where name and server disagree).
+- [fix] **Renamed recipes take their new name; nothing is marked proven.** `--apply` backs up the recipes and the registry (explore ledger, evidence store, history) in `Claude/logs/recipes-backup-<time>/`, then gives 412 recipes their new key (the file keeps its layout and every status as it was; 16 whose new name was already taken keep the old one). A recipe with arguments changed, a tool gone or an ambiguous match is not corrected: it is listed in `Claude/logs/recipes-to-replay.md` (and `recipes-replay.json`) and counted as to replay on the Editor tools page, which also shows the breakdown. `--apply` writes nothing when a schema could not be read. The page's tool coverage grows because recipe names now match the map's names. Test: `tests/test_recipes_map.py`.
+
 ## v1.124.73 — The Editor tools area list opens on demand
 
 - [fix] **The "By area" list of the Editor tools page is one line you open (MCP-UI-1).** Closed by default, like Autodiscovery: the line says how many areas there are, how many have a proven tool and the three largest. Open, the list has two columns (one on a narrow screen). The page remembers whether you opened it (`localStorage` `kit-mcp-areas`, with try/catch).

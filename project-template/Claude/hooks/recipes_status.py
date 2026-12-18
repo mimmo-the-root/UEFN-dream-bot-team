@@ -390,6 +390,15 @@ def progress(ledger=None, recipes_path=None, history=None, tools=None):
             stale_keys = sorted(set(stale_keys) | set(args_changed))
         except Exception:
             pass
+        mapped = None
+        try:   # MCP-1B: recipes_map.py listed the recipes that must be replayed (arguments changed, tool gone, ambiguous); it never ran or fixed them
+            rj = json.load(open(os.path.join(os.path.dirname(os.path.abspath(led)), "recipes-replay.json"), encoding="utf-8"))
+            listed = [k for k in (rj.get("entries") or {}) if k in recipes]
+            if listed:
+                stale_keys = sorted(set(stale_keys) | set(listed))
+            mapped = {k: (rj.get("counts") or {}).get(k) for k in ("unchanged", "renamed", "args_changed", "gone", "ambiguous", "not_read", "contrast", "to_replay")}
+        except (OSError, ValueError, AttributeError):
+            pass
         for k in stale_keys:
             if k in merged and merged[k]["status"] not in ("note", "avoid"):
                 merged[k]["status"] = "replay"
@@ -402,6 +411,8 @@ def progress(ledger=None, recipes_path=None, history=None, tools=None):
                "replay": n["replay"], "failed": n["replay"],  # one number: failed (and not worked since) or tool changed/removed; "failed" is kept for older pages
                 "proven_pct": round(100.0 * n["proven"] / max(1, total), 1),
                "areas": _areas(merged), "args_changed": len(args_changed)}
+        if mapped:
+            out["mapped"] = mapped
         if tools:
             out["tools_covered"], out["tools_proven"] = tool_coverage(merged, tools)
             try:

@@ -1,5 +1,5 @@
 {
-  "UMGToolSet.UMGToolSet/CreateWidgetBlueprint": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/CreateWidgetBlueprint": {
     "args": {
       "folderPath": "{lab_mount}/UI_X",
       "assetName": "WBP_X",
@@ -32,7 +32,7 @@
     "cleanup": "RemoveWidget or delete the blueprint; for child widgets pass parentWidget {refPath: '{widget_bp}:WidgetTree.Root'}; parent must be a panel",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/ReplaceWidgetWithTemplate": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/ReplaceWidgetWithTemplate": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -52,7 +52,7 @@
     "cleanup": "RemoveWidget {widgetBlueprint, widget}",
     "status": "proven"
   },
-  "editor_toolset.toolsets.object.ObjectTools/set_properties": {
+  "EditorToolset.ObjectToolset/SetProperties": {
     "args": {
       "instance": {
         "refPath": "{widget_bp}:WidgetTree.{widget_name}"
@@ -68,7 +68,7 @@
     "cleanup": "set the previous text again; read back with get_properties {instance, properties: ['text']}",
     "status": "proven"
   },
-  "editor_toolset.toolsets.object.ObjectTools/get_properties": {
+  "EditorToolset.ObjectToolset/GetProperties": {
     "args": {
       "instance": "{widget_bp}:WidgetTree.{widget_name}",
       "properties": [
@@ -190,7 +190,7 @@
     "cleanup": "none found; delete the blueprint",
     "status": "proven"
   },
-  "WidgetAnimationToolset.WidgetAnimationToolset/CreateWidgetAnimation": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/CreateWidgetAnimation": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -205,7 +205,7 @@
     "cleanup": "RemoveWidgetAnimation {widgetBlueprint, animation: {refPath: '{widget_bp}:FadeIn'}}",
     "status": "proven"
   },
-  "WidgetAnimationToolset.WidgetAnimationToolset/AddWidgetToAnimation": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/AddWidgetToAnimation": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -226,7 +226,7 @@
     "cleanup": "RemoveWidgetBinding {animation, bindingGuid = returned bindingId}",
     "status": "proven"
   },
-  "WidgetAnimationToolset.WidgetAnimationToolset/ListWidgetAnimations": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/ListWidgetAnimations": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -239,7 +239,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/GetWidgets": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/GetWidgets": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -252,7 +252,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/CompileWidgetBlueprint": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/CompileWidgetBlueprint": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -265,7 +265,7 @@
     "cleanup": "none; failure message lists the bad binding (fix via ObjectTools set_properties bCompile=false on the event)",
     "status": "proven"
   },
-  "editor_toolset.toolsets.asset.AssetTools/create_folder": {
+  "EditorToolset.AssetToolset/CreateFolder": {
     "args": {
       "path": "{lab_mount}/Assets_X"
     },
@@ -276,7 +276,7 @@
     "cleanup": "AssetTools/delete {path: {lab_mount}/Assets_X} (removes folder and content)",
     "status": "proven"
   },
-  "editor_toolset.toolsets.asset.AssetTools/find_assets": {
+  "EditorToolset.AssetToolset/FindAssets": {
     "args": {
       "folder_path": "{lab_mount}/Assets_X",
       "asset_type": {
@@ -292,7 +292,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.asset.AssetTools/get_asset_class": {
+  "EditorToolset.AssetToolset/GetAssetClass": {
     "args": {
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
@@ -307,7 +307,7 @@
     },
     "tool43": "EditorToolset/GetAssetClass"
   },
-  "editor_toolset.toolsets.asset.AssetTools/get_asset_tags": {
+  "EditorToolset.AssetToolset/GetAssetTags": {
     "args": {
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
@@ -322,7 +322,7 @@
     },
     "tool43": "EditorToolset/GetAssetTags"
   },
-  "editor_toolset.toolsets.asset.AssetTools/update_metadata_tags": {
+  "EditorToolset.AssetToolset/UpdateMetadataTags": {
     "args": {
       "asset_path": "{lab_mount}/Assets_X/DT_X",
       "set_tags": {
@@ -344,7 +344,7 @@
     },
     "tool43": "EditorToolset/UpdateMetadataTags"
   },
-  "editor_toolset.toolsets.asset.AssetTools/get_metadata_tags": {
+  "EditorToolset.AssetToolset/GetMetadataTags": {
     "args": {
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
@@ -359,7 +359,7 @@
     },
     "tool43": "EditorToolset/GetMetadataTags"
   },
-  "editor_toolset.toolsets.asset.AssetTools/is_dirty": {
+  "EditorToolset.AssetToolset/IsDirty": {
     "args": {
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
@@ -374,7 +374,7 @@
     },
     "tool43": "EditorToolset/IsDirty"
   },
-  "editor_toolset.toolsets.asset.AssetTools/duplicate": {
+  "EditorToolset.AssetToolset/Duplicate": {
     "args": {
       "path": "{lab_mount}/Assets_X/DT_X",
       "new_path": "{lab_mount}/Assets_X/DT_X_copy"
@@ -392,7 +392,7 @@
     },
     "tool43": "EditorToolset/Duplicate"
   },
-  "editor_toolset.toolsets.asset.AssetTools/move": {
+  "EditorToolset.AssetToolset/Move": {
     "args": {
       "path": "{lab_mount}/Assets_X/DT_X_copy",
       "new_path": "{lab_mount}/Assets_X/DT_X_moved"
@@ -409,7 +409,7 @@
     },
     "tool43": "EditorToolset/Move"
   },
-  "editor_toolset.toolsets.asset.AssetTools/exists": {
+  "EditorToolset.AssetToolset/Exists": {
     "args": {
       "path": "{lab_mount}/Assets_X/DT_X"
     },
@@ -420,7 +420,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.asset.AssetTools/delete": {
+  "EditorToolset.AssetToolset/Delete": {
     "args": {
       "path": "{lab_mount}/Assets_X"
     },
@@ -431,7 +431,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.asset.AssetTools/get_dependencies": {
+  "EditorToolset.AssetToolset/GetDependencies": {
     "args": {
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
@@ -446,7 +446,7 @@
     },
     "tool43": "EditorToolset/GetDependencies"
   },
-  "editor_toolset.toolsets.asset.AssetTools/get_referencers": {
+  "EditorToolset.AssetToolset/GetReferencers": {
     "args": {
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
@@ -461,7 +461,7 @@
     },
     "tool43": "EditorToolset/GetReferencers"
   },
-  "editor_toolset.toolsets.asset.AssetTools/load_asset": {
+  "EditorToolset.AssetToolset/LoadAsset": {
     "args": {
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
@@ -476,7 +476,7 @@
     },
     "tool43": "EditorToolset/LoadAsset"
   },
-  "editor_toolset.toolsets.asset.AssetTools/reload_asset": {
+  "EditorToolset.AssetToolset/ReloadAsset": {
     "args": {
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
@@ -491,7 +491,7 @@
     },
     "tool43": "EditorToolset/ReloadAsset"
   },
-  "editor_toolset.toolsets.asset.AssetTools/list_folders": {
+  "EditorToolset.AssetToolset/ListFolders": {
     "args": {
       "root_path": "{lab_mount}/Assets_X",
       "recursive": false
@@ -509,7 +509,7 @@
     },
     "tool43": "EditorToolset/ListFolders"
   },
-  "editor_toolset.toolsets.data_table.DataTableTools/search_row_structs": {
+  "EditorToolset.DataTableToolset/SearchRowStructs": {
     "args": {
       "struct_name": "*Table*"
     },
@@ -522,7 +522,7 @@
     },
     "tool43": "EditorToolset/SearchRowStructs"
   },
-  "editor_toolset.toolsets.data_table.DataTableTools/create": {
+  "EditorToolset.DataTableToolset/Create": {
     "args": {
       "folder_path": "{lab_mount}/Assets_X",
       "asset_name": "DT_X",
@@ -546,7 +546,7 @@
     },
     "tool43": "EditorToolset/Create"
   },
-  "editor_toolset.toolsets.data_table.DataTableTools/get_schema": {
+  "EditorToolset.DataTableToolset/GetSchema": {
     "args": {
       "data_table": {
         "refPath": "{dt}"
@@ -565,7 +565,7 @@
     },
     "tool43": "EditorToolset/GetSchema"
   },
-  "editor_toolset.toolsets.data_table.DataTableTools/add_rows": {
+  "EditorToolset.DataTableToolset/AddRows": {
     "args": {
       "data_table": {
         "refPath": "{dt}"
@@ -592,7 +592,7 @@
     },
     "tool43": "EditorToolset/AddRows"
   },
-  "editor_toolset.toolsets.data_table.DataTableTools/set_rows": {
+  "EditorToolset.DataTableToolset/SetRows": {
     "args": {
       "data_table": {
         "refPath": "{dt}"
@@ -615,7 +615,7 @@
     },
     "tool43": "EditorToolset/SetRows"
   },
-  "editor_toolset.toolsets.data_table.DataTableTools/get_rows": {
+  "EditorToolset.DataTableToolset/GetRows": {
     "args": {
       "data_table": {
         "refPath": "{dt}"
@@ -640,7 +640,7 @@
     },
     "tool43": "EditorToolset/GetRows"
   },
-  "editor_toolset.toolsets.data_table.DataTableTools/list_rows": {
+  "EditorToolset.DataTableToolset/ListRows": {
     "args": {
       "data_table": {
         "refPath": "{dt}"
@@ -659,7 +659,7 @@
     },
     "tool43": "EditorToolset/ListRows"
   },
-  "editor_toolset.toolsets.data_table.DataTableTools/rename_rows": {
+  "EditorToolset.DataTableToolset/RenameRows": {
     "args": {
       "data_table": {
         "refPath": "{dt}"
@@ -684,7 +684,7 @@
     },
     "tool43": "EditorToolset/RenameRows"
   },
-  "editor_toolset.toolsets.data_table.DataTableTools/remove_rows": {
+  "EditorToolset.DataTableToolset/RemoveRows": {
     "args": {
       "data_table": {
         "refPath": "{dt}"
@@ -709,7 +709,7 @@
     },
     "tool43": "EditorToolset/RemoveRows"
   },
-  "editor_toolset.toolsets.data_table.DataTableTools/diff": {
+  "EditorToolset.ActorToolset/Diff": {
     "args": {
       "old_asset_path": "{lab_mount}/Assets_X/DT_X",
       "new_asset_path": "{lab_mount}/Assets_X/DT_X_copy"
@@ -747,7 +747,7 @@
     },
     "tool43": "EditorToolset/Create"
   },
-  "editor_toolset.toolsets.curve_table.CurveTableTools/add_row": {
+  "EditorToolset.CurveTableToolset/AddRow": {
     "args": {
       "curve_table": {
         "refPath": "{ct}"
@@ -770,7 +770,7 @@
     },
     "tool43": "EditorToolset/AddRow"
   },
-  "editor_toolset.toolsets.curve_table.CurveTableTools/add_key": {
+  "EditorToolset.CurveTableToolset/AddKey": {
     "args": {
       "curve_table": {
         "refPath": "{ct}"
@@ -799,7 +799,7 @@
     },
     "tool43": "EditorToolset/AddKey"
   },
-  "editor_toolset.toolsets.curve_table.CurveTableTools/set_keys": {
+  "EditorToolset.CurveTableToolset/SetKeys": {
     "args": {
       "curve_table": {
         "refPath": "{ct}"
@@ -840,7 +840,7 @@
     },
     "tool43": "EditorToolset/SetKeys"
   },
-  "editor_toolset.toolsets.curve_table.CurveTableTools/get_keys": {
+  "EditorToolset.CurveTableToolset/GetKeys": {
     "args": {
       "curve_table": {
         "refPath": "{ct}"
@@ -861,7 +861,7 @@
     },
     "tool43": "EditorToolset/GetKeys"
   },
-  "editor_toolset.toolsets.curve_table.CurveTableTools/list_rows": {
+  "EditorToolset.CurveTableToolset/ListRows": {
     "args": {
       "curve_table": {
         "refPath": "{ct}"
@@ -875,7 +875,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.curve_table.CurveTableTools/rename_row": {
+  "EditorToolset.CurveTableToolset/RenameRow": {
     "args": {
       "curve_table": {
         "refPath": "{ct}"
@@ -898,7 +898,7 @@
     },
     "tool43": "EditorToolset/RenameRow"
   },
-  "editor_toolset.toolsets.curve_table.CurveTableTools/remove_row": {
+  "EditorToolset.CurveTableToolset/RemoveRow": {
     "args": {
       "curve_table": {
         "refPath": "{ct}"
@@ -965,7 +965,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "EditorToolset.LogsToolset/GetLogCategories#warn": {
+  "Engine.LogSubsystem/GetLogCategories#warn": {
     "args": {},
     "needs": [
       "answer ~125 KB: call once, cache"
@@ -974,7 +974,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "EditorToolset.LogsToolset/GetVerbosity": {
+  "Engine.LogSubsystem/GetVerbosity": {
     "args": {
       "category": "LogTemp"
     },
@@ -1143,7 +1143,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "ValkyrieToolset.SessionToolset/GetClientLogEntries": {
+  "ValkyrieFortniteToolset.SessionToolset/GetClientLogEntries": {
     "args": {
       "pattern": ".",
       "maxResults": 50,
@@ -1158,7 +1158,7 @@
     "status": "unverified",
     "verified": false
   },
-  "editor_toolset.toolsets.scene.SceneTools/add_to_scene_from_class": {
+  "EditorToolset.LevelToolset/AddToSceneFromClass": {
     "args": {
       "actor_type": {
         "refPath": "/Script/Engine.TargetPoint"
@@ -1213,7 +1213,7 @@
     },
     "tool43": "EditorToolset/AddToSceneFromClass"
   },
-  "editor_toolset.toolsets.scene.SceneTools/add_to_scene_from_asset": {
+  "EditorToolset.LevelToolset/AddToSceneFromAsset": {
     "args": {
       "asset_path": "/Engine/BasicShapes/Cube",
       "name": "T_Cube",
@@ -1262,7 +1262,7 @@
     },
     "tool43": "EditorToolset/AddToSceneFromAsset"
   },
-  "editor_toolset.toolsets.scene.SceneTools/find_actors": {
+  "EditorToolset.LevelToolset/FindActors": {
     "args": {
       "collision_channels": [],
       "name": "T_"
@@ -1274,7 +1274,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.scene.SceneTools/set_actor_folder": {
+  "EditorToolset.LevelToolset/SetActorFolder": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1295,14 +1295,14 @@
     },
     "tool43": "EditorToolset/SetActorFolder"
   },
-  "editor_toolset.toolsets.scene.SceneTools/get_folders": {
+  "EditorToolset.LevelToolset/GetFolders": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.scene.SceneTools/get_actors_in_folder": {
+  "EditorToolset.LevelToolset/GetActorsInFolder": {
     "args": {
       "folder_path": "T",
       "recursive": true
@@ -1317,7 +1317,7 @@
     },
     "tool43": "EditorToolset/GetActorsInFolder"
   },
-  "editor_toolset.toolsets.scene.SceneTools/rename_folder": {
+  "EditorToolset.LevelToolset/RenameFolder": {
     "args": {
       "old_path": "T/Points",
       "new_path": "T/Spawns"
@@ -1332,7 +1332,7 @@
     },
     "tool43": "EditorToolset/RenameFolder"
   },
-  "editor_toolset.toolsets.scene.SceneTools/set_actor_hidden": {
+  "EditorToolset.LevelToolset/SetActorHidden": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1346,7 +1346,7 @@
     "cleanup": "hidden false",
     "status": "proven"
   },
-  "editor_toolset.toolsets.scene.SceneTools/is_actor_hidden": {
+  "EditorToolset.LevelToolset/IsActorHidden": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1357,7 +1357,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.scene.SceneTools/get_actor_asset_path": {
+  "EditorToolset.LevelToolset/GetActorAssetPath": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1368,7 +1368,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.scene.SceneTools/create_data_layer_asset": {
+  "EditorToolset.LevelToolset/CreateDataLayerAsset": {
     "args": {
       "asset_path": "{lab_mount}/T_DL"
     },
@@ -1383,7 +1383,7 @@
     },
     "tool43": "EditorToolset/CreateDataLayerAsset"
   },
-  "editor_toolset.toolsets.scene.SceneTools/add_actors_to_data_layer": {
+  "EditorToolset.LevelToolset/AddActorsToDataLayer": {
     "args": {
       "actors": [
         {
@@ -1409,7 +1409,7 @@
     },
     "tool43": "EditorToolset/AddActorsToDataLayer"
   },
-  "editor_toolset.toolsets.scene.SceneTools/get_actors_in_data_layer": {
+  "EditorToolset.LevelToolset/GetActorsInDataLayer": {
     "args": {
       "asset_path": "{lab_mount}/T_DL"
     },
@@ -1422,7 +1422,7 @@
     },
     "tool43": "EditorToolset/GetActorsInDataLayer"
   },
-  "editor_toolset.toolsets.scene.SceneTools/remove_actors_from_data_layer": {
+  "EditorToolset.LevelToolset/RemoveActorsFromDataLayer": {
     "args": {
       "actors": [
         {
@@ -1447,7 +1447,7 @@
     },
     "tool43": "EditorToolset/RemoveActorsFromDataLayer"
   },
-  "editor_toolset.toolsets.scene.SceneTools/replace_actors_with_asset": {
+  "EditorToolset.LevelToolset/ReplaceActorsWithAsset": {
     "args": {
       "actors": [
         {
@@ -1472,7 +1472,7 @@
     },
     "tool43": "EditorToolset/ReplaceActorsWithAsset"
   },
-  "editor_toolset.toolsets.scene.SceneTools/remove_from_scene": {
+  "EditorToolset.LevelToolset/RemoveFromScene": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1485,7 +1485,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.scene.SceneTools/delete_folder": {
+  "EditorToolset.LevelToolset/DeleteFolder": {
     "args": {
       "folder_path": "T/Tmp"
     },
@@ -1500,7 +1500,7 @@
     },
     "tool43": "EditorToolset/DeleteFolder"
   },
-  "editor_toolset.toolsets.scene.SceneTools/save_actor": {
+  "EditorToolset.LevelToolset/SaveActor": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1513,7 +1513,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.scene.SceneTools/trace_world": {
+  "EditorToolset.LevelToolset/TraceWorld": {
     "args": {
       "start": {
         "x": 0,
@@ -1531,21 +1531,21 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.scene.SceneTools/get_data_layers": {
+  "EditorToolset.LevelToolset/GetDataLayers": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.scene.SceneTools/get_collision_channels": {
+  "EditorToolset.LevelToolset/GetCollisionChannels": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/set_label": {
+  "EditorToolset.ActorToolset/SetLabel": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1559,7 +1559,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/get_label": {
+  "EditorToolset.ActorToolset/GetLabel": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1570,7 +1570,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/add_tag": {
+  "EditorToolset.ActorToolset/AddTag": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1584,7 +1584,7 @@
     "cleanup": "remove_tag",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/remove_tag": {
+  "EditorToolset.ActorToolset/RemoveTag": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1598,7 +1598,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/get_tags": {
+  "EditorToolset.ActorToolset/GetTags": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1609,7 +1609,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/has_tag": {
+  "EditorToolset.ActorToolset/HasTag": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1621,7 +1621,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/set_actor_transform": {
+  "EditorToolset.ActorToolset/SetActorTransform": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1652,7 +1652,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/get_actor_transform": {
+  "EditorToolset.ActorToolset/GetActorTransform": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1663,7 +1663,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/look_at": {
+  "EditorToolset.ActorToolset/LookAt": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1681,7 +1681,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/get_components": {
+  "EditorToolset.ActorToolset/GetComponents": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1692,7 +1692,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/get_root_component": {
+  "EditorToolset.ActorToolset/GetRootComponent": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1703,7 +1703,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/get_actor_bounds": {
+  "EditorToolset.ActorToolset/GetActorBounds": {
     "args": {
       "actor": {
         "refPath": "{actor}"
@@ -1714,7 +1714,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/add_component": {
+  "EditorToolset.ActorToolset/AddComponent": {
     "args": {
       "owner": {
         "refPath": "{actor}"
@@ -1741,7 +1741,7 @@
     },
     "tool43": "EditorToolset/AddComponent"
   },
-  "editor_toolset.toolsets.actor.ActorTools/get_component_actor": {
+  "EditorToolset.ActorToolset/GetComponentActor": {
     "args": {
       "component": {
         "refPath": "{actor}.T_Light"
@@ -1754,7 +1754,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/get_parent_component": {
+  "EditorToolset.ActorToolset/GetParentComponent": {
     "args": {
       "component": {
         "refPath": "{actor}.T_Light"
@@ -1767,7 +1767,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/set_parent_component": {
+  "EditorToolset.ActorToolset/SetParentComponent": {
     "args": {
       "component": {
         "refPath": "{actor}.T_Light"
@@ -1783,7 +1783,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.actor.ActorTools/remove_component": {
+  "EditorToolset.ActorToolset/RemoveComponent": {
     "args": {
       "component": {
         "refPath": "{actor}.T_Light"
@@ -1819,7 +1819,7 @@
     },
     "tool43": "EditorToolset/Diff"
   },
-  "ValkyrieToolset.DeviceToolset/GetBindingOptions": {
+  "CreativeDeviceTools.CreativeDeviceSubsystem/GetBindingOptions": {
     "args": {
       "devicePath": {
         "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.Device_Timer_V2_C_UAID_30C59915E3BAE40F03_1820704195"
@@ -1832,7 +1832,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieToolset.DeviceToolset/ListEventBindings": {
+  "CreativeDeviceTools.CreativeDeviceSubsystem/ListEventBindings": {
     "args": {
       "devicePath": {
         "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.Device_Timer_V2_C_UAID_30C59915E3BAE40F03_1820704195"
@@ -1845,7 +1845,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieToolset.DeviceToolset/ListDeviceAssets": {
+  "CreativeDeviceTools.CreativeDeviceSubsystem/ListDeviceAssets": {
     "args": {
       "nameFilter": "button"
     },
@@ -1865,7 +1865,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieToolset.EntityToolset/ListComponentClasses": {
+  "EntityEditor.SceneGraphEditorSubsystem/ListComponentClasses": {
     "args": {
       "nameFilter": "mesh"
     },
@@ -1876,7 +1876,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieToolset.EntityToolset/ListEntityClasses": {
+  "EntityEditor.SceneGraphEditorSubsystem/ListEntityClasses": {
     "args": {
       "nameFilter": "entity"
     },
@@ -1887,7 +1887,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieToolset.VerseToolset/WriteFile": {
+  "SolarisEditor.VerseSourceEditorSubsystem/WriteFile": {
     "args": {
       "path": "{lab_mount}/LabProbeTest.verse",
       "content": "{verse_source}",
@@ -1901,14 +1901,14 @@
     "cleanup": "VerseToolset/Delete {path, bRecursive:false}",
     "status": "proven"
   },
-  "ValkyrieToolset.VerseToolset/BuildAll": {
+  "SolarisEditor.VerseSourceEditorSubsystem/BuildAll": {
     "args": {},
     "needs": [],
     "writes": true,
     "cleanup": "none; returns [] when clean, else [{severity,code,message,filePath,span(0-based)}]; 1-2.5 s",
     "status": "proven"
   },
-  "ValkyrieToolset.VerseToolset/Replace": {
+  "SolarisEditor.VerseSourceEditorSubsystem/Replace": {
     "args": {
       "path": "{lab_mount}/LabProbeTest.verse",
       "oldString": "{exact_unique_text}",
@@ -1922,7 +1922,7 @@
     "cleanup": "Replace back",
     "status": "proven"
   },
-  "ValkyrieToolset.VerseToolset/ReadFile": {
+  "SolarisEditor.VerseSourceEditorSubsystem/ReadFile": {
     "args": {
       "path": "{lab_mount}/LabProbeTest.verse",
       "span": {
@@ -1943,7 +1943,7 @@
     },
     "tool43": "VerseToolset/ReadFile"
   },
-  "ValkyrieToolset.VerseToolset/ListFiles": {
+  "SolarisEditor.VerseSourceEditorSubsystem/ListFiles": {
     "args": {
       "path": "{lab_mount}",
       "bRecursive": true
@@ -1963,7 +1963,7 @@
     "cleanup": "none; regex /.../ is refused by the lab guard",
     "status": "proven"
   },
-  "ValkyrieToolset.VerseToolset/CreateDirectory": {
+  "SolarisEditor.VerseSourceEditorSubsystem/CreateDirectory": {
     "args": {
       "path": "{lab_mount}/LabProbe"
     },
@@ -1997,7 +1997,7 @@
     "cleanup": "Move back",
     "status": "proven"
   },
-  "ValkyrieToolset.VerseToolset/Delete": {
+  "SolarisEditor.VerseSourceEditorSubsystem/Delete": {
     "args": {
       "path": "{lab_mount}/LabProbeTest.verse",
       "bRecursive": false
@@ -2019,7 +2019,7 @@
     "status": "proven",
     "note": "replay 2026-10-22: not replayed as proof; the script argument is far longer than the ledger cut (400 chars), so the call form can never be compared and the recipe cannot become proven. Last verified before (ledger rows 820/866). run() must return a dict: BuildAll list is wrapped as {errors: [...]}"
   },
-  "ValkyrieToolset.SessionToolset/StartSession": {
+  "ValkyrieFortniteToolset.SessionToolset/StartSession": {
     "args": {},
     "needs": [
       "no actor of a disallowed /Script/Engine class in the level",
@@ -2030,7 +2030,7 @@
     "note": "Completed after 67-87 s (11 s upload/validate, ~13 s beacon + launch of the real FortniteClient, ~65 s cook, then Connected). The MCP reply can be an unrelated/stale error text (seen: 'GetObjectProperties ... FortStaticMeshActor', 'No client log was found'): confirm with GetSessionStatus = Connected. 'Failed: Validation failed' -> GetLogEntries pattern UEFNValidation. FortniteClient processes stay alive after StopSession",
     "status": "proven"
   },
-  "ValkyrieToolset.SessionToolset/GetSessionStatus": {
+  "ValkyrieFortniteToolset.SessionToolset/GetSessionStatus": {
     "args": {},
     "needs": [],
     "writes": false,
@@ -2038,7 +2038,7 @@
     "note": "Disconnected | Connected | UpdatingContent (cook/upload ~65 s inside StartSession). Sequence: Disconnected -> Connected (beacon, ~13 s) -> UpdatingContent -> Connected (StartGame works now)",
     "status": "proven"
   },
-  "ValkyrieToolset.SessionToolset/GetGameState": {
+  "ValkyrieFortniteToolset.SessionToolset/GetGameState": {
     "args": {},
     "needs": [],
     "writes": false,
@@ -2046,7 +2046,7 @@
     "note": "Unconnected | CanStart | Running. CanStart already appears at Connected-early and stays during UpdatingContent: it does NOT mean StartGame works",
     "status": "proven"
   },
-  "ValkyrieToolset.SessionToolset/StartGame": {
+  "ValkyrieFortniteToolset.SessionToolset/StartGame": {
     "args": {},
     "needs": [
       "GetSessionStatus = Connected AND the StartSession call has returned (content update finished); GetGameState = CanStart"
@@ -2056,7 +2056,7 @@
     "note": "Completed 0.27-0.4 s, GetGameState Running at once; server-side Verse begin ~0.8 s after. 'The Start Game command is not currently available.' while status is Connected-early (first ~8 s) or UpdatingContent (~65 s): GetGameState already says CanStart then, so poll GetSessionStatus, not GetGameState",
     "status": "proven"
   },
-  "ValkyrieToolset.SessionToolset/PushChanges": {
+  "ValkyrieFortniteToolset.SessionToolset/PushChanges": {
     "args": {
       "bVerseOnly": false
     },
@@ -2069,7 +2069,7 @@
     "note": "replay 2026-10-24: bVerseOnly:true -> \"The Refresh command is not currently available.\" in every state tried (connected with/without pending change, after BuildAll +8 s); bVerseOnly:false -> Completed (session Connected, game CanStart).",
     "status": "proven"
   },
-  "ValkyrieToolset.SessionToolset/StopGame": {
+  "ValkyrieFortniteToolset.SessionToolset/StopGame": {
     "args": {},
     "needs": [],
     "writes": true,
@@ -2077,7 +2077,7 @@
     "note": "Completed 1.3-1.5 s; server goes to PostGameEnd/PreGame",
     "status": "proven"
   },
-  "ValkyrieToolset.SessionToolset/StopSession": {
+  "ValkyrieFortniteToolset.SessionToolset/StopSession": {
     "args": {},
     "needs": [],
     "writes": true,
@@ -2125,7 +2125,7 @@
     "note": "verified (ledger row 866, 2.14 s): compile true, exists true, dirty false, 2 widgets; VerticalBox is refused (not permitted), the script aborts and keeps earlier writes (no rollback, ledger row ~848)",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material.MaterialTools/create_material": {
+  "EditorToolset.MaterialToolset/CreateMaterial": {
     "args": {
       "folder_path": "{lab_mount}/Mat_X",
       "asset_name": "M_X"
@@ -2142,7 +2142,7 @@
     },
     "tool43": "EditorToolset/CreateMaterial"
   },
-  "editor_toolset.toolsets.material.MaterialTools/add_expression": {
+  "EditorToolset.MaterialToolset/AddExpression": {
     "args": {
       "material_or_function": {
         "refPath": "{material}"
@@ -2171,7 +2171,7 @@
     },
     "tool43": "EditorToolset/AddExpression"
   },
-  "editor_toolset.toolsets.material.MaterialTools/connect_to_output": {
+  "EditorToolset.MaterialToolset/ConnectToOutput": {
     "args": {
       "expression": {
         "refPath": "{expression}"
@@ -2194,7 +2194,7 @@
     },
     "tool43": "EditorToolset/ConnectToOutput"
   },
-  "editor_toolset.toolsets.material.MaterialTools/get_property_input": {
+  "EditorToolset.MaterialToolset/GetPropertyInput": {
     "args": {
       "material": {
         "refPath": "{material}"
@@ -2215,7 +2215,7 @@
     },
     "tool43": "EditorToolset/GetPropertyInput"
   },
-  "editor_toolset.toolsets.material.MaterialTools/recompile": {
+  "EditorToolset.MaterialToolset/Recompile": {
     "args": {
       "material_or_function": {
         "refPath": "{material}"
@@ -2234,7 +2234,7 @@
     },
     "tool43": "EditorToolset/Recompile"
   },
-  "editor_toolset.toolsets.material.MaterialTools/get_statistics": {
+  "EditorToolset.MaterialToolset/GetStatistics": {
     "args": {
       "material": {
         "refPath": "{material_or_instance}"
@@ -2247,7 +2247,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material.MaterialTools/connect_expressions": {
+  "EditorToolset.MaterialToolset/ConnectExpressions": {
     "args": {
       "from_expression": {
         "refPath": "{expr_a}"
@@ -2276,7 +2276,7 @@
     },
     "tool43": "EditorToolset/ConnectExpressions"
   },
-  "editor_toolset.toolsets.material.MaterialTools/diff_material": {
+  "EditorToolset.MaterialToolset/DiffMaterial": {
     "args": {
       "old_asset_path": "{material_pkg_a}",
       "new_asset_path": "{material_pkg_b}"
@@ -2293,7 +2293,7 @@
     },
     "tool43": "EditorToolset/DiffMaterial"
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/create": {
+  "EditorToolset.MaterialInstanceToolset/Create": {
     "args": {
       "folder_path": "{lab_mount}/Mat_X",
       "asset_name": "MI_X",
@@ -2317,7 +2317,7 @@
     },
     "tool43": "EditorToolset/Create"
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/list_parameters": {
+  "EditorToolset.MaterialInstanceToolset/ListParameters": {
     "args": {
       "material": {
         "refPath": "{material_or_instance}"
@@ -2330,7 +2330,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/set_scalar_parameter": {
+  "EditorToolset.MaterialInstanceToolset/SetScalarParameter": {
     "args": {
       "instance": {
         "refPath": "{material_instance}"
@@ -2346,7 +2346,7 @@
     "cleanup": "clear_parameters {instance}; re-read returns float32 (0.8999999761581421)",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/set_vector_parameter": {
+  "EditorToolset.MaterialInstanceToolset/SetVectorParameter": {
     "args": {
       "instance": {
         "refPath": "{material_instance}"
@@ -2367,7 +2367,7 @@
     "cleanup": "clear_parameters",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/set_static_switch_parameter": {
+  "EditorToolset.MaterialInstanceToolset/SetStaticSwitchParameter": {
     "args": {
       "instance": {
         "refPath": "{material_instance}"
@@ -2382,7 +2382,7 @@
     "cleanup": "clear_parameters",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/set_texture_parameter": {
+  "EditorToolset.MaterialInstanceToolset/SetTextureParameter": {
     "args": {
       "instance": {
         "refPath": "{material_instance}"
@@ -2399,7 +2399,7 @@
     "cleanup": "clear_parameters",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/set_parent": {
+  "EditorToolset.MaterialInstanceToolset/SetParent": {
     "args": {
       "instance": {
         "refPath": "{material_instance}"
@@ -2416,7 +2416,7 @@
     "cleanup": "set_parent back to the original parent",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/clear_parameters": {
+  "EditorToolset.MaterialInstanceToolset/ClearParameters": {
     "args": {
       "instance": {
         "refPath": "{material_instance}"
@@ -2429,7 +2429,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/get_scalar_parameter": {
+  "EditorToolset.MaterialInstanceToolset/GetScalarParameter": {
     "args": {
       "instance": {
         "refPath": "{material_instance}"
@@ -2706,7 +2706,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "editor_toolset.toolsets.static_mesh.StaticMeshTools/get_lod_thresholds": {
+  "EditorToolset.StaticMeshToolset/GetLodThresholds": {
     "args": {
       "mesh": {
         "refPath": "{static_mesh}"
@@ -2745,7 +2745,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/get_bone_names": {
+  "EditorToolset.SkeletalMeshToolset/GetBoneNames": {
     "args": {
       "mesh": {
         "refPath": "{skeletal_mesh}"
@@ -2758,7 +2758,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/get_physics_asset": {
+  "EditorToolset.SkeletalMeshToolset/GetPhysicsAsset": {
     "args": {
       "mesh": {
         "refPath": "{skeletal_mesh_with_physics_asset}"
@@ -2771,7 +2771,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/get_socket_transform": {
+  "EditorToolset.SkeletalMeshToolset/GetSocketTransform": {
     "args": {
       "mesh": {
         "refPath": "{skeletal_mesh_with_socket}"
@@ -2860,7 +2860,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "editor_toolset.toolsets.primitive.PrimitiveTools/add_cube": {
+  "EditorToolset.PrimitiveToolset/AddCube": {
     "args": {
       "actor": {
         "refPath": "{lab_actor}"
@@ -2879,7 +2879,7 @@
     "cleanup": "SceneTools/remove_from_scene {actor} in the same script (removes its components)",
     "status": "proven"
   },
-  "editor_toolset.toolsets.primitive.PrimitiveTools/add_sphere": {
+  "EditorToolset.PrimitiveToolset/AddSphere": {
     "args": {
       "actor": {
         "refPath": "{lab_actor}"
@@ -2894,7 +2894,7 @@
     "cleanup": "remove_from_scene {actor}",
     "status": "proven"
   },
-  "editor_toolset.toolsets.primitive.PrimitiveTools/add_cone": {
+  "EditorToolset.PrimitiveToolset/AddCone": {
     "args": {
       "actor": {
         "refPath": "{lab_actor}"
@@ -2910,7 +2910,7 @@
     "cleanup": "remove_from_scene {actor}",
     "status": "proven"
   },
-  "editor_toolset.toolsets.primitive.PrimitiveTools/add_cylinder": {
+  "EditorToolset.PrimitiveToolset/AddCylinder": {
     "args": {
       "actor": {
         "refPath": "{lab_actor}"
@@ -2926,7 +2926,7 @@
     "cleanup": "remove_from_scene {actor}",
     "status": "proven"
   },
-  "editor_toolset.toolsets.texture.TextureTools/get_size": {
+  "EditorToolset.TextureToolset/GetSize": {
     "args": {
       "texture": {
         "refPath": "{texture}"
@@ -3489,7 +3489,7 @@
     "cleanup": "Scene/remove_from_scene {actor: returned refPath}",
     "status": "proven"
   },
-  "ValkyrieToolset.DeviceToolset/AddEventBinding": {
+  "CreativeDeviceTools.CreativeDeviceSubsystem/AddEventBinding": {
     "args": {
       "sourceDevicePath": {
         "refPath": "{pad1}"
@@ -3508,7 +3508,7 @@
     "cleanup": "RemoveEventBinding same 4 args (returns null)",
     "status": "proven"
   },
-  "ValkyrieToolset.DeviceToolset/RemoveEventBinding": {
+  "CreativeDeviceTools.CreativeDeviceSubsystem/RemoveEventBinding": {
     "args": {
       "sourceDevicePath": {
         "refPath": "{pad1}"
@@ -3526,7 +3526,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "ValkyrieToolset.EntityToolset/CreateEntity": {
+  "EntityEditor.SceneGraphEditorSubsystem/CreateEntity": {
     "args": {
       "entityClass": {
         "refPath": "/Game/Athena/AI/NPCs/Base/InteropEntity/NPCInteropEntity.NPCInteropEntity_C"
@@ -3571,7 +3571,7 @@
     "cleanup": "set value back to '15000'",
     "status": "proven"
   },
-  "ValkyrieToolset.EntityToolset/GetComponents": {
+  "EntityEditor.SceneGraphEditorSubsystem/GetComponents": {
     "args": {
       "entity": {
         "refPath": "{entity}"
@@ -3584,7 +3584,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieToolset.EntityToolset/SetEntityTransform": {
+  "EntityEditor.SceneGraphEditorSubsystem/SetEntityTransform": {
     "args": {
       "entity": {
         "refPath": "{entity}"
@@ -3627,7 +3627,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieToolset.EntityToolset/DeleteEntity": {
+  "EntityEditor.SceneGraphEditorSubsystem/DeleteEntity": {
     "args": {
       "entity": {
         "refPath": "{entity}"
@@ -3744,7 +3744,7 @@
     "note": "also /CR_Legacy/Playsets/PID_CP_Devices_CreativeButton.*, /VerseDevices/_Verse/VNI/VerseDevices.Devices_creative_device (3 of 3 mounts ok)",
     "status": "proven"
   },
-  "ValkyrieToolset.EntityToolset/AddComponent#entityframework": {
+  "EntityEditor.SceneGraphEditorSubsystem/AddComponent#entityframework": {
     "args": {
       "entity": {
         "refPath": "{entity}"
@@ -3761,7 +3761,7 @@
     "note": "ok: tag_component, icon_component, rarity_component; text_display/mesh/decal/sphere_light: \"is not valid Class for property ComponentClass\". Returns {component{refPath}, componentName, componentClass}; component ref for ListComponentProperties is returned[\"component\"]",
     "status": "proven"
   },
-  "ValkyrieToolset.EntityToolset/RemoveComponent#entityframework": {
+  "EntityEditor.SceneGraphEditorSubsystem/RemoveComponent#entityframework": {
     "args": {
       "entity": {
         "refPath": "{entity}"
@@ -3778,7 +3778,7 @@
     "note": "for a class never added in this process the guard refuses (class path not in created set)",
     "status": "proven"
   },
-  "ValkyrieToolset.EntityToolset/CreateEntity#simulation_entity": {
+  "EntityEditor.SceneGraphEditorSubsystem/CreateEntity#simulation_entity": {
     "args": {
       "entityClass": {
         "refPath": "/EntityFramework/_Verse/VNI/Entity.simulation_entity"
@@ -3897,7 +3897,7 @@
     "status": "unverified",
     "note": "replay 2026-10-23: key is not a full \"Toolset/tool\" name (composite multi-step note or short toolset name), so the ledger can never match it; not provable by replay. Its single tools are proven on their own keys."
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/set_parent#drone_skeletal_fix": {
+  "EditorToolset.MaterialInstanceToolset/SetParent#drone_skeletal_fix": {
     "args": {
       "instance": {
         "refPath": "<MI>"
@@ -3982,7 +3982,7 @@
     "status": "unverified",
     "note": "replay 2026-10-23: key is not a full \"Toolset/tool\" name (composite multi-step note or short toolset name), so the ledger can never match it; not provable by replay. Its single tools are proven on their own keys."
   },
-  "UMGToolSet.UMGToolSet/GetWidgetClassInfo": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/GetWidgetClassInfo": {
     "args": {
       "widgetClass": {
         "refPath": "/Script/UMG.Overlay"
@@ -3995,7 +3995,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/ListWidgetClasses": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/ListWidgetClasses": {
     "args": {
       "filter": "Overlay"
     },
@@ -4006,7 +4006,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/ListWidgetBlueprints": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/ListWidgetBlueprints": {
     "args": {
       "folderPath": "{lab_mount}/UI_X"
     },
@@ -4017,7 +4017,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/GetWidgetTreeDepth": {
+  "WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset/GetWidgetTreeDepth": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -4030,7 +4030,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/RenameWidget": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/RenameWidget": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -4048,7 +4048,7 @@
     "cleanup": "RenameWidget back to the old name",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/MoveWidget": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/MoveWidget": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -4070,7 +4070,7 @@
     "cleanup": "MoveWidget back to the old parent",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/WrapWidgets": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/WrapWidgets": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -4092,7 +4092,7 @@
     "cleanup": "ReplaceWidgetWithChild on the wrapper",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/ReplaceWidgetWithChild": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/ReplaceWidgetWithChild": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -4109,7 +4109,7 @@
     "cleanup": "none (undoes WrapWidgets)",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/RemoveWidget": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/RemoveWidget": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -4348,7 +4348,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "WidgetAnimationToolset.WidgetAnimationToolset/FindWidgetAnimation": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/FindWidgetAnimation": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -4363,7 +4363,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "WidgetAnimationToolset.WidgetAnimationToolset/GetWidgetAnimationBindings": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/GetWidgetAnimationBindings": {
     "args": {
       "animation": {
         "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/WBP_McpTestFixture.WBP_McpTestFixture:FadeIn"
@@ -4376,7 +4376,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "WidgetAnimationToolset.WidgetAnimationToolset/SetWidgetAnimationDisplayLabel": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/SetWidgetAnimationDisplayLabel": {
     "args": {
       "animation": {
         "refPath": "{anim}"
@@ -4390,7 +4390,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "WidgetAnimationToolset.WidgetAnimationToolset/SetWidgetAnimationLength": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/SetWidgetAnimationLength": {
     "args": {
       "animation": {
         "refPath": "{anim}"
@@ -4404,7 +4404,7 @@
     "cleanup": "set the old length again",
     "status": "proven"
   },
-  "WidgetAnimationToolset.WidgetAnimationToolset/RemoveWidgetBinding": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/RemoveWidgetBinding": {
     "args": {
       "animation": {
         "refPath": "{anim}"
@@ -4419,7 +4419,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "WidgetAnimationToolset.WidgetAnimationToolset/RenameWidgetAnimation": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/RenameWidgetAnimation": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -4437,7 +4437,7 @@
     "cleanup": "rename back",
     "status": "proven"
   },
-  "WidgetAnimationToolset.WidgetAnimationToolset/RemoveWidgetAnimation": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/RemoveWidgetAnimation": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{widget_bp}"
@@ -4454,7 +4454,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/GetNamedSlots": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/GetNamedSlots": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{child_bp}"
@@ -4467,7 +4467,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/SetNamedSlotContent": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/SetNamedSlotContent": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{child_bp}"
@@ -4486,7 +4486,7 @@
     "cleanup": "RemoveWidget the content widget",
     "status": "proven"
   },
-  "UMGToolSet.UMGToolSet/ReplaceWidgetWithNamedSlot": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/ReplaceWidgetWithNamedSlot": {
     "args": {
       "widgetBlueprint": {
         "refPath": "{host_bp}"
@@ -4532,7 +4532,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/get_morph_target_names": {
+  "EditorToolset.SkeletalMeshToolset/GetMorphTargetNames": {
     "args": {
       "mesh": {
         "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
@@ -4546,7 +4546,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/get_section_count": {
+  "EditorToolset.SkeletalMeshToolset/GetSectionCount": {
     "args": {
       "mesh": {
         "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
@@ -4590,7 +4590,7 @@
     },
     "tool43": "EditorToolset/GetVertexCount"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/get_bone_parent": {
+  "EditorToolset.SkeletalMeshToolset/GetBoneParent": {
     "args": {
       "mesh": {
         "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
@@ -4612,7 +4612,7 @@
     },
     "tool43": "EditorToolset/GetBoneParent"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/get_bone_children": {
+  "EditorToolset.SkeletalMeshToolset/GetBoneChildren": {
     "args": {
       "mesh": {
         "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
@@ -4655,7 +4655,7 @@
     },
     "tool43": "EditorToolset/GetMaterial"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/get_socket_names": {
+  "EditorToolset.SkeletalMeshToolset/GetSocketNames": {
     "args": {
       "mesh": {
         "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
@@ -4681,7 +4681,7 @@
     "cleanup": "AssetTools/delete the folder",
     "status": "proven"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/assign_physics_asset": {
+  "EditorToolset.SkeletalMeshToolset/AssignPhysicsAsset": {
     "args": {
       "mesh": {
         "refPath": "{drone}"
@@ -4707,7 +4707,7 @@
     },
     "tool43": "EditorToolset/AssignPhysicsAsset"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/get_skeleton": {
+  "EditorToolset.SkeletalMeshToolset/GetSkeleton": {
     "args": {
       "mesh": {
         "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
@@ -4721,7 +4721,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/add_socket": {
+  "EditorToolset.SkeletalMeshToolset/AddSocket": {
     "args": {
       "mesh": {
         "refPath": "{drone}"
@@ -4745,7 +4745,7 @@
     },
     "tool43": "EditorToolset/AddSocket"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/set_socket_transform": {
+  "EditorToolset.SkeletalMeshToolset/SetSocketTransform": {
     "args": {
       "mesh": {
         "refPath": "{drone}"
@@ -4800,7 +4800,7 @@
     },
     "tool43": "EditorToolset/SetSocketTransform"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/get_socket_bone": {
+  "EditorToolset.SkeletalMeshToolset/GetSocketBone": {
     "args": {
       "mesh": {
         "refPath": "/FigureCosmetics/Props/Emote/YuzuCrank_Pita/SkeletalMesh/SKM_YuzuCrank_Pita.SKM_YuzuCrank_Pita"
@@ -4821,7 +4821,7 @@
     },
     "tool43": "EditorToolset/GetSocketBone"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/rename_socket": {
+  "EditorToolset.SkeletalMeshToolset/RenameSocket": {
     "args": {
       "mesh": {
         "refPath": "{drone}"
@@ -4844,7 +4844,7 @@
     },
     "tool43": "EditorToolset/RenameSocket"
   },
-  "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools/remove_socket": {
+  "EditorToolset.SkeletalMeshToolset/RemoveSocket": {
     "args": {
       "mesh": {
         "refPath": "{drone}"
@@ -5119,7 +5119,7 @@
     },
     "tool43": "EditorToolset/GetMaterial"
   },
-  "editor_toolset.toolsets.texture.TextureTools/read_texture": {
+  "EditorToolset.TextureToolset/ReadTexture": {
     "args": {
       "texture": {
         "refPath": "/Engine/EngineResources/DefaultTexture.DefaultTexture"
@@ -5146,7 +5146,7 @@
     "status": "avoid",
     "note": "known editor crasher on a static mesh (uefn-mcp-lab-guard \"Known editor traps\"); a ledger row exists but it is not replayed on purpose; to get mesh numbers read instead: the asset-registry tag Triangles, static_materials, get_bounding_box(), nanite_settings (or StaticMeshTools/get_triangle_count, which is proven)"
   },
-  "editor_toolset.toolsets.material.MaterialTools/create_function": {
+  "EditorToolset.MaterialToolset/CreateFunction": {
     "args": {
       "folder_path": "{lab_mount}/Mat_X",
       "asset_name": "MF_X"
@@ -5163,7 +5163,7 @@
     },
     "tool43": "EditorToolset/CreateFunction"
   },
-  "editor_toolset.toolsets.material.MaterialTools/create_parameter_collection": {
+  "EditorToolset.MaterialToolset/CreateParameterCollection": {
     "args": {
       "folder_path": "{lab_mount}/Mat_X",
       "asset_name": "MPC_X"
@@ -5180,7 +5180,7 @@
     },
     "tool43": "EditorToolset/CreateParameterCollection"
   },
-  "editor_toolset.toolsets.material.MaterialTools/get_expression_input_names": {
+  "EditorToolset.MaterialToolset/GetExpressionInputNames": {
     "args": {
       "expression": {
         "refPath": "{em}"
@@ -5193,7 +5193,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material.MaterialTools/get_expression_inputs": {
+  "EditorToolset.MaterialToolset/GetExpressionInputs": {
     "args": {
       "material_or_function": {
         "refPath": "{material}"
@@ -5219,7 +5219,7 @@
     },
     "tool43": "EditorToolset/GetExpressionInputs"
   },
-  "editor_toolset.toolsets.material.MaterialTools/get_expression_output_names": {
+  "EditorToolset.MaterialToolset/GetExpressionOutputNames": {
     "args": {
       "expression": {
         "refPath": "{et}"
@@ -5232,7 +5232,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material.MaterialTools/get_expressions": {
+  "EditorToolset.MaterialToolset/GetExpressions": {
     "args": {
       "material_or_function": {
         "refPath": "{material}"
@@ -5251,7 +5251,7 @@
     },
     "tool43": "EditorToolset/GetExpressions"
   },
-  "editor_toolset.toolsets.material.MaterialTools/list_expression_classes": {
+  "EditorToolset.MaterialToolset/ListExpressionClasses": {
     "args": {
       "material_or_function": {
         "refPath": "{mf}"
@@ -5270,7 +5270,7 @@
     },
     "tool43": "EditorToolset/ListExpressionClasses"
   },
-  "editor_toolset.toolsets.material.MaterialTools/list_parameter_groups": {
+  "EditorToolset.MaterialToolset/ListParameterGroups": {
     "args": {
       "material_or_function": {
         "refPath": "{material}"
@@ -5289,7 +5289,7 @@
     },
     "tool43": "EditorToolset/ListParameterGroups"
   },
-  "editor_toolset.toolsets.material.MaterialTools/get_referencing_materials": {
+  "EditorToolset.MaterialToolset/GetReferencingMaterials": {
     "args": {
       "material_function": {
         "refPath": "{mf}"
@@ -5309,7 +5309,7 @@
     },
     "tool43": "EditorToolset/GetReferencingMaterials"
   },
-  "editor_toolset.toolsets.material.MaterialTools/layout_expressions": {
+  "EditorToolset.MaterialToolset/LayoutExpressions": {
     "args": {
       "material_or_function": {
         "refPath": "{material}"
@@ -5328,7 +5328,7 @@
     },
     "tool43": "EditorToolset/LayoutExpressions"
   },
-  "editor_toolset.toolsets.material.MaterialTools/disconnect_expressions": {
+  "EditorToolset.MaterialToolset/DisconnectExpressions": {
     "args": {
       "to_expression": {
         "refPath": "{em}"
@@ -5349,7 +5349,7 @@
     },
     "tool43": "EditorToolset/DisconnectExpressions"
   },
-  "editor_toolset.toolsets.material.MaterialTools/disconnect_from_output": {
+  "EditorToolset.MaterialToolset/DisconnectFromOutput": {
     "args": {
       "material": {
         "refPath": "{material}"
@@ -5370,7 +5370,7 @@
     },
     "tool43": "EditorToolset/DisconnectFromOutput"
   },
-  "editor_toolset.toolsets.material.MaterialTools/rename_parameter_group": {
+  "EditorToolset.MaterialToolset/RenameParameterGroup": {
     "args": {
       "material_or_function": {
         "refPath": "{material}"
@@ -5393,7 +5393,7 @@
     },
     "tool43": "EditorToolset/RenameParameterGroup"
   },
-  "editor_toolset.toolsets.material.MaterialTools/delete_parameter_group": {
+  "EditorToolset.MaterialToolset/DeleteParameterGroup": {
     "args": {
       "material_or_function": {
         "refPath": "{material}"
@@ -5414,7 +5414,7 @@
     },
     "tool43": "EditorToolset/DeleteParameterGroup"
   },
-  "editor_toolset.toolsets.material.MaterialTools/delete_unused_expressions": {
+  "EditorToolset.MaterialToolset/DeleteUnusedExpressions": {
     "args": {
       "material": {
         "refPath": "{material}"
@@ -5427,7 +5427,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material.MaterialTools/delete_expression": {
+  "EditorToolset.MaterialToolset/DeleteExpression": {
     "args": {
       "material_or_function": {
         "refPath": "{material}"
@@ -5453,7 +5453,7 @@
     },
     "tool43": "EditorToolset/DeleteExpression"
   },
-  "editor_toolset.toolsets.material.MaterialTools/diff_function": {
+  "EditorToolset.MaterialToolset/DiffFunction": {
     "args": {
       "old_asset_path": "{mf_pkg}",
       "new_asset_path": "{mf2_pkg}"
@@ -5470,7 +5470,7 @@
     },
     "tool43": "EditorToolset/DiffFunction"
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/get_static_switch_parameter": {
+  "EditorToolset.MaterialInstanceToolset/GetStaticSwitchParameter": {
     "args": {
       "instance": {
         "refPath": "{mi}"
@@ -5485,7 +5485,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/get_texture_parameter": {
+  "EditorToolset.MaterialInstanceToolset/GetTextureParameter": {
     "args": {
       "instance": {
         "refPath": "{mi}"
@@ -5500,7 +5500,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/get_vector_parameter": {
+  "EditorToolset.MaterialInstanceToolset/GetVectorParameter": {
     "args": {
       "instance": {
         "refPath": "{mi}"
@@ -5515,7 +5515,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.material_instance.MaterialInstanceTools/set_parameter_override": {
+  "EditorToolset.MaterialInstanceToolset/SetParameterOverride": {
     "args": {
       "instance": {
         "refPath": "{mi}"
@@ -5998,7 +5998,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.object.ObjectTools/get_class": {
+  "EditorToolset.ObjectToolset/GetClass": {
     "args": {
       "instance": {
         "refPath": "/Engine/BasicShapes/Cube.Cube"
@@ -6011,7 +6011,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.object.ObjectTools/list_properties": {
+  "EditorToolset.ObjectToolset/ListProperties": {
     "args": {
       "instance": {
         "refPath": "/Engine/BasicShapes/Cube.Cube"
@@ -6024,7 +6024,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.object.ObjectTools/search_subclasses": {
+  "EditorToolset.ObjectToolset/SearchSubclasses": {
     "args": {
       "base_class": {
         "refPath": "/Script/Entity.BaseComponent"
@@ -6044,7 +6044,7 @@
     },
     "tool43": "EditorToolset/SearchSubclasses"
   },
-  "editor_toolset.toolsets.object.ObjectTools/reset_properties": {
+  "EditorToolset.ObjectToolset/ResetProperties": {
     "args": {
       "instance": {
         "refPath": "{actor}"
@@ -6061,7 +6061,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "editor_toolset.toolsets.scene.SceneTools/get_current_level": {
+  "EditorToolset.LevelToolset/GetCurrentLevel": {
     "args": {},
     "needs": [],
     "writes": false,
@@ -6090,7 +6090,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "ValkyrieToolset.EntityToolset/GetEntityTransform": {
+  "EntityEditor.SceneGraphEditorSubsystem/GetEntityTransform": {
     "args": {
       "entity": {
         "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.LevelEntity.LevelEntity.simulation_entity_ikt4fa0kvzia_1819901392"
@@ -6162,7 +6162,7 @@
     "status": "proven",
     "note": "returns a urn:toolresult image reference"
   },
-  "editor_toolset.toolsets.scene.SceneTools/replace_actors_with_class": {
+  "EditorToolset.LevelToolset/ReplaceActorsWithClass": {
     "args": {
       "actors": [
         {
@@ -6214,7 +6214,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "editor_toolset.toolsets.data_table.DataTableTools/import_file": {
+  "EditorToolset.DataTableToolset/ImportFile": {
     "args": {
       "folder_path": "{lab_mount}/Imp",
       "asset_name": "DT_I",
@@ -6241,7 +6241,7 @@
     },
     "tool43": "EditorToolset/ImportFile"
   },
-  "editor_toolset.toolsets.curve_table.CurveTableTools/import_file": {
+  "EditorToolset.CurveTableToolset/ImportFile": {
     "args": {
       "folder_path": "{lab_mount}/Imp",
       "asset_name": "CT_I",
@@ -6326,7 +6326,7 @@
     },
     "tool43": "EditorToolset/ImportFile"
   },
-  "editor_toolset.toolsets.texture.TextureTools/export_png": {
+  "EditorToolset.TextureToolset/ExportPng": {
     "args": {
       "texture": {
         "refPath": "{lab_mount}/Imp/T_I.T_I"
@@ -6348,7 +6348,7 @@
     },
     "tool43": "EditorToolset/ExportPng"
   },
-  "editor_toolset.toolsets.static_mesh.StaticMeshTools/get_triangle_count": {
+  "EditorToolset.StaticMeshToolset/GetTriangleCount": {
     "args": {
       "mesh": {
         "refPath": "{sm}"
@@ -6402,7 +6402,7 @@
     },
     "tool43": "EditorToolset/SetMaterial"
   },
-  "editor_toolset.toolsets.static_mesh.StaticMeshTools/generate_convex_collisions": {
+  "EditorToolset.StaticMeshToolset/GenerateConvexCollisions": {
     "args": {
       "mesh": {
         "refPath": "{sm}"
@@ -6427,7 +6427,7 @@
     },
     "tool43": "EditorToolset/GenerateConvexCollisions"
   },
-  "editor_toolset.toolsets.static_mesh.StaticMeshTools/remove_collisions": {
+  "EditorToolset.StaticMeshToolset/RemoveCollisions": {
     "args": {
       "mesh": {
         "refPath": "{sm}"
@@ -6440,7 +6440,7 @@
     "cleanup": "none",
     "status": "proven"
   },
-  "editor_toolset.toolsets.static_mesh.StaticMeshTools/set_nanite_enabled": {
+  "EditorToolset.StaticMeshToolset/SetNaniteEnabled": {
     "args": {
       "mesh": {
         "refPath": "{sm}"
@@ -6454,7 +6454,7 @@
     "cleanup": "set_nanite_enabled false",
     "status": "proven"
   },
-  "editor_toolset.toolsets.static_mesh.StaticMeshTools/generate_lods": {
+  "EditorToolset.StaticMeshToolset/GenerateLods": {
     "args": {
       "mesh": {
         "refPath": "{sm}"
@@ -6480,7 +6480,7 @@
     },
     "tool43": "EditorToolset/GenerateLods"
   },
-  "editor_toolset.toolsets.static_mesh.StaticMeshTools/set_lod_thresholds": {
+  "EditorToolset.StaticMeshToolset/SetLodThresholds": {
     "args": {
       "mesh": {
         "refPath": "{sm}"
@@ -6498,7 +6498,7 @@
     "cleanup": "set the values read by get_lod_thresholds back",
     "status": "proven"
   },
-  "editor_toolset.toolsets.static_mesh.StaticMeshTools/remove_lods": {
+  "EditorToolset.StaticMeshToolset/RemoveLods": {
     "args": {
       "mesh": {
         "refPath": "{sm}"
@@ -6534,70 +6534,70 @@
     "status": "proven",
     "note": "crashed the editor once on a NON-dynamic input; only call on a verified dynamic input, after the level is saved"
   },
-  "SolarisEditor/GetProjectInfo": {
+  "SolarisEditor.VerseSourceEditorSubsystem/GetProjectInfo": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "CrashDiagnosticsToolset/GetRecentCrashes": {
+  "CrashDiagnosticsToolset.CrashDiagnosticsToolset/GetRecentCrashes": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "Forge/ListPanels": {
+  "Forge.ForgeToolset/ListPanels": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "EmporiumToolset/SearchFabMyLibrary": {
+  "EmporiumToolset.FabLibraryToolset/SearchFabMyLibrary": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "PCGToolset/GetExecutionSources": {
+  "PCGToolset.PCGToolset/GetExecutionSources": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "VerseTagsEditor/ListTags": {
+  "VerseTagsEditor.VerseTagsEditorSubsystem/ListTags": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "UMGEditor/GetWidgetLifetimeEvents": {
+  "UMGEditor.UMGDebuggerSubsystem/GetWidgetLifetimeEvents": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "UMGEditor/GetWidgetLifetimeLogStatus": {
+  "UMGEditor.UMGDebuggerSubsystem/GetWidgetLifetimeLogStatus": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieFortniteToolset/GetSummary": {
+  "ValkyrieFortniteToolset.MemoryCalculationToolset/GetSummary": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieFortniteToolset/ListResults": {
+  "ValkyrieFortniteToolset.MemoryCalculationToolset/ListResults": {
     "args": {},
     "needs": [],
     "writes": false,
@@ -6611,147 +6611,147 @@
     "cleanup": "",
     "status": "proven"
   },
-  "WidgetFinder/GetQuerySyntax": {
+  "WidgetFinder.WidgetFinderSubsystem/GetQuerySyntax": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "WidgetFinder/GetServiceStatus": {
+  "WidgetFinder.WidgetFinderSubsystem/GetServiceStatus": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "RigMapperEditor/GetContentBrowserSelection": {
+  "RigMapperEditor.RigMapperAssetService/GetContentBrowserSelection": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "SceneCaptureToolset/ListEditorViewports": {
+  "SceneCaptureToolset.SceneCaptureToolset/ListEditorViewports": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "SceneCaptureToolset/ListViewportRecordings": {
+  "SceneCaptureToolset.SceneCaptureToolset/ListViewportRecordings": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "BYOKGenericProvider/GetGuide": {
+  "BYOKGenericProvider.BYOKAuthoringLibrary/GetGuide": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "BYOKGenericProvider/GetSchema": {
+  "BYOKGenericProvider.BYOKAuthoringLibrary/GetSchema": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "BYOKGenericProvider/ListProviders": {
+  "BYOKGenericProvider.BYOKAuthoringLibrary/ListProviders": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "SolarisEditor/GetLastBuildDiagnostics": {
+  "SolarisEditor.VerseSourceEditorSubsystem/GetLastBuildDiagnostics": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "SolarisEditor/GetWorkspaceFolders": {
+  "SolarisEditor.VerseSourceEditorSubsystem/GetWorkspaceFolders": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieEditor/GetAllProjects": {
+  "ValkyrieEditor.ValkyrieProjectManager/GetAllProjects": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieEditor/GetMainOpenedProject": {
+  "ValkyrieEditor.ValkyrieProjectManager/GetMainOpenedProject": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieEditor/GetPreferredProjectFileExtension": {
+  "ValkyrieEditor.ValkyrieProjectManager/GetPreferredProjectFileExtension": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieEditor/GetVerseDomain": {
+  "ValkyrieEditor.ValkyrieProjectManager/GetVerseDomain": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieEditor/IsClosingProject": {
+  "ValkyrieEditor.ValkyrieProjectManager/IsClosingProject": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieEditor/IsCreatingProject": {
+  "ValkyrieEditor.ValkyrieProjectManager/IsCreatingProject": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieEditor/IsOpeningProject": {
+  "ValkyrieEditor.ValkyrieProjectManager/IsOpeningProject": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieEditor/ListOpenedProjects": {
+  "ValkyrieEditor.ValkyrieProjectManager/ListOpenedProjects": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "CanvasToolset/ListCardTypes": {
+  "CanvasToolset.CanvasCardToolset/ListCardTypes": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "DoodleEditor/IsDebugCanvasOpen": {
+  "DoodleEditor.DoodleScriptSubsystem/IsDebugCanvasOpen": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "DoodleEditor/IsLevelEditorOverlayOpen": {
+  "DoodleEditor.DoodleScriptSubsystem/IsLevelEditorOverlayOpen": {
     "args": {},
     "needs": [],
     "writes": false,
@@ -6765,14 +6765,14 @@
     "cleanup": "",
     "status": "proven"
   },
-  "EntityEditor/DescribeArchetypeGraph": {
+  "EntityEditor.SceneGraphEditorSubsystem/DescribeArchetypeGraph": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "EntityEditor/DescribeWorld": {
+  "EntityEditor.SceneGraphEditorSubsystem/DescribeWorld": {
     "args": {},
     "needs": [],
     "writes": false,
@@ -6786,7 +6786,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "EntityEditor/ListEntities": {
+  "EntityEditor.SceneGraphEditorSubsystem/ListEntities": {
     "args": {},
     "needs": [],
     "writes": false,
@@ -6800,210 +6800,210 @@
     "cleanup": "",
     "status": "proven"
   },
-  "EntityEditor/ListPrefabs": {
+  "EntityEditor.SceneGraphEditorSubsystem/ListPrefabs": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetCurrentLevelSequence": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetCurrentLevelSequence": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetDirectlySelectedFolders": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetDirectlySelectedFolders": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetFocusedLevelSequence": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetFocusedLevelSequence": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetGlobalPosition": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetGlobalPosition": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetLoopMode": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetLoopMode": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetPlaybackSpeed": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetPlaybackSpeed": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetSelectedBindings": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetSelectedBindings": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetSelectedChannels": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetSelectedChannels": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetSelectedFolders": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetSelectedFolders": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetSelectedSections": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetSelectedSections": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetSelectedTracks": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetSelectedTracks": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetSelectionRangeEnd": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetSelectionRangeEnd": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetSelectionRangeStart": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetSelectionRangeStart": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetSubSequenceHierarchy": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetSubSequenceHierarchy": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetTrackFilterNames": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetTrackFilterNames": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/IsCameraCutLockedToViewport": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/IsCameraCutLockedToViewport": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/IsLevelSequenceLocked": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/IsLevelSequenceLocked": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/IsPlaying": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/IsPlaying": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "RigMapperEditor/ListSessions": {
+  "RigMapperEditor.RigMapperAuthoringSubsystem/ListSessions": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "PCGEditor/GetExecutionSources": {
+  "PCGEditor.PCGEditorSubsystem/GetExecutionSources": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "PCGEditor/ListGraphInstances": {
+  "PCGEditor.PCGEditorSubsystem/ListGraphInstances": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "PCGEditor/ListNativeNodes": {
+  "PCGEditor.PCGEditorSubsystem/ListNativeNodes": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "DataflowEditor/ListDataflowAssetClasses": {
+  "DataflowEditor.DataflowScriptingSubsystem/ListDataflowAssetClasses": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "OptimusScripting/ListComponentSources": {
+  "OptimusScripting.DeformerGraphScriptingSubsystem/ListComponentSources": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "OptimusScripting/ListDataTypes": {
+  "OptimusScripting.DeformerGraphScriptingSubsystem/ListDataTypes": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "ControlRigEditor/GetAnimationModeSettings": {
+  "ControlRigEditor.ControlRigSequencerEditorLibrary/GetAnimationModeSettings": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "ControlRigEditor/GetDefaultParentKey": {
+  "ControlRigEditor.ControlRigSequencerEditorLibrary/GetDefaultParentKey": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "ControlRigEditor/GetWorldSpaceReferenceKey": {
+  "ControlRigEditor.ControlRigSequencerEditorLibrary/GetWorldSpaceReferenceKey": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetBindings": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetBindings": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -7016,7 +7016,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetTracks": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetTracks": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -7029,7 +7029,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetDisplayName": {
+  "SequencerScripting.MovieSceneBindingExtensions/GetDisplayName": {
     "args": {
       "inBinding": {
         "bindingId": "{binding_id}",
@@ -7046,7 +7046,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/IsValid": {
+  "SequencerScripting.MovieSceneBindingExtensions/IsValid": {
     "args": {
       "inBinding": {
         "bindingId": "{binding_id}",
@@ -7063,7 +7063,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetTracks#binding": {
+  "SequencerScripting.MovieSceneBindingExtensions/GetTracks#binding": {
     "args": {
       "inBinding": {
         "bindingId": "{binding_id}",
@@ -7080,7 +7080,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetChildPossessables": {
+  "SequencerScripting.MovieSceneBindingExtensions/GetChildPossessables": {
     "args": {
       "inBinding": {
         "bindingId": "{binding_id}",
@@ -7097,7 +7097,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetBindingTags": {
+  "SequencerScripting.MovieSceneBindingTagExtensions/GetBindingTags": {
     "args": {
       "binding": {
         "bindingId": "{binding_id}",
@@ -7114,7 +7114,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetAllBindingTags": {
+  "SequencerScripting.MovieSceneBindingTagExtensions/GetAllBindingTags": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -7127,7 +7127,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetMarkedFramesFromSequence": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetMarkedFramesFromSequence": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -7140,7 +7140,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetRootFoldersInSequence": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetRootFoldersInSequence": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -7153,7 +7153,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/FindTracksByType": {
+  "SequencerScripting.MovieSceneBindingExtensions/FindTracksByType": {
     "args": {
       "inBinding": {
         "bindingId": "{binding_id}",
@@ -7173,7 +7173,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/FindBindingByName": {
+  "SequencerScripting.MovieSceneSequenceExtensions/FindBindingByName": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -7188,7 +7188,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetBindingID": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetBindingID": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -7208,7 +7208,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetPortableBindingID": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetPortableBindingID": {
     "args": {
       "rootSequence": {
         "refPath": "{level_sequence}"
@@ -7231,7 +7231,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetClockSource": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetClockSource": {
     "args": {
       "inSequence": {
         "refPath": "{level_sequence}"
@@ -7244,7 +7244,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetEvaluationType": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetEvaluationType": {
     "args": {
       "inSequence": {
         "refPath": "{level_sequence}"
@@ -7257,7 +7257,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetViewRangeEnd": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetViewRangeEnd": {
     "args": {
       "inSequence": {
         "refPath": "{level_sequence}"
@@ -7270,7 +7270,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetViewRangeStart": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetViewRangeStart": {
     "args": {
       "inSequence": {
         "refPath": "{level_sequence}"
@@ -7283,7 +7283,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetWorkRangeEnd": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetWorkRangeEnd": {
     "args": {
       "inSequence": {
         "refPath": "{level_sequence}"
@@ -7296,7 +7296,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetWorkRangeStart": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetWorkRangeStart": {
     "args": {
       "inSequence": {
         "refPath": "{level_sequence}"
@@ -7309,7 +7309,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetDisplayRate": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetDisplayRate": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -7322,7 +7322,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetPlaybackEnd": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetPlaybackEnd": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -7335,7 +7335,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetPlaybackStart": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetPlaybackStart": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -7348,7 +7348,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetTickResolution": {
+  "SequencerScripting.MovieSceneSequenceExtensions/GetTickResolution": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -7361,7 +7361,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/IsPlaybackRangeLocked": {
+  "SequencerScripting.MovieSceneSequenceExtensions/IsPlaybackRangeLocked": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -7374,7 +7374,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "CaptureManagerToolset/DiscoverDevices": {
+  "CaptureManagerDeviceBlueprint.CaptureManagerDeviceBlueprintLibrary/DiscoverDevices": {
     "args": {
       "listenTimeoutSeconds": 1,
       "maxResults": 5
@@ -7384,7 +7384,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "CrashDiagnosticsToolset/GetCrashDetails": {
+  "CrashDiagnosticsToolset.CrashDiagnosticsToolset/GetCrashDetails": {
     "args": {
       "crashGUId": "{crash_guid}"
     },
@@ -7395,7 +7395,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "EditorToolset/GetPropertySchema": {
+  "EditorToolset.ObjectToolset/GetPropertySchema": {
     "args": {
       "instance": {
         "refPath": "{material}"
@@ -7409,7 +7409,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "EmporiumToolset/SearchFabSellers": {
+  "EmporiumToolset.FabLibraryToolset/SearchFabSellers": {
     "args": {
       "sellerName": "Epic Games",
       "count": 3
@@ -7419,7 +7419,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieFortniteToolset/FindPlaysetItemsForActorClass": {
+  "ValkyrieFortniteToolset.PlaysetEditorSubsystem/FindPlaysetItemsForActorClass": {
     "args": {
       "actorClassPath": "/Game/Building/ActorBlueprints/Wall/Fence_Picket01.Fence_Picket01_C"
     },
@@ -7428,7 +7428,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScriptingEditor/GetAnimSequenceLinkFromLevelSequence": {
+  "SequencerScriptingEditor.SequencerToolsFunctionLibrary/GetAnimSequenceLinkFromLevelSequence": {
     "args": {
       "inLevelSequence": {
         "refPath": "{level_sequence}"
@@ -7441,7 +7441,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "VerseTagsEditor/GetActorTags": {
+  "VerseTagsEditor.VerseTagsEditorSubsystem/GetActorTags": {
     "args": {
       "actor": {
         "refPath": "{device_actor}"
@@ -7454,7 +7454,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieFortniteToolset/GetPlaysetActorCounts": {
+  "ValkyrieFortniteToolset.PlaysetEditorSubsystem/GetPlaysetActorCounts": {
     "args": {
       "playset": {
         "refPath": "/CR_Legacy/Playsets/PID_019_PG_Arctic_Gallery_b.PID_019_PG_Arctic_Gallery_b"
@@ -7465,7 +7465,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieFortniteToolset/GetPlaysetFingerprint": {
+  "ValkyrieFortniteToolset.PlaysetEditorSubsystem/GetPlaysetFingerprint": {
     "args": {
       "playset": {
         "refPath": "/CR_Legacy/Playsets/PID_019_PG_Arctic_Gallery_b.PID_019_PG_Arctic_Gallery_b"
@@ -7476,7 +7476,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "VerseTagsEditor/FindActorsWithTags": {
+  "VerseTagsEditor.VerseTagsEditorSubsystem/FindActorsWithTags": {
     "args": {
       "tags": [
         "/unrealengine.com/HealthPipeline/damage_tag"
@@ -7488,7 +7488,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieEditor/GetInfo": {
+  "ValkyrieEditor.ValkyrieProject/GetInfo": {
     "args": {
       "instance": {
         "refPath": "{valkyrie_project}"
@@ -7501,7 +7501,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieEditor/GetReferencedContent": {
+  "ValkyrieEditor.ValkyrieProject/GetReferencedContent": {
     "args": {
       "instance": {
         "refPath": "{valkyrie_project}"
@@ -7514,7 +7514,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieFortniteToolset/ListSamples": {
+  "ValkyrieFortniteToolset.MemoryCalculationToolset/ListSamples": {
     "args": {
       "resultId": 28,
       "world": 0,
@@ -7525,7 +7525,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieFortniteToolset/FindSample": {
+  "ValkyrieFortniteToolset.MemoryCalculationToolset/FindSample": {
     "args": {
       "resultId": 28,
       "world": 0,
@@ -7540,7 +7540,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieFortniteToolset/ListPackages": {
+  "ValkyrieFortniteToolset.MemoryCalculationToolset/ListPackages": {
     "args": {
       "filter": {
         "resultId": 28,
@@ -7553,7 +7553,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieFortniteToolset/ListPackageGroups": {
+  "ValkyrieFortniteToolset.MemoryCalculationToolset/ListPackageGroups": {
     "args": {
       "filter": {
         "resultId": 28,
@@ -7567,7 +7567,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieFortniteToolset/GetPackageDetails": {
+  "ValkyrieFortniteToolset.MemoryCalculationToolset/GetPackageDetails": {
     "args": {
       "resultId": 28,
       "packageName": "/Game/Characters/Player/Male/Male_Avg_Base/Fortnite_M_Avg_Player_Skeleton",
@@ -7578,7 +7578,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "CreativeDeviceTools/ListClassicDeviceOptions": {
+  "CreativeDeviceTools.CreativeDeviceSubsystem/ListClassicDeviceOptions": {
     "args": {
       "devicePath": {
         "refPath": "{device_actor}"
@@ -7617,7 +7617,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "CreativeDeviceTools/GetClassicDeviceOptionValues": {
+  "CreativeDeviceTools.CreativeDeviceSubsystem/GetClassicDeviceOptionValues": {
     "args": {
       "devicePath": {
         "refPath": "{device_actor}"
@@ -7631,14 +7631,14 @@
     "cleanup": "",
     "status": "proven"
   },
-  "InsightsToolset/ListTargets": {
+  "InsightsToolset.InsightsTargetToolset/ListTargets": {
     "args": {},
     "needs": [],
     "writes": false,
     "cleanup": "",
     "status": "proven"
   },
-  "RigMapperEditor/ListDefinitions": {
+  "RigMapperEditor.RigMapperDefinitionService/ListDefinitions": {
     "args": {
       "pathFilter": "{project_guid_root}/"
     },
@@ -7649,7 +7649,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SolarisEditor/FileTree": {
+  "SolarisEditor.VerseSourceEditorSubsystem/FileTree": {
     "args": {
       "path": "{project_guid_root}/custom_verse",
       "maxDepth": 1
@@ -7690,7 +7690,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SolarisEditor/SearchFiles": {
+  "SolarisEditor.VerseSourceEditorSubsystem/SearchFiles": {
     "args": {
       "pattern": "{search_text}",
       "bRegex": false,
@@ -7705,7 +7705,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieEditor/GetProject": {
+  "ValkyrieEditor.ValkyrieProjectManager/GetProject": {
     "args": {
       "projectFilePath": "{project_file}"
     },
@@ -7716,7 +7716,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "UMGEditor/GetContainerWidgetNavigationDoc": {
+  "UMGEditor.WidgetBlueprintEditorSubsystem/GetContainerWidgetNavigationDoc": {
     "args": {
       "widgetClass": {
         "refPath": "/Script/UMG.CanvasPanel"
@@ -7764,7 +7764,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "CanvasToolset/ListBackends": {
+  "CanvasToolset.CanvasToolset/ListBackends": {
     "args": {
       "generatorType": "GenerateMesh"
     },
@@ -7773,7 +7773,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "CanvasToolset/GetCardSchema": {
+  "CanvasToolset.CanvasCardToolset/GetCardSchema": {
     "args": {
       "cardType": "Text"
     },
@@ -7782,7 +7782,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "EntityEditor/DescribeArchetypeChain": {
+  "EntityEditor.SceneGraphEditorSubsystem/DescribeArchetypeChain": {
     "args": {
       "object": {
         "refPath": "{entity}"
@@ -7809,7 +7809,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "EntityEditor/GetEntityBounds": {
+  "EntityEditor.SceneGraphEditorSubsystem/GetEntityBounds": {
     "args": {
       "entity": {
         "refPath": "{entity}"
@@ -7835,7 +7835,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "EntityEditor/GetPrefabOverrides": {
+  "EntityEditor.SceneGraphEditorSubsystem/GetPrefabOverrides": {
     "args": {
       "entity": {
         "refPath": "{entity}"
@@ -7849,7 +7849,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "PCGEditor/GetGraphStructure": {
+  "PCGEditor.PCGEditorSubsystem/GetGraphStructure": {
     "args": {
       "graph": {
         "refPath": "{pcg_graph}"
@@ -7862,7 +7862,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "PCGEditor/GetGraphDescription": {
+  "PCGEditor.PCGEditorSubsystem/GetGraphDescription": {
     "args": {
       "graph": {
         "refPath": "{pcg_graph}"
@@ -7875,7 +7875,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "PCGEditor/GetGraphSchema": {
+  "PCGEditor.PCGEditorSubsystem/GetGraphSchema": {
     "args": {
       "graph": {
         "refPath": "{pcg_graph}"
@@ -7888,7 +7888,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "PCGEditor/IsGraphAutomaticRegenerationPaused": {
+  "PCGEditor.PCGEditorSubsystem/IsGraphAutomaticRegenerationPaused": {
     "args": {
       "graph": {
         "refPath": "{pcg_graph}"
@@ -7901,7 +7901,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "PCGEditor/ListEmbeddedSubgraphs": {
+  "PCGEditor.PCGEditorSubsystem/ListEmbeddedSubgraphs": {
     "args": {
       "graph": {
         "refPath": "{pcg_graph}"
@@ -7914,7 +7914,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "PCGEditor/ListAvailableSubgraphs": {
+  "PCGEditor.PCGEditorSubsystem/ListAvailableSubgraphs": {
     "args": {
       "packagePaths": [
         "{widget_folder}"
@@ -7927,7 +7927,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "PCGToolset/GetGraphStructure": {
+  "PCGToolset.PCGToolset/GetGraphStructure": {
     "args": {
       "graph": {
         "refPath": "{pcg_graph}"
@@ -7940,7 +7940,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "PCGEditor/GetNodeInfo": {
+  "PCGEditor.PCGEditorSubsystem/GetNodeInfo": {
     "args": {
       "node": {
         "refPath": "{pcg_graph}:DefaultInputNode"
@@ -7953,7 +7953,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "PCGEditor/ValidateEdge": {
+  "PCGEditor.PCGEditorSubsystem/ValidateEdge": {
     "args": {
       "from": {
         "refPath": "{pcg_graph}:DefaultInputNode"
@@ -7971,7 +7971,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "PCGEditor/GetNativeNodeSchema": {
+  "PCGEditor.PCGEditorSubsystem/GetNativeNodeSchema": {
     "args": {
       "nodeName": "Wait"
     },
@@ -7980,7 +7980,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/GetPreviewLanguage": {
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetPreviewLanguage": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -7993,7 +7993,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ControlRigEditor/GetControlRigs": {
+  "ControlRigEditor.ControlRigSequencerEditorLibrary/GetControlRigs": {
     "args": {
       "levelSequence": {
         "refPath": "{level_sequence}"
@@ -8006,7 +8006,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ControlRigEditor/GetConstraintsForObject": {
+  "ControlRigEditor.ControlRigSequencerEditorLibrary/GetConstraintsForObject": {
     "args": {
       "world": {
         "refPath": "{level}"
@@ -8024,7 +8024,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "LevelSequenceEditor/CreateLevelSequence": {
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/CreateLevelSequence": {
     "args": {
       "packagePath": "{lab_mount}/McpScratch",
       "assetName": "{name}"
@@ -8036,7 +8036,7 @@
     "cleanup": "AssetToolset/Delete {path: lab scratch asset or folder}; the editor may show a confirm dialog for a folder: delete single assets",
     "status": "proven"
   },
-  "CanvasToolset/CreateCanvas": {
+  "CanvasToolset.CanvasToolset/CreateCanvas": {
     "args": {
       "name": "{name}",
       "path": "{lab_mount}/McpScratch"
@@ -8048,7 +8048,7 @@
     "cleanup": "AssetToolset/Delete {path: lab scratch asset or folder}; the editor may show a confirm dialog for a folder: delete single assets",
     "status": "proven"
   },
-  "OptimusScripting/CreateDeformer": {
+  "OptimusScripting.DeformerGraphScriptingSubsystem/CreateDeformer": {
     "args": {
       "assetPath": "{lab_mount}/McpScratch/{name}"
     },
@@ -8059,7 +8059,7 @@
     "cleanup": "AssetToolset/Delete {path: lab scratch asset or folder}; the editor may show a confirm dialog for a folder: delete single assets",
     "status": "proven"
   },
-  "EntityEditor/CreatePrefab": {
+  "EntityEditor.SceneGraphEditorSubsystem/CreatePrefab": {
     "args": {
       "folderPath": "{lab_mount}/McpScratch",
       "assetName": "{name}"
@@ -8071,7 +8071,7 @@
     "cleanup": "AssetToolset/Delete {path: lab scratch asset or folder}; the editor may show a confirm dialog for a folder: delete single assets",
     "status": "proven"
   },
-  "OptimusScripting/GetDeformerInfo": {
+  "OptimusScripting.DeformerGraphScriptingSubsystem/GetDeformerInfo": {
     "args": {
       "deformer": {
         "refPath": "{deformer}"
@@ -8084,7 +8084,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "OptimusScripting/ListNodeTypes": {
+  "OptimusScripting.DeformerGraphScriptingSubsystem/ListNodeTypes": {
     "args": {
       "deformer": {
         "refPath": "{deformer}"
@@ -8098,7 +8098,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "OptimusScripting/GetGraphInfo": {
+  "OptimusScripting.DeformerGraphScriptingSubsystem/GetGraphInfo": {
     "args": {
       "deformer": {
         "refPath": "{deformer}"
@@ -8112,7 +8112,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "OptimusScripting/AddKernel": {
+  "OptimusScripting.DeformerGraphScriptingSubsystem/AddKernel": {
     "args": {
       "deformer": {
         "refPath": "{deformer}"
@@ -8132,7 +8132,7 @@
     "cleanup": "delete the scratch deformer asset",
     "status": "proven"
   },
-  "OptimusScripting/AddNode": {
+  "OptimusScripting.DeformerGraphScriptingSubsystem/AddNode": {
     "args": {
       "deformer": {
         "refPath": "{deformer}"
@@ -8151,7 +8151,7 @@
     "cleanup": "delete the scratch deformer asset",
     "status": "proven"
   },
-  "OptimusScripting/GetKernelInfo": {
+  "OptimusScripting.DeformerGraphScriptingSubsystem/GetKernelInfo": {
     "args": {
       "deformer": {
         "refPath": "{deformer}"
@@ -8166,7 +8166,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "OptimusScripting/GetNodeInfo": {
+  "OptimusScripting.DeformerGraphScriptingSubsystem/GetNodeInfo": {
     "args": {
       "deformer": {
         "refPath": "{deformer}"
@@ -8181,7 +8181,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "OptimusScripting/GetLoopInfo": {
+  "OptimusScripting.DeformerGraphScriptingSubsystem/GetLoopInfo": {
     "args": {
       "deformer": {
         "refPath": "{deformer}"
@@ -8196,7 +8196,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "EntityEditor/DescribePrefab": {
+  "EntityEditor.SceneGraphEditorSubsystem/DescribePrefab": {
     "args": {
       "prefab": {
         "refPath": "{prefab}"
@@ -8209,7 +8209,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "EntityEditor/DescribePrefabPackingContext": {
+  "EntityEditor.SceneGraphEditorSubsystem/DescribePrefabPackingContext": {
     "args": {
       "prefab": {
         "refPath": "{prefab}"
@@ -8222,7 +8222,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "EntityEditor/GetPrefab": {
+  "EntityEditor.SceneGraphEditorSubsystem/GetPrefab": {
     "args": {
       "prefab": {
         "refPath": "{prefab}"
@@ -8235,7 +8235,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "CanvasToolset/GetCanvasId": {
+  "CanvasToolset.CanvasToolset/GetCanvasId": {
     "args": {
       "canvasPath": "{canvas}"
     },
@@ -8246,7 +8246,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "CanvasToolset/ListCards": {
+  "CanvasToolset.CanvasCardToolset/ListCards": {
     "args": {
       "canvasPath": "{canvas}"
     },
@@ -8257,7 +8257,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "CanvasToolset/GetSelectedCards": {
+  "CanvasToolset.CanvasCardToolset/GetSelectedCards": {
     "args": {
       "canvasPath": "{canvas}"
     },
@@ -8268,7 +8268,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "CanvasToolset/IsRestricted": {
+  "CanvasToolset.CanvasCardToolset/IsRestricted": {
     "args": {
       "canvasPath": "{canvas}"
     },
@@ -8279,7 +8279,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "CanvasToolset/ListCardActions": {
+  "CanvasToolset.CanvasCardToolset/ListCardActions": {
     "args": {
       "canvasPath": "{canvas}",
       "cardGuids": [
@@ -8294,7 +8294,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "CanvasToolset/AddCard": {
+  "CanvasToolset.CanvasCardToolset/AddCard": {
     "args": {
       "canvasPath": "{canvas}",
       "cardType": "Text",
@@ -8309,7 +8309,7 @@
     "cleanup": "delete the scratch canvas asset",
     "status": "proven"
   },
-  "CanvasToolset/DescribeItem": {
+  "CanvasToolset.CanvasToolset/DescribeItem": {
     "args": {
       "canvasPath": "{canvas}",
       "guid": "{card_guid}"
@@ -8323,7 +8323,7 @@
     "status": "proven",
     "note": "answers {error: run it first} until the card has run"
   },
-  "CanvasToolset/GetItemResult": {
+  "CanvasToolset.CanvasToolset/GetItemResult": {
     "args": {
       "canvasPath": "{canvas}",
       "guid": "{card_guid}"
@@ -8337,7 +8337,7 @@
     "status": "proven",
     "note": "answers {error: run it first} until the card has run"
   },
-  "CanvasToolset/GetArtifactMetadata": {
+  "CanvasToolset.CanvasToolset/GetArtifactMetadata": {
     "args": {
       "canvasPath": "{canvas}",
       "artifactId": "{card_guid}",
@@ -8352,7 +8352,7 @@
     "status": "proven",
     "note": "answers {error: no artifact} for an unrun card"
   },
-  "CanvasToolset/GetProvenanceLog": {
+  "CanvasToolset.CanvasToolset/GetProvenanceLog": {
     "args": {
       "canvasPath": "{canvas}",
       "artifactId": "{card_guid}",
@@ -8366,7 +8366,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "CanvasToolset/GetProvenanceRecord": {
+  "CanvasToolset.CanvasToolset/GetProvenanceRecord": {
     "args": {
       "canvasPath": "{canvas}",
       "actionId": "{card_guid}"
@@ -8380,7 +8380,7 @@
     "status": "proven",
     "note": "answers {error: no action} until a run exists"
   },
-  "SequencerScripting/AddTrack": {
+  "SequencerScripting.MovieSceneSequenceExtensions/AddTrack": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -8397,7 +8397,7 @@
     "status": "proven",
     "note": "vector tracks live in /Script/MovieSceneTracks (MovieSceneDoubleTrack, MovieSceneDoubleVectorTrack, MovieSceneFloatVectorTrack)"
   },
-  "SequencerScripting/AddRootFolderToSequence": {
+  "SequencerScripting.MovieSceneSequenceExtensions/AddRootFolderToSequence": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -8411,7 +8411,7 @@
     "cleanup": "delete the scratch Level Sequence",
     "status": "proven"
   },
-  "SequencerScripting/AddSection": {
+  "SequencerScripting.MovieSceneTrackExtensions/AddSection": {
     "args": {
       "track": {
         "refPath": "{float_track}"
@@ -8424,7 +8424,7 @@
     "cleanup": "delete the scratch Level Sequence",
     "status": "proven"
   },
-  "SequencerScripting/GetBlendType": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetBlendType": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8437,7 +8437,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetCompletionMode": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetCompletionMode": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8450,7 +8450,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetEndFrame": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetEndFrame": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8463,7 +8463,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetStartFrame": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetStartFrame": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8476,7 +8476,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetPostRollFrames": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetPostRollFrames": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8489,7 +8489,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetPreRollFrames": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetPreRollFrames": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8502,7 +8502,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetSectionRowIndex": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetSectionRowIndex": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8515,7 +8515,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/HasEndFrame": {
+  "SequencerScripting.MovieSceneSectionExtensions/HasEndFrame": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8528,7 +8528,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/HasStartFrame": {
+  "SequencerScripting.MovieSceneSectionExtensions/HasStartFrame": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8541,7 +8541,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/IsDeactivated": {
+  "SequencerScripting.MovieSceneSectionExtensions/IsDeactivated": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8554,7 +8554,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetChannelNames": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetChannelNames": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8567,7 +8567,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetNumericChannels": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetNumericChannels": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8580,7 +8580,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetEaseInDuration": {
+  "SequencerScripting.MovieSceneSectionEasingExtensions/GetEaseInDuration": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8593,7 +8593,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetEaseOutDuration": {
+  "SequencerScripting.MovieSceneSectionEasingExtensions/GetEaseOutDuration": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8606,7 +8606,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetSectionCondition": {
+  "SequencerScripting.MovieSceneConditionExtensions/GetSectionCondition": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8619,7 +8619,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetChannelKeys": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetChannelKeys": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8633,7 +8633,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetChannelKeysByIndex": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetChannelKeysByIndex": {
     "args": {
       "section": {
         "refPath": "{float_section}"
@@ -8650,7 +8650,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/AddFloatKey": {
+  "SequencerScripting.MovieSceneSectionExtensions/AddFloatKey": {
     "args": {
       "channel": {
         "section": {
@@ -8672,7 +8672,7 @@
     "cleanup": "delete the scratch Level Sequence",
     "status": "proven"
   },
-  "SequencerScripting/AddDoubleKey": {
+  "SequencerScripting.MovieSceneSectionExtensions/AddDoubleKey": {
     "args": {
       "channel": {
         "section": {
@@ -8695,7 +8695,7 @@
     "status": "proven",
     "note": "needs a MovieSceneDoubleTrack section; a float channel answers 'A double numeric channel is required'"
   },
-  "SequencerScripting/GetKeys": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetKeys": {
     "args": {
       "channel": {
         "section": {
@@ -8713,7 +8713,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/HasDefault": {
+  "SequencerScripting.MovieSceneSectionExtensions/HasDefault": {
     "args": {
       "channel": {
         "section": {
@@ -8731,7 +8731,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetFloatDefault": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetFloatDefault": {
     "args": {
       "channel": {
         "section": {
@@ -8749,7 +8749,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetDoubleDefault": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetDoubleDefault": {
     "args": {
       "channel": {
         "section": {
@@ -8767,7 +8767,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetKeyTime": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetKeyTime": {
     "args": {
       "channel": {
         "section": {
@@ -8797,7 +8797,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetFloatKeyValue": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetFloatKeyValue": {
     "args": {
       "channel": {
         "section": {
@@ -8827,7 +8827,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetDoubleKeyValue": {
+  "SequencerScripting.MovieSceneSectionExtensions/GetDoubleKeyValue": {
     "args": {
       "channel": {
         "section": {
@@ -8857,7 +8857,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetSectionToKey": {
+  "SequencerScripting.MovieSceneTrackExtensions/GetSectionToKey": {
     "args": {
       "track": {
         "refPath": "{float_track}"
@@ -8870,7 +8870,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetSections": {
+  "SequencerScripting.MovieSceneTrackExtensions/GetSections": {
     "args": {
       "track": {
         "refPath": "{float_track}"
@@ -8883,7 +8883,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/IsDeactivated#track": {
+  "SequencerScripting.MovieSceneTrackExtensions/IsDeactivated#track": {
     "args": {
       "track": {
         "refPath": "{float_track}"
@@ -8896,7 +8896,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetTrackCondition": {
+  "SequencerScripting.MovieSceneConditionExtensions/GetTrackCondition": {
     "args": {
       "track": {
         "refPath": "{float_track}"
@@ -8909,7 +8909,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/IsRowDeactivated": {
+  "SequencerScripting.MovieSceneTrackExtensions/IsRowDeactivated": {
     "args": {
       "track": {
         "refPath": "{float_track}"
@@ -8923,7 +8923,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetTrackRowCondition": {
+  "SequencerScripting.MovieSceneConditionExtensions/GetTrackRowCondition": {
     "args": {
       "track": {
         "refPath": "{float_track}"
@@ -8950,7 +8950,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/AddChildTrack": {
+  "SequencerScripting.MovieSceneFolderExtensions/AddChildTrack": {
     "args": {
       "folder": {
         "refPath": "{seq_folder}"
@@ -8967,7 +8967,7 @@
     "cleanup": "delete the scratch Level Sequence",
     "status": "proven"
   },
-  "SequencerScripting/GetChildFolders": {
+  "SequencerScripting.MovieSceneFolderExtensions/GetChildFolders": {
     "args": {
       "folder": {
         "refPath": "{seq_folder}"
@@ -8980,7 +8980,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetChildObjectBindings": {
+  "SequencerScripting.MovieSceneFolderExtensions/GetChildObjectBindings": {
     "args": {
       "folder": {
         "refPath": "{seq_folder}"
@@ -8993,7 +8993,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetChildTracks": {
+  "SequencerScripting.MovieSceneFolderExtensions/GetChildTracks": {
     "args": {
       "folder": {
         "refPath": "{seq_folder}"
@@ -9006,7 +9006,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetFolderColor": {
+  "SequencerScripting.MovieSceneFolderExtensions/GetFolderColor": {
     "args": {
       "folder": {
         "refPath": "{seq_folder}"
@@ -9019,7 +9019,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/GetFolderName": {
+  "SequencerScripting.MovieSceneFolderExtensions/GetFolderName": {
     "args": {
       "folder": {
         "refPath": "{seq_folder}"
@@ -9032,7 +9032,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/FindBindingByTag": {
+  "SequencerScripting.MovieSceneSequenceExtensions/FindBindingByTag": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -9046,7 +9046,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/FindBindingsByTag": {
+  "SequencerScripting.MovieSceneSequenceExtensions/FindBindingsByTag": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -9060,7 +9060,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "SequencerScripting/AddMarkedFrameRangeToSequence": {
+  "SequencerScripting.MovieSceneSequenceExtensions/AddMarkedFrameRangeToSequence": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -9080,7 +9080,7 @@
     "cleanup": "delete the scratch Level Sequence",
     "status": "proven"
   },
-  "SequencerScripting/FindMarkedFrameByLabel": {
+  "SequencerScripting.MovieSceneSequenceExtensions/FindMarkedFrameByLabel": {
     "args": {
       "sequence": {
         "refPath": "{level_sequence}"
@@ -9095,7 +9095,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieEditor/ValkyrieProjectSize.FetchProjectLimits": {
+  "ValkyrieEditor.ValkyrieProjectSize/FetchProjectLimits": {
     "args": {},
     "needs": [
       "callable via EditorToolset-style dispatcher; no arguments"
@@ -9104,7 +9104,7 @@
     "cleanup": "",
     "status": "proven"
   },
-  "ValkyrieEditor/ValkyrieProjectSize.FetchProjectSizeStats": {
+  "ValkyrieEditor.ValkyrieProjectSize/FetchProjectSizeStats": {
     "args": {},
     "needs": [
       "callable via EditorToolset-style dispatcher; no arguments"
