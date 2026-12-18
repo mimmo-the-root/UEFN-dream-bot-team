@@ -25,7 +25,7 @@ def stats():
             if isinstance(x, dict) and x.get("id"):
                 ids.add(x["id"])
     return {"agents": len(agents), "mcp_subagents": len([a for a in agents if a.startswith("mcp-")]),
-            "skills": len(skills), "lessons": len(ids), "mcp_tools": len(known), "recipes_proven": sum(1 for v in rec.values() if v.get("status") == "proven"),
+            "skills": len(skills), "lessons": len(ids), "mcp_tools": len(known), "recipes_earlier_uefn": sum(1 for v in rec.values() if v.get("status") == "proven"),
             "version": open(os.path.join(ROOT, "project-template/Claude/KIT-VERSION"), encoding="utf-8").read().strip()}
 
 

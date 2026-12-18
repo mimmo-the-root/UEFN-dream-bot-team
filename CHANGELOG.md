@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.75 — Proven only counts on the UEFN it was proven on
+
+- [fix] **"Proven" now means proven on the UEFN that is open (MCP-1C).** The ledger of calls does not keep the UEFN build (rows have date, tool and arguments; 4096 of 6577 have no date), so the 599 recipes marked proven (mostly on 43.00) cannot be called proven on 6.0.0. The Editor tools page, its top card and the recipe line now have five states: *proven on this UEFN*, *proven on an earlier UEFN, replay here*, answered, not tried, to replay. Today: 0 proven on this UEFN, 543 recipes and 424 tools proven on an earlier one. A row counts as proven here only if it carries the current build in a `uefn` field and the same call form worked (`recipes_status.py`, new `current_uefn()`). Nothing was written to the registry or `recipes.json`: only counts and wording change; the weekly history line keeps counting proven on any build.
+- [fix] **The kit's numbers say the same.** `kit-stats.json` has `recipes_earlier_uefn` instead of `recipes_proven` (the README badge, the console chip and both servers follow); the README table no longer says "Proven on a live editor". Manual: The console, The MCP engine. Test: `tests/test_proven_here.py`.
+
 ## v1.124.74 — The recipes follow the gateway's tool names
 
 - [fix] **The recipes are hooked to the gateway's tools (MCP-1B).** New `recipes_map.py` (reads and compares only; no tool is run, none that writes is called). For each of the 601 tool recipes it finds the tool in the saved map by toolset and tool name (same name, same module with the full `Module.Class` toolset, the shipped 43.00 names table, or the same tool name elsewhere when exactly one candidate takes every argument the recipe sends), reads the server's accessMode, and compares the argument names with the schema that `describe_tools` returns for the tools the recipes use (568 schemas, not the 1676 tools). Measured on the live gateway: 127 unchanged, 419 renamed, 11 arguments changed, 27 tool gone, 17 ambiguous; 199 of the 557 recipes whose tool was found use a tool the server marks write or execute (12 where name and server disagree).

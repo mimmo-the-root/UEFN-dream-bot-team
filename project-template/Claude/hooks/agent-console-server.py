@@ -560,7 +560,7 @@ def _kit_numbers():
     try:
         with open(os.path.join(os.path.dirname(ROOT), "community", "kit-stats.json"), encoding="utf-8") as f:
             k = json.load(f)
-        out.update({"agents": k.get("agents"), "skills": k.get("skills"), "lessons": k.get("lessons"), "recipes": k.get("recipes_proven"),
+        out.update({"agents": k.get("agents"), "skills": k.get("skills"), "lessons": k.get("lessons"), "recipes": k.get("recipes_earlier_uefn"),
                     "mcp_tools": k.get("mcp_tools"), "version": k.get("version")})
     except (OSError, ValueError, AttributeError):
         pass

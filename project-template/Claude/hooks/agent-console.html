@@ -503,7 +503,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
       <div class="kchips" id="kitChips" hidden>
         <span class="kchip" id="kcSkills" hidden><i>skills</i><b>0</b></span>
         <span class="kchip" id="kcLessons" hidden><i>genre lessons</i><b>0</b></span>
-        <span class="kchip" id="kcRecipes" hidden><i>proven recipes</i><b>0</b></span>
+        <span class="kchip" id="kcRecipes" hidden><i>recipes, proven on an earlier UEFN</i><b>0</b></span>
         <span class="kchip" id="kcBrain" hidden title=""><i><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><path d="M5.2 3.2a2.4 2.4 0 0 0-2.3 2.9A2.5 2.5 0 0 0 3.6 11a2.3 2.3 0 0 0 4.4.6V4.2A2.4 2.4 0 0 0 5.2 3.2zM10.8 3.2A2.4 2.4 0 0 0 8 4.2v7.4a2.3 2.3 0 0 0 4.4-.6 2.5 2.5 0 0 0 .7-4.9 2.4 2.4 0 0 0-2.3-2.9z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>second brain</i><b>off</b></span>
       </div></div>
       <div class="legend-rows">
@@ -642,7 +642,7 @@ if(id&&localStorage.getItem("dbt.project")!==id){["kitTab","docsTab","dbt.view",
 // heading exactly. This is the single source of truth for the "v1.56" badge next to the title —
 // its whole point is letting a glance at the page settle "is this tab actually running the file
 // I just replaced," so it's only useful if it's never allowed to fall out of sync.
-const KIT_VERSION = "v1.124.74";
+const KIT_VERSION = "v1.124.75";
 {
   const el = document.getElementById("kitVersion"); // already in the DOM — this script runs after it, at the end of <body>
   if (el) el.textContent = KIT_VERSION;

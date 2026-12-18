@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.74
-updated: kit-1.124.74
+created: kit-1.124.75
+updated: kit-1.124.75
 sources: [docs/manual/mcp-engine.md]
 type: kit
 status: current
@@ -101,7 +101,9 @@ Three more suites repeat things to find what a single call hides: `soak` repeats
 
 ## How sure is a recipe?
 
-Each recipe in `recipes.json` has one of three states. **Not verified** means nobody has called it. **Tool answered** (`tool-ok`) means the tool replied once, but that exact call has not been repeated while working. **Proven** means that exact kind of call (same tool, same argument names, same on/off switches; the text and numbers do not matter) worked while someone was really working. Only calls made during real work count (the hook marks them `work`). Calls made by exploring in the lab or by the long batteries never count as proof.
+Each recipe in `recipes.json` has one of three states in the file (the console adds the build of UEFN on top, below). **Not verified** means nobody has called it. **Tool answered** (`tool-ok`) means the tool replied once, but that exact call has not been repeated while working. **Proven** means that exact kind of call (same tool, same argument names, same on/off switches; the text and numbers do not matter) worked while someone was really working. Only calls made during real work count (the hook marks them `work`). Calls made by exploring in the lab or by the long batteries never count as proof.
+
+**Proven on which UEFN?** A proof is only worth what it was proven on. The console shows *proven on this UEFN* only when a call of the same form worked on the build that is open now, and *proven on an earlier UEFN, replay here* for the rest. The ledger of calls did not keep the UEFN build until now (its rows carry date, tool and arguments, and about two thirds of them no date), so every proof made so far counts as earlier, including the recipes that were proven on 43.00. The statuses written in `recipes.json` do not change: only the counts and the words do. Once each real-work row carries the UEFN build (`uefn` field, read from the saved map), the first successful replay on 6.0.0 moves a recipe to *proven on this UEFN*.
 
 You do not have to do anything. Every call your agents make to UEFN during real work is noted by a small hook (`Claude/hooks/mcp_work_log.py`) in `Claude/logs/explore-ledger.jsonl`, on your computer only, and the proof builds up by itself. The proof is also kept in your profile (`~/.claude/mcp-evidence.json`, only the names of the argument fields), so deleting a project from the disk does not lose it. To see where you stand, run `python Claude/hooks/recipes_status.py --report`: it only reads and prints, it writes nothing. The Knowledge tab shows the same count in the UEFN MCP tools card: four rings with the percentage of recipes (proven, tool answered, not verified, failed), one bar per area to see where proof is missing, and a small line with the proven recipes of the last weeks.
 
@@ -180,4 +182,4 @@ Read, write and execute come from the server's `accessMode`; the tool's name is 
 `python Claude/hooks/recipes_map.py --report` checks every recipe against the saved map without running anything: is its tool there (toolset name plus tool name), what accessMode does the server declare for it, and are the argument names the recipe sends still the tool's (the schemas come from `describe_tools`, only for the tools the recipes use). A recipe whose tool only changed toolset name is *renamed*; one whose arguments changed, whose tool is gone or whose match is not unique is listed in `Claude/logs/recipes-to-replay.md` and counts as to replay on the Editor tools page. `--apply` first copies the recipes and the registry of proven calls into `Claude/logs/recipes-backup-<time>/`, then gives the renamed recipes their new name. It never edits the registry and never marks a recipe proven: only a successful call in real work does that. If any schema could not be read, nothing is written.
 
 ## Sources
-- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.74. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.75. Rebuilt on every kit release: do not edit this page, edit the manual.
