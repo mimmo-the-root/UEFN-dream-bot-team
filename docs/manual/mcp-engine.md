@@ -166,3 +166,6 @@ The kit does not only map the tools; it tries them. The first full map of the li
 ## The gateway form (MCP-1A)
 
 Some UEFN builds show only four tools (`call_tool`, `describe_tools`, `describe_toolsets`, `list_toolsets`) and keep the real tools in toolsets: measured 109 toolsets and 1676 tools. The map reads them with `list_toolsets` and `describe_toolsets` (plural, a list of names, 12 per request) and saves each tool with its toolset name and tool name apart, because `call_tool` takes `toolset_name` and `tool_name` separately and answers "not found" for a name prefixed by its toolset. Only reads are made.
+
+Read, write and execute come from the server's `accessMode`; the tool's name is used only when the server gives none. If the name and the server disagree, the tool counts as writing and the kit never calls it. `python Claude/hooks/mcp_map.py --contrasts` lists those tools (toolset, tool, what the name says, what the server says) in `Claude/logs/mcp-access-contrasts.md`. The Editor tools page shows read, write and execute separately.
+

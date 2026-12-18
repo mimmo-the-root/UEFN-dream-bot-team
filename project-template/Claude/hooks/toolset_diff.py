@@ -60,8 +60,25 @@ def first_sentence(text):
     return (m.group(1) if m else t2)[:140].replace("\u2024", ".")
 
 
-def entry(name, desc):
-    return {"h": hashlib.sha1(desc.encode("utf-8")).hexdigest()[:10], "d": first_sentence(desc), "a": access(name)}
+def classify(name, mode):
+    """MCP-1A2: the server's accessMode (read / write / execute) is the truth; the name only fills in when the server gives none.
+    A contrast between the two (the name says read and the server does not, or the name says write and the server says read)
+    is resolved toward writing: never callable by the kit. Returns (access, contrast)."""
+    by_name = access(name)
+    if mode not in ("read", "write", "execute"):
+        return by_name, False
+    contrast = by_name in ("read", "write") and (by_name == "read") != (mode == "read")
+    return ("write" if contrast and mode == "read" else mode), contrast
+
+
+def entry(name, desc, mode=None):
+    a, contrast = classify(name, mode)
+    e = {"h": hashlib.sha1(desc.encode("utf-8")).hexdigest()[:10], "d": first_sentence(desc), "a": a}
+    if mode in ("read", "write", "execute"):
+        e["m"] = mode
+        if contrast:
+            e["c"] = 1
+    return e
 
 
 def today():
@@ -151,10 +168,10 @@ def write_map(d, tools, version, known):
     used = [k for k in tools if is_known(k, known)]
     L = ["# UEFN MCP map", "", "Private to this computer (the descriptions are Epic's text). Made %s%s by /mcp-snapshot." % (time.strftime("%Y-%m-%d"), (", UEFN " + version) if version else ""), "",
          "%d toolsets, %d tools. The kit documents and uses %d of them (%.1f%%): marked [kit] below." % (len(sets), len(tools), len(used), 100.0 * len(used) / max(1, len(tools))), "",
-         "| Toolset | Tools | Read | Write | Not sure | Kit uses |", "|---|---|---|---|---|---|"]
+         "| Toolset | Tools | Read | Write | Execute | Not sure | Kit uses |", "|---|---|---|---|---|---|---|"]
     for s, ks in sorted(sets.items()):
         c = lambda a: sum(1 for k in ks if tools[k]["a"] == a)
-        L.append("| %s | %d | %d | %d | %d | %d |" % (s, len(ks), c("read"), c("write"), c("?"), sum(1 for k in ks if is_known(k, known))))
+        L.append("| %s | %d | %d | %d | %d | %d | %d |" % (s, len(ks), c("read"), c("write"), c("execute"), c("?"), sum(1 for k in ks if is_known(k, known))))
     for s, ks in sorted(sets.items()):
         L += ["", "## " + s, ""]
         for k in ks:
@@ -185,9 +202,9 @@ def write_news(d, res, now, version):
     json.dump(nj, open(os.path.join(d, "news.json"), "w", encoding="utf-8"))
 
 
-def apply_map(raw, d, version="", save=True, server="", schemas=None):
+def apply_map(raw, d, version="", save=True, server="", schemas=None, modes=None):
     """Compare a {tool: description} catalog with the saved map, save it when new or changed. Returns (result, exit code)."""
-    now = {k: entry(k, v) for k, v in raw.items()}
+    now = {k: entry(k, v, (modes or {}).get(k)) for k, v in raw.items()}
     for k, sch in (schemas or {}).items():   # the signature (arguments) of each tool: a rename with the same signature is the same tool
         if k in now and sch:
             now[k]["sg"] = hashlib.sha1(json.dumps(sch, sort_keys=True).encode("utf-8")).hexdigest()[:10]

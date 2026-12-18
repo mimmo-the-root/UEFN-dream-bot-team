@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.71
-updated: kit-1.124.71
+created: kit-1.124.72
+updated: kit-1.124.72
 sources: [docs/manual/mcp-engine.md]
 type: kit
 status: current
@@ -169,5 +169,11 @@ The kit does not only map the tools; it tries them. The first full map of the li
 - **Recipes repair themselves.** When a tool changes an argument name, the repair tool maps the old recipe to the new name, queues one live re-check, and marks a recipe that cannot be saved as not working so it is never sent again. On real recipes this has not run yet: not measured.
 - **Not yet tested.** The 411 write tools (they need a scratch level and test assets) and the 253 tools that need real arguments. The 38 dangerous tools stay untouched. The list with the reason for each is in `docs/R17-REPORT.md` and `docs/MCP-OPEN-TESTS.md`.
 
+## The gateway form (MCP-1A)
+
+Some UEFN builds show only four tools (`call_tool`, `describe_tools`, `describe_toolsets`, `list_toolsets`) and keep the real tools in toolsets: measured 109 toolsets and 1676 tools. The map reads them with `list_toolsets` and `describe_toolsets` (plural, a list of names, 12 per request) and saves each tool with its toolset name and tool name apart, because `call_tool` takes `toolset_name` and `tool_name` separately and answers "not found" for a name prefixed by its toolset. Only reads are made.
+
+Read, write and execute come from the server's `accessMode`; the tool's name is used only when the server gives none. If the name and the server disagree, the tool counts as writing and the kit never calls it. `python Claude/hooks/mcp_map.py --contrasts` lists those tools (toolset, tool, what the name says, what the server says) in `Claude/logs/mcp-access-contrasts.md`. The Editor tools page shows read, write and execute separately.
+
 ## Sources
-- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.71. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.72. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.72 — The server's accessMode decides read, write and execute
+
+- [fix] **The map takes read, write and execute from the server (MCP-1A2).** Each tool keeps the `accessMode` the server declares (`m`); the name only fills in when the server gives none. When the two disagree (name says read, server says write or execute; or name says write, server says read) the tool counts as writing and the kit never calls it. Measured on the live gateway: 671 read, 902 write, 103 execute declared; 42 contrasts (39 named like a read but declared write or execute, for example `CheckIn`, 3 named like a write but declared read, for example `LoadAsset`), so the kit treats 668 as read, 905 as write and 103 as execute. The 248 tools whose name the kit did not recognise are classified by the server and no longer shown as "?".
+- [fix] **The Editor tools page counts read, write and execute apart** and says how many tools are counted as write because name and server disagree. `mcp_map.py --contrasts` writes the list (toolset, tool, name says, server says) to the project's `Claude/logs/mcp-access-contrasts.md`; the MAP.md table has an Execute column.
+- [other] **Test** `tests/test_mcp_access.py` (classification, contrasts, counts, never callable). The `Notes to write` line of 1.124.71 in whats-new.json is rebuilt from the real CHANGELOG.
+
 ## v1.124.71 — The kit reads the gateway's 109 toolsets
 
 - [fix] **The kit's map now reads the gateway's real tools (MCP-1A).** The UEFN gateway lists only 4 tools (`call_tool`, `describe_tools`, `describe_toolsets`, `list_toolsets`) and keeps the real ones in toolsets. `mcp_map.py` now reads them with `list_toolsets` + `describe_toolsets` (the plural form, 12 toolsets per request) when the server has no singular `describe_toolset`; any other server behaves as before. Measured live: 109 toolsets, 1676 tools (before: 4). Each map entry carries `toolset_name` and `tool_name` apart, the form `call_tool` accepts. `mcp_lab.describe` falls back to the plural form, so `mcp_cover.py` sees the same tools. Reads only; the diagnostic line goes to stderr only when the `exchange_log` debug flag is on. Test: `tests/test_mcp_gateway.py` (stub client, no HTTP).

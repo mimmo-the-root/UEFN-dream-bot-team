@@ -316,11 +316,12 @@ def fetch(client, deadline):
                     while key in entries:  # two tools of one toolset can share a short name
                         key += "_"
                     mode_a = (t.get("annotations") or {}).get("accessMode")
-                    ro = True if mode_a == "read" else False if mode_a in ("write", "execute") else None
+                    acc, _contrast = td.classify(n, mode_a)
+                    ro = True if acc == "read" else False if acc in ("write", "execute") else None
                     sch = t.get("inputSchema") if isinstance(t.get("inputSchema"), dict) else None
                     catalog[key] = str(t.get("description", ""))
                     # toolset_name and tool_name travel separately: that is the form call_tool accepts (prefixed names answer "not found")
-                    entries[key] = {"toolset": ts, "toolset_name": ts, "tool_name": n, "name": n, "required": required_of(t), "readonly": ro, "schema": sch}
+                    entries[key] = {"toolset": ts, "toolset_name": ts, "tool_name": n, "name": n, "required": required_of(t), "readonly": ro, "schema": sch, "mode": mode_a}
         _debug("gateway mapped: %d toolsets asked, %d tools" % (len(sets), len(entries)))
         return catalog, entries, "meta", names.get("call_tool")
     if "list_toolsets" in names and "describe_toolset" in names:
@@ -359,7 +360,11 @@ def fetch(client, deadline):
                     key += "_"
             catalog[key] = str(t.get("description", ""))
             entries[key] = {"toolset": ts, "name": td.short(t["name"]), "call": t["name"], "required": required_of(t), "readonly": readonly_of(t),
-                             "schema": t.get("inputSchema") if isinstance(t.get("inputSchema"), dict) else None}
+                             "schema": t.get("inputSchema") if isinstance(t.get("inputSchema"), dict) else None,
+                             "mode": (t.get("annotations") or {}).get("accessMode") if isinstance(t.get("annotations"), dict) else None}
+            _m = entries[key].get("mode")
+            if _m in ("read", "write", "execute"):   # MCP-1A2: the server's accessMode wins; a contrast with the name counts as writing
+                entries[key]["readonly"] = td.classify(entries[key]["name"], _m)[0] == "read" and entries[key]["readonly"] is not False
         mode, meta = "direct", None
     if not catalog:
         raise Odd("no tools found in the replies")
@@ -635,7 +640,7 @@ def now(project=None, url=None, dirpath=None, timeout=15.0, tests=True, budget=1
         except OSError:
             pass
         return {"state": "odd_reply", "message": "The MCP answered in a way this kit does not understand (%s). The saved map stays as it was; run --probe to see the raw replies." % e}, 3
-    res, code = td.apply_map(catalog, d, str(client.server.get("version", "")), True, str(client.server.get("name", "")), {k: e.get("schema") for k, e in entries.items()})
+    res, code = td.apply_map(catalog, d, str(client.server.get("version", "")), True, str(client.server.get("name", "")), {k: e.get("schema") for k, e in entries.items()}, {k: e.get("mode") for k, e in entries.items()})
     res["mode"] = mode
     note = ""
     if tests:
@@ -780,7 +785,9 @@ def summary(dirpath=None):
     used = sum(1 for k in tools if td.is_known(k, known))
     out = {"available": True, "saved": m.get("saved", ""), "uefn_version": m.get("uefn_version", ""), "count": len(tools),
            "toolsets": len({k.split("/")[0] for k in tools if "/" in k}), "kit_uses": used, "kit_uses_pct": round(100.0 * used / max(1, len(tools)), 1),
-           "read": sum(1 for e in tools.values() if e.get("a") == "read"), "write": sum(1 for e in tools.values() if e.get("a") == "write")}
+           "read": sum(1 for e in tools.values() if e.get("a") == "read"), "write": sum(1 for e in tools.values() if e.get("a") == "write"),
+           "execute": sum(1 for e in tools.values() if e.get("a") == "execute"), "unclassified": sum(1 for e in tools.values() if e.get("a") not in ("read", "write", "execute")),
+           "contrasts": sum(1 for e in tools.values() if e.get("c"))}
     try:
         t = json.load(open(os.path.join(d, "tests.json"), encoding="utf-8"))
         r = t.get("results", {})
@@ -922,6 +929,40 @@ def discovery(d, tools):
     return out
 
 
+def contrasts(dirpath=None):
+    """MCP-1A2: tools whose name and the server's accessMode disagree, [(toolset, tool, name_says, server_says, kit_treats_as)]. Reads the saved map only."""
+    d = dirpath or td.default_dir()
+    try:
+        tools = json.load(open(os.path.join(d, "latest.json"), encoding="utf-8"))["tools"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    rows = []
+    for k in sorted(tools):
+        e = tools[k]
+        if e.get("c"):
+            ts, _, tool = k.partition("/")
+            rows.append((ts, tool.split("#")[0], td.access(tool), e.get("m", ""), e.get("a", "")))
+    return rows
+
+
+def write_contrasts(project=None, dirpath=None):
+    """Write the list to <project>/Claude/logs/mcp-access-contrasts.md (the project's logs folder, never the UEFN project). Returns (path, count)."""
+    rows = contrasts(dirpath)
+    try:
+        import kit_config
+        base = kit_config.project_dir(project)
+    except Exception:  # noqa
+        base = project or os.getcwd()
+    path = os.path.join(base, "Claude", "logs", "mcp-access-contrasts.md")
+    L = ["# MCP tools whose name and the server's accessMode disagree", "",
+         "The server's accessMode is the truth; where it disagrees with the name, the tool counts as writing and the kit never calls it. %d contrasts." % len(rows), "",
+         "| Toolset | Tool | Name says | Server says | Kit treats as |", "|---|---|---|---|---|"]
+    L += ["| %s | %s | %s | %s | %s |" % r for r in rows]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "w", encoding="utf-8", newline="\n").write("\n".join(L) + "\n")
+    return path, len(rows)
+
+
 def lab_known():
     """What the lab learned about each tool (mcp-known-tools.json, built by tools/build_known_tools.py). {} if absent."""
     try:
@@ -993,6 +1034,7 @@ def main():
     ap.add_argument("--find", nargs="+", metavar="WORD")
     ap.add_argument("--probe", metavar="FILE")
     ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--contrasts", action="store_true")
     ap.add_argument("--no-tests", action="store_true")
     ap.add_argument("--deep", action="store_true")
     ap.add_argument("--heavy", action="store_true")
@@ -1004,6 +1046,10 @@ def main():
     a = ap.parse_args()
     if a.summary:
         print(json.dumps(summary(a.dir), ensure_ascii=True))
+        return 0
+    if a.contrasts:
+        p, n = write_contrasts(a.project, a.dir)
+        print(json.dumps({"contrasts": n, "file": p}, ensure_ascii=True))
         return 0
     if a.find:
         return find(a.find, a.dir)
