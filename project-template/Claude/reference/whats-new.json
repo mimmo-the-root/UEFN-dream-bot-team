@@ -1,6 +1,17 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.81": {
+   "title": "The keeper finds free text models by itself",
+   "features": 2,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "[new] **The keeper finds free text models by itself (KEEPER-5).** Once a day, and at start when no model works",
+    "[new] **Models page: a discovery line.** \"Discovering free models: X of Y checked, Z working\", with \"Add a pro",
+    "The Kilo catalog model is `recursive/flint-v1.1:free`"
+   ]
+  },
   "1.124.80": {
    "title": "The keeper calls models found by the sweep at their provider's address",
    "features": 0,

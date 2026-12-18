@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.81 — The keeper finds free text models by itself
+
+- [new] **The keeper finds free text models by itself (KEEPER-5).** Once a day, and at start when no model works, the keeper loop reads the model list of every usable provider (Kilo needs no key; the others once their key is ready; a provider whose key is added later is read on the next round; a list that fails is asked again after an hour). It only reads the list: no model is called, so the cap of 100 a day and the 2 minutes per provider are unchanged. A model is registered as "never tested" only when it is free (price zero in the listing, the `:free` suffix, or the catalog's `free_patterns`; never paid) AND the listing itself says it answers with text only (`architecture.output_modalities` is exactly `["text"]`, or the older `modality` "...->text"). A listing without that field is not guessed from the name: no registration. The normal order then tries the new models first.
+- [new] **Models page: a discovery line.** "Discovering free models: X of Y checked, Z working", with "Add a provider key to find more" when no provider key is ready. New `discovery` block in `GET /model-keeper`.
+- [fix] **The Kilo catalog model is `recursive/flint-v1.1:free`.** The old `qwen/qwen3-coder:free` answered 404 on Kilo, so a new installation without keys saw zero working models. Tests: `tests/test_keeper_discovery.py` (a clean profile simulated inside the kit: no keys, no health data, a fake Kilo list).
+
 ## v1.124.80 — The keeper calls models found by the sweep at their provider's address
 
 - [fix] **The keeper no longer marks a working model as failing because it is not in the catalog.** A model found by the sweep (only 15 models are in the catalog, 2307 in the health table) was called with no address, answered "no base_url" and was stored as a failure. It is now called at its provider's address (base URL, key rule and free/paid patterns of the provider's catalog entry). Test: `tests/test_keeper_candidates.py`.

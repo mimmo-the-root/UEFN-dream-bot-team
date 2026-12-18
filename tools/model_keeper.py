@@ -682,8 +682,135 @@ def loop_running(lab, now=None):
         return False
 
 
+# ---- KEEPER-5: free-model discovery. Reads provider model LISTS (never a model call), registers new free text models as untested ----
+DISCOVERY_EVERY_S = 24 * 3600
+DISCOVERY_RETRY_S = 3600
+MAX_REGISTER_PER_PROVIDER = 200
+
+
+def _listing_row(item):
+    """{"price": "free"|None, "paid": bool} from one listing item, the same rule as model_sweep.fetch_models."""
+    pricing = item.get("pricing") if isinstance(item.get("pricing"), dict) else {}
+    keys = [k for k in ("prompt", "completion") if k in pricing]
+    zeros = ("0", "0.0", "0.00", "0.000000")
+    zero = bool(keys) and all(str(pricing[k]).strip() in zeros for k in keys)
+    nonzero = any(str(pricing[k]).strip() not in zeros for k in keys)
+    return {"price": "free" if zero else None, "paid": bool(item.get("isFree") is False and (nonzero or not keys)) or nonzero}
+
+
+def listing_is_text(item):
+    """True only when the listing itself says the model answers with text and nothing else: architecture.output_modalities == ["text"]
+    (or the older architecture.modality "...->text"). No such field: not text-proven, so False (never guessed from the name)."""
+    arch = item.get("architecture") if isinstance(item, dict) and isinstance(item.get("architecture"), dict) else {}
+    out = arch.get("output_modalities")
+    if isinstance(out, list) and out:
+        return [str(x).lower() for x in out] == ["text"]
+    modality = arch.get("modality")
+    if isinstance(modality, str) and "->" in modality:
+        return modality.split("->")[-1].strip().lower() == "text"
+    return False
+
+
+def discover_provider(provider, entry, items, store, now):
+    """Register the free text models of one listing as untested. Returns (listed, free_text, registered). Doubt means not registered."""
+    listed = free_text = registered = 0
+    for item in items or []:
+        if not isinstance(item, dict) or not item.get("id"):
+            continue
+        listed += 1
+        model = str(item["id"])
+        row = _listing_row(item)
+        if not listing_is_text(item) or row["paid"] or mc.price_class(provider, model, entry, row)[0] != "free":
+            continue
+        meta = dict(entry, price="free") if row["price"] == "free" else entry
+        if not is_free(provider, model, meta)[0]:
+            continue
+        free_text += 1
+        key = mh.key_of(provider, model)
+        if key in store or registered >= MAX_REGISTER_PER_PROVIDER:
+            continue
+        record = mh.ensure(store, provider, model)
+        record["discovered"] = True
+        record["discovered_at"] = now
+        registered += 1
+    return listed, free_text, registered
+
+
+def discover(lab, paths=None, entries=None, providers=None, keys=None, now=None, list_fn=None, startup=False, log=None):
+    """Once a day per usable provider (no key needed, or a key that is present), and at start when no model works. A provider whose key
+    was added since is read on the next round (it has no entry yet). Only the list is read; no model is called, so the cap is untouched."""
+    now = time.time() if now is None else float(now)
+    paths = _paths(lab, paths)
+    entries = entries if entries is not None else catalog_entries(paths["catalog"])
+    state = load_state(paths["state"])
+    done = state.setdefault("discovery", {})
+    store = mh.load(paths["health"])
+    nothing_works = not any(r.get("state") == "working" for r in store.values() if isinstance(r, dict))
+    by_provider = {}
+    for row in entries:
+        by_provider.setdefault(row["provider"], row["entry"])
+    out = {}
+    for provider, entry in by_provider.items():
+        if provider.lower() in PAID_PROVIDERS or not (entry.get("base_url") or entry.get("models_url")):
+            continue
+        if not key_status(provider, entry, providers, keys)["ok"]:
+            continue
+        seen = done.get(provider)
+        due_at = _num((seen or {}).get("retry_at"), 0) or (_num((seen or {}).get("last"), 0) + DISCOVERY_EVERY_S)
+        if seen is not None and now < due_at and not (startup and nothing_works and not seen.get("registered")):
+            continue
+        try:
+            if list_fn is not None:
+                items = list_fn(provider, entry)
+            else:
+                import model_sweep as ms   # imported here: model_sweep imports this module
+                items = ms.raw_listing(entry)
+        except Exception as exc:   # a list that fails (403, offline) is tried again in an hour
+            done[provider] = {"last": now, "retry_at": now + DISCOVERY_RETRY_S, "error": type(exc).__name__, "listed": 0, "free_text": 0, "registered": 0}
+            if log:
+                log("keeper: model list of %s not read (%s)" % (provider, type(exc).__name__))
+            continue
+        listed, free_text, registered = discover_provider(provider, entry, items if isinstance(items, list) else [], store, now)
+        done[provider] = {"last": now, "listed": listed, "free_text": free_text, "registered": registered}
+        out[provider] = done[provider]
+        if log:
+            log("keeper: %s lists %d models, %d free text, %d new" % (provider, listed, free_text, registered))
+    if out:
+        mh.save(paths["health"], store)
+    save_state(paths["state"], state)
+    return out
+
+
+def discovery_view(lab, now=None):
+    """The status line of the Models page: how many discovered free models were checked and how many work."""
+    paths = _paths(lab)
+    store = mh.load(paths["health"])
+    found = [r for r in store.values() if isinstance(r, dict) and r.get("discovered")]
+    checked = sum(1 for r in found if int(r.get("tests_count") or 0) > 0)
+    working = sum(1 for r in found if r.get("state") == "working")
+    state = load_state(paths["state"])
+    read_any = bool(state.get("discovery"))
+    add_key = True
+    try:
+        providers, keys = mh.router_table(), mh.router_keys()
+        for row in catalog_entries(paths["catalog"]):
+            info = key_status(row["provider"], row["entry"], providers, keys)
+            if info["ok"] and not info["keyless"] and row["provider"].lower() not in PAID_PROVIDERS:
+                add_key = False
+                break
+    except Exception:
+        pass
+    if not read_any:
+        text = "Discovering free models: waiting for the first list"
+    else:
+        text = "Discovering free models: %d of %d checked, %d working" % (checked, len(found), working)
+    if add_key:
+        text += ". Add a provider key to find more"
+    return {"text": text, "checked": checked, "total": len(found), "working": working, "add_key": add_key}
+
+
 def loop(lab, interval_min=None, max_cycles=None, cap=None, caller=None, sleep=time.sleep, clock=time.time,
-         router=None, log=print, slice_s=5.0, paths=None):
+         router=None, log=print, slice_s=5.0, paths=None, list_fn=None):
     """The keeper by itself. Every interval_min minutes one run_once(standalone): nothing else (no package, no pipeline, no work).
     Returns an exit code: 0 stopped, 3 another keeper of this project is running. The router mode never stops it: only free models are called."""
     lab = _lab_dir(lab)
@@ -710,6 +837,10 @@ def loop(lab, interval_min=None, max_cycles=None, cap=None, caller=None, sleep=t
             except Exception:
                 pass
             entries = catalog_entries(_paths(lab, paths)["catalog"])
+            try:   # KEEPER-5: new free text models from the provider lists (once a day, at start if nothing works, when a key is new)
+                discover(lab, paths, entries, providers, keys, now, list_fn=list_fn, startup=(cycles == 0), log=log)
+            except Exception as exc:
+                log("keeper: model discovery failed (%s)" % type(exc).__name__)
             try:
                 run_once(lab=lab, paths=paths, settings=settings, catalog=entries,
                          caller=caller or http_caller(entries, providers=providers, keys=keys),
@@ -748,7 +879,8 @@ def view(lab, now=None):
     text = "Keeper %s: last run %s, next %s, calls today %d of %d" % (
         "running" if running else ("off" if (stopped or not cfg["enabled"]) else "on, not running yet"), fmt(last), fmt(nxt) if nxt else "-", calls, MAX_DAILY_CALLS)
     return {"enabled": cfg["enabled"] and not stopped, "stopped": stopped, "running": running, "last_run": last or None, "next_run": nxt,
-            "calls_today": calls, "cap": MAX_DAILY_CALLS, "interval_min": cfg["interval_min"], "router_mode": router_mode(), "text": text}
+            "calls_today": calls, "cap": MAX_DAILY_CALLS, "interval_min": cfg["interval_min"], "router_mode": router_mode(), "text": text,
+            "discovery": discovery_view(lab, now)}
 
 
 def status(lab=None, paths=None, settings=None, now=None):

@@ -54,7 +54,7 @@
     "free_rule": "No key needed; only :free ids are free and prompts may be logged.",
     "free_patterns": ["qwen3-coder.*:free", "kimi.*:free", "deepseek.*:free", "glm.*:free", "gpt-oss-120b:free", ":free$"],
     "paid_patterns": [],
-    "models": ["qwen/qwen3-coder:free"]
+    "models": ["recursive/flint-v1.1:free"]
   },
   "llm7": {
     "base_url": "https://api.llm7.io/v1",

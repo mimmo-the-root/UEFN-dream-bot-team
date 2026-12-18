@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.80
-updated: kit-1.124.80
+created: kit-1.124.81
+updated: kit-1.124.81
 sources: [docs/manual/free-models.md]
 type: kit
 status: current
@@ -69,6 +69,8 @@ The **Keeper** switch at the top of *Providers and keys* turns the model keeper 
 What it will never do: call a paid provider or a model that is not free (`is_free` and the paid-provider list decide before any request), make more than 100 calls a day (the number is in the code; the command can only lower it), call the same provider twice within 2 minutes, or keep calling a provider that has stopped answering. It does not wait for your agents to be idle. It runs in every router mode (paid, mixed, free), because it only ever calls free models, and it ignores `Claude/STOP`, which belongs to the pipeline: only `Claude/KEEPER-STOP` stops it (the switch creates and removes that file). On start it also clears the entries of `lockout.json` and `pauses.json` whose time has already passed. One keeper at a time runs for a project (a lock file in `Claude/logs`).
 
 The keeper is **on by default** (1.124.79): a project without the setting counts as on, and only an explicit `false` (the switch off) or `Claude/KEEPER-STOP` stops it. The switch is saved as `model_keeper.enabled` in `Claude/config/kit-settings.json`. At every session start `ensure-keeper.ps1` starts the loop. It finds the script in `~/.claude/kit-template/tools`, where `update-my-profile.cmd` puts `model_keeper.py` and the modules it needs; `model_keeper.script` is only for a custom location.
+
+**It finds free models by itself** (1.124.81): once a day, and at start when nothing works, the keeper reads each usable provider's model list (Kilo needs no key; the others once their key is in `keys.env`, and a key you add is picked up on the next round). It reads the list only, never calls a model for this, and keeps the cap of 100 calls a day. A model is added as "never tested" only if it is free (price zero, a `:free` name, or a free rule in the catalog) and the list says it answers in text only. If a list does not say what a model produces, the model is left out. The Models page shows "Discovering free models: X of Y checked, Z working", and "Add a provider key to find more" when you have no key yet.
 
 **Which model it tries next** (1.124.79): first the ones never tested, then working ones to refresh (oldest first), then failed ones. A model found by the sweep is called at its provider's address like any catalog model. A failed model waits 1 hour, doubled at each failure in a row, up to 24 hours. A model that answers "not found" (404 or 410) three times in a row is set aside until the sweep lists it again. **Free or paid** is worked out each time from the catalog and the provider's own listing, never from a saved flag; a model with no price information is unknown and is not called.
 
@@ -146,4 +148,4 @@ A small link **"history"** next to the **learned** chip on the Models page opens
 | In Plan, then free, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Plan only or Free only |
 
 ## Sources
-- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.80. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.81. Rebuilt on every kit release: do not edit this page, edit the manual.
