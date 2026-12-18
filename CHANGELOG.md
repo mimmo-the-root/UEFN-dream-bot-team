@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.76 — Every proof says which UEFN it was made on
+
+- [fix] **Every row of the work log says which UEFN it was made on (MCP-1D).** `mcp_work_log.py` (PostToolUse and PostToolUseFailure) adds `"uefn"`, the build of the saved map (e.g. `6.0.0-61568780`), to each row of `explore-ledger.jsonl`; `null` when there is no map, and an error reading it never stops the call. With it, the *proven on this UEFN* count of 1.124.75 can move: the first successful call of a recipe's exact form on the open build makes that recipe proven here; rows written before this version stay *earlier*.
+- [fix] **One spelling of the stats key.** Checked README badge, `docs/kit-stats.json`, the console copy, both console servers, the builder and the tests: all use `recipes_earlier_uefn`, none the old `recipes_proven`. A test now keeps them equal. Test: `tests/test_work_log_uefn.py`.
+
 ## v1.124.75 — Proven only counts on the UEFN it was proven on
 
 - [fix] **"Proven" now means proven on the UEFN that is open (MCP-1C).** The ledger of calls does not keep the UEFN build (rows have date, tool and arguments; 4096 of 6577 have no date), so the 599 recipes marked proven (mostly on 43.00) cannot be called proven on 6.0.0. The Editor tools page, its top card and the recipe line now have five states: *proven on this UEFN*, *proven on an earlier UEFN, replay here*, answered, not tried, to replay. Today: 0 proven on this UEFN, 543 recipes and 424 tools proven on an earlier one. A row counts as proven here only if it carries the current build in a `uefn` field and the same call form worked (`recipes_status.py`, new `current_uefn()`). Nothing was written to the registry or `recipes.json`: only counts and wording change; the weekly history line keeps counting proven on any build.

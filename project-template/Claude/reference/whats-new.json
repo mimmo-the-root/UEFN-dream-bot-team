@@ -1,6 +1,16 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.76": {
+   "title": "Every proof says which UEFN it was made on",
+   "features": 0,
+   "fixes": 2,
+   "other": 0,
+   "headlines": [
+    "Every row of the work log says which UEFN it was made on (MCP-1D)",
+    "One spelling of the stats key"
+   ]
+  },
   "1.124.75": {
    "title": "Proven only counts on the UEFN it was proven on",
    "features": 0,

@@ -45,6 +45,16 @@ def replay_on(logs):
         return False
 
 
+def uefn_build():
+    """The UEFN build of the saved map (e.g. "6.0.0-61568780"), written on every row so a proof says which UEFN it was made on. None without a map; never raises."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import recipes_status as _rs
+        return _rs.current_uefn() or None
+    except Exception:
+        return None
+
+
 def row_from_payload(p):
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -67,6 +77,7 @@ def row_from_payload(p):
            "src": "work", "caller": caller_of(p), "chars": len(text), "peek": text[:200]}
     if bad:
         rec["why"] = text[:200]
+    rec["uefn"] = uefn_build()
     return rec
 
 
