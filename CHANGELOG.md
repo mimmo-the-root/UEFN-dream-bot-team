@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.89 — The release step cannot mark a tool proven from ordinary work
+
+- [fix] **The release step cannot mark a tool proven from ordinary work.** `tools/collect_mcp_evidence.py` (step 1b4 of `publish.ps1`) used to turn a recipe proven for everybody after one ok call noted by the work hook on the maintainer's computer, with no UEFN build checked. It now counts only rows with the UEFN build of the saved map that the guarded wrapper `mcp_lab.py` wrote (a replay or a battery); the wrapper now writes `by` and `uefn` on every row, the profile store is no longer used by the release and the step no longer writes it. Run on a copy with the real ledger: 0 recipes became proven, `recipes.json` byte-identical.
+- [other] **Test.** `test_collect_evidence_strict` (new) and `test_mcp_evidence` (adapted).
+
 ## v1.124.88 — What changed since 1.124.70, in one place
 
 - [feat] **The whole range 1.124.71 to 1.124.88 in one entry (the per-version entries below stay as the detail).**

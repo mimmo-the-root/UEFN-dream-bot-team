@@ -24,7 +24,12 @@ def collect(dry=False, recipes_path=None, extra=()):
         return []
     recipes = json.load(open(path, encoding="utf-8"))
     paths = RS.ledger_paths(extra)
-    merged = RS.merge(recipes, RS.store_evidence(RS.sync(paths)))   # the profile store (kept when a project is deleted) plus the ledgers still on disk
+    # A recipe becomes "proven" for everybody only on a proof made on the UEFN build the kit maps now (the build of the saved map) AND written by the guarded
+    # wrapper mcp_lab.py (a replay or a battery run on purpose). The rows the work hook notes from ordinary calls and the profile store (no build in it) never count:
+    # a call made while working is not a validation. Without a saved map nothing is proven.
+    cur = RS.current_uefn()
+    merged = RS.merge(recipes, RS.all_evidence(paths, cur, "mcp_lab") if cur else {})
+    print("collect_mcp_evidence: counting only rows of UEFN build %r written by mcp_lab.py" % (cur or "none"))
     try:   # what the owner keeps private on the Knowledge page (UEFN MCP tab) never goes out
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
         import skills_lib

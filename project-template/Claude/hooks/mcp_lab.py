@@ -356,6 +356,15 @@ def clip_args(args, limit=400):
     return s if len(s) <= 2000 else s[:2000]
 
 
+def _uefn_build():
+    """The UEFN build of the saved map, written on every row (None without a map; never raises)."""
+    try:
+        import recipes_status as _rs
+        return _rs.current_uefn() or None
+    except Exception:  # noqa
+        return None
+
+
 def _src():
     """Where a row comes from: LAB_SRC if set (battery, replay), else "replay" while Claude/logs/replay.on is fresh (a validation
     replay run by an agent; the marker older than 12 hours is ignored), else "agent"."""
@@ -387,7 +396,7 @@ def call(ts, tool, args=None, peek=600):
         except Exception:  # noqa
             pass
     why = refusal(ts, tool, args)
-    rec = {"t": time.strftime("%H:%M:%S"), "toolset": ts, "tool": tool, "args": clip_args(args)}
+    rec = {"t": time.strftime("%H:%M:%S"), "toolset": ts, "tool": tool, "args": clip_args(args), "by": "mcp_lab", "uefn": _uefn_build()}   # by + uefn: the release counts a proof only from this wrapper and only on the UEFN it was made on
     src = _src()
     if src != "agent":
         rec["src"] = src  # "battery": made by mcp_cover (coverage, soak, session); these rows are not lessons

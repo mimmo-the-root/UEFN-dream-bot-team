@@ -51,8 +51,9 @@ def parse_args(text):
         return None  # the ledger keeps only the first 400 characters: a cut call cannot be compared
 
 
-def evidence_from_ledger(path, uefn=None):
-    """uefn: when given, only the rows written on that UEFN build count (a row carries "uefn"; older rows carry none, so they never match)."""
+def evidence_from_ledger(path, uefn=None, by=None):
+    """uefn: when given, only the rows written on that UEFN build count (a row carries "uefn"; older rows carry none, so they never match).
+    by: "mcp_lab" = only the rows the guarded wrapper mcp_lab.py wrote (a validation replay or battery, run on purpose), never the rows the work hook notes from ordinary calls."""
     ev = {}  # "toolset/tool" -> {form: [ok_n, fail_n, last_fail]}
     try:
         f = open(path, encoding="utf-8", errors="replace")
@@ -65,7 +66,9 @@ def evidence_from_ledger(path, uefn=None):
             continue
         if uefn is not None and r.get("uefn") != uefn:
             continue
-        if "tool" not in r or r.get("src") not in ("work", "replay") or r.get("r") not in ("ok", "rejected"):  # only real work and the deliberate replay of a recipe (src work / replay, both from mcp_work_log.py) count
+        if by is not None and r.get("by") != by:
+            continue
+        if "tool" not in r or r.get("src") not in (("replay", "battery") if by else ("work", "replay")) or r.get("r") not in ("ok", "rejected"):  # only real work and the deliberate replay of a recipe (src work / replay, both from mcp_work_log.py) count
             continue
         a = parse_args(r.get("args"))
         if a is None:
@@ -541,11 +544,11 @@ def store_evidence(d=None):
     return {tool: {f: [1, 0, ""] for f in forms} for tool, forms in d["proven"].items()}
 
 
-def all_evidence(paths):
+def all_evidence(paths, uefn=None, by=None):
     """The evidence of several ledgers added together (same shape as evidence_from_ledger)."""
     tot = {}
     for p in paths:
-        for tool, forms in evidence_from_ledger(p).items():
+        for tool, forms in evidence_from_ledger(p, uefn, by).items():
             for f, v in forms.items():
                 slot = tot.setdefault(tool, {}).setdefault(f, [0, 0, ""])
                 slot[0] += v[0]
