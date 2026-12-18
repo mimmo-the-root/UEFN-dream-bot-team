@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.90": {
+   "title": "The test run no longer dirties git: telemetry file untracked",
+   "features": 0,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "A test run no longer changes a tracked file"
+   ]
+  },
   "1.124.89": {
    "title": "The release step cannot mark a tool proven from ordinary work",
    "features": 0,

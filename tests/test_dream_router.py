@@ -401,8 +401,8 @@ assert pkg_switches > 0, "Expected some model switches between packages with spr
 print("T-023 Pinning test PASSED: model pinned per package, switches between packages = %d" % pkg_switches)
 
 # Store numbers in plan/telemetry (as task requires)
-import os
-telemetry_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plan", "telemetry")
+import os, tempfile
+telemetry_dir = tempfile.mkdtemp(prefix="t023-telemetry-")   # T-755: a temp folder, so the run never dirties the repo (the file is not tracked any more)
 os.makedirs(telemetry_dir, exist_ok=True)
 telemetry_file = os.path.join(telemetry_dir, "t-023-pinning.json")
 telemetry_data = {

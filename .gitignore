@@ -53,3 +53,6 @@ Claude outputs/*.py
 /.par/
 # (moved) screenshots and browser profile live in local-evidence/ (ignored)
 local-evidence/
+
+# Written by test_dream_router on every run (T-755): never tracked
+plan/telemetry/t-023-pinning.json
