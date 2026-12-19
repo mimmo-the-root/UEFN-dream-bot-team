@@ -26,6 +26,11 @@ def main(argv):
         print(__doc__)
         return 2
     lab = os.path.join(argv[0], "Claude")
+    sys.path.insert(0, os.path.join(ROOT, "hooks"))
+    import uefn_guard   # T-725: the kit acts only on UEFN projects
+    if not uefn_guard.eligible(argv[0]):
+        print("not a UEFN project (no .uefnproject next to or above %s, no KIT-UEFN-PROJECT marker): nothing was changed." % argv[0])
+        return 3
     dry = "--dry" in argv
     stamp = time.strftime("%Y%m%d-%H%M%S")
     done = []

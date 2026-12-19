@@ -2,7 +2,7 @@
 """Restart the Agent Console server of THIS project and say which server came up.
 
 Usage (from the project folder, the one that contains Claude/):  python Claude/hooks/console_restart.py
-It stops whatever listens on the console port (any console server process, PowerShell or Python), starts the full Python
+It stops this project's own console server only (never another program or another project's console, T-725), starts the full Python
 server (the PowerShell one only when Python's server file is missing) and prints one line with the answer of /whoami.
 Exit code 0 = a new server answers, 1 = it does not answer. No other side effect.
 """
@@ -26,26 +26,17 @@ def whoami():
         return None
 
 
-def stop_old():
-    """Stop every console server process: by the command line (the PowerShell server owns the port as PID 4) and by the port."""
-    me = os.getpid()
-    if os.name == "nt":
-        ps = ("Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'agent-console-server' -and $_.ProcessId -ne %d } "
-              "| ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" % me)
-        try:
-            subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], capture_output=True, timeout=30)
-        except Exception:
-            pass
-        try:
-            out = subprocess.run(["netstat", "-ano"], capture_output=True, text=True, timeout=10).stdout
-            for pid in {l.split()[-1] for l in out.splitlines() if (":%d " % PORT) in l and "LISTENING" in l}:
-                if pid.isdigit() and pid not in ("0", "4", str(me)):
-                    subprocess.run(["taskkill", "/F", "/PID", pid], capture_output=True, timeout=10)
-        except Exception:
-            pass
-    else:
-        subprocess.run("lsof -ti tcp:%d -sTCP:LISTEN | xargs -r kill" % PORT, shell=True, timeout=10)
+def stop_old(project=PROJECT, port=PORT):
+    """T-725: stop THIS project's own console server and nothing else (checked by /whoami project, kit id, pid and the command line).
+    A foreign process that holds the port, or another project's console, is never stopped. Returns (pid or None, note)."""
+    try:
+        sys.path.insert(0, HERE)
+        import uefn_guard
+        pid, note = uefn_guard.stop_own_console(project, port)
+    except Exception as e:   # no guard, no kill
+        return None, "console not stopped (%s)" % str(e)[:80]
     time.sleep(0.8)
+    return pid, note
 
 
 def start_new():
@@ -67,7 +58,10 @@ def start_new():
 
 def main():
     before = whoami()
-    stop_old()
+    _pid, note = stop_old()
+    if _pid is None and before is not None:   # something answers on the port and it is not ours: starting a second server would fail
+        print("console NOT restarted: %s" % note)
+        return 1
     kind = start_new()
     if not kind:
         print("console NOT restarted: no server file found in %s" % HERE)

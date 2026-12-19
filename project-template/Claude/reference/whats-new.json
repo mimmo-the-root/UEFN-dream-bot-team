@@ -1,6 +1,17 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.95": {
+   "title": "The kit acts only on UEFN projects and stops only its own console",
+   "features": 0,
+   "fixes": 2,
+   "other": 1,
+   "headlines": [
+    "A folder that only looks like a project is left alone",
+    "The kit stops only the console it started",
+    "Test"
+   ]
+  },
   "1.124.94": {
    "title": "The automatic pipeline starts its own worker, with Claude Code or OpenCode",
    "features": 2,

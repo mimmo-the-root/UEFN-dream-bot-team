@@ -156,7 +156,7 @@ if (Test-Path $consolePath) {
         try {
             # The console server is a PowerShell HttpListener: Windows lists PID 4 (System) as the owner of the port, so the owner
             # of the port cannot be used to find it. Find the server by its command line instead (the .ps1 or the .py of any project).
-            $servers = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'agent-console-server' -and $_.ProcessId -ne $PID })
+            $servers = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'agent-console-server' -and $_.CommandLine -like ("*" + $projectDir + "*") -and $_.ProcessId -ne $PID })   # T-725: only THIS project's console, never another project's
             foreach ($srv in $servers) {
                 Stop-Process -Id $srv.ProcessId -Force -ErrorAction SilentlyContinue
                 if (Get-Process -Id $srv.ProcessId -ErrorAction SilentlyContinue) { & taskkill.exe /F /PID $srv.ProcessId 2>&1 | Out-Null }
@@ -170,13 +170,8 @@ if (Test-Path $consolePath) {
                 $procId = ($line -split '\s+')[-1]
                 if ($procId -match '^\d+$' -and $procId -ne "4" -and $procId -ne "0") {
                     $procName = (Get-Process -Id $procId -ErrorAction SilentlyContinue).ProcessName
-                    if ($procName -match 'powershell|pwsh|python|^py$') {
-                        Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
-                        Write-StartLog ("stopped old server: pid={0} process={1}" -f $procId, $procName)
-                        Start-Sleep -Milliseconds 400
-                    } else {
-                        Write-StartLog ("port $port is held by pid={0} process={1}: NOT stopped (not a console process)" -f $procId, $procName)
-                    }
+                    # T-725: a process that only holds the port is never stopped (it may be foreign); the kit stops only the console it started, found above by its command line
+                    Write-StartLog ("port $port is held by pid={0} process={1}: NOT stopped (not started by this kit)" -f $procId, $procName)
                 }
             }
         } catch { Write-StartLog ("error while stopping the old server: " + $_.Exception.Message) }

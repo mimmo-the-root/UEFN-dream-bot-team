@@ -35,37 +35,13 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANAGED = ("Claude/hooks/", "Claude/reference/", "Claude/SETUP-INSTRUCTIONS.md", "Claude/KIT-VERSION", "Claude/community/", "Claude/community-revoked.json", "Claude/relay/RELAY-README.md", ".claude/commands/kit-update.md", ".claude/commands/kit-doctor.md", ".claude/commands/riavvia-server.md", ".claude/commands/restore-point.md", ".claude/commands/verse-map.md", ".claude/commands/learn-map.md", ".claude/commands/learn-slice.md", ".claude/commands/verse-check.md", ".claude/commands/verse-test.md", ".claude/commands/text-scan.md", ".claude/commands/handoff.md", ".claude/commands/ui-kit-check.md", ".claude/commands/mcp-snapshot.md", ".claude/commands/devlog.md", ".claude/commands/jam-check.md", ".claude/commands/concept-card.md", ".claude/commands/editor-changes.md", ".claude/commands/pieces.md", ".claude/commands/release-run.md")
 
-# v1.124.70: the kit acts only on UEFN projects: a .uefnproject file in the folder or its parent,
-# or the explicit marker written by the kit installer. A foreign folder that merely has Claude/hooks
-# and CLAUDE.md is left byte for byte alone.
-def is_uefn_project(folder):
-    """True when `folder` is a UEFN project root or its Content folder: a .uefnproject
-    file sits in the folder itself or in its parent."""
-    folder = os.path.abspath(folder)
-    for cand in (folder, os.path.dirname(folder)):
-        try:
-            if any(n.endswith(".uefnproject") for n in os.listdir(cand)):
-                return True
-        except OSError:
-            pass
-    return False
+# v1.124.70 / T-725: the kit acts only on UEFN projects (a .uefnproject file in the folder or its parent, or the installer's
+# marker); the rule lives in uefn_guard.py so every writer and the console stop use the same one.
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+from uefn_guard import is_uefn_project, has_marker  # noqa: E402,F401
+from uefn_guard import eligible as eligible_for_sync  # noqa: E402,F401
 
-
-def has_marker(folder):
-    """True when the kit installer wrote the explicit marker in this folder.
-    The marker is NEVER created by a sync: only the installer writes it."""
-    folder = os.path.abspath(folder)
-    for cand in (folder, os.path.join(folder, "Claude")):
-        if os.path.isfile(os.path.join(cand, "KIT-UEFN-PROJECT")):
-            return True
-    return False
-
-
-def eligible_for_sync(folder):
-    """The kit acts only on UEFN projects: a .uefnproject file in the folder or its parent,
-    or the explicit marker written by the kit installer. A foreign folder that merely has
-    Claude/hooks and CLAUDE.md is left byte for byte alone."""
-    return is_uefn_project(folder) or has_marker(folder)
 CREATE_ONLY = ("Claude/docs-template/", "Claude/relay/")   # v1.123.8: the mailbox folders (inbox, running, done, outbox) exist in every updated project, so /relay can start and the Fix button has somewhere to write
 SKIP_PARTS = ("__pycache__",)
 FAILED = []

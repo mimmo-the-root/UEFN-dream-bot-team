@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.95 — The kit acts only on UEFN projects and stops only its own console
+
+- [fix] **A folder that only looks like a project is left alone.** `sync_lab_from_repo` now refuses a folder that has the same `Claude/` layout but no `.uefnproject` file next to or above it and no installer marker. `kit_sync` and the sync use one rule, the new `uefn_guard.py`.
+- [fix] **The kit stops only the console it started.** The console restart and the session start no longer stop "whatever listens on the port" or another project's console: only the server whose /whoami names this project, with its kit id, its process number and the kit console command line.
+- [other] **Test.** `test_uefn_only` (new): a look-alike folder untouched, a real UEFN layout still updated, a foreign listener and another project's console left alive, the own console stopped.
+
 ## v1.124.94 — The automatic pipeline starts its own worker, with Claude Code or OpenCode
 
 - [fix] **The automatic pipeline no longer waits for OpenCode.** The free route used a hard-wired `opencode` command, so on a machine without OpenCode nothing ever started. The watchdog now builds the command from the program it finds: Claude Code headless (`claude -p`, same router and free models as the interactive Cod) or OpenCode when installed.

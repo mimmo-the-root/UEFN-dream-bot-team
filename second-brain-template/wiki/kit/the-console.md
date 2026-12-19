@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.94
-updated: kit-1.124.94
+created: kit-1.124.95
+updated: kit-1.124.95
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
@@ -174,6 +174,8 @@ The automatic pipeline starts a worker program for each waiting package. There a
 
 The kit builds the command from the program it finds, so there is no path to write by hand. A worker that is not installed is never an error of the whole pipeline: it is said once in `logs/watchdog.log` and in the pipeline box ("opencode: not installed, 0 packages affected", "cod: ready"), and only its own packages wait. When neither program is found the box says "No worker program found: install Claude Code or set pipeline.worker". `pipeline.max_parallel` (default 5) limits how many Cod packages run at once.
 
+The kit touches only UEFN projects and only its own console. A folder with the same `Claude/` layout but no `.uefnproject` file (next to or above it) and no installer marker is left untouched by the sync. Restarting the console stops only the server this project started, checked by its project, kit id, process number and command line; a program that merely holds the console port, or the console of another project, is never stopped.
+
 ## Related articles
 - [[your-team|Your team]]
 - [[the-second-brain|The second brain]]
@@ -183,4 +185,4 @@ The kit builds the command from the program it finds, so there is no path to wri
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.94. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.95. Rebuilt on every kit release: do not edit this page, edit the manual.
