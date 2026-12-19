@@ -1660,10 +1660,40 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.headers.get("X-Skills-Action") == "1"
         return False
 
-    def _send_json_status(self, code, obj):
+    def _send_refusal(self, code, obj):
+        # A refusal sent BEFORE the request body is read (403 forbidden origin, 413): read the body off the socket first (capped).
+        # Closing a Windows socket that still holds unread request bytes sends a TCP reset, and the client then fails at random
+        # with ConnectionAbortedError WinError 10053 instead of seeing the status code. Reads at most min(Content-Length, 256 KB);
+        # a missing, non-numeric or negative Content-Length reads nothing; a client that sends less than it announced is cut after 2 s.
+        try:
+            left = min(int(self.headers.get("Content-Length") or 0), 262144)
+        except (ValueError, TypeError):
+            left = 0
+        old_timeout = None
+        try:
+            old_timeout = self.connection.gettimeout()
+            self.connection.settimeout(2)
+            while left > 0:
+                chunk = self.rfile.read(min(left, 65536))
+                if not chunk:
+                    break
+                left -= len(chunk)
+        except OSError:
+            pass
+        finally:
+            try:
+                self.connection.settimeout(old_timeout)
+            except OSError:
+                pass
+        self.close_connection = True
+        return self._send_json_status(code, obj, close=True)
+
+    def _send_json_status(self, code, obj, close=False):
         body = json.dumps(obj).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
+        if close:
+            self.send_header("Connection", "close")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -1672,7 +1702,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         """T-093: POST /debug-bundle — creates a debug bundle via debug_bundle.build_bundle()."""
         port = self.server.server_address[1]
         if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
-            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
         n = int(self.headers.get("Content-Length") or 0)
         if n > 65536:
             return self._send_json_status(413, {"ok": False, "error": "body too large"})
@@ -1731,7 +1761,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         """T-196: one tap approve or reject (+ reason code); a reject lands in the lessons file through the T-193 promoter."""
         port = self.server.server_address[1]
         if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
-            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
         n = int(self.headers.get("Content-Length") or 0)
         if n > 65536:
             return self._send_json_status(413, {"ok": False, "error": "body too large"})
@@ -1750,7 +1780,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         """T-228: POST /model-health/record {results:[...]}: the Test keys answer goes through model_health.record_from_check."""
         port = self.server.server_address[1]
         if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
-            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
         n = int(self.headers.get("Content-Length") or 0)
         if n > 262144:
             return self._send_json_status(413, {"ok": False, "error": "body too large"})
@@ -1776,7 +1806,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         starts the loop (ensure-keeper.ps1). Nothing else is touched. Same origin rule as the other Models page actions."""
         port = self.server.server_address[1]
         if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
-            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
         n = int(self.headers.get("Content-Length") or 0)
         try:
             body = json.loads(self.rfile.read(min(n, 4096)).decode("utf-8") or "{}")
@@ -1804,7 +1834,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         """T-093: POST /problems/handled — marks a problem line as handled via problems_summary.mark_handled()."""
         port = self.server.server_address[1]
         if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
-            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
         n = int(self.headers.get("Content-Length") or 0)
         if n > 65536:
             return self._send_json_status(413, {"ok": False, "error": "body too large"})
@@ -1830,7 +1860,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # T-089: same-origin + X-Router-Action: 1 header, like the router POSTs; one key per call, written through kit_config (logs the change).
         port = self.server.server_address[1]
         if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
-            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
         kc = _kit_config_mod()
         if kc is None:
             return self._send_json_status(503, {"ok": False, "error": "kit_config.py not found"})
@@ -1924,7 +1954,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._model_keeper_post()
         if path == "/pipeline-control":
             if not self._origin_ok():
-                return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+                return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
             n = int(self.headers.get("Content-Length") or 0)
             if n > 65536:
                 return self._send_json_status(413, {"ok": False, "error": "body too large"})
@@ -1938,7 +1968,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if (self.client_address[0] not in ("127.0.0.1", "::1")
                     or origin not in ("http://127.0.0.1:%d" % port, "http://localhost:%d" % port)
                     or self.headers.get("X-Router-Action") != "1"):
-                return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+                return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
             self._send_json_status(200, {"ok": True})
             import threading
             threading.Timer(0.3, lambda: os._exit(0)).start()
@@ -1959,7 +1989,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if skills_lib is None or not (self.path.startswith("/skills-act") or self.path.startswith("/skills-check") or self.path.startswith("/genre-confirm") or self.path.startswith("/community-act") or self.path.startswith("/recipe-share") or self.path.startswith("/release-hold")):
             return self._send_json_status(404, {"ok": False, "error": "unknown endpoint"})
         if not self._origin_ok():
-            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
         try:
             n = int(self.headers.get("Content-Length") or 0)
             if n > 65536:
@@ -1990,7 +2020,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def _to_delete_act(self):
         # Release page: open the _to_delete folder, or clean one parked folder / all of them (the owner's click).
         if not self._origin_ok():
-            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
         try:
             import to_delete
             n = int(self.headers.get("Content-Length") or 0)
@@ -2004,7 +2034,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def _gate_tick(self):
         # Docs page, "Your turn": the owner's click on a box of DELIVERY-GATE.md. Same-origin only; the line is checked by a hash of its text.
         if not self._origin_ok():
-            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
         try:
             import release_gate
             n = int(self.headers.get("Content-Length") or 0)
@@ -2024,7 +2054,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def _fix_request(self):
         # Tasks tab: "Fix these". Same-origin only; fix_request.py accepts nothing but ids of open ROADMAP tasks and writes one relay command from a fixed template.
         if not self._origin_ok():
-            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
         try:
             import fix_request
             n = int(self.headers.get("Content-Length") or 0)
@@ -2038,7 +2068,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def _map_learn(self):
         # Knowledge page, map project: the Learn button (same idea as the Fab product button).
         if not self._origin_ok():
-            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
         if FAB_LAB or skills_lib is None:
             return self._send_json_status(400, {"ok": False, "error": "not a map project"})
         try:
@@ -2049,7 +2079,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def _fab_learn_act(self):
         # Knowledge page, Fab product: press Learn, approve / edit / reject a proposed lesson.
         if not self._origin_ok():
-            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
         try:
             n = int(self.headers.get("Content-Length") or 0)
             if n > 65536:
@@ -2068,7 +2098,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def _fab_act(self):
         # Checklist page actions (Fab product only): tick an item, record the UEFN validation log, rescan, make / re-read the zip.
         if not self._origin_ok():
-            return self._send_json_status(403, {"ok": False, "error": "forbidden origin"})
+            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
         try:
             n = int(self.headers.get("Content-Length") or 0)
             if n > 1048576:

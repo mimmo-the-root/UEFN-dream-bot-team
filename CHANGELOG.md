@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.92 — A refused request no longer fails at random with a connection error
+
+- [fix] **A refused request now always reaches the caller as a 403.** The console used to refuse a wrong-origin POST without reading its body; on Windows the connection was then reset and the caller sometimes got a connection error (WinError 10053) instead of the 403. The console now reads the body (at most 256 KB, with a 2 second limit) and closes the connection cleanly before it refuses. The answer is the same as before, plus a `Connection: close` header.
+- [other] **Test.** `test_console_refusal_reads_body` (new): 300 refused POSTs with a 50 KB body, 18 to 30 connection errors before the fix, 0 after.
+
 ## v1.124.91 — A fresh install says the shipped tool list is the 43.00 baseline
 
 - [fix] **A fresh install no longer lets the shipped tool list pass for the user's own.** Before the first map exists, the Editor tools card now says that the list that comes with the kit is the UEFN 43.00 baseline (807 tools, read from the shipped file), that every recipe was proven on an earlier UEFN, and that the list of the user's own UEFN is read from the gateway at the first connect. The list itself is not regenerated (a later package).
