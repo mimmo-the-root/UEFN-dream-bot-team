@@ -171,3 +171,12 @@ Every page is built from the same pieces, so you learn one page and know them al
 The rules and the reasons are in [the console design](https://github.com/mimmo-the-root/UEFN-dream-bot-team/blob/main/docs/console/DESIGN.md) and what each page is for in [the console product notes](https://github.com/mimmo-the-root/UEFN-dream-bot-team/blob/main/docs/console/PRODUCT.md). If you add or change a page, run `python Claude/hooks/ui_lint.py`: it must print `ui_lint: ok`.
 
 When your computer holds a newer kit version than the project you are in, the console says so. Run `/kit-update`, open a new session, and reload the page.
+
+## Which worker the automatic pipeline starts
+
+The automatic pipeline starts a worker program for each waiting package. There are two, and neither is required: **Cod** (Claude Code run headless, `claude -p`, through the same router and free models as the Cod you talk to) and **OpenCode**. The setting is `pipeline.worker` in `Claude/config/kit-settings.json`:
+
+- `auto` (the default) uses what is installed. A package goes to the worker named in its `worker:` header line (no line means Cod). With only Claude Code installed, OpenCode packages simply wait.
+- `cod` or `opencode` forces one worker.
+
+The kit builds the command from the program it finds, so there is no path to write by hand. A worker that is not installed is never an error of the whole pipeline: it is said once in `logs/watchdog.log` and in the pipeline box ("opencode: not installed, 0 packages affected", "cod: ready"), and only its own packages wait. When neither program is found the box says "No worker program found: install Claude Code or set pipeline.worker". `pipeline.max_parallel` (default 5) limits how many Cod packages run at once.

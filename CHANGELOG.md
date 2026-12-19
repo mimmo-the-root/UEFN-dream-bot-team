@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.124.94 — The automatic pipeline starts its own worker, with Claude Code or OpenCode
+
+- [fix] **The automatic pipeline no longer waits for OpenCode.** The free route used a hard-wired `opencode` command, so on a machine without OpenCode nothing ever started. The watchdog now builds the command from the program it finds: Claude Code headless (`claude -p`, same router and free models as the interactive Cod) or OpenCode when installed.
+- [feature] **`pipeline.worker` setting** (`auto` by default, or `cod` / `opencode` to force one). With `auto` each package goes to the worker named in its `worker:` line; a package whose worker is not installed waits alone and the rest of the queue goes on.
+- [fix] **A missing program is said plainly, once per worker.** The route no longer reports "no free route configured" because an executable is missing; `logs/watchdog.log` and the console pipeline box say "opencode: not installed, 0 packages affected", "cod: ready", or "No worker program found: install Claude Code or set pipeline.worker".
+- [fix] **Windows program paths with backslashes** are now read correctly when the route checks that its program exists.
+- [feature] **A claim leaves a trace.** The watchdog writes one NIGHT-LOG line when it claims a package, and `watchdog --dry-run` shows the command it would start; `--max-parallel` limits how many Cod packages run at once.
+- [other] **Test.** `test_worker_resolve` (new): only Claude Code, only OpenCode, both, none, the setting override, the messages, a package that names the missing worker, and the console box. No real worker is started.
+
 ## v1.124.92 — A refused request no longer fails at random with a connection error
 
 - [fix] **A refused request now always reaches the caller as a 403.** The console used to refuse a wrong-origin POST without reading its body; on Windows the connection was then reset and the caller sometimes got a connection error (WinError 10053) instead of the 403. The console now reads the body (at most 256 KB, with a 2 second limit) and closes the connection cleanly before it refuses. The answer is the same as before, plus a `Connection: close` header.

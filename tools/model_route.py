@@ -92,11 +92,24 @@ def _busy(lab, assignments_path):
                    if k in ids and isinstance(v, dict)} - {""})
 
 
+def _first_word(cmd):
+    """First word of a command. On Windows backslashes are path characters, not escapes (same rule as watchdog.start_run)."""
+    word = shlex.split(cmd, posix=(os.name != "nt"))[0]
+    return word[1:-1] if len(word) > 1 and word[0] == word[-1] == '"' else word
+
+
+def _exe_name(cmd):
+    try:
+        return os.path.basename(_first_word(cmd).replace("\\", "/"))
+    except (ValueError, IndexError):
+        return ""
+
+
 def _usable(cmd):
     if not cmd:
         return False
     try:
-        exe = shlex.split(cmd)[0]
+        exe = _first_word(cmd)
     except (ValueError, IndexError):
         return False
     return bool(shutil.which(exe))
@@ -206,9 +219,12 @@ def current_route(lab, worker, pkg=None, now=None, health_path=None, tiers_path=
             use_cmd, provider, model, cli_model = "", "", "", ""
             status = "held"
             reason = "paid id refused in free mode"
-        if require_cli and route_tier == "free" and use_cmd and not _usable(use_cmd):
+        worker_missing = ""
+        if require_cli and use_cmd and not _usable(use_cmd):   # T-796: free and paid routes both need their program
+            # T-796: a missing program is its own state; it says nothing about the free route (health table and router)
+            worker_missing = _exe_name(use_cmd)
             status, use_cmd, cli_model = "held", "", ""
-            reason = "no free route configured"
+            reason = "worker program not found: %s" % worker_missing
         if require_cli and use_cmd is None:
             status, use_cmd, cli_model = "held", "", ""
         free_names = sorted({str(v.get("provider") or "") for v in health.values()
@@ -217,7 +233,7 @@ def current_route(lab, worker, pkg=None, now=None, health_path=None, tiers_path=
                "cli_model": cli_model, "reason": reason, "source": "model_route", "at": _stamp(now),
                "worker": str(worker or ""), "package": os.path.splitext(os.path.basename(str(pkg or "")))[0],
                "tier": tier, "route_tier": route_tier, "declared": declared, "status": status, "stale": False,
-               "detail": detail, "resets": reset, "free_names": free_names}
+               "detail": detail, "resets": reset, "free_names": free_names, "worker_missing": worker_missing}
         write_route(lab, out)
         return out
     except Exception as e:

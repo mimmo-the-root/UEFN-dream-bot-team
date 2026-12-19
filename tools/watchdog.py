@@ -39,6 +39,11 @@ try:
 except ImportError:
     model_route = None
 try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import worker_resolve   # T-796: which worker programs exist (claude, opencode); neither is required
+except ImportError:
+    worker_resolve = None
+try:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
     import limit_resume
 except ImportError:
@@ -212,6 +217,18 @@ def cod_attributed_rows(rows, lab, foreign=None):
     return out
 
 
+def night_log(lab, now, name, note):
+    """T-796: one line per claim in plan/NIGHT-LOG-<date>.md: HH:MM | pkg-N | step | ok | note."""
+    try:
+        m = re.match(r"(\d+)", os.path.basename(name))
+        d = os.path.join(lab, "plan")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "NIGHT-LOG-%s.md" % time.strftime("%Y-%m-%d", time.localtime(now))), "a", encoding="utf-8", newline="\n") as f:
+            f.write("%s | pkg-%s | claim | ok | %s\n" % (time.strftime("%H:%M", time.localtime(now)), m.group(1) if m else name, note))
+    except OSError:
+        pass
+
+
 def claim_package(lab, name):
     inbox = os.path.join(lab, "relay", "inbox")
     running = os.path.join(lab, "relay", "running")
@@ -331,6 +348,9 @@ def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None
     pid = os.path.splitext(os.path.basename(pkg_path))[0]
     do = package_do(pkg_path)
     argv = []
+    first = (cmd_template.strip().strip('"').split() or [""])[0] if not cmd_template.strip().startswith('"') else cmd_template.strip().split('"')[1]
+    if model and os.path.basename(first).lower().startswith("claude") and not str(model).startswith("dream:"):
+        model = "dream:" + str(model)   # T-796: the router pins a free model with --model dream:<provider>/<model>
     # T-318 (pkg-518): shlex.split on Windows with posix=True treats backslashes as
     # shell escapes, destroying paths like C:\Foo\bar.exe. On nt use posix=False so
     # quotes still split but backslashes survive.
@@ -432,7 +452,7 @@ def note_no_start(lab, now, st, who, reason):
 def provider_label(cmd_template, tier, model=None):
     """'tier:tool/model' of a run command, for the log (model is 'default' when the command does not name one)."""
     try:
-        toks = shlex.split(cmd_template)
+        toks = [t.strip('"') for t in shlex.split(cmd_template, posix=(os.name != "nt"))]
     except ValueError:
         toks = (cmd_template or "").split()
     tool = os.path.splitext(os.path.basename(toks[0]))[0] if toks else "?"
@@ -859,6 +879,19 @@ def claimable(lab, inbox, p):
 def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stall_min=60, max_parallel=5, oc_cmd=DEFAULT_OC_CMD, oc_storage=None, free_cmd=DEFAULT_FREE_CMD,
         health_path=None, tiers_path=None, assign_path=None):
     now = time.time() if now is None else now
+    wres = None
+    if worker_resolve:
+        # T-796: the defaults are built from the program that was found; a command given on the command line is never touched
+        try:
+            wres = worker_resolve.resolve(lab)
+            if free_cmd == DEFAULT_FREE_CMD:
+                free_cmd = worker_resolve.cod_cmd(wres)
+            if run_cmd == DEFAULT_RUN_CMD:
+                run_cmd = worker_resolve.cod_cmd(wres)
+            if not dry_run:
+                worker_resolve.report(lab, wres, now)
+        except Exception:
+            wres = None
     closed = [] if dry_run else close_finished(lab)
     inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
     running = cod_pkgs(os.path.join(lab, "relay", "running"))
@@ -911,7 +944,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     plan_now = plans["cod"]
     slots = max_parallel
     if plan_now and isinstance(plan_now.get("max_parallel"), int):
-        slots = plan_now["max_parallel"]
+        slots = plan_now["max_parallel"] if max_parallel >= 5 else min(plan_now["max_parallel"], max_parallel)   # T-796: a lowered max_parallel is a ceiling
     parallel_ok = bool(running) and bool(claimable(lab, inbox, plan_now)) and len(running) < slots and since_start >= idle_min and not recent_block
     if parallel_ok and bool(cod_rows) and cod_rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min < min(idle_min, PARK_MIN):
         parallel_ok = False   # a Stop only minutes old: the session may be about to continue (existing guard, unchanged)
@@ -992,8 +1025,22 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
         started_name = os.path.splitext(name)[0] if name else ""
         if dry_run:
             part = "would start %s" % started_name
+            route = {}
+            if model_route and name:   # T-796: a dry run shows the command it would start, or why it would hold
+                try:
+                    route = model_route.current_route(lab, "cod", os.path.join(lab, "relay", "inbox", name), now=now,
+                                                      health_path=health_path, tiers_path=tiers_path, assign_path=assign_path,
+                                                      run_cmd=run_cmd, free_cmd=free_cmd)
+                except Exception:
+                    route = {}
+            if route and not route.get("cli") and route.get("status") != "parked":
+                part = "would hold %s: %s" % (started_name, route.get("reason") or "no command")
+                if wres and not wres["workers"]["cod"]["ready"]:
+                    part = "would hold %s: cod: %s (pipeline.worker=%s)" % (started_name, wres["workers"]["cod"]["why"], wres["setting"])
+            elif route and route.get("cli"):
+                part += " | command: %s" % route["cli"].replace("{model}", ("--model dream:" + route["cli_model"]) if route.get("cli_model") and "claude" in route["cli"].lower() else (("--model " + route["cli_model"]) if route.get("cli_model") else "")).replace("{do}{loop}", "<package text>")
             action = (action + "; " if action else "") + part
-            cod_started = True
+            cod_started = not part.startswith("would hold")
         else:
             go = True   # T-696: the start block below runs for BOTH routes unless a hold/park clears this
             # HEAD: model_route picks the route when available; pkg-438: budget_gate is the fallback
@@ -1024,6 +1071,8 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                     until = (" until " + now_str(resets)) if isinstance(resets, (int, float)) else ""
                     go = False
                     held_reason = "budget %s (%s), %s route.source=%s" % (why, detail, why, source)
+                    if wres and not wres["workers"]["cod"]["ready"]:   # T-796: a missing or switched-off worker says so, not "no free route"
+                        held_reason = "cod: %s (pipeline.worker=%s); other workers' packages go on" % (wres["workers"]["cod"]["why"], wres["setting"])
                     part = "held %s%s: %s" % (os.path.splitext(name)[0], until, held_reason)
                     action = (action + "; " if action else "") + part
                     hold_start = True
@@ -1033,7 +1082,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                 use_cmd, tier = run_cmd, "paid"
                 if mode == "free":
                     use_cmd, tier = free_cmd, "free"
-                    if not free_cmd or not shutil.which((shlex.split(free_cmd) or [""])[0]):
+                    if not free_cmd or not shutil.which((shlex.split(free_cmd, posix=(os.name != "nt")) or [""])[0].strip('"')):
                         use_cmd = None
                 if use_cmd is None:
                     until = (" until " + now_str(resets)) if resets else ""
@@ -1058,6 +1107,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                     if relay_lease:
                         lease["pid"] = getattr(start_run, "last_pid", 0)
                         relay_lease._write_json(relay_lease.lease_path(lab, name), lease)
+                    night_log(lab, now, name, "watchdog claimed it (running/ + lease), worker %s pid=%s" % (label, getattr(start_run, "last_pid", 0)))
                     part = "started %s provider=%s (free slot, %d running of %d) route.source=%s route.reason=%s" % (
                         pid, label, len(running) + 1, slots, source, why)
                     if tier == "free":
@@ -1075,10 +1125,17 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                     part = "START FAILED %s: %s" % (name, str(e)[:100])
                     action = (action + "; " if action else "") + part
 
-    oc_part = wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run,
-                            health_path=health_path, tiers_path=tiers_path, assign_path=assign_path)
-    oc_wake = oc_part or ""   # T-696: the decision chain below reads the wake text; the name was never bound after the merge
-    if not dry_run:
+    oc_missing = bool(wres and oc_cmd == DEFAULT_OC_CMD and not wres["workers"]["opencode"]["ready"])
+    if oc_missing:   # T-796: opencode is optional; no spawn, no failure count, its own packages wait with a clear reason
+        oc_part = ""
+        oc_wake = "no opencode wake: %s" % wres["workers"]["opencode"]["why"]
+    else:
+        if wres and oc_cmd == DEFAULT_OC_CMD:
+            oc_cmd = worker_resolve.oc_cmd(wres)
+        oc_part = wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run,
+                                health_path=health_path, tiers_path=tiers_path, assign_path=assign_path)
+        oc_wake = oc_part or ""   # T-696: the decision chain below reads the wake text; the name was never bound after the merge
+    if not dry_run and not oc_missing:
         hb_part = beat_opencode(lab, oc_storage)
         oc_part = (oc_part + "; " if oc_part else "") + hb_part if hb_part else oc_part
     if oc_part:
@@ -1192,8 +1249,17 @@ def main(argv=None):
     ap.add_argument("--health-file", default=None, help="T-218: health table to read (default: lab logs, then the T-216 kit table)")
     ap.add_argument("--tiers-file", default=None, help="T-218: tier table to read (default: data/tiers.json)")
     ap.add_argument("--assign-file", default=None, help="T-218: where models pinned to packages are saved (default: lab logs/router-assignments.json)")
+    ap.add_argument("--max-parallel", type=int, default=None, help="T-796: Cod packages at once (default: pipeline.max_parallel in kit-settings.json, else 5)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
+    if a.max_parallel is None:
+        a.max_parallel = 5
+        try:
+            import kit_config
+            v = kit_config.get("pipeline.max_parallel", os.path.dirname(os.path.abspath(a.lab)), 5)
+            a.max_parallel = max(1, int(v))
+        except Exception:
+            pass
     if relay_lease and not a.dry_run and not relay_lease.enter_cycle(a.lab):
         print("watchdog: another guardian cycle holds the lab lock")
         return 0
@@ -1209,7 +1275,7 @@ def main(argv=None):
         pass
     try:
         action, cod = run(a.lab, a.run_cmd, a.idle_min, a.dry_run, stall_min=a.stall_min, oc_cmd=a.oc_cmd, oc_storage=a.oc_storage, free_cmd=a.free_cmd,
-                          health_path=a.health_file, tiers_path=a.tiers_file, assign_path=a.assign_file)
+                          health_path=a.health_file, tiers_path=a.tiers_file, assign_path=a.assign_file, max_parallel=a.max_parallel)
         print("%s | cod=%s" % (action, cod))
         return 0
     except Exception as e:

@@ -130,12 +130,12 @@ function why(S){var h='<div class="gh" style="margin-top:0">Evidence</div>';S.ro
 var _d=draw;draw=function(){_d();var wy=why(calc(SEL)),we=wy.indexOf("tip")<0;document.getElementById("why").style.display=we&&!UNM.length?"none":"";document.getElementById("why").innerHTML=wy+(UNM.length?'<div class="gh">Tasks not linked to a criterion yet</div><div class="tip">'+UNM.map(function(u){return esc(u.id+" "+u.title);}).join("; ")+'. Ask planner-docs to classify them (score-map.json).</div>':'');};
 var UNM=[];
 fetch("/score-data",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
- document.getElementById("app").innerHTML=head("Project score");document.getElementById("kitVersion").textContent = "v1.124.92";
+ document.getElementById("app").innerHTML=head("Project score");document.getElementById("kitVersion").textContent = "v1.124.94";
  if(!d.available){document.getElementById("empty").style.display="";document.getElementById("empty").innerHTML='<div class="tip">'+esc(d.reason||"No score yet.")+'</div>';return;}
  RD=d.readiness||null;REL=d.releases;SH=d.releases;N=REL.length;LAST=d.last;SEL=LAST;C=d.criteria;UNM=d.unmapped||[];
  document.getElementById("gen").textContent="updated "+d.generated;
  document.getElementById("main").style.display="";draw();
-}).catch(function(){document.getElementById("app").innerHTML=head("Project score");document.getElementById("kitVersion").textContent = "v1.124.92";document.getElementById("empty").style.display="";document.getElementById("empty").innerHTML='<div class="tip">The console server is not running, so there is no score to read.</div>';});
+}).catch(function(){document.getElementById("app").innerHTML=head("Project score");document.getElementById("kitVersion").textContent = "v1.124.94";document.getElementById("empty").style.display="";document.getElementById("empty").innerHTML='<div class="tip">The console server is not running, so there is no score to read.</div>';});
 </script><!-- fab-tab:begin -->
 <script>
 /* Fab products only: the console server tells who it serves; a Fab product gets the Checklist tab. */
@@ -626,7 +626,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     "agents.max_parallel","agents.inuse_window","agents.tier_by_task_kind","agents.tier_by_task_kind.default","agents.tier_by_task_kind.plan","agents.tier_by_task_kind.code","agents.tier_by_task_kind.test","agents.tier_by_task_kind.docs","agents.tier_by_task_kind.review","agents.tier_by_task_kind.research","agents.lab_permission_block",
     "console.language","console.palette","console.page_size",
     "skills.enabled","skills.disabled","skills.learn_mode","skills.second_brain",
-    "pipeline.enabled","pipeline.interval_min","pipeline.components","pipeline.component_examples.model_keeper.enabled","pipeline.component_examples.model_keeper.interval_min","pipeline.component_examples.model_keeper.cmd","model_keeper.enabled","model_keeper.interval_min","model_keeper.script"];
+    "pipeline.enabled","pipeline.interval_min","pipeline.worker","pipeline.worker_description","pipeline.components","pipeline.component_examples.model_keeper.enabled","pipeline.component_examples.model_keeper.interval_min","pipeline.component_examples.model_keeper.cmd","model_keeper.enabled","model_keeper.interval_min","model_keeper.script"];
   var TIER="agents.tier_by_task_kind.";
   var OWNER="budget.weekly_used_pct";
   var ENUM={

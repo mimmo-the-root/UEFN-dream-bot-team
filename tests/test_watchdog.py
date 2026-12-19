@@ -118,7 +118,7 @@ watchdog(lab, m)
 assert "closed 300-a" in log(lab), log(lab)
 assert os.path.isfile(os.path.join(lab, "relay", "done", "300-a.md"))
 assert not os.path.exists(os.path.join(lab, "relay", "running", "300-a.md"))
-assert all("inbox=0" in ln for ln in log(lab).splitlines() if "|" in ln), log(lab)
+assert all("inbox=0" in ln for ln in log(lab).splitlines() if "|" in ln and " | workers (" not in ln), log(lab)   # T-796: worker state lines are not cycle lines
 
 # 7. running empty but own start guard active: reports idle, does not start a second run
 lab = mklab(); m = os.path.join(lab, "marker.txt")

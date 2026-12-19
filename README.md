@@ -82,8 +82,9 @@ One design system for every page: colour means status (green done, amber your tu
 
 Also: **Stats** (time and tokens), **Score** (the game against its plan, criterion by criterion), **News** (what changed in the kit) and **Fab** (is the product package ready).
 
-## What's new (v1.108 - v1.124.92)
+## What's new (v1.108 - v1.124.94)
 
+- **v1.124.94**: the automatic pipeline starts its own worker (Claude Code headless or OpenCode, whichever is installed; setting `pipeline.worker`), and says plainly when a worker program is missing.
 - **v1.124.92**: Cod claims every relay package by script (running folder, live lease, HEARTBEAT, roadmap task), so the Tasks page is right while it works.
 - **v1.124.68**: the What's new page drops the game jam card and the parked files list retries by itself.
 - **v1.124.67**: `exit` closes the console server and the pipeline guardian, and the Stop hook error after a kit update is gone.

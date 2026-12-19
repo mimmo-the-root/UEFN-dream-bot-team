@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.92
-updated: kit-1.124.92
+created: kit-1.124.94
+updated: kit-1.124.94
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
@@ -165,6 +165,15 @@ The rules and the reasons are in [the console design](https://github.com/mimmo-t
 
 When your computer holds a newer kit version than the project you are in, the console says so. Run `/kit-update`, open a new session, and reload the page.
 
+## Which worker the automatic pipeline starts
+
+The automatic pipeline starts a worker program for each waiting package. There are two, and neither is required: **Cod** (Claude Code run headless, `claude -p`, through the same router and free models as the Cod you talk to) and **OpenCode**. The setting is `pipeline.worker` in `Claude/config/kit-settings.json`:
+
+- `auto` (the default) uses what is installed. A package goes to the worker named in its `worker:` header line (no line means Cod). With only Claude Code installed, OpenCode packages simply wait.
+- `cod` or `opencode` forces one worker.
+
+The kit builds the command from the program it finds, so there is no path to write by hand. A worker that is not installed is never an error of the whole pipeline: it is said once in `logs/watchdog.log` and in the pipeline box ("opencode: not installed, 0 packages affected", "cod: ready"), and only its own packages wait. When neither program is found the box says "No worker program found: install Claude Code or set pipeline.worker". `pipeline.max_parallel` (default 5) limits how many Cod packages run at once.
+
 ## Related articles
 - [[your-team|Your team]]
 - [[the-second-brain|The second brain]]
@@ -174,4 +183,4 @@ When your computer holds a newer kit version than the project you are in, the co
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.92. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.94. Rebuilt on every kit release: do not edit this page, edit the manual.

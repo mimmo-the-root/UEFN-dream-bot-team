@@ -87,6 +87,8 @@ _DEFAULTS = {
         "description": "Pipeline guardian. enabled = true keeps the relay pipeline running. interval_min = minutes between cycles (1-60, default 5). components = ordered list of step names (or {name, cmd} command objects); dc_auto and brain_hot_update are skipped when absent. component_examples holds disabled command examples: enable one by copying it into components only when the owner wants it to run.",
         "enabled": True,
         "interval_min": 5,
+        "worker": "auto",
+        "worker_description": "Which program the pipeline starts for a package. auto (default) uses what is installed: Claude Code headless (claude -p, same router and free models as the interactive Cod) and OpenCode when present; a package goes to the worker named in its worker: header line. cod or opencode forces one worker. A missing worker is reported once per worker and holds only its own packages. Optional pipeline.max_parallel (default 5) caps how many Cod packages run at once.",
         "components": ["orchestrate", "watchdog", "pm_routine", "dc_auto", "brain_hot_update"],
         "component_examples": {
             "model_keeper": {
@@ -236,6 +238,8 @@ def _bad_keys(data):
     if isinstance(p, dict):
         if "enabled" in p and not isinstance(p["enabled"], bool):
             bad["pipeline.enabled"] = "pipeline.enabled must be true or false"
+        if "worker" in p and p["worker"] not in ("auto", "cod", "opencode"):
+            bad["pipeline.worker"] = "pipeline.worker must be auto, cod or opencode"
         iv = p.get("interval_min")
         if "interval_min" in p and (not _is_int(iv) or not 1 <= iv <= 60):
             bad["pipeline.interval_min"] = "pipeline.interval_min must be a whole number from 1 to 60"

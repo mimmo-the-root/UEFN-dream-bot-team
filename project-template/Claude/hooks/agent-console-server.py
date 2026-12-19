@@ -957,7 +957,26 @@ def pipeline_status(lab=None, now=None, router_path=None):
     else:
         out["state"] = "green"
         out["reason"] = "The automatic pipeline is running well."
+    _add_workers(out, lab)
     return out
+
+
+def _add_workers(out, lab):
+    """T-796: which worker programs exist (logs/workers-status.json, written by the watchdog). A missing worker is said plainly,
+    never an error of the whole pipeline; with no worker at all the box turns yellow and says what to do."""
+    try:
+        with open(os.path.join(lab, "logs", "workers-status.json"), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return
+    lines = data.get("lines") if isinstance(data.get("lines"), dict) else {}
+    out["workers"] = {"setting": data.get("setting"), "lines": lines}
+    if data.get("none") and lines.get("none"):
+        if out["state"] == "green":
+            out["state"] = "yellow"
+        out["reason"] = lines["none"]
+    elif lines:
+        out["reason"] = (out["reason"] + " " + "; ".join(str(v) for k, v in sorted(lines.items(), reverse=True) if k != "none") + ".").strip()
 
 
 def _pipeline_steps_since_start(lab, pid):
