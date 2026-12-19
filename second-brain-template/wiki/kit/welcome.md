@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.95
-updated: kit-1.124.95
+created: kit-1.124.96
+updated: kit-1.124.96
 sources: [docs/manual/welcome.md]
 type: kit
 status: current
@@ -44,4 +44,4 @@ Ready? Go to the [[quick-start|quick start]].
 - [[quick-start|Quick start]]
 
 ## Sources
-- The kit manual, chapter "What this kit is" (docs/manual/welcome.md), kit v1.124.95. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "What this kit is" (docs/manual/welcome.md), kit v1.124.96. Rebuilt on every kit release: do not edit this page, edit the manual.

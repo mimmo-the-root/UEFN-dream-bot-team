@@ -13,6 +13,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "project-template", "Claude", "hooks"))
 import watchdog as W  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fake_worker  # noqa: E402
+fake_worker.with_cod()   # a runner has no Claude Code: the watchdog would hold every package as "cod: not installed"
 import architecture_data as ad  # noqa: E402
 
 PY = sys.executable.replace("\\", "/")
@@ -34,6 +37,7 @@ def mklab():
     for d in ("relay/inbox", "relay/running", "relay/outbox", "relay/done", "logs", "plan"):
         os.makedirs(os.path.join(lab, d))
     os.makedirs(os.path.join(lab, "ocstore"))
+    fake_worker.lab_worker(lab)
     return lab
 
 

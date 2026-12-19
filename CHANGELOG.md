@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.96 — The watchdog tests pass on a machine without Claude Code or OpenCode
+
+- [fix] **The suite is green on GitHub again.** On a runner with no worker program installed the watchdog says "cod: not installed" and holds the package, so two tests that look at the budget and the decision line failed. They now put a fake `claude` on the PATH and set `pipeline.worker=cod` in their temp lab. The watchdog itself is unchanged.
+- [other] **Test.** `test_worker_resolve` adds the cases "no worker installed" (package held, reason "not installed", the plain sentence "No worker program found...", status file) and "only OpenCode installed" (the Cod package is held, the OpenCode package is woken). `tests/fake_worker.py` is the small helper the tests share.
+
 ## v1.124.95 — The kit acts only on UEFN projects and stops only its own console
 
 - [fix] **A folder that only looks like a project is left alone.** `sync_lab_from_repo` now refuses a folder that has the same `Claude/` layout but no `.uefnproject` file next to or above it and no installer marker. `kit_sync` and the sync use one rule, the new `uefn_guard.py`.

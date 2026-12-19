@@ -5,6 +5,9 @@ root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 wd = os.path.join(root, "tools", "watchdog.py")
 ENV = dict(os.environ, KIT_GLOBAL_SETTINGS=os.path.join(tempfile.gettempdir(), "t213-no-global-kit-settings.json"))
 PY = sys.executable.replace("\\", "/")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fake_worker  # noqa: E402
+fake_worker.with_cod(ENV)   # a runner has no Claude Code: the watchdog would hold every package as "cod: not installed"
 
 
 def mklab():
@@ -12,6 +15,7 @@ def mklab():
     for d in ("relay/inbox", "relay/running", "relay/outbox", "relay/done", "logs", "plan"):
         os.makedirs(os.path.join(lab, d))
     open(os.path.join(lab, "relay", "inbox", "301-a.md"), "w").write("id: x\ntitle: t\ndo: job one\nrisk: low\n")
+    fake_worker.lab_worker(lab)
     return lab
 
 

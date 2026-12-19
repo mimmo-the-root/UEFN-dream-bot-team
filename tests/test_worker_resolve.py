@@ -175,6 +175,40 @@ finally:
     model_route.shutil = real_shutil
 check("none installed: nothing starts, reason says the program is missing", "would start" not in action and ("not found" in action or "not installed" in action), action)
 
+# 8a. no worker installed at all (a GitHub runner): held, reason "not installed", the plain sentence, decision log says it
+lab = mklab()
+pkg(lab, "045-cod.md", "cod")
+hp = health(lab)
+wr.find_exe = lambda w, path=None: ""
+model_route.shutil = NoPath
+try:
+    action, cod = watchdog.run(lab, dry_run=True, now=NOW, health_path=hp, assign_path=os.path.join(lab, "logs", "a.json"))
+    real_report = wr.report(lab, wr.resolve(lab), now=NOW)
+finally:
+    wr.find_exe = real_find
+    model_route.shutil = real_shutil
+check("no worker: the package is held, nothing starts", "would hold 045-cod" in action and "would start" not in action, action)
+check("no worker: the reason says not installed", "not installed" in action, action)
+check("no worker: the plain sentence is written once", any(t == "No worker program found: install Claude Code or set pipeline.worker" for t in real_report), str(real_report))
+status = json.load(open(os.path.join(lab, "logs", "workers-status.json")))
+check("no worker: the status file for the console says none", status["none"] is True and status["lines"]["none"].startswith("No worker program found"), str(status))
+
+# 8b0. only OpenCode installed: the cod package is held, the opencode package is woken (the queue goes on)
+lab = mklab()
+pkg(lab, "046-cod.md", "cod")
+pkg(lab, "047-oc.md", "opencode")
+hp = health(lab)
+OC_ONLY = fake_path("opencode")
+wr.find_exe = lambda w, path=None: real_find(w, OC_ONLY) if w == "opencode" else ""
+model_route.shutil = NoPath
+try:
+    action, cod = watchdog.run(lab, dry_run=True, now=NOW, health_path=hp, assign_path=os.path.join(lab, "logs", "a.json"))
+finally:
+    wr.find_exe = real_find
+    model_route.shutil = real_shutil
+check("only opencode: the cod package is held with the reason", "would hold 046-cod" in action and "not installed" in action, action)
+check("only opencode: its own package is woken, the queue goes on", "would wake opencode" in action, action)
+
 # 8b. a claim writes one NIGHT-LOG line
 lab = mklab()
 watchdog.night_log(lab, NOW, "796-x.md", "claimed")
