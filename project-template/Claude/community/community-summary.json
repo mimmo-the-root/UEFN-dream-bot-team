@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.124.92"
+   "tag": "v1.124.95"
   },
   "state": {
    "genres": [],
@@ -24,18 +24,11 @@
  "release": {
   "date": "2026-12-19",
   "items": [
-   "[fix] A folder that only looks like a project is left alone. `sync_lab_from_repo` now refuses a folder that has the same `Claude/` layout but no `.uefnproject` file next to or above it and no installer marker. `kit_sync` and the sync use one rule, the new `uefn_guard.py`.",
-   "[fix] The kit stops only the console it started. The console restart and the session start no longer stop \"whatever listens on the port\" or another project's console: only the server whose /whoami names this project, with its kit id, its process number and the kit console command line.",
-   "[other] Test. `test_uefn_only` (new): a look-alike folder untouched, a real UEFN layout still updated, a foreign listener and another project's console left alive, the own console stopped.",
-   "[fix] The automatic pipeline no longer waits for OpenCode. The free route used a hard-wired `opencode` command, so on a machine without OpenCode nothing ever started. The watchdog now builds the command from the program it finds: Claude Code headless (`claude -p`, same router and free models as the interactive Cod) or OpenCode when installed.",
-   "[feature] `pipeline.worker` setting (`auto` by default, or `cod` / `opencode` to force one). With `auto` each package goes to the worker named in its `worker:` line; a package whose worker is not installed waits alone and the rest of the queue goes on.",
-   "[fix] A missing program is said plainly, once per worker. The route no longer reports \"no free route configured\" because an executable is missing; `logs/watchdog.log` and the console pipeline box say \"opencode: not installed, 0 packages affected\", \"cod: ready\", or \"No worker program found: install Claude Code or set pipeline.worker\".",
-   "[fix] Windows program paths with backslashes are now read correctly when the route checks that its program exists.",
-   "[feature] A claim leaves a trace. The watchdog writes one NIGHT-LOG line when it claims a package, and `watchdog --dry-run` shows the command it would start; `--max-parallel` limits how many Cod packages run at once.",
-   "[other] Test. `test_worker_resolve` (new): only Claude Code, only OpenCode, both, none, the setting override, the messages, a package that names the missing worker, and the console box. No real worker is started."
+   "[fix] The suite is green on GitHub again. On a runner with no worker program installed the watchdog says \"cod: not installed\" and holds the package, so two tests that look at the budget and the decision line failed. They now put a fake `claude` on the PATH and set `pipeline.worker=cod` in their temp lab. The watchdog itself is unchanged.",
+   "[other] Test. `test_worker_resolve` adds the cases \"no worker installed\" (package held, reason \"not installed\", the plain sentence \"No worker program found...\", status file) and \"only OpenCode installed\" (the Cod package is held, the OpenCode package is woken). `tests/fake_worker.py` is the small helper the tests share."
   ],
-  "tag": "v1.124.95",
-  "title": "v1.124.95 \u2014 The kit acts only on UEFN projects and stops only its own console"
+  "tag": "v1.124.96",
+  "title": "v1.124.96 \u2014 The watchdog tests pass on a machine without Claude Code or OpenCode"
  },
  "schema": 1,
  "skills": [],
