@@ -17,6 +17,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import model_catalog as mc  # noqa: E402
 import model_health as mh  # noqa: E402
+import model_kinds as mk_kinds  # noqa: E402
 try:
     import model_route as mr  # noqa: E402
 except ImportError:
@@ -67,6 +68,7 @@ def _paths(lab=None, paths=None):
         "activity": os.path.join(lab, "logs", "cod-activity.jsonl"),
         "heartbeat": os.path.join(lab, "relay", "outbox", "HEARTBEAT-opencode.md"),
         "decision": os.path.join(lab, "logs", "model-keeper.jsonl"),
+        "meta": os.path.join(data, "model-listing-meta.json"),
     }
     if not os.path.isfile(out["catalog"]):
         # T-619: a lab without its own catalog used to give 0 entries -> every probe failed with "no base_url"
@@ -331,6 +333,8 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
             stops.pop(provider, None)
     for record in mh.due(store, now):
         provider, model = record["provider"], record["model"]
+        if record.get("non_text") or (record.get("kinds") and "chat" not in record["kinds"]):
+            continue   # T-783: image, audio, embedding and other kinds are registered but never called by the text probe
         entry = by_model.get((provider, model))
         allowed, reason = is_free(provider, model, entry, paid_ids)
         if not allowed:
@@ -727,8 +731,9 @@ def _catalog_says_free(model, entry):
     return str(model).lower().endswith(":free") or mc._matches(entry if isinstance(entry, dict) else {}, "free_patterns", str(model))
 
 
-def discover_provider(provider, entry, items, store, now):
-    """Register the free text models of one listing as untested. Returns (listed, free_text, registered). Doubt means not registered."""
+def discover_provider(provider, entry, items, store, now, meta_out=None):
+    """Register the free models of one listing as untested (T-783: also the non-text ones, with their kinds; only chat models are ever probed
+    or routed). Returns (listed, free_text, registered). Doubt about the price means not registered. meta_out collects the raw metadata."""
     listed = free_text = registered = 0
     for item in items or []:
         if not isinstance(item, dict) or not item.get("id"):
@@ -736,22 +741,46 @@ def discover_provider(provider, entry, items, store, now):
         listed += 1
         model = str(item["id"])
         row = _listing_row(item)
-        if not listing_is_text(item) or row["paid"] or mc.price_class(provider, model, entry, row)[0] != "free":
+        if row["paid"] or mc.price_class(provider, model, entry, row)[0] != "free":
             continue
         if _signals_conflict(item, row) and not _catalog_says_free(model, entry):
             continue   # KEEPER-6: price zero but isFree false (or the other way round): the listing contradicts itself, so not registered
         meta = dict(entry, price="free") if row["price"] == "free" else entry
         if not is_free(provider, model, meta)[0]:
             continue
-        free_text += 1
+        lmeta = mk_kinds.listing_meta(item)
+        kinds = mk_kinds.classify(model, lmeta)
+        text_only = listing_is_text(item)
+        if text_only:
+            free_text += 1
         key = mh.key_of(provider, model)
-        if key in store or registered >= MAX_REGISTER_PER_PROVIDER:
+        if meta_out is not None:
+            meta_out[key] = dict(lmeta, kinds=kinds["kinds"], hints=kinds["hints"])
+        if key in store:   # already known: only its kinds are refreshed
+            store[key]["kinds"], store[key]["kind_hints"] = kinds["kinds"], kinds["hints"]
+            continue
+        if registered >= MAX_REGISTER_PER_PROVIDER:
             continue
         record = mh.ensure(store, provider, model)
+        record["kinds"], record["kind_hints"] = kinds["kinds"], kinds["hints"]
+        record["non_text"] = not text_only
         record["discovered"] = True
         record["discovered_at"] = now
         registered += 1
     return listed, free_text, registered
+
+
+def _save_meta(path, fresh, now):
+    """data/model-listing-meta.json: the raw listing metadata per model (kept between runs; a provider not read today keeps its old rows)."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            old = (json.load(handle) or {}).get("models") or {}
+    except (OSError, ValueError, AttributeError):
+        old = {}
+    old.update(fresh)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump({"generated": now, "models": old}, handle, indent=1, sort_keys=True)
 
 
 def discover(lab, paths=None, entries=None, providers=None, keys=None, now=None, list_fn=None, startup=False, log=None):
@@ -768,6 +797,7 @@ def discover(lab, paths=None, entries=None, providers=None, keys=None, now=None,
     for row in entries:
         by_provider.setdefault(row["provider"], row["entry"])
     out = {}
+    meta_all = {}
     for provider, entry in by_provider.items():
         if provider.lower() in PAID_PROVIDERS or not (entry.get("base_url") or entry.get("models_url")):
             continue
@@ -788,13 +818,14 @@ def discover(lab, paths=None, entries=None, providers=None, keys=None, now=None,
             if log:
                 log("keeper: model list of %s not read (%s)" % (provider, type(exc).__name__))
             continue
-        listed, free_text, registered = discover_provider(provider, entry, items if isinstance(items, list) else [], store, now)
+        listed, free_text, registered = discover_provider(provider, entry, items if isinstance(items, list) else [], store, now, meta_all)
         done[provider] = {"last": now, "listed": listed, "free_text": free_text, "registered": registered}
         out[provider] = done[provider]
         if log:
             log("keeper: %s lists %d models, %d free text, %d new" % (provider, listed, free_text, registered))
     if out:
         mh.save(paths["health"], store)
+        _save_meta(paths["meta"], meta_all, now)
     save_state(paths["state"], state)
     return out
 
