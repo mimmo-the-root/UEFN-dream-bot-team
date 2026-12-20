@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.124.100 — Console fixes: Flow baseline label, Problems page grouped, Settings page by topic, Withdrawn counts as closed
+
+- [fix] **Flow page: the Baseline box shows the real version.** It read an old `plan/RELEASE-BUILD.json` (base 1.124.60 build 35) while the header showed the kit version. A file from another release than `KIT-VERSION` is now ignored and the box shows the kit version alone; when they match, build and tip show as before. It was the only box reading that file.
+- [fix] **Problems page: only what is unhandled, grouped.** It shows the last 7 days, rows grouped by repeated message with a count and a count per source, a "Show archive" link and a "Mark handled" button per group. Old entries move to `plan/archive/` with `problems_summary.py archive`; nothing is deleted. The panel script is served from one source for every console page.
+- [other] **Settings page by topic.** The 46 settings are grouped (Models, Language and look, Pipeline, Skills, Advanced), the main on/off switches come first, each setting has a short label with the long text behind a "?" button, and there is a search box. The panel is built from one source into all console pages (`tools/console_settings_build.py`).
+- [fix] **Withdrawn counts as closed.** A roadmap row marked Withdrawn, Cancelled, Dropped or Ritirato (and Fuori scope) is no longer counted as open work in the console pages, the Score page, the docs lint and the task hooks; one shared word list in `status_words.py`.
+- [other] **Tests.** New: `test_withdrawn_status`, `test_problems_panel_groups`, `test_console_settings_groups`; extended: `test_console_state_version`, `test_problems_summary`. Not run here: layout at narrow widths and the panel JS in a browser (no Playwright or node on this machine).
+
+## v1.124.99 — The watchdog keeps the real block reason when the commands are given explicitly
+
+- [fix] **A real block reason is no longer hidden.** When the watchdog is started with its own `--run-cmd` and `--free-cmd`, it does not look for Claude Code on the PATH, so a held package now says the budget reason (for example `block_pct`) and not "cod: not installed".
+- [other] **Test.** `test_watchdog_governor` has a new case (explicit commands, no worker program anywhere, budget at 98 percent: the held line gives the budget reason; it fails on the old watchdog). `test_watchdog_decisions` and `test_watchdog_governor` no longer need the fake worker program and pass on a machine without Claude Code or OpenCode.
+
 ## v1.124.98 — Start in the console builds the guardian command itself and says why when it does not start
 
 - [fix] **Start in the console works on any machine and in any project.** The Start button no longer runs a hand-written `plan/START-KIT-GUARDIAN-LOOP.cmd` (it held the paths of an old PC, so the guardian exited at once and the light stayed red). It builds the command itself from the Python in use, the guardian script it finds and the real lab folder; an old launcher file is ignored and the log says so.

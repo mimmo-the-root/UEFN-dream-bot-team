@@ -127,7 +127,7 @@ def main():
     if not tid:
         return
     cell = dict(rs).get(tid, "")
-    if cell.lower().startswith(("done", "out of scope", "blocked")):
+    if cell.lower().startswith(("done", "out of scope", "withdrawn", "ritirat", "cancelled", "canceled", "dropped", "blocked")):
         return
     cur = pct_of(cell) if is_prog(cell) else 0
     if is_prog(cell) and pct <= cur:

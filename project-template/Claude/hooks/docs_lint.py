@@ -8,7 +8,7 @@ TASK_COLS = ["id", "feature", "status", "acceptance criteria", "priority", "rele
 TASK_COLS_OLD = TASK_COLS[:6]  # accepted until docs_migrate adds Kind and Source
 BUG_COLS = ["title", "severity", "status"]
 PHASE_COLS = ["id", "phase", "goal", "exit criteria", "status"]
-TASK_OK = re.compile(r"^(to do|planned|in progress|blocked|done|out of scope)\b", re.I)
+TASK_OK = re.compile(r"^(to do|planned|in progress|blocked|done|out of scope|fuori scope|withdrawn|ritirat[oaie]|cancel+ed|dropped)\b", re.I)
 BUG_OK = re.compile(r"^(open|in progress|fixed|closed|done|resolved|wontfix|aperto|in corso|fatto|risolto|chiuso)\b", re.I)
 
 
@@ -113,7 +113,7 @@ def lint(project):
                     out.append("ROADMAP.md: duplicate id %s" % tid)
                 seen.add(tid)
                 if not TASK_OK.match(r.get("status", "")):
-                    out.append("ROADMAP.md %s: status '%s' must start with To do / Planned / In progress / Blocked / Done / Out of scope" % (tid, r.get("status", "")))
+                    out.append("ROADMAP.md %s: status '%s' must start with To do / Planned / In progress / Blocked / Done / Out of scope / Withdrawn" % (tid, r.get("status", "")))
                 if r.get("kind", "feature") not in ("feature", "bug", "audit", "perf", ""):
                     out.append("ROADMAP.md %s: Kind '%s' must be feature, bug, audit or perf" % (tid, r.get("kind")))
                 if not r.get("release", "").strip():
@@ -138,7 +138,7 @@ def lint(project):
                         out.append("ROADMAP.md Phases %s: status must start with Planned / Active / Done" % r.get("id", "?"))
             for line, head, rows in tables(t):
                 for r in rows:
-                    if re.match(r"^T-\d+", r.get("id", "")) and not re.match(r"^(done|out of scope|fatto|fuori scope|complet\w*|chiuso|closed|risolto|resolved)\b", r.get("status", ""), re.I):
+                    if re.match(r"^T-\d+", r.get("id", "")) and not re.match(r"^(done|out of scope|withdrawn|ritirat[oaie]|cancel+ed|dropped|fatto|fuori scope|complet\w*|chiuso|closed|risolto|resolved)\b", r.get("status", ""), re.I):
                         rel = r.get("release", "").strip()
                         if rel and not re.fullmatch(r"P\d-R\d+|Later", rel):
                             out.append("ROADMAP.md %s: Release '%s' must be P<phase>-R<n> (e.g. P0-R1) or Later (backlog)" % (r["id"], rel))

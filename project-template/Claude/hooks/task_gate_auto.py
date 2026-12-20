@@ -78,7 +78,7 @@ def main():
     closed = []
     for m in ROW.finditer(text):
         tid, cell = m.group(1), m.group(3).strip().lower()
-        if tid in ok and not cell.startswith(("done", "out of scope")):
+        if tid in ok and not cell.startswith(("done", "out of scope", "withdrawn", "ritirat", "cancelled", "canceled", "dropped")):
             r = subprocess.run([sys.executable, os.path.join(HERE, "task_status.py"), tid, "Done", "gate passed (intent-reviewer, compliance-reviewer)", "--gate-pass"],
                                capture_output=True, text=True, timeout=30)
             if r.returncode == 0:

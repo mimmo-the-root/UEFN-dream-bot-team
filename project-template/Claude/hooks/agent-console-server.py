@@ -131,6 +131,41 @@ def _problems_result(names=None):
             "items": items, "files": {"PROBLEMS-FROM-COD.md": {"items": items}}}
 
 
+PROBLEMS_PANEL_JS = os.path.join(ROOT, "console_problems_panel.js")
+_PANEL_RE = re.compile(rb"<!-- problems-panel:begin -->.*?<!-- problems-panel:end -->", re.S)
+
+
+def _inject_problems_panel(body):
+    """T-791: the Problems panel has ONE source (console_problems_panel.js); every served page gets it between its markers,
+    whatever older copy the page file still carries. A page without the markers, or a missing file, is served unchanged."""
+    try:
+        with open(PROBLEMS_PANEL_JS, "rb") as f:
+            js = f.read()
+    except OSError:
+        return body
+    block = b"<!-- problems-panel:begin -->\n<script>\n" + js.replace(b"</script", b"<\\/script") + b"\n</script>\n<!-- problems-panel:end -->"
+    return _PANEL_RE.sub(lambda _m: block, body, count=1)
+
+
+def _problems_groups(days=7, archive=False):
+    """T-791: the Problems panel view: unhandled lines of the last `days` days folded into groups (equal after removing
+    times, pids and numbers), a count per source, and whether an archive exists. archive=True reads the archive files."""
+    import problems_summary
+    name = "PROBLEMS-FROM-COD.md"
+    if archive:
+        items = problems_summary.archive_items(plan_dir(), name)
+        g = problems_summary.groups(items, days=None, include_closed=True)
+    else:
+        items = _problems_result((name,))["items"]
+        g = problems_summary.groups(items, days=days)
+    g["view"] = "archive" if archive else "recent"
+    g["days"] = None if archive else days
+    g["archive_available"] = bool(problems_summary.archive_items(plan_dir(), name)) if not archive else True
+    g["open"] = sum(1 for it in items if it.get("status") == "open")
+    g["closed"] = sum(1 for it in items if it.get("status") == "closed")
+    return g
+
+
 def _fab_mod():
     """fab_checklist.py lives in the profile (~/.claude/hooks), never in a project. Returns (module, project root, lab) or raises."""
     if not FAB_LAB:
@@ -1782,6 +1817,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except ImportError:
             self._send_json_bytes(json.dumps({"open": 0, "closed": 0, "items": []}).encode("utf-8"))
             return
+        qs = parse_qs(urlparse(self.path).query)
+        if qs.get("view", [""])[0] == "groups":
+            try:
+                days = int(qs.get("days", ["7"])[0])
+            except ValueError:
+                days = 7
+            try:
+                data = _problems_groups(days=max(1, min(days, 3650)), archive=qs.get("archive", ["0"])[0] == "1")
+            except (ImportError, OSError, IOError):
+                data = {"total": 0, "counts_by_source": {}, "groups": [], "open": 0, "closed": 0, "archive_available": False, "view": "recent", "days": days}
+            self._send_json_bytes(json.dumps(data).encode("utf-8"))
+            return
         try:
             result = _problems_result()
         except (ImportError, OSError, IOError):
@@ -1889,7 +1936,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except (ValueError, TypeError):
             return self._send_json_status(400, {"ok": False, "error": "body must be a JSON object"})
         line_id = body.get("line_id")
-        if not line_id:
+        line_ids = body.get("line_ids")
+        if line_ids is not None and (not isinstance(line_ids, list) or len(line_ids) > 5000 or not all(isinstance(i, str) for i in line_ids)):
+            return self._send_json_status(400, {"ok": False, "error": "line_ids must be a list of at most 5000 strings"})
+        if not line_id and not line_ids:
             return self._send_json_status(400, {"ok": False, "error": "line_id required"})
         import sys
         tools_dir = os.path.join(os.path.dirname(__file__), "..", "..", "tools")
@@ -1899,6 +1949,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except ImportError:
             return self._send_json_status(503, {"ok": False, "error": "problems_summary not found"})
         path = os.path.join(plan_dir(), "PROBLEMS-FROM-COD.md")
+        if line_ids:  # T-791: one button marks a whole group; a marker is appended to each line, nothing is deleted
+            n = problems_summary.mark_many(path, line_ids)
+            return self._send_json_status(200, {"ok": True, "marked": n > 0, "count": n})
         ok = problems_summary.mark_handled(path, line_id)
         self._send_json_status(200, {"ok": True, "marked": ok})
 
@@ -2265,7 +2318,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             has = re.search(rb'<a\b[^>]*href="agent-console-fab\.html"[^>]*>Checklist</a>', body)  # the Checklist page carries its own tab (with class="on")
             if m and not has:
                 body = body[:m.end()] + real + body[m.end():]
-        body = _inject_console_settings(body)
+        body = _inject_console_settings(_inject_problems_panel(body))
         self.send_response(200)
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Type", "text/html; charset=utf-8")

@@ -5,9 +5,6 @@ root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 wd = os.path.join(root, "tools", "watchdog.py")
 ENV = dict(os.environ, KIT_GLOBAL_SETTINGS=os.path.join(tempfile.gettempdir(), "t213-no-global-kit-settings.json"))
 PY = sys.executable.replace("\\", "/")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import fake_worker  # noqa: E402
-fake_worker.with_cod(ENV)   # a runner has no Claude Code: the watchdog would hold every package as "cod: not installed"
 
 
 def mklab():
@@ -15,7 +12,6 @@ def mklab():
     for d in ("relay/inbox", "relay/running", "relay/outbox", "relay/done", "logs", "plan"):
         os.makedirs(os.path.join(lab, d))
     open(os.path.join(lab, "relay", "inbox", "301-a.md"), "w").write("id: x\ntitle: t\ndo: job one\nrisk: low\n")
-    fake_worker.lab_worker(lab)
     return lab
 
 
@@ -73,6 +69,22 @@ run(lab, fake(mp, "PAID"), "")
 time.sleep(0.4)
 assert not os.path.exists(mp) and os.path.exists(os.path.join(lab, "relay", "inbox", "301-a.md")), "must hold"
 assert "held" in log(lab) and "block_pct" in log(lab), log(lab)
+
+# 3b. T-804: explicit --run-cmd/--free-cmd and NO worker program on PATH: the held reason stays the budget one, never "cod: not installed"
+lab = mklab(); mp = os.path.join(lab, "paid.txt")
+put(lab, "budget.json", {"weekly_used_pct": 98})
+bare = os.path.join(tempfile.mkdtemp(prefix="t804-bare-"), "empty")
+os.makedirs(bare)
+env_bare = dict(ENV, PATH=bare, USERPROFILE=bare, HOME=bare)   # no claude, no opencode: not on PATH, not in the home install folders
+env_bare.pop("CLAUDE_CODE_EXECPATH", None)
+r = subprocess.run([sys.executable, wd, "--lab", lab, "--run-cmd", fake(mp, "PAID"), "--free-cmd", "", "--oc-cmd", ""],
+                   capture_output=True, text=True, timeout=30, env=env_bare)
+assert r.returncode == 0, r.stderr
+time.sleep(0.4)
+assert not os.path.exists(mp) and os.path.exists(os.path.join(lab, "relay", "inbox", "301-a.md")), "must hold"
+assert "held" in log(lab) and "block_pct" in log(lab), "the real budget reason must show: " + log(lab)
+held_lines = [l for l in log(lab).splitlines() if "| held 301-a" in l]
+assert held_lines and all("not installed" not in l and "cod:" not in l.split("|")[2] for l in held_lines), "the held line must give the budget reason: " + log(lab)
 
 # 4. limit hit, resets_at in the future -> held; after resets_at -> started once
 lab = mklab(); mp = os.path.join(lab, "paid.txt")

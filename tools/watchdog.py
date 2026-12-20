@@ -880,6 +880,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
         health_path=None, tiers_path=None, assign_path=None):
     now = time.time() if now is None else now
     wres = None
+    free_from_worker = free_cmd == DEFAULT_FREE_CMD  # T-804: False when --free-cmd was given: the worker is then not looked up on PATH
     if worker_resolve:
         # T-796: the defaults are built from the program that was found; a command given on the command line is never touched
         try:
@@ -1071,7 +1072,7 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                     until = (" until " + now_str(resets)) if isinstance(resets, (int, float)) else ""
                     go = False
                     held_reason = "budget %s (%s), %s route.source=%s" % (why, detail, why, source)
-                    if wres and not wres["workers"]["cod"]["ready"]:   # T-796: a missing or switched-off worker says so, not "no free route"
+                    if wres and free_from_worker and not wres["workers"]["cod"]["ready"]:   # T-804: only when the command came from the worker found on PATH; T-796: a missing or switched-off worker says so, not "no free route"
                         held_reason = "cod: %s (pipeline.worker=%s); other workers' packages go on" % (wres["workers"]["cod"]["why"], wres["setting"])
                     part = "held %s%s: %s" % (os.path.splitext(name)[0], until, held_reason)
                     action = (action + "; " if action else "") + part

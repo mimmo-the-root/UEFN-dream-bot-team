@@ -18,6 +18,9 @@ import re
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from status_words import is_out_of_scope  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 SEV = (("block", 1.0), ("crit", 1.0), ("major", 0.6), ("high", 0.6), ("med", 0.3), ("minor", 0.1), ("low", 0.1))
@@ -78,7 +81,7 @@ def tasks(project):
             if not re.match(r"^T-\d+", tid):
                 continue
             st = r.get("status", "").lower()
-            if st.startswith("out of scope") or st.startswith("fuori scope"):
+            if is_out_of_scope(st):
                 continue
             rel = r.get("release", "").strip()
             if rel.lower() == "later":

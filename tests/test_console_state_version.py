@@ -50,5 +50,12 @@ check("no build number: no 'build None'", "None" not in b["text"] and b["text"] 
 b = cs.baseline_version(os.path.join(tempfile.mkdtemp(prefix="cs-ver-empty-"), "Claude"))
 check("no folder at all: unknown, no crash", b["known"] is False and "unknown" in b["text"], b)
 
+# T-790: the file is from an older release than KIT-VERSION: ignore it, show the kit version alone (no build, no tip)
+b = cs.baseline_version(lab({"base": "1.124.60", "build": 35, "tip": "0c22bdd"}, kit="1.124.92"))
+check("stale file: kit version alone", b["text"] == "1.124.92" and b["base"] == "1.124.92" and b["build"] is None and b["tip"] == "", b)
+check("stale file: not claimed as known", b["known"] is False, b)
+b = cs.baseline_version(lab({"base": "1.124.92", "build": 3, "tip": "abc1234"}, kit="1.124.92"))
+check("matching file: build and tip shown as before", b["text"] == "1.124.92 build 3 · tip abc1234" and b["known"] is True, b)
+
 print("%d failed" % len(fails) if fails else "ALL PASS")
 sys.exit(1 if fails else 0)

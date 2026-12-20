@@ -54,6 +54,9 @@ def baseline_version(claude):
     kit = _read(os.path.join(claude, "KIT-VERSION")).strip()[:20]
     rb = _json(os.path.join(claude, "plan", "RELEASE-BUILD.json"), None)
     rb = rb if isinstance(rb, dict) else {}
+    if kit and rb.get("base") and str(rb.get("base")) != kit:
+        # T-790: RELEASE-BUILD.json is from an older release (nothing in the kit writes it any more): ignore it and show the kit version alone
+        return {"text": kit, "base": kit, "build": None, "tip": "", "known": False, "stale_file": str(rb.get("base"))}
     base = str(rb.get("base") or kit or "")
     tip = str(rb.get("tip") or "")[:7]
     build = rb.get("build")

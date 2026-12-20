@@ -1,6 +1,25 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.100": {
+   "title": "Console fixes: Flow baseline label, Problems page grouped, Settings page by topic, Withdrawn counts as closed",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Notes to write"
+   ]
+  },
+  "1.124.99": {
+   "title": "The watchdog keeps the real block reason when the commands are given explicitly",
+   "features": 0,
+   "fixes": 1,
+   "other": 1,
+   "headlines": [
+    "A real block reason is no longer hidden",
+    "Test"
+   ]
+  },
   "1.124.98": {
    "title": "Start in the console builds the guardian command itself and says why when it does not start",
    "features": 0,

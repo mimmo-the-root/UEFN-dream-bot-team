@@ -1,0 +1,211 @@
+{
+ "_note": "Maps every kit_config leaf key to a Settings page group (T-792). Texts live in i18n/<lang>/console.json as console.settings.<key>.label|help and console.settings.group.<id>.",
+ "groups": [
+  {
+   "id": "models",
+   "open": true
+  },
+  {
+   "id": "look",
+   "open": true
+  },
+  {
+   "id": "pipeline",
+   "open": true
+  },
+  {
+   "id": "skills",
+   "open": true
+  },
+  {
+   "id": "advanced",
+   "open": false
+  }
+ ],
+ "keys": {
+  "routing.mode": {
+   "group": "models",
+   "main": false
+  },
+  "model_keeper.enabled": {
+   "group": "models",
+   "main": true
+  },
+  "routing.free_accept_edits": {
+   "group": "models",
+   "main": true
+  },
+  "routing.spread": {
+   "group": "models",
+   "main": true
+  },
+  "console.language": {
+   "group": "look",
+   "main": false
+  },
+  "console.palette": {
+   "group": "look",
+   "main": false
+  },
+  "console.page_size": {
+   "group": "look",
+   "main": false
+  },
+  "pipeline.enabled": {
+   "group": "pipeline",
+   "main": true
+  },
+  "pipeline.interval_min": {
+   "group": "pipeline",
+   "main": false
+  },
+  "pipeline.components": {
+   "group": "pipeline",
+   "main": false
+  },
+  "skills.second_brain": {
+   "group": "skills",
+   "main": true
+  },
+  "skills.learn_mode": {
+   "group": "skills",
+   "main": false
+  },
+  "skills.enabled": {
+   "group": "advanced",
+   "main": false
+  },
+  "skills.disabled": {
+   "group": "advanced",
+   "main": false
+  },
+  "debug.all_off": {
+   "group": "advanced",
+   "main": true
+  },
+  "debug.exchange_log": {
+   "group": "advanced",
+   "main": false
+  },
+  "debug.problems_log": {
+   "group": "advanced",
+   "main": false
+  },
+  "debug.pending_tests": {
+   "group": "advanced",
+   "main": false
+  },
+  "debug.task_status_log": {
+   "group": "advanced",
+   "main": false
+  },
+  "debug.router_error_log": {
+   "group": "advanced",
+   "main": false
+  },
+  "debug.safety_samples": {
+   "group": "advanced",
+   "main": false
+  },
+  "debug.max_lines": {
+   "group": "advanced",
+   "main": false
+  },
+  "routing.safety_check": {
+   "group": "advanced",
+   "main": false
+  },
+  "routing.chain": {
+   "group": "advanced",
+   "main": false
+  },
+  "budget.weekly_used_pct": {
+   "group": "advanced",
+   "main": false
+  },
+  "budget.warn_pct": {
+   "group": "advanced",
+   "main": false
+  },
+  "budget.throttle_pct": {
+   "group": "advanced",
+   "main": false
+  },
+  "budget.block_pct": {
+   "group": "advanced",
+   "main": false
+  },
+  "budget.release_token_budget": {
+   "group": "advanced",
+   "main": false
+  },
+  "agents.max_parallel": {
+   "group": "advanced",
+   "main": false
+  },
+  "agents.inuse_window": {
+   "group": "advanced",
+   "main": false
+  },
+  "agents.tier_by_task_kind.default": {
+   "group": "advanced",
+   "main": false
+  },
+  "agents.tier_by_task_kind.plan": {
+   "group": "advanced",
+   "main": false
+  },
+  "agents.tier_by_task_kind.code": {
+   "group": "advanced",
+   "main": false
+  },
+  "agents.tier_by_task_kind.test": {
+   "group": "advanced",
+   "main": false
+  },
+  "agents.tier_by_task_kind.docs": {
+   "group": "advanced",
+   "main": false
+  },
+  "agents.tier_by_task_kind.review": {
+   "group": "advanced",
+   "main": false
+  },
+  "agents.tier_by_task_kind.research": {
+   "group": "advanced",
+   "main": false
+  },
+  "agents.lab_permission_block": {
+   "group": "advanced",
+   "main": false
+  },
+  "model_keeper.interval_min": {
+   "group": "advanced",
+   "main": false
+  },
+  "model_keeper.script": {
+   "group": "advanced",
+   "main": false
+  },
+  "pipeline.worker": {
+   "group": "advanced",
+   "main": false
+  },
+  "pipeline.worker_description": {
+   "group": "advanced",
+   "main": false
+  },
+  "pipeline.component_examples.model_keeper.enabled": {
+   "group": "advanced",
+   "main": false
+  },
+  "pipeline.component_examples.model_keeper.interval_min": {
+   "group": "advanced",
+   "main": false
+  },
+  "pipeline.component_examples.model_keeper.cmd": {
+   "group": "advanced",
+   "main": false
+  }
+ }
+}

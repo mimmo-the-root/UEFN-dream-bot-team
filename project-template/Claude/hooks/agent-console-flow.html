@@ -362,7 +362,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
 </div>
 </div>
 
-<script>document.getElementById('flowKitVersion').textContent = 'v1.124.98';</script>
+<script>document.getElementById('flowKitVersion').textContent = 'v1.124.100';</script>
 <script id="arch-js">
 (function(){
 "use strict";
@@ -863,7 +863,7 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
     ]).then(function(a){
       var n = (a[0] && a[0].pending && a[0].pending.length) || 0, gp = !!(a[1] && a[1].genre_state && a[1].genre_state.status === "pending");
       put("agent-console-skills.html", n + (gp ? 1 : 0), n + " lesson(s) or pack(s) waiting for your yes" + (gp ? ", and a genre to confirm" : ""));
-      var wait = rows(a[2]).filter(function(r){ return !/^out of scope/i.test(r[2] || "") && !/^later$/i.test(r[r.length - 1] || "") && ((/^in progress/i.test(r[2] || "") && /waits? for (the |your )?(owner|you)|owner'?s playtest|waiting for the owner/i.test(r[2] || "")) || (/^(blocked|bloccat)/i.test(r[2] || "") && /owner|\byou\b|your|manual|details|by hand|tuo|a mano/i.test(r[2] || ""))); }).length;
+      var wait = rows(a[2]).filter(function(r){ return !/^(out of scope|fuori scope|withdrawn|ritirat[oaie]|cancel+ed|dropped)\b/i.test(r[2] || "") && !/^later$/i.test(r[r.length - 1] || "") && ((/^in progress/i.test(r[2] || "") && /waits? for (the |your )?(owner|you)|owner'?s playtest|waiting for the owner/i.test(r[2] || "")) || (/^(blocked|bloccat)/i.test(r[2] || "") && /owner|\byou\b|your|manual|details|by hand|tuo|a mano/i.test(r[2] || ""))); }).length;
       put("agent-console-docs.html", wait, wait + " task(s) wait for you (your playtest or your decision)");
     });
   }
@@ -1164,17 +1164,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </script><!-- kit-music:end -->
 <!-- config-tab:begin -->
 <script>
-/* Configurazione tab: GET /config lists kit settings; every card is editable through POST /config (T-098/T-099/T-100), with debug levels, source/reset, history/undo and max_lines. */
+/* Configurazione tab (T-792): one source for every console page (tools/console_settings_build.py writes this block; tests/test_console_settings_groups.py checks the 9 copies are identical).
+   GET /config lists kit settings, POST /config saves one (T-098/T-099/T-100). Settings are grouped by topic; the main on/off switches come first; the long description sits in a '?' popover. */
 (function(){
+  var G={"groups":[{"id":"models","open":true},{"id":"look","open":true},{"id":"pipeline","open":true},{"id":"skills","open":true},{"id":"advanced","open":false}],"titles":{"models":{"en":"Models","it":"Modelli"},"look":{"en":"Language and look","it":"Lingua e aspetto"},"pipeline":{"en":"Pipeline","it":"Pipeline"},"skills":{"en":"Skills","it":"Skill"},"advanced":{"en":"Advanced","it":"Avanzate"}},"keys":{"routing.mode":{"group":"models","main":false,"label":{"en":"Model mode","it":"Modalita modelli"},"help":{"en":"Which models run: auto, plan, free, safe or paid.","it":"Quali modelli girano: auto, plan, free, safe o paid."}},"model_keeper.enabled":{"group":"models","main":true,"label":{"en":"Model keeper","it":"Custode modelli"},"help":{"en":"Keeps the free models probed in the background.","it":"Controlla in background i modelli gratuiti."}},"routing.free_accept_edits":{"group":"models","main":true,"label":{"en":"Free models edit files","it":"Modelli free modificano"},"help":{"en":"Lets free models apply file edits.","it":"Lascia che i modelli gratuiti applichino modifiche."}},"routing.spread":{"group":"models","main":true,"label":{"en":"Spread over free models","it":"Distribuisci il carico"},"help":{"en":"Spreads the load over the free models.","it":"Distribuisce il lavoro sui modelli gratuiti."}},"console.language":{"group":"look","main":false,"label":{"en":"Language","it":"Lingua"},"help":{"en":"Language of the console texts.","it":"Lingua dei testi della console."}},"console.palette":{"group":"look","main":false,"label":{"en":"Theme","it":"Tema"},"help":{"en":"Colour theme: dark, light or contrast.","it":"Tema colori: scuro, chiaro o contrasto."}},"console.page_size":{"group":"look","main":false,"label":{"en":"Rows per page","it":"Righe per pagina"},"help":{"en":"Rows shown per page in console lists.","it":"Righe mostrate per pagina negli elenchi."}},"pipeline.enabled":{"group":"pipeline","main":true,"label":{"en":"Pipeline","it":"Pipeline"},"help":{"en":"Keeps the relay pipeline running.","it":"Tiene attiva la pipeline del relay."}},"pipeline.interval_min":{"group":"pipeline","main":false,"label":{"en":"Cycle minutes","it":"Minuti per ciclo"},"help":{"en":"Minutes between pipeline cycles (1-60).","it":"Minuti tra un ciclo e l'altro (1-60)."}},"pipeline.components":{"group":"pipeline","main":false,"label":{"en":"Pipeline steps","it":"Passi pipeline"},"help":{"en":"Ordered list of steps the pipeline runs.","it":"Elenco ordinato dei passi eseguiti."}},"skills.second_brain":{"group":"skills","main":true,"label":{"en":"Second brain","it":"Secondo cervello"},"help":{"en":"Keeps the second brain (notes vault) on.","it":"Tiene attivo il secondo cervello (note)."}},"skills.learn_mode":{"group":"skills","main":false,"label":{"en":"Learning mode","it":"Modo apprendimento"},"help":{"en":"Learn from every change or only when a gate passes.","it":"Impara da ogni modifica o solo a gate superato."}},"skills.enabled":{"group":"advanced","main":false,"label":{"en":"Skills switched on","it":"Skill attive"},"help":{"en":"List of skill names that are on.","it":"Elenco delle skill attive."}},"skills.disabled":{"group":"advanced","main":false,"label":{"en":"Skills blocked","it":"Skill bloccate"},"help":{"en":"Skill keys the router must not use.","it":"Skill che il router non deve usare."}},"debug.all_off":{"group":"advanced","main":true,"label":{"en":"Silence all debug","it":"Silenzia tutto il debug"},"help":{"en":"Turns every debug flag off at once.","it":"Spegne tutti i flag di debug insieme."}},"debug.exchange_log":{"group":"advanced","main":false,"label":{"en":"Exchange log","it":"Log scambi"},"help":{"en":"Debug level of the exchange log file.","it":"Livello di debug del file dei scambi."}},"debug.problems_log":{"group":"advanced","main":false,"label":{"en":"Problems log","it":"Log problemi"},"help":{"en":"Debug level of the problems log file.","it":"Livello di debug del file dei problemi."}},"debug.pending_tests":{"group":"advanced","main":false,"label":{"en":"Pending tests log","it":"Log test in attesa"},"help":{"en":"Debug level of the pending tests file.","it":"Livello di debug dei test in attesa."}},"debug.task_status_log":{"group":"advanced","main":false,"label":{"en":"Task status log","it":"Log stato task"},"help":{"en":"Debug level of the task status log.","it":"Livello di debug dello stato dei task."}},"debug.router_error_log":{"group":"advanced","main":false,"label":{"en":"Router error log","it":"Log errori router"},"help":{"en":"Debug level of the router error log.","it":"Livello di debug degli errori del router."}},"debug.safety_samples":{"group":"advanced","main":false,"label":{"en":"Safety samples","it":"Campioni sicurezza"},"help":{"en":"Debug level of the safety samples file.","it":"Livello di debug dei campioni di sicurezza."}},"debug.max_lines":{"group":"advanced","main":false,"label":{"en":"Debug max lines","it":"Righe massime debug"},"help":{"en":"Longest a debug file may grow, in lines.","it":"Lunghezza massima dei file di debug, in righe."}},"routing.safety_check":{"group":"advanced","main":false,"label":{"en":"Safety check","it":"Controllo sicurezza"},"help":{"en":"Safety check mode: off, short or mixed-safe (risky).","it":"Modo: off, short o mixed-safe (a rischio)."}},"routing.chain":{"group":"advanced","main":false,"label":{"en":"Provider chain","it":"Catena provider"},"help":{"en":"Ordered provider names; empty uses the router default.","it":"Provider in ordine; vuoto usa il default."}},"budget.weekly_used_pct":{"group":"advanced","main":false,"label":{"en":"Weekly used percent","it":"Percentuale settimanale"},"help":{"en":"Owner-only figure; the kit never writes it.","it":"Dato solo del titolare; il kit non lo scrive."}},"budget.warn_pct":{"group":"advanced","main":false,"label":{"en":"Warn at percent","it":"Avvisa al percento"},"help":{"en":"Weekly use at which the governor warns.","it":"Uso settimanale a cui il governatore avvisa."}},"budget.throttle_pct":{"group":"advanced","main":false,"label":{"en":"Throttle at percent","it":"Limita al percento"},"help":{"en":"Weekly use at which free tiers are throttled.","it":"Uso settimanale a cui si limitano i free."}},"budget.block_pct":{"group":"advanced","main":false,"label":{"en":"Block at percent","it":"Blocca al percento"},"help":{"en":"Weekly use at which paid work is blocked.","it":"Uso settimanale a cui si blocca il lavoro a pagamento."}},"budget.release_token_budget":{"group":"advanced","main":false,"label":{"en":"Release token budget","it":"Budget token release"},"help":{"en":"Tokens one release may spend (0 = no limit).","it":"Token spendibili per release (0 = nessun limite)."}},"agents.max_parallel":{"group":"advanced","main":false,"label":{"en":"Agents in parallel","it":"Agenti in parallelo"},"help":{"en":"Agents the relay planner runs at once (1-6).","it":"Agenti eseguiti insieme dal relay (1-6)."}},"agents.inuse_window":{"group":"advanced","main":false,"label":{"en":"In-use window","it":"Finestra in uso"},"help":{"en":"Seconds an idle agent still counts as in use.","it":"Secondi in cui un agente fermo conta come in uso."}},"agents.tier_by_task_kind.default":{"group":"advanced","main":false,"label":{"en":"Tier: default","it":"Livello: default"},"help":{"en":"Model tier for tasks of no listed kind.","it":"Livello modelli per i task senza tipo."}},"agents.tier_by_task_kind.plan":{"group":"advanced","main":false,"label":{"en":"Tier: plan","it":"Livello: piano"},"help":{"en":"Model tier for planning tasks.","it":"Livello modelli per i task di piano."}},"agents.tier_by_task_kind.code":{"group":"advanced","main":false,"label":{"en":"Tier: code","it":"Livello: codice"},"help":{"en":"Model tier for coding tasks.","it":"Livello modelli per i task di codice."}},"agents.tier_by_task_kind.test":{"group":"advanced","main":false,"label":{"en":"Tier: test","it":"Livello: test"},"help":{"en":"Model tier for test tasks.","it":"Livello modelli per i task di test."}},"agents.tier_by_task_kind.docs":{"group":"advanced","main":false,"label":{"en":"Tier: docs","it":"Livello: docs"},"help":{"en":"Model tier for documentation tasks.","it":"Livello modelli per i task di documenti."}},"agents.tier_by_task_kind.review":{"group":"advanced","main":false,"label":{"en":"Tier: review","it":"Livello: revisione"},"help":{"en":"Model tier for review tasks.","it":"Livello modelli per i task di revisione."}},"agents.tier_by_task_kind.research":{"group":"advanced","main":false,"label":{"en":"Tier: research","it":"Livello: ricerca"},"help":{"en":"Model tier for research tasks.","it":"Livello modelli per i task di ricerca."}},"agents.lab_permission_block":{"group":"advanced","main":false,"label":{"en":"Lab permission block","it":"Blocco permessi Lab"},"help":{"en":"Keeps the Lab permission block on.","it":"Tiene attivo il blocco permessi del Lab."}},"model_keeper.interval_min":{"group":"advanced","main":false,"label":{"en":"Keeper interval","it":"Intervallo custode"},"help":{"en":"Minutes between model keeper probes.","it":"Minuti tra i controlli del custode."}},"model_keeper.script":{"group":"advanced","main":false,"label":{"en":"Keeper script path","it":"Percorso script custode"},"help":{"en":"Custom path of the keeper script; usually empty.","it":"Percorso dello script; di norma vuoto."}},"pipeline.worker":{"group":"advanced","main":false,"label":{"en":"Pipeline worker","it":"Esecutore pipeline"},"help":{"en":"Which program the pipeline starts per package.","it":"Programma avviato dalla pipeline per pacchetto."}},"pipeline.worker_description":{"group":"advanced","main":false,"label":{"en":"Worker note","it":"Nota esecutore"},"help":{"en":"Read-only note about the worker choice.","it":"Nota in sola lettura sulla scelta."}},"pipeline.component_examples.model_keeper.enabled":{"group":"advanced","main":false,"label":{"en":"Example: keeper on","it":"Esempio: custode on"},"help":{"en":"Disabled example step; copy it to use it.","it":"Passo di esempio spento; copialo per usarlo."}},"pipeline.component_examples.model_keeper.interval_min":{"group":"advanced","main":false,"label":{"en":"Example: keeper minutes","it":"Esempio: minuti custode"},"help":{"en":"Interval of the disabled example step.","it":"Intervallo del passo di esempio spento."}},"pipeline.component_examples.model_keeper.cmd":{"group":"advanced","main":false,"label":{"en":"Example: keeper command","it":"Esempio: comando custode"},"help":{"en":"Command of the disabled example step.","it":"Comando del passo di esempio spento."}}}};
   var DBG=["exchange_log","problems_log","pending_tests","task_status_log","router_error_log","safety_samples"];
-  var SEC=[["debug","Debug"],["routing","Routing"],["budget","Budget"],["agents","Agents"],["console","Console"],["skills","Skills"],["pipeline","Pipeline (read-only)"]];
-  var KEYS=["debug.exchange_log","debug.problems_log","debug.pending_tests","debug.task_status_log","debug.router_error_log","debug.safety_samples","debug.all_off","debug.max_lines",
-    "routing.mode","routing.safety_check","routing.free_accept_edits","routing.spread","routing.chain",
-    "budget.weekly_used_pct","budget.warn_pct","budget.throttle_pct","budget.block_pct","budget.release_token_budget",
-    "agents.max_parallel","agents.inuse_window","agents.tier_by_task_kind","agents.tier_by_task_kind.default","agents.tier_by_task_kind.plan","agents.tier_by_task_kind.code","agents.tier_by_task_kind.test","agents.tier_by_task_kind.docs","agents.tier_by_task_kind.review","agents.tier_by_task_kind.research","agents.lab_permission_block",
-    "console.language","console.palette","console.page_size",
-    "skills.enabled","skills.disabled","skills.learn_mode","skills.second_brain",
-    "pipeline.enabled","pipeline.interval_min","pipeline.worker","pipeline.worker_description","pipeline.components","pipeline.component_examples.model_keeper.enabled","pipeline.component_examples.model_keeper.interval_min","pipeline.component_examples.model_keeper.cmd","model_keeper.enabled","model_keeper.interval_min","model_keeper.script"];
+  var KEYS=Object.keys(G.keys);
   var TIER="agents.tier_by_task_kind.";
   var OWNER="budget.weekly_used_pct";
   var ENUM={
@@ -1187,46 +1182,57 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     "skills.learn_mode":["every-change","gated"],
     "skills.second_brain":["false","true"],
     "agents.lab_permission_block":["false","true"],
-    "debug.all_off":["false","true"]
+    "debug.all_off":["false","true"],
+    "model_keeper.enabled":["false","true"],
+    "pipeline.enabled":["false","true"]
   };
   var NUM={"debug.max_lines":[1,100000,1],"budget.warn_pct":[0,100,1],"budget.throttle_pct":[0,100,1],"budget.block_pct":[0,100,1],
-    "budget.release_token_budget":[0,100000000,1],"agents.max_parallel":[1,6,1],"agents.inuse_window":[60,86400,60],"console.page_size":[5,200,1]};
-  var LIST={"routing.chain":1,"skills.enabled":1};
+    "budget.release_token_budget":[0,100000000,1],"agents.max_parallel":[1,6,1],"agents.inuse_window":[60,86400,60],"console.page_size":[5,200,1],
+    "pipeline.interval_min":[1,60,1],"model_keeper.interval_min":[1,1440,1]};
+  var LIST={"routing.chain":1,"skills.enabled":1,"skills.disabled":1,"pipeline.components":1};
   var LABEL={"false":"off","true":"on"};
   DBG.forEach(function(f){ENUM["debug."+f]=["off","errors","full"];});
   ["default","plan","code","test","docs","review","research"].forEach(function(k){ENUM[TIER+k]=["T0","T1","T2","T3"];});
-  var panel=null,data=null,hist=[],flash="",flashEr=false;
+  var lang=document.documentElement.getAttribute("data-console-language")==="it"?"it":"en";
+  var panel=null,data=null,hist=[],flash="",flashEr=false,query="",openSec={},openHelp="";
+  G.groups.forEach(function(g){openSec[g.id]=!!g.open;});
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function show(v){return v===null||v===undefined?"-":(typeof v==="object"?JSON.stringify(v):String(v));}
   function lvl(v){return v===true?"full":(v===false?"off":String(v));}
+  function tx(o){return o?(o[lang]||o.en||""):"";}
+  function meta(k){return G.keys[k]||{group:"advanced",main:false,label:{en:k},help:{en:""}};}
   function css(){if(document.getElementById("cfgCss"))return;var s=document.createElement("style");s.id="cfgCss";
-    s.textContent='#cfgPanel{max-width:1100px;margin:14px auto;padding:0 14px;font-family:var(--sans,system-ui,sans-serif);color:var(--text,#e8e2ff)}#cfgPanel .cc{background:var(--panel,#16123a);border:1px solid var(--line,#2b2468);border-radius:10px;padding:10px 16px;margin:0 0 12px}#cfgPanel h2{font-size:15px;margin:2px 0 8px}#cfgPanel .cr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line-soft,#352d7a);font-size:12.5px}#cfgPanel .cd{color:var(--dim,#9a90d4);font-size:11px;margin-top:2px}#cfgPanel .cv{font-family:var(--mono,monospace);color:var(--dim,#9a90d4);text-align:right;word-break:break-all}#cfgPanel .ctl{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}#cfgPanel select,#cfgPanel input[type=number],#cfgPanel textarea{background:var(--panel,#16123a);color:var(--text,#e8e2ff);border:1px solid var(--line,#2b2468);border-radius:6px;font-size:12px;padding:3px 6px;max-width:260px}#cfgPanel textarea{width:240px;font-family:var(--mono,monospace);vertical-align:top}#cfgPanel .sb{font-size:10px;border:1px solid var(--line,#2b2468);border-radius:20px;padding:1px 7px;color:var(--dim,#9a90d4)}#cfgPanel .s-project{color:var(--cyan,rgb(var(--acc,75,216,255)))}#cfgPanel .s-global{color:var(--amber,#ffb454)}#cfgPanel .sw{cursor:pointer;border:1px solid var(--line,#2b2468);border-radius:20px;padding:2px 10px;font-size:11px;background:none;color:var(--dim,#9a90d4)}#cfgPanel .sw[disabled]{opacity:.5;cursor:default}#cfgPanel .rk{font-size:10px;color:var(--amber,#ffb454)}#cfgPanel .ok{color:var(--green,#39ff88);font-size:11px}#cfgPanel .er{color:var(--red,#ff6b6b);font-size:11px}#cfgPanel .h{color:var(--dim,#9a90d4);font-family:var(--mono,monospace);font-size:11px}#cfgPanel :focus-visible{outline:2px solid rgb(var(--acc,75,216,255));outline-offset:2px}@media (prefers-reduced-motion:reduce){#cfgPanel *{animation:none!important;transition:none!important}}';
+    s.textContent='#cfgPanel{max-width:1100px;margin:14px auto;padding:0 14px;font-family:var(--sans,system-ui,sans-serif);color:var(--text,#e8e2ff)}#cfgPanel .cc{background:var(--panel,#16123a);border:1px solid var(--line,#2b2468);border-radius:10px;padding:10px 16px;margin:0 0 12px}#cfgPanel h2{font-size:15px;margin:2px 0 8px}#cfgPanel details>summary{cursor:pointer;font-size:15px;font-weight:600;margin:2px 0 8px;list-style-position:inside}#cfgPanel .cr{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line-soft,#352d7a);font-size:12.5px;position:relative}#cfgPanel .cr[hidden]{display:none}#cfgPanel .cd{color:var(--dim,#9a90d4);font-size:11px;margin-top:2px}#cfgPanel .cv{font-family:var(--mono,monospace);color:var(--dim,#9a90d4);text-align:right;word-break:break-all}#cfgPanel .ctl{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}#cfgPanel select,#cfgPanel input[type=number],#cfgPanel input[type=search],#cfgPanel textarea{background:var(--panel,#16123a);color:var(--text,#e8e2ff);border:1px solid var(--line,#2b2468);border-radius:6px;font-size:12px;padding:3px 6px;max-width:260px}#cfgPanel textarea{width:240px;font-family:var(--mono,monospace);vertical-align:top}#cfgPanel .sb{font-size:10px;border:1px solid var(--line,#2b2468);border-radius:20px;padding:1px 7px;color:var(--dim,#9a90d4)}#cfgPanel .s-project{color:var(--cyan,rgb(var(--acc,75,216,255)))}#cfgPanel .s-global{color:var(--amber,#ffb454)}#cfgPanel .sw{cursor:pointer;border:1px solid var(--line,#2b2468);border-radius:20px;padding:2px 10px;font-size:11px;background:none;color:var(--dim,#9a90d4)}#cfgPanel .sw[disabled]{opacity:.5;cursor:default}#cfgPanel .tg{width:38px;height:20px;padding:0;position:relative;border-radius:20px}#cfgPanel .tg::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--dim,#9a90d4);transition:left .15s}#cfgPanel .tg[aria-checked=true]{border-color:var(--green,#39ff88)}#cfgPanel .tg[aria-checked=true]::after{left:20px;background:var(--green,#39ff88)}#cfgPanel .seg{display:inline-flex}#cfgPanel .seg .sw{border-radius:0;margin-left:-1px}#cfgPanel .seg .sw:first-child{border-radius:20px 0 0 20px;margin-left:0}#cfgPanel .seg .sw:last-child{border-radius:0 20px 20px 0}#cfgPanel .seg .sw[aria-pressed=true]{color:var(--text,#e8e2ff);border-color:rgb(var(--acc,75,216,255));background:rgba(var(--acc,75,216,255),.18)}#cfgPanel .q{width:20px;height:20px;padding:0;margin-left:6px;font-size:11px;line-height:1}#cfgPanel .pop{background:var(--panel,#16123a);border:1px solid var(--line,#2b2468);border-radius:8px;padding:8px 10px;margin:4px 0;font-size:11px;color:var(--dim,#9a90d4);flex-basis:100%;max-width:100%}#cfgPanel .pop[hidden]{display:none}#cfgPanel .rk{font-size:10px;color:var(--amber,#ffb454)}#cfgPanel .ok{color:var(--green,#39ff88);font-size:11px}#cfgPanel .er{color:var(--red,#ff6b6b);font-size:11px}#cfgPanel .h{color:var(--dim,#9a90d4);font-family:var(--mono,monospace);font-size:11px}#cfgPanel :focus-visible{outline:2px solid rgb(var(--acc,75,216,255));outline-offset:2px}@media (max-width:640px){#cfgPanel .cr{flex-wrap:wrap}#cfgPanel .ctl{justify-content:flex-start}#cfgPanel textarea{width:100%}}@media (prefers-reduced-motion:reduce){#cfgPanel *{animation:none!important;transition:none!important}}';
     document.head.appendChild(s);}
   function setting(k){var l=data&&data.settings||[];for(var i=0;i<l.length;i++)if(l[i].key===k)return l[i];return null;}
   function parentKey(k){return k.indexOf(TIER)===0?TIER.slice(0,-1):k;}
+  function sectionOf(k){return k.split(".")[0];}
   function valueOf(k,s){
     if(k.indexOf(TIER)===0)return s&&typeof s.value==="object"&&s.value!==null?s.value[k.slice(TIER.length)]:null;
     if(k.indexOf("debug.")===0&&k!=="debug.all_off"&&k!=="debug.max_lines")return lvl(s&&s.value);
     return s?s.value:null;
   }
-  function field(k,v,dis){
+  function field(k,v,dis,lab){
     var d=dis?" disabled":"";
     if(k===OWNER)return '<span class="cv">'+esc(show(v))+' owner-only</span>';
-    if(k===TIER.slice(0,-1))return '<span class="cd">one select per task kind</span>';
-    if(ENUM[k]){var h='<select data-k="'+k+'"'+d+'>';ENUM[k].forEach(function(o){
-      var lab=k.indexOf("debug.")===0?o:(LABEL[o]||o);h+='<option value="'+o+'"'+(String(v)===o?" selected":"")+'>'+esc(lab)+'</option>';});return h+"</select>";}
-    if(NUM[k]){var n=NUM[k];return '<input type="number" data-k="'+k+'" min="'+n[0]+'" max="'+n[1]+'" step="'+n[2]+'" value="'+esc(v)+'"'+d+">";}
-    if(LIST[k])return '<textarea rows="2" data-list="'+k+'"'+d+'>'+esc(JSON.stringify(v||[]))+'</textarea> <button class="sw" data-save="'+k+'"'+d+'>save list</button>';
+    if(ENUM[k]&&ENUM[k].length===2&&ENUM[k][0]==="false"&&ENUM[k][1]==="true"){var on=String(v)==="true";
+      return '<button type="button" class="sw tg" role="switch" aria-checked="'+(on?"true":"false")+'" aria-label="'+esc(lab)+'" data-sw="'+esc(k)+'"'+d+'></button>';}
+    if(ENUM[k]){var h='<span class="seg" role="group" aria-label="'+esc(lab)+'">';ENUM[k].forEach(function(o){
+      var t=k.indexOf("debug.")===0?o:(LABEL[o]||o);h+='<button type="button" class="sw" data-seg="'+esc(k)+'" data-val="'+esc(o)+'" aria-pressed="'+(String(v)===o?"true":"false")+'"'+d+'>'+esc(t)+'</button>';});return h+"</span>";}
+    if(NUM[k]){var n=NUM[k];return '<input type="number" data-k="'+k+'" aria-label="'+esc(lab)+'" min="'+n[0]+'" max="'+n[1]+'" step="'+n[2]+'" value="'+esc(v)+'"'+d+">";}
+    if(LIST[k])return '<textarea rows="2" aria-label="'+esc(lab)+'" data-list="'+k+'"'+d+'>'+esc(JSON.stringify(v||[]))+'</textarea> <button class="sw" data-save="'+k+'"'+d+'>save list</button>';
     return '<span class="cv">'+esc(show(v))+"</span>";
   }
-  function row(k,ro){
-    var s=setting(k)||setting(parentKey(k))||{},v=valueOf(k,s),src=s.source||"default",risky=!!s.risky;
-    var h='<div class="cr"><div><b>'+esc(k)+"</b>";
-    if(s.description)h+='<div class="cd">'+esc(s.description)+"</div>";
-    h+='</div><div class="ctl">'+field(k,v,ro)+' <span class="sb s-'+esc(src)+'">'+esc(src)+"</span>";
-    if(!ro&&k!==OWNER)h+=' <button class="sw" data-reset="'+esc(k)+'"'+(src==="project"?"":' disabled title="Only project overrides can be reset here"')+">reset</button>";
+  function row(k){
+    var m=meta(k),s=setting(k)||setting(parentKey(k))||{},v=valueOf(k,s),src=s.source||"default",risky=!!s.risky,lab=tx(m.label),help=tx(m.help);
+    var isOpen=openHelp===k,pid="cfgPop-"+k.replace(/[^a-z0-9]/gi,"-");
+    var h='<div class="cr" data-row="'+esc(k)+'" data-find="'+esc((lab+" "+k).toLowerCase())+'"><div><b title="'+esc(help)+'">'+esc(lab)+'</b>';
+    h+='<button type="button" class="sw q" data-help="'+esc(k)+'" aria-expanded="'+(isOpen?"true":"false")+'" aria-controls="'+pid+'" aria-label="'+esc(lab)+' - details" title="'+esc(help)+'">?</button>';
+    h+='</div><div class="ctl">'+field(k,v,false,lab)+' <span class="sb s-'+esc(src)+'">'+esc(src)+"</span>";
+    if(k!==OWNER)h+=' <button class="sw" data-reset="'+esc(k)+'"'+(src==="project"?"":' disabled title="Only project overrides can be reset here"')+">reset</button>";
     if(risky)h+=' <span class="rk">confirm required</span>';
-    return h+"</div></div>";
+    h+='</div><div class="pop" id="'+pid+'" role="region"'+(isOpen?"":" hidden")+'><b>'+esc(k)+'</b>: '+esc(help)+(s.description?'<div class="cd">'+esc(s.description)+"</div>":"")+"</div></div>";
+    return h;
   }
   function historyHTML(){
     var h='<div class="cc"><h2>Last 10 changes</h2>';
@@ -1237,23 +1243,44 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       h+='<button class="sw" data-undo="'+esc(k)+'" data-risky="'+(risky?"1":"")+'">undo</button></div>';});
     return h+"</div>";
   }
+  function applyFilter(){
+    if(!panel)return;var q=query.trim().toLowerCase();
+    Array.prototype.forEach.call(panel.querySelectorAll("details[data-sec]"),function(d){
+      var any=0;Array.prototype.forEach.call(d.querySelectorAll(".cr[data-row]"),function(r){var hit=!q||r.getAttribute("data-find").indexOf(q)>=0;r.hidden=!hit;if(hit)any++;});
+      d.hidden=!!q&&!any;if(q&&any)d.open=true;else d.open=!!openSec[d.getAttribute("data-sec")];});
+  }
   function render(err){
     if(!panel)return;
+    var had=document.activeElement&&document.activeElement.id==="cfgSearch";
     var h='<div class="cc"><h2>Settings</h2><div class="cd">Kit settings from the console server (GET /config).'+(data&&data.note?" "+esc(data.note):"")+"</div>";
     if(flash)h+='<div class="'+(flashEr?"er":"ok")+'">'+esc(flash)+"</div>";
     h+="</div>";
     if(err){panel.innerHTML=h+'<div class="cc er">Cannot read /config: '+esc(err)+"</div>";return;}
     var all=setting("debug.all_off");
     if(all&&all.value===true)h+='<div class="cc er">debug.all_off is on: every debug flag is silenced.</div>';
-    SEC.forEach(function(sc){
-      h+='<div class="cc"><h2>'+esc(sc[1])+"</h2>";
-      KEYS.filter(function(k){return k.indexOf(sc[0]+".")===0;}).forEach(function(k){h+=row(k,sc[0]==="pipeline");});
-      h+="</div>";});
+    h+='<div class="cc"><input type="search" id="cfgSearch" placeholder="Search settings" aria-label="Search settings" value="'+esc(query)+'" style="width:100%;max-width:none;box-sizing:border-box"></div>';
+    G.groups.forEach(function(g){
+      var ks=KEYS.filter(function(k){return meta(k).group===g.id;});
+      ks=ks.filter(function(k){return meta(k).main;}).concat(ks.filter(function(k){return !meta(k).main;}));
+      h+='<div class="cc"><details data-sec="'+esc(g.id)+'"'+(openSec[g.id]?" open":"")+'><summary>'+esc(tx(G.titles[g.id]))+"</summary>";
+      ks.forEach(function(k){h+=row(k);});
+      h+="</details></div>";});
     h+=debugBundleHTML();
     h+=historyHTML();
     panel.innerHTML=h;
+    Array.prototype.forEach.call(panel.querySelectorAll("details[data-sec]"),function(d){
+      d.addEventListener("toggle",function(){if(!query.trim())openSec[d.getAttribute("data-sec")]=d.open;});});
+    var sb=panel.querySelector("#cfgSearch");
+    if(sb){sb.oninput=function(){query=sb.value;applyFilter();};if(had)sb.focus();}
+    applyFilter();
     Array.prototype.forEach.call(panel.querySelectorAll("select[data-k],input[type=number][data-k]"),function(el){
       el.onchange=function(){saveValue(el.getAttribute("data-k"),el.value);};});
+    Array.prototype.forEach.call(panel.querySelectorAll("button[data-sw]"),function(b){
+      b.onclick=function(){saveValue(b.getAttribute("data-sw"),b.getAttribute("aria-checked")==="true"?"false":"true");};});
+    Array.prototype.forEach.call(panel.querySelectorAll("button[data-seg]"),function(b){
+      b.onclick=function(){saveValue(b.getAttribute("data-seg"),b.getAttribute("data-val"));};});
+    Array.prototype.forEach.call(panel.querySelectorAll("button[data-help]"),function(b){
+      b.onclick=function(){togglePop(b);};});
     Array.prototype.forEach.call(panel.querySelectorAll("button[data-save]"),function(b){
       b.onclick=function(){saveList(b.getAttribute("data-save"));};});
     Array.prototype.forEach.call(panel.querySelectorAll("button[data-reset]"),function(b){
@@ -1262,6 +1289,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       b.onclick=function(){undoKey(b.getAttribute("data-undo"),b.getAttribute("data-risky")==="1");};});
     var dbg=panel.querySelector("button[data-debug-bundle]");
     if(dbg)dbg.onclick=exportDebugBundle;
+  }
+  function togglePop(b){
+    var k=b.getAttribute("data-help"),on=b.getAttribute("aria-expanded")!=="true";
+    Array.prototype.forEach.call(panel.querySelectorAll("button[data-help]"),function(x){x.setAttribute("aria-expanded","false");var p=document.getElementById(x.getAttribute("aria-controls"));if(p)p.hidden=true;});
+    openHelp=on?k:"";
+    if(on){b.setAttribute("aria-expanded","true");var p=document.getElementById(b.getAttribute("aria-controls"));if(p)p.hidden=false;}
   }
   function debugBundleHTML(){
     return '<div class="cc"><h2>Debug bundle</h2><div class="cd">Export a sanitized zip with logs, problems, config and versions (POST /debug-bundle).</div>'+
