@@ -85,6 +85,72 @@ def test_discovery_and_routing():
 
 test_discovery_and_routing()
 
+import model_translate as mt  # noqa: E402
+
+GOOD_IT = ("1) {name}, non chiudere UEFN prima di eseguire `verse_check.py`.\n2) L'Agent Console non elimina mai i tuoi file, {name}. Usa `/relay status` per vedere la coda.\n"
+           "3) {name}, non puoi pubblicare l'isola finché Verse non compila senza errori: digita `BuildAll`.\n"
+           "4) Nessun compito è concluso per {name} finché il controllo MCP non passa. Esegui `task_status.py`.")
+
+
+def test_translation():
+    glossary = mt.keep_terms()
+    check("every keep term of the probe is in the glossary", all(t[2] in glossary for t in mt.TEXTS))
+    check("good answer scores 4", mt.lang_score("it", GOOD_IT) == 4)
+    check("a <think> block is stripped before scoring", mt.lang_score("it", "<think>1) {name} no</think>\n" + GOOD_IT) == 4)
+    check("English left over scores 0", mt.lang_score("it", "\n".join("%d) %s" % (i + 1, t[0]) for i, t in enumerate(mt.TEXTS))) == 0)
+    broken = GOOD_IT.replace("{name}", "Marco", 1).replace("`BuildAll`", "BuildAll")
+    check("lost placeholder and lost code span cost two lines", mt.lang_score("it", broken) == 2, str(mt.lang_score("it", broken)))
+    check("empty answer scores 0", mt.lang_score("it", "") == 0)
+    check("wrong script for ja scores 0", mt.lang_score("ja", GOOD_IT) == 0)
+    check("kept keep-term check", mt.lang_score("it", GOOD_IT.replace("UEFN", "Fortnite editor")) == 3)
+    ja = ("1) {name}、`verse_check.py` を実行する前に UEFN を閉じないでください。\n2) Agent Console があなたのファイルを削除することはありません、{name}。`/relay status` で待ち行列を確認します。\n"
+          "3) {name}、Verse がエラーなしでビルドされるまで島を公開できません。`BuildAll` と入力してください。\n"
+          "4) MCP のチェックが通るまで、{name} のタスクは完了していません。`task_status.py` を実行してください。")
+    check("good Japanese scores 4", mt.lang_score("ja", ja) == 4, str(mt.lang_score("ja", ja)))
+    check("every language has a name, a negation rule and a prompt", all(l in mt.LANG_NAMES and l in mt.NEGATION and mt.LANG_NAMES[l] in mt.build_prompt(l) for l in mt.LANGS))
+
+
+test_translation()
+
+
+def test_translate_probe_cap():
+    entry = {"base_url": "https://p.test/v1", "auth": {"type": "keyless"}, "free_patterns": [".+"], "paid_patterns": [], "models": ["t1", "t2"]}
+    cat = {"p": entry, "q": dict(entry, base_url="https://q.test/v1", models=["t3"])}
+    entries = mk.catalog_entries(cat)
+    store = {}
+    for prov, m in (("p", "t1"), ("p", "t2"), ("q", "t3")):
+        r = mh.ensure(store, prov, m)
+        r.update(state="working", kinds=["chat"])
+    calls, state = [], {}
+    prov = {"p": {"keyless": True}, "q": {"keyless": True}}
+
+    def caller(provider, model, prompt):
+        calls.append((provider, model, prompt))
+        return {"ok": True, "text": GOOD_IT, "latency_ms": 3}
+
+    now = 1000.0
+    for _ in range(4):
+        mk.translate_probe(store, state, entries, caller, now, settings={"spacing_min": 2}, providers=prov)
+    check("spacing: one provider is called at most once in 2 minutes", sorted(set(c[0] for c in calls)) == ["p", "q"] and len(calls) == 2, str([c[:2] for c in calls]))
+    check("scores stored as lang_scores", any(r.get("lang_scores") for r in store.values()))
+    langs = set()
+    for step in range(1, 40):
+        res = mk.translate_probe(store, state, entries, caller, now + 200 * step, settings={"spacing_min": 2}, providers=prov)
+        if res["probe"]:
+            langs.add(res["probe"]["lang"])
+    check("languages rotate", len(langs) >= 6, str(sorted(langs)))
+    day = [c for c in state["calls"] if c.get("day") == state["calls"][0]["day"]]
+    res = mk.translate_probe(store, state, entries, caller, now + 9000, settings={"spacing_min": 0}, providers=prov, cap_limit=len(day))
+    check("daily cap stops the probe", res["probe"] is None and res.get("reason") == "no_due_translation", str(res))
+    check("no paid model is probed", not any("paid" in str(c[:2]) for c in calls))
+    store2 = {}
+    mh.ensure(store2, "p", "t1").update(state="working", kinds=["chat"])
+    res = mk.translate_probe(store2, {"paid": ["p/t1"]}, entries, caller, 5000.0, settings={"spacing_min": 0}, providers=prov)
+    check("a model marked paid is never probed", res["probe"] is None)
+
+
+test_translate_probe_cap()
+
 if __name__ == "__main__":
     print("test_model_kinds: " + ("ok" if not fails else "FAIL " + ", ".join(fails)))
     sys.exit(1 if fails else 0)

@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import model_catalog as mc  # noqa: E402
 import model_health as mh  # noqa: E402
 import model_kinds as mk_kinds  # noqa: E402
+import model_translate as mt  # noqa: E402
 try:
     import model_route as mr  # noqa: E402
 except ImportError:
@@ -396,6 +397,65 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
     return {"probe": None, "reason": "no_due_model", "diff": diff, "skipped": skipped}
 
 
+def translate_probe(store, state, entries, caller, now, settings=None, providers=None, keys=None, cap_limit=None):
+    """T-783: one translation probe per run, only when the instruct probe had nothing due. Same free-only rule, spacing per provider,
+    provider stops and daily cap as probe(). Picks the working text model/language pair tested longest ago (never tested first), so the
+    languages rotate and the cap holds. Stores lang_scores (0 to 4 per language) on the model's record."""
+    caller = caller or (lambda provider, model, prompt: {"ok": False, "error": "other"})
+    by_model = _ProviderEntries(entries)
+    paid_ids = set(state.setdefault("paid", []))
+    spacing_s = _num(setting(settings, "spacing_min", 2), 2) * 60
+    cap = min(MAX_DAILY_CALLS, max(0, int(_num(setting(settings, "daily_quota", 1000), 1000) * _num(setting(settings, "quota_share", 0.10), 0.10))))
+    if cap_limit is not None:
+        cap = min(cap, max(0, int(cap_limit)))
+    day = _day(now)
+    day_calls = sum(1 for c in state.get("calls", []) if c.get("day") == day)
+    stops = state.setdefault("provider_stops", {})
+    pairs = []
+    for record in store.values():
+        if not isinstance(record, dict) or record.get("state") != "working" or record.get("permanent") or record.get("non_text"):
+            continue
+        if record.get("kinds") and "chat" not in record["kinds"]:
+            continue
+        hint = 0 if "translation" in (record.get("kind_hints") or []) else 1
+        for lang in mt.LANGS:
+            pairs.append(((_num((record.get("lang_ts") or {}).get(lang), 0), hint, record["provider"], record["model"], lang), record, lang))
+    pairs.sort(key=lambda x: x[0])
+    for _key, record, lang in pairs:
+        provider, model = record["provider"], record["model"]
+        entry = by_model.get((provider, model))
+        if entry is None or not is_free(provider, model, entry, paid_ids)[0] or not key_status(provider, entry, providers, keys)["ok"]:
+            continue
+        stop = stops.get(provider)
+        if stop and _num(stop.get("until"), 0) > now:
+            continue
+        count, last = _call_state(state, provider, now)
+        if (last is not None and now - last < spacing_s) or count >= cap or day_calls >= cap:
+            continue
+        try:
+            response = caller(provider, model, mt.build_prompt(lang))
+        except Exception as exc:
+            response = {"ok": False, "error": type(exc).__name__}
+        status = (response.get("status") or response.get("http")) if isinstance(response, dict) else None
+        row = {"provider": provider, "model": model, "ts": now, "day": day, "probe": "translation", "lang": lang}
+        if status in (402, 429):
+            row["status"] = status
+            state.setdefault("calls", []).append(row)
+            if status == 402 and mh.key_of(provider, model) not in state["paid"]:
+                state["paid"].append(mh.key_of(provider, model))
+            if status == 429:
+                stops[provider] = {"reason": "quota_429", "until": mh.next_reset(provider, now)}
+            return {"probe": {"provider": provider, "model": model, "lang": lang, "status": status}, "diff": {}, "skipped": []}
+        text = (response.get("text") or response.get("content") or "") if isinstance(response, dict) else response
+        score = mt.lang_score(lang, text) if text else 0
+        row["score"] = score
+        state.setdefault("calls", []).append(row)
+        record.setdefault("lang_scores", {})[lang] = score
+        record.setdefault("lang_ts", {})[lang] = now
+        return {"probe": {"provider": provider, "model": model, "lang": lang, "score": score, "kind": "translation"}, "diff": {}, "skipped": []}
+    return {"probe": None, "reason": "no_due_translation", "diff": {}, "skipped": []}
+
+
 def http_caller(entries, timeout=20, providers=None, keys=None):
     by_model = _ProviderEntries(entries)
 
@@ -411,7 +471,7 @@ def http_caller(entries, timeout=20, providers=None, keys=None):
         key = mh.router_key_value(provider, providers, keys)
         if key and not info["keyless"]:
             headers["Authorization"] = "Bearer " + key
-        payload = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 64, "temperature": 0}).encode()
+        payload = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 600 if str(prompt).startswith("Translate") else 64, "temperature": 0}).encode()
         req = urllib.request.Request(str(base).rstrip("/") + "/chat/completions", data=payload, headers=headers, method="POST")
         started = time.monotonic()
         try:
@@ -484,6 +544,11 @@ def run_once(lab=None, paths=None, settings=None, catalog=None, caller=None, now
     else:
         result = probe(store, state, entries, caller, now=now, settings=settings, lab=lab, paths=paths,
                        providers=providers, keys=keys)
+    if result.get("probe") is None and result.get("reason") == "no_due_model":
+        result = dict(translate_probe(store, state, entries, caller, now, settings=settings, providers=providers, keys=keys,
+                                      cap_limit=cap_limit), route_source=result.get("route_source"), route_reason=result.get("route_reason"))
+        if result.get("probe") is None:
+            result["reason"] = "no_due_model"
     mh.save(paths["health"], store)
     save_state(paths["state"], state)
     picked = result.get("probe") or {}

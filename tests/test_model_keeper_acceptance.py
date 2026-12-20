@@ -53,13 +53,13 @@ status = mk.status(paths=paths, settings=settings, now=1200)["text"]
 failures = []
 if (sm["working"], sm["failing"], sm["needs_key"], sm["untested"], sm["total"]) != (1, 1, 2, 1, 5):
     failures.append("summary " + str(sm))
-if called != [("p2", "free-c"), ("p3", "free-e")]:
+if called != [("p2", "free-c"), ("p3", "free-e"), ("p3", "free-e")]:   # T-783: the third tick has no instruct probe due, so one translation probe
     failures.append("calls " + str(called))
 if queued != ["p2/free-d"]:
     failures.append("queued " + str(queued))
 if len(decisions.splitlines()) != 3 or "SENTINEL_DO_NOT_LOG" in decisions:
     failures.append("decision log")
-if not status.startswith("keeper: last run ") or "calls today 2/100" not in status:
+if not status.startswith("keeper: last run ") or "calls today 3/100" not in status:
     failures.append("status " + status)
 if failures:
     print("FAIL " + "; ".join(failures))
