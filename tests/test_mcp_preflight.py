@@ -79,7 +79,8 @@ def test_avoid_list_blocks_the_current_names():
                      ("SequencerScripting.MovieSceneSequenceExtensions", "DeleteMarkedFrame"), ("SequencerScripting.MovieSceneTrackExtensions", "SetDisplayName"),
                      ("SequencerAnimTools.SequencerAnimToolsEditorLibrary", "TimePoseActorWorldTransform")):
         assert G.avoided({"toolset": ts, "tool": tool}), (ts, tool)
-    assert G.avoided({"toolset": "animation_toolset", "tool": "delete_marked_frame"}), "the 43.00 name stays blocked"
+    # v1.124.104 (T-813): the 43.00 names of tools that are gone from the live map were deleted from mcp-avoid.json (owner decision 2026-12-08)
+    assert not G.avoided({"toolset": "animation_toolset", "tool": "delete_marked_frame"}), "a tool absent from the map is no longer listed"
     assert G.avoided({"toolset": "EditorToolset.AssetToolset", "tool": "FindAssets"}) == ""
 
 

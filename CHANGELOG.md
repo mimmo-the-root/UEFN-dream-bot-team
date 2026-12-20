@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.104 — The guard files are checked against the saved MCP map
+
+- [fix] **Five dead tool names were removed from the avoid list.** `mcp-avoid.json` named five 43.00 tools that no longer exist in the live map (owner decision 2026-12-08: delete, no investigation); the other nine entries and all 14 rejection hints are unchanged.
+- [feature] **A test and a doctor line catch stale tool names.** `tests/test_guard_names.py` (offline, reads the saved map) fails when a name in the avoid list, the rejection hints or the recipes is missing from the map and not in `guard-names-allowlist.json` with a reason; `kit_doctor` prints one line for it. 60 old recipe names are allowed for now (the MCP release rewrites the recipes).
+
 ## v1.124.103 — Closing a worker session no longer stops the console or the pipeline
 
 - [fix] **The console server and the pipeline guardian survive the end of a session that is not the last one.** The SessionEnd hook used to stop them whenever ANY session ended, including the headless workers (`claude -p`) the watchdog starts every 10-13 minutes. A worker session now stops nothing; an interactive session stops them only when no other interactive session is open. The router rule is unchanged.
