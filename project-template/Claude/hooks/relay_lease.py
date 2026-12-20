@@ -284,12 +284,83 @@ def has_commit(lab, name):
     return False
 
 
+PATH_RE = r"[A-Za-z0-9_][A-Za-z0-9_./\\-]*\.(?:py|ps1|cmd|md|json|html|js|yml|yaml|txt)"
+
+
+def _named_paths(lab, name):
+    """Paths named in the package file (running/ first), forward slashes, no duplicates."""
+    import re
+    for d in ("running", "inbox", "later", "done", "abandoned"):
+        p = os.path.join(lab, "relay", d, name)
+        if os.path.isfile(p):
+            try:
+                with open(p, encoding="utf-8", errors="replace") as f:
+                    text = f.read()
+            except OSError:
+                return []
+            seen, out = set(), []
+            for m in re.findall(PATH_RE, text):
+                m = m.replace("\\", "/").lstrip("./")
+                if m not in seen:
+                    seen.add(m)
+                    out.append(m)
+            return out
+    return []
+
+
+def commit_evidence(lab, name, since=None):
+    """A commit made after the package was claimed that touches the files the package names, even when its subject has no
+    T-NNN or pkg-NNN (the 833 case: the work was committed, the package was restarted 3 times and abandoned anyway).
+    Only paths that exist in the repo count (a Lab path such as plan/ANSWERS.md does not). Returns 'closed' when every such
+    path is in the commit(s), 'held' when at least half are, '' otherwise. Any git failure counts as ''."""
+    import subprocess
+    if since is None:
+        lease = read_lease(lab, name) or {}
+        try:
+            since = float(lease.get("claimed_at"))
+        except (TypeError, ValueError):
+            return ""
+    named = _named_paths(lab, name)
+    if not named:
+        return ""
+    for repo in _repos(lab):
+        try:
+            tracked = subprocess.run(["git", "-C", repo, "ls-files", "--"] + named, capture_output=True, text=True, timeout=30)
+            if tracked.returncode != 0:
+                continue
+            mine = {x.strip() for x in tracked.stdout.splitlines() if x.strip()}
+            if not mine:
+                continue
+            log = subprocess.run(["git", "-C", repo, "log", "--all", "-n", "60", "--name-only", "--format=%x01%h %ct"],
+                                 capture_output=True, text=True, timeout=30)
+            if log.returncode != 0:
+                continue
+        except (OSError, subprocess.SubprocessError):
+            continue
+        touched = set()
+        for block in log.stdout.split("\x01")[1:]:
+            lines = block.splitlines()
+            try:
+                ts = float(lines[0].split()[1])
+            except (IndexError, ValueError):
+                continue
+            if ts >= float(since) - 5:
+                touched.update(x.strip() for x in lines[1:] if x.strip())
+        hit = len(mine & touched)
+        if hit == len(mine):
+            return "closed"
+        if hit * 2 >= len(mine):
+            return "held"
+    return ""
+
+
 def finish_state(lab, name):
     """T-808: 'closed' = result and commit both exist (close it, never restart it); 'held' = result only (no worker is started
-    for it until a human or Cod interactive looks); '' = no result (restart as before)."""
+    for it until a human or Cod interactive looks); '' = no result (restart as before).
+    Evidence without a result file or without an id in the commit text (see commit_evidence) closes or holds it too."""
     if not result_file(lab, name):
-        return ""
-    return "closed" if has_commit(lab, name) else "held"
+        return commit_evidence(lab, name)
+    return "closed" if (has_commit(lab, name) or commit_evidence(lab, name) == "closed") else "held"
 
 
 def _night_log(lab, name, step, note, now=None):
@@ -511,8 +582,13 @@ def expire_leases(lab, now=None, dry_run=False):
         if is_alive(lease, now) or _has_result(lab, n):
             continue
         why = "lease frozen %d min" % int((now - float((lease.get("cursor") or {}).get("moved_at", now))) / 60)
+        never_started = int((lease.get("cursor") or {}).get("calls", 1) or 0) == 0 and not (lease.get("cursor") or {}).get("commit") and not _last_errors(lab, n)
+        free = never_started and int(lease.get("noop_requeues", 0) or 0) < 3   # a worker that made no call did not fail: no attempt counted, at most 3 times
         if dry_run:
-            out.append("would requeue %s (%s)" % (os.path.splitext(n)[0], why))
+            out.append("would requeue %s (%s%s)" % (os.path.splitext(n)[0], why, ", never started" if free else ""))
+        elif free:
+            lease["noop_requeues"] = int(lease.get("noop_requeues", 0) or 0) + 1
+            out.append(_requeue(lab, n, lease, now, why + ", worker never started", count_attempt=False))
         else:
             out.append(_requeue(lab, n, lease, now, why))
     return out
