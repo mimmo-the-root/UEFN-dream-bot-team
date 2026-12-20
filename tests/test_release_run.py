@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Tests for tools/release_run.py on temp roadmap/relay fixtures."""
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -13,6 +15,19 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import release_run  # noqa: E402
 
 ok = True
+
+_ENV_HOME = tempfile.mkdtemp(prefix="release-run-machine-")
+_FAKE_KIT = os.path.join(_ENV_HOME, "kit")
+os.makedirs(os.path.join(_FAKE_KIT, "project-template", ".claude"))
+os.makedirs(os.path.join(_FAKE_KIT, "tools"))
+with open(os.path.join(_FAKE_KIT, "tools", "model_sweep.py"), "w", encoding="utf-8") as f:
+    f.write("")
+_OLD_HOME = os.environ.get("DREAM_HOME")
+_OLD_KIT = os.environ.get("DREAM_KIT_DIR")
+_OLD_DEBUG = os.environ.get("DREAM_DEBUG")
+os.environ["DREAM_HOME"] = os.path.join(_ENV_HOME, "home")
+os.environ["DREAM_KIT_DIR"] = _FAKE_KIT
+os.environ.pop("DREAM_DEBUG", None)
 
 
 def check(name, cond):
@@ -76,6 +91,10 @@ with tempfile.TemporaryDirectory() as td:
     check("worker opencode in first", "worker: opencode" in open(os.path.join(lab, "relay", "inbox", inbox_files[0]), encoding="utf-8").read())
     check("ground rules present", "GROUND RULES" in body and "docs/RELEASE-POLICY.md" in body)
     check("acceptance present", "ACCEPTANCE: python -c \"print('b')\"" in body)
+    check("kit dir from resolver, not hardcoded", os.path.abspath(_FAKE_KIT) in body and "C:\\UEFNDreamTeamBot" not in body)
+    check("worktree path from resolver", os.path.join(os.path.abspath(_FAKE_KIT), ".par", "pkg-002") in body)
+    package_file = os.path.join(lab, "relay", "inbox", inbox_files[1])
+    body_before = open(package_file, "rb").read()
 
     # idempotent second run
     d3 = release_run.run_release("P0-RX", roadmap, lab, repo, os.path.join(lab, "relay", "inbox"), dry_run=False,
@@ -86,6 +105,7 @@ with tempfile.TemporaryDirectory() as td:
     check("second run creates none", len(d3["created"]) == 0)
     check("second run existing 3", len(d3["existing"]) == 3)
     check("inbox still 3", len(os.listdir(os.path.join(lab, "relay", "inbox"))) == 3)
+    check("second run does not rewrite package", open(package_file, "rb").read() == body_before)
 
 # failing acceptance/gate -> blocked after 3 attempts, never marked Done
 with tempfile.TemporaryDirectory() as td:
@@ -111,6 +131,43 @@ with tempfile.TemporaryDirectory() as td:
     check("pkg-001 blocked", any(x["pkg"] == "pkg-001" for x in d["blocked"]))
     check("task_status never marked Done", not os.path.exists(marker))
 
+# invalid/stale kit dir: no path guessed, no empty path written, debug only with DREAM_DEBUG=1
+with tempfile.TemporaryDirectory() as td:
+    bad = os.path.join(td, "missing-kit")
+    pkg = {"pkg": "pkg-001", "pkg_id": 1, "task": "T-001", "release": "P0-RX", "title": "First",
+           "worker": "opencode", "after": "", "acceptance": "x"}
+    os.environ["DREAM_KIT_DIR"] = bad
+    os.environ.pop("DREAM_DEBUG", None)
+    check("stale kit dir no-op", release_run.kit_dir() == "")
+    text = release_run.render_package(pkg)
+    check("stale kit dir placeholder", "(kit repo not resolved on this machine)" in text and bad not in text)
+    buf = io.StringIO()
+    with contextlib.redirect_stderr(buf):
+        release_run.kit_dir()
+    check("no debug by default", buf.getvalue() == "")
+    os.environ["DREAM_DEBUG"] = "1"
+    buf = io.StringIO()
+    with contextlib.redirect_stderr(buf):
+        release_run.kit_dir()
+    check("debug only with flag", "[release_run]" in buf.getvalue())
+    os.environ.pop("DREAM_DEBUG", None)
+
+    os.environ.pop("DREAM_KIT_DIR", None)
+    home = os.path.join(td, "home")
+    os.makedirs(home, exist_ok=True)
+    with open(os.path.join(home, "machine.json"), "w", encoding="utf-8") as f:
+        json.dump({"kit_dir": bad}, f)
+    old = os.environ.get("DREAM_HOME")
+    os.environ["DREAM_HOME"] = home
+    try:
+        check("machine.json missing target no-op", release_run.kit_dir() == "")
+    finally:
+        if old is None:
+            os.environ.pop("DREAM_HOME", None)
+        else:
+            os.environ["DREAM_HOME"] = old
+    os.environ["DREAM_KIT_DIR"] = _FAKE_KIT
+
 # CLI smoke
 with tempfile.TemporaryDirectory() as td:
     lab = os.path.join(td, "lab")
@@ -124,6 +181,13 @@ with tempfile.TemporaryDirectory() as td:
     check("cli dry-run exit 0", p.returncode == 0)
     data = json.loads(p.stdout)
     check("cli json created 3", len(data["created"]) == 3)
+
+for key, val in (("DREAM_HOME", _OLD_HOME), ("DREAM_KIT_DIR", _OLD_KIT), ("DREAM_DEBUG", _OLD_DEBUG)):
+    if val is None:
+        os.environ.pop(key, None)
+    else:
+        os.environ[key] = val
+shutil.rmtree(_ENV_HOME, ignore_errors=True)
 
 print("PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)

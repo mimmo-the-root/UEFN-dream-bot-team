@@ -23,13 +23,15 @@ import sys
 import tempfile
 import time
 
+import machine_paths
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DEFAULT_MAX_ATTEMPTS = 3
 GROUND_RULES = (
     "work ALONE, never ask the owner; if unclear pick the most reasonable reading "
     "and write one line 'DECISION: ...' in plan/FEEDBACK-FROM-COD.md. Kit code lives "
-    "in the kit repo C:\\UEFNDreamTeamBot: never write in its main tree; make a worktree "
-    "and branch: git worktree add C:\\UEFNDreamTeamBot\\.par\\{pkg} -b r1/pkg-{pkg} "
+    "in the kit repo {kit}: never write in its main tree; make a worktree "
+    "and branch: git worktree add \"{worktree}\" -b r1/pkg-{pkg} "
     "release/stable-1.124.59 (it already holds R12, R13 so far and the fixes). Never push, "
     "never publish, never bump the version, never delete (archive in _to_delete), LF endings, "
     "small pathspec commits, tests use temp dirs only; run python tests/run_all.py before the "
@@ -45,6 +47,51 @@ GROUND_RULES = (
     "plan/FEEDBACK-FROM-COD.md. The planner merges; you do no merge, tag or roadmap closing. "
     "Then the next command starts by itself."
 )
+
+
+def _debug(msg):
+    if os.environ.get("DREAM_DEBUG") == "1":
+        print("[release_run] " + str(msg), file=sys.stderr)
+
+
+def kit_dir():
+    p = os.environ.get("DREAM_KIT_DIR")
+    source = "DREAM_KIT_DIR"
+    if not p:
+        source = "machine.json"
+        registry = machine_paths.registry_path()
+        try:
+            with open(registry, encoding="utf-8") as f:
+                cfg = json.load(f) or {}
+            p = cfg.get("kit_dir") if "kit_dir" in cfg else None
+        except Exception:
+            p = None
+    if p:
+        if machine_paths.is_kit(p):
+            return os.path.abspath(p)
+        _debug("kit dir invalid from %s" % source)
+        return ""
+    if source == "machine.json":
+        try:
+            p = machine_paths.get_kit_dir()
+        except Exception as e:
+            _debug("kit dir not found: %s" % e)
+            return ""
+        if not machine_paths.is_kit(p):
+            _debug("kit dir invalid from resolver")
+            return ""
+        return os.path.abspath(p)
+    _debug("no kit dir configured")
+    return ""
+
+
+def ground_rules(pkg, task):
+    kit = kit_dir()
+    if not kit:
+        return GROUND_RULES.format(pkg=pkg, task=task, kit="(kit repo not resolved on this machine)",
+                                   worktree="(kit repo)/.par/pkg-" + pkg)
+    return GROUND_RULES.format(pkg=pkg, task=task, kit=kit,
+                               worktree=os.path.join(kit, ".par", "pkg-" + pkg))
 
 
 def read_text(path):
@@ -162,7 +209,7 @@ def planned_packages(rows):
 def render_package(pkg):
     task = pkg["task"]
     pkg_num = "%03d" % pkg["pkg_id"]
-    ground = GROUND_RULES.format(pkg=pkg_num, task=task)
+    ground = ground_rules(pkg_num, task)
     do = "%s (%s): %s" % (task, pkg["release"], pkg["title"])
     fields = [
         ("id", pkg["pkg"]),
