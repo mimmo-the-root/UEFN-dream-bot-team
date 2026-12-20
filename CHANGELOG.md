@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.101 — The kit stops only its own console: restart and session start
+
+- [fix] **A kit update can no longer stop another project's console.** When the kit restarts the console after an update it now uses the same check as every other stop: the console must answer for THIS project, carry the kit id and a pid, and its command line must be the kit console server. Anything else is left alone.
+- [fix] **A sibling folder is not mistaken for this project.** The session-start script looked for this project's console by a loose text match, so a folder whose name starts with the project name (for example `proj2` next to `proj`) matched too. The folder must now end at a separator, a quote, a space or the end of the command line.
+- [other] **Tests.** `test_uefn_only` gains the refusal of another project's console and of a look-alike process by `restart_console`, and the sibling-folder case, run in PowerShell on the real expression.
+
 ## v1.124.100 — Console fixes: Flow baseline label, Problems page grouped, Settings page by topic, Withdrawn counts as closed
 
 - [fix] **Flow page: the Baseline box shows the real version.** It read an old `plan/RELEASE-BUILD.json` (base 1.124.60 build 35) while the header showed the kit version. A file from another release than `KIT-VERSION` is now ignored and the box shows the kit version alone; when they match, build and tip show as before. It was the only box reading that file.

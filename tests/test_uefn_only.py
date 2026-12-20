@@ -152,6 +152,26 @@ pid5, note5 = uefn_guard.stop_own_console(own_project, nc_port)
 time.sleep(0.5)
 check("a process whose command line is not the kit console is left alone", pid5 is None and alive(nc), note5)
 
+# 7. T-806: kit_sync.restart_console goes through the same guard: another project's console and a look-alike are NOT stopped
+r_other = kit_sync.restart_console(own_project, port=other_port)
+time.sleep(0.5)
+check("restart_console refuses another project's console", r_other == "" and alive(other), r_other)
+r_nc = kit_sync.restart_console(own_project, port=nc_port)
+time.sleep(0.5)
+check("restart_console refuses a process whose command line is not the kit console", r_nc == "" and alive(nc), r_nc)
+
+# 8. T-806: the session-start path match does not accept a sibling folder that starts with the project name
+import re as _re
+ps1 = open(os.path.join(ROOT, "project-template", "Claude", "hooks", "session-start-reminder.ps1"), encoding="utf-8").read()
+m = _re.search(r"\$_\.CommandLine -match (\(\[regex\]::Escape\(\$projectDir\.TrimEnd\('\\', '/'\)\) \+ '(?:[^']|'')*'\))", ps1)
+check("the session-start script carries the exact-folder match", m is not None)
+if m and os.name == "nt":
+    probe = (r"$projectDir='C:\\Games\\proj'; $cases=@('python C:\\Games\\proj\\Claude\\hooks\\agent-console-server.py','python \"C:\\Games\\proj\\Claude\\hooks\\agent-console-server.py\"',"
+             r"'python C:\\Games\\proj2\\Claude\\hooks\\agent-console-server.py','python C:\\Games\\proj-old\\x.py','python c:\\games\\PROJ\\x.py'); "
+             r"foreach($c in $cases){ ($c -match " + m.group(1) + r") }")
+    out = subprocess.run(["powershell", "-NoProfile", "-Command", probe], capture_output=True, text=True, timeout=60).stdout.split()
+    check("own folder matches, a sibling that starts with the same name does not (proj2, proj-old)", out == ["True", "True", "False", "False", "True"], out)
+
 for p in procs:
     if alive(p):
         p.kill()

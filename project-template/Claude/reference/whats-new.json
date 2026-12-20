@@ -1,13 +1,25 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
-  "1.124.100": {
-   "title": "Console fixes: Flow baseline label, Problems page grouped, Settings page by topic, Withdrawn counts as closed",
+  "1.124.101": {
+   "title": "The kit stops only its own console: restart and session start",
    "features": 0,
    "fixes": 0,
    "other": 1,
    "headlines": [
     "Notes to write"
+   ]
+  },
+  "1.124.100": {
+   "title": "Console fixes: Flow baseline label, Problems page grouped, Settings page by topic, Withdrawn counts as closed",
+   "features": 0,
+   "fixes": 3,
+   "other": 2,
+   "headlines": [
+    "Flow page: the Baseline box shows the real version",
+    "Problems page: only what is unhandled, grouped",
+    "Settings page by topic",
+    "Withdrawn counts as closed"
    ]
   },
   "1.124.99": {

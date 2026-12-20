@@ -41,6 +41,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 from uefn_guard import is_uefn_project, has_marker  # noqa: E402,F401
 from uefn_guard import eligible as eligible_for_sync  # noqa: E402,F401
+from uefn_guard import own_console_pid as _own_console_pid  # noqa: E402,F401
 
 CREATE_ONLY = ("Claude/docs-template/", "Claude/relay/")   # v1.123.8: the mailbox folders (inbox, running, done, outbox) exist in every updated project, so /relay can start and the Fix button has somewhere to write
 SKIP_PARTS = ("__pycache__",)
@@ -556,25 +557,18 @@ def whats_new(project, frm, to):
         return ""
 
 
-def restart_console(project):
+def restart_console(project, port=8765):
     """After the kit files changed, restart THIS project's console server so it serves the new files
     (v1.86.8). Only touches a listener on 8765 that answers /whoami with this project. Best effort.
     v1.124.70: /whoami must return a kit_id and the pid; only that process is stopped, never every
     listener on the port."""
     import subprocess
-    port = 8765
-    try:
-        import urllib.request
-        with urllib.request.urlopen("http://127.0.0.1:%d/whoami" % port, timeout=2) as r:
-            who = json.loads(r.read().decode("utf-8"))
-        norm = lambda x: os.path.normcase(os.path.abspath(str(x))).rstrip("\\/")
-        if norm(who.get("project", "")) != norm(project):
-            return ""
-        # v1.124.70: require the kit id and the pid: stop only that process, never every listener.
-        if not who.get("kit_id") or not who.get("pid"):
-            return ""
-    except Exception:
+    # T-806: the same guard as every other stop: /whoami names THIS project, carries the kit id and a pid, AND the process
+    # command line is the kit console server. Anything else is left alone.
+    pid_ok, _why = _own_console_pid(project, port)
+    if pid_ok is None:
         return ""
+    who = {"pid": pid_ok}
     server_ps1 = os.path.join(project, "Claude", "hooks", "agent-console-server.ps1")
     server_py = os.path.join(project, "Claude", "hooks", "agent-console-server.py")
     try:
