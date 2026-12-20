@@ -30,6 +30,7 @@ import re
 import statistics
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -114,8 +115,39 @@ def _pid_alive(pid):
         return False
 
 
+_TLOCKS = {}
+_TLOCKS_GUARD = threading.Lock()
+_TLS = threading.local()
+
+
 @contextlib.contextmanager
 def file_lock(path=None, timeout=30, poll=0.1):
+    """Lock for health-store writers: threads of one process (a per-file RLock: the file lock below is keyed by pid, so two threads
+    of the same process would both pass it and lose updates) and, on top, other processes (the lock file). Re-entrant per thread."""
+    lock = _lock_file(path)
+    with _TLOCKS_GUARD:
+        tl = _TLOCKS.setdefault(lock, threading.RLock())
+    depth = getattr(_TLS, "depth", None)
+    if depth is None:
+        depth = _TLS.depth = {}
+    with tl:
+        if depth.get(lock, 0):
+            depth[lock] += 1
+            try:
+                yield
+            finally:
+                depth[lock] -= 1
+            return
+        depth[lock] = 1
+        try:
+            with _proc_lock(path, timeout, poll):
+                yield
+        finally:
+            depth[lock] = 0
+
+
+@contextlib.contextmanager
+def _proc_lock(path=None, timeout=30, poll=0.1):
     """Cross-process lock for health-store writers (Windows + POSIX). Stdlib only."""
     lock = _lock_file(path)
     os.makedirs(os.path.dirname(os.path.abspath(lock)), exist_ok=True)
@@ -175,7 +207,16 @@ def save(path, store, *, locked=True):
                 json.dump(store, f, indent=1, sort_keys=True)
                 f.flush()
                 os.fsync(f.fileno())
-            os.replace(tmp, path)
+            # Windows: os.replace fails with PermissionError while a lock-free reader (console, router) has the file open for a
+            # moment. Retry for up to ~5 s; never fall back to a non-atomic write.
+            for attempt in range(50):
+                try:
+                    os.replace(tmp, path)
+                    break
+                except PermissionError:
+                    if attempt == 49:
+                        raise
+                    time.sleep(0.1)
         except Exception:
             try:
                 os.remove(tmp)
