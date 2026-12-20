@@ -232,6 +232,118 @@ REMINDER_NEW = 'echo "Reminder: only if tasks were closed this session and not y
 REMINDER_OLD_PREFIX = "echo Reminder:"
 
 
+def _dbg(msg):
+    if os.environ.get("DREAM_DEBUG") == "1":
+        print("[kit-sync] " + str(msg))
+
+
+def _is_kit_dir(p):
+    return (bool(p) and isinstance(p, str)
+            and os.path.isdir(p)
+            and os.path.isfile(os.path.join(p, "project-template", ".claude", "settings.json"))
+            and os.path.isfile(os.path.join(p, "tools", "model_sweep.py")))
+
+
+def _resolve_kit_dir_for_sync():
+    p = os.environ.get("DREAM_KIT_DIR")
+    if p:
+        if _is_kit_dir(p):
+            _dbg("kit dir from DREAM_KIT_DIR")
+            return os.path.abspath(p)
+        _dbg("DREAM_KIT_DIR invalid, skip")
+        return ""
+    mj = os.path.join(os.environ.get("DREAM_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router"), "machine.json")
+    try:
+        with open(mj, encoding="utf-8") as f:
+            cfg = json.load(f) or {}
+    except Exception:
+        cfg = None
+    if isinstance(cfg, dict) and "kit_dir" in cfg:
+        p = cfg.get("kit_dir")
+        if p and _is_kit_dir(p):
+            _dbg("kit dir from machine.json")
+            return os.path.abspath(p)
+        _dbg("machine.json kit_dir invalid/missing target, skip")
+        return ""
+    here = os.path.dirname(os.path.abspath(__file__))
+    cand = os.path.abspath(os.path.join(here, "..", "..", ".."))
+    if _is_kit_dir(cand):
+        _dbg("kit dir from script location")
+        return cand
+    _dbg("no valid kit dir resolved")
+    return ""
+
+
+def _norm_path(p):
+    return os.path.normcase(os.path.normpath(os.path.abspath(p)))
+
+
+def ensure_additional_directories(project):
+    """Add the kit dir to permissions.additionalDirectories in the project settings.json.
+    Minimal text edit only: preserves key order, indent, line endings and all other content.
+    Never removes/rewrites existing entries. No-op if kit dir invalid/missing or already present."""
+    pp = os.path.join(project, ".claude", "settings.json")
+    if not os.path.isfile(pp):
+        return []
+    kit = _resolve_kit_dir_for_sync()
+    if not kit:
+        return []
+    try:
+        raw = open(pp, "rb").read()
+    except OSError:
+        return []
+    nl = "\r\n" if b"\r\n" in raw else "\n"
+    text = raw.decode("utf-8-sig", errors="replace")
+    # locate the additionalDirectories array value only
+    m = re.search(r'("additionalDirectories"\s*:\s*)(\[[^\]]*\])', text, re.S)
+    if not m:
+        _dbg("additionalDirectories key not found")
+        return []
+    arr_text = m.group(2)
+    try:
+        existing = json.loads(arr_text)
+    except Exception:
+        return []
+    if not isinstance(existing, list):
+        return []
+    kit_n = _norm_path(kit)
+    for e in existing:
+        if isinstance(e, str) and e and _norm_path(e) == kit_n:
+            _dbg("kit dir already present")
+            return []
+    # insert only the new entry; preserve existing entries/formatting verbatim
+    line_start = text.rfind("\n", 0, m.start()) + 1
+    key_indent = text[line_start:m.start()]
+    item_indent = key_indent + "  "
+    close_rel = arr_text.rfind("]")
+    if close_rel < 0:
+        return []
+    if len(existing) == 0:
+        new_arr = "[" + nl + item_indent + json.dumps(kit) + nl + key_indent + "]"
+    else:
+        before_close = arr_text[:close_rel]
+        had_nl = "\n" in before_close
+        if had_nl:
+            # multiline array: append after last entry, keep existing lines untouched
+            if before_close.rstrip().endswith(","):
+                insertion = nl + item_indent + json.dumps(kit)
+            else:
+                insertion = "," + nl + item_indent + json.dumps(kit)
+            new_arr = before_close + insertion + nl + key_indent + "]"
+        else:
+            # single-line array: insert before ] with minimal spacing
+            sep = "" if before_close.rstrip().endswith("[") else ", "
+            new_arr = before_close.rstrip() + sep + json.dumps(kit) + "]"
+    new_text = text[:m.start(2)] + new_arr + text[m.end(2):]
+    if new_text == text:
+        return []
+    bom = b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b""
+    with open(pp, "wb") as f:
+        f.write(bom + new_text.encode("utf-8"))
+    _dbg("added kit dir to additionalDirectories")
+    return ["additionalDirectories: added kit dir"]
+
+
 def repair_settings(project):
     """Replace the old / broken unquoted 'echo Reminder: ...' Stop hooks (parentheses broke bash) by the fixed
     one, and drop duplicates. Only touches commands that start with that exact echo."""
@@ -647,7 +759,7 @@ def _run(project, out):
                 pass  # project is newer than the profile template: never downgrade
             else:
                 out["updated"], out["added"], _ = sync_files(project, tpl)
-                out["settings"] = repair_settings(project) + merge_settings(project, tpl)
+                out["settings"] = repair_settings(project) + merge_settings(project, tpl) + ensure_additional_directories(project)
                 out["claude_md"] = merge_claude_md(project, tpl)
         except Exception as e:
             out["notes"].append("kit update skipped: %s" % e)
