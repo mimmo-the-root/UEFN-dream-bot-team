@@ -344,13 +344,13 @@ def check(project, fix=False):
         import guard_names
         gr = guard_names.stale(os.path.join(mdir, "latest.json"), HERE)
         if gr is None:
-            add("NOT ASSESSED", "Guard files: no saved MCP map, so the tool names in mcp-avoid.json and mcp-rejection-hints.json are unchecked.")
+            add("NOT ASSESSED", "Guard files: no saved tool map, so the names in mcp-avoid.json and mcp-rejection-hints.json are unchecked.")
         else:
             gbad = [k for ks in gr[0].values() for k in ks]
             if gbad:
-                add("NOTE", "Guard files name %d tool(s) the saved MCP map does not have (e.g. %s). Run tests/test_guard_names.py in the kit repo." % (len(gbad), gbad[0]))
+                add("NOTE", "Guard files name %d tool(s) the saved tool map does not have (e.g. %s). Run tests/test_guard_names.py in the kit repo." % (len(gbad), gbad[0]))
             else:
-                add("OK", "Guard files: every tool name exists in the saved MCP map.")
+                add("OK", "Guard files: every tool name exists in the saved tool map.")
     except Exception as e:  # never let a side check break the doctor
         add("NOT ASSESSED", "Guard files check could not run (%s)." % type(e).__name__)
     # traces of other projects in the assets (v1.110): a warning, never a block

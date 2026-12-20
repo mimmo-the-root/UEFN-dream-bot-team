@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.101
-updated: kit-1.124.101
+created: kit-1.124.104
+updated: kit-1.124.104
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
@@ -189,4 +189,4 @@ The kit touches only UEFN projects and only its own console. A folder with the s
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.101. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.104. Rebuilt on every kit release: do not edit this page, edit the manual.

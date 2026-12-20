@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.101
-updated: kit-1.124.101
+created: kit-1.124.104
+updated: kit-1.124.104
 sources: [docs/manual/troubleshooting.md]
 type: kit
 status: current
@@ -106,6 +106,9 @@ They are different and must never be merged by hand. `~/.claude/settings.json` i
 ## The Knowledge page of a Fab product looks old, or has no Checklist tab
 The console you see was started before the last update. Run `update-my-profile.cmd`, then start the console again with `fab_lab.py console <project> --foreground`: it now replaces an older console of the same product by itself. Press Ctrl+F5 in the browser.
 
+## The console stops by itself
+The SessionEnd hook (`Claude/hooks/agent-console-shutdown.ps1`) stops the console server and the pipeline guardian only when the session that ends is the last interactive one. A headless worker (`claude -p`, or a session started by a package) stops nothing, and neither does an interactive session while another one is still open. To see what it decided, create an empty file `Claude/logs/shutdown-debug.on`, close a session, then read `Claude/logs/shutdown.log`: the lines say `worker session: nothing stopped`, `left running: N other sessions` or which process was stopped. If the pipeline is off after a restart, `Claude/plan/NIGHT-LOG-<date>.md` has a line saying no guardian was alive and `Claude/STOP` was written: press Start on the console.
+
 ## The What's new page is empty
 
 It shows the summary of the last release, shipped with the kit. After a release, run `/kit-update --fetch` and open a new session. Sections about contributors fill up only when lessons from other creators arrive.
@@ -127,4 +130,4 @@ Open an issue on the [GitHub repo](https://github.com/mimmo-the-root/UEFN-dream-
 - [[community|Community]]
 
 ## Sources
-- The kit manual, chapter "Troubleshooting" (docs/manual/troubleshooting.md), kit v1.124.101. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Troubleshooting" (docs/manual/troubleshooting.md), kit v1.124.104. Rebuilt on every kit release: do not edit this page, edit the manual.

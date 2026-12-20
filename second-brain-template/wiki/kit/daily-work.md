@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.101
-updated: kit-1.124.101
+created: kit-1.124.104
+updated: kit-1.124.104
 sources: [docs/manual/daily-work.md]
 type: kit
 status: current
@@ -111,6 +111,10 @@ A long session slows down and gets expensive because the conversation fills up. 
 
 If you leave a session running overnight with UEFN open, Claude Code can wait out "overloaded" errors instead of stopping. Set `CLAUDE_CODE_RETRY_WATCHDOG=1` (needs a recent Claude Code, 2.1.186 or later) and, to cap the wait, `CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS=1800000` (30 minutes; 2.1.295 or later). The computer and UEFN must stay awake and open, and an error about a spending limit still stops the run.
 
+## A package is finished only when its file is in `relay/done`
+
+Workers on free models can forget what they did. The kit gives every worker the same four lines: write package, goal and steps left at the top of the night log; tick commit, result in `relay/outbox`, move to `relay/done`, roadmap row Done, in that order; write `STOPPED AT <step>` before stopping; at the start read the last 20 night-log lines and `relay/running` first. The watchdog backs this up: a running package that already has its result and a commit is closed, not restarted; with a result but no commit it is held and logged until you or Cod look.
+
 ## Looking a mechanic up before you build it
 
 Before the coder writes a mechanic, `/mechanic find WORDS` and `/mechanic show ID` print its card: what it needs, the usual parameter ranges, the edge cases, the bugs people hit, balance and accessibility notes, and the line about how UEFN does it (a device, Verse, or no direct way; each line says whether it was checked in the editor). `/mechanic check ID ID ...` takes the set you chose and lists what you forgot (a mechanic that needs another), what clashes, the systems you build once for several mechanics, a rough cost, and the first slice to build. The catalog has 223 mechanics from an open dataset (public domain) and a UEFN column that grows as devices are checked.
@@ -128,4 +132,4 @@ New projects come with a short list of pre-approved commands in `.claude/setting
 Every project's `STATUS.md` has the same format, so a short script can scan all your project folders and build one table with the last update, the next step and the open issues. The kit does not ship it because it depends on how you lay out your disk.
 
 ## Sources
-- The kit manual, chapter "A working day" (docs/manual/daily-work.md), kit v1.124.101. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "A working day" (docs/manual/daily-work.md), kit v1.124.104. Rebuilt on every kit release: do not edit this page, edit the manual.
