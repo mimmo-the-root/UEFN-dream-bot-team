@@ -9,6 +9,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import statistics
 import sys
 import time
@@ -19,6 +20,64 @@ HOME = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~
 HISTORY_DIR = os.path.join(HOME, "history")
 PERF_FILE = os.path.join(HOME, "perf.json")
 USAGE_FILE = os.path.join(HOME, "usage.json")
+VAULT_PATH = re.compile(r"\*\*Second brain path\*\*:\s*`([^`]*)`", re.I)
+
+
+def _dbg(msg):
+    if os.environ.get("DREAM_DEBUG") == "1":
+        print("[model-history] " + str(msg))
+
+
+def _is_vault(p):
+    return (bool(p) and isinstance(p, str)
+            and os.path.isdir(p)
+            and os.path.isfile(os.path.join(p, "CLAUDE.md"))
+            and os.path.isdir(os.path.join(p, "wiki")))
+
+
+def _vault_candidate(value):
+    p = (value or "").strip().strip("`")
+    if not p:
+        return ""
+    if p == "<SECOND_BRAIN_PATH>" or (p.startswith("<") and p.endswith(">")):
+        _dbg("vault path is a placeholder, skipped")
+        return ""
+    return p
+
+
+def resolve_vault_path(explicit=None):
+    """Return the vault path from --vault-path, $SECOND_BRAIN or rule 11; '' when off or invalid."""
+    if explicit is not None:
+        p = _vault_candidate(explicit)
+        if not p:
+            return ""
+        if not _is_vault(p):
+            _dbg("vault path is invalid, skipped")
+            return ""
+        return p
+    if "SECOND_BRAIN" in os.environ:
+        p = _vault_candidate(os.environ.get("SECOND_BRAIN"))
+        if not p:
+            return ""
+        if not _is_vault(p):
+            _dbg("vault path is invalid, skipped")
+            return ""
+        return p
+    home = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
+    try:
+        with open(os.path.join(home, "CLAUDE.md"), encoding="utf-8", errors="replace") as f:
+            m = VAULT_PATH.search(f.read())
+    except OSError:
+        return ""
+    if not m:
+        return ""
+    p = _vault_candidate(m.group(1))
+    if not p:
+        return ""
+    if not _is_vault(p):
+        _dbg("vault path is invalid, skipped")
+        return ""
+    return p
 
 
 def _read_json(name, default):
@@ -215,8 +274,9 @@ def summary(weeks=4):
 
 def write_weekly_vault_page(vault_path, weeks=4):
     """Write the weekly summary to the vault wiki."""
-    if not vault_path or vault_path.strip() == "C:\\SecondBrainOssidian":
-        return False, "Vault path is placeholder, skipped"
+    vault_path = resolve_vault_path(vault_path)
+    if not vault_path:
+        return False, "Vault path is unset, placeholder or invalid, skipped"
 
     md = summary(weeks)
     now = datetime.now()
@@ -288,19 +348,7 @@ def main():
         ok = write_daily_history(date_str)
         print("Daily history written" if ok else "No data for that day")
     elif args.cmd == "vault":
-        vault_path = args.vault_path
-        if not vault_path:
-            # Try to read from ~/.claude/CLAUDE.md rule 11
-            claude_md = os.path.join(os.path.expanduser("~"), ".claude", "CLAUDE.md")
-            try:
-                with open(claude_md, encoding="utf-8") as f:
-                    for line in f:
-                        if "Second brain path" in line and ":" in line:
-                            vault_path = line.split(":", 1)[1].strip()
-                            break
-            except OSError:
-                pass
-        ok, msg = write_weekly_vault_page(vault_path, args.weeks)
+        ok, msg = write_weekly_vault_page(args.vault_path, args.weeks)
         print(msg)
         sys.exit(0 if ok else 1)
 

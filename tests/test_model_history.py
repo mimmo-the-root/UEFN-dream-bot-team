@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Tests for model_history.py"""
 
+import contextlib
+import io
 import json
 import os
 import sys
@@ -159,6 +161,7 @@ def test_vault_page_written_once_per_week():
     # Create a fake vault
     vault_path = os.path.join(tmp, "vault")
     os.makedirs(os.path.join(vault_path, "wiki", "kit"), exist_ok=True)
+    open(os.path.join(vault_path, "CLAUDE.md"), "w", encoding="utf-8").write("# Vault\n")
 
     # First write
     ok1, msg1 = model_history.write_weekly_vault_page(vault_path, weeks=4)
@@ -183,16 +186,65 @@ def test_vault_page_written_once_per_week():
     assert "Updated weekly free models page" in log
 
     # Test with placeholder vault path
-    ok3, msg3 = model_history.write_weekly_vault_page("C:\\SecondBrainOssidian", weeks=4)
+    ok3, msg3 = model_history.write_weekly_vault_page("<SECOND_BRAIN_PATH>", weeks=4)
     assert not ok3
     assert "placeholder" in msg3.lower()
 
     # Test with None vault path
     ok4, msg4 = model_history.write_weekly_vault_page("", weeks=4)
     assert not ok4
-    assert "placeholder" in msg4.lower()
+    assert "unset" in msg4.lower()
 
     print("[OK] test_vault_page_written_once_per_week passed")
+
+
+def test_vault_path_resolution():
+    tmp = tempfile.mkdtemp(prefix="model_history_vault_path_")
+    vault = os.path.join(tmp, "vault")
+    os.makedirs(os.path.join(vault, "wiki", "kit"), exist_ok=True)
+    open(os.path.join(vault, "CLAUDE.md"), "w", encoding="utf-8").write("# Vault\n")
+    home = os.path.join(tmp, "home")
+    os.makedirs(home, exist_ok=True)
+    config = os.path.join(home, "CLAUDE.md")
+    saved = {k: os.environ.get(k) for k in ("SECOND_BRAIN", "UEFN_HOME", "DREAM_DEBUG")}
+    try:
+        for key in saved:
+            os.environ.pop(key, None)
+        open(config, "w", encoding="utf-8").write("**Second brain path**: `%s`\n" % vault)
+        os.environ["UEFN_HOME"] = home
+        assert model_history.resolve_vault_path() == vault
+        os.environ["SECOND_BRAIN"] = vault
+        assert model_history.resolve_vault_path() == vault
+        os.environ["SECOND_BRAIN"] = "<SECOND_BRAIN_PATH>"
+        assert model_history.resolve_vault_path() == ""
+        os.environ["SECOND_BRAIN"] = os.path.join(tmp, "nowhere")
+        assert model_history.resolve_vault_path() == ""
+        os.environ.pop("SECOND_BRAIN", None)
+        open(config, "w", encoding="utf-8").write("**Second brain path**: `<SECOND_BRAIN_PATH>`\n")
+        assert model_history.resolve_vault_path() == ""
+        open(config, "w", encoding="utf-8").write("**Second brain path**: `%s`\n" % os.path.join(tmp, "missing"))
+        assert model_history.resolve_vault_path() == ""
+        assert model_history.resolve_vault_path(os.path.join(tmp, "missing")) == ""
+        os.environ["DREAM_DEBUG"] = "1"
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            assert model_history.resolve_vault_path(os.path.join(tmp, "missing")) == ""
+        assert "[model-history]" in out.getvalue()
+        assert os.path.join(tmp, "missing") not in out.getvalue()
+        os.environ["DREAM_DEBUG"] = "0"
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            assert model_history.resolve_vault_path(os.path.join(tmp, "missing")) == ""
+        assert out.getvalue() == ""
+        src = Path(__file__).parent.parent / "user-level-hooks" / "model_history.py"
+        assert "SecondBrainOssidian" not in src.read_text(encoding="utf-8")
+    finally:
+        for key, value in saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+    print("[OK] test_vault_path_resolution passed")
 
 
 def test_summary_html_safe():
@@ -218,5 +270,6 @@ if __name__ == "__main__":
     test_one_line_per_model_per_day()
     test_summary_on_fake_month()
     test_vault_page_written_once_per_week()
+    test_vault_path_resolution()
     test_summary_html_safe()
     print("\nAll tests passed!")
