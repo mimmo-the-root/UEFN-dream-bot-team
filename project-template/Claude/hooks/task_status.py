@@ -227,9 +227,9 @@ def _main(a):
 
 def _kit_repo_refusal():
     """The kit repository is not a lab: a copy of this script placed in <kit repo>/Claude/hooks would write <kit repo>/Claude/docs/ROADMAP.md
-    (it was found there on 2026-12-20). A folder holding project-template/ and tools/pipeline_guardian.py is the kit repo: refuse."""
+    (it was found there on 2026-12-20). A folder holding project-template/, tools/pipeline_guardian.py and publish.ps1 is the kit repo: refuse (a lab folder that only holds a kit copy is not)."""
     root = os.path.dirname(os.path.dirname(os.path.abspath(HERE)))
-    if os.path.isdir(os.path.join(root, "project-template")) and os.path.isfile(os.path.join(root, "tools", "pipeline_guardian.py")):
+    if os.path.isdir(os.path.join(root, "project-template")) and os.path.isfile(os.path.join(root, "tools", "pipeline_guardian.py")) and os.path.isfile(os.path.join(root, "publish.ps1")):
         return "task_status.py refused: %s is the kit repository, not a lab. Run the copy inside the lab (Claude/hooks of a UEFN project)." % root
     return ""
 
