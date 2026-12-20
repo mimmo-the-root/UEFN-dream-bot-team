@@ -1436,7 +1436,12 @@ def _model_health_view():
                 p["errors"][ec] = p["errors"].get(ec, 0) + 1
     provs = sorted(rows.values(), key=lambda x: x["provider"])
     nexts = [p["next_retest"] for p in provs if p["next_retest"] is not None]
-    return {"ok": True, "available": True, "summary": mh.summary(store), "providers": provs,
+    kinds_mod = _tool_module("model_kinds")   # T-783: what each model is for; None when this project does not carry the module
+    try:
+        kinds = kinds_mod.kind_view(store) if kinds_mod else None
+    except Exception:
+        kinds = None
+    return {"ok": True, "available": True, "summary": mh.summary(store), "providers": provs, "kinds": kinds,
             "next_retest": min(nexts) if nexts else None, "keeper": keeper,
             "needs_key": needs, "queued": queued}
 

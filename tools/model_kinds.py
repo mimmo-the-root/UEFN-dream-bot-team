@@ -89,9 +89,63 @@ def is_chat(kinds):
 
 def kinds_of(record):
     """The kinds of a health record: the stored ones, plus code_agent only when the sweep's real tool call passed."""
-    kinds = [k for k in (record.get("kinds") or []) if k in KINDS and k != "code_agent"]
+    if "kinds" not in record:   # registered before kinds existed: those were all text models
+        kinds = ["chat"]
+    else:
+        kinds = [k for k in (record.get("kinds") or []) if k in KINDS and k != "code_agent"]
     if record.get("tool_call_ok") is True and "chat" in kinds:
         kinds.append("code_agent")
+    if isinstance(record.get("lang_scores"), dict) and record["lang_scores"] and "chat" in kinds:
+        kinds.append("translation")
     if not kinds:
         kinds = ["other"]
     return [k for k in KINDS if k in kinds]
+
+
+WORKING_NOTE = {   # what "working" means for the chosen use (the Models page shows this line; catalog keys console.models.note.<kind>)
+    "chat": "Working: the model answered the three-line mini task.",
+    "code_agent": "Working: the model passed a real tool call.",
+    "translation": "Working: average language score of 2 or more out of 4.",
+}
+UNTESTED_NOTE = "Not tested: this kind is only counted, no call is made for it yet."
+
+
+def lang_average(record):
+    scores = record.get("lang_scores") if isinstance(record.get("lang_scores"), dict) else {}
+    return (sum(float(v) for v in scores.values()) / len(scores)) if scores else None
+
+
+def is_working_for(kind, record):
+    """The per-use meaning of "working" (see WORKING_NOTE)."""
+    if record.get("state") != "working" or record.get("permanent") or record.get("non_text"):
+        return False
+    if kind == "chat":
+        return True
+    if kind == "code_agent":
+        return record.get("tool_call_ok") is True
+    if kind == "translation":
+        avg = lang_average(record)
+        return avg is not None and avg >= 2
+    return False
+
+
+def kind_view(store):
+    """For the Models page: {"order": [...], "counts": {kind: {"models", "working"}}, "by_provider": {kind: {provider: {state: n}}},
+    "kinds_by_provider": {provider: {kind: n}}, "notes": {kind: text}}."""
+    counts = {k: {"models": 0, "working": 0} for k in KINDS}
+    by_provider, kinds_by_provider = {}, {}
+    for record in (store or {}).values():
+        if not isinstance(record, dict) or "provider" not in record:
+            continue
+        state = record.get("state") if record.get("state") in ("working", "failing", "untested", "needs_key") else "untested"
+        for kind in kinds_of(record):
+            counts[kind]["models"] += 1
+            if is_working_for(kind, record):
+                counts[kind]["working"] += 1
+            cell = by_provider.setdefault(kind, {}).setdefault(record["provider"], {"working": 0, "failing": 0, "untested": 0, "needs_key": 0})
+            cell["working" if is_working_for(kind, record) else ("failing" if state == "working" else state)] += 1
+            row = kinds_by_provider.setdefault(record["provider"], {})
+            row[kind] = row.get(kind, 0) + 1
+    return {"order": [k for k in KINDS if counts[k]["models"]], "counts": {k: v for k, v in counts.items() if v["models"]},
+            "by_provider": by_provider, "kinds_by_provider": kinds_by_provider,
+            "notes": {k: WORKING_NOTE.get(k, UNTESTED_NOTE) for k in KINDS}}

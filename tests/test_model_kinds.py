@@ -177,6 +177,31 @@ def test_best_for():
 
 test_best_for()
 
+def test_view_and_page():
+    store = {}
+    a = mh.ensure(store, "p", "a"); a.update(state="working", kinds=["chat"], lang_scores={"it": 4, "fr": 2}, tool_call_ok=True)
+    b = mh.ensure(store, "p", "b"); b.update(state="working", kinds=["chat"], lang_scores={"it": 1}, tool_call_ok=None)
+    c = mh.ensure(store, "q", "c"); c.update(state="untested", kinds=["image_out"], non_text=True)
+    old = mh.ensure(store, "q", "old"); old.update(state="failing")   # registered before kinds existed: chat
+    old.pop("kinds", None)
+    v = kd.kind_view(store)
+    check("counts per kind", v["counts"]["chat"] == {"models": 3, "working": 2} and v["counts"]["image_out"] == {"models": 1, "working": 0}, str(v["counts"]))
+    check("translation working = average score 2 or more", v["counts"]["translation"] == {"models": 2, "working": 1}, str(v["counts"].get("translation")))
+    check("code_agent working = real tool call", v["counts"]["code_agent"] == {"models": 1, "working": 1})
+    check("the note says what working means", "real tool call" in v["notes"]["code_agent"] and "2 or more" in v["notes"]["translation"] and "mini task" in v["notes"]["chat"])
+    check("kinds per provider", v["kinds_by_provider"]["q"] == {"chat": 1, "image_out": 1}, str(v["kinds_by_provider"]))
+    html = open(os.path.join(ROOT, "project-template", "Claude", "hooks", "agent-console-models.html"), encoding="utf-8").read()
+    server = open(os.path.join(ROOT, "project-template", "Claude", "hooks", "agent-console-server.py"), encoding="utf-8").read()
+    check("page has kind chips, a note line and a Kinds column", "kindBar" in html and "<th>Kinds</th>" in html and "kchip" in html)
+    check("server sends the kinds view", "kind_view" in server)
+    import json
+    for lang in ("en", "it"):
+        cat = json.load(open(os.path.join(ROOT, "i18n", lang, "console.json"), encoding="utf-8"))
+        check("catalog %s has the model kind texts" % lang, all(("console.models.kind." + k) in cat for k in kd.KINDS if k != "code_agent") and "console.models.note.chat" in cat)
+
+
+test_view_and_page()
+
 if __name__ == "__main__":
     print("test_model_kinds: " + ("ok" if not fails else "FAIL " + ", ".join(fails)))
     sys.exit(1 if fails else 0)
