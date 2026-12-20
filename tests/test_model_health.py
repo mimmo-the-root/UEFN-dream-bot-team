@@ -173,11 +173,9 @@ mh.save(p, s)
 check("save/load round trip", mh.load(p) == s)
 check("missing file loads as empty", mh.load(os.path.join(d, "nope.json")) == {})
 real = mh.default_path()
-_stamp = None
-if os.path.exists(real):
-    _st = os.stat(real)
-    _stamp = (_st.st_mtime_ns, _st.st_size)
-check("default path is data/model-health.json and the tests never wrote it", real.endswith(os.path.join("data", "model-health.json")) and _stamp == _real_stamp)
+expect = os.path.join(os.path.expanduser("~"), ".dream-router", "model-health.json")
+check("default path is the per-machine central store (not kit data/)", os.path.normcase(real) == os.path.normcase(expect)
+      and not real.endswith(os.path.join("data", "model-health.json")))
 
 print("test_model_health: %s" % ("FAIL " + ", ".join(fails) if fails else "ok"))
 sys.exit(1 if fails else 0)

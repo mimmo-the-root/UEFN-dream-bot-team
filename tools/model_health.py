@@ -61,10 +61,20 @@ PROBE_TIMEOUT = 20
 NETWORK_BLOCK_MARKERS = ("name or service not known", "name resolution", "getaddrinfo", "gaierror",
                          "network is unreachable", "no route to host", "connection refused",
                          "tunnel connection failed", "proxy error", "unable to resolve", "nodename nor servname")
+HEALTH_ENV = "DREAM_HEALTH_PATH"
+
+
+def health_path():
+    """Single per-machine health store: DREAM_HEALTH_PATH override, else ~/.dream-router/model-health.json.
+    Parent dir is created on demand by save(). Never prints key values."""
+    override = os.environ.get(HEALTH_ENV)
+    if override:
+        return os.path.abspath(os.path.expanduser(os.path.expandvars(override)))
+    return os.path.join(os.path.expanduser("~"), ".dream-router", "model-health.json")
 
 
 def default_path():
-    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "model-health.json")
+    return health_path()
 
 
 def key_of(provider, model):
