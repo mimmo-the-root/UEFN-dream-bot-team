@@ -83,7 +83,39 @@ foreach ($p in $changed) {
     }
   }
 }
-foreach ($p in ($stage | Select-Object -Unique)) { Run-Git add -- $p }
+$stage = @($stage | Select-Object -Unique)
+
+# 3a. gate: new images and secret patterns (runs BEFORE anything is staged, so a stop leaves the index untouched)
+# Images: an image that is not in the last release tag and not listed in docs/approved-images.txt (one repo path per line, '#' comments) stops the release.
+$lastTag = (& git.exe describe --tags --abbrev=0 2>$null)
+$knownImages = @{}
+if ($lastTag) { foreach ($k in @(& git.exe ls-tree -r --name-only $lastTag 2>$null)) { $knownImages[($k -replace '\\', '/')] = $true } }
+if (Test-Path "docs\approved-images.txt") {
+  foreach ($k in (Get-Content "docs\approved-images.txt" -Encoding UTF8)) { $k = $k.Trim(); if ($k -and -not $k.StartsWith('#')) { $knownImages[($k -replace '\\', '/')] = $true } }
+}
+$imgExt = '\.(png|jpe?g|gif|webp|bmp|ico|svg|tiff?)$'
+$badImages = @($stage | Where-Object { $_ -match $imgExt -and (Test-Path -LiteralPath $_) -and -not $knownImages.ContainsKey($_) })
+if ($badImages.Count -gt 0) { throw ("NEW IMAGE not approved: " + ($badImages -join ', ') + ". Check it has no personal data, then add its path to docs/approved-images.txt. Nothing was published.") }
+# Secrets: key-like patterns in the text of every file about to be staged (the same shapes privacy_scan.py knows, plus private keys and cloud tokens).
+$secretPatterns = [ordered]@{
+  "Anthropic/OpenAI key" = '\bsk-(?:ant-)?[A-Za-z0-9_-]{24,}\b'
+  "GitHub token"         = '\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}\b'
+  "Google API key"       = '\bAIza[0-9A-Za-z_-]{35}\b'
+  "AWS access key"       = '\b(?:AKIA|ASIA)[0-9A-Z]{16}\b'
+  "Slack token"          = '\bxox[abprs]-[A-Za-z0-9-]{10,}\b'
+  "Private key block"    = '-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----'
+}
+$secretHits = @()
+foreach ($p in $stage) {
+  if ($p -match $imgExt -or $p -match '^tests/' -or -not (Test-Path -LiteralPath $p -PathType Leaf)) { continue }
+  if ((Get-Item -LiteralPath $p).Length -gt 5MB) { continue }
+  $txt = [System.IO.File]::ReadAllText((Join-Path $PSScriptRoot $p))
+  foreach ($name in $secretPatterns.Keys) { if ($txt -match $secretPatterns[$name]) { $secretHits += "$p ($name)" } }
+}
+if ($secretHits.Count -gt 0) { throw ("SECRET PATTERN found in: " + ($secretHits -join '; ') + ". Remove it (and rotate the key if it was real). Nothing was published.") }
+Write-Host "gate: no new unlisted images, no secret patterns"
+
+foreach ($p in $stage) { Run-Git add -- $p }
 Write-Host ("staged " + @($stage | Select-Object -Unique).Count + " release files; personal files outside release paths were left alone")
 git -c core.pager=cat diff --cached --quiet
 if ($LASTEXITCODE -ne 0) { Write-Host "[2/4] Committing..."; Run-Git commit -m ($title -replace [char]0x2014, "-") }
