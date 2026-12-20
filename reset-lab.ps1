@@ -5,13 +5,13 @@
   Switches:  -Yes (no questions)   -DryRun (checks only, changes nothing)   -PreflightOnly (checks the clean zip guard only, changes nothing)   -OpenUefn (opens the project at the end)
             -Demo (everything, hands free: also approves the waiting lessons of the genre, starts OBS recording if installed,
                    opens UEFN and waits for the project, then opens a new window with Claude Code in the Lab running /demo --auto)
- Paths:     -Projects (default C:\UEFN_Progetti)  -LabName (default root_ai_lab)  -Zip (default: newest _spike\<LabName>-clean-*.zip)
+ Paths:     -Projects (default: machine_paths for -LabName; pass it if the project is not registered)  -LabName (default root_ai_lab)  -Zip (default: newest _spike\<LabName>-clean-*.zip)
  What it does: stops the kit console, keeps the built farm as a ZIP outside the projects folder (UEFN lists every .uefnproject it
  finds under the projects folder, so a second project folder there shows up as a duplicate), restores the clean Lab from the
  zip in place (no rename needed), runs update-my-profile.cmd, and reads back the second brain.
 #>
 param(
-    [string]$Projects = "C:\UEFN_Progetti",
+    [string]$Projects = "",
     [string]$LabName = "root_ai_lab",
     [string]$Zip = "",
     [switch]$Yes,
@@ -22,7 +22,6 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $Kit = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Lab = Join-Path $Projects $LabName
 $Stamp = Get-Date -Format "yyyyMMdd-HHmm"
 $FarmZip = Join-Path $Kit ("_private\lab-backup\" + $LabName + "-farm-" + $Stamp + ".zip")
 if (-not $Zip) {
@@ -32,6 +31,37 @@ if (-not $Zip) {
 
 function Step($t) { Write-Host ("`n== " + $t) -ForegroundColor Cyan }
 function Fail($m) { Write-Host ("STOP: " + $m) -ForegroundColor Red; exit 1 }
+function Dbg($m) { if ($env:DREAM_DEBUG -eq "1") { Write-Host ("[reset-lab] " + $m) } }
+function Resolve-Projects($name) {
+    $mp = Join-Path $Kit "tools\machine_paths.py"
+    if (-not (Test-Path $mp)) { Dbg "machine_paths.py is missing, pass -Projects"; return "" }
+    try {
+        $raw = & python $mp $name 2>$null
+        if ($LASTEXITCODE -ne 0) { Dbg "machine_paths failed, pass -Projects"; return "" }
+        $reg = ($raw -join "`n") | ConvertFrom-Json
+    } catch {
+        Dbg "machine_paths output is invalid, pass -Projects"
+        return ""
+    }
+    $p = ""
+    if ($null -ne $reg -and $null -ne $reg.projects) {
+        $entry = $reg.projects.PSObject.Properties[$name]
+        if ($null -ne $entry) { $p = [string]$entry.Value }
+    }
+    if (-not $p) { Dbg "project is not registered, pass -Projects"; return "" }
+    if ((Split-Path $p -Leaf) -ne $name) { Dbg "registered project does not match -LabName, pass -Projects"; return "" }
+    $claude = Join-Path $p "Content\Claude"
+    if (-not (Test-Path $claude)) { Dbg "registered project path is invalid, pass -Projects"; return "" }
+    if (-not (Test-Path (Join-Path $claude "hooks")) -and -not (Test-Path (Join-Path $claude "LAB-PROJECT.txt"))) {
+        Dbg "registered project path is invalid, pass -Projects"
+        return ""
+    }
+    Dbg "projects path resolved via machine_paths"
+    return (Split-Path $p -Parent)
+}
+if (-not $Projects) { $Projects = Resolve-Projects $LabName }
+if (-not $Projects) { Fail ("no projects path for " + $LabName + ": pass -Projects or register it in machine.json") }
+$Lab = Join-Path $Projects $LabName
 function CountFiles($p) { (Get-ChildItem $p -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object).Count }
 function ZipFileCount($z) {
     $zf = [System.IO.Compression.ZipFile]::OpenRead($z)
