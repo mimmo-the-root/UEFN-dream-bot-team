@@ -81,10 +81,12 @@
       "Bash(git worktree prune)",
       "Bash(git worktree list)"
     ],
-    "deny": [],
-    "additionalDirectories": [
-      "C:\\UEFNDreamTeamBot"
-    ]
+    "deny": [
+      "Bash(git push *)",
+      "Bash(rm -rf *)",
+      "mcp__claude-in-chrome__*"
+    ],
+    "additionalDirectories": []
   },
   "hooks": {
     "SessionStart": [

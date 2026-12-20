@@ -1,0 +1,96 @@
+{
+  "_comment": "T-809 deny rules v2. settings.json permissions.deny only takes plain strings, so type/description/pattern/owner live here. enabled:false = a real use of that name exists in the kit, so it is documented but NOT enforced.",
+  "rules": [
+    {
+      "id": "bash-git-push",
+      "type": "block",
+      "enforced_in": "settings.json permissions.deny",
+      "pattern": "Bash(git push *)",
+      "description": "Agents never push: publishing is an owner-only step.",
+      "owner": "***anonymized***",
+      "enabled": true
+    },
+    {
+      "id": "bash-rm-rf",
+      "type": "block",
+      "enforced_in": "settings.json permissions.deny",
+      "pattern": "Bash(rm -rf *)",
+      "description": "Recursive delete cannot be undone; park files in _to_delete/ instead.",
+      "owner": "***anonymized***",
+      "enabled": true
+    },
+    {
+      "id": "chrome-tools",
+      "type": "block",
+      "enforced_in": "settings.json permissions.deny",
+      "pattern": "mcp__claude-in-chrome__*",
+      "description": "Browser-extension tools are unavailable unless the owner is connected; explicit rule on top of the hook.",
+      "owner": "***anonymized***",
+      "enabled": true
+    },
+    {
+      "id": "mcp-publish",
+      "type": "block",
+      "enforced_in": "hooks/deny_rules.py via mcp_heavy_guard.py",
+      "pattern": "unreal-mcp tool name has token 'publish'",
+      "description": "Publishing an island is an owner-only step.",
+      "owner": "***anonymized***",
+      "enabled": true,
+      "token": "publish"
+    },
+    {
+      "id": "mcp-bump",
+      "type": "block",
+      "enforced_in": "hooks/deny_rules.py via mcp_heavy_guard.py",
+      "pattern": "unreal-mcp tool name has token 'bump'",
+      "description": "Version bumps are an owner-only step.",
+      "owner": "***anonymized***",
+      "enabled": true,
+      "token": "bump"
+    },
+    {
+      "id": "mcp-push",
+      "type": "block",
+      "enforced_in": "hooks/deny_rules.py via mcp_heavy_guard.py",
+      "pattern": "unreal-mcp tool name has token 'push'",
+      "description": "Would stop Verse push-to-session.",
+      "owner": "***anonymized***",
+      "enabled": false,
+      "token": "push",
+      "why_not_enabled": "real use: the modify-build-push-log cycle (skill uefn-session-regression) pushes Verse changes to the editor"
+    },
+    {
+      "id": "mcp-delete",
+      "type": "block",
+      "enforced_in": "hooks/deny_rules.py via mcp_heavy_guard.py",
+      "pattern": "unreal-mcp tool name has token 'delete'",
+      "description": "Deleting assets or actors.",
+      "owner": "***anonymized***",
+      "enabled": false,
+      "token": "delete",
+      "why_not_enabled": "real use: mcp_lab.py and editor_changes.py delete what the lab created (cleanup and undo)"
+    },
+    {
+      "id": "mcp-rm",
+      "type": "block",
+      "enforced_in": "hooks/deny_rules.py via mcp_heavy_guard.py",
+      "pattern": "unreal-mcp tool name has token 'rm'",
+      "description": "Remove-style names.",
+      "owner": "***anonymized***",
+      "enabled": false,
+      "token": "rm",
+      "why_not_enabled": "same cleanup paths as delete (to_delete.py, mcp_lab.py)"
+    },
+    {
+      "id": "mcp-rf",
+      "type": "block",
+      "enforced_in": "hooks/deny_rules.py via mcp_heavy_guard.py",
+      "pattern": "unreal-mcp tool name has token 'rf'",
+      "description": "No such tool is known.",
+      "owner": "***anonymized***",
+      "enabled": false,
+      "token": "rf",
+      "why_not_enabled": "no tool has this token; nothing to block, kept for the record"
+    }
+  ]
+}

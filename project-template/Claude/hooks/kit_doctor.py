@@ -391,6 +391,12 @@ def check(project, fix=False):
     except Exception:  # never break the doctor
         pass
     add(*debug_flags_check(project))
+    try:  # T-809: deny rules v2 must be in force
+        import deny_rules
+        miss = deny_rules.missing(project)
+        add("OK", "Deny rules v2 are all in force.") if not miss else add("PROBLEM", "Deny rules missing: %s. Run /kit-update or add them to .claude/settings.json (see Claude/config/deny-rules.json)." % ", ".join(miss))
+    except Exception:
+        pass
     add(*supervisor_check(project))
     add(*temp_worktree_check(project))
     add(*guardian_launcher_check(project))

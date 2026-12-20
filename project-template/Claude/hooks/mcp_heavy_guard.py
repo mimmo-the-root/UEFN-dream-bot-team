@@ -92,6 +92,15 @@ def wrong_owner(payload, call):
         return ""
 
 
+def denied(call):
+    """T-809: tool names with a token from the enabled rules of Claude/config/deny-rules.json (publish, bump). '' to allow."""
+    try:
+        import deny_rules as D
+        return D.verdict(call.get("tool"))
+    except Exception:
+        return ""
+
+
 def main():
     try:
         if os.environ.get("UEFN_KIT_GUARD") == "0":
@@ -105,7 +114,7 @@ def main():
         except Exception:
             why = ""
         if not why:
-            why = verdict(c["tool"], c["args"] if c["shape"] == "new" else _args(p.get("tool_input") or {}), N.script_text(c)) or avoided(c) or wrong_owner(p, c)
+            why = verdict(c["tool"], c["args"] if c["shape"] == "new" else _args(p.get("tool_input") or {}), N.script_text(c)) or avoided(c) or denied(c) or wrong_owner(p, c)
         if why:
             try:
                 import mcp_preflight as PF
