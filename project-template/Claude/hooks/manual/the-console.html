@@ -25,9 +25,10 @@
 <a class="rail-link" href="troubleshooting.html"><span class="rail-n">20</span>Troubleshooting</a>
 <a class="rail-link" href="faq.html"><span class="rail-n">21</span>Questions and answers</a>
 <div class="rail-part">Part 4 · Reference</div>
-<a class="rail-link" href="mcp-tool-reference.html"><span class="rail-n">22</span>Tool reference</a>
-<a class="rail-link" href="glossary.html"><span class="rail-n">23</span>Glossary</a>
-<a class="rail-link" href="about.html"><span class="rail-n">24</span>About</a></nav><details class="rail rail-m"><summary>Chapters</summary><a class="rail-home" href="index.html">Manual home</a>
+<a class="rail-link" href="mcp-toolsets.html"><span class="rail-n">22</span>UEFN MCP toolsets</a>
+<a class="rail-link" href="mcp-tool-reference.html"><span class="rail-n">23</span>Tool reference</a>
+<a class="rail-link" href="glossary.html"><span class="rail-n">24</span>Glossary</a>
+<a class="rail-link" href="about.html"><span class="rail-n">25</span>About</a></nav><details class="rail rail-m"><summary>Chapters</summary><a class="rail-home" href="index.html">Manual home</a>
 <div class="rail-part">Part 1 · Start here</div>
 <a class="rail-link" href="welcome.html"><span class="rail-n">01</span>What this kit is</a>
 <a class="rail-link" href="how-the-kit-thinks.html"><span class="rail-n">02</span>How the kit thinks</a>
@@ -53,9 +54,10 @@
 <a class="rail-link" href="troubleshooting.html"><span class="rail-n">20</span>Troubleshooting</a>
 <a class="rail-link" href="faq.html"><span class="rail-n">21</span>Questions and answers</a>
 <div class="rail-part">Part 4 · Reference</div>
-<a class="rail-link" href="mcp-tool-reference.html"><span class="rail-n">22</span>Tool reference</a>
-<a class="rail-link" href="glossary.html"><span class="rail-n">23</span>Glossary</a>
-<a class="rail-link" href="about.html"><span class="rail-n">24</span>About</a></details><main class="page"><div class="crumb"><a href="index.html">Manual</a> / Chapter 12</div><div class="chapter-num">12</div><h1>The console</h1><p class="lede">A local web page that shows what your team is doing, what the kit has learned, and what changed.</p>
+<a class="rail-link" href="mcp-toolsets.html"><span class="rail-n">22</span>UEFN MCP toolsets</a>
+<a class="rail-link" href="mcp-tool-reference.html"><span class="rail-n">23</span>Tool reference</a>
+<a class="rail-link" href="glossary.html"><span class="rail-n">24</span>Glossary</a>
+<a class="rail-link" href="about.html"><span class="rail-n">25</span>About</a></details><main class="page"><div class="crumb"><a href="index.html">Manual</a> / Chapter 12</div><div class="chapter-num">12</div><h1>The console</h1><p class="lede">A local web page that shows what your team is doing, what the kit has learned, and what changed.</p>
 <p>The console runs on your own computer. It starts by itself when you open a session in a project, at <code>http://127.0.0.1:8765/</code>. Nothing in it is sent anywhere. Seven pages share one menu at the top.</p>
 <div class="callout tip"><div class="callout-label">Tip</div><p>Open it as that web address, not as a file from your disk, and reload the page after a kit update.</p></div>
 <h2 id="console">Console</h2>
@@ -120,7 +122,7 @@
 <h2 id="which-worker-the-automatic-pipeline-starts">Which worker the automatic pipeline starts</h2>
 <p>The automatic pipeline starts a worker program for each waiting package. There are two, and neither is required: <strong>Cod</strong> (Claude Code run headless, <code>claude -p</code>, through the same router and free models as the Cod you talk to) and <strong>OpenCode</strong>. The setting is <code>pipeline.worker</code> in <code>Claude/config/kit-settings.json</code>:</p>
 <ul><li><code>auto</code> (the default) uses what is installed. A package goes to the worker named in its <code>worker:</code> header line (no line means Cod). With only Claude Code installed, OpenCode packages simply wait.</li><li><code>cod</code> or <code>opencode</code> forces one worker.</li></ul>
-<p>The kit builds the command from the program it finds, so there is no path to write by hand. A worker that is not installed is never an error of the whole pipeline: it is said once in <code>logs/watchdog.log</code> and in the pipeline box (&quot;opencode: not installed, 0 packages affected&quot;, &quot;cod: ready&quot;), and only its own packages wait. When neither program is found the box says &quot;No worker program found: install Claude Code or set pipeline.worker&quot;. <code>pipeline.max_parallel</code> (default 5) limits how many Cod packages run at once.</p>
+<p>The kit builds the command from the program it finds, so there is no path to write by hand. A worker that is not installed is never an error of the whole pipeline: it is said once in <code>logs/watchdog.log</code> and in the pipeline box (&quot;opencode: not installed, 0 packages affected&quot;, &quot;cod: ready&quot;), and only its own packages wait. When neither program is found the box says &quot;No worker program found: install Claude Code or set pipeline.worker&quot;. <code>pipeline.max_parallel</code> (default 5) limits how many Cod packages run at once. The watchdog treats your interactive session, the pipeline and OpenCode as three separate lanes (T-838): recent activity of an interactive session no longer stops the pipeline from starting its next package; it still waits when every slot holds a package in <code>relay/running</code>, or after a recent usage limit or block.</p>
 <p>The kit touches only UEFN projects and only its own console. A folder with the same <code>Claude/</code> layout but no <code>.uefnproject</code> file (next to or above it) and no installer marker is left untouched by the sync. Restarting the console stops only the server this project started, checked by its project, kit id, process number and command line; a program that merely holds the console port, or the console of another project, is never stopped.</p>
 <nav class="pn"><a class="pn-prev" href="commands.html"><small>Previous</small>All the commands</a><a class="pn-next" href="skills-and-lessons.html"><small>Next</small>Skills and lessons</a></nav><footer class="foot">Dream Bot Team for UEFN &middot; <a href="https://github.com/mimmo-the-root/UEFN-dream-bot-team" target="_blank" rel="noopener">GitHub repo</a> &middot; <a href="https://github.com/mimmo-the-root/UEFN-dream-bot-team/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> (free to use, copy and change, no warranty) &middot; by <a href="https://x.com/mimmo_the_root" target="_blank" rel="noopener">@mimmo_the_root</a> on X<br>Not affiliated with Epic Games. Fortnite and UEFN are trademarks of Epic Games. <a href="../agent-console.html">Back to the console</a></footer></main></div><script id="manual-life">
 /* manual-life: the same cube wave as the console, on the chapter cards and callouts. Inline, no network, no tracking. Off: localStorage "kit-pixel-wave" = "off". */

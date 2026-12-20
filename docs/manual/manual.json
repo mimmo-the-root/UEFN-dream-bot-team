@@ -41,6 +41,7 @@
     {
       "title": "Part 4 · Reference",
       "chapters": [
+        "mcp-toolsets",
         "mcp-tool-reference",
         "glossary",
         "about"
@@ -63,6 +64,7 @@
     "glossary": "The words this manual uses.",
     "about": "Who made the kit, how to follow along, the license.",
     "mcp-engine": "Mapping everything UEFN's MCP offers, and noticing what Epic adds.",
+    "mcp-toolsets": "Every UEFN MCP toolset with what it does, its tool counts and how far it is proven, plus the baseline of this release.",
     "mcp-tool-reference": "Every tool the kit knows, by toolset, with its parameters and how far it is proven.",
     "epic-ai-megajam": "How the kit helps in the 2026 Epic AI MegaJam and what we added for it.",
     "uefn-map-project": "A map project: what the kit installs and the documents it produces.",
@@ -110,6 +112,10 @@
     "spending-fewer-tokens-with-mcp": [
       "Spending fewer tokens with MCP: scripts, filters and what they saved",
       "How the kit keeps UEFN MCP answers small with a safe set, scripts and filters, and the measured saving on a live editor in release R16."
+    ],
+    "mcp-toolsets": [
+      "UEFN MCP toolsets: what each one does and the baseline",
+      "Every UEFN MCP toolset the kit has mapped, with its purpose, tool counts and proof status, and the baseline numbers of this release."
     ],
     "mcp-tool-reference": [
       "UEFN MCP tool reference: every tool and its parameters",

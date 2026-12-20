@@ -1,6 +1,6 @@
 # Kit knowledge
 
-How the Dream Bot Team kit works, in the kit's own words. Rebuilt from the manual on every release (kit v1.124.104). Read `how-the-kit-thinks` first.
+How the Dream Bot Team kit works, in the kit's own words. Rebuilt from the manual on every release (kit v1.124.105). Read `how-the-kit-thinks` first.
 
 - [[about|About]]
 - [[commands|All the commands]]
@@ -15,6 +15,7 @@ How the Dream Bot Team kit works, in the kit's own words. Rebuilt from the manua
 - [[how-the-kit-thinks|How the kit thinks]]
 - [[install|Full installation]]
 - [[mcp-engine|The MCP engine]]
+- [[mcp-toolsets|UEFN MCP toolsets]]
 - [[quick-start|Quick start]]
 - [[skill-catalog|Skills catalog]]
 - [[skills-and-lessons|Skills and lessons]]
