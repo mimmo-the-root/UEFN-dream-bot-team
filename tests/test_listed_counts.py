@@ -67,7 +67,8 @@ spec.loader.exec_module(srv)
 sys.argv = saved
 srv.PROJECT_DIR = tmp
 os.makedirs(os.path.join(tmp, "data"))
-mh.save(os.path.join(tmp, "data", "model-health.json"), store)
+os.environ["DREAM_HEALTH_PATH"] = os.path.join(tmp, "data", "model-health.json")   # the console reads the one per-machine store; point it at the fake one
+mh.save(os.environ["DREAM_HEALTH_PATH"], store)
 view = srv._model_health_view()
 row = [r for r in view["providers"] if r["provider"] == "p"][0]
 check("the console row: working + failing + untested == listed", row["working"] + row["failing"] + row["untested"] == row["listed"] == 11, str(row))
