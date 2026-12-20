@@ -3,7 +3,12 @@
 # SessionEnd hook: on exit, stop every background service the session start launched.
 # Console server and pipeline guardian are stopped for THIS project only; the Dream Router
 # (shared by all projects) is stopped only when no other CLI session is running.
-# Does nothing on /clear, resume or compact. Never fails loudly: always exits 0.
+# Does nothing on /clear, resume or compact, and nothing at all when the ending session is a headless WORKER
+# (claude -p, or UEFN_PACKAGE_ID / COD_PACKAGE_ID / CLAUDE_PACKAGE_ID / UEFN_RUN_TOKEN set). An interactive session
+# stops the console server and the guardian only when it is the last interactive CLI session (T-830).
+# Test hooks: UEFN_SHUTDOWN_FAKE_PROCS=<json file of {ProcessId,ParentProcessId,Name,CommandLine,ExecutablePath}>,
+# UEFN_SHUTDOWN_DRYRUN=1 (log "would stop" instead of taskkill), UEFN_SHUTDOWN_SELF_PID=<pid of the ending session>.
+# Never fails loudly: always exits 0.
 # Debug log: create Claude/logs/shutdown-debug.on, then read Claude/logs/shutdown.log.
 
 $ErrorActionPreference = "SilentlyContinue"
@@ -22,23 +27,27 @@ try {
     Log "hook started, reason=$reason project=$projectDir"
     if ($reason -in @("clear", "resume", "compact")) { exit 0 }
 
+    # (1) A worker session stops nothing.
+    foreach ($v in @("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID", "UEFN_RUN_TOKEN")) {
+        if ([Environment]::GetEnvironmentVariable($v)) { Log "worker session: nothing stopped ($v set)"; exit 0 }
+    }
+
     # One process snapshot: Get-CimInstance is slow and the exit budget is short.
-    $all = @(Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine })
+    if ($env:UEFN_SHUTDOWN_FAKE_PROCS) {
+        $all = @((Get-Content -Raw -LiteralPath $env:UEFN_SHUTDOWN_FAKE_PROCS | ConvertFrom-Json) | ForEach-Object { $_ })
+    } else {
+        $all = @(Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine })
+    }
     $here = [regex]::Escape($projectDir + '\')
 
     function Stop-Matching([string]$label, $list) {
         foreach ($p in @($list)) {
             if (-not $p) { continue }
+            if ($env:UEFN_SHUTDOWN_DRYRUN) { Log "$label pid=$($p.ProcessId) would stop"; continue }
             & taskkill.exe /PID $p.ProcessId /T /F 2>&1 | Out-Null
             Log "$label pid=$($p.ProcessId) taskkill=$LASTEXITCODE"
         }
     }
-
-    # Pipeline guardian first, so it cannot start anything again.
-    Stop-Matching "pipeline-guardian" ($all | Where-Object {
-        $_.CommandLine -match 'pipeline_guardian\.py' -and $_.CommandLine -match 'supervise' -and $_.CommandLine.Replace('/', '\') -match $here })
-    Stop-Matching "console-server" ($all | Where-Object {
-        $_.CommandLine -match 'agent-console-server\.(py|ps1)' -and $_.CommandLine.Replace('/', '\') -match $here })
 
     # CLI sessions only: the Claude desktop app is also called claude.exe and must not be counted.
     $sessions = @($all | Where-Object {
@@ -46,8 +55,35 @@ try {
         $_.ExecutablePath -notmatch 'AnthropicClaude|WindowsApps' -and
         $_.CommandLine -notmatch '--type=' })
     foreach ($s in $sessions) { Log "session pid=$($s.ProcessId) name=$($s.Name) path=$($s.ExecutablePath)" }
+    $isWorker = { param($c) $c.CommandLine -match '(^|\s)(-p|--print)(\s|$)' }
 
-    if ($sessions.Count -le 1) {
+    # The ending session = nearest session ancestor of this hook (or the id given by the test hook).
+    $selfPid = $null
+    if ($env:UEFN_SHUTDOWN_SELF_PID) { $selfPid = [int]$env:UEFN_SHUTDOWN_SELF_PID }
+    else {
+        $cur = (Get-CimInstance Win32_Process -Filter "ProcessId=$PID").ParentProcessId
+        for ($i = 0; $i -lt 8 -and $cur; $i++) {
+            if ($sessions | Where-Object { $_.ProcessId -eq $cur }) { $selfPid = $cur; break }
+            $cur = (Get-CimInstance Win32_Process -Filter "ProcessId=$cur").ParentProcessId
+        }
+    }
+    $me = $sessions | Where-Object { $_.ProcessId -eq $selfPid } | Select-Object -First 1
+    if ($me -and (& $isWorker $me)) { Log "worker session: nothing stopped (claude -p)"; exit 0 }
+    # Other interactive sessions: not the ending one, not workers.
+    $others = @($sessions | Where-Object { $_.ProcessId -ne $selfPid -and -not (& $isWorker $_) })
+
+    if ($others.Count -gt 0) {
+        Log "left running: $($others.Count) other sessions (console and guardian untouched)"
+        exit 0
+    }
+
+    # Last interactive session: pipeline guardian first, so it cannot start anything again.
+    Stop-Matching "pipeline-guardian" ($all | Where-Object {
+        $_.CommandLine -match 'pipeline_guardian\.py' -and $_.CommandLine -match 'supervise' -and $_.CommandLine.Replace('/', '\') -match $here })
+    Stop-Matching "console-server" ($all | Where-Object {
+        $_.CommandLine -match 'agent-console-server\.(py|ps1)' -and $_.CommandLine.Replace('/', '\') -match $here })
+
+    if ($others.Count -eq 0) {
         Stop-Matching "router-guardian" ($all | Where-Object { $_.CommandLine -match 'dream_router\.py' -and $_.CommandLine -match 'supervise' })
         Stop-Matching "router" ($all | Where-Object { $_.CommandLine -match 'dream_router\.py' -and $_.CommandLine -notmatch 'supervise' })
     } else {

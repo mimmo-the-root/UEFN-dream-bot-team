@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.103 — Closing a worker session no longer stops the console or the pipeline
+
+- [fix] **The console server and the pipeline guardian survive the end of a session that is not the last one.** The SessionEnd hook used to stop them whenever ANY session ended, including the headless workers (`claude -p`) the watchdog starts every 10-13 minutes. A worker session now stops nothing; an interactive session stops them only when no other interactive session is open. The router rule is unchanged.
+- [fix] **The pipeline is never left off silently.** When session start finds no guardian and writes `Claude/STOP`, it now also writes one line in the night log.
+- [other] Tests: `project-template/Claude/hooks/test_shutdown_hook.py` (fake process lists, dry run); manual troubleshooting section "The console stops by itself".
+
 ## v1.124.102 — A finished package is closed, never restarted: the free-mode close rule
 
 - [fix] **No more endless restarts of a package that is already done.** Every worker now receives the same four-line close rule (night log start, commit then result then move to `relay/done` then roadmap Done, `STOPPED AT <step>`, read `relay/running` first). The watchdog and the lease requeue close a running package that has a result and a commit, hold one that has only a result, and restart one with no result as before.

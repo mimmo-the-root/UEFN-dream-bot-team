@@ -40,6 +40,7 @@ try {
     # T-711: nobody of this project is running the pipeline, so a restart must NOT bring it back by itself. Write Claude/STOP and
     # leave the guardian off: the console shows Stopped and Start (which removes STOP) runs it for this session. Claude/relay/STOP
     # is a different file and is never touched here, so /relay keeps working. A guardian that is alive is left alone (above).
-    try { New-Item -ItemType File -Path (Join-Path $lab "STOP") -Force | Out-Null; Log "no guardian alive: pipeline left stopped (Claude/STOP written); Start on the console runs it" } catch { Log "could not write Claude/STOP" }
+    try { New-Item -ItemType File -Path (Join-Path $lab "STOP") -Force | Out-Null; Log "no guardian alive: pipeline left stopped (Claude/STOP written); Start on the console runs it" }
+    try { $nd = Join-Path $lab "plan"; New-Item -ItemType Directory -Force -Path $nd | Out-Null; Add-Content -LiteralPath (Join-Path $nd ("NIGHT-LOG-{0}.md" -f (Get-Date -Format "yyyy-MM-dd"))) -Value ("{0} | session-start | pipeline-stopped | ok | no guardian alive at session start: Claude/STOP written, pipeline is OFF until Start on the console (T-830)" -f (Get-Date -Format "HH:mm")) } catch { } catch { Log "could not write Claude/STOP" }
 } catch { }
 exit 0

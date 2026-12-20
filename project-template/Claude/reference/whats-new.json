@@ -1,6 +1,17 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.103": {
+   "title": "Closing a worker session no longer stops the console or the pipeline",
+   "features": 0,
+   "fixes": 2,
+   "other": 1,
+   "headlines": [
+    "The console server and the pipeline guardian survive the end of a session that is not the last one",
+    "The pipeline is never left off silently",
+    "Tests: `project-template/Claude/hooks/test_shutdown_hook.py` (fake process lists, dry run); manual troubleshoo"
+   ]
+  },
   "1.124.102": {
    "title": "A finished package is closed, never restarted: the free-mode close rule",
    "features": 0,
