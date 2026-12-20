@@ -151,6 +151,32 @@ def test_translate_probe_cap():
 
 test_translate_probe_cap()
 
+import model_route as mroute  # noqa: E402
+
+
+def test_best_for():
+    store = {}
+    def add(prov, m, **kw):
+        r = mh.ensure(store, prov, m)
+        r.update(state="working", kinds=["chat"], **kw)
+    add("p", "a", lang_scores={"it": 4, "ja": 1}, median_latency_ms=900.0, last_test=10)
+    add("p", "b", lang_scores={"it": 4}, median_latency_ms=300.0, last_test=5)
+    add("p", "c", lang_scores={"it": 3}, median_latency_ms=100.0, last_test=50)
+    add("p", "d", tool_call_ok=True, median_latency_ms=50.0)
+    add("p", "e", lang_scores={"it": 4}, median_latency_ms=10.0, permanent=True)
+    store["p/img"] = dict(mh._new("p", "img"), state="working", kinds=["image_out"], non_text=True)
+    store["claude-plan/z"] = dict(mh._new("claude-plan", "z"), state="working", kinds=["chat"], lang_scores={"it": 4})
+    got = [r["model"] for r in mroute.best_for("translation", "it", n=3, store=store)]
+    check("best_for translation: score, then latency, then recent; permanent and paid out", got == ["b", "a", "c"], str(got))
+    check("a language nobody has is empty", mroute.best_for("translation", "ru", store=store) == [])
+    check("code_agent needs the real tool call", [r["model"] for r in mroute.best_for("code_agent", store=store)] == ["d"])
+    check("n limits", len(mroute.best_for("chat", n=2, store=store)) == 2)
+    check("a non-text kind returns nothing", mroute.best_for("image_out", store=store) == [])
+    check("the router chain never contains a non-text or paid model", all(r["model"] not in ("img", "z") for r in rs.healthy(store, now=1.0)))
+
+
+test_best_for()
+
 if __name__ == "__main__":
     print("test_model_kinds: " + ("ok" if not fails else "FAIL " + ", ".join(fails)))
     sys.exit(1 if fails else 0)

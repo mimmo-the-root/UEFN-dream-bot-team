@@ -240,6 +240,41 @@ def current_route(lab, worker, pkg=None, now=None, health_path=None, tiers_path=
         return _fallback(lab, e, now)
 
 
+def best_for(kind, lang=None, n=3, store=None, health_path=None, now=None):
+    """T-783: the best working FREE models for one use (tools only; current_route and the router never call this). kind is one of
+    model_kinds.KINDS. Order: score, then lower median latency, then most recent test. Score: translation = lang_scores[lang] (or the
+    average over the tested languages when lang is None), code_agent = a real tool call passed (sweep), every other kind = 1 for a
+    working model of that kind. A kind that is never probed (image, audio, embedding, ...) returns [] because no such model is working."""
+    import model_kinds
+    if store is None:
+        store = router_select.load_health(health_path) if health_path else model_health.load()
+    rows = []
+    for record in (store or {}).values():
+        if not isinstance(record, dict) or record.get("state") != "working" or record.get("permanent") or record.get("non_text"):
+            continue
+        if router_select.is_paid(record) or str(record.get("provider") or "").lower() in PAID_PROVIDERS or kind not in model_kinds.kinds_of(record) and kind != "translation":
+            continue
+        scores = record.get("lang_scores") if isinstance(record.get("lang_scores"), dict) else {}
+        if kind == "translation":
+            if lang is not None:
+                if lang not in scores:
+                    continue
+                score = float(scores[lang])
+            elif scores:
+                score = sum(float(v) for v in scores.values()) / len(scores)
+            else:
+                continue
+            if score <= 0:
+                continue
+        else:
+            score = 1.0
+        latency = record.get("median_latency_ms")
+        rows.append((-score, float(latency) if latency is not None else float("inf"), -float(record.get("last_test") or 0), record))
+    rows.sort(key=lambda r: (r[0], r[1], r[2], str(r[3].get("provider")), str(r[3].get("model"))))
+    return [{"provider": r[3]["provider"], "model": r[3]["model"], "score": -r[0],
+             "latency_ms": None if r[1] == float("inf") else r[1], "kinds": model_kinds.kinds_of(r[3])} for r in rows[:max(0, int(n))]]
+
+
 def lab_from_env():
     return os.environ.get("UEFN_LAB") or os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), "Claude")
 
