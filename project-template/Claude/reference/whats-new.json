@@ -4,10 +4,12 @@
   "1.124.101": {
    "title": "The kit stops only its own console: restart and session start",
    "features": 0,
-   "fixes": 0,
+   "fixes": 2,
    "other": 1,
    "headlines": [
-    "Notes to write"
+    "A kit update can no longer stop another project's console",
+    "A sibling folder is not mistaken for this project",
+    "Tests"
    ]
   },
   "1.124.100": {
