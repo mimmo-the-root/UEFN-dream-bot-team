@@ -22,7 +22,7 @@ SEED = [
     "The planner channel only fires when Cod ends a turn: Cod must never idle and loops with relay.",
     "Agent names must match exactly (learn-slicer).",
     "A test must never start the real integrator or the real suite.",
-    "The vault is C:\\SecondBrainOssidian.",
+    "The vault path comes from SECOND_BRAIN or rule 11 in ~/.claude/CLAUDE.md; a placeholder means off.",
 ]
 
 
