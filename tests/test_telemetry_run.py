@@ -92,5 +92,38 @@ class Tests(unittest.TestCase):
         self.assertEqual(bad, [], "new rows with model unknown at lines %s" % bad)
 
 
+class AddPlaceholderTests(unittest.TestCase):
+    """T-835: the old SubagentStop hook passes {{start_time}} / {{end_time}} that Claude Code never replaces."""
+
+    def _add(self, *args):
+        import contextlib, io
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "runs.jsonl")
+            old = T.RUNS
+            T.RUNS = path
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    rc = T.main(["add", "--agent", "coder", "--alias", "sonnet"] + list(args))
+            finally:
+                T.RUNS = old
+            rows = [json.loads(l) for l in open(path, encoding="utf-8").read().splitlines()] if os.path.exists(path) else []
+        return rc, rows
+
+    def test_placeholders_use_the_current_time(self):
+        rc, rows = self._add("--start", "{{start_time}}", "--end", "{{end_time}}")
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(rows), 1)
+
+    def test_garbage_dates_use_the_current_time(self):
+        rc, rows = self._add("--start", "not a date", "--end", "")
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(rows), 1)
+
+    def test_valid_iso_dates_are_kept(self):
+        rc, rows = self._add("--start", "2026-12-20T10:00:00Z", "--end", "2026-12-20T10:05:00Z")
+        self.assertEqual(rc, 0)
+        self.assertEqual(rows[0]["ts_start"], "2026-12-20T10:00:00Z")
+
+
 if __name__ == "__main__":
     unittest.main()

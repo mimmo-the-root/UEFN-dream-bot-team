@@ -45,6 +45,16 @@ def _ts(s):
     return (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).timestamp()
 
 
+def _ts_lenient(s):
+    """T-835: for the hook command `add`: an unreplaced placeholder such as {{start_time}} or any non-ISO text means the current time (never a traceback)."""
+    try:
+        if isinstance(s, str) and "{{" in s:
+            return time.time()
+        return _ts(s)
+    except (ValueError, TypeError, OverflowError):
+        return time.time()
+
+
 def _iso(t):
     return datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -273,7 +283,10 @@ def main(argv):
         print(json.dumps({"new_answers": sync_answers(_arg(argv, "--answers"), _arg(argv, "--events"),
                                                        _arg(argv, "--state"))}, ensure_ascii=False))
         return 0
-    t0, t1 = _ts(_arg(argv, "--start")), _ts(_arg(argv, "--end"))
+    if argv[0] == "add":
+        t0, t1 = _ts_lenient(_arg(argv, "--start")), _ts_lenient(_arg(argv, "--end"))
+    else:
+        t0, t1 = _ts(_arg(argv, "--start")), _ts(_arg(argv, "--end"))
     if argv[0] == "resolve":
         print(json.dumps(resolve(t0, t1)))
         return 0
