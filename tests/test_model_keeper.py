@@ -5,7 +5,9 @@ import os
 import sys
 import tempfile
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+import tempfile as _tf_iso  # the keeper reads the one per-machine health store: tests must never touch the real one
+os.environ["DREAM_HEALTH_PATH"] = os.path.join(_tf_iso.mkdtemp(prefix="health-iso-"), "model-health.json")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import model_keeper as mk  # noqa: E402
 

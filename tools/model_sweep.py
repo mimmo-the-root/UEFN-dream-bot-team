@@ -226,16 +226,34 @@ def run_sweep(lab, provider=DEFAULT_PROVIDER, workers=DEFAULT_WORKERS, limit=DEF
             _log(lab, summary)
             return summary
     summary["listed"] = len(listing)
-    store = mh.load(paths["health"])
+    store, store_base = mh.load_tracked(paths["health"])
     state = mk.load_state(paths["state"])
     free_ids, _ = free_models(provider, listing, entry, set(state.get("paid") or []))
     if not summary["stopped"] and mh.relist(store, provider, [row["id"] for row in listing], now) and not dry_run:
-        mh.save(paths["health"], store)   # models listed again after 404/410 come back
-    if all_models:  # binary rule: it works or it does not, free or paid does not matter
-        ids = list(dict.fromkeys(row["id"] for row in listing))
+        mh.save_merge(paths["health"], store, store_base)   # models listed again after 404/410 come back
+    paid_ids = explicit_paid(listing, entry)   # price above zero, isFree false or a paid pattern: registered as paid, never probed
+    if all_models:  # every other model is probed: it works or it does not
+        ids = [m for m in dict.fromkeys(row["id"] for row in listing) if m not in paid_ids]
     else:
         ids = free_ids
     summary["free"] = len(ids)
+    summary["paid"] = len([m for m in dict.fromkeys(row["id"] for row in listing) if m in paid_ids])
+    if not dry_run:   # every listed model not probed still has a record: paid ones marked paid, the others untested
+        changed = False
+        for row in listing:
+            model = row["id"]
+            if model in ids:
+                continue
+            rec = store.get(mh.key_of(provider, model))
+            if rec is None:
+                rec = mh.ensure(store, provider, model)
+                changed = True
+            if all_models and model in paid_ids and rec.get("paid") is not True:   # only --all marks paid; the free sweep leaves no sticky flag (KEEPER-4)
+                rec["paid"] = True
+                changed = True
+        if changed:
+            mh.save_merge(paths["health"], store, store_base)
+            store, store_base = mh.load_tracked(paths["health"])
     todo = pick(store, provider, ids, now, limit)
     summary["picked"] = len(todo)
     if dry_run:
@@ -263,7 +281,7 @@ def run_sweep(lab, provider=DEFAULT_PROVIDER, workers=DEFAULT_WORKERS, limit=DEF
             if outcome is not None:
                 results.append((model, outcome, status))
     # probing can take minutes and the keeper writes the same files: re-read right before writing so nothing is lost
-    store = mh.load(paths["health"])
+    store, store_base = mh.load_tracked(paths["health"])
     state = mk.load_state(paths["state"])
     for model, outcome, status in results:
         if status == 402:  # no credit / paid after all
@@ -278,7 +296,7 @@ def run_sweep(lab, provider=DEFAULT_PROVIDER, workers=DEFAULT_WORKERS, limit=DEF
             summary["failing"] += 1
     if stop["flag"]:
         summary["stopped"] = "quota_429"
-    mh.save(paths["health"], store)
+    mh.save_merge(paths["health"], store, store_base)
     mk.save_state(paths["state"], state)
     _log(lab, summary)
     return summary

@@ -34,6 +34,7 @@ spec.loader.exec_module(srv)
 sys.argv = saved
 srv.PROJECT_DIR = tmp
 store_path = os.path.join(tmp, "data", "model-health.json")
+os.environ["DREAM_HEALTH_PATH"] = store_path   # the console reads the one per-machine store; the test points it at its own file
 
 fails = []
 

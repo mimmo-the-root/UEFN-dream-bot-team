@@ -22,6 +22,8 @@ API (what T-217 calls): record_result(store, provider, model, outcome), due(stor
 record_from_check(store, check_results) for the router's "Test keys" results, load(path) / save(path, store).
 The store is a plain dict {"provider/model": record}; tests pass temp paths, the default path is only used when none is given.
 """
+import contextlib
+import copy
 import json
 import os
 import re
@@ -81,6 +83,78 @@ def key_of(provider, model):
     return "%s/%s" % (provider, model)
 
 
+def _lock_file(path):
+    return (path or default_path()) + ".lock"
+
+
+def _lock_pid(lock):
+    try:
+        with open(lock, encoding="utf-8") as handle:
+            return int(handle.read().strip() or 0)
+    except (OSError, ValueError):
+        return 0
+
+
+def _pid_alive(pid):
+    if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
+        return False
+    try:
+        if os.name == "nt":
+            import ctypes
+            handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+            if not handle:
+                return False
+            code = ctypes.c_ulong(0)
+            got = ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
+            ctypes.windll.kernel32.CloseHandle(handle)
+            return bool(got) and code.value == 259
+        os.kill(pid, 0)
+        return True
+    except Exception:
+        return False
+
+
+@contextlib.contextmanager
+def file_lock(path=None, timeout=30, poll=0.1):
+    """Cross-process lock for health-store writers (Windows + POSIX). Stdlib only."""
+    lock = _lock_file(path)
+    os.makedirs(os.path.dirname(os.path.abspath(lock)), exist_ok=True)
+    deadline = time.time() + timeout
+    mine = str(os.getpid())
+    fd = None
+    while True:
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_RDWR)
+            os.write(fd, mine.encode("utf-8", "ignore"))
+            break
+        except FileExistsError:
+            other = _lock_pid(lock)
+            if other and other != os.getpid() and _pid_alive(other):
+                if time.time() >= deadline:
+                    raise TimeoutError("health store lock timeout: %s" % lock)
+                time.sleep(poll)
+                continue
+            try:
+                os.remove(lock)
+            except OSError:
+                if time.time() >= deadline:
+                    raise TimeoutError("health store lock timeout: %s" % lock)
+                time.sleep(poll)
+    try:
+        yield
+    finally:
+        try:
+            if fd is not None:
+                os.close(fd)
+        except OSError:
+            pass
+        if _lock_pid(lock) == os.getpid():
+            try:
+                os.remove(lock)
+            except OSError:
+                pass
+
+
 def load(path=None):
     try:
         with open(path or default_path(), encoding="utf-8") as f:
@@ -90,13 +164,79 @@ def load(path=None):
         return {}
 
 
-def save(path, store):
+def save(path, store, *, locked=True):
     path = path or default_path()
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), suffix=".tmp")
-    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(store, f, indent=1, sort_keys=True)
-    os.replace(tmp, path)
+
+    def _write():
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+                json.dump(store, f, indent=1, sort_keys=True)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, path)
+        except Exception:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+            raise
+
+    if locked:
+        with file_lock(path):
+            _write()
+    else:
+        _write()
+
+
+def load_tracked(path=None):
+    """(store, base): the store a writer will change and a frozen copy of what it read, so save_merge writes only this writer's changes."""
+    store = load(path)
+    return store, copy.deepcopy(store)
+
+
+def save_merge(path, store, base=None):
+    """Write a store without losing another writer's changes: under the cross-process lock the file is read again, only the records
+    this writer added or changed (store != base) and the ones it removed are applied on top of it, then one atomic write.
+    The caller's `store` is updated to the merged result."""
+    path = path or default_path()
+    base = base if isinstance(base, dict) else {}
+    with file_lock(path):
+        current = load(path)
+        for key, record in store.items():
+            if base.get(key) != record:
+                current[key] = record
+        for key in list(current):
+            if key in base and key not in store:
+                del current[key]
+        save(path, current, locked=False)
+        store.clear()
+        store.update(current)
+    return store
+
+
+def merge_newer(path, incoming):
+    """Write `incoming` records (migration) under the lock without overwriting a record on disk that was tested more recently."""
+    path = path or default_path()
+    with file_lock(path):
+        current = load(path)
+        for key, record in (incoming or {}).items():
+            have = current.get(key)
+            if not isinstance(have, dict) or float((record or {}).get("last_test") or 0) >= float(have.get("last_test") or 0):
+                current[key] = record
+        save(path, current, locked=False)
+    return current
+
+
+def update_locked(path, mutate):
+    """Atomic read-modify-write under cross-process lock. mutate(store) -> result."""
+    path = path or default_path()
+    with file_lock(path):
+        store = load(path)
+        result = mutate(store)
+        save(path, store, locked=False)
+        return result, store
 
 
 def _router_module():
@@ -134,10 +274,24 @@ def read_lists(directory=None):
     return out
 
 
+def is_paid_record(record):
+    """A model with an explicit paid signal. Paid is never treated as untested."""
+    if not isinstance(record, dict):
+        return False
+    if record.get("paid") is True:
+        return True
+    if record.get("error_class") == "paid_402":
+        return True
+    return False
+
+
 def listed_counts(store, provider, ids):
     """Working / failing / untested over the models in `ids` only (the provider's current list). A listed model with no record, an
-    untested one and one waiting for a key all count as untested; records that left the list are not counted. The three add up to len(ids)."""
-    working = failing = 0
+    untested one and one waiting for a key all count as untested; records that left the list are not counted. The three add up to len(ids).
+
+    A model that is explicitly paid (paid flag or paid_402) and not working is counted in its own `paid` counter, never as untested.
+    The four add up to len(ids)."""
+    working = failing = paid = 0
     seen = set()
     for record in store.values():
         if not isinstance(record, dict) or record.get("provider") != provider:
@@ -149,9 +303,11 @@ def listed_counts(store, provider, ids):
         state = record.get("state")
         if state == "working":
             working += 1
+        elif is_paid_record(record):
+            paid += 1   # an explicit paid model is never "untested" and never probed: its own counter
         elif state == "failing":
             failing += 1
-    return {"listed": len(ids), "working": working, "failing": failing, "untested": len(ids) - working - failing}
+    return {"listed": len(ids), "working": working, "failing": failing, "paid": paid, "untested": len(ids) - working - failing - paid}
 
 
 def router_table(providers=None):

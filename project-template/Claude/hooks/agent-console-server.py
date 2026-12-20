@@ -1389,7 +1389,8 @@ def _model_keeper_view():
 
 
 def _model_health_path():
-    return mh.health_path()
+    _m = globals().get("mh") or _model_health_mod()
+    return _m.health_path() if _m is not None else os.path.join(os.path.expanduser("~"), ".dream-router", "model-health.json")
 
 
 def _model_health_view():
@@ -1893,10 +1894,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if mh is None:
             return self._send_json_status(200, {"ok": True, "recorded": 0, "available": False})
         path = _model_health_path()
-        store = mh.load(path)
+        store, store_base = mh.load_tracked(path) if hasattr(mh, "load_tracked") else (mh.load(path), None)
         recorded = mh.record_from_check(store, results)
         if recorded:
-            mh.save(path, store)
+            mh.save_merge(path, store, store_base) if hasattr(mh, "save_merge") else mh.save(path, store)
         self._send_json_status(200, {"ok": True, "recorded": recorded})
 
     def _model_keeper_post(self):

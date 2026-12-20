@@ -504,7 +504,7 @@ def run_once(lab=None, paths=None, settings=None, catalog=None, caller=None, now
     spacing per provider and the provider stops of probe() decide."""
     paths = _paths(lab, paths)
     now = time.time() if now is None else float(now)
-    store = mh.load(paths["health"])
+    store, store_base = mh.load_tracked(paths["health"])
     state = load_state(paths["state"])
     state["last_run"] = now
     entries = catalog_entries(catalog if catalog is not None else paths["catalog"])
@@ -549,7 +549,7 @@ def run_once(lab=None, paths=None, settings=None, catalog=None, caller=None, now
                                       cap_limit=cap_limit), route_source=result.get("route_source"), route_reason=result.get("route_reason"))
         if result.get("probe") is None:
             result["reason"] = "no_due_model"
-    mh.save(paths["health"], store)
+    mh.save_merge(paths["health"], store, store_base)   # T-health: another writer's records on disk are kept
     save_state(paths["state"], state)
     picked = result.get("probe") or {}
     calls_today = sum(1 for c in state.get("calls", []) if c.get("day") == _day(now))
@@ -856,7 +856,7 @@ def discover(lab, paths=None, entries=None, providers=None, keys=None, now=None,
     entries = entries if entries is not None else catalog_entries(paths["catalog"])
     state = load_state(paths["state"])
     done = state.setdefault("discovery", {})
-    store = mh.load(paths["health"])
+    store, store_base = mh.load_tracked(paths["health"])
     nothing_works = not any(r.get("state") == "working" for r in store.values() if isinstance(r, dict))
     by_provider = {}
     for row in entries:
@@ -889,7 +889,7 @@ def discover(lab, paths=None, entries=None, providers=None, keys=None, now=None,
         if log:
             log("keeper: %s lists %d models, %d free text, %d new" % (provider, listed, free_text, registered))
     if out:
-        mh.save(paths["health"], store)
+        mh.save_merge(paths["health"], store, store_base)
         _save_meta(paths["meta"], meta_all, now)
     save_state(paths["state"], state)
     return out
@@ -899,7 +899,7 @@ def discovery_view(lab, now=None):
     """The status line of the Models page: how many discovered free models were checked and how many work."""
     paths = _paths(lab)
     store = mh.load(paths["health"])
-    found = [r for r in store.values() if isinstance(r, dict) and r.get("discovered")]
+    found = [r for r in store.values() if isinstance(r, dict) and r.get("discovered") and not r.get("non_text")]   # non-text models are never probed: they are not part of "X of Y checked"
     checked = sum(1 for r in found if int(r.get("tests_count") or 0) > 0)
     working = sum(1 for r in found if r.get("state") == "working")
     state = load_state(paths["state"])

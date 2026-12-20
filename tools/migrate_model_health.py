@@ -273,7 +273,7 @@ def apply(plan_obj, date_str=None):
             bp = backup_path(path, date_str)
             shutil.copy2(path, bp)
             backups.append(bp)
-    mh.save(target, plan_obj["merged"])
+    mh.merge_newer(target, plan_obj["merged"])   # under the lock; a record tested more recently on disk is kept
     return backups
 
 

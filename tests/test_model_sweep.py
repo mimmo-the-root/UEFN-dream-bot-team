@@ -4,7 +4,9 @@ import os
 import sys
 import tempfile
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+import tempfile as _tf_iso  # the keeper reads the one per-machine health store: tests must never touch the real one
+os.environ["DREAM_HEALTH_PATH"] = os.path.join(_tf_iso.mkdtemp(prefix="health-iso-"), "model-health.json")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import model_health as mh  # noqa: E402
 import model_sweep as ms  # noqa: E402
@@ -119,7 +121,7 @@ seen = []
 r = ms.run_sweep(lab, provider="kilo", workers=2, limit=40, now=1000.0, list_fn=lambda e: LISTING,
                  caller=lambda p, m, pr: (seen.append(m) or GOOD), tool_caller=lambda p, m: True, paths=pa, entry=ENTRY,
                  all_models=True)
-check("--all tests paid ids too", "d/paid" in seen and r["probed"] == 5, str((seen, r)))
+check("--all probes everything except explicitly paid ids", "d/paid" not in seen and r["probed"] == 4, str((seen, r)))
 
 # 11. a provider that needs a key and has none is skipped, not hammered with 401s
 orig = mh.read_key
@@ -139,7 +141,7 @@ data = os.path.join(os.path.dirname(lab), "data")
 pa = {"health": os.path.join(data, "model-health.json"), "state": os.path.join(data, "model-keeper.json"), "catalog": ""}
 r = ms.run_sweep(lab, provider="kilo", list_fn=lambda e: LISTING, entry=ENTRY, paths=pa, caller=lambda *a: GOOD,
                  tool_caller=lambda p, m: True, all_models=True, deadline=0.0)
-check("expired deadline probes nothing", r["probed"] == 0 and r["picked"] == 5, str(r))
+check("expired deadline probes nothing", r["probed"] == 0 and r["picked"] == 4, str(r))
 
 # 13. no model listing -> fall back to the catalog models of that provider (still binary tested)
 def nolist(entry):
@@ -161,7 +163,7 @@ pa = {"health": os.path.join(data, "model-health.json"), "state": os.path.join(d
 ms.run_sweep(lab, provider="kilo", list_fn=lambda e: LISTING, entry=ENTRY, paths=pa, caller=lambda p, m, pr: GOOD,
              tool_caller=lambda p, m: True, all_models=True)
 st = mh.load(pa["health"])
-check("--all probes everything but stores no paid flag; paid is worked out when read", not any(r.get("paid") for r in st.values())
+check("--all registers the explicitly paid model as paid=True and probes the rest", [k for k, r in st.items() if r.get("paid")] == ["kilo/d/paid"] and st["kilo/d/paid"]["tests_count"] == 0
       and ms.explicit_paid(LISTING, ENTRY) == {"d/paid"}, str(ms.explicit_paid(LISTING, ENTRY)))
 
 # 15. unknown price is not flagged (free-tier keys list no price); a catalog paid pattern is

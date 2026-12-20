@@ -9,6 +9,8 @@ import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+import tempfile as _tf_iso  # the keeper reads the one per-machine health store: tests must never touch the real one
+os.environ["DREAM_HEALTH_PATH"] = os.path.join(_tf_iso.mkdtemp(prefix="health-iso-"), "model-health.json")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import model_keeper as mk  # noqa: E402
 
@@ -44,11 +46,12 @@ LISTING[-1]["architecture"] = {"modality": "text+image->text"}
 store = {}
 listed, free_text, registered = mk.discover_provider("kilo", {"base_url": "https://x.invalid/v1", "auth": {"type": "keyless"}}, LISTING, store, 100.0)
 names = sorted(k.split("/", 1)[1] for k in store)
-check("registers free text models only", names == ["a/free-one:free", "a/free-two:free", "a/old-style", "a/vision-free:free", "a/zero-price"], str(names))
-check("counts: 9 dict rows listed, 5 free text, 5 new", (listed, free_text, registered) == (9, 5, 5), str((listed, free_text, registered)))
+check("registers every free model, paid and conflicting ones not (T-783: non-text ones too, marked non_text)", names == ["a/free-one:free", "a/free-two:free", "a/no-modality:free", "a/old-style", "a/vision-free:free", "a/zero-price", "g/image-gen:free", "g/music"], str(names))
+check("only models proven text are free text; the rest are marked non_text", sorted(k.split("/", 1)[1] for k, r in store.items() if r.get("non_text")) == ["a/no-modality:free", "g/image-gen:free", "g/music"])
+check("counts: 9 dict rows listed, 5 free text, 8 new", (listed, free_text, registered) == (9, 5, 8), str((listed, free_text, registered)))
 check("new models are never tested and due at once", all(r["state"] == "untested" and r["tests_count"] == 0 for r in store.values()))
-check("audio/image output, paid, no modality field and bare ids are not registered",
-      not any(n in store_keys for store_keys in [" ".join(store)] for n in ("music", "image-gen", "paid-text", "no-modality", "plain-string")))
+check("paid and bare ids are not registered",
+      not any(n in store_keys for store_keys in [" ".join(store)] for n in ("paid-text", "plain-string")))
 
 # 1b. KEEPER-6: signals that disagree are not registered, unless the catalog's :free / free_patterns settles it
 cat_entry = {"base_url": "https://x.invalid/v1", "auth": {"type": "keyless"}, "free_patterns": ["^known/"]}
@@ -109,15 +112,16 @@ print(json.dumps({"code": code, "reads": reads, "calls": calls, "states": sorted
                   "line": v["discovery"]["text"], "keeper": v["text"]}))
 '''
 paths_arg = os.path.join(prof, "tools")
-proc = subprocess.run([sys.executable, "-I", "-c", runner, paths_arg, lab, os.path.join(sim, "kilo-listing.json"), router], capture_output=True, text=True)
+proc = subprocess.run([sys.executable, "-I", "-c", runner, paths_arg, lab, os.path.join(sim, "kilo-listing.json"), router], capture_output=True, text=True,
+                      env=dict(os.environ, DREAM_HEALTH_PATH=os.path.join(sim, "project", "data", "model-health.json")))
 try:
     res = json.loads(proc.stdout.strip().splitlines()[-1])
 except Exception:
     res = {}
 check("the clean profile runs the loop", proc.returncode == 0 and res.get("code") == 0, proc.stderr[-400:])
 check("it read only the Kilo list (the one provider that needs no key)", res.get("reads") == ["kilo"], str(res.get("reads")))
-check("5 free text models registered, one of them probed, the rest still never tested",
-      res.get("discovered") == 5 and len(res.get("calls", [])) == 1 and res["states"].count("working") == 1, str(res))
+check("8 free models registered (5 text, 3 non-text never probed), one of them probed, the rest still never tested",
+      res.get("discovered") == 8 and len(res.get("calls", [])) == 1 and res["states"].count("working") == 1, str(res))
 check("the probe is a model of the list, never a paid or non-text one", res.get("calls") and res["calls"][0][1] in ("a/free-one:free", "a/free-two:free", "a/old-style", "a/vision-free:free", "a/zero-price", "recursive/flint-v1.1:free"), str(res.get("calls")))
 line = res.get("line", "")
 check("status line, no key: checked / found / working, and the key hint",

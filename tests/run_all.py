@@ -12,7 +12,8 @@ steps += [("privacy_scan", [sys.executable, os.path.join(root, "tools", "privacy
 bad = 0
 _calls = os.path.join(tempfile.mkdtemp(), "router-calls.jsonl")  # tests never write a live router log (T-220)
 timeout = int(os.environ.get(TIMEOUT_KEY, str(DEFAULT_TIMEOUT)))
-env = dict(os.environ, UEFN_KIT_NO_CONSOLE="1", DREAM_ROUTER_CALLS=_calls)
+env = dict(os.environ, UEFN_KIT_NO_CONSOLE="1", DREAM_ROUTER_CALLS=_calls,
+           DREAM_HEALTH_PATH=os.path.join(tempfile.mkdtemp(prefix="suite-health-"), "model-health.json"))   # the suite never writes the real per-machine health store
 
 
 def kill_tree(proc):
