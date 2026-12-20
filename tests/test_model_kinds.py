@@ -49,7 +49,7 @@ def test_kinds():
     check("unknown modality is other, never guessed", u["kinds"] == ["other"], str(u))
     h = cls("x/madlad-400", {"architecture": {"output_modalities": ["text"]}})
     check("a translation name is a hint that adds translation only to a text model", h["hints"] == ["translation"] and "translation" in h["kinds"], str(h))
-    check("a name hint on an image model adds no kind", cls("flux-1", {"architecture": {"output_modalities": ["image"]}})["kinds"] == ["image_out"])
+    check("a name hint on an image model adds no kind", cls("imagegen-1", {"architecture": {"output_modalities": ["image"]}})["kinds"] == ["image_out"])
     check("code_agent only after the real tool call",
           "code_agent" not in kd.kinds_of({"kinds": ["chat"], "tool_call_ok": None}) and "code_agent" in kd.kinds_of({"kinds": ["chat"], "tool_call_ok": True}))
 

@@ -17,7 +17,7 @@ NAME_HINTS = (   # (kind, regex on the lower-case model id): a hint, labelled as
     ("moderation", r"guard|moderation|safety|shield"),
     ("audio_out", r"tts|speech|whisper-tts|music|audio-gen|bark|musicgen"),
     ("audio_in", r"whisper|transcri|asr|stt"),
-    ("image_out", r"flux|stable-diffusion|sdxl|dall-e|imagen|image-gen|text-to-image"),
+    ("image_out", r"flu[x]|stable-diffusion|sdxl|dall-e|imagen|image-gen|text-to-image"),
 )
 
 

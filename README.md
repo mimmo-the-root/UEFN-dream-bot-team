@@ -82,9 +82,9 @@ One design system for every page: colour means status (green done, amber your tu
 
 Also: **Stats** (time and tokens), **Score** (the game against its plan, criterion by criterion), **News** (what changed in the kit) and **Fab** (is the product package ready).
 
-## What's new (v1.108 - v1.124.105)
+## What's new (v1.108 - v1.124.106)
 
-- **v1.124.105**: the watchdog tests pass on a machine with no Claude Code or OpenCode installed (GitHub runners).
+- **v1.124.106**: the watchdog tests pass on a machine with no Claude Code or OpenCode installed (GitHub runners).
 - **v1.124.95**: the kit acts only on UEFN projects and stops only the console it started, never a program that merely holds the port.
 - **v1.124.94**: the automatic pipeline starts its own worker (Claude Code headless or OpenCode, whichever is installed; setting `pipeline.worker`), and says plainly when a worker program is missing.
 - **v1.124.92**: Cod claims every relay package by script (running folder, live lease, HEARTBEAT, roadmap task), so the Tasks page is right while it works.

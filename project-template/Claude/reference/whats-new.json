@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.106": {
+   "title": "The keeper sorts free models by use and the lanes stop blocking each other",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Notes to write"
+   ]
+  },
   "1.124.105": {
    "title": "A path guard keeps writes inside the kit and the project",
    "features": 1,

@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.124.106 — The keeper sorts free models by use and the lanes stop blocking each other
+
+- [feature] **The keeper sorts the free models by use.** Models get kinds (chat, code, translation, reasoning, image, audio, embedding and more) from their listing; non-text models are registered but never probed or routed, and the keeper tries translation on 8 languages with a score from 0 to 4. The Models page has kind chips and a Kinds column. (T-783)
+- [fix] **The keeper no longer says a model can use tools just because it answered OK.** Only the sweep's real tool call sets that flag. (T-783)
+- [fix] **The keeper writes only in the Lab, never in the kit repo, and the generated model listing is no longer committed.** (T-831)
+- [fix] **An interactive Cod session no longer freezes the automatic pipeline.** The interactive session, the pipeline and OpenCode are three separate lanes; only packages in running and a recent limit hold the pipeline. (T-838)
+- [fix] **A test that prints a character the Windows console cannot encode no longer crashes the test runner.** (T-834)
+- [fix] **The old SubagentStop telemetry hook with unreplaced placeholders no longer fails.** `telemetry_run.py add` uses the current time when the dates are not valid. (T-835)
+- [feature] **New manual chapter: UEFN MCP toolsets,** 109 toolsets and 1676 tools with what each does, how far it is proven, and the baseline of this release. (T-836)
+- [other] **The task status script refuses to run only inside the kit repo itself, and the publish gate stops unlisted images and secret patterns.** (T-833, R30)
+
 ## v1.124.105 — A path guard keeps writes inside the kit and the project
 
 - [feature] **A path guard refuses writes outside the kit and the project.** `Claude/hooks/path_guard.py` (PreToolUse on Write, Edit, MultiEdit, NotebookEdit and Bash) stops, with exit 2 and a clear message, a file written outside this project, the kit repo, the second brain vault and the kit-managed files in `~/.claude`, and a copy of a UEFN project inside the projects folder; the allowed folders come from one file, `Claude/config/path-roots.json`, and the settings entry reaches every project through the managed merge.
