@@ -63,7 +63,7 @@ def _paths(lab=None, paths=None):
     root = os.path.dirname(lab) if os.path.basename(os.path.normpath(lab)).lower() == "claude" else lab
     data = os.path.join(root, "data")
     out = {
-        "health": os.path.join(data, "model-health.json"),
+        "health": mh.health_path(),
         "state": os.path.join(data, "model-keeper.json"),
         "catalog": os.path.join(data, "provider-catalog.json"),
         "activity": os.path.join(lab, "logs", "cod-activity.jsonl"),

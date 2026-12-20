@@ -1389,7 +1389,7 @@ def _model_keeper_view():
 
 
 def _model_health_path():
-    return os.path.join(PROJECT_DIR, "data", "model-health.json")
+    return mh.health_path()
 
 
 def _model_health_view():
