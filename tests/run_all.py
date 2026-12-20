@@ -33,6 +33,12 @@ def kill_tree(proc):
             pass
 
 
+def safe_print(text):
+    """T-834: print a test output that the console cannot encode (cp1252): unknown characters become ?, the FAIL line is never hidden."""
+    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+    print(str(text).encode(enc, "replace").decode(enc, "replace"), flush=True)
+
+
 def read_tail(out, err):
     text = ((out or "") + "\n" + (err or "")).strip().splitlines()
     return "\n".join(text[-25:])
@@ -68,9 +74,9 @@ for name, cmd in steps:
     print(("ok    " if ok else "FAIL  ") + name)
     if not ok:
         bad += 1
-        print(read_tail(out, err))
+        safe_print(read_tail(out, err))
         lines = (err or "").strip().splitlines()
         if lines:
-            print("STDERR: " + " / ".join(lines[:15]))
+            safe_print("STDERR: " + " / ".join(lines[:15]))
 print("%d/%d steps passed" % (len(steps) - bad, len(steps)))
 sys.exit(1 if bad else 0)
