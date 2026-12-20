@@ -1,13 +1,25 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
-  "1.124.106": {
-   "title": "The keeper sorts free models by use and the lanes stop blocking each other",
+  "1.124.107": {
+   "title": "Health store hardening, watchdog lanes, gate fixes",
    "features": 0,
    "fixes": 0,
    "other": 1,
    "headlines": [
     "Notes to write"
+   ]
+  },
+  "1.124.106": {
+   "title": "The keeper sorts free models by use and the lanes stop blocking each other",
+   "features": 2,
+   "fixes": 5,
+   "other": 1,
+   "headlines": [
+    "The keeper sorts the free models by use",
+    "The keeper no longer says a model can use tools just because it answered OK",
+    "The keeper writes only in the Lab, never in the kit repo, and the generated model listing is no longer committ",
+    "An interactive Cod session no longer freezes the automatic pipeline"
    ]
   },
   "1.124.105": {

@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.106
-updated: kit-1.124.106
+created: kit-1.124.107
+updated: kit-1.124.107
 sources: [docs/manual/fab-product-project.md]
 type: kit
 status: current
@@ -104,4 +104,4 @@ Take the captures in the editor (the skill uses the recipes (proven on an earlie
 Shortening over-long paths and checking third-party licences are done by hand: `check` lists the paths over the limit and the third-party content, and you decide what to rename or declare.
 
 ## Sources
-- The kit manual, chapter "A Fab product project" (docs/manual/fab-product-project.md), kit v1.124.106. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "A Fab product project" (docs/manual/fab-product-project.md), kit v1.124.107. Rebuilt on every kit release: do not edit this page, edit the manual.

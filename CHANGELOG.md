@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.124.107 — Health store hardening, watchdog lanes, gate fixes
+
+- [fix] **Two writers can no longer overwrite each other in the model health store.** The keeper, the sweeper, the console and the migration re-read the file under a lock and write only the records they changed, with an atomic replace. (T-840)
+- [fix] **Paid models are no longer counted as untested.** The provider counters have a separate paid number, and `sweep --all` marks explicitly paid models as paid without probing them. (T-840)
+- [fix] **The tests no longer write into the real health store.** The test runner and the model tests use a temporary store. (T-840)
+- [fix] **The guard that stops task_status.py in the kit repository now exits with code 2.** (T-833)
+- [other] **Lanes.** The watchdog tells the interactive session, the pipeline and OpenCode apart. (T-838)
+
 ## v1.124.106 — The keeper sorts free models by use and the lanes stop blocking each other
 
 - [feature] **The keeper sorts the free models by use.** Models get kinds (chat, code, translation, reasoning, image, audio, embedding and more) from their listing; non-text models are registered but never probed or routed, and the keeper tries translation on 8 languages with a score from 0 to 4. The Models page has kind chips and a Kinds column. (T-783)
