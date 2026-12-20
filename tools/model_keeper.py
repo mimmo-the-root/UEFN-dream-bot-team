@@ -55,7 +55,9 @@ def setting(settings, key, default=None):
 
 
 def _paths(lab=None, paths=None):
-    lab = lab or os.path.abspath(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Claude"))
+    # T-831: keeper data and logs live in the Lab (UEFN_LAB or CLAUDE_PROJECT_DIR/Claude), not in the kit repo
+    env_lab = os.environ.get("UEFN_LAB") or (os.path.join(os.environ["CLAUDE_PROJECT_DIR"], "Claude") if os.environ.get("CLAUDE_PROJECT_DIR") else "")
+    lab = lab or env_lab or os.path.abspath(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Claude"))
     root = os.path.dirname(lab) if os.path.basename(os.path.normpath(lab)).lower() == "claude" else lab
     data = os.path.join(root, "data")
     out = {
