@@ -222,6 +222,17 @@
         ]
       },
       {
+        "_comment": "Path guard (v1.124.105, T-817): there is no sandbox on native Windows, so path_guard.py refuses (exit 2) a Write, Edit or MultiEdit whose target is outside the allowed roots (this project, the kit, the second brain vault, kit-managed files in ~/.claude) or is a copy of a UEFN project inside the projects folder. For Bash it is best effort: it reads only the TEXT of the command (redirects, cp, mv, copy, tee, curl -o, git clone, PowerShell Copy-Item and Out-File) and cannot see a path built from a variable or written by a script. Roots: Claude/config/path-roots.json. Switch off with UEFN_KIT_PATH_GUARD=0.",
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/path_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
         "_comment": "Skill Harness (v1.82): counts when the coder reads a genre skill (~/.claude/skills/genre/...) so the Knowledge page can show real usage. Does nothing for any other file. Safe to remove; the Knowledge page then just shows 0 consultations. Read guard (v1.116): read_guard.py refuses a whole-file read of a document over 40 KB and answers with its outline (headings), so the retry reads one part. Switch off with UEFN_KIT_READ_GUARD=0.",
         "matcher": "Read",
         "hooks": [

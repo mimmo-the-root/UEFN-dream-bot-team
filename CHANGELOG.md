@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.105 — A path guard keeps writes inside the kit and the project
+
+- [feature] **A path guard refuses writes outside the kit and the project.** `Claude/hooks/path_guard.py` (PreToolUse on Write, Edit, MultiEdit, NotebookEdit and Bash) stops, with exit 2 and a clear message, a file written outside this project, the kit repo, the second brain vault and the kit-managed files in `~/.claude`, and a copy of a UEFN project inside the projects folder; the allowed folders come from one file, `Claude/config/path-roots.json`, and the settings entry reaches every project through the managed merge.
+- [other] **For Bash the guard is best effort and the manual says so.** It reads only the text of the command (redirects, cp, mv, copy, tee, curl -o, git clone, PowerShell Copy-Item and Out-File); a path built from a variable or written by a script is not seen. The kit doctor shows a "Path guard is on" line, and `UEFN_KIT_PATH_GUARD=0` switches it off. Tests: `tests/test_path_guard.py`.
+
 ## v1.124.104 — The guard files are checked against the saved MCP map
 
 - [fix] **Five dead tool names were removed from the avoid list.** `mcp-avoid.json` named five 43.00 tools that no longer exist in the live map (owner decision 2026-12-08: delete, no investigation); the other nine entries and all 14 rejection hints are unchanged.

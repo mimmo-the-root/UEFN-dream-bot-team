@@ -397,6 +397,12 @@ def check(project, fix=False):
         add("OK", "Deny rules v2 are all in force.") if not miss else add("PROBLEM", "Deny rules missing: %s. Run /kit-update or add them to .claude/settings.json (see Claude/config/deny-rules.json)." % ", ".join(miss))
     except Exception:
         pass
+    try:  # T-817: the path guard hook must be registered and its roots file readable
+        import path_guard
+        miss = path_guard.missing(project)
+        add("OK", "Path guard is on (best effort for Bash).") if not miss else add("PROBLEM", "Path guard: %s. Run /kit-update." % miss)
+    except Exception:
+        pass
     add(*supervisor_check(project))
     add(*temp_worktree_check(project))
     add(*guardian_launcher_check(project))

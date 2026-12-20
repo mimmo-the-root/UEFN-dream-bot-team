@@ -1,6 +1,16 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.105": {
+   "title": "A path guard keeps writes inside the kit and the project",
+   "features": 1,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "A path guard refuses writes outside the kit and the project",
+    "For Bash the guard is best effort and the manual says so"
+   ]
+  },
   "1.124.104": {
    "title": "The guard files are checked against the saved MCP map",
    "features": 1,

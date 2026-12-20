@@ -1,0 +1,6 @@
+{
+  "_comment": "T-817 path guard roots: the ONE place that says where agents may write. Tokens: {project} (this folder, e.g. Content), {project_root} (the folder that holds Content = the UEFN project), {additional} (permissions.additionalDirectories of .claude/settings.json: the kit repo), {vault} (second brain: $SECOND_BRAIN or the path in ~/.claude/CLAUDE.md; empty while off), {home}. Plain paths work too. projects_folder = where the UEFN projects live (empty = the parent of {project_root}); a write there that is not inside a root is a duplicate and gets its own message. home_allow = kit-managed names under ~/.claude. The hook is best-effort for Bash (it sees only text). Off: UEFN_KIT_PATH_GUARD=0.",
+  "roots": ["{project_root}", "{project}", "{additional}", "{vault}"],
+  "projects_folder": "",
+  "home_allow": ["CLAUDE.md", "settings.json", "kit-rules", "kit-template", "hooks", "agents", "commands", "skills", "plans", "projects"]
+}
