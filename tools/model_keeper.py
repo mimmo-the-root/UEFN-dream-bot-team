@@ -378,7 +378,8 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
         else:
             text = response
         score = score_answer(text)
-        outcome = {"ok": score == 3, "latency_ms": latency, "tool_call_ok": score >= 1, "context_ok": score >= 2}
+        # T-783: the keeper never sets tool_call_ok (the word OK is not a tool call); only model_sweep's real test does
+        outcome = {"ok": score == 3, "latency_ms": latency, "context_ok": score >= 2}
         if isinstance(response, dict) and not text and (response.get("ok") is False or (status and status != 200)):
             # KEEPER-4: the HTTP status used to be dropped here (404/410/400 all became "other", retried every hour)
             outcome = {"ok": False, "status": status or response.get("error") or "other", "latency_ms": latency}
