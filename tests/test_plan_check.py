@@ -130,8 +130,17 @@ def has_formatter(cmds):
     return any("format.py" in c or "docs-lint.ps1" in c for c in cmds)
 
 
-settings = (os.path.join(ROOT, "project-template", ".claude", "settings.json"),
-            os.environ.get("KIT_TEST_PROJECT_SETTINGS", r"C:\UEFN_Progetti\root_ai_lab\Content\.claude\settings.json"))
+_project_settings = os.environ.get("KIT_TEST_PROJECT_SETTINGS")
+if not _project_settings:
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import machine_paths as _mp
+        _project_settings = os.path.join(_mp.get_project()["content"], ".claude", "settings.json")
+    except Exception:
+        _project_settings = None
+settings = [os.path.join(ROOT, "project-template", ".claude", "settings.json")]
+if _project_settings:
+    settings.append(_project_settings)
 for path in settings:
     if not os.path.exists(path):
         print("skip (project copy not on this machine):", path)

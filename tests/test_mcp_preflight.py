@@ -126,7 +126,15 @@ def test_golden_set_unchanged():
 
 
 def test_replay_acceptance_if_ledger_present():
-    ledger = r"C:\UEFN_Progetti\root_ai_lab\Content\Claude\logs\explore-ledger.jsonl"
+    ledger = os.environ.get("KIT_TEST_EXPLORE_LEDGER")
+    if not ledger:
+        try:
+            sys.path.insert(0, os.path.join(root, "tools"))
+            import machine_paths
+            ledger = os.path.join(machine_paths.get_project()["claude"], "logs", "explore-ledger.jsonl")
+        except Exception:
+            print("SKIP replay acceptance: ledger not present")
+            return
     if not os.path.exists(ledger):
         print("SKIP replay acceptance: ledger not present")
         return

@@ -1,7 +1,15 @@
 import os
+import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-PROJECT = os.environ.get("KIT_TEST_PROJECT", r"C:\UEFN_Progetti\root_ai_lab\Content")  # optional: the owner project; skipped when absent
+PROJECT = os.environ.get("KIT_TEST_PROJECT")
+if not PROJECT:
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import machine_paths
+        PROJECT = machine_paths.get_project().get("content")
+    except Exception:
+        PROJECT = None
 ROWS = (
     "| One click | green checks are enough | acceptance PASS and read-back of the changed file |",
     "| Cleanup needed | green checks plus trace and a second opinion | expected / saw / dead ends, frozen artifact hash, independent reviewer PASS |",
@@ -25,7 +33,10 @@ html = read(os.path.join(ROOT, "project-template", "Claude", "hooks", "manual", 
 for phrase in ("Price of undo", "One click", "Cleanup needed", "No undo", "green checks", "second opinion", "owner decision only"):
     assert phrase in html, phrase
 
-for path in (os.path.join(ROOT, "project-template", "CLAUDE.md"), os.path.join(PROJECT, "CLAUDE.md")):
+paths = [os.path.join(ROOT, "project-template", "CLAUDE.md")]
+if PROJECT:
+    paths.append(os.path.join(PROJECT, "CLAUDE.md"))
+for path in paths:
     if not os.path.exists(path):
         print("skip (project copy not on this machine):", path)
         continue

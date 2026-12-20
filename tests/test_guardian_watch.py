@@ -6,10 +6,22 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import guardian_watch as gw
+try:
+    import machine_paths
+except Exception:
+    machine_paths = None
 
 ok = lambda c, m: (print(("PASS " if c else "FAIL ") + m), c or sys.exit(1))
-LAB = r"C:\UEFN_Progetti\root_ai_lab\Content\Claude"
-G = r'python C:\UEFNDreamTeamBot\hooks\pipeline_guardian.py supervise --lab "%s"' % LAB
+try:
+    LAB = machine_paths.get_project().get("claude") if machine_paths else None
+    KIT = machine_paths.get_kit_dir() if machine_paths else None
+except Exception:
+    LAB = None
+    KIT = None
+if not LAB or not KIT:
+    print("ok guardian_watch (skipped: project/kit not found on this machine)")
+    raise SystemExit(0)
+G = r'python %s\hooks\pipeline_guardian.py supervise --lab "%s"' % (KIT, LAB)
 NOW = 1_800_000_000
 
 
