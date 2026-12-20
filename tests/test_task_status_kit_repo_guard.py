@@ -39,7 +39,7 @@ def run(script):
 
 base, script = make(True)
 code, out = run(script)
-check("kit repo: refused with exit 3", code == 3 and "is the kit repository" in out, "%s %s" % (code, out[:120]))
+check("kit repo: refused with exit 2", code == 2 and "is the kit repository" in out, "%s %s" % (code, out[:120]))
 
 base, script = make(False)
 code, out = run(script)

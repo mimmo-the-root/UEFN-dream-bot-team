@@ -238,7 +238,7 @@ def main(a):
     why = _kit_repo_refusal()
     if why:
         print(why)
-        return 3
+        return 2   # T-833: the package asks for exit 2
     # Batch mode
     if a and a[0] == "--batch":
         if len(a) != 2:
