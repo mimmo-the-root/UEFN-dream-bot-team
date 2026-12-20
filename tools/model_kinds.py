@@ -149,3 +149,31 @@ def kind_view(store):
     return {"order": [k for k in KINDS if counts[k]["models"]], "counts": {k: v for k, v in counts.items() if v["models"]},
             "by_provider": by_provider, "kinds_by_provider": kinds_by_provider,
             "notes": {k: WORKING_NOTE.get(k, UNTESTED_NOTE) for k in KINDS}}
+
+
+def report(store, top=3):
+    """Plain text for the owner: counts per kind and per provider, models working for translation but not for coding, top models per language."""
+    view = kind_view(store)
+    lines = ["Kinds (models / working for that use):"]
+    lines += ["  %s: %d / %d" % (k, view["counts"][k]["models"], view["counts"][k]["working"]) for k in view["order"]]
+    lines.append("Per provider:")
+    for prov in sorted(view["kinds_by_provider"]):
+        lines.append("  %s: %s" % (prov, ", ".join("%s %d" % (k, n) for k, n in sorted(view["kinds_by_provider"][prov].items()))))
+    only = sorted("%s/%s" % (r["provider"], r["model"]) for r in store.values()
+                  if isinstance(r, dict) and is_working_for("translation", r) and not is_working_for("code_agent", r))
+    lines.append("Working for translation but not for coding: %d%s" % (len(only), (" (" + ", ".join(only[:10]) + ")") if only else ""))
+    import model_translate
+    import model_route
+    for lang in model_translate.LANGS:
+        best = model_route.best_for("translation", lang, n=top, store=store)
+        lines.append("Top %s: %s" % (lang, ", ".join("%s/%s (%g)" % (b["provider"], b["model"], b["score"]) for b in best) or "none tested yet"))
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    import json
+    import os
+    import sys
+    import model_health
+    path = sys.argv[1] if len(sys.argv) > 1 else model_health.health_path()
+    print(report(model_health.load(path)))

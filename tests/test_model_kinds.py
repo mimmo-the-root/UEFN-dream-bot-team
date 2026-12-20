@@ -202,6 +202,16 @@ def test_view_and_page():
 
 test_view_and_page()
 
+
+def test_report():
+    store = {}
+    mh.ensure(store, "p", "a").update(state="working", kinds=["chat"], lang_scores={"it": 4})
+    text = kd.report(store)
+    check("report has kind counts, the translation-only line and top per language", "chat: 1 / 1" in text and "Working for translation but not for coding: 1" in text and "Top it: p/a (4)" in text and "Top ja: none tested yet" in text, text)
+
+
+test_report()
+
 if __name__ == "__main__":
     print("test_model_kinds: " + ("ok" if not fails else "FAIL " + ", ".join(fails)))
     sys.exit(1 if fails else 0)
