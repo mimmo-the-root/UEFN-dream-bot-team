@@ -225,7 +225,20 @@ def _main(a):
     return 0 if lint_ok else 1
 
 
+def _kit_repo_refusal():
+    """The kit repository is not a lab: a copy of this script placed in <kit repo>/Claude/hooks would write <kit repo>/Claude/docs/ROADMAP.md
+    (it was found there on 2026-12-20). A folder holding project-template/ and tools/pipeline_guardian.py is the kit repo: refuse."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(HERE)))
+    if os.path.isdir(os.path.join(root, "project-template")) and os.path.isfile(os.path.join(root, "tools", "pipeline_guardian.py")):
+        return "task_status.py refused: %s is the kit repository, not a lab. Run the copy inside the lab (Claude/hooks of a UEFN project)." % root
+    return ""
+
+
 def main(a):
+    why = _kit_repo_refusal()
+    if why:
+        print(why)
+        return 3
     # Batch mode
     if a and a[0] == "--batch":
         if len(a) != 2:

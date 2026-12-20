@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.124.95"
+   "tag": "v1.124.96"
   },
   "state": {
    "genres": [],
@@ -22,13 +22,23 @@
   }
  },
  "release": {
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "items": [
-   "[fix] The suite is green on GitHub again. On a runner with no worker program installed the watchdog says \"cod: not installed\" and holds the package, so two tests that look at the budget and the decision line failed. They now put a fake `claude` on the PATH and set `pipeline.worker=cod` in their temp lab. The watchdog itself is unchanged.",
-   "[other] Test. `test_worker_resolve` adds the cases \"no worker installed\" (package held, reason \"not installed\", the plain sentence \"No worker program found...\", status file) and \"only OpenCode installed\" (the Cod package is held, the OpenCode package is woken). `tests/fake_worker.py` is the small helper the tests share."
+   "[fix] A kit update can no longer stop another project's console. When the kit restarts the console after an update it now uses the same check as every other stop: the console must answer for THIS project, carry the kit id and a pid, and its command line must be the kit console server. Anything else is left alone.",
+   "[fix] A sibling folder is not mistaken for this project. The session-start script looked for this project's console by a loose text match, so a folder whose name starts with the project name (for example `proj2` next to `proj`) matched too. The folder must now end at a separator, a quote, a space or the end of the command line.",
+   "[other] Tests. `test_uefn_only` gains the refusal of another project's console and of a look-alike process by `restart_console`, and the sibling-folder case, run in PowerShell on the real expression.",
+   "[fix] Flow page: the Baseline box shows the real version. It read an old `plan/RELEASE-BUILD.json` (base 1.124.60 build 35) while the header showed the kit version. A file from another release than `KIT-VERSION` is now ignored and the box shows the kit version alone; when they match, build and tip show as before. It was the only box reading that file.",
+   "[fix] Problems page: only what is unhandled, grouped. It shows the last 7 days, rows grouped by repeated message with a count and a count per source, a \"Show archive\" link and a \"Mark handled\" button per group. Old entries move to `plan/archive/` with `problems_summary.py archive`; nothing is deleted. The panel script is served from one source for every console page.",
+   "[other] Settings page by topic. The 46 settings are grouped (Models, Language and look, Pipeline, Skills, Advanced), the main on/off switches come first, each setting has a short label with the long text behind a \"?\" button, and there is a search box. The panel is built from one source into all console pages (`tools/console_settings_build.py`).",
+   "[fix] Withdrawn counts as closed. A roadmap row marked Withdrawn, Cancelled, Dropped or Ritirato (and Fuori scope) is no longer counted as open work in the console pages, the Score page, the docs lint and the task hooks; one shared word list in `status_words.py`.",
+   "[other] Tests. New: `test_withdrawn_status`, `test_problems_panel_groups`, `test_console_settings_groups`; extended: `test_console_state_version`, `test_problems_summary`. Not run here: layout at narrow widths and the panel JS in a browser (no Playwright or node on this machine).",
+   "[fix] A real block reason is no longer hidden. When the watchdog is started with its own `--run-cmd` and `--free-cmd`, it does not look for Claude Code on the PATH, so a held package now says the budget reason (for example `block_pct`) and not \"cod: not installed\".",
+   "[other] Test. `test_watchdog_governor` has a new case (explicit commands, no worker program anywhere, budget at 98 percent: the held line gives the budget reason; it fails on the old watchdog). `test_watchdog_decisions` and `test_watchdog_governor` no longer need the fake worker program and pass on a machine without Claude Code or OpenCode.",
+   "[fix] Start in the console works on any machine and in any project. The Start button no longer runs a hand-written `plan/START-KIT-GUARDIAN-LOOP.cmd` (it held the paths of an old PC, so the guardian exited at once and the light stayed red). It builds the command itself from the Python in use, the guardian script it finds and the real lab folder; an old launcher file is ignored and the log says so.",
+   "[fix] Start says why it did not start. After launching, the console waits up to 8 seconds for a live guardian; if there is none it answers with the reason (the last guardian log line, or that the lab folder does not exist) instead of staying red in silence. The guardian also refuses to start on a lab folder that does not exist and says so."
   ],
-  "tag": "v1.124.96",
-  "title": "v1.124.96 \u2014 The watchdog tests pass on a machine without Claude Code or OpenCode"
+  "tag": "v1.124.101",
+  "title": "v1.124.101 \u2014 The kit stops only its own console: restart and session start"
  },
  "schema": 1,
  "skills": [],
