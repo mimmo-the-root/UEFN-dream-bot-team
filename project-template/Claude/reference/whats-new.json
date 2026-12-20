@@ -1,13 +1,28 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.98": {
+   "title": "Start in the console builds the guardian command itself and says why when it does not start",
+   "features": 0,
+   "fixes": 2,
+   "other": 2,
+   "headlines": [
+    "Start in the console works on any machine and in any project",
+    "Start says why it did not start",
+    "Doctor check \"guardian launcher\"",
+    "Tests"
+   ]
+  },
   "1.124.97": {
    "title": "The router keeps the chosen mode when its settings file is missing, empty or busy",
    "features": 0,
-   "fixes": 0,
-   "other": 1,
+   "fixes": 2,
+   "other": 2,
    "headlines": [
-    "Notes to write"
+    "Free stays Free when you change page in the console",
+    "Setting the mode from the API is as safe as setting the settings",
+    "A log of every mode change",
+    "Test"
    ]
   },
   "1.124.96": {

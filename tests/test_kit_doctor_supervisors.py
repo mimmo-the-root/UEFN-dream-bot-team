@@ -75,3 +75,15 @@ with tempfile.TemporaryDirectory() as d:
     ok("Supervisory processes" in r.stdout and "Temp worktrees" in r.stdout, "kit-doctor prints both checks")
 
 print("PASS kit doctor supervisor checks with fake data")
+
+
+# ---- T-795: guardian launcher check
+import tempfile as _tf
+_p = _tf.mkdtemp(prefix="gl_")
+os.makedirs(os.path.join(_p, "Claude", "plan"))
+_ok, _t = kit_doctor.guardian_launcher_check(_p)
+assert _ok == "OK" and "no hand-written" in _t, (_ok, _t)
+open(os.path.join(_p, "Claude", "plan", "START-KIT-GUARDIAN-LOOP.cmd"), "w").write('@echo off\npy -3 "Z:\\no_such_dir_795\\tools\\pipeline_guardian.py" supervise --lab "Z:\\no_such_dir_795\\Claude"\n')
+_ok, _t = kit_doctor.guardian_launcher_check(_p)
+assert _ok == "PROBLEM" and "START-KIT-GUARDIAN-LOOP.cmd" in _t and "Delete" in _t, (_ok, _t)
+print("ok    guardian launcher check (T-795)")

@@ -769,6 +769,12 @@ def once(lab):
 
 def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, clock=time.time):
     lab = lab_dir(lab)
+    if not os.path.isdir(lab):   # T-795: never create a lab folder from a wrong path; say it on stderr and exit
+        try:
+            sys.stderr.write("guardian error: the lab folder does not exist: %s\n" % lab)
+        except Exception:
+            pass
+        return "no-lab"
     if not acquire_lock(lab):
         append_log(lab, "guardian already running (lock pid %s), exiting" % read_lock(lab).get("pid"))
         return "locked"

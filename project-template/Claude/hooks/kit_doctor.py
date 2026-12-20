@@ -154,6 +154,31 @@ def supervisor_check(project):
     return ("PROBLEM" if len(roots) > 1 else "OK"), text
 
 
+def guardian_launcher_check(project):
+    """T-795: a hand-written START-KIT-GUARDIAN*.cmd in the lab's plan/ folder that points to a folder that does not exist
+    (an old machine's paths). The console Start ignores these files; the doctor says which one to delete."""
+    plan = os.path.join(project, "Claude", "plan")
+    bad = []
+    try:
+        names = sorted(n for n in os.listdir(plan) if n.upper().startswith("START-KIT-GUARDIAN") and n.lower().endswith(".cmd"))
+    except OSError:
+        names = []
+    for name in names:
+        try:
+            with open(os.path.join(plan, name), encoding="utf-8", errors="replace") as f:
+                text = f.read()
+        except OSError:
+            continue
+        for m in re.finditer(r"[A-Za-z]:[\\/][^\s\"'<>|*?]*", text):
+            if not os.path.exists(m.group(0).rstrip("\\/")):
+                bad.append((name, m.group(0)))
+                break
+    if bad:
+        return "PROBLEM", ("Guardian launcher: %s points to a folder that does not exist (%s). Delete %s; the console Start builds the command itself."
+                           % (bad[0][0], bad[0][1], ", ".join(os.path.join("Claude", "plan", n) for n, _ in bad)))
+    return "OK", "Guardian launcher: %s." % ("no hand-written launcher in Claude/plan" if not names else "%d launcher file(s), every path exists (Start ignores them anyway)" % len(names))
+
+
 def temp_worktree_check(project):
     base = os.path.join(project, ".git", "worktrees")
     stale = []
@@ -354,6 +379,7 @@ def check(project, fix=False):
     add(*debug_flags_check(project))
     add(*supervisor_check(project))
     add(*temp_worktree_check(project))
+    add(*guardian_launcher_check(project))
     return out
 
 

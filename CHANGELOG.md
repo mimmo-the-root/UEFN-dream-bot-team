@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.124.98 — Start in the console builds the guardian command itself and says why when it does not start
+
+- [fix] **Start in the console works on any machine and in any project.** The Start button no longer runs a hand-written `plan/START-KIT-GUARDIAN-LOOP.cmd` (it held the paths of an old PC, so the guardian exited at once and the light stayed red). It builds the command itself from the Python in use, the guardian script it finds and the real lab folder; an old launcher file is ignored and the log says so.
+- [fix] **Start says why it did not start.** After launching, the console waits up to 8 seconds for a live guardian; if there is none it answers with the reason (the last guardian log line, or that the lab folder does not exist) instead of staying red in silence. The guardian also refuses to start on a lab folder that does not exist and says so.
+- [other] **Doctor check "guardian launcher".** The kit doctor reports a `START-KIT-GUARDIAN*.cmd` in `Claude/plan` that points to a folder that does not exist and names the file to delete.
+- [other] **Tests.** New cases in `test_console_pipeline_status` (old launcher ignored, guardian exits at once gives a reason, live pid after the launch, lab path with spaces, missing lab) and in `test_kit_doctor_supervisors`.
+
 ## v1.124.97 — The router keeps the chosen mode when its settings file is missing, empty or busy
 
 - [fix] **Free stays Free when you change page in the console.** The router no longer turns a chosen mode into the default Mixed (auto) when its settings file is missing, empty, half written or busy for a moment, and no longer after a router restart: it keeps the last good mode in a small file `last-mode.json` next to `routing.json` and reads it back.

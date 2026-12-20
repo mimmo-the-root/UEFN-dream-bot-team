@@ -121,8 +121,30 @@ os.makedirs(os.path.join(lab, "plan"), exist_ok=True)
 open(os.path.join(lab, "plan", "START-KIT-GUARDIAN-LOOP.cmd"), "w").write("@echo off\n")
 setup(pid=DEAD, lock=DEAD, stop=True)
 c, r = srv.pipeline_control("start", lab=lab, who="test", launcher=lambda *a: launched.append(a))
-check("start with no live guardian removes STOP and launches once",
-      c == 200 and not os.path.exists(os.path.join(lab, "STOP")) and len(launched) == 1 and launched[0][0].endswith("START-KIT-GUARDIAN-LOOP.cmd"))
+check("T-795 start ignores an old launcher .cmd and builds the guardian command itself",
+      c == 200 and not os.path.exists(os.path.join(lab, "STOP")) and len(launched) == 1 and isinstance(launched[0][0], list)
+      and launched[0][0][0] == sys.executable and launched[0][0][2:] == ["supervise", "--lab", lab])
+check("T-795 the ignored launcher is said in the log", "old launcher ignored" in open(os.path.join(logs, "pipeline-guardian.log"), encoding="utf-8").read())
+# the guardian exits at once: ok:false with the last guardian log line, no real process
+setup(pid=DEAD, lock=None, stop=True)
+with open(os.path.join(logs, "pipeline-guardian.log"), "a", encoding="utf-8") as f:
+    f.write("2026-12-20 10:00:00 guardian error: boom\n")
+c, r = srv.pipeline_control("start", lab=lab, who="test", launcher=lambda *a: None, wait_s=0.3, sleep=lambda s: time.sleep(0.05))
+check("T-795 guardian exits at once -> ok:false with a plain reason", c == 500 and r.get("ok") is False and "exited at once" in r["error"] and "boom" in r["error"])
+check("T-795 the same reason is in the log", "start failed: The guardian exited at once" in open(os.path.join(logs, "pipeline-guardian.log"), encoding="utf-8").read())
+# the guardian shows a live pid after the launch: ok:true
+setup(pid=DEAD, lock=None, stop=True)
+c, r = srv.pipeline_control("start", lab=lab, who="test", launcher=lambda *a: setup(lock=ALIVE), wait_s=1.0, sleep=lambda s: time.sleep(0.05))
+check("T-795 a live pid after the launch -> ok:true", c == 200 and r.get("ok") is True and r.get("launched") is True)
+# a lab path with spaces and a missing lab
+spaced = os.path.join(tmp, "my lab with spaces", "Claude")
+os.makedirs(spaced, exist_ok=True)
+got = []
+c, r = srv.pipeline_control("start", lab=spaced, who="test", launcher=lambda *a: got.append(a))
+check("T-795 lab with spaces is passed as one argument", c == 200 and got and got[0][0][-1] == spaced and got[0][0][-2] == "--lab")
+c, r = srv.pipeline_control("start", lab=os.path.join(tmp, "no such lab"), who="test", launcher=lambda *a: got.append(a))
+check("T-795 a lab folder that does not exist -> ok:false, nothing launched", c == 500 and r.get("ok") is False and "does not exist" in r["error"] and len(got) == 1)
+setup(pid=DEAD, lock=DEAD, stop=True)
 # no launcher file in the project (the kit folder itself): Start runs the guardian directly, it does not stop at "start file not found"
 os.remove(os.path.join(lab, "plan", "START-KIT-GUARDIAN-LOOP.cmd"))
 setup(pid=DEAD, lock=DEAD, stop=True)

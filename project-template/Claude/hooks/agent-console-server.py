@@ -1000,9 +1000,10 @@ def _pipeline_steps_since_start(lab, pid):
     return steps
 
 
-def pipeline_control(action, lab=None, who="console", launcher=None):
+def pipeline_control(action, lab=None, who="console", launcher=None, wait_s=None, sleep=None):
     """stop = write LAB/STOP (never kills). start = remove STOP and, only when no guardian is alive, start the loop hidden."""
     import time as _t
+    sleep = sleep or _t.sleep
     gm = _guardian_mod()
     lab = lab or _lab_dir()
     stop_file = os.path.join(lab, "STOP")
@@ -1050,19 +1051,45 @@ def pipeline_control(action, lab=None, who="console", launcher=None):
             removed = True
     except OSError as e:
         return 500, {"ok": False, "error": "could not remove the stop file: %s" % type(e).__name__}
-    cmd = os.path.join(lab, "plan", "START-KIT-GUARDIAN-LOOP.cmd")  # a launcher the project may keep; without it the guardian is started directly
-    if not os.path.isfile(cmd):
-        script = getattr(gm, "__file__", None) if gm else None
-        if not script:
-            note("start: STOP removed, pipeline_guardian.py not found")
-            return 200, {"ok": True, "message": "Stop removed, but pipeline_guardian.py was not found.", "stop_removed": removed, "launched": False}
-        cmd = [sys.executable, script, "supervise", "--lab", lab]
+    # T-795: the command is always built here from what is known now (this Python, the guardian script found, this lab).
+    # A hand-written plan/START-KIT-GUARDIAN-LOOP.cmd is never run: it held fixed paths of another machine.
+    script = getattr(gm, "__file__", None) if gm else None
+    if not script:
+        note("start: STOP removed, pipeline_guardian.py not found")
+        return 200, {"ok": True, "message": "Stop removed, but pipeline_guardian.py was not found.", "stop_removed": removed, "launched": False}
+    if not os.path.isdir(lab):
+        note("start failed: the lab folder does not exist: %s" % lab)
+        return 500, {"ok": False, "error": "The lab folder does not exist: %s" % lab, "stop_removed": removed, "launched": False}
+    if os.path.isfile(os.path.join(lab, "plan", "START-KIT-GUARDIAN-LOOP.cmd")):
+        note("old launcher ignored: plan/START-KIT-GUARDIAN-LOOP.cmd (Start builds the command itself)")
+    cmd = [sys.executable, script, "supervise", "--lab", lab]
     try:
         (launcher or _launch_hidden)(cmd, lab)
     except OSError as e:
         note("start failed: %s" % type(e).__name__)
         return 500, {"ok": False, "error": "could not start the pipeline: %s" % type(e).__name__}
-    note("start requested (STOP removed=%s, launcher started)" % removed)
+    wait = (8.0 if launcher is None else 0.0) if wait_s is None else wait_s
+    if wait > 0:
+        end, alive = _t.time() + wait, False
+        while True:
+            for pid in (gm.read_lock(lab).get("pid"), gm.read_heartbeat(lab).get("pid")):
+                if pid and gm.pid_alive(pid):
+                    alive = True
+            if alive or _t.time() >= end:
+                break
+            sleep(0.25)
+        if not alive:
+            last = ""
+            try:
+                with open(log, encoding="utf-8", errors="replace") as f:
+                    rows = [x.strip() for x in f.read().splitlines()[-30:] if x.strip() and " console: " not in x]
+                last = rows[-1] if rows else ""
+            except OSError:
+                pass
+            why = "The guardian exited at once: %s" % (last or "it wrote no log line")
+            note("start failed: " + why)
+            return 500, {"ok": False, "error": why, "stop_removed": removed, "launched": True}
+    note("start requested (STOP removed=%s, guardian started)" % removed)
     return 200, {"ok": True, "message": "Start requested.", "stop_removed": removed, "launched": True}
 
 
