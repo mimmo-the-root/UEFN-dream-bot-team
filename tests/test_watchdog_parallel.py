@@ -86,12 +86,12 @@ activity(lab, ago=30)
 action, cod = cycle(lab, os.path.join(lab, "m.txt"))
 check("after: unmet: nothing starts", "441-b.md" not in started(lab), action)
 
-# 5. nothing running and recent activity = an interactive session is working: no run is started behind it
+# 5. T-838: nothing running and recent interactive activity = another lane: the pipeline still starts its package
 lab = mklab()
 pkg(lab, "inbox", "450-a.md")
 activity(lab, ago=30)
 action, cod = cycle(lab, os.path.join(lab, "m.txt"))
-check("no package running + recent activity: still busy (interactive session)", "450-a.md" not in started(lab) and cod == "busy", "%s %s" % (action, cod))
+check("no package running + recent interactive activity: the headless run starts (separate lanes)", "450-a.md" in started(lab), "%s %s" % (action, cod))
 
 # 6. the SLOW line stays for a quiet package but does not gate the start
 lab = mklab()
@@ -105,6 +105,22 @@ for n in ("agent-console-session.json", "agent-console-tokens.json"):
     os.utime(p, (NOW - 4 * 3600, NOW - 4 * 3600))
 action, cod = cycle(lab, os.path.join(lab, "m.txt"))
 check("quiet package: SLOW line kept and next one starts", "SLOW 460-a" in action and "461-b.md" in started(lab), action)
+
+# 7. T-838: a recent limit/block row still stops the start (limit handling unchanged), also with interactive activity
+lab = mklab()
+pkg(lab, "inbox", "470-a.md")
+activity(lab, blocked=True, ago=30)
+action, cod = cycle(lab, os.path.join(lab, "m.txt"))
+check("recent block: nothing starts", "470-a.md" not in started(lab) and cod == "blocked", "%s %s" % (action, cod))
+
+# 8. T-838: a package sitting in running/ (claimed by a session or a headless run) keeps its slot: all slots full = nothing starts
+lab = mklab()
+pkg(lab, "inbox", "480-a.md")
+for i in range(5):
+    pkg(lab, "running", "47%d-r.md" % i)
+activity(lab, ago=30)
+action, cod = cycle(lab, os.path.join(lab, "m.txt"))
+check("all slots taken: nothing starts", "480-a.md" not in started(lab) and cod == "busy", "%s %s" % (action, cod))
 
 print("test_watchdog_parallel: %s" % ("FAIL " + ", ".join(fails) if fails else "ok"))
 sys.exit(1 if fails else 0)

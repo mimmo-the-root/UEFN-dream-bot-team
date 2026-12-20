@@ -974,7 +974,9 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
     # still in running/ (no result file yet). It must not hold the queue for the whole stall time (owner 2026-11-25).
     parked = bool(cod_rows) and cod_rows[-1].get("event") in ("Stop", "SubagentStop") and quiet_min >= min(idle_min, PARK_MIN) and not recent_block and len(running) < max_parallel
     active_window = COD_INTERACTIVE_IDLE_MIN
-    if (running and not parallel_ok and not parked) or (quiet_min < active_window and not parked and not parallel_ok):
+    # T-838: an interactive session's recent tool calls are another lane and never hold the pipeline; only packages in relay/running
+    # (headless runs the watchdog started, packages a session claimed with a lease) and a recent limit/block count as busy.
+    if (running and not parallel_ok and not parked) or recent_block:
         cod = "blocked" if recent_block else "busy"
     else:
         cod = "idle"

@@ -74,13 +74,13 @@ pkg(lab, "inbox", "250-a.md", parallel=True); pkg(lab, "running", "249-r.md", pa
 watchdog(lab, m)
 assert wait_marker(m) and "free slot, 2 running of 5" in log(lab), log(lab)
 
-# 3. recent activity: does nothing; old activity: starts
+# 3. T-838: recent interactive activity no longer blocks: it starts (separate lanes); old activity: starts too
 lab = mklab(); m = os.path.join(lab, "marker.txt")
 pkg(lab, "inbox", "250-a.md")
 act = os.path.join(lab, "logs", "cod-activity.jsonl")
 open(act, "w").write(json.dumps({"ts": int(time.time()), "event": "PostToolUse", "pkg": "250-a", "ok": True, "blocked": False}) + "\n")
-watchdog(lab, m); time.sleep(0.5)
-assert not os.path.exists(m)
+watchdog(lab, m)
+assert wait_marker(m), log(lab)
 open(act, "w").write(json.dumps({"ts": int(time.time()) - 3600, "event": "Stop", "pkg": "250-a", "ok": True, "blocked": False}) + "\n")
 old(act)
 os.remove(os.path.join(lab, "logs", "watchdog.log")) if os.path.exists(os.path.join(lab, "logs", "watchdog.log")) else None
@@ -355,13 +355,13 @@ open(act, "w").write(json.dumps({"ts": int(time.time()), "event": "PostToolUse",
 watchdog(lab, m)
 assert wait_marker(m) and "started 411-cod" in log(lab), "OpenCode activity must not keep Cod busy: " + log(lab)
 
-# 27. a recent Cod row still means Cod is busy (unchanged behaviour)
+# 27. T-838: a recent interactive Cod row is another lane: it does NOT hold the pipeline any more
 lab = mklab(); m = os.path.join(lab, "m27.txt")
 pkg(lab, "inbox", "412-cod.md", "cod job")
 act = os.path.join(lab, "logs", "cod-activity.jsonl")
 open(act, "w").write(json.dumps({"ts": int(time.time()), "event": "PostToolUse", "pkg": "412-cod.md"}) + "\n")
-watchdog(lab, m); time.sleep(0.3)
-assert not os.path.exists(m) and "none (Cod busy)" in log(lab), "recent Cod activity must still block a start: " + log(lab)
+watchdog(lab, m)
+assert wait_marker(m) and "started 412-cod" in log(lab), "recent interactive Cod activity must not block a headless start: " + log(lab)
 print("test_watchdog: ok")
 
 # 28. T-270: OpenCode-only activity (hb fresh, no Cod rows) must not make Cod look busy
@@ -389,14 +389,14 @@ watchdog(lab, m)
 assert wait_marker(m) and "started 469-cod" in log(lab), "interactive Cod idle 6 min must start: " + log(lab)
 assert "reason=Cod_idle_6min_no_tool_call" in log(lab), "start decision must say why: " + log(lab)
 
-# 30. T-270: real Cod activity means busy
+# 30. T-838: real recent interactive Cod activity, with nothing in running/, no longer blocks
 lab = mklab(); m = os.path.join(lab, "m30.txt")
 pkg(lab, "inbox", "470-cod.md", "cod job")
 act = os.path.join(lab, "logs", "cod-activity.jsonl")
 open(act, "w").write(json.dumps({"ts": int(time.time()) - 30, "event": "PostToolUse", "pkg": "470-prev", "blocked": False}) + "\n")
-watchdog(lab, m); time.sleep(0.5)
-assert not os.path.exists(m) and "Cod busy" in log(lab), "real recent Cod activity must block: " + log(lab)
-assert "reason=Cod_active" in log(lab), "busy decision must say why: " + log(lab)
+watchdog(lab, m)
+assert wait_marker(m) and "started 470-cod" in log(lab), "interactive activity must not block a headless start: " + log(lab)
+assert "Cod busy" not in log(lab), "no busy decision for interactive activity: " + log(lab)
 
 # 31. T-270: two starts in a row - second start guard blocks immediate second run
 lab = mklab(); m = os.path.join(lab, "m31.txt")
