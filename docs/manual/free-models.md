@@ -12,6 +12,8 @@ Choose one on the console page **Models**. It applies to the next Cod session, h
 | **Mixed (MIXED)** | Work on free models, paid plan used only for safety checks, else local verdict | Paid plan only for safety check |
 | **Free only (FREE)** | Only free models used | Never used |
 
+**The chosen mode sticks (1.124.97).** The router keeps the last good mode in `last-mode.json` next to `routing.json`. If `routing.json` is missing, empty, half written or busy for a moment, or the router restarts, the mode you chose stays; only a brand new install starts in the default. Every change of the mode and every fallback is written, one line each, to `mode-changes.jsonl` in the router's folder (time, old, new, reason, who asked; never a key or a prompt).
+
 The router writes the chosen mode into the `env` of your Claude Code settings (`%USERPROFILE%\.claude\settings.json`): only the values it needs, a copy is kept as `settings.json.dream-router.bak`, and anything you set yourself is left alone.
 
 Plan, then free (PAID) sends your plan's login through a program on your PC. Claude's plan terms limit the use of its credentials outside Anthropic's apps: the choice is yours.

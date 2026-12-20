@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.124.97 — The router keeps the chosen mode when its settings file is missing, empty or busy
+
+- [fix] **Free stays Free when you change page in the console.** The router no longer turns a chosen mode into the default Mixed (auto) when its settings file is missing, empty, half written or busy for a moment, and no longer after a router restart: it keeps the last good mode in a small file `last-mode.json` next to `routing.json` and reads it back.
+- [fix] **Setting the mode from the API is as safe as setting the settings.** `POST /router/mode` now refuses with 503 when the settings file is busy, and keeps the other settings (chain, spread) when the file had been emptied. Every write of `routing.json` is atomic with its own temp file.
+- [other] **A log of every mode change.** The router writes one line to `mode-changes.jsonl` in its own folder for each change of the effective mode and for each fallback to a default (time, old, new, reason, endpoint, Origin, User-Agent, X-Router-Action, client address; never a key or a prompt; one fallback line per reason per minute).
+- [other] **Test.** `test_router_mode_flip` (new): the file missing, empty, `{}`, half written, wrong type, locked, with and without a restart, `POST /router/mode` on a locked or emptied file, 200 reads during two concurrent writers, and the log lines. 13 of its checks fail on the old router.
+
 ## v1.124.96 — The watchdog tests pass on a machine without Claude Code or OpenCode
 
 - [fix] **The suite is green on GitHub again.** On a runner with no worker program installed the watchdog says "cod: not installed" and holds the package, so two tests that look at the budget and the decision line failed. They now put a fake `claude` on the PATH and set `pipeline.worker=cod` in their temp lab. The watchdog itself is unchanged.

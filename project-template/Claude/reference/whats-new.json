@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.97": {
+   "title": "The router keeps the chosen mode when its settings file is missing, empty or busy",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Notes to write"
+   ]
+  },
   "1.124.96": {
    "title": "The watchdog tests pass on a machine without Claude Code or OpenCode",
    "features": 0,

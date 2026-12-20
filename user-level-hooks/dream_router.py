@@ -302,18 +302,30 @@ def _read_json(name, default, keep=False):
     return default
 
 
+_WRITE_LOCK = threading.Lock()
+
+
 def _write_json(name, data):
+    """Atomic write: a temp file of its own (thread id in the name, so two writers never share one) then os.replace."""
     os.makedirs(HOME, exist_ok=True)
-    tmp = _path(name + ".tmp")
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=1)
-    for i in range(6):  # Windows: a reader (the console, an antivirus) can hold the file for a moment
+    with _WRITE_LOCK:
+        tmp = _path("%s.%d.tmp" % (name, threading.get_ident()))
         try:
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=1)
+            for i in range(6):  # Windows: a reader (the console, an antivirus) can hold the file for a moment
+                try:
+                    os.replace(tmp, _path(name))
+                    return
+                except PermissionError:
+                    time.sleep(0.05 * (i + 1))
             os.replace(tmp, _path(name))
-            return
-        except PermissionError:
-            time.sleep(0.05 * (i + 1))
-    os.replace(tmp, _path(name))
+        finally:
+            try:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+            except OSError:
+                pass
 
 
 def current_route_view():
@@ -333,25 +345,131 @@ def current_route_view():
 
 
 _LAST_ROUTING = {}  # 1.124.63: last routing.json that was read cleanly; a locked file must not turn "free" into the default "auto" (MIXED)
+_LAST_MODE = [None]  # T-759: last mode known to be good; survives a restart in last-mode.json (next to routing.json)
+_EFFECTIVE = [None]  # the mode settings() returned last: a change of it is logged
+_MODE_LOCK = threading.Lock()
+_CTX = threading.local()  # who is asking (endpoint, Origin, User-Agent, X-Router-Action, client address), set per request
+_FALLBACK_SEEN = {}  # reason -> time of the last fallback line (at most one per reason per minute)
+MODE_LOG_MAX = 2_000_000
+
+
+def _mode_log(event, old, new, reason="", force=False):
+    """T-759: one line in mode-changes.jsonl for every change of the effective mode and every fallback to a default.
+    Time, event, old, new, reason and who asked. Never a key, a prompt or a header other than the four named ones.
+    A fallback line (event 'fallback') is written at most once per reason per minute. Never raises."""
+    try:
+        now = time.time()
+        with _MODE_LOCK:
+            if event == "fallback":
+                if now - _FALLBACK_SEEN.get(reason, 0) < 60 and not force:
+                    return
+                _FALLBACK_SEEN[reason] = now
+            c = getattr(_CTX, "v", None) or {}
+            line = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "event": event, "old": old, "new": new, "reason": reason,
+                    "endpoint": c.get("endpoint", "internal"), "origin": c.get("origin", ""), "user_agent": c.get("ua", "")[:120],
+                    "x_router_action": c.get("action", ""), "client": c.get("client", ""), "pid": os.getpid()}
+            os.makedirs(HOME, exist_ok=True)
+            path = _path("mode-changes.jsonl")
+            try:
+                if os.path.getsize(path) > MODE_LOG_MAX:
+                    os.replace(path, path + ".old")
+            except OSError:
+                pass
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(line, ensure_ascii=True) + "\n")
+    except Exception:
+        pass
+
+
+def _remember_mode(mode):
+    """Keep the last good mode in last-mode.json (atomic), so a missing or empty routing.json after a restart cannot turn it into auto."""
+    if mode not in MODES or _LAST_MODE[0] == mode:
+        return
+    _LAST_MODE[0] = mode
+    try:
+        _write_json("last-mode.json", {"mode": mode, "saved": time.strftime("%Y-%m-%d %H:%M:%S")})
+    except Exception:
+        pass
+
+
+def _known_mode():
+    """The last good mode: memory first, then last-mode.json (after a restart). None on a brand new install."""
+    if _LAST_MODE[0] in MODES:
+        return _LAST_MODE[0]
+    try:
+        with open(_path("last-mode.json"), encoding="utf-8") as f:
+            m = json.load(f).get("mode")
+        if m in MODES:
+            _LAST_MODE[0] = m
+            return m
+    except (OSError, ValueError, AttributeError):
+        pass
+    return None
 
 
 def settings():
     s = dict(DEFAULT_SETTINGS)
+    why = ""
     try:
         raw = _read_json("routing.json", {}, keep=True)
-        _LAST_ROUTING.clear(); _LAST_ROUTING.update(raw)
-    except StateReadError:
-        raw = dict(_LAST_ROUTING)  # unreadable for a moment (Windows lock, half-written): keep what we knew
+        if raw:
+            _LAST_ROUTING.clear(); _LAST_ROUTING.update(raw)
+        else:
+            why = "empty" if os.path.exists(_path("routing.json")) else "missing"
+    except StateReadError as e:
+        raw = {}
+        why = "bad json or wrong type" if e.corrupt else "locked"
+    if not raw and _LAST_ROUTING:
+        raw = dict(_LAST_ROUTING)  # unreadable, missing or empty for a moment: keep what we knew
     s.update({k: v for k, v in raw.items() if k in DEFAULT_SETTINGS})
     if "mode" not in raw and raw.get("default") == "free":  # settings written by 1.124.0/1.124.1
         s["mode"] = "free"
+    file_mode = s.get("mode") if "mode" in raw or raw.get("default") == "free" else None
+    if file_mode in MODES and not why:
+        _remember_mode(file_mode)  # a clean read of a real mode: this is the new last good mode
+    else:
+        known = _known_mode()
+        if known:
+            s["mode"] = known
+            if why or file_mode is not None:
+                _mode_log("fallback", file_mode, known, (why or "invalid mode in routing.json") + ": kept the last good mode")
+        else:
+            s["mode"] = "auto"
+            if why:
+                _mode_log("fallback", None, "auto", why + ": no last good mode (restart without memory), default auto")
     if s.get("mode") not in MODES:
         s["mode"] = "auto"
+    if _EFFECTIVE[0] != s["mode"]:
+        _mode_log("start" if _EFFECTIVE[0] is None else "change", _EFFECTIVE[0], s["mode"], "effective mode")
+        _EFFECTIVE[0] = s["mode"]
     if raw.get("chain"):  # 1.124.44: names that are not providers (a test that wrote here by mistake) never empty the chain
         known = set(providers())
         chain = [n for n in s["chain"] if n in known]
         s["chain"] = chain or list(DEFAULT_SETTINGS["chain"])
     return s
+
+
+def _routing_for_write():
+    """T-759: the routing.json content to change and write back. keep=True like /router/settings: a locked file is (None, 503 text),
+    a damaged one starts from the last good copy, a missing or empty one too (never from {} when something good is known)."""
+    try:
+        cur = _read_json("routing.json", {}, keep=True)
+    except StateReadError as e:
+        if not e.corrupt:
+            return None, "The router settings file is busy, try again."
+        cur = dict(_LAST_ROUTING)
+    if not cur and _LAST_ROUTING:
+        cur = dict(_LAST_ROUTING)
+    if "mode" not in cur:
+        known = _known_mode()
+        if known:
+            cur["mode"] = known
+    return cur, ""
+
+
+def _set_mode_in(cur, mode):
+    cur["mode"] = mode
+    cur.pop("default", None); cur.pop("continue_on_limit", None)
 
 
 def keys():
@@ -2574,7 +2692,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.end_headers()
 
+    def _note_ctx(self):
+        _CTX.v = {"endpoint": "%s %s" % (self.command, self.path.split("?")[0]), "origin": (self.headers.get("Origin") or "")[:100],
+                  "ua": self.headers.get("User-Agent") or "", "action": self.headers.get("X-Router-Action") or "",
+                  "client": self.client_address[0] if self.client_address else ""}
+
     def do_GET(self):
+        self._note_ctx()
         p = self.path.split("?")[0]
         if p in ("/", "/health", "/router/health"):
             return self._json(200, {"ok": True, "version": VERSION, "busy": STATE.get("inflight", 0),
@@ -2613,22 +2737,19 @@ class Handler(BaseHTTPRequestHandler):
                 STATE["idle_since"] = time.time()
 
     def _do_post(self):
+        self._note_ctx()
         p = self.path.split("?")[0]
         if p == "/router/settings":
             if not ALLOWED_ORIGINS.match(self.headers.get("Origin") or "http://127.0.0.1") or self.headers.get("X-Router-Action") != "1":
                 return self._json(403, {"ok": False})
             body = self._body() or {}
-            try:
-                cur = _read_json("routing.json", {}, keep=True)
-            except StateReadError as e:
-                if not e.corrupt:  # locked, not damaged: do not write a file that lost the mode; the page can retry
-                    return self._json(503, {"ok": False, "error": "The router settings file is busy, try again."})
-                cur = dict(_LAST_ROUTING)
+            cur, busy = _routing_for_write()
+            if cur is None:  # locked, not damaged: do not write a file that lost the mode; the page can retry
+                return self._json(503, {"ok": False, "error": busy})
             if isinstance(body.get("enabled"), bool):
                 cur["enabled"] = body["enabled"]
             if body.get("mode") in MODES:
-                cur["mode"] = body["mode"]
-                cur.pop("default", None); cur.pop("continue_on_limit", None)
+                _set_mode_in(cur, body["mode"])
             if isinstance(body.get("free_accept_edits"), bool):
                 cur["free_accept_edits"] = body["free_accept_edits"]
             if isinstance(body.get("spread"), bool):
@@ -2650,6 +2771,8 @@ class Handler(BaseHTTPRequestHandler):
             if isinstance(body.get("chain"), list) and all(isinstance(x, str) for x in body["chain"]):
                 cur["chain"] = body["chain"]
             _write_json("routing.json", cur)
+            if cur.get("mode") in MODES:
+                _remember_mode(cur["mode"])
             st_now = settings()
             reconcile_claude_settings("mode changed")
             return self._json(200, {"ok": True, "settings": settings()})
@@ -2659,10 +2782,12 @@ class Handler(BaseHTTPRequestHandler):
             body = self._body() or {}
             if body.get("mode") not in MODES:
                 return self._json(400, {"ok": False, "error": "unknown mode", "modes": list(MODES)})
-            cur = _read_json("routing.json", {})
-            cur["mode"] = body["mode"]
-            cur.pop("default", None); cur.pop("continue_on_limit", None)
+            cur, busy = _routing_for_write()
+            if cur is None:
+                return self._json(503, {"ok": False, "error": busy})
+            _set_mode_in(cur, body["mode"])
             _write_json("routing.json", cur)
+            _remember_mode(cur["mode"])
             st_now = settings()
             reconcile_claude_settings("mode changed")
             return self._json(200, {"ok": True, "mode": st_now["mode"], "modes": list(MODES)})

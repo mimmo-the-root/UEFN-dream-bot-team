@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.96
-updated: kit-1.124.96
+created: kit-1.124.97
+updated: kit-1.124.97
 sources: [docs/manual/free-models.md]
 type: kit
 status: current
@@ -19,6 +19,8 @@ Choose one on the console page **Models**. It applies to the next Cod session, h
 | **Plan, then free (PAID)** (default) | Cod works on your plan; when the block percentage threshold is reached, switches to free models for that session. Tier 3 tasks wait (parked) | Used first; the router passes Claude Code's own request and login to Claude untouched |
 | **Mixed (MIXED)** | Work on free models, paid plan used only for safety checks, else local verdict | Paid plan only for safety check |
 | **Free only (FREE)** | Only free models used | Never used |
+
+**The chosen mode sticks (1.124.97).** The router keeps the last good mode in `last-mode.json` next to `routing.json`. If `routing.json` is missing, empty, half written or busy for a moment, or the router restarts, the mode you chose stays; only a brand new install starts in the default. Every change of the mode and every fallback is written, one line each, to `mode-changes.jsonl` in the router's folder (time, old, new, reason, who asked; never a key or a prompt).
 
 The router writes the chosen mode into the `env` of your Claude Code settings (`%USERPROFILE%\.claude\settings.json`): only the values it needs, a copy is kept as `settings.json.dream-router.bak`, and anything you set yourself is left alone.
 
@@ -148,4 +150,4 @@ A small link **"history"** next to the **learned** chip on the Models page opens
 | In Plan, then free, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Plan only or Free only |
 
 ## Sources
-- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.96. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.97. Rebuilt on every kit release: do not edit this page, edit the manual.
