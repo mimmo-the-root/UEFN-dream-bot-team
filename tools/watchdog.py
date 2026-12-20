@@ -65,10 +65,16 @@ DEFAULT_OC_CMD = "opencode run {do}"
 OC_PROMPT = ("You are the relay worker for opencode. Read Claude/relay/OPENCODE-WORKER.md and follow it: run "
              "python Claude/hooks/relay_plan.py --worker opencode, take the next package from Claude/relay/inbox and keep working "
              "until nothing is left for opencode. Never ask the owner; write a DECISION line when unclear.")
+# T-808: the free-mode close rule, in the text every worker receives. A package is finished only when its file is in relay/done.
+FREE_MODE_RULE = ("\n\nCLOSE RULE (every package): (A) at the START write 3 lines at the top of the night log: package, goal, steps left. "
+                  "(B) Steps in this order, each ticked in the night log: commit, result file in relay/outbox, move the package file to relay/done, roadmap row Done. "
+                  "A package is NOT finished until its file is in relay/done. (C) Before stopping, or when the context gets long, write STOPPED AT <step> in the night log. "
+                  "(D) At the start of a session read the last 20 night-log lines and relay/running first, and finish what is there before anything new.")
+OC_PROMPT += FREE_MODE_RULE
 # A headless run is ONE turn: without the loop suffix it did one package and ended, leaving the rest of the queue waiting (analysis T-228, 2026-11-25).
 LOOP_SUFFIX = ("\n\nWhen this package is finished and its result is written, run `python Claude/hooks/relay_plan.py --worker cod`; "
                "if it names a next package (run_now), take it from Claude/relay/inbox and do it too. Keep going until it says nothing is left for Cod. "
-               "Never ask the owner; write a DECISION line when unclear.")
+               "Never ask the owner; write a DECISION line when unclear." + FREE_MODE_RULE)
 DEFAULT_RUN_CMD = "claude -p {do}{loop} --permission-mode acceptEdits {model}"   # T-218: {model} becomes --model when routing picked one
 DEFAULT_FREE_CMD = "opencode run {do}{loop} {model}"   # T-213: free route; T-218: with the selected free model when known
 LIMIT_RE = re.compile(r"usage limit reached|rate[ _-]?limit(?:ed| reached| exceeded)?|limit (?:will )?reset|you.ve hit your (?:usage )?limit|out of extra usage|429 too many", re.I)
@@ -134,6 +140,16 @@ def close_finished(lab):
     done = os.path.join(lab, "relay", "done")
     closed = []
     for name in list_pkgs(running):
+        if relay_lease:
+            # T-808: result AND a commit naming the package -> close it, never restart it; result only -> hold it (one night-log
+            # line, no worker started for it); no result -> untouched, restarted as before.
+            fin = relay_lease.finish_state(lab, name)
+            if fin == "closed":
+                relay_lease.close_package(lab, name)
+                closed.append(os.path.splitext(name)[0])
+            elif fin == "held":
+                relay_lease.hold_package(lab, name)
+            continue
         if result_for(lab, name):
             os.makedirs(done, exist_ok=True)
             os.replace(os.path.join(running, name), os.path.join(done, name))

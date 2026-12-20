@@ -114,3 +114,11 @@ One mailbox, one set of folders (`inbox/`, `running/`, `done/`, `outbox/`), one 
 ## Two worktrees for the same worker
 
 A second worktree of the same worker polls the same mailbox with a lane number: `--lane 1 --lanes 2` in one worktree, `--lane 2 --lanes 2` in the other. Each lane gets its own `run_now` for serial commands, and a command moved to `running/` carries a `lane:` header so only that lane closes or holds it. Two `after:` packages need a real dependency: the earlier package declares `artifact:` and the later one declares `needs:` with the same artifact. `tools/check_edges.py <relay-folder>` lists waits that do not name that artifact.
+
+## The close rule: a package is finished only when its file is in `relay/done` (T-808)
+Free-mode workers forget what they did and stop halfway; a result in `outbox/` with the package still in `running/` was restarted about 35 times in one night. So:
+- (A) At the START of a package write 3 lines at the top of the night log: package, goal, steps left.
+- (B) Steps in this order, each ticked in the night log: commit, result file in `relay/outbox`, move the package file to `relay/done`, roadmap row Done. The package is NOT finished until its file is in `relay/done`.
+- (C) Before stopping, or when the context gets long, write `STOPPED AT <step>` in the night log.
+- (D) At the start of a session read the last 20 night-log lines and `relay/running` first, and finish what is there before anything new.
+Safety net (watchdog and `relay_lease._requeue`): a package in `running/` with a result (`NNN-*.result.md` or `NNN-results.md`) AND a git commit naming it (`T-NNN` or `pkg-NNN`) is closed (moved to `done/`, lease removed, one night-log line) and never restarted. With the result only, one night-log line `result exists, not closed` is written and no worker is started for it until a human or Cod interactive looks. With no result it is restarted as before.

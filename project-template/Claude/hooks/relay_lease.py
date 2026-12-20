@@ -234,17 +234,101 @@ def oc_wake_fresh(lab, now, st=None, hb_path=None):
 
 # ---------------------------------------------------------------- 3. expiry, abandoned, alert
 def _has_result(lab, name):
+    return bool(result_file(lab, name))
+
+
+def result_file(lab, name):
+    """T-808: the result of a package: outbox/NNN-*.result.md or outbox/NNN-results.md, not empty. '' when there is none."""
     outbox = os.path.join(lab, "relay", "outbox")
     key = pkg_key(name)
     try:
-        for n in os.listdir(outbox):
-            if n.endswith(".result.md") and n.startswith(key):
+        for n in sorted(os.listdir(outbox)):
+            if n.startswith(key) and (n.endswith(".result.md") or n == key + "-results.md"):
                 with open(os.path.join(outbox, n), encoding="utf-8", errors="replace") as f:
                     if f.read().strip():
-                        return True
+                        return os.path.join(outbox, n)
     except OSError:
         pass
+    return ""
+
+
+def _repos(lab):
+    """Git folders that may hold the commit of a package: UEFN_KIT_REPO, the kit this file sits in, the lab and its parent."""
+    out = []
+    here = os.path.dirname(os.path.abspath(__file__))
+    for base in (os.environ.get("UEFN_KIT_REPO", ""), here, lab, os.path.dirname(os.path.abspath(lab))):
+        d = os.path.abspath(base) if base else ""
+        for _ in range(5 if d == here else 1):
+            if d and os.path.isdir(os.path.join(d, ".git")) and d not in out:
+                out.append(d)
+                break
+            d = os.path.dirname(d)
+    return out
+
+
+def has_commit(lab, name):
+    """T-808: is there a git commit whose message names the package (T-NNN or pkg-NNN)? Any git failure counts as no."""
+    import subprocess
+    key = pkg_key(name)
+    if not key.isdigit():
+        return False
+    for repo in _repos(lab):
+        try:
+            r = subprocess.run(["git", "-C", repo, "log", "--all", "-i", "-E", "-n", "1", "--format=%h",
+                                "--grep", r"(T|pkg)-%s([^0-9]|$)" % key],
+                               capture_output=True, text=True, timeout=30)
+            if r.returncode == 0 and r.stdout.strip():
+                return True
+        except (OSError, subprocess.SubprocessError):
+            continue
     return False
+
+
+def finish_state(lab, name):
+    """T-808: 'closed' = result and commit both exist (close it, never restart it); 'held' = result only (no worker is started
+    for it until a human or Cod interactive looks); '' = no result (restart as before)."""
+    if not result_file(lab, name):
+        return ""
+    return "closed" if has_commit(lab, name) else "held"
+
+
+def _night_log(lab, name, step, note, now=None):
+    now = time.time() if now is None else now
+    try:
+        d = os.path.join(lab, "plan")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "NIGHT-LOG-%s.md" % time.strftime("%Y-%m-%d", time.localtime(now))), "a", encoding="utf-8", newline="\n") as f:
+            f.write("%s | pkg-%s | %s | ok | %s\n" % (time.strftime("%H:%M", time.localtime(now)), pkg_key(name), step, note))
+    except OSError:
+        pass
+
+
+def close_package(lab, name, now=None, note="result and commit exist"):
+    """T-808: running/ -> done/, lease removed, one night-log line. A package is finished only when its file is in relay/done."""
+    relay = os.path.join(lab, "relay")
+    os.makedirs(os.path.join(relay, "done"), exist_ok=True)
+    os.replace(os.path.join(relay, "running", name), os.path.join(relay, "done", name))
+    for p in (lease_path(lab, name), os.path.join(relay, "lease", pkg_key(name) + ".held")):
+        try:
+            os.remove(p)
+        except OSError:
+            pass
+    _night_log(lab, name, "close", note, now)
+    return "closed %s (%s)" % (os.path.splitext(name)[0], note)
+
+
+def hold_package(lab, name, now=None):
+    """T-808: result exists but no commit: leave it in running/, start no worker, write the night-log line once."""
+    marker = os.path.join(lab, "relay", "lease", pkg_key(name) + ".held")
+    if not os.path.isfile(marker):
+        _night_log(lab, name, "hold", "result exists, not closed", now)
+        try:
+            os.makedirs(os.path.dirname(marker), exist_ok=True)
+            with open(marker, "w", encoding="utf-8") as f:
+                f.write("held\n")
+        except OSError:
+            pass
+    return "held %s (result exists, not closed)" % os.path.splitext(name)[0]
 
 
 def _last_errors(lab, name, n=5):
@@ -320,6 +404,11 @@ def _requeue(lab, name, lease, now, why, count_attempt=True):
     C3 (pkg-494-c3): every move of a running/ package happens here, in _requeue()."""
     relay = os.path.join(lab, "relay")
     base = os.path.splitext(name)[0]
+    fin = finish_state(lab, name) if os.path.isfile(os.path.join(relay, "running", name)) else ""   # T-808: never restart a finished package
+    if fin == "closed":
+        return close_package(lab, name, now)
+    if fin == "held":
+        return hold_package(lab, name, now)
     attempt = int((lease or {}).get("attempt", 1) or 1)
     if count_attempt and attempt >= MAX_ATTEMPTS:
         # C3: every move of a running/ package happens here, in _requeue().

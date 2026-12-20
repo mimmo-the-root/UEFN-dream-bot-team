@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.102 — A finished package is closed, never restarted: the free-mode close rule
+
+- [fix] **No more endless restarts of a package that is already done.** Every worker now receives the same four-line close rule (night log start, commit then result then move to `relay/done` then roadmap Done, `STOPPED AT <step>`, read `relay/running` first). The watchdog and the lease requeue close a running package that has a result and a commit, hold one that has only a result, and restart one with no result as before.
+- [other] Tests: `tests/test_close_rule.py` (temp lab and temp git repo only); manual section in daily-work.
+
 ## v1.124.101 — The kit stops only its own console: restart and session start
 
 - [fix] **A kit update can no longer stop another project's console.** When the kit restarts the console after an update it now uses the same check as every other stop: the console must answer for THIS project, carry the kit id and a pid, and its command line must be the kit console server. Anything else is left alone.
