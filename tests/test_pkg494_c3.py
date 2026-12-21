@@ -17,6 +17,10 @@ start = next((i for i, ln in enumerate(lines) if ln.startswith("def _requeue("))
 end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("def ")), len(lines)) if start >= 0 else -1
 body = "\n".join(lines[start:end]) if start >= 0 else ""
 outside = source.replace(body, "")
+# T-808: close_package() moves a FINISHED package running/ -> done/ (never back to the queue); it is the only other mover
+cstart = next((i for i, ln in enumerate(lines) if ln.startswith("def close_package(")), -1)
+cend = next((i for i in range(cstart + 1, len(lines)) if lines[i].startswith("def ")), len(lines)) if cstart >= 0 else -1
+outside = outside.replace("\n".join(lines[cstart:cend]), "") if cstart >= 0 else outside
 needle = 'os.replace(os.path.join(relay, "running"'
 if body.count(needle) < 1 or needle in outside:
     fails.append("running/ packages are moved outside relay_lease._requeue()")
