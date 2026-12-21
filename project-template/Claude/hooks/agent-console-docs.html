@@ -706,7 +706,7 @@ async function fetchDoc(key){
 function mdToHtml(raw){
   const lines = raw.replace(/\r\n/g, "\n").split("\n");
   let html = "", i = 0;
-  const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
   while (i < lines.length){
     const line = lines[i];
@@ -817,7 +817,7 @@ async function loadRecentStatus(){
   }
 }
 function inlineEsc(s){
-  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")
     .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 }
 
@@ -1272,7 +1272,7 @@ async function renderTimeline(){
     return;
   }
   if (placeholder) placeholder.remove();
-  const escHtml = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const escHtml = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 
   // v1.79.4 fix: this used to render every parsed task with no window at all. On a small demo
   // ROADMAP.md that's harmless, but on a real, long-running project (dozens/hundreds of tasks)
@@ -1363,7 +1363,7 @@ function taskBadge(r){
   return b;
 }
 const MIN_ROWS = 10; // v1.80.0: show at least this many rows per list when that many are open
-const escH = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const escH = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function idNum(id){ const m = /^[A-Za-z]{1,4}-(\d+)/.exec((id || "").trim()); return m ? parseInt(m[1], 10) : -1; }
 
 // Roadmap: open tasks only (todo/active/blocked), grouped by Release; % is computed over ALL
@@ -2327,7 +2327,7 @@ function jRoadmap(st){
   const ph = st.phaseNote ? '<div style="font-size:11.5px;color:var(--dim);margin-bottom:8px;">' + escH(st.phaseNote) + '</div>' : "";
   return '<div class="card" id="rmWrap"><div class="rmbar"><span>Roadmap &mdash; one release per page: the release in progress first, then queued, backlog, finished</span></div>' + ph + rmNav(sel, gs.length, gs[sel].name, "top") + '<div class="rmslider">' + cards[sel] + '</div>' + rmNav(sel, gs.length, gs[sel].name, "") + '</div>';
 }
-function esc2(x){ return String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function esc2(x){ return String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 // Fab product (1.123): the arrows are the 8 stations of the Fab checklist (data of /fab-data, the same as the Checklist page); the loop bar is the verdict.
 let FAB_MODE = false, fabSel = "";
 const FAB_ST = {pass: ["Pass", "green"], fail: ["Fail", "red"], warn: ["Warning", "amber"], todo: ["To do", "grey"], manual: ["Your check", "amber"], na: ["n/a", "grey"]};

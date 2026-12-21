@@ -272,7 +272,7 @@ function renderCatalog(){
   if (!CATALOG) { box.innerHTML = '<div class="kempty">No installed-skills catalog was built yet.</div>'; return; }
   var off = {}, rows = CATALOG.rows || [];
   DISABLED.forEach(function(k){off[k] = true;});
-  box.innerHTML = '<div class="kcard"><div class="klabel">Installed skills<span class="r">' + CATALOG.count + ' on disk · ' + CATALOG.tiers_count + ' in tiers.json</span></div><div id="kCatalogErr" class="ksub"></div>' +
+  box.innerHTML = '<div class="kcard"><div class="klabel">Installed skills<span class="r">' + esc(CATALOG.count) + ' on disk · ' + esc(CATALOG.tiers_count) + ' in tiers.json</span></div><div id="kCatalogErr" class="ksub"></div>' +
     '<table class="ktable"><tr><th>Skill</th><th>Tier</th><th>First seen</th><th>Router</th></tr>' + rows.map(function(r){
       var isOff = !!off[r.key];
       return '<tr><td><b>' + esc(r.name) + '</b><div class="ksub">' + esc(r.path) + '</div></td><td>' + esc(r.tier) + '</td><td>' + esc(r.release) + '</td><td><button class="cat-sw" data-key="' + esc(r.key) + '" aria-pressed="' + (isOff ? "false" : "true") + '" onclick="toggleCatalogSkill(this)">' + (isOff ? "OFF" : "ON") + '</button></td></tr>';
