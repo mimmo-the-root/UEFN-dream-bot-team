@@ -172,7 +172,10 @@ p = os.path.join(d, "sub", "model-health.json")
 mh.save(p, s)
 check("save/load round trip", mh.load(p) == s)
 check("missing file loads as empty", mh.load(os.path.join(d, "nope.json")) == {})
+_env = os.environ.pop("DREAM_HEALTH_PATH", None)   # a machine that sets the override must not fail the default-path check
 real = mh.default_path()
+if _env is not None:
+    os.environ["DREAM_HEALTH_PATH"] = _env
 expect = os.path.join(os.path.expanduser("~"), ".dream-router", "model-health.json")
 check("default path is the per-machine central store (not kit data/)", os.path.normcase(real) == os.path.normcase(expect)
       and not real.endswith(os.path.join("data", "model-health.json")))
