@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.108": {
+   "title": "The automatic pipeline no longer stops itself, console XSS fixes",
+   "features": 0,
+   "fixes": 4,
+   "other": 1,
+   "headlines": [
+    "The pipeline no longer writes STOP by itself",
+    "A claimed job is owned by the long-lived session",
+    "[security] **Console pages escape quotes** in every HTML helper and the skills counts (CodeQL alerts 83-107)",
+    "Model health store:"
+   ]
+  },
   "1.124.107": {
    "title": "Health store hardening, watchdog lanes, gate fixes",
    "features": 0,
