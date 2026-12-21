@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.124.108 — The automatic pipeline no longer stops itself, console XSS fixes
+
+- [fix] **The pipeline no longer writes STOP by itself.** `ensure-pipeline.ps1` now recognises its guardian whether the project path uses `C:/` or `C:\`. (T-841)
+- [fix] **A claimed job is owned by the long-lived session.** `relay_claim.py` no longer registers its own short-lived process as lease owner, so the pipeline does not start a second worker on the same job. (T-841)
+- [security] **Console pages escape quotes** in every HTML helper and the skills counts (CodeQL alerts 83-107). (T-842)
+- [fix] **Model health store:** the file lock now works between threads and retries a Windows file replace. (T-840)
+- [fix] **Tests:** the watchdog test builds its own repository (works in a shallow clone); the health tests use a temporary store.
+
 ## v1.124.107 — Health store hardening, watchdog lanes, gate fixes
 
 - [fix] **Two writers can no longer overwrite each other in the model health store.** The keeper, the sweeper, the console and the migration re-read the file under a lock and write only the records they changed, with an atomic replace. (T-840)

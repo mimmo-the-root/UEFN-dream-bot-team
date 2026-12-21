@@ -87,7 +87,7 @@ def claim(lab, pkg, worker="cod", now=None):
         if not name:
             return None, "package %s is not in inbox/ or running/" % pkg
         shutil.move(os.path.join(d["inbox"], name), os.path.join(d["running"], name))
-    lease = rl.claim(lab, name, worker, now=now)
+    lease = rl.claim(lab, name, worker, pid=rl.session_pid(), now=now)   # never this short-lived script
     lease["state"] = "running"
     rl._write_json(rl.lease_path(lab, name), lease)
     stem = os.path.splitext(name)[0]

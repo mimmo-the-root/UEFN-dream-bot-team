@@ -31,7 +31,8 @@ try {
         $guard = $candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
     }
     if (-not $guard -or -not (Test-Path $guard)) { Log "guardian not installed (pipeline_guardian.py not found)"; exit 0 }
-    $here = [regex]::Escape($ProjectDir)
+    # C:/x/Content and C:\x\Content are the same folder: match the path with either slash, any case, no trailing slash.
+    $here = (($ProjectDir.TrimEnd('\','/') -split '[\\/]+') | ForEach-Object { [regex]::Escape($_) }) -join '[\\/]+'
     $guardians = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
         $_.CommandLine -match 'pipeline_guardian\.py' -and $_.CommandLine -match 'supervise' -and $_.CommandLine -match $here
     })

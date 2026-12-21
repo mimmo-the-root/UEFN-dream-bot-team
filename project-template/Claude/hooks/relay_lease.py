@@ -57,6 +57,65 @@ def pid_alive(pid):
     except Exception:
         return False
 
+_SHELLS = ("cmd", "powershell", "pwsh", "bash", "sh", "zsh", "dash", "fish", "conhost", "python", "python3", "pythonw", "py", "env", "timeout", "sudo")
+
+
+def _parent_table():
+    """{pid: (parent pid, lower-case image name without .exe)} for the running processes; {} when it cannot be read."""
+    table = {}
+    try:
+        if os.name == "nt":
+            import ctypes
+            from ctypes import wintypes
+
+            class PE(ctypes.Structure):
+                _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD), ("th32ProcessID", wintypes.DWORD),
+                            ("th32DefaultHeapID", ctypes.c_size_t), ("th32ModuleID", wintypes.DWORD), ("cntThreads", wintypes.DWORD),
+                            ("th32ParentProcessID", wintypes.DWORD), ("pcPriClassBase", ctypes.c_long), ("dwFlags", wintypes.DWORD),
+                            ("szExeFile", ctypes.c_wchar * 260)]
+            k = ctypes.windll.kernel32
+            k.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+            snap = k.CreateToolhelp32Snapshot(2, 0)
+            e = PE()
+            e.dwSize = ctypes.sizeof(PE)
+            ok = k.Process32FirstW(snap, ctypes.byref(e))
+            while ok:
+                table[int(e.th32ProcessID)] = (int(e.th32ParentProcessID), e.szExeFile.lower().rsplit(".", 1)[0])
+                ok = k.Process32NextW(snap, ctypes.byref(e))
+            k.CloseHandle(snap)
+        else:
+            for d in os.listdir("/proc"):
+                if d.isdigit():
+                    try:
+                        raw = open("/proc/%s/stat" % d).read()
+                        name = raw[raw.index("(") + 1:raw.rindex(")")].lower()
+                        table[int(d)] = (int(raw[raw.rindex(")") + 2:].split()[1]), name)
+                    except (OSError, ValueError):
+                        pass
+    except Exception:
+        return {}
+    return table
+
+
+def session_pid(start=None, table=None):
+    """The long-lived process that owns this work: the first ancestor that is not a shell or python helper.
+    relay_claim.py exits a second after it claims, so its own pid must never be the lease owner (the pipeline would think the
+    session died and start another worker on the same job). 0 = unknown: the lease then relies on the cursor grace, not on a pid."""
+    env = os.environ.get("UEFN_OWNER_PID", "")
+    if env.isdigit() and int(env) > 0:
+        return int(env)
+    table = _parent_table() if table is None else table
+    pid = os.getppid() if start is None else start
+    for _ in range(12):
+        row = table.get(pid)
+        if not row:
+            return 0
+        if row[1] not in _SHELLS:
+            return pid
+        pid = row[0]
+    return 0
+
+
 # ---------------------------------------------------------------- 1. cycle lock
 def cycle_lock_path(lab):
     return os.path.join(lab, "logs", "lab-cycle.lock")
