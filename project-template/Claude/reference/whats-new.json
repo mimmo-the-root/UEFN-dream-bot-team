@@ -4,10 +4,13 @@
   "1.124.107": {
    "title": "Health store hardening, watchdog lanes, gate fixes",
    "features": 0,
-   "fixes": 0,
+   "fixes": 4,
    "other": 1,
    "headlines": [
-    "Notes to write"
+    "Two writers can no longer overwrite each other in the model health store",
+    "Paid models are no longer counted as untested",
+    "The tests no longer write into the real health store",
+    "The guard that stops task_status.py in the kit repository now exits with code 2"
    ]
   },
   "1.124.106": {
