@@ -108,6 +108,13 @@ pr = open(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md")).read()
 assert pr.count("watchdog |") == 1 and "3 classifier" in pr, pr
 
 # 6. a real result closes the running package; inbox falls to 0 and no second run starts
+# T-808: a package is closed only when its result AND a commit naming it (T-NNN / pkg-NNN) exist. Give the test its own repo with that
+# commit, so the result does not depend on the history of the checkout (a CI clone is shallow and has no T-300 commit).
+_repo = tempfile.mkdtemp(prefix="wd-repo-")
+_genv = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+subprocess.run(["git", "-C", _repo, "init", "-q"], check=True, capture_output=True, env=_genv)
+subprocess.run(["git", "-C", _repo, "commit", "-q", "--allow-empty", "-m", "T-300: the job"], check=True, capture_output=True, env=_genv)
+os.environ["UEFN_KIT_REPO"] = _repo
 lab = mklab(); m = os.path.join(lab, "marker.txt"); result = os.path.join(lab, "relay", "outbox", "300-a.result.md")
 pkg(lab, "inbox", "300-a.md", "do the job")
 watchdog(lab, m, result)
@@ -118,6 +125,7 @@ watchdog(lab, m)
 assert "closed 300-a" in log(lab), log(lab)
 assert os.path.isfile(os.path.join(lab, "relay", "done", "300-a.md"))
 assert not os.path.exists(os.path.join(lab, "relay", "running", "300-a.md"))
+os.environ.pop("UEFN_KIT_REPO", None)
 assert all("inbox=0" in ln for ln in log(lab).splitlines() if "|" in ln and " | workers (" not in ln), log(lab)   # T-796: worker state lines are not cycle lines
 
 # 7. running empty but own start guard active: reports idle, does not start a second run
