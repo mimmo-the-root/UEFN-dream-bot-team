@@ -16,7 +16,19 @@
     "console.problems.once":"1 time",
     "console.problems.first":"first {t}",
     "console.problems.last":"last {t}",
-    "console.problems.error":"Could not load the problems: {e}"
+    "console.problems.error":"Could not load the problems: {e}",
+    "console.problems.tidy.title":"Last tidy-up",
+    "console.problems.tidy.never":"No tidy-up has run yet. It runs when the kit starts and once a day.",
+    "console.problems.tidy.nothing":"Nothing needed tidying.",
+    "console.problems.tidy.packages":"Finished jobs filed: {n}",
+    "console.problems.tidy.leases":"Expired claims put away: {n}",
+    "console.problems.tidy.locks":"Stuck locks set aside: {n}",
+    "console.problems.tidy.brakes":"Old stop signals set aside: {n}",
+    "console.problems.tidy.requeued":"Interrupted jobs put back in line: {n}",
+    "console.problems.tidy.worktrees":"Leftover work folders removed: {n}",
+    "console.problems.tidy.rows":"Abandoned tasks set back to To do: {n}",
+    "console.problems.tidy.pruned":"Old archived files deleted: {n}",
+    "console.problems.tidy.errors":"Steps that failed: {n}"
   };
   var panel=null,view={page:1};
   function tr(k,v){var s=T[k]||k;if(v)Object.keys(v).forEach(function(n){s=s.split("{"+n+"}").join(v[n]);});return s;}
@@ -24,6 +36,15 @@
   function css(){if(document.getElementById("prbCss"))return;var s=document.createElement("style");s.id="prbCss";
     s.textContent='#prbPanel{max-width:1100px;margin:14px auto;padding:0 14px;color:var(--text,#e8e2ff);font-family:var(--sans,system-ui,sans-serif);box-sizing:border-box}#prbPanel *{box-sizing:border-box}#prbPanel .cc{background:var(--panel,#16123a);border:1px solid var(--line,#2b2468);border-radius:10px;padding:10px 16px;margin:0 0 12px}#prbPanel h2{font-size:15px;margin:2px 0 8px}#prbPanel .counts{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;align-items:center}#prbPanel .chip{border:1px solid var(--line,#2b2468);border-radius:20px;padding:1px 9px;font-size:11.5px;color:var(--dim,#9a90d4)}#prbPanel .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line-soft,#352d7a);font-size:12.5px}#prbPanel .main{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}#prbPanel .age{color:var(--amber,#ffb454);font-family:var(--mono,monospace);font-size:11px}#prbPanel .n{color:var(--amber,#ffb454);font-weight:700}#prbPanel .cd{color:var(--dim,#9a90d4);font-size:11px}#prbPanel .sw:disabled{opacity:.4;cursor:default}#prbPanel .sw{cursor:pointer;border:1px solid var(--line,#2b2468);border-radius:20px;padding:2px 10px;font-size:11px;background:none;color:var(--dim,#9a90d4)}#prbPanel .er{color:var(--red,#ff6b6b);font-size:11px}#prbPanel a.lnk{color:rgb(var(--acc,75,216,255));cursor:pointer;font-size:12px;text-decoration:underline}#prbPanel :focus-visible{outline:2px solid rgb(var(--acc,75,216,255));outline-offset:2px}@media (max-width:520px){#prbPanel{padding:0 6px}#prbPanel .cc{padding:8px 10px}}@media (prefers-reduced-motion:reduce){#prbPanel *{animation:none!important;transition:none!important}}';
     document.head.appendChild(s);}
+  function tidy(s){
+    var h='<div class="cc" data-tidy><h2>'+esc(tr("console.problems.tidy.title"))+'</h2>';
+    if(!s)return h+'<div class="cd">'+esc(tr("console.problems.tidy.never"))+'</div></div>';
+    h+='<div class="counts"><span class="cd">'+esc(s.when)+'</span>';
+    var keys=Object.keys(s.counts||{});
+    if(!keys.length)h+='<span>'+esc(tr("console.problems.tidy.nothing"))+'</span>';
+    keys.forEach(function(k){h+='<span class="chip">'+esc(tr("console.problems.tidy."+k,{n:s.counts[k]}))+'</span>';});
+    return h+'</div></div>';
+  }
   function draw(d,err){
     if(!panel)return;
     var h='<div class="cc"><h2>'+esc(tr("console.problems.title"))+'</h2><div class="cd">'+esc(tr("console.problems.note"))+'</div>';
@@ -42,6 +63,7 @@
       +'<span class="cd">'+esc(tr("console.problems.page",{p:d.page,n:d.pages}))+'</span>'
       +'<button class="sw" data-prb-page="'+(d.page+1)+'"'+(d.page>=d.pages?' disabled':'')+'>'+esc(tr("console.problems.next"))+'</button></div>';
     h+='</div>';
+    h+=tidy(d&&d.self_clean);
     panel.innerHTML=h;
     Array.prototype.forEach.call(panel.querySelectorAll("button[data-prb-page]"),function(b){
       b.onclick=function(){view.page=+b.getAttribute("data-prb-page");load();};});

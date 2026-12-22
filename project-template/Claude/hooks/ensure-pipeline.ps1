@@ -13,7 +13,7 @@ try {
     $lab = Join-Path $ProjectDir "Claude"
     $log = Join-Path $lab "logs\console-start.log"
     function Log([string]$m) { if ($log) { try { Add-Content -LiteralPath $log -Value ("{0} pipeline: {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $m) } catch {} } }
-    # T-848: kit start = self-clean (archives stale leases, packages, brakes and locks; never deletes, never touches the
+    # T-848: kit start = self-clean (archives stale leases, packages, brakes and locks; deletes only its own old archives (T-862), never touches the
     # owner's STOP). Runs even when the pipeline is off. A test can point KIT_CLEANUP elsewhere.
     try {
         $clean = @($env:KIT_CLEANUP, (Join-Path $lab "tools\cleanup.py"), (Join-Path $env:USERPROFILE ".claude\kit-template\tools\cleanup.py"),

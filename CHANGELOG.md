@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- [feature] **The console shows the last tidy-up, and old archives expire.** The Problems page says what the self-clean did. A new setting (30 days, 0 keeps forever) says how long the files it archived are kept; after that only those files are deleted, never yours. (T-862, T-848)
 - [feature] **A paid pipeline worker decides package by package whether sub-agents would finish it sooner.** Free and OpenCode sessions never start them. (T-860)
 
 ## v1.124.123 — The Problems page cleans itself

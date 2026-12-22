@@ -192,7 +192,7 @@ After days or weeks away, old leftovers must not block the pipeline. At every ki
 - a task left **In progress** with nobody working on it goes back to **To do**;
 - an `after:` pointing at a finished task counts as met.
 
-Nothing of yours is deleted: moved files are in `Claude/relay/archive/self-clean/`, and `Claude/logs/self-clean.log` says what happened. Your own `STOP` files are never touched. To see what it would do without changing anything: `python tools/cleanup.py --self-clean --lab <lab>`.
+Nothing of yours is deleted. Moved files stay in `Claude/relay/archive/self-clean/` for 30 days (setting `pipeline.archive_retention_days`, 0 keeps them forever), then only the files the tidy-up put there are deleted. The Problems page shows what the last tidy-up did. `Claude/logs/self-clean.log` says what happened. Your own `STOP` files are never touched. To see what it would do without changing anything: `python tools/cleanup.py --self-clean --lab <lab>`.
 
 The pipeline also no longer ends by itself: an error in one cycle is reported and the next cycle runs, and after a kit update it starts its new version on its own.
 

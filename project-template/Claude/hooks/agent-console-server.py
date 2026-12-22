@@ -147,6 +147,20 @@ def _inject_problems_panel(body):
     return _PANEL_RE.sub(lambda _m: block, body, count=1)
 
 
+def _last_self_clean(lab):
+    """T-862: the last line of logs/self-clean.log as {when, counts (non-zero only)}; None when it never ran."""
+    try:
+        with open(os.path.join(lab, "logs", "self-clean.log"), "rb") as f:
+            f.seek(max(0, f.seek(0, 2) - 65536))
+            lines = f.read().decode("utf-8", "replace").strip().splitlines()
+        when, summary = lines[-1].split(" | ")[:2]
+    except (OSError, IndexError, ValueError):
+        return None
+    if not summary.startswith("self-clean:"):
+        return None
+    return {"when": when, "counts": {k: int(n) for n, k in re.findall(r"(\d+) (\w+)", summary) if int(n)}}
+
+
 def _problems_groups(days=None, page=1, page_size=20):
     """T-791/T-852: the Problems panel view. Open lines of the last `days` days folded into groups (equal after removing
     times, pids and numbers), most events first, ONE page of them plus the totals. A line the tool already solved is not
@@ -169,6 +183,7 @@ def _problems_groups(days=None, page=1, page_size=20):
     g["rows"] = len(g["groups"])
     g["groups"], g["page"], g["pages"] = ps.paginate(g["groups"], page, page_size)
     g["days"] = days
+    g["self_clean"] = _last_self_clean(lab)
     g["open"] = sum(1 for it in items if it.get("status") == "open")
     g["closed"] = sum(1 for it in items if it.get("status") == "closed")
     return g

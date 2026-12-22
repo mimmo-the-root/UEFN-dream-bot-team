@@ -2,7 +2,7 @@
 """Safe cleanup after integration: merged package branches, their worktrees and old temp folders.
 
 Usage: python tools/cleanup.py --repo REPO --target release/x [--lab LAB] [--tmp-hours 24] [--apply] [--json]
-       python tools/cleanup.py --self-clean --lab LAB/Claude [--repo REPO] [--apply] [--json]   (T-848: archives, never deletes)
+       python tools/cleanup.py --self-clean --lab LAB/Claude [--repo REPO] [--apply] [--json]   (T-848: archives; T-862: old archives expire)
 
 Without --apply it only reports. With --apply it removes, and only these:
   - a worktree under REPO/.par whose branch is already contained in the target (or that has no branch), has no local change
@@ -173,6 +173,8 @@ def run(repo, target, apply, tmp_hours, now=None, lab=None, branches=True):
 EVERY_HOURS = 24
 LIVE_PID_HOURS = 24      # a pid can be reused after a restart: a live pid with a cursor this old is not a worker
 ROW_FRESH_S = 3600       # a row somebody set In progress within the hour is being worked on
+ARCHIVE_DAYS = 30        # T-862: default of pipeline.archive_retention_days (0 = keep forever)
+MANIFEST = "manifest.json"
 LOCK_DIRS = ("", "docs", "logs", "relay")
 VERSION_RE = re.compile(r"(?<![\d.])v?(\d+\.\d+\.\d+)(?![\d.])")
 
@@ -363,13 +365,89 @@ def _reset_rows(rl, lab, apply, now, res):
             change(tid, cell)
 
 
+def _archive_days(lab):
+    """Days an archived file is kept; 0 (keep) when the settings cannot be read for sure."""
+    try:
+        import kit_config   # the copy next to relay_lease: _relay_lease put its folder first on sys.path
+        cfg, note = kit_config.load(os.path.dirname(lab))
+        if note and ("broken" in note or "not a JSON" in note):
+            return 0
+        days = cfg.get("pipeline", {}).get("archive_retention_days", ARCHIVE_DAYS)
+    except Exception:
+        return 0
+    return days if type(days) is int and 0 <= days <= 3650 else ARCHIVE_DAYS
+
+
+def _read_manifest(folder):
+    try:
+        with open(os.path.join(folder, MANIFEST), encoding="utf-8") as f:
+            names = json.load(f)["files"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    return [n for n in names if isinstance(n, str)] if isinstance(names, list) else []
+
+
+def _write_manifest(arch):
+    """List what this run put in its own stamp folder: retention deletes these files and no others."""
+    names = set(_read_manifest(arch))
+    for folder, _dirs, files in os.walk(arch):
+        for n in files:
+            rel = os.path.relpath(os.path.join(folder, n), arch).replace(os.sep, "/")
+            if rel != MANIFEST:
+                names.add(rel)
+    if names:
+        with open(os.path.join(arch, MANIFEST), "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"files": sorted(names)}, f)
+
+
+def _prune_archive(lab, apply, now, res):
+    """T-862: delete archived files older than the retention setting. Only files a run listed in its manifest; a folder
+    with no manifest, a link, or a file somebody added by hand is left alone."""
+    days = _archive_days(lab)
+    root = os.path.join(lab, "relay", "archive", "self-clean")
+    if days <= 0 or not os.path.isdir(root):
+        return
+    real_root = os.path.realpath(root)
+    for stamp in sorted(os.listdir(root)):
+        try:
+            born = time.mktime(time.strptime(stamp, "%Y%m%d-%H%M%S"))
+        except (ValueError, OverflowError):
+            continue
+        folder = os.path.join(root, stamp)
+        real = os.path.normcase(os.path.realpath(folder))
+        if now - born < days * 86400 or real != os.path.normcase(os.path.join(real_root, stamp)):
+            continue
+        names, left = _read_manifest(folder), 0
+        for rel in names:
+            path = os.path.join(folder, *rel.split("/"))
+            if not os.path.normcase(os.path.realpath(path)).startswith(real + os.sep) or not os.path.isfile(path):
+                continue
+            if apply:
+                try:
+                    os.remove(path)
+                except OSError:
+                    left += 1
+                    continue
+            res["pruned"].append("%s/%s" % (stamp, rel))
+        if apply and names and not left:
+            try:
+                os.remove(os.path.join(folder, MANIFEST))
+            except OSError:
+                continue
+            for sub, _dirs, _files in os.walk(folder, topdown=False):
+                try:
+                    os.rmdir(sub)   # only ever removes an empty folder
+                except OSError:
+                    pass
+
+
 def self_clean(lab, repo=None, apply=False, now=None):
-    """Archive what a long pause leaves behind. lab = <project>/Claude. Nothing is deleted: files move to
-    relay/archive/self-clean/<stamp>/. relay/STOP, Claude/STOP and manual locks are never touched."""
+    """Archive what a long pause leaves behind. lab = <project>/Claude. Files move to
+    relay/archive/self-clean/<stamp>/ and are deleted only after pipeline.archive_retention_days (T-862). relay/STOP, Claude/STOP and manual locks are never touched."""
     now = time.time() if now is None else now
     rl = _relay_lease()
     lab = os.path.abspath(lab)
-    res = {"packages": [], "leases": [], "locks": [], "brakes": [], "requeued": [], "worktrees": [], "rows": [], "errors": []}
+    res = {"packages": [], "leases": [], "locks": [], "brakes": [], "requeued": [], "worktrees": [], "rows": [], "pruned": [], "errors": []}
     if not os.path.isdir(lab):
         return res
     arch = os.path.join(lab, "relay", "archive", "self-clean", time.strftime("%Y%m%d-%H%M%S", time.localtime(now)))
@@ -389,7 +467,9 @@ def self_clean(lab, repo=None, apply=False, now=None):
                        ("requeue", requeue),
                        ("brakes", lambda: _clean_brakes(lab, repo, arch, apply, res)),
                        ("worktrees", worktree_step),
-                       ("rows", lambda: _reset_rows(rl, lab, apply, now, res))):
+                       ("rows", lambda: _reset_rows(rl, lab, apply, now, res)),
+                       ("manifest", lambda: apply and os.path.isdir(arch) and _write_manifest(arch)),
+                       ("pruned", lambda: _prune_archive(lab, apply, now, res))):
         try:
             step()
         except Exception as e:   # one broken step must not stop the others, or the pipeline

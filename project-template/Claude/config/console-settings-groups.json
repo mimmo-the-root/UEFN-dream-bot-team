@@ -55,6 +55,10 @@
    "group": "pipeline",
    "main": true
   },
+  "pipeline.archive_retention_days": {
+   "group": "pipeline",
+   "main": false
+  },
   "pipeline.interval_min": {
    "group": "pipeline",
    "main": false

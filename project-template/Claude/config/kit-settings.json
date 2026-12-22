@@ -61,9 +61,10 @@
     "script": ""
   },
   "pipeline": {
-    "description": "Pipeline guardian. enabled = true keeps the relay pipeline running. interval_min = minutes between cycles (1-60, default 5). components = ordered list of step names (or {name, cmd} command objects); dc_auto and brain_hot_update are skipped when absent. component_examples holds disabled command examples: enable one by copying it into components only when the owner wants it to run.",
+    "description": "Pipeline guardian. enabled = true keeps the relay pipeline running. interval_min = minutes between cycles (1-60, default 5). archive_retention_days = days the files the self-clean itself archived are kept, then deleted (0 = keep forever, default 30). components = ordered list of step names (or {name, cmd} command objects); dc_auto and brain_hot_update are skipped when absent. component_examples holds disabled command examples: enable one by copying it into components only when the owner wants it to run.",
     "enabled": true,
     "interval_min": 5,
+    "archive_retention_days": 30,
     "worker": "auto",
     "worker_description": "Which program the pipeline starts for a package. auto (default) uses what is installed: Claude Code headless (claude -p, same router and free models as the interactive Cod) and OpenCode when present; a package goes to the worker named in its worker: header line. cod or opencode forces one worker. A missing worker is reported once per worker and holds only its own packages. Optional pipeline.max_parallel (default 5) caps how many Cod packages run at once.",
     "components": ["orchestrate", "watchdog", "pm_routine", "dc_auto", "brain_hot_update"],
