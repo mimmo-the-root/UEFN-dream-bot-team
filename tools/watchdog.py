@@ -1110,6 +1110,13 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
                     part = "held %s%s: %s" % (started_name, until, held_reason)
                     action = (action + "; " if action else "") + part
                     hold_start = True
+            if go and not hold_start and relay_lease and hasattr(relay_lease, "busy_runs"):   # T-856: growing pause, same package
+                tries, last_at = relay_lease.busy_runs(lab, started_name)
+                until = last_at + relay_lease.busy_wait_s(tries)
+                if tries and now < until:
+                    go, hold_start = False, True
+                    part = "held %s until %s: free models busy (%d tries), same package again after the pause" % (started_name, now_str(until), tries)
+                    action = (action + "; " if action else "") + part
             if go and not hold_start:
                 try:
                     pkg_path = claim_package(lab, name)

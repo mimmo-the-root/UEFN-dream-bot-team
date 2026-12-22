@@ -63,7 +63,7 @@ try:  # router v2 error classes and backoff (T-033): optional, a router without 
 except Exception:
     router_errors = None
 
-VERSION = "1.124.57"
+VERSION = "1.124.109"
 TRACE = threading.local()  # T-033: attempts made for the request being served by this thread (router_v2 trace header)
 PORT = int(os.environ.get("DREAM_ROUTER_PORT", "8787"))
 HOME = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
@@ -166,7 +166,7 @@ def free_chain(chain, provs=None):
 MODES = ("auto", "plan", "free", "safe", "paid")  # paid (T-059) = stays in the path, forwards ONLY to the paid plan with the session login, never free models;
 # auto = my plan, then free models at the limit (same session); plan = plan only; free = free only;
 # safe (T-083) = the work goes to free models, only the auto-mode safety check goes to the plan (while it has credit), else a local verdict
-DEFAULT_SETTINGS = {"enabled": True, "mode": "auto", "safety_check": "short", "spread": True, "pinning": True, "explore": 0.05, "free_accept_edits": False, "trim_history": True, "safety_samples": False, "classifier_log": False, "bandit": False, "shadow_sampling": False, "shadow_rate": 0.10, "shadow_daily_cap": 20, "router_v2": False, "scan_dir": "", "race_oracle": False, "race_oracle_models": 2, "race_oracle_timeout": 45,
+DEFAULT_SETTINGS = {"enabled": True, "mode": "auto", "safety_check": "short", "spread": True, "pinning": True, "pin_strict": False, "explore": 0.05, "free_accept_edits": False, "trim_history": True, "safety_samples": False, "classifier_log": False, "bandit": False, "shadow_sampling": False, "shadow_rate": 0.10, "shadow_daily_cap": 20, "router_v2": False, "scan_dir": "", "race_oracle": False, "race_oracle_models": 2, "race_oracle_timeout": 45,
                     "chain": ["gemini", "zai", "nvidia", "openrouter", "kilo", "llm7", "groq", "ollama", "cohere", "airforce", "orcarouter", "cloudflare"]}
 LOCK = threading.Lock()
 STATE = {"cooldown": {}, "breaker": {}, "lockout": {}, "models": {}, "bad": {}, "checked": {}, "sigs": {}, "last": None, "started": time.time(), "pinned": {}}  # pinned[package_key] = (provider, model)
@@ -897,6 +897,39 @@ def wire_names(req):
     return to_w, from_w
 
 
+# T-856: the most output tokens a model accepts. Some are far below their provider's cap; the rest is learned from the refusal.
+OUTPUT_LIMITS = {"command-r-08-2024": 4096, "command-r-plus-08-2024": 4096}
+OUTPUT_LIMIT_RX = re.compile(r"(?:max[ _`]{0,2}(?:completion[ _]?|output[ _]?)?tokens|maximum output length)[^\d]{0,80}?"
+                             r"(?:less than or equal to|<=|at most|cannot exceed|must not exceed)\D{0,4}(\d{3,7})", re.I)
+
+
+def output_limit(model):
+    learned = STATE.get("max_out")
+    if learned is None:
+        learned = STATE["max_out"] = dict(_read_json("max-out.json", {}) or {})
+    return int(learned.get(model) or OUTPUT_LIMITS.get(model) or 10 ** 9)
+
+
+def _send(url, key, body, timeout):
+    """One chat call. A refusal that names the model's output limit is remembered and the call is sent again, clamped."""
+    for attempt in (0, 1):
+        try:
+            resp = _http(url, key, body, timeout=timeout)
+            if resp.get("error"):
+                e = resp["error"]
+                raise ProviderError(classify(int(e.get("code") or 400) if str(e.get("code", "")).isdigit() else 400, json.dumps(e)), 400, redact(json.dumps(e))[:300])
+            return resp
+        except ProviderError as e:
+            found = OUTPUT_LIMIT_RX.search(e.detail or "")
+            if attempt or not found or int(found.group(1)) >= body.get("max_tokens", 0):
+                raise
+            cap = int(found.group(1))
+            output_limit(body["model"])   # loads the file once
+            STATE["max_out"][body["model"]] = cap
+            _write_json("max-out.json", STATE["max_out"])
+            body = dict(body, max_tokens=cap)
+
+
 def to_openai(req, model, prov):
     msgs = []
     to_w, _ = wire_names(req)
@@ -952,7 +985,7 @@ def to_openai(req, model, prov):
                     after.append({"role": "user", "content": parts})
             msgs.extend(after)
     out = {"model": model, "messages": msgs,
-           "max_tokens": min(int(req.get("max_tokens") or 4096), int(prov.get("max_tokens", 8192)))}
+           "max_tokens": min(int(req.get("max_tokens") or 4096), int(prov.get("max_tokens", 8192)), output_limit(model))}
     if req.get("temperature") is not None:
         out["temperature"] = req["temperature"]
     if req.get("stop_sequences"):
@@ -1233,7 +1266,7 @@ def route_patiently(req, sleep=time.sleep, clock=time.time, hold=None):
     try:
         return route(req)
     except ProviderError as e:
-        if e.kind != "all_failed" or pinned(req) or not settings().get("patience", True) or hold <= 0:
+        if e.kind != "all_failed" or (pinned(req) and settings().get("pin_strict")) or not settings().get("patience", True) or hold <= 0:
             raise
         first = e
     end = clock() + hold
@@ -1384,9 +1417,13 @@ def perf(k):
     return STATE.setdefault("perf", {}).get(k) or {}
 
 
+RECENT_TRIES = 10   # T-856: a model is judged on its last answers, not on its whole life
+
+
 def note_perf(k, ok, ms=None):
     """What each model did: answers, failures and its usual answer time (moving average). Kept in perf.json."""
     p = STATE.setdefault("perf", {}).setdefault(k, {"ok": 0, "fail": 0, "ms": None})
+    p["recent"] = (p.get("recent") or [])[1 - RECENT_TRIES:] + [1 if ok else 0]
     if ok:
         p["ok"] += 1
         p["ms"] = ms if p.get("ms") is None else round(0.7 * p["ms"] + 0.3 * ms)
@@ -1398,19 +1435,21 @@ def note_perf(k, ok, ms=None):
 
 
 def by_speed(name, models):
-    """Order: models that answered before, fastest first; then the ones never tried (in the order of preference);
-    last the ones that mostly failed. So the router learns which free models are quick and good."""
+    """Order: models that answered lately (best success rate, then the ones seen calling a tool, then the fastest); then
+    the ones never tried (in the order of preference); last the ones that mostly failed."""
     def key(i):
         m = models[i]
         p = perf(name + "/" + m)
-        ok, fail = p.get("ok", 0), p.get("fail", 0)
+        recent = p.get("recent")
+        ok, fail = (sum(recent), len(recent) - sum(recent)) if recent else (p.get("ok", 0), p.get("fail", 0))
         if ok and fail <= ok:
-            return (0, p.get("ms") or 10 ** 9, i)
+            # two answers in three or better = reliable; inside a group: proven with tools, then the fastest
+            return (0, 0 if 3 * ok >= 2 * (ok + fail) else 1, 0 if p.get("tools") else 1, p.get("ms") or 10 ** 9, i)
         if not ok and not fail:
-            return (1, 0, i)
+            return (1, 0, 0, 0, i)
         if time.time() - p.get("at", 0) > 24 * 3600:   # old bad results: one new chance, the free quotas change
-            return (1, 1, i)
-        return (2, -ok, i)
+            return (1, 1, 0, 0, i)
+        return (2, -ok, 0, 0, i)
     return [models[i] for i in sorted(range(len(models)), key=key)]
 
 
@@ -1991,7 +2030,7 @@ def route(req):
     if s.get("trim_history", True):  # once per request, before any provider (the plan path never reaches here)
         req = trim_history(req)
     chain = list(s.get("chain") or DEFAULT_SETTINGS["chain"])
-    pin = pinned(req)
+    pin, pref = pinned(req), None
     free_only = s.get("mode") in ("free", "safe") or not budget_allows_plan()   # T-238: free mode = ONLY free models, never a paid provider
     if free_only:
         # KEEPER-7: the paid names count even when the provider is not in the router table (a pin of claude-plan or anthropic must be refused, never routed on)
@@ -2003,20 +2042,23 @@ def route(req):
         for n in [n for n in chain if n in paid_names]:
             errors.append("%s: paid provider skipped (free mode)" % n)
         chain = free_chain([n for n in chain if n not in paid_names], provs)
-    if pin:
+    if pin and s.get("pin_strict"):   # the owner pinned on purpose: that model and nothing else
         chain = [pin[0]]
+    elif pin:   # T-856: a pin is a preference (first in line), never the only choice; its fallbacks are free ones only
+        pref, pin = pin, None
+        chain = free_chain([n for n in chain if n not in PAID_PROVIDER_NAMES and not (provs.get(n) or {}).get("paid")], provs)
 
     # Package/session pinning (T-023): with spread on, pin model per package/session
     package_key = None
     pinned_model = None
-    if s.get("spread", True) and s.get("pinning", True) and not pin:  # T-080: "pinning": false = the old behaviour
+    if s.get("spread", True) and s.get("pinning", True) and not pin and not pref:  # T-080: "pinning": false = the old behaviour
         package_key = _get_package_key(req, {})
         if package_key:
             pinned_model = _get_pinned_model(package_key)
             if pinned_model and free_only and pinned_model[0] in paid_names:
                 pinned_model = None   # T-238: a pin made on a paid provider never leaks into free mode
             if pinned_model:
-                chain = [pinned_model[0]]
+                pref = pinned_model
                 req["_pinned_model"] = pinned_model
     if not pinned_model:
         last = STATE.get("last_ok")
@@ -2037,12 +2079,14 @@ def route(req):
         elif last in chain and available(last):  # the provider that answered last goes first: no minutes lost on the ones that keep failing
             chain.remove(last)
             chain.insert(0, last)
+    if pref:
+        chain = [pref[0]] + [n for n in chain if n != pref[0]]
     v2 = bool(router_errors and s.get("router_v2"))
     if v2 and not pin:  # T-033: providers inside their backoff / retry-after window leave the chain for now
         rest = router_errors.chain_after(chain, STATE.setdefault("v2skip", {}))
         errors.extend("%s: resting" % n for n in chain if n not in rest and n in provs and provider_key(provs[n], ks) is not None)
         chain = rest
-    raced = _race_oracle_route(req, chain, provs, ks, s, errors, pin, package_key, pinned_model)
+    raced = _race_oracle_route(req, chain, provs, ks, s, errors, pin or pref, package_key, pinned_model)
     if raced:
         return raced
     for name in chain:
@@ -2057,11 +2101,7 @@ def route(req):
         if prov.get("max_input_tokens") and need > int(prov["max_input_tokens"]):
             errors.append("%s: request of about %d tokens is over its free limit of %s" % (name, need, prov["max_input_tokens"]))
             continue
-        # Package/session pinning (T-023): use pinned model if available for this package
-        if package_key and pinned_model and name == pinned_model[0]:
-            # We're using the pinned provider, use the pinned model
-            models = [pinned_model[1]]
-        elif pin:
+        if pin:
             models = [pin[1]]
         else:
             # several free models of this provider in turn (1.124.41): on gateways a rate limit belongs to one model, and the
@@ -2090,6 +2130,12 @@ def route(req):
                     models = bandit_routing.rank(bandit_routing.load(), _package_type(req), models)
                 except Exception:
                     pass
+            if req.get("tools"):   # T-856: a model that refused tools goes after the others
+                models = sorted(models, key=lambda m: bool(perf(name + "/" + m).get("no_tools")))
+            if pref and name == pref[0]:   # the preferred model first, the provider's others behind it
+                k = name + "/" + pref[1]
+                if max(STATE["lockout"].get(k, 0), STATE.get("mcool", {}).get(k, 0)) < time.time():
+                    models = [pref[1]] + [m for m in models if m != pref[1]]
             models = models[:MODEL_TRIES if (name in PER_MODEL_LIMITS or safety) else 1]
         if safety and not pin:   # T-714: only models that can answer a safety check; the same request goes on to the next suitable free model
             skipped = [m for m in models if safety_blocked(name + "/" + m)]
@@ -2114,15 +2160,12 @@ def route(req):
                   act[ak] = act.get(ak, 0) + 1
               TRACE.attempts = getattr(TRACE, "attempts", 0) + 1
               try:
-                  resp = _http(b + "/chat/completions", t, to_openai(req, model, prov), timeout=int(prov.get("timeout", 120)))
+                  resp = _send(b + "/chat/completions", t, to_openai(req, model, prov), int(prov.get("timeout", 120)))
               finally:
                   with LOCK:
                       STATE["active"][ak] -= 1
                       if STATE["active"][ak] <= 0:
                           STATE["active"].pop(ak, None)
-              if resp.get("error"):
-                  e = resp["error"]
-                  raise ProviderError(classify(int(e.get("code") or 400) if str(e.get("code", "")).isdigit() else 400, json.dumps(e)), 400, redact(json.dumps(e))[:300])
               STATE["breaker"][name] = {"fails": 0}
               STATE.get("v2skip", {}).pop(name, None)
               STATE["bad"].pop(name, None)
@@ -2131,6 +2174,8 @@ def route(req):
               STATE.setdefault("timeouts", {}).pop(name + "/" + model, None)
               note_perf(name + "/" + model, True, int((time.time() - t0) * 1000))
               out = to_anthropic(resp, req, "%s/%s" % (name, model))
+              if out.get("stop_reason") == "tool_use":
+                  STATE["perf"][name + "/" + model]["tools"] = True
               if safety:
                   classifier_log(s.get("mode"), "%s/%s" % (name, model), 200, "<block>" in _text_of(out.get("content")).lower())
               record_usage(name, model, out["usage"]["input_tokens"], out["usage"]["output_tokens"],
@@ -2141,7 +2186,7 @@ def route(req):
                   _bandit_note(req, model, True, out["usage"]["input_tokens"] + out["usage"]["output_tokens"])
               # T-023: pin the model that answered for this package, so the next call of the
               # same package uses it again; the pin ends with the package
-              if package_key and not pinned_model:
+              if package_key and pinned_model != (name, model):
                   _pin_model_for_package(package_key, name, model)
               return out, "%s/%s" % (name, model), errors
           except ProviderError as e:
@@ -2159,6 +2204,8 @@ def route(req):
               log_error(name, model, e, req)
               record_usage(name, model, 0, 0, ok=False)
               note_perf(name + "/" + model, False)
+              if req.get("tools") and re.search(r"(tool|function)[ _a-z]{0,30}(not supported|unsupported)|does not support (tools|function)", e.detail or "", re.I):
+                  STATE["perf"][name + "/" + model]["no_tools"] = True
               if s.get("bandit") and bandit_routing:
                   _bandit_note(req, model, False, 0)
               if e.kind == "limit" and name in PER_MODEL_LIMITS and not pin:

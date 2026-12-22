@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.124.109 — Free routing keeps going while a free model can answer
+
+- [fix] **A pinned model is now a preference.** If it is paused or fails, the next free model answers; the fallbacks of a pin are never paid. Set `"pin_strict": true` in `routing.json` to use only the pinned model. (T-856)
+- [fix] **A model with a small output limit is no longer refused for good.** The router reads the limit from the refusal, sends the request again within it and remembers it. (T-856)
+- [fix] **The pipeline guardian no longer exits on a stall.** While jobs are queued it keeps cycling, with a pause that grows up to 20 minutes. (T-856)
+- [fix] **A job that stopped because every free model was busy is retried** after 2, 4, 8 ... up to 30 minutes, and does not count as one of its three attempts. (T-856)
+- [other] **Better model order:** recent answers count more than old ones, and a model seen using tools goes before one that was not.
+
 ## v1.124.108 — The automatic pipeline no longer stops itself, console XSS fixes
 
 - [fix] **The pipeline no longer writes STOP by itself.** `ensure-pipeline.ps1` now recognises its guardian whether the project path uses `C:/` or `C:\`. (T-841)

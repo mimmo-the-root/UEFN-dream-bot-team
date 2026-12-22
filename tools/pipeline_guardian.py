@@ -17,8 +17,9 @@ and a second supervisor exits at once; a stale lock is never reclaimed. Built-in
 at an absolute .py outside the project or the kit are ignored in favour of the kit tool, and a missing script is
 reported as one clear skipped line instead of a failing rc=2 cycle.
 A stalled package (in running for more than 60 minutes, the same failure twice with nothing changed, or a flat
-progress metric for three cycles) is moved back to inbox with a stall_note line; the guardian stops with status
-"stalled" and reports the reason instead of staying silent.
+progress metric for three cycles) is moved back to inbox with a stall_note line; the heartbeat says "stalled" with
+the reason and the guardian keeps cycling, waiting longer after each stall with no progress (at most 20 minutes).
+It never exits because of a stall: only STOP, pipeline.enabled false or a newer file end it.
 Logs: LAB/logs/pipeline-guardian.log and LAB/logs/pipeline-guardian.json (heartbeat).
 Stdlib only. No live LLM, no MCP, no pushes.
 """
@@ -33,7 +34,7 @@ import subprocess
 import sys
 import time
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS_DIR = os.path.join(ROOT, "tools")
 HOOKS_DIR = os.path.join(ROOT, "project-template", "Claude", "hooks")
@@ -52,6 +53,7 @@ REPEAT_CYCLES = 2
 FLAT_CYCLES = 3
 STALL_STATE_FILE = "pipeline-guardian-stalls.json"
 STALL_NOTE = "stall_note"
+STALL_PAUSE_MAX_S = 1200   # below HUNG_WARN_S: a waiting guardian must not look hung
 
 
 def lab_dir(lab=None):
@@ -724,7 +726,7 @@ def status_text(lab):
             if pid_alive(lock.get("pid")):
                 lines.append("A guardian holds the single-process lock (pid %s); this one will not start cycles." % lock["pid"])
         if hb.get("status") == "stalled":
-            lines.append("Pipeline guardian stopped on a stall: %s" % str(hb.get("stall") or hb.get("reason") or "see the log")[:200])
+            lines.append("Pipeline guardian saw a stall and keeps retrying: %s" % str(hb.get("stall") or hb.get("reason") or "see the log")[:200])
         lines.append("Interval: %d minute(s)." % interval)
         lines.append("Log: %s" % log_path(lab))
     return "\n".join(lines)
@@ -767,6 +769,12 @@ def once(lab):
     return 0
 
 
+def stall_pause(interval_min, stalls):
+    """Seconds to wait after a cycle: the interval, doubled for each stall in a row without progress, capped."""
+    base = interval_min * 60
+    return max(base, min(base * 2 ** min(stalls, 8), STALL_PAUSE_MAX_S))
+
+
 def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, clock=time.time):
     lab = lab_dir(lab)
     if not os.path.isdir(lab):   # T-795: never create a lab folder from a wrong path; say it on stderr and exit
@@ -779,6 +787,7 @@ def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, cl
         append_log(lab, "guardian already running (lock pid %s), exiting" % read_lock(lab).get("pid"))
         return "locked"
     cycle = 0
+    stalls, stalled_progress = 0, None
     try:
         append_log(lab, "guardian v%s on (pid %d, lab %s)" % (VERSION, os.getpid(), lab))
         reclaim_orphans_now(lab, "guardian start")   # also the SessionStart path: ensure-pipeline.ps1 starts this supervisor
@@ -820,16 +829,23 @@ def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, cl
                          "status": "idle", "steps": results, "component_last": last}
             if stall:
                 heartbeat.update({"status": "stalled", "stall": stall["reason"], "requeued": stall["requeued"]})
-            write_heartbeat(lab, heartbeat)
+            progress = progress_fingerprint(lab)
             if stall:
-                return "stalled"
+                stalls = stalls + 1 if progress == stalled_progress else 1
+                stalled_progress = progress
+            elif progress != stalled_progress:
+                stalls = 0
+            write_heartbeat(lab, heartbeat)
             found = disk_version()
             if newer_version(found):
                 append_log(lab, "hot update: file has %s, running %s: exiting for ensure-pipeline" % (found, VERSION))
                 write_heartbeat(lab, {"pid": os.getpid(), "cycle": cycle, "status": "hot-update", "steps": results})
                 return "hot-update"
             if max_cycles is None or cycle < max_cycles:
-                sleep(interval * 60)
+                pause = stall_pause(interval, stalls)
+                if pause > interval * 60:
+                    append_log(lab, "cycle %d | stalled: next try in %d s" % (cycle, pause))
+                sleep(pause)
         return "rounds"
     finally:
         release_lock(lab)

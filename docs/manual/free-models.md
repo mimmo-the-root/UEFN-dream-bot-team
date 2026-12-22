@@ -73,6 +73,8 @@ What it will never do: call a paid provider or a model that is not free (`is_fre
 ## How the router saves tokens and keeps Cod working
 
 - **When every free model is busy at once** (all quotas used for a while), the router does not give up: it keeps the request and tries every provider again every 3 minutes (sooner when one's pause ends). If Claude Code gives up anyway after its own retries, a hook types a short "continue" into the session every 3 minutes until a model answers: Cod never stops to wait for you.
+- **A pinned model is only the first choice.** A job pinned to one model (`--model dream:provider/model`) moves to the next free model when that one is paused or failing, and never to a paid one. To use the pinned model and nothing else, set `"pin_strict": true` in `routing.json`.
+- **A job stopped by busy models is retried.** The pipeline waits 2, 4, 8 ... up to 30 minutes and starts the same job again; those tries are not counted against it.
 - When a provider is at its limit, slow or refuses a request, the router moves to the next one by itself. A model that is not free for your account is set aside for 6 hours, even across restarts.
 - **Plan, then free (PAID)** sends your plan's login through a program on your PC. Claude's plan terms limit the use of its credentials outside Anthropic's apps: the choice is yours.
 - Tool outputs going to a free model are shrunk the same way every time: colours and repeated lines out, very long outputs kept as their beginning and end with a note. Requests on your plan are passed through untouched, so Claude's prompt cache keeps working.

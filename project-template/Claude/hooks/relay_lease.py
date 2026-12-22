@@ -528,6 +528,41 @@ def unmet_after(lab, name):
     return unmet_after_ids(after, done)
 
 
+BUSY_RX = re.compile(r"^API Error: 529 .*(All free providers failed or are paused|Every free model was busy)", re.M)
+RUN_HEAD_RX = re.compile(r"^--- (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) (\S+) .*---\s*$", re.M)
+
+
+def busy_runs(lab, base):
+    """T-856: (how many of the package's latest runs in a row ended because no free model could answer, start of the last one).
+    Read from logs/cod-run.log; a run that is still going, or that failed for any other reason, ends the count."""
+    try:
+        with open(os.path.join(lab, "logs", "cod-run.log"), "rb") as f:
+            f.seek(0, os.SEEK_END)
+            f.seek(max(0, f.tell() - 200000))
+            text = f.read().decode("utf-8", "replace").replace("\r\n", "\n")
+    except OSError:
+        return 0, 0.0
+    heads = list(RUN_HEAD_RX.finditer(text))
+    count, last = 0, 0.0
+    for i in range(len(heads) - 1, -1, -1):
+        if heads[i].group(2) != base:
+            continue
+        if not BUSY_RX.search(text, heads[i].end(), heads[i + 1].start() if i + 1 < len(heads) else len(text)):
+            break
+        count += 1
+        if not last:
+            try:
+                last = time.mktime(time.strptime(heads[i].group(1), "%Y-%m-%d %H:%M:%S"))
+            except (ValueError, OverflowError):
+                pass
+    return count, last
+
+
+def busy_wait_s(count):
+    """Growing pause before the next try: 2, 4, 8 ... minutes, at most 30."""
+    return min(120 * 2 ** min(max(count - 1, 0), 8), 1800) if count else 0
+
+
 def _requeue(lab, name, lease, now, why, count_attempt=True):
     """Running -> inbox, or -> abandoned/ on the third attempt. Returns a log fragment.
     count_attempt=False: the owner died, the package did not fail: never abandoned, and the next claim keeps the same attempt number.
@@ -540,6 +575,8 @@ def _requeue(lab, name, lease, now, why, count_attempt=True):
     if fin == "held":
         return hold_package(lab, name, now)
     attempt = int((lease or {}).get("attempt", 1) or 1)
+    if count_attempt and busy_runs(lab, base)[0]:   # T-856: busy free models are not the package's failure
+        count_attempt = False
     if count_attempt and attempt >= MAX_ATTEMPTS:
         # C3: every move of a running/ package happens here, in _requeue().
         os.makedirs(os.path.join(relay, "abandoned"), exist_ok=True)

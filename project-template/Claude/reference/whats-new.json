@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.109": {
+   "title": "Free routing keeps going while a free model can answer",
+   "features": 0,
+   "fixes": 4,
+   "other": 1,
+   "headlines": [
+    "A pinned model is now a preference",
+    "A model with a small output limit is no longer refused for good",
+    "The pipeline guardian no longer exits on a stall",
+    "A job that stopped because every free model was busy is retried"
+   ]
+  },
   "1.124.108": {
    "title": "The automatic pipeline no longer stops itself, console XSS fixes",
    "features": 0,
