@@ -4,11 +4,12 @@
   "1.124.125": {
    "title": "Safer approvals in auto mode",
    "features": 2,
-   "fixes": 0,
+   "fixes": 1,
    "other": 0,
    "headlines": [
     "An optional auto-mode block for your profile",
-    "kit-doctor points out risky allow rules"
+    "kit-doctor points out risky allow rules",
+    "The kit reads UEFN's replies even when a program on the computer relabels them"
    ]
   },
   "1.124.124": {

@@ -101,6 +101,14 @@ def port_open(url, wait=0.4):
         return False
 
 
+def read_body(resp):
+    """resp.read(), also when something on this computer labels the reply `chunked`, drops Content-Length and leaves the body as it
+    was (T-850, seen on replies from /mcp). A framed body starts with a hex size; JSON and event-stream lines do not."""
+    if getattr(resp, "chunked", False) and not re.match(rb"[0-9A-Fa-f]+([\r; \t]|$)", resp.fp.peek(32)):
+        return resp.fp.read()  # not framed: the body ends when the server closes (urllib always asks for that)
+    return resp.read()
+
+
 class Client:
     def __init__(self, url, timeout=15.0):
         self.url, self.timeout, self.sid, self.n, self.server, self.proto = url, timeout, None, 0, {}, None
@@ -121,7 +129,7 @@ class Client:
         req = urllib.request.Request(self.url, data=json.dumps(msg).encode("utf-8"), headers=h, method="POST")
         try:
             resp = _OPENER.open(req, timeout=self.timeout)
-            body = resp.read().decode("utf-8", "replace")
+            body = read_body(resp).decode("utf-8", "replace")
             ctype = resp.headers.get("Content-Type", "")
             sid = resp.headers.get("Mcp-Session-Id")
             if sid:

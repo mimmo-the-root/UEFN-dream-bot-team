@@ -3,6 +3,7 @@
 ## v1.124.125 — Safer approvals in auto mode
 - [feature] **An optional auto-mode block for your profile.** It shows the difference first, writes only when you type GO, keeps your own entries and can be removed. (T-815)
 - [feature] **kit-doctor points out risky allow rules**: too broad, stale, or letting a git push run without asking. (T-815)
+- [fix] **The kit reads UEFN's replies even when a program on the computer relabels them.** Such a reply said `chunked` without being it, and every call failed. (T-850)
 
 ## v1.124.124 — The pipeline looks after itself
 - [fix] **The test run says why each step failed, and tests leave your router settings alone.** The log of failures is in `_private/test-runs/`. (T-850)
