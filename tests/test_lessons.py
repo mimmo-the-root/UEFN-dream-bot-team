@@ -32,7 +32,7 @@ ok(L.from_problems(lab, v2) == 1, "from-problems adds one")
 ok(L.from_problems(lab, v2) == 0, "second run adds nothing")
 open(pf, "a").write("2026-11-19 11:00 | T-2 | idle | loop with relay | ok\n")
 ok(L.from_problems(lab, v2) == 1, "only the new line is done")
-ok(json.load(open(os.path.join(lab, "logs", "lessons-state.json")))["last_line"] >= 4, "state remembered")
+ok(json.load(open(os.path.join(lab, "logs", "lessons-state.json")))["seen"].__len__() >= 4, "state remembered")
 ok("2026-11-19 | T-2 |" in open(os.path.join(v2, "wiki", "hot.md")).read(), "date and source taken from row")
 
 v3 = tempfile.mkdtemp()

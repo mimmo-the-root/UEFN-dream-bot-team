@@ -147,20 +147,28 @@ def _inject_problems_panel(body):
     return _PANEL_RE.sub(lambda _m: block, body, count=1)
 
 
-def _problems_groups(days=7, archive=False):
-    """T-791: the Problems panel view: unhandled lines of the last `days` days folded into groups (equal after removing
-    times, pids and numbers), a count per source, and whether an archive exists. archive=True reads the archive files."""
-    import problems_summary
-    name = "PROBLEMS-FROM-COD.md"
-    if archive:
-        items = problems_summary.archive_items(plan_dir(), name)
-        g = problems_summary.groups(items, days=None, include_closed=True)
-    else:
-        items = _problems_result((name,))["items"]
-        g = problems_summary.groups(items, days=days)
-    g["view"] = "archive" if archive else "recent"
-    g["days"] = None if archive else days
-    g["archive_available"] = bool(problems_summary.archive_items(plan_dir(), name)) if not archive else True
+def _problems_groups(days=None, page=1, page_size=20):
+    """T-791/T-852: the Problems panel view. Open lines of the last `days` days folded into groups (equal after removing
+    times, pids and numbers), most events first, ONE page of them plus the totals. A line the tool already solved is not
+    listed; `days` defaults to the retention setting, and an older line that still needs action stays."""
+    import problems_summary as ps
+    if days is None:
+        kc = _kit_config_mod()
+        days = kc.get("console.problems_retention_days", PROJECT_DIR, ps.RETENTION_DAYS) if kc else ps.RETENTION_DAYS
+    items = [it for it in _problems_result(("PROBLEMS-FROM-COD.md",))["items"] if not ps.self_solved(it["text"])]
+    lab, checked = ps.lab_of(plan_dir()), {}
+    for it in items:
+        if it.get("status") == "open" and (it.get("age_days") or 0) > days:
+            key = it["text"].split("|", 1)[-1]   # same line, other date: one check
+            if key not in checked:
+                kind, verdict = ps.check(it["text"], lab)
+                # None = a blocked branch the console cannot look up: the cleaner (which can) decides, the page does not hide it
+                checked[key] = verdict is not False and kind in ps.KEEP_WHILE_TRUE
+            it["keep"] = checked[key]
+    g = ps.groups(items, days=days)
+    g["rows"] = len(g["groups"])
+    g["groups"], g["page"], g["pages"] = ps.paginate(g["groups"], page, page_size)
+    g["days"] = days
     g["open"] = sum(1 for it in items if it.get("status") == "open")
     g["closed"] = sum(1 for it in items if it.get("status") == "closed")
     return g
@@ -1267,18 +1275,6 @@ def _problems_data():
     return {"ok": True, "open": d["open"], "closed": d["closed"], "items": d["items"]}
 
 
-def _problems_mark(line_id=None, line=None):
-    kc = _kit_config_mod()
-    if kc is None:
-        return 503, {"ok": False, "error": "kit_config.py not found"}
-    import problems_summary
-    target = line_id or line
-    if not target:
-        return 400, {"ok": False, "error": "line_id required"}
-    path = os.path.join(plan_dir(), "PROBLEMS-FROM-COD.md")
-    return 200, {"ok": True, "marked": problems_summary.mark_handled(path, str(target))}
-
-
 def _debug_bundle_data():
     kc = _kit_config_mod()
     if kc is None:
@@ -1882,25 +1878,36 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send_json_bytes(json.dumps({"open": 0, "closed": 0, "items": []}).encode("utf-8"))
             return
         qs = parse_qs(urlparse(self.path).query)
+
+        def number(name, default, low, high):
+            try:
+                return max(low, min(int(qs.get(name, [default])[0]), high))
+            except (ValueError, TypeError):
+                return default
+        kc = _kit_config_mod()
+        size = number("page_size", kc.get("console.page_size", PROJECT_DIR, 20) if kc else 20, 1, 200)
+        page = number("page", 1, 1, 10 ** 9)
         if qs.get("view", [""])[0] == "groups":
+            days = number("days", kc.get("console.problems_retention_days", PROJECT_DIR, 7) if kc else 7, 1, 3650)
             try:
-                days = int(qs.get("days", ["7"])[0])
-            except ValueError:
-                days = 7
-            try:
-                data = _problems_groups(days=max(1, min(days, 3650)), archive=qs.get("archive", ["0"])[0] == "1")
+                data = _problems_groups(days=days, page=page, page_size=size)
             except (ImportError, OSError, IOError):
-                data = {"total": 0, "counts_by_source": {}, "groups": [], "open": 0, "closed": 0, "archive_available": False, "view": "recent", "days": days}
+                data = {"total": 0, "rows": 0, "page": 1, "pages": 1, "counts_by_source": {}, "groups": [], "open": 0, "closed": 0, "days": days}
             self._send_json_bytes(json.dumps(data).encode("utf-8"))
             return
         try:
             result = _problems_result()
+            items = [it for it in result["items"] if not problems_summary.self_solved(it["text"])]
         except (ImportError, OSError, IOError):
-            result = {"open": 0, "closed": 0, "items": []}
+            result, items = {"open": 0, "closed": 0}, []
+        rows, page, pages = problems_summary.paginate(items, page, size)
         self._send_json_bytes(json.dumps({
-            "open": result.get("open", 0),
-            "closed": result.get("closed", 0),
-            "items": result.get("items", [])
+            "open": sum(1 for it in items if it.get("status") == "open"),
+            "closed": sum(1 for it in items if it.get("status") == "closed"),
+            "total": len(items),
+            "page": page,
+            "pages": pages,
+            "items": rows
         }).encode("utf-8"))
 
     def _review_queue_get(self):
@@ -1986,38 +1993,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
         out = _model_keeper_state()
         out["ok"] = True
         self._send_json_status(200, out)
-
-    def _problems_handled_post(self):
-        """T-093: POST /problems/handled — marks a problem line as handled via problems_summary.mark_handled()."""
-        port = self.server.server_address[1]
-        if self.headers.get("Origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port) or self.headers.get("X-Router-Action") != "1":
-            return self._send_refusal(403, {"ok": False, "error": "forbidden origin"})
-        n = int(self.headers.get("Content-Length") or 0)
-        if n > 65536:
-            return self._send_json_status(413, {"ok": False, "error": "body too large"})
-        try:
-            body = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
-        except (ValueError, TypeError):
-            return self._send_json_status(400, {"ok": False, "error": "body must be a JSON object"})
-        line_id = body.get("line_id")
-        line_ids = body.get("line_ids")
-        if line_ids is not None and (not isinstance(line_ids, list) or len(line_ids) > 5000 or not all(isinstance(i, str) for i in line_ids)):
-            return self._send_json_status(400, {"ok": False, "error": "line_ids must be a list of at most 5000 strings"})
-        if not line_id and not line_ids:
-            return self._send_json_status(400, {"ok": False, "error": "line_id required"})
-        import sys
-        tools_dir = os.path.join(os.path.dirname(__file__), "..", "..", "tools")
-        sys.path.insert(0, tools_dir)
-        try:
-            import problems_summary
-        except ImportError:
-            return self._send_json_status(503, {"ok": False, "error": "problems_summary not found"})
-        path = os.path.join(plan_dir(), "PROBLEMS-FROM-COD.md")
-        if line_ids:  # T-791: one button marks a whole group; a marker is appended to each line, nothing is deleted
-            n = problems_summary.mark_many(path, line_ids)
-            return self._send_json_status(200, {"ok": True, "marked": n > 0, "count": n})
-        ok = problems_summary.mark_handled(path, line_id)
-        self._send_json_status(200, {"ok": True, "marked": ok})
 
     def _config_post(self):
         # T-089: same-origin + X-Router-Action: 1 header, like the router POSTs; one key per call, written through kit_config (logs the change).
@@ -2109,8 +2084,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._debug_bundle_post()
         if path == "/review-decision":
             return self._review_decision_post()
-        if self.path.split("?")[0] == "/problems/handled":
-            return self._problems_handled_post()
         if path == "/model-health/record":
             return self._model_health_record_post()
         if path == "/model-keeper":

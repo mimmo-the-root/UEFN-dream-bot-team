@@ -1,4 +1,4 @@
-"""tools/problems_summary.py: counts, ages and append-only mark_handled, on temp copies only."""
+"""tools/problems_summary.py: counts, ages, grouping and archive, on temp copies only."""
 import datetime, json, os, shutil, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import problems_summary as ps
@@ -16,21 +16,11 @@ try:
     ok(f["items"][0]["age_days"] == 1.0 and f["items"][0]["ref"] == "T-023", "age and ref parsed")
     ok(s["files"]["PENDING-TESTS.md"]["items"] == [], "header-only file has no items")
     json.dumps(s)
-    before = open(P, encoding="utf-8", newline="").read()
-    lid = f["items"][0]["line_id"]
-    ok(ps.mark_handled(P, lid, now) is True, "mark_handled marks")
-    after = open(P, encoding="utf-8", newline="").read()
-    ok(len(after.split("\n")) == len(before.split("\n")) and after.startswith(before.split("T-023")[0]), "no line deleted")
-    ok(after.replace(" [HANDLED 2026-11-20 04:20]", "") == before, "only a marker was appended")
-    s2 = ps.summarize(d, now)
-    ok(s2["open"] == 1 and s2["closed"] == 2, "counts after marking")
-    ok(ps.mark_handled(P, lid, now) is False, "already handled returns False")
-    ok(ps.mark_handled(P, "deadbeef", now) is False, "unknown id returns False")
     ok(ps.summarize(os.path.join(d, "none"), now)["open"] == 0, "missing files are empty")
 finally:
     shutil.rmtree(d, ignore_errors=True)
 
-# ---- T-791: normalize / groups / archive / mark_many / noise, on a fake plan folder ----
+# ---- T-791: normalize / groups / archive / noise, on a fake plan folder ----
 d = tempfile.mkdtemp()
 try:
     P = os.path.join(d, "PROBLEMS-FROM-COD.md"); T = os.path.join(d, "PENDING-TESTS.md")
@@ -60,12 +50,6 @@ try:
     gall = ps.groups(items, days=None, include_closed=True, now=now)
     rk = [x for x in gall["groups"] if x["ref"] == "relay-keeper"][0]
     ok(rk["count"] == 4 and len(rk["line_ids"]) == 4, "all lines: one relay-keeper row with 4 lines")
-    # mark a whole group: marker appended, nothing deleted
-    before = open(P, encoding="utf-8", newline="").read()
-    n = ps.mark_many(P, wd[0]["line_ids"], now)
-    after = open(P, encoding="utf-8", newline="").read()
-    ok(n == 2 and len(after.split("\n")) == len(before.split("\n")) and after.count("[HANDLED") == before.count("[HANDLED") + 2, "mark_many appends a marker to each line, deletes none")
-    ok(ps.groups(ps.load_items(P, now), days=7, now=now)["total"] == 3, "handled group leaves the default view")
     # archive: dry numbers, append-only, header line, idempotent
     before_lines = [l for l in open(P, encoding="utf-8", newline="").read().split("\n") if l.strip()]
     r = ps.archive(d, "2026-12-18", now=now)

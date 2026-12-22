@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """T-791: the Problems panel has one source (console_problems_panel.js) injected by the server into every page, its
-texts are catalog keys, GET /problems?view=groups folds repeated lines, and POST /problems/handled marks a whole group."""
-import contextlib, datetime, glob, http.server, importlib.util, json, os, re, socketserver, sys, tempfile, threading, urllib.request
+texts are catalog keys, GET /problems?view=groups folds repeated lines, most events first, one page at a time, and no manual action."""
+import contextlib, datetime, urllib.error, glob, http.server, importlib.util, json, os, re, socketserver, sys, tempfile, threading, urllib.request
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 hooks = os.path.join(root, "project-template", "Claude", "hooks")
@@ -14,10 +14,12 @@ keys = set(re.findall(r'"(console\.problems\.[a-z_]+)":', js))
 for lang in ("en", "it"):
     cat = json.load(open(os.path.join(root, "i18n", lang, "console.json"), encoding="utf-8"))
     miss = sorted(k for k in keys if k not in cat)
-    ok(len(keys) >= 15 and not miss, "i18n/%s/console.json has all %d console.problems.* keys %s" % (lang, len(keys), miss))
+    ok(len(keys) >= 12 and not miss, "i18n/%s/console.json has all %d console.problems.* keys %s" % (lang, len(keys), miss))
 used = set(re.findall(r'tr\("(console\.problems\.[a-z_]+)"', js))
 ok(used <= keys, "every key the code uses is defined: %s" % sorted(used - keys))
-for needle in ("view=groups", "line_ids", "X-Router-Action", "data-prb-archive", "max-width:520px", "data-problems-tab", "flex-wrap:wrap"):
+for gone in ("problems/handled", "console.problems.mark", "data-prb-archive"):
+    ok(gone not in js, "panel no longer has %s" % gone)
+for needle in ("view=groups", "data-prb-page", "console.problems.prev", "console.problems.next", "max-width:520px", "data-problems-tab", "flex-wrap:wrap"):
     ok(needle in js, "panel has %s" % needle)
 ok(js.count("{") == js.count("}") and js.count("(") == js.count(")") and js.count("[") == js.count("]"), "brackets balance in the panel file")
 
@@ -56,23 +58,32 @@ def call(path, body=None):
         return r.status, r.read()
 try:
     st, raw = call("/problems?view=groups&days=7"); d = json.loads(raw)
-    ok(d["total"] == 3 and len(d["groups"]) == 2, "last 7 days: 3 lines in 2 rows (%r)" % ((d["total"], len(d["groups"])),))
-    rk = [g for g in d["groups"] if g["ref"] == "relay-keeper"][0]
-    ok(rk["count"] == 2 and rk["first"] < rk["last"], "same line with other pids is one row with count and first/last")
-    ok(d["counts_by_source"] == {"relay-keeper": 2, "watchdog": 1} and d["archive_available"] is False, "count per source, no archive yet")
-    ok("items" in json.loads(call("/problems")[1]), "plain GET /problems keeps its old shape")
-    # mark the whole group
-    st, raw = call("/problems/handled", {"line_ids": rk["line_ids"]}); r = json.loads(raw)
-    ok(r["ok"] and r["count"] == 2, "POST line_ids marks the whole group (%r)" % r)
-    ok(open(os.path.join(plan, "PROBLEMS-FROM-COD.md"), encoding="utf-8").read().count("[HANDLED") == 2 and len(open(os.path.join(plan, "PROBLEMS-FROM-COD.md"), encoding="utf-8").read().split("\n")) == len(lines) + 1, "markers appended, no line deleted")
-    ok(json.loads(call("/problems?view=groups&days=7")[1])["total"] == 1, "handled group leaves the default view")
-    # archive, then 'Show archive'
-    sys.path.insert(0, hooks); import problems_summary as ps
-    ps.archive(plan, stamp(10)[:10])
-    d = json.loads(call("/problems?view=groups&days=7")[1])
-    ok(d["archive_available"] is True and d["total"] == 1, "after archiving the panel offers the archive")
-    a = json.loads(call("/problems?view=groups&archive=1")[1])
-    ok(a["view"] == "archive" and a["total"] == 1, "archive view loads the moved lines (%r)" % a["total"])
+    ok(d["total"] == 1 and len(d["groups"]) == 1, "last 7 days: 1 open row (%r)" % ((d["total"], len(d["groups"])),))
+    ok("items" in json.loads(call("/problems")[1]), "plain GET /problems keeps items")
+    ok([g["ref"] for g in d["groups"]] == ["watchdog"] and d["rows"] == 1, "self-solved lease lines are not listed")
+    with open(os.path.join(plan, "PROBLEMS-FROM-COD.md"), "a", encoding="utf-8", newline="") as f:
+        f.write("".join("%s | src%d | problem of source %s | f | none\n" % (stamp(0, i), i, "abcde"[i]) for i in range(5)))
+        f.write("".join("%s | busy | the same thing again | f | none\n" % stamp(0, i) for i in range(3)))
+    d = json.loads(call("/problems?view=groups&page_size=3")[1])
+    ok(d["rows"] == 7 and d["pages"] == 3 and len(d["groups"]) == 3 and d["total"] == 9, "one page plus the totals (%r)" % ((d["rows"], d["pages"], d["total"]),))
+    ok(d["groups"][0]["ref"] == "busy" and d["groups"][0]["count"] == 3, "sorted by number of events before paging")
+    last = json.loads(call("/problems?view=groups&page_size=3&page=9")[1])
+    ok(last["page"] == 3 and len(last["groups"]) == 1, "page clamped to the last one")
+    try:
+        call("/problems/handled", {"line_id": "x"}); ok(False, "handled path removed")
+    except urllib.error.HTTPError as e:
+        ok(e.code == 404, "POST /problems/handled is gone (%s)" % e.code)
+    old = "%s | integrate | r1/pkg-9 | tests failed (tip abcdef123) | f | none\n" % stamp(20)
+    with open(os.path.join(plan, "PROBLEMS-FROM-COD.md"), "a", encoding="utf-8", newline="") as f:
+        f.write(old + "%s | late | twenty days old | f | none\n" % stamp(20))
+    refs = [g["ref"] for g in json.loads(call("/problems?view=groups&page_size=50")[1])["groups"]]
+    ok("integrate" in refs and "late" not in refs, "older than the retention: only what still needs action is listed (%r)" % refs)
+    os.makedirs(os.path.join(tmp, ".claude"), exist_ok=True)
+    sys.path.insert(0, hooks); import kit_config as kc; srv._kit_config_mod = lambda: kc
+    kc.set("console.problems_retention_days", 30, tmp)
+    refs = [g["ref"] for g in json.loads(call("/problems?view=groups&page_size=50")[1])["groups"]]
+    ok("late" in refs, "the page follows the retention setting")
+
     # one source: the served pages carry the file content, whatever older copy the page file has
     pages = sorted(glob.glob(os.path.join(hooks, "agent-console*.html")))
     ok(len(pages) == 9, "nine pages")

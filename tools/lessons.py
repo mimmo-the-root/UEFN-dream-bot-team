@@ -7,6 +7,7 @@ Usage:
   lessons.py seed --vault V
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -103,24 +104,32 @@ def add_lesson(vault, text, source="manual", day=None):
     return True
 
 
+def _row_id(row):
+    return hashlib.sha1(row.strip().encode("utf-8")).hexdigest()[:12]
+
+
 def from_problems(lab, vault):
     """Turn new rows of LAB/plan/PROBLEMS-FROM-COD.md into lessons. Returns count added."""
     rows = _read(os.path.join(lab, "plan", "PROBLEMS-FROM-COD.md")).splitlines()
     state_path = os.path.join(lab, "logs", "lessons-state.json")
     try:
         with open(state_path, "r", encoding="utf-8") as f:
-            done = int(json.load(f).get("last_line", 0))
-    except (OSError, ValueError, AttributeError):
-        done = 0
+            state = json.load(f)
+        # T-852: the problems file is cleaned, so line numbers move; rows are remembered by content
+        seen = set(state["seen"]) if "seen" in state else {_row_id(r) for r in rows[:int(state.get("last_line", 0))]}
+    except (OSError, ValueError, AttributeError, TypeError):
+        seen = set()
     added = 0
-    for n in range(done, len(rows)):
+    for n in range(len(rows)):
+        if _row_id(rows[n]) in seen:
+            continue
         cols = [c.strip() for c in rows[n].strip().strip("|").split("|")]
         if len(cols) < 4 or cols[0].lower() == "time" or set(rows[n].strip()) <= set("|-: "):
             continue
         day = cols[0][:10] if re.match(r"\d{4}-\d{2}-\d{2}", cols[0]) else None
         if add_lesson(vault, "%s Fix: %s" % (cols[2], cols[3]), cols[1], day):
             added += 1
-    _write(state_path, json.dumps({"last_line": len(rows)}))
+    _write(state_path, json.dumps({"seen": sorted({_row_id(r) for r in rows})}))
     return added
 
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.123 — The Problems page cleans itself
+
+- [feature] **Solved problems disappear by themselves.** At every pipeline cycle the kit checks whether each problem is still true and removes the ones that are not; lines it cannot check are removed after 7 days. The "Mark handled" button is gone. (T-852)
+- [feature] **Most frequent first, one page at a time**, with Previous and Next. (T-852)
+- [fix] **Waiting for your turn is no longer a problem.** The pipeline reports that nothing starts only when nothing runs and nothing can ever start. (T-852)
+
 ## v1.124.122 — The console pages load whole
 
 - [fix] **Console pages no longer drop.** A page sent in one large piece could arrive cut on this kind of PC and reset after about 20 seconds; the server now sends 16 KB pieces. (T-849)

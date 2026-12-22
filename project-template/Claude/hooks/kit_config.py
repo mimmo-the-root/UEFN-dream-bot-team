@@ -65,10 +65,11 @@ _DEFAULTS = {
         "lab_permission_block": True,
     },
     "console": {
-        "description": "Agent Console look. language = it | en. palette = dark | light | contrast. page_size = rows per page in console lists (5-200). Invalid values fall back to the default with a note.",
+        "description": "Agent Console look. language = it | en. palette = dark | light | contrast. page_size = rows per page in console lists (5-200). problems_retention_days = problem lines older than this are pruned (1-365, default 7). Invalid values fall back to the default with a note.",
         "language": "en",
         "palette": "dark",
         "page_size": 20,
+        "problems_retention_days": 7,
     },
     "skills": {
         "description": "Skill loading. enabled = list of skill names that are on ([] = none switched on). disabled = list of skill keys the router must not use (OFF). learn_mode = every-change (learn from each change) | gated (learn only when a gate passes). second_brain = true keeps the second brain on.",
@@ -202,6 +203,9 @@ def _bad_keys(data):
         ps = c.get("page_size")
         if "page_size" in c and (not _is_int(ps) or not 5 <= ps <= 200):
             bad["console.page_size"] = "console.page_size must be a whole number from 5 to 200"
+        rd = c.get("problems_retention_days")
+        if "problems_retention_days" in c and (not _is_int(rd) or not 1 <= rd <= 365):
+            bad["console.problems_retention_days"] = "console.problems_retention_days must be a whole number from 1 to 365"
     r = data.get("routing")
     if isinstance(r, dict):
         if "mode" in r and r["mode"] not in ROUTER_MODES:

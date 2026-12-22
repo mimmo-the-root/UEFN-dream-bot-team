@@ -34,6 +34,10 @@ try:
 except ImportError:
     relay_lease = None
 try:
+    import problems_summary  # T-852: same hooks folder as relay_lease
+except ImportError:
+    problems_summary = None
+try:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import model_route
 except ImportError:
@@ -166,6 +170,22 @@ def close_finished(lab):
             os.replace(os.path.join(running, name), os.path.join(done, name))
             closed.append(os.path.splitext(name)[0])
     return closed
+
+
+def clean_problems(lab, now):
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    days = problems_summary.RETENTION_DAYS
+    try:
+        import kit_config
+        days = max(1, int(kit_config.get("console.problems_retention_days", os.path.dirname(os.path.abspath(lab)), days)))
+    except Exception:
+        pass
+    try:
+        n = problems_summary.clean_lab(lab, repo=repo if os.path.exists(os.path.join(repo, ".git")) else None, now=now, retention_days=days)
+        if n:
+            append(os.path.join(lab, "logs", "watchdog.log"), "%s | problems: %d solved or old line(s) removed" % (now_str(now), n))
+    except (OSError, ValueError) as e:
+        append(os.path.join(lab, "logs", "watchdog.log"), "%s | problems cleaning failed: %s" % (now_str(now), e))
 
 
 def pkg_worker(path):
@@ -469,6 +489,8 @@ def why_nothing_starts(p):
 
 def note_no_start(lab, now, st, who, reason):
     """Log WHY nothing was started (once per 30 min per worker in PROBLEMS-FROM-COD.md) so 'busy' is never a silent state."""
+    if problems_summary and not problems_summary.stuck_forever(lab, who, now):
+        return   # T-852: waiting for its turn (something runs or can still start) is not a problem
     key = "nostart_" + who
     if now - float(st.get(key, 0) or 0) < 1800:
         return
@@ -926,6 +948,8 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
             reconcile.reconcile(lab, now)
         except (OSError, ValueError) as e:
             append(os.path.join(lab, "logs", "reconcile.log"), "%s reconcile failed: %s" % (now_str(now), e))
+    if not dry_run and problems_summary:   # T-852: solved and old problem lines go away without anybody pressing anything
+        clean_problems(lab, now)
     inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
     running = cod_pkgs(os.path.join(lab, "relay", "running"))
     act_path = os.path.join(lab, "logs", "cod-activity.jsonl")

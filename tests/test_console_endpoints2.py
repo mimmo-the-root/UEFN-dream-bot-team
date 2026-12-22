@@ -2,7 +2,6 @@
 """
 T-093: Tests for new console endpoints:
 - GET /problems
-- POST /problems/handled
 - POST /debug-bundle
 - GET /config/history?n=
 - GET /config/source?key=
@@ -120,29 +119,9 @@ try:
     check("GET /problems first item open", c == 200 and d["items"][0]["status"] == "open")
     check("GET /problems second item closed", c == 200 and d["items"][1]["status"] == "closed")
 
-    # ========================================================================
-    # Test POST /problems/handled
-    # ========================================================================
-    # Get the line_id of the open problem
-    c, d = call("GET", "/problems")
-    open_item = next(i for i in d["items"] if i["status"] == "open")
-    lid = open_item["line_id"]
-
-    c, d = call("POST", "/problems/handled", {"line_id": lid})
-    check("POST /problems/handled marks problem", c == 200 and d["ok"] is True and d["marked"] is True)
-
-    # Verify it's now marked
-    c, d = call("GET", "/problems")
-    open_count = sum(1 for i in d["items"] if i["status"] == "open")
-    check("POST /problems/handled updates counts", c == 200 and open_count == 0)
-
-    # POST without X-Router-Action should be refused
-    c, d = call_no_auth("POST", "/problems/handled", {"line_id": lid})
-    check("POST /problems/handled without X-Router-Action forbidden", c == 403)
-
-    # POST with foreign origin should be refused
-    c, d = call("POST", "/problems/handled", {"line_id": lid}, headers={"Origin": "http://evil.com", "X-Router-Action": "1"})
-    check("POST /problems/handled with foreign origin forbidden", c == 403)
+    check("GET /problems has total and page", c == 200 and d["total"] == 2 and d["page"] == 1 and d["pages"] == 1)
+    c, d = call("GET", "/problems?page_size=1&page=2")
+    check("GET /problems second page", c == 200 and d["total"] == 2 and len(d["items"]) == 1 and d["pages"] == 2)
 
     # ========================================================================
     # Test POST /debug-bundle

@@ -1,4 +1,4 @@
-"""T-093: the nine console pages carry a Problemi panel (counts, ages, one-click Handled from GET /problems) and a Configurazione debug-bundle export (POST /debug-bundle), and every script parses."""
+"""T-093: the nine console pages carry a Problemi panel (put there by the server from console_problems_panel.js) and a Configurazione debug-bundle export (POST /debug-bundle), and every script parses."""
 import glob, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -18,9 +18,7 @@ for p in pages:
     m = re.search(r"<!-- problems-panel:begin -->(.*?)<!-- problems-panel:end -->", t, re.S)
     ok(m is not None, "%s: problems-panel block present" % name)
     b = m.group(1) if m else ""
-    for marker in ('"/problems"', '"/problems/handled"', '"X-Router-Action"', "line_id",
-                   "age_days", "Handled", "Problems", "data-problems-tab", "d.open", "d.closed"):
-        ok(marker in b, "%s: problems panel has %s" % (name, marker))
+    ok("fetch(" not in b, "%s: no second copy of the panel in the page file" % name)
     cfg = re.search(r"<!-- config-tab:begin -->(.*?)<!-- config-tab:end -->", t, re.S)
     c = cfg.group(1) if cfg else ""
     for marker in ('"/debug-bundle"', '"X-Router-Action"', "Export debug bundle", "j.zip", "j.error"):

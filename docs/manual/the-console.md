@@ -196,6 +196,14 @@ Nothing of yours is deleted: moved files are in `Claude/relay/archive/self-clean
 
 The pipeline also no longer ends by itself: an error in one cycle is reported and the next cycle runs, and after a kit update it starts its new version on its own.
 
+## The Problems page
+
+The page lists only what is still wrong. Equal messages are one row; the rows with the most events come first, one page at a time, with **Previous** and **Next**.
+
+Nothing has to be ticked off. At every cycle of the pipeline a problem that is solved is removed: the package is finished, the blocked branch is merged, the missing file is back, the worker is up again. A parked package stays until you split it, fix it or drop it. Messages the kit cannot check are removed after 7 days (`console.problems_retention_days` in the settings).
+
+A package that only waits for its turn is not reported as a problem.
+
 ## Which worker the automatic pipeline starts
 
 The automatic pipeline starts a worker program for each waiting package. There are two, and neither is required: **Cod** (Claude Code run headless, `claude -p`, through the same router and free models as the Cod you talk to) and **OpenCode**. The setting is `pipeline.worker` in `Claude/config/kit-settings.json`:

@@ -102,7 +102,7 @@ def test_problems_merge_both_folders_without_duplicates():
         assert sorted(texts(data)) == sorted([shared, "2026-11-25|Old ref|Legacy-only problem"]), data
 
 
-def test_old_layout_still_works_and_marks_handled():
+def test_old_layout_still_works():
     with tempfile.TemporaryDirectory(prefix="problemsplan_") as tmp:
         os.makedirs(os.path.join(tmp, "Claude", "hooks"), exist_ok=True)
         old = os.path.join(tmp, "plan")
@@ -113,16 +113,9 @@ def test_old_layout_still_works_and_marks_handled():
         with running(srv) as call:
             data = get_problems(call)
             assert data["open"] == 1 and texts(data) == [line], data
-            lid = data["items"][0]["line_id"]
-            status, marked = call("/problems/handled", {"line_id": lid})
-            assert status == 200 and marked["marked"] is True, (status, marked)
-            data = get_problems(call)
-        assert data["open"] == 0 and data["closed"] == 1, data
-        with open(os.path.join(old, "PROBLEMS-FROM-COD.md"), encoding="utf-8") as handle:
-            assert "[HANDLED " in handle.read()
 
 
 test_problems_read_live_claude_plan()
 test_problems_merge_both_folders_without_duplicates()
-test_old_layout_still_works_and_marks_handled()
+test_old_layout_still_works()
 print("problems plan dir ok")

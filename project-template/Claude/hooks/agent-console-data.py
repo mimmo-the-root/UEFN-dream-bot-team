@@ -266,40 +266,6 @@ def problems_get(kc, project, arg, body):
     return 200, {"ok": True, "files": files, "open": opened, "closed": closed, "items": flat}
 
 
-def problems_handled(kc, project, arg, body):
-    wanted = str(body.get("line_id", ""))
-    if not wanted:
-        return 400, {"ok": False, "error": "line_id required"}
-    path = os.path.join(plan_dir(project), PROBLEM_FILES[0])
-    try:
-        with open(path, encoding="utf-8", errors="replace", newline="") as handle:
-            lines = handle.read().splitlines(keepends=True)
-    except OSError as exc:
-        return 404, {"ok": False, "error": str(exc)}
-    marker = " [HANDLED " + datetime.datetime.now().strftime("%Y-%m-%d %H:%M") + "]"
-    changed = False
-    for index, raw in enumerate(lines):
-        if line_id(raw) != wanted:
-            continue
-        without_newline = raw.rstrip("\r\n")
-        ending = raw[len(without_newline):]
-        if MARKED_RE.search(without_newline):
-            without_newline = MARKED_RE.sub("", without_newline).rstrip()
-        lines[index] = without_newline + marker + ending
-        changed = True
-        break
-    if not changed:
-        return 404, {"ok": False, "error": "line not found"}
-    tmp = path + ".tmp"
-    try:
-        with open(tmp, "w", encoding="utf-8", newline="") as handle:
-            handle.write("".join(lines))
-        os.replace(tmp, path)
-    except OSError as exc:
-        return 500, {"ok": False, "error": str(exc)}
-    return 200, {"ok": True, "marked": True, "line_id": wanted}
-
-
 def debug_bundle(kc, project, arg, body):
     mod = load_module("debug_bundle", project)
     if mod is None or not hasattr(mod, "build_bundle"):
@@ -339,7 +305,6 @@ def dispatch(argv):
         "config_undo": config_undo,
         "config_reset": config_reset,
         "problems_get": problems_get,
-        "problems_handled": problems_handled,
         "debug_bundle": debug_bundle,
     }
     handler = actions.get(action)

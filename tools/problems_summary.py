@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Backend for the console Problems panel (T-093): summarise plan/PROBLEMS-FROM-COD.md and
-plan/PENDING-TESTS.md as JSON, and mark one line as handled (append-only, never deletes a line).
+plan/PENDING-TESTS.md as JSON. T-852: no manual action, clean() removes solved and old lines by itself.
 
 Line format: "<YYYY-MM-DD HH:MM> | <id> | ... " ; '#' lines and blank lines are not entries.
-A handled line ends with " [HANDLED <YYYY-MM-DD HH:MM>]". line_id is the first 8 hex chars of
+An old handled line ends with " [HANDLED <YYYY-MM-DD HH:MM>]" (cleaned away). line_id is the first 8 hex chars of
 the sha1 of the entry text without the marker, so it survives appends and reordering.
 
 Usage: python tools/problems_summary.py [plan_dir]   (default: ./plan or $UEFN_PLAN_DIR)
@@ -13,7 +13,7 @@ Usage: python tools/problems_summary.py [plan_dir]   (default: ./plan or $UEFN_P
 T-791: groups() folds lines that are equal after removing times, pids and numbers into one row (count, first, last);
 archive() is append-only (every moved line is written to plan/archive/<file>-until-<date>.md before the live file shrinks).
 """
-import datetime, hashlib, json, os, re, sys
+import datetime, hashlib, json, os, re, subprocess, sys, time
 
 FILES = ("PROBLEMS-FROM-COD.md", "PENDING-TESTS.md")
 MARK = re.compile(r"\s*\[HANDLED (\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?)\]\s*$")
@@ -95,13 +95,13 @@ def normalize(text):
 
 def groups(items, days=7, include_closed=False, now=None):
     """Group items (summarize() items): only open ones of the last `days` days unless include_closed / days is None.
-    Returns {total, counts_by_source, groups:[{key, ref, count, first, last, text, status, line_ids}]}, newest group first."""
+    Returns {total, counts_by_source, groups:[{key, ref, count, first, last, text, status, line_ids}]}, most events first, then newest."""
     sel = []
     for it in items:
         if not include_closed and it.get("status") != "open":
             continue
         age = it.get("age_days")
-        if days is not None and age is not None and age > days:
+        if days is not None and age is not None and age > days and not it.get("keep"):
             continue
         sel.append(it)
     by_key, src = {}, {}
@@ -124,7 +124,7 @@ def groups(items, days=7, include_closed=False, now=None):
         elif g["count"] == 1:
             g["status"] = "closed"
         src[it.get("ref", "")] = src.get(it.get("ref", ""), 0) + 1
-    out = sorted(by_key.values(), key=lambda g: g["last"], reverse=True)
+    out = sorted(by_key.values(), key=lambda g: (g["count"], g["last"]), reverse=True)
     return {"total": len(sel), "counts_by_source": dict(sorted(src.items(), key=lambda kv: -kv[1])), "groups": out}
 
 
@@ -138,11 +138,6 @@ def archive_items(plan_dir, name="PROBLEMS-FROM-COD.md", now=None):
             if f.startswith(stem + "-until-") and f.endswith(".md"):
                 items.extend(load_items(os.path.join(adir, f), now))
     return items
-
-
-def mark_many(path, ids, now=None):
-    """mark_handled() for several line ids (a whole group). Returns how many lines were marked."""
-    return sum(1 for i in dict.fromkeys(ids) if mark_handled(path, i, now))
 
 
 # ---- T-791: archive (append-only) ----
@@ -233,24 +228,253 @@ def noise(plan_dir, name="PROBLEMS-FROM-COD.md", top=5, min_count=3, now=None):
     return dict(sorted(out.items(), key=lambda kv: -kv[1]["total"]))
 
 
-def mark_handled(path, line_id_, now=None):
-    """Append ' [HANDLED <date time>]' to the entry with this line_id. Returns True if marked,
-    False if not found or already handled. No line is ever removed."""
+# ---- T-852: self-cleaning (every source of a problem line has a way to check whether it is still true) ----
+RETENTION_DAYS = 7
+KEEP_WHILE_TRUE = ("abandoned", "integrate")   # an owner decision / a blocked branch: never pruned by age while still true
+_LEASE_GONE = re.compile(r"\blease of package none\b|\| relay-keeper \| lease of package .* was deleted", re.I)
+_PARKED = re.compile(r"package (\S+) was returned .*parked in relay/abandoned/")
+_TIP = re.compile(r"\(tip ([0-9a-f]{7,40})\)")
+_MISSING = re.compile(r"(?:\bmissing\b|\bnot found\b|\bno such file(?: or directory)?\b)[:\s]+['\"]?([^\s'\"|,;()]+\.\w{1,5})\b", re.I)
+
+
+def self_solved(text):
+    """True for a line that reports something the tool already fixed by itself: it is not a problem and is never listed."""
+    return bool(_LEASE_GONE.search(text))
+
+
+def lab_of(plan_dir):
+    """The Claude folder (relay/, logs/) that belongs to a plan folder, in both layouts."""
+    parent = os.path.dirname(os.path.abspath(plan_dir))
+    nested = os.path.join(parent, "Claude")
+    if not os.path.isdir(os.path.join(parent, "relay")) and os.path.isdir(os.path.join(nested, "relay")):
+        return nested
+    return parent
+
+
+def _names(lab, sub):
+    try:
+        return [n for n in os.listdir(os.path.join(lab, "relay", sub)) if n.endswith(".md") and n != "README.md"]
+    except OSError:
+        return []
+
+
+def _planner():
+    here = os.path.dirname(os.path.abspath(__file__))
+    for d in (here, os.path.join(os.path.dirname(here), "project-template", "Claude", "hooks")):
+        if os.path.isfile(os.path.join(d, "relay_plan.py")) and d not in sys.path:
+            sys.path.append(d)
+    import relay_plan
+    return relay_plan
+
+
+def stuck_forever(lab, worker, now=None):
+    """True only when nothing is running and no inbox package of this worker can ever start by itself. A package that only
+    waits for its turn (after: a package that can start) is the normal order, and a STOP file is a wanted pause."""
+    relay = os.path.join(lab, "relay")
+    if _names(lab, "running") or any(os.path.isfile(os.path.join(relay, s)) for s in ("STOP", "STOP-" + worker)):
+        return False
+    try:
+        rp = _planner()
+        p = rp.plan(relay, None, worker, now)
+        if p.get("run_now") or p.get("start"):
+            return False
+        heads = {n: rp.header(os.path.join(relay, "inbox", n)) for n in _names(lab, "inbox")}
+        mine = [n for n, h in heads.items() if rp._plan_worker(h) == worker]
+        if not mine:
+            return False
+        met = {"%03d" % rp.num(n) for n in _names(lab, "done") if rp.num(n)}
+        if rp.relay_lease:
+            met |= rp.relay_lease.satisfied_after(lab)
+        ready, grew = set(), True
+        while grew:
+            grew = False
+            for n, h in heads.items():
+                approved = h.get("approved") == "yes"
+                if n in ready or not rp.num(n) or (not approved and (h.get("risk") == "high" or h.get("needs_owner", "no").startswith("yes"))):
+                    continue
+                if all(x in met for x in re.findall(r"\d{3}", h.get("after", ""))):
+                    ready.add(n)
+                    met.add("%03d" % rp.num(n))
+                    grew = True
+        return not any(n in ready for n in mine)
+    except Exception:
+        return True   # the planner cannot be read: that is a real problem
+
+
+def _git_ok(repo, *args):
+    p = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL)
+    return p.returncode, p.stdout.strip()
+
+
+def _written_after_result(text, lab, names):
+    """True when the line is newer than the result of the finished package: a new problem, not the one that got solved."""
+    m = DATE.match(text.strip())
+    if not m or not m.group(2):
+        return False
+    written = "%s %s:%s" % (m.group(1), m.group(2), m.group(3))
+    done = []
+    for n in names:
+        try:
+            t = os.path.getmtime(os.path.join(lab, "relay", "outbox", n[:-3] + ".result.md"))
+        except OSError:
+            continue
+        done.append(datetime.datetime.fromtimestamp(t).strftime("%Y-%m-%d %H:%M"))
+    return bool(done) and written > max(done)
+
+
+def check(text, lab, repo=None, now=None):
+    """(kind, verdict) of one problem line: True = still true, False = solved, None = cannot be checked (retention decides)."""
     now = now or datetime.datetime.now()
-    text = _read(path)
-    lines = text.split("\n")
-    for i, raw, t in _entries(path):
-        if line_id(t) == line_id_:
-            if MARK.search(t):
-                return False
-            cr = "\r" if raw.endswith("\r") else ""
-            lines[i] = t + " [HANDLED %s]" % now.strftime("%Y-%m-%d %H:%M") + cr
-            tmp = path + ".tmp"
-            with open(tmp, "w", encoding="utf-8", newline="") as f:
-                f.write("\n".join(lines))
-            os.replace(tmp, path)
-            return True
-    return False
+    parts = [p.strip() for p in MARK.sub("", text).split("|")]
+    ref = parts[1] if len(parts) > 1 else ""
+    msg = " | ".join(parts[2:])
+    if self_solved(text):
+        return "self", False
+    parked = _PARKED.search(msg)
+    if parked:
+        return "abandoned", parked.group(1) + ".md" in _names(lab, "abandoned")
+    if ref == "watchdog" and "relay_plan starts nothing" in msg:
+        return "nostart", stuck_forever(lab, msg.split()[0], now.timestamp())
+    if ref == "watchdog" and msg.startswith("opencode wake failed"):
+        try:
+            return "worker", bool(_planner().worker_down(os.path.join(lab, "relay")))
+        except Exception:
+            return "worker", None
+    if ref == "watchdog" and "blocks in the last hour" in msg:
+        age = _age_days(text, now)
+        return "blocks", None if age is None else age <= 1.0 / 24
+    if ref == "probe" and msg.startswith("worker ") and "requeued:" in msg:
+        ids = msg.split("requeued:", 1)[1].split("|")[0].strip()
+        waiting = _names(lab, "inbox")
+        return "stall", bool(waiting) if ids == "-" else any(i.strip() in waiting for i in ids.split(","))
+    if ref == "probe" and msg.startswith("component error repeated:"):
+        err = msg.split(":", 1)[1].split(" | ")[0].strip()[:120]
+        seen = False
+        for log in ("watchdog.log", "pipeline-guardian.log"):
+            try:
+                with open(os.path.join(lab, "logs", log), encoding="utf-8", errors="replace") as f:
+                    seen = seen or any(err in ln for ln in f.read().splitlines()[-40:])
+            except OSError:
+                pass
+        return "component", seen
+    if ref == "integrate":
+        tip = _TIP.search(msg)
+        if not (repo and tip and len(parts) > 2):
+            return "integrate", None
+        try:
+            code, head = _git_ok(repo, "rev-parse", "--verify", "--quiet", "refs/heads/" + parts[2])
+            if code != 0:
+                return "integrate", False if _git_ok(repo, "rev-parse", "--git-dir")[0] == 0 else None
+            return "integrate", head.startswith(tip.group(1)) and _git_ok(repo, "merge-base", "--is-ancestor", head, "HEAD")[0] != 0
+        except (OSError, subprocess.SubprocessError):
+            return "integrate", None
+    missing = _MISSING.search(msg)
+    if missing:
+        path = missing.group(1)
+        if any(os.path.isfile(os.path.join(base, path)) for base in (repo, lab, os.path.dirname(lab)) if base):
+            return "file", False
+    pkg = re.match(r"(?:pkg-)?(\d{3})(?:$|[- ])", ref, re.I)
+    task = re.match(r"(T-\d+)\b", ref, re.I)
+    if pkg or task:
+        def about(n):
+            return n.startswith(pkg.group(1) + "-") if pkg else "-%s-" % task.group(1).lower() in n.lower()
+        closed = [n for n in _names(lab, "done") if about(n)]
+        if closed:
+            return "package", None if _written_after_result(text, lab, closed) else False
+        if any(about(n) for n in _names(lab, "abandoned")):
+            return "package", True
+    return "other", None
+
+
+def _append(path, text):
+    """Append only: whatever another writer put in the file stays."""
+    if text:
+        with open(path, "a", encoding="utf-8", newline="") as f:
+            f.write(text if text.endswith("\n") else text + "\n")
+
+
+def _recover(path, min_age=60):
+    """Give back the lines of a cleaning that was interrupted (its set-aside copy is still there)."""
+    folder, base = os.path.split(path)
+    for n in os.listdir(folder or "."):
+        stamp = n.split("-")[-2] if n.startswith(base + ".cleaning-") else ""
+        if stamp.isdigit() and time.time() - int(stamp) >= min_age:
+            _append(path, _read(os.path.join(folder, n)))
+            os.remove(os.path.join(folder, n))
+
+
+def clean(plan_dir, lab=None, repo=None, now=None, retention_days=RETENTION_DAYS, name="PROBLEMS-FROM-COD.md"):
+    """Remove from the live file the lines that are solved, and the lines older than retention_days (except the ones in
+    KEEP_WHILE_TRUE that are still true). Comment lines stay. The live file is never overwritten: it is renamed aside and
+    the kept lines are appended to the path, so a line another writer adds meanwhile is kept. Returns the count."""
+    path = os.path.join(plan_dir, name)
+    if not os.path.isdir(plan_dir):
+        return 0
+    _recover(path)
+    if not os.path.isfile(path):
+        return 0
+    now = now or datetime.datetime.now()
+    lab = lab or lab_of(plan_dir)
+    seen = {}
+
+    def sift(text):
+        keep, removed = [], 0
+        lines = text.split("\n")
+        for raw in (lines[:-1] if lines[-1] == "" else lines):
+            t = raw.rstrip("\r")
+            if t.strip() and not t.lstrip().startswith("#"):
+                key = " | ".join(p.strip() for p in t.split("|")[1:])
+                if MARK.search(t):
+                    drop = True
+                else:
+                    if key not in seen:   # equal lines except for the date share one check (the planner and git are slow)
+                        seen[key] = check(t, lab, repo, now)
+                    kind, verdict = seen[key]
+                    if kind in ("blocks", "package"):   # these two depend on the date of the line
+                        kind, verdict = check(t, lab, repo, now)
+                    age = _age_days(t, now)
+                    old = age is not None and age > retention_days
+                    drop = verdict is False or (old and not (verdict and kind in KEEP_WHILE_TRUE))
+                if drop:
+                    removed += 1
+                    continue
+            keep.append(raw)
+        return "".join(k + "\n" for k in keep), removed
+
+    if not sift(_read(path))[1]:
+        return 0   # nothing to remove: the file is not touched
+    held = "%s.cleaning-%d-%d" % (path, time.time(), os.getpid())
+    try:
+        os.rename(path, held)
+    except OSError:
+        return 0   # a writer has it open: next cycle
+    try:
+        text = _read(held)
+        kept, removed = sift(text)
+        _append(path, kept)
+        _append(path, _read(held)[len(text):])   # a writer that still had the old file open
+    except BaseException:
+        _append(path, _read(held))
+        os.remove(held)
+        raise
+    os.remove(held)
+    return removed
+
+
+def clean_lab(lab, repo=None, now=None, retention_days=RETENTION_DAYS):
+    """clean() on both plan layouts of a project (lab = its Claude folder). `now` may be a timestamp. Returns the count."""
+    if isinstance(now, (int, float)):
+        now = datetime.datetime.fromtimestamp(now)
+    dirs = [os.path.join(lab, "plan"), os.path.join(os.path.dirname(os.path.abspath(lab)), "plan")]
+    return sum(clean(d, lab, repo, now, retention_days) for d in dirs)
+
+
+def paginate(rows, page=1, page_size=20):
+    """(rows of one page, page number clamped to the range, number of pages)."""
+    size = max(1, page_size)
+    pages = max(1, (len(rows) + size - 1) // size)
+    page = min(max(1, page), pages)
+    return rows[(page - 1) * size:page * size], page, pages
 
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] in ("archive", "noise"):
