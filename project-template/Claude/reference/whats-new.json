@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.127": {
+   "title": "Kit messages start moving to language files",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "The two messages of tools/parse_nofit.py now come from i18n/en/messages.json; the English output is unchanged"
+   ]
+  },
   "1.124.126": {
    "title": "Checked by running it",
    "features": 3,

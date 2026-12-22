@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.127 — Kit messages start moving to language files
+
+- [other] The two messages of tools/parse_nofit.py now come from i18n/en/messages.json; the English output is unchanged.
+
 ## v1.124.126 — Checked by running it
 - [feature] **A package can name its plan model** with a `model:` header (for example `haiku`); free routes keep their own model. (T-863)
 - [feature] **A new skill, verify, checks a change by really running the kit**: fresh clone, install in a throwaway folder, every console page loaded, the shipped numbers on a first install, and two cases that must fail. (T-816)

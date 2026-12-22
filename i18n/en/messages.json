@@ -1,0 +1,4 @@
+{
+  "parse_nofit.usage": "usage: python tools/parse_nofit.py <result-file>",
+  "parse_nofit.cannot_read": "FAIL cannot read {path}: {error}"
+}

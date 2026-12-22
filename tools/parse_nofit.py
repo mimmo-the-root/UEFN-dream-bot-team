@@ -8,6 +8,8 @@ import json
 import re
 import sys
 
+from kit_messages import t
+
 PATTERN = re.compile(r"^\s*NOFIT:\s*(?P<reason>.*?)\s*(?:\|\s*SPLIT:\s*(?P<split>.*))?$")
 
 
@@ -23,13 +25,13 @@ def parse_nofit(text):
 
 def main(argv):
     if len(argv) != 2:
-        print("usage: python tools/parse_nofit.py <result-file>")
+        print(t("parse_nofit.usage"))
         return 2
     try:
         with open(argv[1], encoding="utf-8") as fh:
             text = fh.read()
     except OSError as e:
-        print("FAIL cannot read %s: %s" % (argv[1], e))
+        print(t("parse_nofit.cannot_read", path=argv[1], error=e))
         return 2
     print(json.dumps(parse_nofit(text)))
     return 0
