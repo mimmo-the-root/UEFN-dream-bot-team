@@ -4,7 +4,7 @@
 Decision matrix with the shipped settings (warn 70, throttle 85, block 95):
   limit hit + no reset -> free/block; limit hit + reset -> plan/none;
   release budget used up -> free/block; weekly >= block -> free/block;
-  weekly >= throttle -> free/throttle; weekly >= warn -> plan/warn; else plan/none.
+  weekly >= throttle -> plan/throttle (a warning, T-857); weekly >= warn -> plan/warn; else plan/none.
 With no budget.* setting configured the legacy 50% rule is kept.
 """
 
@@ -64,7 +64,8 @@ def test_hit_after_reset_plan():
 
 
 def test_weekly_over_default_throttle_free():
-    assert governor(mkstate(None, None, 85)) == "free", "weekly 85 => free (default throttle)"
+    assert verdict(mkstate(None, None, 85), None)[:2] == ("plan", "throttle"), "weekly 85 => warning only (T-857)"
+    assert governor(mkstate(None, None, 95)) == "free", "weekly 95 => free (default block)"
     assert governor(mkstate(None, None, 99)) == "free", "weekly 99 => free"
 
 
@@ -90,7 +91,7 @@ def test_throttle_pct_setting_changes_decision():
     low = project({"warn_pct": 50, "throttle_pct": 60, "block_pct": 95})
     high = project({"warn_pct": 50, "throttle_pct": 80, "block_pct": 95})
     state = mkstate(None, None, 60)
-    assert verdict(state, low) == ("free", "throttle", "throttle_pct"), decision(state, low)
+    assert verdict(state, low) == ("plan", "throttle", "throttle_pct"), decision(state, low)
     assert verdict(state, high) == ("plan", "warn", "warn_pct"), decision(state, high)
 
 
@@ -99,7 +100,7 @@ def test_block_pct_setting_changes_decision():
     high = project({"warn_pct": 50, "throttle_pct": 60, "block_pct": 90})
     state = mkstate(None, None, 70)
     assert verdict(state, low) == ("free", "block", "block_pct"), decision(state, low)
-    assert verdict(state, high) == ("free", "throttle", "throttle_pct"), decision(state, high)
+    assert verdict(state, high) == ("plan", "throttle", "throttle_pct"), decision(state, high)
 
 
 def test_release_token_budget_setting_changes_decision():

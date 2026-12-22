@@ -108,6 +108,7 @@ def decision(state=None, project=None, now=None):
     The settings used (warn_pct, throttle_pct, block_pct, release_token_budget,
     weekly_used_pct) are included so a caller can explain the decision.
     Decision order: limit hit, release token budget, block_pct, throttle_pct, warn_pct.
+    Only block_pct turns usage into "free" (T-857); throttle_pct and warn_pct are warnings.
     """
     if state is None:
         state = _load_state()
@@ -136,10 +137,11 @@ def decision(state=None, project=None, now=None):
     if used is not None and cfg["release_token_budget"] > 0 and used >= cfg["release_token_budget"]:
         return result("free", "block", "release_budget")
     if pct is not None:
-        if pct >= cfg["block_pct"]:
+        import plan_state  # T-857: the same decision and threshold the router uses
+        if plan_state.decide("auto", {"utilization": pct}, block_pct=cfg["block_pct"]) == "free":
             return result("free", "block", "block_pct")
         if pct >= cfg["throttle_pct"]:
-            return result("free", "throttle", "throttle_pct")
+            return result("plan", "throttle", "throttle_pct")
         if pct >= cfg["warn_pct"]:
             return result("plan", "warn", "warn_pct")
     return result("plan", "none", "ok")

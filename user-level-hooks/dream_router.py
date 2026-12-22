@@ -37,7 +37,8 @@ except Exception:
         read = staticmethod(lambda *a, **k: {"state": "unknown", "utilization": None, "source": "", "age_s": None})
         write = staticmethod(lambda *a, **k: None)
         usage_from_headers = staticmethod(lambda headers: [])
-        decide = staticmethod(lambda mode, plan=None, safety=False: "free" if mode == "free" or (mode == "safe" and not safety) else "plan")
+        BLOCK_PCT = 95.0
+        decide = staticmethod(lambda mode, plan=None, safety=False, block_pct=95.0: "free" if mode == "free" or (mode == "safe" and not safety) else "plan")
 try:  # the model history (v1.124.52): optional, a router without it still starts
     import model_history
 except Exception:
@@ -73,7 +74,7 @@ try:  # router v2 error classes and backoff (T-033): optional, a router without 
 except Exception:
     router_errors = None
 
-VERSION = "1.124.109"
+VERSION = "1.124.118"
 TRACE = threading.local()  # T-033: attempts made for the request being served by this thread (router_v2 trace header)
 PORT = int(os.environ.get("DREAM_ROUTER_PORT", "8787"))
 HOME = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
@@ -2455,7 +2456,16 @@ def plan_record():
 
 def budget_allows_plan(mode="auto", safety=False):
     """T-857: the one decision (plan_state.decide) on the plan's real state. Unknown state follows the mode."""
-    return plan_state.decide(mode, plan_record(), safety) == "plan"
+    return plan_state.decide(mode, plan_record(), safety, block_pct()) == "plan"
+
+
+def block_pct():
+    """The kit setting budget.block_pct (project, then global), the same number the pipeline uses; 95 without it."""
+    try:
+        value = float(kit_config.get("budget.block_pct", project=os.environ.get("CLAUDE_PROJECT_DIR") or None, default=plan_state.BLOCK_PCT))
+        return value if 0 <= value <= 100 else plan_state.BLOCK_PCT
+    except (AttributeError, OSError, TypeError, ValueError):
+        return plan_state.BLOCK_PCT
 
 
 def restore_plan_pause():
@@ -2788,7 +2798,8 @@ class Handler(BaseHTTPRequestHandler):
     def _other(self, raw):
         """Any other Claude Code call (for example the server-side safety check of auto mode): with the plan's own login it
         goes to Claude untouched; with free models only there is nothing to answer it, so the reason is logged and returned."""
-        if plan_credentials(self.headers) and settings()["mode"] in ("auto", "plan", "paid"):
+        mode = settings()["mode"]
+        if plan_credentials(self.headers) and mode in ("auto", "plan", "paid") and (mode != "auto" or budget_allows_plan(mode)):   # T-857
             if forward_plan(self, raw, "") == "done":
                 return
         log_error("claude-code", self.path.split("?")[0], ProviderError("not_served", 404, "Claude Code asked for %s %s, which only Claude itself can answer (free mode has no plan login)" % (self.command, self.path.split("?")[0])), {})

@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.117
-updated: kit-1.124.117
+created: kit-1.124.118
+updated: kit-1.124.118
 sources: [docs/manual/free-models.md]
 type: kit
 status: current
@@ -100,7 +100,7 @@ You never type how much of the plan you have used. The router records what the p
 |---|---|
 | Free only | Never |
 | Safe | Only for the safety check |
-| Plan, then free | While the plan is not stopped and its reported usage is under 95% |
+| Plan, then free | While the plan is not stopped and its reported usage is under the block percentage in the settings (95% unless changed) |
 | Plan only | Always; the plan's own refusal is the stop |
 
 The Models page shows the mode, the plan's state and usage, where they come from, how old they are and who served the last request. An old `weekly_used_pct` setting or a hand-written `budget.json` is ignored.
@@ -165,4 +165,4 @@ A small link **"history"** next to the **learned** chip on the Models page opens
 | In Plan, then free, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Plan only or Free only |
 
 ## Sources
-- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.117. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.118. Rebuilt on every kit release: do not edit this page, edit the manual.

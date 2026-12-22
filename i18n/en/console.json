@@ -63,7 +63,7 @@
   "console.settings.budget.warn_pct.label": "Warn at percent",
   "console.settings.budget.warn_pct.help": "Weekly use at which the governor warns.",
   "console.settings.budget.throttle_pct.label": "Throttle at percent",
-  "console.settings.budget.throttle_pct.help": "Weekly use at which free tiers are throttled.",
+  "console.settings.budget.throttle_pct.help": "Weekly use at which a warning says the block is near.",
   "console.settings.budget.block_pct.label": "Block at percent",
   "console.settings.budget.block_pct.help": "Weekly use at which paid work is blocked.",
   "console.settings.budget.release_token_budget.label": "Release token budget",

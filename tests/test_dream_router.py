@@ -148,6 +148,7 @@ assert len(PLAN["seen"]) == n, "while the plan is paused it is not asked again"
 st = json.loads(urllib.request.urlopen(R + "/router/state").read())
 assert not st["plan"]["available"] and st["plan"]["resume_in"] > 200
 dr.STATE["plan_until"] = 0; PLAN["status"] = 200
+dr._plan_answered({})   # T-857: the reset also ends the saved stop
 post("/v1/messages", {"model": "claude-sonnet", "max_tokens": 10, "messages": [{"role": "user", "content": "hi"}]}, {"Authorization": "Bearer dream-router-local"})
 assert len(PLAN["seen"]) == n, "the free-mode token is never sent to Claude"
 use = json.load(open(os.path.join(home, "usage.json")))["models"]

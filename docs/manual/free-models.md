@@ -92,7 +92,7 @@ You never type how much of the plan you have used. The router records what the p
 |---|---|
 | Free only | Never |
 | Safe | Only for the safety check |
-| Plan, then free | While the plan is not stopped and its reported usage is under 95% |
+| Plan, then free | While the plan is not stopped and its reported usage is under the block percentage in the settings (95% unless changed) |
 | Plan only | Always; the plan's own refusal is the stop |
 
 The Models page shows the mode, the plan's state and usage, where they come from, how old they are and who served the last request. An old `weekly_used_pct` setting or a hand-written `budget.json` is ignored.

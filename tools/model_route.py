@@ -183,7 +183,7 @@ def current_route(lab, worker, pkg=None, now=None, health_path=None, tiers_path=
         if gov_reason:
             detail = "%s reason=%s" % (detail, str(gov_reason).replace("|", "/"))
         raw_mode = mode_from_lab(lab)   # "" = no mode anywhere: the plan, unless the budget says free
-        if raw_mode in ("plan", "paid") and gov_reason in ("block_pct", "throttle_pct"):
+        if raw_mode in ("plan", "paid") and gov_reason == "block_pct":
             gov_mode = "plan"   # T-857: plan/paid stay on the plan until a real stop, not at a usage percentage
         if raw_mode in ("free", "safe") or gov_mode == "free":   # safe: the plan is for the safety check only, never a run
             mode, budget_mode = "free", "free"
@@ -195,6 +195,7 @@ def current_route(lab, worker, pkg=None, now=None, health_path=None, tiers_path=
         if translation_lane:   # owner policy: a "route: free" package never touches the plan
             mode, budget_mode = "free", "free"
         free = budget_mode != "plan"
+        plan_stopped = not translation_lane and raw_mode in ("plan", "paid") and gov_mode == "free"   # T-857: Plan only waits, never free
 
         health = router_select.load_health(health_path) if health_path else model_health.load()
         if free:
@@ -240,6 +241,9 @@ def current_route(lab, worker, pkg=None, now=None, health_path=None, tiers_path=
             use_cmd, provider, model, cli_model = "", "", "", ""
             status = "held"
             reason = "paid id refused in free mode"
+        if plan_stopped:
+            status, use_cmd, provider, model, cli_model = "parked", "", "", "", ""
+            reason = "plan stopped (%s) and the mode is Plan only: parked until the reset" % gov_reason
         worker_missing = ""
         if require_cli and use_cmd and not _usable(use_cmd):   # T-796: free and paid routes both need their program
             # T-796: a missing program is its own state; it says nothing about the free route (health table and router)

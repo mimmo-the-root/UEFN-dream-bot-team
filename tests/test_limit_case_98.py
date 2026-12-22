@@ -69,10 +69,10 @@ hit = {"state": "hit", "resets_at": RESET}
 v, f, mode = step(utc(0, 30), 50)
 assert (v["mode"], v["action"], f[2], mode) == ("plan", "none", False, "plan"), (v, f)
 assert not os.path.exists(log)
-# 00:50 pct 90: throttle -> free fallback, logged with the reason
+# 00:50 pct 90: throttle is a warning (T-857), the mode stays plan and the action is logged
 v, f, mode = step(utc(0, 50), 90)
-assert (v["mode"], v["action"], v["reason"], f, mode) == ("free", "throttle", "throttle_pct", ("plan", "free", True), "free"), (v, f)
-# 00:52 pct 98: blocked (block_pct), mode stays free, the action change is logged
+assert (v["mode"], v["action"], v["reason"], f, mode) == ("plan", "throttle", "throttle_pct", ("plan", "plan", False), "plan"), (v, f)
+# 00:52 pct 98: blocked (block_pct) -> free, logged with the reason
 v, f, mode = step(utc(0, 52), 98)
 assert (v["mode"], v["action"], v["reason"], mode) == ("free", "block", "block_pct", "free"), v
 # 00:54 limit hit, reset ahead: blocked by the limit
@@ -97,8 +97,8 @@ assert json.load(open(routing))["KEEP"] == 1 and not os.path.exists(routing + ".
 
 # every transition is logged once, with its reason and the fake-clock time
 lines = open(log).read().strip().split("\n")
-want = [("00:50:00", "mode plan -> free", "reason=throttle_pct"),
-        ("00:52:00", "action throttle -> block", "reason=block_pct"),
+want = [("00:50:00", "mode plan action none -> throttle", "reason=throttle_pct"),
+        ("00:52:00", "mode plan -> free", "reason=block_pct"),
         ("00:54:00", "action block -> block", "reason=limit"),
         ("01:00:00", "mode free -> plan", "reason=reset")]
 assert len(lines) == len(want), lines

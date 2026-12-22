@@ -63,7 +63,7 @@
   "console.settings.budget.warn_pct.label": "Avvisa al percento",
   "console.settings.budget.warn_pct.help": "Uso settimanale a cui il governatore avvisa.",
   "console.settings.budget.throttle_pct.label": "Limita al percento",
-  "console.settings.budget.throttle_pct.help": "Uso settimanale a cui si limitano i free.",
+  "console.settings.budget.throttle_pct.help": "Uso settimanale a cui un avviso segnala che il blocco è vicino.",
   "console.settings.budget.block_pct.label": "Blocca al percento",
   "console.settings.budget.block_pct.help": "Uso settimanale a cui si blocca il lavoro a pagamento.",
   "console.settings.budget.release_token_budget.label": "Budget token release",

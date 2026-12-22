@@ -50,7 +50,7 @@ _DEFAULTS = {
         "chain": [],
     },
     "budget": {
-        "description": "Token budget. weekly_used_pct is OWNER-ONLY data (null = unknown): the kit never writes it. The three *_pct thresholds say at which weekly_used_pct the governor warns, throttles (free tiers only) and blocks paid work. release_token_budget = tokens one release may spend (0 = no limit).",
+        "description": "Token budget. weekly_used_pct is OWNER-ONLY data (null = unknown): the kit never writes it. The three *_pct thresholds say at which weekly_used_pct the governor warns (warn_pct, throttle_pct) and stops using the plan (block_pct). release_token_budget = tokens one release may spend (0 = no limit).",
         "weekly_used_pct": None,
         "warn_pct": 70,
         "throttle_pct": 85,

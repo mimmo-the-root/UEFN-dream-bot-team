@@ -40,3 +40,35 @@ assert rl.busy_runs(lab, "350-busy")[0] == 0
 assert requeue(rl.MAX_ATTEMPTS).startswith("abandoned")
 
 print("test_busy_requeue: ok")
+
+# the watchdog holds the same package while the pause runs, and starts it once the pause is over
+import subprocess  # noqa: E402
+
+root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+
+
+def watchdog(age_s):
+    lab = os.path.join(tempfile.mkdtemp(), "Claude")
+    for d in ("relay/inbox", "relay/running", "relay/outbox", "relay/done", "logs", "plan"):
+        os.makedirs(os.path.join(lab, d))
+    with open(os.path.join(lab, "relay", "inbox", "301-a.md"), "w") as f:
+        f.write("id: x\ntitle: t\ndo: job one\nrisk: low\n")
+    at = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() - age_s))
+    with open(os.path.join(lab, "logs", "cod-run.log"), "w", encoding="utf-8") as f:
+        f.write("\n--- %s 301-a free:x/y ---\n%s" % (at, BUSY))
+    env = dict(os.environ, DREAM_ROUTER_HOME=os.path.join(os.path.dirname(lab), "router"),
+               KIT_GLOBAL_SETTINGS=os.path.join(lab, "no-settings.json"))
+    cmd = '"%s" -c "print(1)"' % sys.executable.replace("\\", "/")
+    r = subprocess.run([sys.executable, os.path.join(root, "tools", "watchdog.py"), "--lab", lab, "--run-cmd", cmd,
+                        "--free-cmd", cmd, "--oc-cmd", ""], capture_output=True, text=True, timeout=30, env=env)
+    assert r.returncode == 0, r.stderr
+    with open(os.path.join(lab, "logs", "watchdog.log")) as f:
+        return f.read(), os.path.isfile(os.path.join(lab, "relay", "inbox", "301-a.md"))
+
+
+text, waiting = watchdog(10)
+assert waiting and "free models busy (1 tries)" in text and "started 301-a" not in text, text
+text, waiting = watchdog(600)
+assert not waiting and "started 301-a" in text, text
+
+print("test_busy_requeue (watchdog hold): ok")

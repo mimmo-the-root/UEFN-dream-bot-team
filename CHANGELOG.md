@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.124.118 — One usage threshold for router and pipeline
+
+- [fix] **The router and the pipeline now switch to free models at the same number**, the block percentage in the settings (95). Before, the pipeline already left the plan at the throttle percentage, which is now only a warning. (T-857)
+- [fix] **Plan only never runs work on free models.** When the plan has stopped, work waits until the reset. (T-857)
+- [fix] **In Plan, then free, the other calls Claude Code makes also stop using the plan at the block percentage.** (T-857)
+- [other] A test now covers the pause before a package is started again when the free models are busy. (T-856)
+
 ## v1.124.117 — A running package always shows In progress
 
 - [fix] **A task no longer looks idle while a package works on it.** Claiming a package sets every task it covers to In progress (file name, title, and the tasks its text says it covers); giving the package back restores each row, and Done rows are never touched. (T-851)

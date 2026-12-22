@@ -113,7 +113,7 @@ prev = None
 for pct in range(0, 101):
     d = bg.decision({"budget": {"weekly_used_pct": pct}}, None)
     assert d["mode"] in ("free", "plan"), d
-    assert (d["mode"] == "free") == (d["action"] in ("block", "throttle")), (pct, d)
+    assert (d["mode"] == "free") == (d["action"] == "block"), (pct, d)   # T-857: throttle is a warning
     if prev == "free":
         assert d["mode"] == "free", "governor went back to plan while pct rose (%s)" % pct
     prev = d["mode"]
