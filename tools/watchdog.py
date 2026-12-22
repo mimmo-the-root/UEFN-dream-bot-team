@@ -80,6 +80,12 @@ LOOP_SUFFIX = ("\n\nWhen this package is finished and its result is written, run
                "if it names a next package (run_now), take it from Claude/relay/inbox and do it too. Keep going until it says nothing is left for Cod. "
                "Never ask the owner; write a DECISION line when unclear. "
                "Every commit subject starts with its T-NNN or pkg-NNN." + FREE_MODE_RULE)
+# T-860: the worker is a sub-orchestrator. Paid sessions only: a sub-agent of a free session could ask for a paid model.
+ORCHESTRATE_RULE = ("\n\nORCHESTRATE (you decide, package by package): before you start, judge whether sub-agents (Agent tool) "
+                    "would finish it sooner. Use them for independent read-only work: searching several parts of the code, running "
+                    "different test files, reviewing. At most {max} at once. Only one agent writes files; never git worktrees or "
+                    "branches; never two agents on the same file. Never start a sub-agent on a model dearer than yours. Do a small "
+                    "task alone. Write one line in the result file: SUBAGENTS: <how many> - <why>.")
 DEFAULT_RUN_CMD = "claude -p {do}{loop} --permission-mode acceptEdits {model}"   # T-218: {model} becomes --model when routing picked one
 DEFAULT_FREE_CMD = "opencode run {do}{loop} {model}"   # T-213: free route; T-218: with the selected free model when known
 LIMIT_RE = re.compile(r"usage limit reached|rate[ _-]?limit(?:ed| reached| exceeded)?|limit (?:will )?reset|you.ve hit your (?:usage )?limit|out of extra usage|429 too many", re.I)
@@ -391,6 +397,19 @@ def last_committed(lab):
     return "none"
 
 
+def subagent_limit(project):
+    """Sub-agents a paid worker may start: 0 = switched off, else 1-5 (Configuration page: pipeline.subagents, max_subagents)."""
+    if os.environ.get("UEFN_NO_SUBAGENTS") == "1":
+        return 0
+    try:
+        import kit_config
+        if kit_config.get("pipeline.subagents", project, True) is False:
+            return 0
+        return max(1, min(5, int(kit_config.get("pipeline.max_subagents", project, 5))))
+    except Exception:
+        return 5   # no readable settings: the defaults
+
+
 def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None, model=None, env=None):
     pid = os.path.splitext(os.path.basename(pkg_path))[0]
     do = package_do(pkg_path)
@@ -411,7 +430,13 @@ def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None
             argv.append(tok.replace("{model}", model or ""))
         else:
             argv.append(tok)
-    argv = [tok.replace("{do}", do).replace("{loop}", LOOP_SUFFIX).replace("{id}", pid).replace("{file}", pkg_path) for tok in argv]
+    loop = LOOP_SUFFIX
+    # T-860: only a paid Claude worker may split its work; OpenCode is the free lane, with or without a model name
+    free_lane = os.path.basename(first).lower().startswith("opencode") or str(model or "").startswith("dream:")
+    limit = 0 if free_lane else subagent_limit(cwd)
+    if limit:
+        loop += ORCHESTRATE_RULE.replace("{max}", str(limit))
+    argv = [tok.replace("{do}", do).replace("{loop}", loop).replace("{id}", pid).replace("{file}", pkg_path) for tok in argv]
     kw = {"cwd": cwd, "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
     if env is not None:
         kw["env"] = env

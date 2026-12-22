@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- [feature] **A paid pipeline worker decides package by package whether sub-agents would finish it sooner.** Free and OpenCode sessions never start them. (T-860)
+
 ## v1.124.123 — The Problems page cleans itself
 
 - [feature] **Solved problems disappear by themselves.** At every pipeline cycle the kit checks whether each problem is still true and removes the ones that are not; lines it cannot check are removed after 7 days. The "Mark handled" button is gone. (T-852)
