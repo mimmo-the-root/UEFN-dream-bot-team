@@ -1,12 +1,25 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.126": {
+   "title": "Checked by running it",
+   "features": 2,
+   "fixes": 0,
+   "other": 2,
+   "headlines": [
+    "A new skill, verify, checks a change by really running the kit",
+    "Risky packages get their tests of \"done\" first",
+    "The move to UEFN 43.00 tool names is tested side by side",
+    "Random provider failures are thrown at the model fallbacks in a test"
+   ]
+  },
   "1.124.125": {
    "title": "Safer approvals in auto mode",
-   "features": 2,
+   "features": 3,
    "fixes": 1,
    "other": 0,
    "headlines": [
+    "A package can name its plan model",
     "An optional auto-mode block for your profile",
     "kit-doctor points out risky allow rules",
     "The kit reads UEFN's replies even when a program on the computer relabels them"

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.126 — Checked by running it
+- [feature] **A new skill, verify, checks a change by really running the kit**: fresh clone, install in a throwaway folder, every console page loaded, the shipped numbers on a first install, and two cases that must fail. (T-816)
+- [feature] **Risky packages get their tests of "done" first**, shown failing, in `tests/acceptance/`, before any code is written. (T-816)
+- [other] **The move to UEFN 43.00 tool names is tested side by side**: the same recorded call under the old and the new name is guarded and logged the same way. (T-816)
+- [other] **Random provider failures are thrown at the model fallbacks in a test.** It found one case not handled yet: an empty answer with status 200 stops the router instead of trying the next model. (T-816)
+
 ## v1.124.125 — Safer approvals in auto mode
 - [feature] **A package can name its plan model** with a `model:` header (for example `haiku`); free routes keep their own model. (T-863)
 - [feature] **An optional auto-mode block for your profile.** It shows the difference first, writes only when you type GO, keeps your own entries and can be removed. (T-815)
