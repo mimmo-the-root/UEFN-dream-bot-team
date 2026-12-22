@@ -9,7 +9,7 @@ import kit_config  # noqa: E402
 import console_settings_build as csb  # noqa: E402
 
 HOOKS = os.path.join(ROOT, "project-template", "Claude", "hooks")
-MAIN = ["model_keeper.enabled", "pipeline.enabled", "routing.free_accept_edits", "routing.spread", "skills.second_brain", "debug.all_off"]
+MAIN = ["model_keeper.enabled", "pipeline.enabled", "pipeline.subagents", "routing.free_accept_edits", "routing.spread", "skills.second_brain", "debug.all_off"]
 bad = []
 
 

@@ -87,6 +87,8 @@ _DEFAULTS = {
         "description": "Pipeline guardian. enabled = true keeps the relay pipeline running. interval_min = minutes between cycles (1-60, default 5). archive_retention_days = days the files the self-clean itself archived are kept, then deleted (0 = keep forever, default 30). components = ordered list of step names (or {name, cmd} command objects); dc_auto and brain_hot_update are skipped when absent. component_examples holds disabled command examples: enable one by copying it into components only when the owner wants it to run.",
         "enabled": True,
         "interval_min": 5,
+        "subagents": True,
+        "max_subagents": 5,
         "archive_retention_days": 30,
         "worker": "auto",
         "worker_description": "Which program the pipeline starts for a package. auto (default) uses what is installed: Claude Code headless (claude -p, same router and free models as the interactive Cod) and OpenCode when present; a package goes to the worker named in its worker: header line. cod or opencode forces one worker. A missing worker is reported once per worker and holds only its own packages. Optional pipeline.max_parallel (default 5) caps how many Cod packages run at once.",
@@ -244,6 +246,11 @@ def _bad_keys(data):
         ad = p.get("archive_retention_days")
         if "archive_retention_days" in p and (not _is_int(ad) or not 0 <= ad <= 3650):
             bad["pipeline.archive_retention_days"] = "pipeline.archive_retention_days must be a whole number from 0 to 3650"
+        if "subagents" in p and not isinstance(p["subagents"], bool):
+            bad["pipeline.subagents"] = "pipeline.subagents must be true or false"
+        ms = p.get("max_subagents")
+        if "max_subagents" in p and (not _is_int(ms) or not 1 <= ms <= 5):
+            bad["pipeline.max_subagents"] = "pipeline.max_subagents must be a whole number from 1 to 5"
         iv = p.get("interval_min")
         if "interval_min" in p and (not _is_int(iv) or not 1 <= iv <= 60):
             bad["pipeline.interval_min"] = "pipeline.interval_min must be a whole number from 1 to 60"

@@ -55,6 +55,14 @@
    "group": "pipeline",
    "main": true
   },
+  "pipeline.subagents": {
+   "group": "pipeline",
+   "main": true
+  },
+  "pipeline.max_subagents": {
+   "group": "pipeline",
+   "main": false
+  },
   "pipeline.archive_retention_days": {
    "group": "pipeline",
    "main": false
