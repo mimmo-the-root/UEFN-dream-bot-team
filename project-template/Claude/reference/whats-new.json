@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.110": {
+   "title": "Plan usage is measured, never typed",
+   "features": 0,
+   "fixes": 3,
+   "other": 3,
+   "headlines": [
+    "A hand-typed usage number no longer drives anything",
+    "One rule for router, pipeline and watchdog:",
+    "A restart keeps a running stop",
+    "The Models page shows the mode, the plan's state and usage, their source and age, and who served last"
+   ]
+  },
   "1.124.109": {
    "title": "Free routing keeps going while a free model can answer",
    "features": 0,

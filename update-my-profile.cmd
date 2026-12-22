@@ -57,12 +57,13 @@ copy /Y "%SRC%user-level-hooks\dream_router.py" "%DST%\hooks\dream_router.py" >n
 rem KEEPER-4: the model keeper and every module it imports, in kit-template\tools (ensure-keeper.ps1 looks there), with the data they read
 if not exist "%DST%\kit-template\tools" mkdir "%DST%\kit-template\tools"
 if not exist "%DST%\kit-template\data" mkdir "%DST%\kit-template\data"
-for %%F in (model_keeper.py model_kinds.py model_translate.py model_health.py model_sweep.py model_catalog.py model_route.py router_select.py budget_governor.py budget_read.py kit_config.py mcp_battery.py mcp_manifest.py) do copy /Y "%SRC%tools\%%F" "%DST%\kit-template\tools\%%F" >nul
+for %%F in (model_keeper.py model_kinds.py model_translate.py model_health.py model_sweep.py model_catalog.py model_route.py router_select.py budget_governor.py budget_read.py plan_state.py kit_config.py mcp_battery.py mcp_manifest.py) do copy /Y "%SRC%tools\%%F" "%DST%\kit-template\tools\%%F" >nul
 for %%F in (provider-catalog.json tiers.json mcp-tool-class.json) do if exist "%SRC%data\%%F" copy /Y "%SRC%data\%%F" "%DST%\kit-template\data\%%F" >nul
 copy /Y "%SRC%user-level-hooks\model_history.py" "%DST%\hooks\model_history.py" >nul
 copy /Y "%SRC%user-level-hooks\bandit_routing.py" "%DST%\hooks\bandit_routing.py" >nul
 copy /Y "%SRC%user-level-hooks\shadow_sampling.py" "%DST%\hooks\shadow_sampling.py" >nul
 copy /Y "%SRC%user-level-hooks\router_errors.py" "%DST%\hooks\router_errors.py" >nul
+copy /Y "%SRC%tools\plan_state.py" "%DST%\hooks\plan_state.py" >nul
 copy /Y "%SRC%user-level-hooks\dream-router.cmd" "%DST%\hooks\dream-router.cmd" >nul
 copy /Y "%SRC%user-level-hooks\cod.cmd" "%DST%\hooks\cod.cmd" >nul
 py -3 "%SRC%tools\install-global-hook.py" "%DST%\settings.json" "%DST%\hooks\kit-sync-global.py" || python "%SRC%tools\install-global-hook.py" "%DST%\settings.json" "%DST%\hooks\kit-sync-global.py"

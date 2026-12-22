@@ -59,7 +59,7 @@
   "console.settings.routing.chain.label": "Provider chain",
   "console.settings.routing.chain.help": "Ordered provider names; empty uses the router default.",
   "console.settings.budget.weekly_used_pct.label": "Weekly used percent",
-  "console.settings.budget.weekly_used_pct.help": "Owner-only figure; the kit never writes it.",
+  "console.settings.budget.weekly_used_pct.help": "No longer read: usage comes from the plan's own answers.",
   "console.settings.budget.warn_pct.label": "Warn at percent",
   "console.settings.budget.warn_pct.help": "Weekly use at which the governor warns.",
   "console.settings.budget.throttle_pct.label": "Throttle at percent",

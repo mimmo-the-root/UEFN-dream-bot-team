@@ -80,8 +80,8 @@ def budget(pct, limit=None):
     st = {"budget": {"weekly_used_pct": pct}}
     if limit:
         st["limit"] = limit
-    with open(os.path.join(home, "budget_state.json"), "w", encoding="utf-8") as f:
-        json.dump(st, f)
+    rec = {"state": "stopped", "until": limit["resets_at"], "why": "usage limit reached", "limit_reached": True} if limit else {"state": "available"}
+    dr.plan_state.write(dict(rec, windows=[{"pct": pct, "resets_at": None}]), home)   # T-857: the router's own record
     return st
 
 
@@ -136,8 +136,9 @@ for pct in range(0, 101):
 
 # ---- 3. router, hybrid (auto): when the governor says free the router must stay on free models -------------------------
 for pct in range(0, 101):
-    st = budget(pct)
-    gov_free = bg.governor(st) == "free"
+    budget(pct)
+    gov_free = dr.plan_state.decide("auto", dr.plan_state.read(home)) == "free"
+    assert gov_free == (pct >= dr.plan_state.BLOCK_PCT), pct
     FAIL.clear()
     FAIL.update(FREE)
     reset_state()

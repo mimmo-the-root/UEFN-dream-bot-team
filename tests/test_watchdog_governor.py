@@ -15,8 +15,19 @@ def mklab():
     return lab
 
 
+def router_home(lab):
+    return os.path.join(os.path.dirname(lab), "router")
+
+
 def put(lab, name, data):
-    with open(os.path.join(lab, "relay", "outbox", name), "w") as f:
+    if name == "budget.json":   # T-857: measured usage, as the router saves it
+        path = os.path.join(router_home(lab), "plan-state.json")
+        data = {"state": "available", "windows": [{"pct": data["weekly_used_pct"], "resets_at": None}],
+                "source": "plan answer", "updated_at": time.time()}
+    else:
+        path = os.path.join(lab, "relay", "outbox", name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
         json.dump(data, f)
 
 
@@ -24,7 +35,7 @@ def run(lab, paid, free=None, extra=()):
     a = [sys.executable, wd, "--lab", lab, "--run-cmd", paid, "--oc-cmd", ""]
     if free is not None:
         a += ["--free-cmd", free]
-    r = subprocess.run(a + list(extra), capture_output=True, text=True, timeout=30, env=ENV)
+    r = subprocess.run(a + list(extra), capture_output=True, text=True, timeout=30, env=dict(ENV, DREAM_ROUTER_HOME=router_home(lab)))
     assert r.returncode == 0, r.stderr
     return r.stdout
 
@@ -75,7 +86,7 @@ lab = mklab(); mp = os.path.join(lab, "paid.txt")
 put(lab, "budget.json", {"weekly_used_pct": 98})
 bare = os.path.join(tempfile.mkdtemp(prefix="t804-bare-"), "empty")
 os.makedirs(bare)
-env_bare = dict(ENV, PATH=bare, USERPROFILE=bare, HOME=bare)   # no claude, no opencode: not on PATH, not in the home install folders
+env_bare = dict(ENV, DREAM_ROUTER_HOME=router_home(lab), PATH=bare, USERPROFILE=bare, HOME=bare)   # no claude, no opencode: not on PATH, not in the home install folders
 env_bare.pop("CLAUDE_CODE_EXECPATH", None)
 r = subprocess.run([sys.executable, wd, "--lab", lab, "--run-cmd", fake(mp, "PAID"), "--free-cmd", "", "--oc-cmd", ""],
                    capture_output=True, text=True, timeout=30, env=env_bare)

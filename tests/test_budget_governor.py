@@ -63,19 +63,19 @@ def test_hit_after_reset_plan():
     assert verdict(mkstate("hit", now - 3600, 10), None)[1:] == ("none", "reset")
 
 
-def test_weekly_over_50_free():
-    assert governor(mkstate(None, None, 50.0)) == "free", "weekly 50 => free (legacy threshold)"
+def test_weekly_over_default_throttle_free():
+    assert governor(mkstate(None, None, 85)) == "free", "weekly 85 => free (default throttle)"
     assert governor(mkstate(None, None, 99)) == "free", "weekly 99 => free"
 
 
-def test_weekly_under_50_plan():
-    assert governor(mkstate(None, None, 49)) == "plan", "weekly 49 => plan"
+def test_weekly_under_default_throttle_plan():
+    assert governor(mkstate(None, None, 84)) == "plan", "weekly 84 => plan"
     assert governor(mkstate(None, None, 0)) == "plan", "weekly 0 => plan"
 
 
 def test_default_plan():
     assert governor(mkstate()) == "plan", "no state => plan"
-    assert settings()["warn_pct"] == 50.0, "no settings => legacy thresholds"
+    assert settings()["warn_pct"] == 70, "no settings => default thresholds"
 
 
 def test_warn_pct_setting_changes_decision():
@@ -112,15 +112,12 @@ def test_release_token_budget_setting_changes_decision():
     assert verdict(state, unlimited) == ("plan", "none", "ok"), "0 = no limit"
 
 
-def test_weekly_used_pct_from_owner_setting_and_state():
+def test_typed_weekly_used_pct_setting_is_ignored():
     thresholds = {"warn_pct": 50, "throttle_pct": 85, "block_pct": 95}
-    low = project(dict(thresholds, weekly_used_pct=10))
-    high = project(dict(thresholds, weekly_used_pct=90))
-    assert verdict(mkstate(), low) == ("plan", "none", "ok"), decision(mkstate(), low)
-    assert verdict(mkstate(), high) == ("free", "throttle", "throttle_pct"), decision(mkstate(), high)
-    assert decision(mkstate(), high)["pct_source"] == "settings"
-    fresh = decision(mkstate(None, None, 10), high)
-    assert fresh["mode"] == "plan" and fresh["pct_source"] == "state", fresh
+    typed = project(dict(thresholds, weekly_used_pct=90))
+    assert verdict(mkstate(), typed) == ("plan", "none", "ok"), decision(mkstate(), typed)
+    fresh = decision(mkstate(None, None, 10), typed)
+    assert fresh["weekly_used_pct"] == 10 and fresh["pct_source"] == "state", fresh
 
 
 def test_flip_both_ways_on_a_temp_copy():
@@ -150,12 +147,12 @@ if __name__ == "__main__":
     test_flip_both_ways_on_a_temp_copy()
     test_hit_before_reset_free()
     test_hit_after_reset_plan()
-    test_weekly_over_50_free()
-    test_weekly_under_50_plan()
+    test_weekly_over_default_throttle_free()
+    test_weekly_under_default_throttle_plan()
     test_default_plan()
     test_warn_pct_setting_changes_decision()
     test_throttle_pct_setting_changes_decision()
     test_block_pct_setting_changes_decision()
     test_release_token_budget_setting_changes_decision()
-    test_weekly_used_pct_from_owner_setting_and_state()
+    test_typed_weekly_used_pct_setting_is_ignored()
     print("All tests passed")

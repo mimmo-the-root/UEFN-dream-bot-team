@@ -4,9 +4,11 @@
 Covers: normal case, missing file, broken JSON (both files, one at a time).
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -15,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def run_tool(project_dir):
     """Run budget_read.py against project_dir, return (returncode, stdout, stderr)."""
     cmd = [sys.executable, str(ROOT / "tools" / "budget_read.py"), str(project_dir)]
-    r = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, timeout=60,
+    r = subprocess.run(cmd, cwd=str(ROOT), env=dict(os.environ, DREAM_ROUTER_HOME=str(Path(project_dir) / "router")), capture_output=True, text=True, timeout=60,
                        encoding="utf-8", errors="replace")
     return r.returncode, r.stdout, r.stderr
 
@@ -29,11 +31,23 @@ def make_project(tmp, name):
 
 
 def write_json(path, data):
+    path = Path(path)
+    if path.name == "budget.json":   # T-857: usage lives in the router's plan-state.json, one per project here
+        path = path.parents[3] / "router" / "plan-state.json"
+        if isinstance(data, dict):
+            pct = data.get("weekly_used_pct")
+            data = {"state": "available", "updated_at": time.time(), "source": "plan answer",
+                    "windows": [] if pct is None else [{"pct": pct, "resets_at": None}]}
+    path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f)
 
 
 def write_raw(path, text):
+    path = Path(path)
+    if path.name == "budget.json":
+        path = path.parents[3] / "router" / "plan-state.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
 

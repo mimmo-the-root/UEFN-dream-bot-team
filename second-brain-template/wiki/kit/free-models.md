@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.109
-updated: kit-1.124.109
+created: kit-1.124.110
+updated: kit-1.124.110
 sources: [docs/manual/free-models.md]
 type: kit
 status: current
@@ -92,6 +92,19 @@ What it will never do: call a paid provider or a model that is not free (`is_fre
 - Auto permission mode works on free models: its safety check is sent as an ordinary request through the router. That check re-sends the whole session for every action (about 45k tokens): with **Safety check on free models: Short** (the default) the router sends only your messages and the recent part of the session, a fraction of the tokens. Full sends everything, as Claude would.
 - **Accept edits on free models** (off by default): with Free only (FREE), Cod starts in accept-edits permission mode, so that safety check never runs at all, but Cod asks before every command that is not already allowed. Off, Cod stays in auto mode and the safety check is sent short. Your own permission mode comes back when you leave Free only (FREE).
 
+## When your Claude plan is used
+
+You never type how much of the plan you have used. The router records what the plan's own answers say (`plan-state.json` in the router's folder): when the limit is reached it keeps the exact reset time, and after that time the next real request tries the plan again. No probe calls are made. A usage percentage is shown only when the plan's answers carry one, and it is forgotten at the window's reset or after a day. When nothing is known, the mode decides.
+
+| Mode | When the plan is used |
+|---|---|
+| Free only | Never |
+| Safe | Only for the safety check |
+| Plan, then free | While the plan is not stopped and its reported usage is under 95% |
+| Plan only | Always; the plan's own refusal is the stop |
+
+The Models page shows the mode, the plan's state and usage, where they come from, how old they are and who served the last request. An old `weekly_used_pct` setting or a hand-written `budget.json` is ignored.
+
 ## Big tasks: small pieces
 
 A long session re-reads its whole conversation on every request, and that is most of the tokens (and minutes on free models). For a big task use `/pieces <task>` (agent `piece-orchestrator`): the task is cut into 2-6 small pieces, each run in a fresh short session that gets only its brief and the notes of the pieces before it. When a piece fails it was too big: it is cut again into smaller pieces (up to 3 levels). A piece that still fails is tried on at least 10 other free models, one after the other, and only then skipped; the next pieces are told and work around it. The run never stops on a failure and completes as many pieces as it can (`python Claude/hooks/pieces.py status <task>` shows the tree). UEFN tools that only read the level run without asking for permission, so an unattended session does not stop there; tools that change the map still ask.
@@ -152,4 +165,4 @@ A small link **"history"** next to the **learned** chip on the Models page opens
 | In Plan, then free, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Plan only or Free only |
 
 ## Sources
-- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.109. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.110. Rebuilt on every kit release: do not edit this page, edit the manual.

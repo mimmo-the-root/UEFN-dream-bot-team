@@ -2,14 +2,20 @@
 """Read budget and limit info from the relay outbox.
 
 Claude/relay/outbox/LIMIT.json: limit hit and reset time (written by limit_resume.py).
-Claude/relay/outbox/budget.json: weekly_used_pct written by the owner by hand.
+plan-state.json (router folder, written only by the router): usage and stops measured from the plan's own answers.
 
 Returns a small dict with the current usage status.
 """
 
 import json
 import os
+import sys
 from pathlib import Path
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.append(_HERE)
+import plan_state  # noqa: E402
 
 
 def read_limit(project_dir: str) -> dict:
@@ -30,27 +36,19 @@ def read_limit(project_dir: str) -> dict:
     return {}
 
 
-def read_budget(project_dir: str) -> dict:
-    """Read budget.json from relay/outbox.
-    
-    budget.json is written by the owner by hand. Expected keys:
-        - weekly_used_pct: float, 0.0 to 100.0, or None if not set.
-    
-    Returns:
-        dict with weekly_used_pct if present, else empty dict.
+def read_budget(project_dir: str, now=None) -> dict:
+    """Plan usage as the router measured it (plan-state.json). No file, expired or too old = {} (unknown).
+
+    Returns weekly_used_pct (None when the plan's answers carried no usage), plan_state, source, age_s, resets_at.
     """
-    budget_path = Path(project_dir) / "Claude" / "relay" / "outbox" / "budget.json"
-    try:
-        with open(budget_path, encoding="utf-8") as f:
-            data = json.load(f)
-        if isinstance(data, dict):
-            return {"weekly_used_pct": data.get("weekly_used_pct")}
-    except (OSError, ValueError, json.JSONDecodeError):
-        pass
-    return {}
+    rec = plan_state.read(now=now)
+    if rec["state"] == "unknown" and rec["utilization"] is None:
+        return {}
+    return {"weekly_used_pct": rec["utilization"], "plan_state": rec["state"], "source": rec["source"],
+            "age_s": rec["age_s"], "resets_at": rec["resets_at"]}
 
 
-def read_budget_and_limit(project_dir: str) -> dict:
+def read_budget_and_limit(project_dir: str, now=None) -> dict:
     """Read both budget and limit info.
     
     Args:
@@ -61,10 +59,11 @@ def read_budget_and_limit(project_dir: str) -> dict:
             - limit: result of read_limit()
             - budget: result of read_budget()
     """
-    return {
-        "limit": read_limit(project_dir),
-        "budget": read_budget(project_dir),
-    }
+    limit = read_limit(project_dir)
+    rec = plan_state.read(now=now)
+    if rec["state"] == "stopped" and rec["limit_reached"] and str(limit.get("state")) not in ("hit", "waiting"):
+        limit = {"state": "hit", "kind": "limit", "resets_at": rec["until"]}
+    return {"limit": limit, "budget": read_budget(project_dir, now)}
 
 
 if __name__ == "__main__":

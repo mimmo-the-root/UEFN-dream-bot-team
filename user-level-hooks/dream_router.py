@@ -28,6 +28,16 @@ import hashlib, json, os, random, re, sys, time, threading, urllib.request, urll
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from datetime import datetime, timedelta, timezone
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+try:  # T-857: the saved plan state and the one plan-or-free decision; a router installed alone still starts
+    import plan_state
+except Exception:
+    class plan_state:  # noqa: N801 - nothing saved, the mode alone decides
+        read = staticmethod(lambda *a, **k: {"state": "unknown", "utilization": None, "source": "", "age_s": None})
+        write = staticmethod(lambda *a, **k: None)
+        usage_from_headers = staticmethod(lambda headers: [])
+        decide = staticmethod(lambda mode, plan=None, safety=False: "free" if mode == "free" or (mode == "safe" and not safety) else "plan")
 try:  # the model history (v1.124.52): optional, a router without it still starts
     import model_history
 except Exception:
@@ -2031,7 +2041,7 @@ def route(req):
         req = trim_history(req)
     chain = list(s.get("chain") or DEFAULT_SETTINGS["chain"])
     pin, pref = pinned(req), None
-    free_only = s.get("mode") in ("free", "safe") or not budget_allows_plan()   # T-238: free mode = ONLY free models, never a paid provider
+    free_only = s.get("mode") in ("free", "safe") or (s.get("mode") == "auto" and not budget_allows_plan())   # T-238: free mode = ONLY free models, never a paid provider
     if free_only:
         # KEEPER-7: the paid names count even when the provider is not in the router table (a pin of claude-plan or anthropic must be refused, never routed on)
         paid_names = {n for n, pv in provs.items() if pv.get("paid")} | set(PAID_PROVIDER_NAMES) | set(NOT_IN_FREE_CHAIN)
@@ -2438,24 +2448,33 @@ def plan_available():
     return STATE.get("plan_until", 0) <= time.time()
 
 
-def budget_allows_plan():
-    """T-083: the budget governor (tools/budget_governor.py) says whether the plan still has credit. The state is read from
-    budget_state.json in the router's own folder (written by the budget tools). No governor module, no file, or any error
-    = True: the plan's own 429 handling (plan_available) stays the last guard, and the local verdict covers the rest."""
-    try:
-        here = os.path.dirname(os.path.abspath(__file__))
-        for d in (here, os.path.join(here, "..", "tools"), os.path.join(here, "tools")):
-            if os.path.isfile(os.path.join(d, "budget_governor.py")) and d not in sys.path:
-                sys.path.append(d)
-        import budget_governor
-        return budget_governor.governor(_read_json("budget_state.json", {})) != "free"
-    except Exception:
-        return True
+def plan_record():
+    """T-857: what the plan itself said last (plan_state.py, saved in the router's folder)."""
+    return plan_state.read(HOME)
 
 
-def _plan_pause(seconds, why):
+def budget_allows_plan(mode="auto", safety=False):
+    """T-857: the one decision (plan_state.decide) on the plan's real state. Unknown state follows the mode."""
+    return plan_state.decide(mode, plan_record(), safety) == "plan"
+
+
+def restore_plan_pause():
+    """A stop saved before a restart still holds until its reset time."""
+    rec = plan_record()
+    if rec["state"] == "stopped":
+        STATE["plan_until"], STATE["plan_why"] = rec["until"], rec["why"]
+
+
+def _plan_pause(seconds, why, limit=False, windows=()):
     STATE["plan_until"] = time.time() + max(60, seconds)
     STATE["plan_why"] = why
+    plan_state.write({"state": "stopped", "until": STATE["plan_until"], "why": why, "limit_reached": limit,
+                      "windows": list(windows), "source": "plan answer"}, HOME)
+
+
+def _plan_answered(headers):
+    """A real request got through: the plan is available; keep the usage its headers carry, if any."""
+    plan_state.write({"state": "available", "windows": plan_state.usage_from_headers(headers), "source": "plan answer"}, HOME)
 
 
 def _plan_429(e, body, model):
@@ -2502,7 +2521,7 @@ def forward_plan(handler, raw, model):
         body = e.read()
         if e.code == 429:
             wait, why = _plan_429(e, body, model)
-            _plan_pause(wait, why)
+            _plan_pause(wait, why, why.startswith("usage limit reached"), plan_state.usage_from_headers(e.headers))
             return "limit"
         if e.code in (401, 403):
             _plan_pause(600, "login not accepted through the router (%d)" % e.code)
@@ -2518,6 +2537,7 @@ def forward_plan(handler, raw, model):
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         _plan_pause(120, "Claude not reachable: %s" % redact(e)[:80])
         return "unavailable"
+    _plan_answered(r.headers)
     handler.send_response(r.status)
     for k, v in r.headers.items():
         if k.lower() not in SKIP_OUT:
@@ -2689,6 +2709,8 @@ def state_view():
     except Exception:
         race = {}
     plan = {"login_seen": STATE.get("plan_login_seen"), "claude_env": STATE.get("claude_env", ""), "restart_needed": STATE.get("restart_needed"), "login_on_computer": claude_login_exists(), "available": plan_available(), "resume_in": max(0, int(STATE.get("plan_until", 0) - now)), "why": STATE.get("plan_why", ""), "until": time.strftime("%H:%M", time.localtime(STATE["plan_until"])) if STATE.get("plan_until", 0) > now else ""}
+    rec = plan_record()
+    plan.update({k: rec[k] for k in ("state", "source", "age_s", "utilization")})
     return {"version": VERSION, "running": True, "settings": s, "providers": pv, "models": recent_models(), "models_month": len(rows), "active": sorted(STATE.get("active", {})), "shadow": shadow, "race": race,
             "learned": {"tried": len(STATE.get("perf", {})), "answering": sum(1 for v in STATE.get("perf", {}).values() if v.get("ok")), "explored": STATE.get("explored", 0)}, "safety": STATE.get("safety"), "recent_hours": RECENT_HOURS, "plan": plan, "errors": errs, "sizes": size_summary(), "shape": STATE.get("shape"),
             "trim": {"requests": TRIM_STATE["requests"], "chars_before": TRIM_STATE["chars_before"], "chars_after": TRIM_STATE["chars_after"]},
@@ -2909,7 +2931,7 @@ class Handler(BaseHTTPRequestHandler):
         local_msg = None
         if mode == "safe" and p == "/v1/messages" and is_safety_check(req):   # T-083: only the safety check may use the plan
             _save_safety_sample(req)
-            if plan_credentials(self.headers) and plan_available() and budget_allows_plan():
+            if plan_credentials(self.headers) and plan_available() and budget_allows_plan("safe", True):
                 if forward_plan(self, raw, req.get("model", "")) == "done":
                     record_call(req, self.headers, "claude-plan/" + str(req.get("model") or "claude"))
                     return
@@ -2922,7 +2944,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             return self._json(503, {"type": "error", "error": {"type": "api_error", "message": "Your Claude plan is not reachable through the router (" + STATE.get("plan_why", "") + ") and the mode is Paid."}})
         if p in ("/v1/messages", "/v1/messages/count_tokens") and mode in ("auto", "plan") and plan_credentials(self.headers) and not pinned(req):
-            if mode == "plan" or plan_available():
+            if mode == "plan" or (plan_available() and budget_allows_plan(mode)):   # T-857
                 if forward_plan(self, raw, req.get("model", "")) == "done":
                     record_call(req, self.headers, "claude-plan/" + str(req.get("model") or "claude"))
                     return
@@ -2994,6 +3016,7 @@ def serve(port=PORT):
     except Exception as e:
         print("Claude Code settings not updated:", e)
 
+    restore_plan_pause()
     STATE["cooldown"].update({k: v for k, v in _read_json("pauses.json", {}).items() if isinstance(v, (int, float)) and v > time.time()})
     STATE["lockout"].update({k: v for k, v in _read_json("lockout.json", {}).items() if isinstance(v, (int, float)) and v > time.time()})
     STATE["perf"] = {k: v for k, v in _read_json("perf.json", {}).items() if isinstance(v, dict)}  # what each model did before the restart

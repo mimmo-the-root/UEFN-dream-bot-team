@@ -5,8 +5,8 @@ The router (dream_router.py) calls governor() to ask which mode to use for the n
 This keeps the budget decision in one place and makes it testable without touching the router.
 
 T-099: decision() also reads the budget.* settings (tools/kit_config.py): warn_pct, throttle_pct,
-block_pct, the owner's weekly_used_pct (state file first, settings as fallback) and
-release_token_budget. With no threshold configured the legacy 50% rule is kept.
+block_pct and release_token_budget (defaults 70/85/95). Usage is only what the router measured
+(T-857): a budget.weekly_used_pct left in the settings is ignored.
 """
 
 import json
@@ -20,7 +20,6 @@ from pathlib import Path
 BUDGET_FILE = Path(__file__).resolve().parent.parent / "budget_state.json"
 
 # Thresholds
-WEEKLY_PCT_PLAN_MAX = 50.0  # legacy value when no budget.* threshold is configured
 RESET_GRACE_SECONDS = 0  # no grace: reset time is the switch point
 _PCT_KEYS = ("warn_pct", "throttle_pct", "block_pct")
 
@@ -62,14 +61,8 @@ def settings(project=None):
         return _present(project_data, key) or _present(global_data, key)
 
     defaults = kc.defaults()["budget"]
-    legacy = all(not configured("budget." + k) for k in _PCT_KEYS)
-    out = {}
-    for k in _PCT_KEYS:
-        fallback = WEEKLY_PCT_PLAN_MAX if legacy else defaults[k]
-        out[k] = _number(cfg["budget"][k], fallback) if configured("budget." + k) else fallback
-    for k, key, fallback in (("release_token_budget", "budget.release_token_budget", 0),
-                             ("weekly_used_pct", "budget.weekly_used_pct", None)):
-        out[k] = _number(cfg["budget"][k], fallback) if configured(key) else fallback
+    out = {k: _number(cfg["budget"][k], defaults[k]) if configured("budget." + k) else defaults[k] for k in _PCT_KEYS}
+    out["release_token_budget"] = _number(cfg["budget"]["release_token_budget"], 0) if configured("budget.release_token_budget") else 0
     return out
 
 
@@ -125,9 +118,7 @@ def decision(state=None, project=None, now=None):
     budget = state.get("budget") or {}
     passed = _reset_passed(state, now)
     pct = _number(budget.get("weekly_used_pct"), None)
-    cfg["pct_source"] = "state" if pct is not None else ("settings" if cfg["weekly_used_pct"] is not None else None)
-    if pct is None:
-        pct = cfg["weekly_used_pct"]
+    cfg["pct_source"] = "state" if pct is not None else None   # T-857: a typed settings number is never read
     cfg["weekly_used_pct"] = pct
     used = _number(budget.get("release_tokens_used"), None)
     cfg["release_tokens_used"] = used
@@ -165,7 +156,7 @@ def governor_mode(state=None, project=None):
 
 
 def flip(project_dir, routing_path, log_path=None, state=None, now=None):
-    """Read LIMIT.json + budget.json (budget_read), decide plan or free (the decision above, which also returns to plan once
+    """Read LIMIT.json + the router's plan state (budget_read), decide plan or free (the decision above, which also returns to plan once
     the reset time has passed) and write the mode into routing.json: the other keys are kept, the file is written to a temp
     file and renamed. Only a routing.json that is already on "plan" or "free" is flipped: "auto" (plan, then free) and
     "safe" are the owner's choice and are left alone. T-239: a flip to free remembers the mode it left in

@@ -59,7 +59,7 @@
   "console.settings.routing.chain.label": "Catena provider",
   "console.settings.routing.chain.help": "Provider in ordine; vuoto usa il default.",
   "console.settings.budget.weekly_used_pct.label": "Percentuale settimanale",
-  "console.settings.budget.weekly_used_pct.help": "Dato solo del titolare; il kit non lo scrive.",
+  "console.settings.budget.weekly_used_pct.help": "Non piu' letto: l'uso arriva dalle risposte del piano.",
   "console.settings.budget.warn_pct.label": "Avvisa al percento",
   "console.settings.budget.warn_pct.help": "Uso settimanale a cui il governatore avvisa.",
   "console.settings.budget.throttle_pct.label": "Limita al percento",

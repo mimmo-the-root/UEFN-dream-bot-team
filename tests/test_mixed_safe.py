@@ -118,9 +118,8 @@ def test_no_credit_gets_local_fail_closed_verdict():
 def test_budget_governor_says_free_gets_local_verdict():
     """T-083: the plan has no 429 yet, but the budget governor says the credit is used up: no plan call, local verdict."""
     setmode()
-    bf = os.path.join(home, "budget_state.json")
-    with open(bf, "w") as f:
-        json.dump({"limit": {"state": "hit", "resets_at": "2099-01-01T00:00:00+00:00"}}, f)
+    bf = os.path.join(dr.HOME, "plan-state.json")
+    dr.plan_state.write({"state": "stopped", "until": 4_000_000_000, "why": "usage limit reached", "limit_reached": True}, dr.HOME)
     try:
         del SEEN[:]
         code, body = post(SAFETY_PUSH)

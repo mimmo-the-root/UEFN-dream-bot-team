@@ -15,6 +15,7 @@ if HERE not in sys.path:
 
 import budget_governor  # noqa: E402
 import budget_read  # noqa: E402
+import plan_state  # noqa: E402
 import model_health  # noqa: E402
 import router_select  # noqa: E402
 
@@ -64,7 +65,8 @@ def mode_from_lab(lab):
             return line[:40].lower()
     except OSError:
         pass
-    return "plan"
+    saved = _json(os.path.join(plan_state.home(), "routing.json"))   # T-857: the mode the router is in now
+    return str(saved.get("mode") or "").strip().lower()
 
 
 def governor(view, project, now, func=None):
@@ -153,6 +155,24 @@ def _fallback(lab, error, now):
     return out
 
 
+def free_only_tagged(lab):
+    """Lab opt-in (config/route-policy.json), off by default."""
+    return bool(_json(os.path.join(lab, "config", "route-policy.json")).get("free_only_for_tagged"))
+
+
+def package_lane(pkg):
+    """Value of the `route:` header line of a package file ("" = none or unreadable)."""
+    try:
+        with open(str(pkg), encoding="utf-8-sig") as f:
+            for line in f.read().splitlines()[:20]:
+                key, sep, value = line.partition(":")
+                if sep and key.strip().lower() == "route":
+                    return value.strip().lower()
+    except OSError:
+        pass
+    return ""
+
+
 def current_route(lab, worker, pkg=None, now=None, health_path=None, tiers_path=None, assign_path=None,
                   run_cmd=None, free_cmd=None, governor_func=None, require_cli=True):
     now = time.time() if now is None else now
@@ -162,17 +182,18 @@ def current_route(lab, worker, pkg=None, now=None, health_path=None, tiers_path=
         gov_mode, gov_reason, reset, detail = governor(view, project, now, governor_func)
         if gov_reason:
             detail = "%s reason=%s" % (detail, str(gov_reason).replace("|", "/"))
-        raw_mode = mode_from_lab(lab)
-        if raw_mode == "free":
+        raw_mode = mode_from_lab(lab)   # "" = no mode anywhere: the plan, unless the budget says free
+        if raw_mode in ("plan", "paid") and gov_reason in ("block_pct", "throttle_pct"):
+            gov_mode = "plan"   # T-857: plan/paid stay on the plan until a real stop, not at a usage percentage
+        if raw_mode in ("free", "safe") or gov_mode == "free":   # safe: the plan is for the safety check only, never a run
             mode, budget_mode = "free", "free"
-        elif gov_mode == "free":
-            mode, budget_mode = "free", "free"
-        elif raw_mode in ("auto", "safe", "hybrid"):
+        elif raw_mode in ("auto", "hybrid"):
             mode, budget_mode = "hybrid", "plan"
-        elif raw_mode in ("plan", "paid"):
-            mode, budget_mode = "paid", "plan"
         else:
-            mode, budget_mode = "hybrid", "plan"
+            mode, budget_mode = "paid", "plan"
+        translation_lane = bool(pkg) and free_only_tagged(lab) and package_lane(pkg) == "free"
+        if translation_lane:   # owner policy: a "route: free" package never touches the plan
+            mode, budget_mode = "free", "free"
         free = budget_mode != "plan"
 
         health = router_select.load_health(health_path) if health_path else model_health.load()
@@ -227,6 +248,16 @@ def current_route(lab, worker, pkg=None, now=None, health_path=None, tiers_path=
             reason = "worker program not found: %s" % worker_missing
         if require_cli and use_cmd is None:
             status, use_cmd, cli_model = "held", "", ""
+        if pkg and free_only_tagged(lab) and not free and status != "parked" and not translation_lane:
+            # owner policy: only packages marked "route: free" use free models, the rest runs on the plan
+            use_cmd, provider, model, cli_model = run_cmd, "", "", ""
+            route_tier, status = "paid", "selected"
+            reason = "plan: policy free_only_for_tagged, package has no 'route: free'"
+            if require_cli and not _usable(use_cmd):
+                status, use_cmd = "held", ""
+        if translation_lane and not cli_model and status != "parked":
+            # without a pinned free model the router would send the request to the plan
+            use_cmd, status, route_tier, reason = "", "held", "free", "route: free, no free model available"
         free_names = sorted({str(v.get("provider") or "") for v in health.values()
                              if isinstance(v, dict) and v.get("state") == "working" and not router_select.is_paid(v)} - {""})
         out = {"mode": mode, "provider": provider, "model": model, "cli": use_cmd or "",

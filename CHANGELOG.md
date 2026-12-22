@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.124.110 — Plan usage is measured, never typed
+
+- [fix] **A hand-typed usage number no longer drives anything.** `budget.json` and the `weekly_used_pct` setting are ignored; the router records what the plan's own answers say, and a stop ends at the plan's reset time. (T-857)
+- [fix] **One rule for router, pipeline and watchdog:** Free never uses the plan, Safe only for the safety check, Plan then free until a stop or 95% reported usage, Plan only until the plan refuses. Unknown usage follows the mode. (T-857)
+- [fix] **A restart keeps a running stop** and tries the plan again with the first real request after the reset. (T-857)
+- [other] **The Models page shows the mode, the plan's state and usage, their source and age, and who served last.**
+- [other] With no budget setting the pipeline now uses the defaults (70/85/95) instead of a 50% rule.
+- [other] A project can opt in to use free models only for packages marked `route: free` (`config/route-policy.json`). (T-857)
+
 ## v1.124.109 — Free routing keeps going while a free model can answer
 
 - [fix] **A pinned model is now a preference.** If it is paused or fails, the next free model answers; the fallbacks of a pin are never paid. Set `"pin_strict": true` in `routing.json` to use only the pinned model. (T-856)
