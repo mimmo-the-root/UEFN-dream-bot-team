@@ -327,12 +327,12 @@ def is_paid_record(record):
 
 
 def listed_counts(store, provider, ids):
-    """Working / failing / untested over the models in `ids` only (the provider's current list). A listed model with no record, an
-    untested one and one waiting for a key all count as untested; records that left the list are not counted. The three add up to len(ids).
+    """Working / failing / paid / needs_key / untested over the models in `ids` only (the provider's current list). A listed model with
+    no record counts as untested; records that left the list are not counted.
 
     A model that is explicitly paid (paid flag or paid_402) and not working is counted in its own `paid` counter, never as untested.
-    The four add up to len(ids)."""
-    working = failing = paid = 0
+    The five add up to len(ids)."""
+    working = failing = paid = needs_key = 0
     seen = set()
     for record in store.values():
         if not isinstance(record, dict) or record.get("provider") != provider:
@@ -348,7 +348,10 @@ def listed_counts(store, provider, ids):
             paid += 1   # an explicit paid model is never "untested" and never probed: its own counter
         elif state == "failing":
             failing += 1
-    return {"listed": len(ids), "working": working, "failing": failing, "paid": paid, "untested": len(ids) - working - failing - paid}
+        elif state == NEEDS_KEY_STATE:
+            needs_key += 1
+    return {"listed": len(ids), "working": working, "failing": failing, "paid": paid, "needs_key": needs_key,
+            "untested": len(ids) - working - failing - paid - needs_key}
 
 
 def router_table(providers=None):

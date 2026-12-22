@@ -36,9 +36,9 @@ for i in range(20, 24):
 store["q/m0"] = {"provider": "q", "model": "m0", "state": "working"}                                          # another provider: never counted
 ids = {mh._norm_id(i) for i in LISTED}
 c = mh.listed_counts(store, "p", ids)
-check("working + failing + untested == listed", c["working"] + c["failing"] + c["untested"] == c["listed"] == 11, str(c))
-check("2 working, 4 failing (the prefixed one included), the rest untested (needs-key and no record count as untested)",
-      (c["working"], c["failing"], c["untested"]) == (2, 4, 5), str(c))
+check("working + failing + untested == listed", c["working"] + c["failing"] + c["needs_key"] + c["untested"] == c["listed"] == 11, str(c))
+check("2 working, 4 failing (the prefixed one included), 1 needs key, the rest untested (no record counts as untested)",
+      (c["working"], c["failing"], c["needs_key"], c["untested"]) == (2, 4, 1, 4), str(c))
 check("records that left the list stay in the table but are not counted", len(store) == 12 and c["failing"] == 4)
 
 # the router writes the current list, and reads it for its own counts
@@ -71,7 +71,7 @@ os.environ["DREAM_HEALTH_PATH"] = os.path.join(tmp, "data", "model-health.json")
 mh.save(os.environ["DREAM_HEALTH_PATH"], store)
 view = srv._model_health_view()
 row = [r for r in view["providers"] if r["provider"] == "p"][0]
-check("the console row: working + failing + untested == listed", row["working"] + row["failing"] + row["untested"] == row["listed"] == 11, str(row))
+check("the console row: working + failing + untested == listed", row["working"] + row["failing"] + row["needs_key"] + row["untested"] == row["listed"] == 11, str(row))
 check("the console error breakdown ignores records that left the list", row["errors"] == {"other": 4}, str(row["errors"]))
 check("a provider with no list yet keeps the old counts and has no 'listed'", [r for r in view["providers"] if r["provider"] == "q"][0].get("listed") is None)
 

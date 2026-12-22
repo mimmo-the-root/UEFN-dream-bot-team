@@ -1,6 +1,17 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.120": {
+   "title": "Models page totals that add up",
+   "features": 0,
+   "fixes": 2,
+   "other": 1,
+   "headlines": [
+    "The Model health numbers on the Models page add up",
+    "\"next retest now\" is now the number of overdue tests",
+    "The \"answering of tried\" figure is labelled as the router's own history"
+   ]
+  },
   "1.124.119": {
    "title": "The pipeline switches in their own column",
    "features": 0,

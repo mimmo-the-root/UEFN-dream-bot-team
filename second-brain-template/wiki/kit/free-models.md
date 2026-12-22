@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.119
-updated: kit-1.124.119
+created: kit-1.124.120
+updated: kit-1.124.120
 sources: [docs/manual/free-models.md]
 type: kit
 status: current
@@ -61,6 +61,7 @@ Open the console, page **Models**, paste each key in its box and press **Save** 
 - **Where the tokens go**: for every Claude Code request, how much is instructions, tools and conversation, and for the last request how many UEFN tools were sent and which ones tool search loaded.
 - **Last errors**: which provider and model failed, the provider's own message and how big the request was.
 - **Model health** (1.124.60): a table with one row per free model: working, failing or not tested yet, why it failed (limit reached, not free, gone, server trouble, too slow), when it is tested next and how often it answered well. **Test keys** records its results here too. A model that turned out to be paid is marked permanent and is never tried again.
+- **The totals** (1.124.120): the chips above the table add up to the number of models offered in the top line: working + failing + paid + needs key + untested. Only what the shown providers list today is counted (old records stay on disk); a listed model never tested counts as untested. **Tests overdue** says how many wait for the keeper, which makes a limited number of calls a day.
 
 A small helper, the **model keeper**, checks the free models slowly in the background, one at a time, with spacing between providers. It refuses a paid or unknown-price model before any request is made, so the check never costs money. The list of allowed free providers (addresses and prices) lives in a catalog file. When the team sends work to a free model, it picks one that is healthy and spreads parallel jobs over different providers so they do not all hit the same limit.
 
@@ -165,4 +166,4 @@ A small link **"history"** next to the **learned** chip on the Models page opens
 | In Plan, then free, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Plan only or Free only |
 
 ## Sources
-- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.119. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.120. Rebuilt on every kit release: do not edit this page, edit the manual.

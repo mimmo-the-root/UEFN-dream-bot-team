@@ -1420,43 +1420,48 @@ def _model_health_view():
                 "summary": {"total": 0, "working": 0, "failing": 0, "needs_key": 0, "untested": 0},
                 "providers": [], "next_retest": None, "keeper": keeper}
     store = mh.load(_model_health_path())
+    try:   # KEEPER-7: with the provider's current list known, count only the models in it
+        lists = mh.read_lists()
+    except Exception:
+        lists = {}
+    # T-859: records of models that left a list, or of providers with no list, stay on disk but are not counted
+    live = {k: r for k, r in store.items() if isinstance(r, dict) and "provider" in r
+            and (r["provider"] not in lists or mh._norm_id(r.get("model", "")) in lists[r["provider"]])}
+
+    def blank(name):
+        return {"provider": name, "working": 0, "failing": 0, "paid": 0, "needs_key": 0, "untested": 0,
+                "errors": {}, "next_retest": None, "overdue": 0}
+
     rows, needs, queued = {}, [], []
-    for r in store.values():
-        if not isinstance(r, dict) or "provider" not in r:
-            continue
-        p = rows.setdefault(r["provider"], {"provider": r["provider"], "working": 0, "failing": 0,
-                                             "needs_key": 0, "untested": 0, "errors": {}, "next_retest": None})
+    now = time.time()
+    for r in live.values():
+        p = rows.setdefault(r["provider"], blank(r["provider"]))
         st = r.get("state") if r.get("state") in mh.STATES else "untested"
-        col = "needs_key" if st == mh.NEEDS_KEY_STATE else st
+        paid = st != "working" and mh.is_paid_record(r)   # a paid model is never shown as failing
+        col = "paid" if paid else "needs_key" if st == mh.NEEDS_KEY_STATE else st
         p[col] += 1
         if col == "needs_key":
             needs.append({"provider": r["provider"], "model": r.get("model", ""),
                           "key_env": r.get("key_env", ""), "keys_hint": r.get("keys_hint", "")})
         elif col == "untested":
             queued.append({"provider": r["provider"], "model": r.get("model", "")})
-        if st == "failing":
+        if col == "failing":
             ec = r.get("error_class") or "other"
             p["errors"][ec] = p["errors"].get(ec, 0) + 1
         nt = r.get("next_test")
-        if not r.get("permanent") and nt is not None and (p["next_retest"] is None or nt < p["next_retest"]):
+        if r.get("permanent") or paid or nt is None:
+            continue
+        if nt <= now:
+            p["overdue"] += 1
+        elif p["next_retest"] is None or nt < p["next_retest"]:
             p["next_retest"] = nt
-    try:   # KEEPER-7: with the provider's current list known, count only the models in it (working + failing + untested == listed)
-        lists = mh.read_lists()
-    except Exception:
-        lists = {}
     for name, ids in lists.items():
-        p = rows.setdefault(name, {"provider": name, "working": 0, "failing": 0, "needs_key": 0, "untested": 0, "errors": {}, "next_retest": None})
-        p.update(mh.listed_counts(store, name, ids))
-        p["errors"] = {}
-        for r in store.values():
-            if isinstance(r, dict) and r.get("provider") == name and r.get("state") == "failing" and mh._norm_id(r.get("model", "")) in ids:
-                ec = r.get("error_class") or "other"
-                p["errors"][ec] = p["errors"].get(ec, 0) + 1
+        rows.setdefault(name, blank(name)).update(mh.listed_counts(store, name, ids))
     provs = sorted(rows.values(), key=lambda x: x["provider"])
     nexts = [p["next_retest"] for p in provs if p["next_retest"] is not None]
     kinds_mod = _tool_module("model_kinds")   # T-783: what each model is for; None when this project does not carry the module
     try:
-        kinds = kinds_mod.kind_view(store) if kinds_mod else None
+        kinds = kinds_mod.kind_view(live) if kinds_mod else None
     except Exception:
         kinds = None
     return {"ok": True, "available": True, "summary": mh.summary(store), "providers": provs, "kinds": kinds,

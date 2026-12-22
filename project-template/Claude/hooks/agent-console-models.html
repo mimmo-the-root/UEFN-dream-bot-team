@@ -158,7 +158,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
 <p class="md-note" id="off" hidden>The free router is not running. Start it with <code>dream-router.cmd</code> (in the kit folder of your profile, <code>%USERPROFILE%\.claude\hooks</code>), then this page fills by itself.</p>
 
 </div>
-<script>document.getElementById("kitVersion").textContent = "v1.124.119";</script>
+<script>document.getElementById("kitVersion").textContent = "v1.124.120";</script>
 <script>
 var R="http://127.0.0.1:8787",S=null,busy=false,CHECK={};
 function $(i){return document.getElementById(i)}
@@ -189,8 +189,8 @@ function renderProviders(p){
   var NOKEY=!REST.some(function(x){return !!x.key_hint});
   $("provs").innerHTML=p.map(function(x){
     var st=x.status==="paused"?"paused, back in "+Math.ceil(x.resume_in/60)+" min":x.status==="failed"?"not working: "+(x.why||""):x.status==="checking"?"checking the key…":x.status;
-    var n=x.models_count,o=x.models_ok,b=x.models_bad,u=x.models_untested;var hp=HP[x.name];if(hp&&typeof hp.listed==="number"){n=hp.listed;o=hp.working;b=hp.failing;u=hp.untested}else if(hp&&typeof n==="number"){o=hp.working;b=hp.failing;u=n-o-b;if(u<0){n=o+b;u=0}}
-    var C=(typeof n!=="number"||typeof o!=="number"||typeof b!=="number"||typeof u!=="number")?'<span class="md-md">'+esc(n==null?0:n)+' models</span>':'<span class="md-md">'+esc(n)+' models: <span class="md-dot md-ok"></span>'+esc(o)+' working, <span class="md-dot md-bad"></span><span style="color:var(--bad)">'+esc(b)+' not working</span>'+(u>0?' <span style="color:var(--dim)">'+esc(u)+' untested</span>':'')+'</span>';
+    var hp=HP[x.name],pc=provCounts(x,hp),n=pc?pc.n:x.models_count,o=pc?pc.w:x.models_ok,b=pc?pc.f:x.models_bad,u=pc?pc.u+pc.k:x.models_untested,paid=pc?pc.p:0;if(!hp&&typeof x.models_ok!=="number")o=undefined;
+    var C=(typeof n!=="number"||typeof o!=="number"||typeof b!=="number"||typeof u!=="number")?'<span class="md-md">'+esc(n==null?0:n)+' models</span>':'<span class="md-md">'+esc(n)+' models: <span class="md-dot md-ok"></span>'+esc(o)+' working, <span class="md-dot md-bad"></span><span style="color:var(--bad)">'+esc(b)+' not working</span>'+(paid>0?' <span style="color:var(--dim)">'+esc(paid)+' paid</span>':'')+(u>0?' <span style="color:var(--dim)">'+esc(u)+' untested</span>':'')+'</span>';
     var K=x.name==="kilo";
     return '<div class="md-prov md-box pc'+(K?' md-kilo':'')+'"><span class="md-dot md-'+(x.status==="ready"?"ok":(x.status==="paused"||x.status==="checking")?"":"bad")+'"></span><span class="md-nm">'+esc(K?"Kilo Gateway":(x.label||x.name))+(K?'<span class="md-tag">No key needed - start here</span>':'')+'</span><span class="md-st md-'+esc(x.status.replace(" ",""))+'">'+esc(st)+'</span>'+
     (K?'<span class="md-lede">Works out of the box. Free models are discovered automatically.'+(NOKEY?' Add a provider key to unlock more models.':'')+'</span>':'')+
@@ -206,9 +206,22 @@ function renderProviders(p){
 }
 var MPAGE=0,MPER=8,PFOLD=false;try{PFOLD=localStorage.getItem("md-prov-fold")==="1"}catch(e){}
 function applyFold(){var b=$("provFold");b.setAttribute("aria-expanded",PFOLD?"false":"true");$("provBody").hidden=PFOLD}
-function renderAvail(p){var c=p.filter(function(x){return typeof x.models_count==="number"}),tot=c.reduce(function(a,x){return a+x.models_count},0);
+/* T-859: one count per provider, used by the top line, the provider cards and the Model health chips, so they always add up */
+function provCounts(x,hp){
+  if(hp&&typeof hp.listed==="number")return {n:hp.listed,w:hp.working||0,f:hp.failing||0,p:hp.paid||0,k:hp.needs_key||0,u:hp.untested||0};
+  var n=x.models_count;if(typeof n!=="number")return null;
+  var w=(hp?hp.working:x.models_ok)||0,f=(hp?hp.failing:x.models_bad)||0,p=(hp&&hp.paid)||0,k=(hp&&hp.needs_key)||0,u=n-w-f-p-k;
+  if(u<0){n=w+f+p+k;u=0}
+  return {n:n,w:w,f:f,p:p,k:k,u:u}}
+function healthTotals(providers,hps){
+  var t={n:0,w:0,f:0,p:0,k:0,u:0,overdue:0,next:null};
+  providers.forEach(function(x){var hp=hps[x.name],c=provCounts(x,hp);if(!c)return;["n","w","f","p","k","u"].forEach(function(i){t[i]+=c[i]});
+    if(hp){t.overdue+=hp.overdue||0;if(typeof hp.next_retest==="number"&&(t.next===null||hp.next_retest<t.next))t.next=hp.next_retest}});
+  return t}
+function renderAvail(p){var c=p.filter(function(x){return provCounts(x,HP[x.name])}),N=function(x){return provCounts(x,HP[x.name]).n},tot=c.reduce(function(a,x){return a+N(x)},0);
   $("avail").innerHTML=c.length?'<b>'+tot.toLocaleString()+'</b> models offered by '+c.length+' provider'+(c.length>1?'s':'')+' <span title="what each provider lists for your key right now; the router uses only the free ones">·</span> '+
     c.sort(function(a,b){return b.models_count-a.models_count}).map(function(x){return '<span class="md-chip">'+esc(x.label||x.name)+' <i>'+x.models_count.toLocaleString()+'</i></span>'}).join(" "):"Models offered by the providers: counted at the next key test."}
+function addLearned(LN){if(LN&&LN.tried&&$("avail")){$("avail").innerHTML+=' <span class="md-chip" title="free-provider models the router has tried and how many answered; about 1 request in 20 goes to a model never tried">router’s own history: <i>'+LN.answering+'</i> answering of <i>'+LN.tried+'</i> tried (free providers only)</span>&nbsp;<a class="md-chip" href="#" id="histLink">history</a>';var HL=$("histLink");if(HL)HL.onclick=function(ev){ev.preventDefault();fetch(R+"/router/history?weeks=4",{method:"POST",headers:{"X-Router-Action":"1","Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json()}).then(function(d){if(!d||!d.text)return;var h=$("hist");if(!h){h=document.createElement("pre");h.id="hist";h.style.cssText="white-space:pre-wrap;overflow:auto;max-height:300px;margin-top:6px";$("avail").appendChild(h)}h.innerHTML=d.text}).catch(function(){})};}}
 function renderModels(st){
   var all=st.models||[],list=$("list"),pages=Math.max(1,Math.ceil(all.length/MPER));if(MPAGE>=pages)MPAGE=pages-1;
   var rows=all.slice(MPAGE*MPER,MPAGE*MPER+MPER);
@@ -243,12 +256,12 @@ function load(){fetch(R+"/router/state").then(function(r){return r.json()}).then
       var PL=st.plan||{},PU=PL.utilization,PA=PL.age_s;$("modeHelp").textContent+=" Mode: "+st.settings.mode+". Claude plan: "+(!PL.state||PL.state==="unknown"?"state unknown":PL.state==="stopped"?"stopped until "+(PL.until||"later"):"available")+", usage "+(PU==null?"not reported":PU+"%")+(PL.source?" (from the "+PL.source+", "+Math.floor((PA||0)/60)+" min old)":"")+"."+(st.last?" Last served by "+st.last.provider+"/"+st.last.model+".":"")}
     if(st.plan&&st.plan.login_seen===false&&st.settings.mode==="auto"){$("stat").textContent="Your Claude plan login does not reach the router: in this mode the work is going to free models.";$("dot").className="md-dot md-bad"}
     else if(st.plan&&!st.plan.available&&st.settings.mode==="auto"){$("stat").textContent="Plan paused until "+(st.plan.until||"later")+": "+st.plan.why+". Free models are working, Claude is tried again in "+Math.ceil(st.plan.resume_in/60)+" min."}
-    renderProviders(st.providers||[]);renderAvail(st.providers||[]);var LN=st.learned;if(LN&&LN.tried&&$("avail")){$("avail").innerHTML+=' <span class="md-chip" title="free-provider models the router has tried and how many answered; about 1 request in 20 goes to a model never tried">learned: <i>'+LN.answering+'</i> answering of <i>'+LN.tried+'</i> tried (free providers only)</span>&nbsp;<a class="md-chip" href="#" id="histLink">history</a>';var HL=$("histLink");if(HL)HL.onclick=function(ev){ev.preventDefault();fetch(R+"/router/history?weeks=4",{method:"POST",headers:{"X-Router-Action":"1","Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json()}).then(function(d){if(!d||!d.text)return;var h=$("hist");if(!h){h=document.createElement("pre");h.id="hist";h.style.cssText="white-space:pre-wrap;overflow:auto;max-height:300px;margin-top:6px";$("avail").appendChild(h)}h.innerHTML=d.text}).catch(function(){})};}renderModels(st);
+    renderProviders(st.providers||[]);renderAvail(st.providers||[]);if(LASTH)renderHealth(LASTH);addLearned(st.learned);renderModels(st);
     var Z=st.sizes;if(Z){var T=Z.system+Z.tools+Z.messages||1,pc=function(v){return Math.round(100*v/T)+"%"},cut=function(a,b){return "−"+Math.round(100-100*b/Math.max(1,a))+"%"};
       $("sizes").className="";var TT=(st.models||[]).reduce(function(a,m){return a+m.input+m.output},0),TR=(st.models||[]).reduce(function(a,m){return a+m.requests},0);
-      var OFF=(st.providers||[]).reduce(function(a,p){return a+(p.models_count||0)},0),LN=st.learned||{};
+      var OFF=healthTotals(st.providers||[],HP).n,LN=st.learned||{};
       $("sizes").innerHTML='<div class="md-tiles"><div class="md-box md-tile pc"><b>'+fmt(TT)+'</b><span>tokens, last 72 h ('+TR+' calls)</span></div>'+
-        '<div class="md-box md-tile pc" title="Only free-provider models are counted here. The 72 h list below also includes claude-plan models."><b>'+(LN.tried||0)+' / '+(OFF||"?")+'</b><span>free-provider models tried ('+(LN.answering||0)+' answering)</span></div>'+
+        '<div class="md-box md-tile pc" title="Only free-provider models are counted here. The 72 h list below also includes claude-plan models."><b>'+(LN.tried||0)+' / '+(OFF||"?")+'</b><span>router’s own history: free-provider models tried ('+(LN.answering||0)+' answering)</span></div>'+
         '<div class="md-box md-tile pc"><b>'+fmt(T)+'</b><span>average request (biggest '+fmt(Z.biggest)+')</span></div>'+
         '<div class="md-box md-tile pc"><b>'+pc(Z.system)+'</b><span>instructions</span></div><div class="md-box md-tile pc"><b>'+pc(Z.tools)+'</b><span>tools ('+Z.n_tools+')</span></div>'+
         '<div class="md-box md-tile pc"><b>'+pc(Z.messages)+'</b><span>conversation</span></div></div>';
@@ -263,25 +276,30 @@ var ERRW={quota_429:"at its limit",paid_402:"needs payment",gone_404:"model gone
 function healthWhen(t){if(t===null||t===undefined)return"never (needs payment)";if(t<=Date.now()/1000)return"now";var m=Math.round((t-Date.now()/1000)/60);return m<90?"in "+m+" min":m<2880?"in "+Math.round(m/60)+" h":"in "+Math.round(m/1440)+" days"}
 var KF="",LASTH=null,KNAME={chat:"chat",code_agent:"coding (tool call)",translation:"translation",long_context:"long context",reasoning:"reasoning",vision_in:"image in",image_out:"image out",audio_out:"audio out",audio_in:"audio in",embedding:"embedding",moderation:"moderation",other:"other"};
 function kindBar(d){var K=d&&d.kinds;if(!K||!K.order||!K.order.length)return"";var c=K.counts||{};
-  var chips=['<a href="#" class="md-chip kchip" data-k=""'+(KF===""?' style="border-color:var(--green)"':'')+'>all <i>'+((d.summary||{}).total||0)+'</i></a>'].concat(K.order.map(function(k){return '<a href="#" class="md-chip kchip" data-k="'+k+'"'+(KF===k?' style="border-color:var(--green)"':'')+'>'+esc(KNAME[k]||k)+' <i>'+c[k].models+'</i></a>'})).join(" ");
+  var chips=['<a href="#" class="md-chip kchip" data-k=""'+(KF===""?' style="border-color:var(--green)"':'')+'>all</a>'].concat(K.order.map(function(k){return '<a href="#" class="md-chip kchip" data-k="'+k+'"'+(KF===k?' style="border-color:var(--green)"':'')+'>'+esc(KNAME[k]||k)+' <i>'+c[k].models+'</i></a>'})).join(" ");
   var note=KF&&K.notes&&K.notes[KF]?'<div class="md-note">'+esc(K.notes[KF])+' '+c[KF].working+' of '+c[KF].models+' '+esc(KNAME[KF]||KF)+' models.</div>':'';
   return '<div style="margin:6px 0">Use: '+chips+'</div>'+note}
 function renderHealth(d){LASTH=d;var el=$("healthTbl");if(!el)return;var ps=(d&&d.providers)||[];
-  if(KF&&d&&d.kinds&&d.kinds.by_provider&&d.kinds.by_provider[KF]){var BP=d.kinds.by_provider[KF];ps=ps.filter(function(p){return BP[p.provider]}).map(function(p){var c=BP[p.provider];return {provider:p.provider,working:c.working,failing:c.failing,needs_key:c.needs_key,untested:c.untested,errors:{},next_retest:p.next_retest}})}
+  if(KF&&d&&d.kinds&&d.kinds.by_provider&&d.kinds.by_provider[KF]){var BP=d.kinds.by_provider[KF];ps=ps.filter(function(p){return BP[p.provider]}).map(function(p){var c=BP[p.provider];return {provider:p.provider,paid:c.paid||0,working:c.working,failing:c.failing,needs_key:c.needs_key,untested:c.untested,errors:{},next_retest:p.next_retest}})}
   var keeper=esc((d&&d.keeper)||"keeper: last run never, next now, calls today 0/100");
   var needs=(d&&d.needs_key)||[],queued=(d&&d.queued)||[];
   if(!ps.length){el.innerHTML="Model health: no test recorded yet. Press Test keys; the slow tester fills the rest.<br>"+keeper;return}
-  var s=d.summary||{};
+  var shown=(typeof S!=="undefined"&&S&&S.providers)||[],H={};((d&&d.providers)||[]).forEach(function(q){H[q.provider]=q});
+  if(!shown.length)shown=Object.keys(H).map(function(n){var q=H[n];return {name:n,models_count:q.working+q.failing+q.paid+q.needs_key+q.untested}});
+  var names={};shown.forEach(function(x){if(provCounts(x,H[x.name]))names[x.name]=1});ps=ps.filter(function(p){return names[p.provider]});
+  var t=healthTotals(shown,H),cap=/calls today \d+\/(\d+)/.exec((d&&d.keeper)||"");
+  var due=t.overdue?'tests overdue <i>'+t.overdue+'</i>':'next retest <i>'+esc(t.next===null?"none planned":healthWhen(t.next))+'</i>';
+  if(cap)due+=' (keeper: at most '+cap[1]+' calls a day)';
   var kbp=(d.kinds&&d.kinds.kinds_by_provider)||{};function kb(pr){var r=kbp[pr]||{};return Object.keys(r).map(function(k){return (KNAME[k]||k)+" "+r[k]}).join(" · ")}
   var needTxt=needs.map(function(x){return esc(x.provider)+"/"+esc(x.model)+": "+esc(x.key_env)+" in "+esc(x.keys_hint)}).join("; ");
   var queuedTxt=queued.map(function(x){return esc(x.provider)+"/"+esc(x.model)}).join(", ");
-  el.innerHTML='<b>Model health</b> <span class="md-chip"><i>'+(s.working||0)+'</i> working</span> <span class="md-chip"><i>'+(s.failing||0)+'</i> failing</span> <span class="md-chip"><i>'+(s.needs_key||0)+'</i> needs key</span> <span class="md-chip"><i>'+(s.untested||0)+'</i> untested</span> <span class="md-chip">next retest <i>'+esc(healthWhen(d.next_retest))+'</i></span><div class="md-note">'+keeper+'</div>'+
+  el.innerHTML='<b>Model health</b> <span class="md-chip"><i>'+t.w+'</i> working</span> <span class="md-chip"><i>'+t.f+'</i> failing</span> <span class="md-chip"><i>'+t.p+'</i> paid</span> <span class="md-chip"><i>'+t.k+'</i> needs key</span> <span class="md-chip"><i>'+t.u+'</i> untested</span> <span class="md-chip">= <i>'+t.n+'</i> offered</span> <span class="md-chip">'+due+'</span><div class="md-note">'+keeper+'</div>'+
   (needTxt?'<div class="md-note">Needs key: '+needTxt+'</div>':'')+(queuedTxt?'<div class="md-note">queued for the keeper: '+queuedTxt+'</div>':'')+
-  kindBar(d)+'<table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px"><tr style="text-align:left"><th>Provider</th><th>Working</th><th>Failing</th><th>Needs key</th><th>Untested</th><th>Kinds</th><th>Next retest</th></tr>'+
+  kindBar(d)+'<table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px"><tr style="text-align:left"><th>Provider</th><th>Working</th><th>Failing</th><th>Paid</th><th>Needs key</th><th>Untested</th><th>Kinds</th><th>Next retest</th></tr>'+
   ps.map(function(p){var er=Object.keys(p.errors||{}).map(function(k){return p.errors[k]+" "+(ERRW[k]||k)}).join(", ");
-    return '<tr><td>'+esc(p.provider)+'</td><td>'+p.working+'</td><td>'+p.failing+(er?' <span class="md-note">('+esc(er)+')</span>':'')+'</td><td>'+(p.needs_key||0)+'</td><td>'+p.untested+'</td><td class="md-note">'+esc(kb(p.provider))+'</td><td>'+esc(healthWhen(p.next_retest))+'</td></tr>'}).join("")+'</table>'}
+    return '<tr><td>'+esc(p.provider)+'</td><td>'+p.working+'</td><td>'+p.failing+(er?' <span class="md-note">('+esc(er)+')</span>':'')+'</td><td>'+(p.paid||0)+'</td><td>'+(p.needs_key||0)+'</td><td>'+p.untested+'</td><td class="md-note">'+esc(kb(p.provider))+'</td><td>'+(p.overdue?p.overdue+' overdue':esc(healthWhen(p.next_retest)))+'</td></tr>'}).join("")+'</table>'}
 document.addEventListener("click",function(e){var t=e.target&&e.target.closest?e.target.closest(".kchip"):null;if(!t)return;e.preventDefault();KF=t.getAttribute("data-k")||"";if(LASTH)renderHealth(LASTH)});
-var HP={};function loadHealth(){fetch("/model-health",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d){HP={};((d&&d.providers)||[]).forEach(function(q){HP[q.provider]=q});renderHealth(d);if(typeof S!=="undefined"&&S&&S.providers)renderProviders(S.providers)}}).catch(function(){})}
+var HP={};function loadHealth(){fetch("/model-health",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d){HP={};((d&&d.providers)||[]).forEach(function(q){HP[q.provider]=q});renderHealth(d);if(typeof S!=="undefined"&&S&&S.providers){renderProviders(S.providers);renderAvail(S.providers);addLearned(S.learned)}}}).catch(function(){})}
 $("testKeys").onclick=function(){var b=this;b.disabled=true;$("testMsg").textContent="Testing every key (no tokens are spent)…";
   post("/router/check",{}).then(function(r){CHECK={};var good=0,tot=0;(r.results||[]).forEach(function(x){if(x.why==="no key")return;tot++;if(x.ok)good++;CHECK[x.provider]=x});
     $("testMsg").textContent=tot?good+" of "+tot+" keys work.":"No key to test yet.";b.disabled=false;load();

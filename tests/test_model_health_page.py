@@ -86,9 +86,9 @@ check("summary counts match the fixture", st == 200 and (s.get("total"), s.get("
 check("summary equals model_health.summary()", s == mh.summary(mh.load(store_path)))
 byp = {p["provider"]: p for p in d.get("providers", [])}
 check("per provider counts", byp["groq"]["working"] == 1 and byp["groq"]["failing"] == 1 and byp["openrouter"]["untested"] == 1 and byp["google"]["untested"] == 1, byp)
-check("failing by error class", byp["groq"]["errors"] == {"quota_429": 1} and byp["openrouter"]["errors"] == {"gone_404": 1, "paid_402": 1}, byp)
+check("failing by error class", byp["groq"]["errors"] == {"quota_429": 1} and byp["openrouter"]["errors"] == {"gone_404": 1} and byp["openrouter"]["paid"] == 1, byp)   # T-859: paid is not failing
 check("next retest is the earliest next_test, permanent ones skipped", byp["groq"]["next_retest"] == min(fx["groq/a"]["next_test"], fx["groq/b"]["next_test"]), byp["groq"])
-check("untested model is due at once (next_retest 0)", byp["google"]["next_retest"] == 0, byp["google"])
+check("a due model counts as an overdue test", byp["google"]["overdue"] == 1 and byp["google"]["next_retest"] is None, byp["google"])
 check("overall next retest present", isinstance(d.get("next_retest"), (int, float)))
 check("API carries the keeper line", str(d.get("keeper", "")).startswith("keeper: last run "), d.get("keeper"))
 check("no key values in the answer", "SENTINEL" not in json.dumps(d)

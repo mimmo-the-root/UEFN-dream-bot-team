@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.120 — Models page totals that add up
+
+- [fix] **The Model health numbers on the Models page add up** to the total in the top line: working, failing, paid, needs key and untested, counted only on what the shown providers list now. A paid model is never counted as failing. (T-859)
+- [fix] **"next retest now" is now the number of overdue tests**, with the daily call limit of the keeper; the time of the next test shows when none is overdue. (T-859)
+- [other] The "answering of tried" figure is labelled as the router's own history. (T-859)
+
 ## v1.124.119 — The pipeline switches in their own column
 
 - [fix] **The pipeline switch of each task has its own column**, right after the ID, so it no longer moves with the length of the text. (T-858)
