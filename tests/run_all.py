@@ -7,7 +7,7 @@ import glob, os, platform, re, signal, socket, subprocess, sys, tempfile, time
 TIMEOUT_KEY = "UEFN_TEST_TIMEOUT"
 DEFAULT_TIMEOUT = 180
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-steps = [(os.path.basename(f), [sys.executable, f]) for f in sorted(glob.glob(os.path.join(root, "tests", "test_*.py")))]
+steps = [(os.path.basename(f), [sys.executable, f]) for f in sorted(glob.glob(os.path.join(root, "tests", "test_*.py")) + glob.glob(os.path.join(root, "tests", "acceptance", "test_*.py")))]
 steps += [("privacy_scan", [sys.executable, os.path.join(root, "tools", "privacy_scan.py")]),
           ("validate_skills", [sys.executable, os.path.join(root, "tools", "validate_skills.py")]),
           ("token_budget", [sys.executable, os.path.join(root, "tools", "token_budget.py")])]

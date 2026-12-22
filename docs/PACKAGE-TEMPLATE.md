@@ -46,6 +46,17 @@ NOFIT
 
 No other framing is allowed. A package that can run never emits `NOFIT`.
 
+## Risky packages: acceptance tests first
+
+A package with `risk: medium` or `risk: high` is built in this order:
+
+1. The acceptance tests of done are written FIRST, in `tests/acceptance/test_<task>_done.py`, one test per point of done.
+2. They are run and shown failing: the report carries that output. A test that already passes proves nothing about the change.
+3. Only then the code is written, until they pass.
+
+After they are committed the worker may not edit them: `tests/acceptance/` has a deny Edit rule in the worker's settings. A wrong
+acceptance test is the planner's to change. `python tests/run_all.py` runs the folder with all the other tests.
+
 ## Acceptance
 
 A package command file is accepted when `python tools/check_template.py <file>` exits 0.

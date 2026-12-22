@@ -111,6 +111,15 @@ A long session slows down and gets expensive because the conversation fills up. 
 
 If you leave a session running overnight with UEFN open, Claude Code can wait out "overloaded" errors instead of stopping. Set `CLAUDE_CODE_RETRY_WATCHDOG=1` (needs a recent Claude Code, 2.1.186 or later) and, to cap the wait, `CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS=1800000` (30 minutes; 2.1.295 or later). The computer and UEFN must stay awake and open, and an error about a spending limit still stops the run.
 
+## Risky changes: the tests of done come before the code
+
+For a change that can break something, ask for the tests of "done" before the code: they are written in `tests/acceptance/`, run once
+and shown failing, and only then does the work start. The worker cannot edit them afterwards (a deny rule), so it cannot make the change
+pass by changing what "pass" means. A wrong test is changed by the planner, not by the one doing the work.
+
+To check the result by really running the kit, use the skill `verify`: a fresh clone, an install in a throwaway folder, the console
+started, every page loaded and two cases that must fail.
+
 ## A package is finished only when its file is in `relay/done`
 
 Workers on free models can forget what they did. The kit gives every worker the same four lines: write package, goal and steps left at the top of the night log; tick commit, result in `relay/outbox`, move to `relay/done`, roadmap row Done, in that order; write `STOPPED AT <step>` before stopping; at the start read the last 20 night-log lines and `relay/running` first. The watchdog backs this up: a running package that already has its result and a commit is closed, not restarted; with a result but no commit it is held and logged until you or Cod look.
