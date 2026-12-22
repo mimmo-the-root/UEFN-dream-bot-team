@@ -1,0 +1,25 @@
+{
+  "_i18n": {
+    "lang": "en",
+    "source": "project-template/Claude/hooks/console-review.html",
+    "reviewed": "no"
+  },
+  "console.review.title": "DREAM BOT TEAM AGENT CONSOLE FOR UEFN - Review",
+  "console.review.nav.console": "Console",
+  "console.review.nav.docs": "Docs",
+  "console.review.nav.news": "What's new",
+  "console.review.heading": "REVIEW",
+  "console.review.note": "Finished packages grouped by kind. One tap approves or rejects (a rejection needs a reason). You approve only the merge and the publish.",
+  "console.review.loading": "Loading...",
+  "console.review.hero.reviewed": "Reviewed",
+  "console.review.hero.seconds": "seconds per review",
+  "console.review.hero.reject_reason": "Rejects with a reason",
+  "console.review.load_error": "Could not read the review queue.",
+  "console.review.reviewed_as": "Reviewed: ",
+  "console.review.approve": "Approve",
+  "console.review.reason_select": "reason...",
+  "console.review.edit_placeholder": "your edit (optional)",
+  "console.review.reject": "Reject",
+  "console.review.pick_reason": "Pick a reason first.",
+  "console.review.empty": "No finished packages to review."
+}

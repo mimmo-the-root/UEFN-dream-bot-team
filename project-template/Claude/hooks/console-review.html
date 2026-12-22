@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DREAM BOT TEAM AGENT CONSOLE FOR UEFN - Review</title>
+<title data-i18n="console.review.title">DREAM BOT TEAM AGENT CONSOLE FOR UEFN - Review</title>
 <style>
 :root{--bg:#0c0820;--panel:#16123a;--panel2:#110d2c;--line:#2b2468;--text:#e8e6ff;--dim:#8f8ab8;--green:#5be0a0;--red:#ff6b7a;--blue:#4b8bff}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
@@ -24,25 +24,27 @@ select,input{font:inherit;font-size:12px;background:var(--panel2);color:var(--te
 </head>
 <body>
 <div class="wrap">
-<nav><a href="agent-console.html">Console</a><a href="agent-console-docs.html">Docs</a><a href="agent-console-news.html">What's new</a></nav>
-<h1>REVIEW</h1>
-<p class="note">Finished packages grouped by kind. One tap approves or rejects (a rejection needs a reason). You approve only the merge and the publish.</p>
+<nav><a href="agent-console.html" data-i18n="console.review.nav.console">Console</a><a href="agent-console-docs.html" data-i18n="console.review.nav.docs">Docs</a><a href="agent-console-news.html" data-i18n="console.review.nav.news">What's new</a></nav>
+<h1 data-i18n="console.review.heading">REVIEW</h1>
+<p class="note" data-i18n="console.review.note">Finished packages grouped by kind. One tap approves or rejects (a rejection needs a reason). You approve only the merge and the publish.</p>
 <div class="hero" id="hero"></div>
-<div id="groups"><div class="empty">Loading...</div></div>
+<div id="groups"><div class="empty" data-i18n="console.review.loading">Loading...</div></div>
 </div>
+<script type="application/json" id="i18n-js" data-i18n-json>{"console.review.hero.reviewed":"Reviewed","console.review.hero.seconds":"seconds per review","console.review.hero.reject_reason":"Rejects with a reason","console.review.load_error":"Could not read the review queue.","console.review.reviewed_as":"Reviewed: ","console.review.approve":"Approve","console.review.reason_select":"reason...","console.review.edit_placeholder":"your edit (optional)","console.review.reject":"Reject","console.review.pick_reason":"Pick a reason first.","console.review.empty":"No finished packages to review."}</script>
 <script>
 var CODES={};
+var T=JSON.parse(document.getElementById('i18n-js').textContent);
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function load(){
-  fetch('/review-queue').then(function(r){return r.json()}).then(render).catch(function(e){document.getElementById('groups').innerHTML='<div class="empty">Could not read the review queue.</div>'});
+  fetch('/review-queue').then(function(r){return r.json()}).then(render).catch(function(e){document.getElementById('groups').innerHTML='<div class="empty">'+T['console.review.load_error']+'</div>'});
 }
 function render(d){
   CODES=d.reason_codes||{};
   var s=d.stats||{};
   document.getElementById('hero').innerHTML=
-    '<div class="hc"><div class="k">Reviewed</div><div class="n">'+(s.reviewed||0)+'</div></div>'+
-    '<div class="hc"><div class="k">seconds per review</div><div class="n">'+(s.avg_seconds||0)+'</div></div>'+
-    '<div class="hc"><div class="k">Rejects with a reason</div><div class="n">'+Math.round((s.reject_with_reason_share||0)*100)+'%</div></div>';
+    '<div class="hc"><div class="k">'+T['console.review.hero.reviewed']+'</div><div class="n">'+(s.reviewed||0)+'</div></div>'+
+    '<div class="hc"><div class="k">'+T['console.review.hero.seconds']+'</div><div class="n">'+(s.avg_seconds||0)+'</div></div>'+
+    '<div class="hc"><div class="k">'+T['console.review.hero.reject_reason']+'</div><div class="n">'+Math.round((s.reject_with_reason_share||0)*100)+'%</div></div>';
   var kinds=d.groups||{},out='',k;
   for(k in kinds){
     out+='<h2 data-kind="'+esc(k)+'">'+esc(k)+' ('+kinds[k].length+')</h2>';
@@ -50,22 +52,22 @@ function render(d){
       var rv=p.review;
       out+='<div class="card'+(rv?' done':'')+'" data-id="'+esc(p.id)+'" data-t0="'+Date.now()+'"><h3>'+esc(p.title)+'</h3><div>'+esc(p.status)+'</div>'+
         '<pre>'+esc(p.diff||p.result)+'</pre>';
-      if(rv){out+='<div>Reviewed: '+esc(rv.decision)+(rv.reason_code?' ('+esc(rv.reason_code)+')':'')+'</div>';}
+      if(rv){out+='<div>'+T['console.review.reviewed_as']+esc(rv.decision)+(rv.reason_code?' ('+esc(rv.reason_code)+')':'')+'</div>';}
       else{
-        out+='<button class="btn ok" data-act="approve">Approve</button> <select class="reason"><option value="">reason...</option>';
+        out+='<button class="btn ok" data-act="approve">'+T['console.review.approve']+'</button> <select class="reason"><option value="">'+T['console.review.reason_select']+'</option>';
         for(var c in CODES){out+='<option value="'+esc(c)+'">'+esc(CODES[c])+'</option>';}
-        out+='</select> <input class="edit" placeholder="your edit (optional)"> <button class="btn no" data-act="reject">Reject</button>';
+        out+='</select> <input class="edit" placeholder="'+T['console.review.edit_placeholder']+'"> <button class="btn no" data-act="reject">'+T['console.review.reject']+'</button>';
       }
       out+='</div>';
     });
   }
-  document.getElementById('groups').innerHTML=out||'<div class="empty">No finished packages to review.</div>';
+  document.getElementById('groups').innerHTML=out||'<div class="empty">'+T['console.review.empty']+'</div>';
 }
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-act]');if(!b)return;
   var card=b.closest('.card'),act=b.getAttribute('data-act'),code=card.querySelector('.reason');
   code=code?code.value:'';
-  if(act==='reject'&&!code){alert('Pick a reason first.');return;}
+  if(act==='reject'&&!code){alert(T['console.review.pick_reason']);return;}
   var body={id:card.getAttribute('data-id'),decision:act,reason_code:code,edit:card.querySelector('.edit').value,seconds:(Date.now()-Number(card.getAttribute('data-t0')))/1000};
   fetch('/review-decision',{method:'POST',headers:{'Content-Type':'application/json','X-Router-Action':'1'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(){load()});
 });

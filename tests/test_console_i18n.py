@@ -27,12 +27,15 @@ FIXTURE = """<!doctype html>
 <span data-i18n-title="evil" title="t">attr</span>
 <!-- <i data-i18n="head">in a comment</i> -->
 <script>var s = '<i data-i18n="head">in a script</i>';</script>
+<script type="application/json" id="i18n-js" data-i18n-json>{"json.ok": "Hello", "json.keep": "English kept", "json.esc": "Plain"}</script>
 </body></html>
 """
 CATALOG = {
     "_i18n": {"lang": "it"}, "t": "Titolo", "head": "Ciao", "btn": "Salva", "tip": "Nuovo consiglio", "ph": "Cerca qui",
     "nest": "VIETATO", "evil": "<img src=x onerror=\"a('1')\">&",
+    "json.ok": "Ciao <b>\"x\"</b>", "json.esc": "A\\B\nC",
 }
+JSON_BLOCK = ('{"json.ok": "Ciao \\u003cb>\\"x\\"\\u003c/b>", "json.keep": "English kept", "json.esc": "A\\\\B\\nC"}')
 EVIL = "&lt;img src=x onerror=&quot;a(&#x27;1&#x27;)&quot;&gt;&amp;"
 
 
@@ -112,6 +115,10 @@ class Server:
         self.assertIn('<p data-i18n="evil">%s</p>' % EVIL, body)
         self.assertIn('title="%s">attr</span>' % EVIL, body)
         self.assertNotIn("<img src=x", body)
+
+    def test_json_block_values_are_replaced_and_escaped(self):
+        # T-763: values of a data-i18n-json block come from the catalog; a key the catalog lacks stays English
+        self.assertIn(JSON_BLOCK + "</script>", self.translated())
 
     def test_comments_and_scripts_are_not_touched(self):
         body = self.translated()

@@ -398,7 +398,28 @@ $RequestHandler = {
                 return $p.Value.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace('"', "&quot;").Replace("'", "&#x27;")
             }
             $edits = New-Object System.Collections.Generic.List[object]
+            # T-763: a <script type="application/json" data-i18n-json> block: each value the catalog has is replaced (same as the .py server)
+            $jsonPairRe = [regex]'"([^"\\]+)"(\s*:\s*)"((?:[^"\\]|\\.)*)"'
+            $jsonEval = [System.Text.RegularExpressions.MatchEvaluator]{
+                param($p)
+                $pp = $catalog.PSObject.Properties[$p.Groups[1].Value]
+                if (-not $pp -or $pp.Value -isnot [string]) { return $p.Value }
+                $enc = $pp.Value.Replace('\', '\\').Replace('"', '\"').Replace('<', '\u003c').Replace("`n", '\n').Replace("`r", '\r').Replace("`t", '\t')
+                return '"' + $p.Groups[1].Value + '"' + $p.Groups[2].Value + '"' + $enc + '"'
+            }
             foreach ($m in $tokenRe.Matches($html)) {
+                if ($m.Groups[1].Value -ieq "script") {
+                    $headEnd = $html.IndexOf(">", $m.Index) + 1
+                    if ($headEnd -gt $m.Index -and $html.Substring($m.Index, $headEnd - $m.Index).Contains("data-i18n-json")) {
+                        $close = $html.LastIndexOf("</script", $m.Index + $m.Length - 1)
+                        if ($close -ge $headEnd) {
+                            $inner = $html.Substring($headEnd, $close - $headEnd)
+                            $newInner = $jsonPairRe.Replace($inner, $jsonEval)
+                            if ($newInner -cne $inner) { $edits.Add(@($headEnd, ($close - $headEnd), $newInner)) }
+                        }
+                    }
+                    continue
+                }
                 $tag = $m.Groups[2].Value; $attrs = $m.Groups[3].Value
                 if (-not $tag -or -not $attrs.Contains("data-i18n")) { continue }
                 $found = @{}

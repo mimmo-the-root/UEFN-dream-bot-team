@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.129 — Review page text is ready for other languages
+
+- [feature] **The review page can be translated.** Its visible texts are in `i18n/en/console.review.json`, read through the page's `data-i18n` markers and a JSON block that the server translates; English looks the same. (T-763)
+
 ## v1.124.128 — Console pages can be translated while they are served
 
 - [feature] **Console pages can be translated while they are served.** Text marked with `data-i18n` is replaced from the language file of the page; English pages and texts with no translation stay as written. No real page is marked yet. (T-864)

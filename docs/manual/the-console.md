@@ -176,7 +176,7 @@ When your computer holds a newer kit version than the project you are in, the co
 
 ## Page text in your language
 
-Page text that is marked for translation follows the console language of the Settings page. English pages are served as they are, and a text with no translation stays in English. How a text is marked is in `i18n/README.md` of the kit.
+Page text that is marked for translation follows the console language of the Settings page. English pages are served as they are, and a text with no translation stays in English. How a text is marked is in `i18n/README.md` of the kit. The review screen is the first page whose whole text, including the texts its script shows, comes from the language files.
 
 ## The on/off switch of the automatic pipeline
 

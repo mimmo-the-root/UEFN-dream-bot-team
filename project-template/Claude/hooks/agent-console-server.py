@@ -575,6 +575,18 @@ def _i18n_escape(v):
     return v.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;").replace("'", "&#x27;")
 
 
+# T-763: a <script type="application/json" data-i18n-json> block holds {"key": "English"}; the server replaces each value
+# that the catalog has. The page script reads the block with JSON.parse. The .ps1 server does the same.
+_I18N_JSON_PAIR_RE = re.compile(r'"([^"\\]+)"(\s*:\s*)"((?:[^"\\]|\\.)*)"')
+
+
+def _i18n_json_pair(p, catalog):
+    v = catalog.get(p.group(1))
+    if not isinstance(v, str):
+        return p.group(0)
+    return '"%s"%s"%s"' % (p.group(1), p.group(2), json.dumps(v, ensure_ascii=False)[1:-1].replace("<", "\\u003c"))
+
+
 def _translate_page(body, page_path, lang):
     """Returns the page with data-i18n text, data-i18n-title and data-i18n-placeholder taken from
     i18n/<lang>/console.<page>.json. English, no catalog or nothing to replace: the same bytes. A missing key stays
@@ -609,6 +621,16 @@ def _translate_page(body, page_path, lang):
     edits = []   # (start, end, new text), in page order
     for m in _I18N_TOKEN_RE.finditer(html):
         tag, attrs = m.group(2), m.group(3)
+        if m.group(1) and m.group(1).lower() == "script":   # T-763: a JSON block the page's script reads
+            head_end = html.find(">", m.start()) + 1
+            if head_end > m.start() and "data-i18n-json" in html[m.start():head_end]:
+                close = html.rfind("</script", head_end, m.end())
+                if close >= 0:
+                    inner = html[head_end:close]
+                    new_inner = _I18N_JSON_PAIR_RE.sub(lambda p: _i18n_json_pair(p, catalog), inner)
+                    if new_inner != inner:
+                        edits.append((head_end, close, new_inner))
+            continue
         if not tag or "data-i18n" not in attrs:
             continue
         found = {a.group(1).lower(): a for a in _I18N_ATTR_RE.finditer(attrs)}
