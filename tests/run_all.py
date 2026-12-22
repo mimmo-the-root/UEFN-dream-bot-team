@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Run every tests/test_*.py, then the repo checks. Prints one line per step; details only on failure."""
-import glob, os, signal, subprocess, sys, tempfile
+"""Run every tests/test_*.py, then the repo checks. Prints one line per step; details only on failure.
+Each run also writes a log that says which step failed and why: _private/test-runs/ (git-ignored),
+summary in last-failures.txt. UEFN_TEST_LOG_DIR moves the folder."""
+import glob, os, platform, re, signal, socket, subprocess, sys, tempfile, time
 
 TIMEOUT_KEY = "UEFN_TEST_TIMEOUT"
 DEFAULT_TIMEOUT = 180
@@ -45,6 +47,62 @@ def read_tail(out, err):
     return "\n".join(text[-25:])
 
 
+LOG_DIR = os.environ.get("UEFN_TEST_LOG_DIR") or os.path.join(root, "_private", "test-runs")
+LOG_KEEP = 20
+STAMP = time.strftime("%Y%m%d-%H%M%S")
+failures = []   # (step, one-line reason)
+
+
+def clean(text):
+    """No user folder and no key-shaped value ever reaches the log."""
+    text = str(text)
+    home = os.path.expanduser("~")
+    if len(home) > 3:
+        for h in (home, home.replace("\\", "/"), home.replace("\\", "\\\\")):
+            text = text.replace(h, "~")
+    return re.sub(r"(sk-|AIza|gsk_|nvapi-|csk-|ghp_)[A-Za-z0-9_\-]{8,}", r"\1[redacted]", text)
+
+
+def why(rc, out, err):
+    """The most telling line of a failed step: an access or exception line first, then a FAIL line, then the last one."""
+    lines = [x.strip() for x in ((out or "") + "\n" + (err or "")).splitlines() if x.strip()]
+    for pattern in (r"PermissionError|WinError|[Pp]ermission denied|Access is denied|EACCES",
+                    r"^[A-Za-z_.]*(Error|Exception)\b", r"\bFAIL(ED)?\b"):
+        hits = [x for x in lines if re.search(pattern, x)]
+        if hits:
+            return hits[-1][:300]
+    return (lines[-1][:300] if lines else "no output") + " (exit code %s)" % rc
+
+
+def listening(port):
+    s = socket.socket()
+    s.settimeout(0.5)
+    try:
+        return s.connect_ex(("127.0.0.1", port)) == 0
+    finally:
+        s.close()
+
+
+def log_write(name, text, mode="a"):
+    try:
+        os.makedirs(LOG_DIR, exist_ok=True)
+        with open(os.path.join(LOG_DIR, name), mode, encoding="utf-8") as f:
+            f.write(clean(text))
+    except OSError as e:
+        print("note: test log not written: %s" % type(e).__name__, flush=True)
+
+
+def record(step, rc, out, err):
+    reason = why(rc, out, err)
+    failures.append((step, reason))
+    log_write("run-%s.log" % STAMP, "\n=== FAIL %s (exit %s)\nwhy: %s\n--- stdout (last 200 lines)\n%s\n--- stderr (last 200 lines)\n%s\n"
+              % (step, rc, reason, "\n".join((out or "").splitlines()[-200:]), "\n".join((err or "").splitlines()[-200:])))
+
+
+log_write("run-%s.log" % STAMP, "run %s | %s | python %s | console 8765 %s | router 8787 %s\n"
+          % (STAMP, platform.platform(), platform.python_version(),
+             "listening" if listening(8765) else "off", "listening" if listening(8787) else "off"), "w")
+
 for name, cmd in steps:
     print("RUN  " + name, flush=True)
     try:
@@ -68,6 +126,7 @@ for name, cmd in steps:
             print("FAIL  %s after %d s (TIMEOUT)" % (name, timeout), flush=True)
             print("TIMEOUT  %s after %d s" % (name, timeout), flush=True)
             bad += 1
+            record(name, "TIMEOUT after %d s" % timeout, out, err)
             continue
     except OSError as e:
         out, err, rc = "", "step could not start: %s" % e, -1
@@ -75,9 +134,21 @@ for name, cmd in steps:
     print(("ok    " if ok else "FAIL  ") + name)
     if not ok:
         bad += 1
+        record(name, rc, out, err)
         safe_print(read_tail(out, err))
         lines = (err or "").strip().splitlines()
         if lines:
             safe_print("STDERR: " + " / ".join(lines[:15]))
-print("%d/%d steps passed" % (len(steps) - bad, len(steps)))
+summary = "%d/%d steps passed" % (len(steps) - bad, len(steps))
+report = "run %s: %s\n" % (STAMP, summary) + "".join("%s: %s\n" % f for f in failures)
+log_write("run-%s.log" % STAMP, "\n" + report)
+log_write("last-failures.txt", report, "w")
+for old in sorted(glob.glob(os.path.join(LOG_DIR, "run-*.log")))[:-LOG_KEEP]:
+    try:
+        os.remove(old)
+    except OSError:
+        pass
+print(summary)
+if failures:
+    print("why each step failed: " + os.path.join(LOG_DIR, "last-failures.txt"))
 sys.exit(1 if bad else 0)

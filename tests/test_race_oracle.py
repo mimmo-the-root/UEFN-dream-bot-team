@@ -10,6 +10,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "user-level-hooks"))
 
+# dream_router reads DREAM_ROUTER_HOME at import time: set it first, so no test writes the owner's router folder.
+os.environ["DREAM_ROUTER_HOME"] = tempfile.mkdtemp()
+
 from tools.race_oracle import gain_from_simulated, load, race, record_result, report, save
 
 
@@ -113,6 +116,7 @@ def test_router_integration_records_race_vs_single():
     old_home = os.environ.get("DREAM_ROUTER_HOME")
     tmp = tempfile.mkdtemp()
     os.environ["DREAM_ROUTER_HOME"] = tmp
+    real_home, dr.HOME = dr.HOME, tmp   # HOME is read at import time: move it on the module too
     real = {"providers": dr.providers, "keys": dr.keys, "endpoint": dr.endpoint, "provider_models": dr.provider_models, "_http": dr._http, "check_all": dr.check_all}
     try:
         dr.check_all = lambda: []
@@ -138,6 +142,7 @@ def test_router_integration_records_race_vs_single():
     finally:
         dr.providers, dr.keys, dr.endpoint, dr.provider_models, dr._http, dr.check_all = real["providers"], real["keys"], real["endpoint"], real["provider_models"], real["_http"], real["check_all"]
         dr.RACE_ORACLE_JUDGE = None
+        dr.HOME = real_home
         if old_home is None:
             os.environ.pop("DREAM_ROUTER_HOME", None)
         else:

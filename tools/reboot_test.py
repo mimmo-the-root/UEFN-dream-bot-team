@@ -181,11 +181,6 @@ def clean_state(lab, kit=None, now=None):
         lock_ok, lock_note = True, "no lock"
     rows.append(("lock", lock_ok, lock_note))
 
-    budget_path = os.path.join(lab, "relay", "outbox", "budget.json")
-    budget = read_json(budget_path, {})
-    pct = budget.get("weekly_used_pct") if isinstance(budget, dict) else None
-    budget_ok = isinstance(pct, (int, float)) and not isinstance(pct, bool) and 0 <= pct <= 100
-    rows.append(("budget", budget_ok, "weekly_used_pct=%s" % pct))
     return rows
 
 

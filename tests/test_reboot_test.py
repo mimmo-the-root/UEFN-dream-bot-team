@@ -30,7 +30,7 @@ def write_text(path, text):
 
 
 def make_lab(name, *, guardians=1, inbox=1, later=0, branch="release/stable-1.124.60", clean=True,
-             lock_age=None, budget=True):
+             lock_age=None):
     lab = Path(tempfile.mkdtemp(prefix="rt-" + name))
     for d in ("relay/inbox", "relay/running", "relay/later", "relay/outbox", "logs", "plan", "docs"):
         (lab / d).mkdir(parents=True, exist_ok=True)
@@ -41,7 +41,6 @@ def make_lab(name, *, guardians=1, inbox=1, later=0, branch="release/stable-1.12
         procs.append({"pid": pid + 1, "ppid": pid, "created": 1_800_000_000 - i, "cmd": 'py -3 tools/pipeline_guardian.py supervise --lab "%s"' % lab})
     write_json(lab / "logs" / "reboot-test-procs.json", procs)
     write_json(lab / "logs" / "reboot-test-git.json", {"branch": branch, "clean": clean})
-    write_json(lab / "relay" / "outbox" / "budget.json", {"weekly_used_pct": 42.5} if budget else {"weekly_used_pct": "oops"})
     for i in range(inbox):
         write_text(lab / "relay" / "inbox" / ("%03d-a.md" % i), "id: pkg-a\n")
     for i in range(later):
@@ -154,16 +153,6 @@ def test_check_lock_pid():
     code, out = run("--lab", dead, "--check")
     assert code == 0 and "lock: FAIL" in out, out
     print("  PASS check: lock pid must be alive")
-
-
-def test_check_budget():
-    lab = make_lab("budget-ok")
-    code, out = run("--lab", lab, "--check")
-    check_result(code, out, "budget ok", "budget: PASS")
-    bad = make_lab("budget-bad", budget=False)
-    code, out = run("--lab", bad, "--check")
-    assert code == 0 and "budget: FAIL" in out, out
-    print("  PASS check: budget.json must be readable")
 
 
 def watch_assert(name, samples, expected_result, expected_row, report_ok=True):
