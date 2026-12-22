@@ -182,6 +182,20 @@ The **Lock** switch next to it holds the pipeline's lock on purpose, so that no 
 
 Turning it on builds the guardian command itself (`python tools/pipeline_guardian.py supervise --lab <lab>`) from the Python in use and the real lab folder. A hand-written `plan/START-KIT-GUARDIAN-LOOP.cmd` is ignored. If no guardian shows up within 8 seconds, the button shows the reason (the last guardian log line) instead of staying red. `/kit-doctor` lists an old launcher file that points to a missing folder.
 
+## The kit cleans itself
+
+After days or weeks away, old leftovers must not block the pipeline. At every kit start, and once a day while the pipeline runs, the kit tidies the project:
+
+- expired leases, and packages whose task is already Done or Out of scope, are moved aside;
+- a lock whose owner is gone is removed (a lock you set by hand never is);
+- a brake for one worker (`relay/STOP-cod`) that waits for a version you have already published is moved aside;
+- a task left **In progress** with nobody working on it goes back to **To do**;
+- an `after:` pointing at a finished task counts as met.
+
+Nothing of yours is deleted: moved files are in `Claude/relay/archive/self-clean/`, and `Claude/logs/self-clean.log` says what happened. Your own `STOP` files are never touched. To see what it would do without changing anything: `python tools/cleanup.py --self-clean --lab <lab>`.
+
+The pipeline also no longer ends by itself: an error in one cycle is reported and the next cycle runs, and after a kit update it starts its new version on its own.
+
 ## Which worker the automatic pipeline starts
 
 The automatic pipeline starts a worker program for each waiting package. There are two, and neither is required: **Cod** (Claude Code run headless, `claude -p`, through the same router and free models as the Cod you talk to) and **OpenCode**. The setting is `pipeline.worker` in `Claude/config/kit-settings.json`:

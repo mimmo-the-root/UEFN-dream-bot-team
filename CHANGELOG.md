@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.124.121 — The kit cleans itself
+
+- [feature] **The kit tidies up after a long pause.** At kit start and once a day it moves aside expired leases, packages of finished tasks, dead locks and old worker brakes, and puts abandoned tasks back to To do. Nothing is deleted and your STOP files are never touched. (T-848)
+- [fix] **A lock left behind no longer stops the pipeline.** A roadmap lock whose owner is gone is retired by every writer and by the pipeline. (T-848)
+- [fix] **The pipeline no longer ends by itself.** An error in a cycle is reported and the next one runs; after a kit update it relaunches its new version. (T-848)
+- [fix] **A dependency on a finished task counts as met**, even when its package was never filed as done. (T-848)
+
 ## v1.124.120 — Models page totals that add up
 
 - [fix] **The Model health numbers on the Models page add up** to the total in the top line: working, failing, paid, needs key and untested, counted only on what the shown providers list now. A paid model is never counted as failing. (T-859)

@@ -170,6 +170,42 @@ def release_cycle_lock(lab, pid=None):
         pass
 
 
+# ---------------------------------------------------------------- 1b. locks left behind (T-848)
+LOCK_DEAD_S = 30   # a lock with no pid is held for a moment only: older than this, its owner is gone
+
+
+def retire_dead_lock(path, now=None, alive=None, move_to=None, max_age=LOCK_DEAD_S):
+    """Remove (or move to `move_to`) a lock whose owner is gone: its pid is dead, or it names no pid and is older than
+    max_age. A manual lock is never touched. True when the lock was retired."""
+    try:
+        with open(path, "rb") as f:
+            raw = f.read(4096)
+        mtime = os.path.getmtime(path)
+    except OSError:
+        return False
+    if b"manual" in raw.lower():
+        return False
+    try:
+        data = json.loads(raw.decode("utf-8", "replace") or "null")
+    except ValueError:
+        data = None
+    pid = data.get("pid") if isinstance(data, dict) else data
+    if isinstance(pid, int) and not isinstance(pid, bool) and pid > 0:
+        if (alive or pid_alive)(pid):
+            return False
+    elif (time.time() if now is None else now) - mtime <= max_age:
+        return False
+    try:
+        if move_to:
+            os.makedirs(os.path.dirname(move_to), exist_ok=True)
+            os.replace(path, move_to)
+        else:
+            os.remove(path)
+    except OSError:
+        return False
+    return True
+
+
 # ---------------------------------------------------------------- 2. leases
 def lease_path(lab, name):
     return os.path.join(lab, "relay", "lease", pkg_key(name) + ".json")
@@ -300,26 +336,30 @@ ROW_RE = re.compile(r"^\|\s*(T-\d+)\s*\|")
 CELL_SPLIT = re.compile(r"(?<!\\)\|")   # "\|" is text, not a new column
 
 
+def tasks_in(path, name):
+    """The tasks of one package file: the T-id of its name, those of its title, those its do text names as covered."""
+    ids = [task_id(name)] if task_id(name) else []
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+    except OSError:
+        return sorted(set(ids))
+    title = re.search(r"(?m)^title:(.*)$", text)
+    ids += re.findall(r"\bT-\d+\b", title.group(1)) if title else []
+    ids += re.findall(r"task_status\.py\s+(T-\d+)", text)
+    for m in re.finditer(r"(?i)\bcovers?:?\s+((?:T-\d+(?:\s*(?:,|and)\s*)?)+)", text):
+        ids += re.findall(r"T-\d+", m.group(1))
+    return sorted(set(ids))
+
+
 def covered_tasks(lab, name):
     """Every task a package covers: the T-id of the file name, those of its title, and those the do text names as covered
     ("covers: T-1, T-2" or "task_status.py T-1")."""
-    ids = [task_id(name)] if task_id(name) else []
     for d in ("running", "inbox", "later"):
         path = os.path.join(lab, "relay", d, name)
-        if not os.path.isfile(path):
-            continue
-        try:
-            with open(path, encoding="utf-8", errors="replace") as f:
-                text = f.read()
-        except OSError:
-            break
-        title = re.search(r"(?m)^title:(.*)$", text)
-        ids += re.findall(r"\bT-\d+\b", title.group(1)) if title else []
-        ids += re.findall(r"task_status\.py\s+(T-\d+)", text)
-        for m in re.finditer(r"(?i)\bcovers?:?\s+((?:T-\d+(?:\s*(?:,|and)\s*)?)+)", text):
-            ids += re.findall(r"T-\d+", m.group(1))
-        break
-    return sorted(set(ids))
+        if os.path.isfile(path):
+            return tasks_in(path, name)
+    return [task_id(name)] if task_id(name) else []
 
 
 def _edit_rows(lab, change):
@@ -409,6 +449,60 @@ def restore_rows(lab, name, lease):
         return before.get(tid) if cell.lower().startswith("in progress") else None
     if before:
         _edit_rows(lab, change)
+
+
+# ---------------------------------------------------------------- 2c. closed tasks (T-848)
+CLOSED_RE = re.compile(r"(?i)^(done|out of scope)\b")
+
+
+def task_cells(lab):
+    """{T-id: status cell} of docs/ROADMAP.md; {} when it cannot be read."""
+    cells = {}
+    try:
+        with open(os.path.join(lab, "docs", "ROADMAP.md"), encoding="utf-8", errors="replace") as f:
+            for line in f.read().split("\n"):
+                m = ROW_RE.match(line)
+                parts = CELL_SPLIT.split(line) if m else []
+                if len(parts) >= 5:
+                    cells[m.group(1)] = parts[3].strip()
+    except OSError:
+        pass
+    return cells
+
+
+def task_closed(cells, tids):
+    """True when the list is not empty and every task in it is Done or Out of scope."""
+    return bool(tids) and all(CLOSED_RE.match(cells.get(t, "")) for t in tids)
+
+
+def satisfied_after(lab, filed=True):
+    """Package numbers an `after:` may count as met: filed in relay/done, or every task of the package is Done or Out of
+    scope, wherever its file is now. filed=False: only the closed-task rule (the orchestrator has its own for done/)."""
+    relay = os.path.join(lab, "relay")
+    cells = task_cells(lab)
+    met, files = set(), {}
+    folders = [os.path.join(relay, d) for d in ("done", "inbox", "later", "running", "abandoned", "withdrawn", "outbox")]
+    archive = os.path.join(relay, "archive")
+    for base, _dirs, _names in os.walk(archive):
+        folders.append(base)
+    for folder in folders:
+        try:
+            names = os.listdir(folder)
+        except OSError:
+            continue
+        for n in names:
+            if not (n.endswith(".md") and n[:1].isdigit()):
+                continue
+            if folder == folders[0]:
+                if filed:
+                    met.add(pkg_key(n))
+                elif task_id(n):
+                    files.setdefault(pkg_key(n), []).extend(tasks_in(os.path.join(folder, n), n))
+            elif folder.endswith("outbox"):   # a result's text may quote other tasks: only its name counts
+                files.setdefault(pkg_key(n), []).extend([task_id(n)] if task_id(n) else [])
+            elif task_id(n):
+                files.setdefault(pkg_key(n), []).extend(tasks_in(os.path.join(folder, n), n.replace(".result.md", ".md")))
+    return met | {k for k, tids in files.items() if task_closed(cells, tids)}
 
 
 # ---------------------------------------------------------------- 3. expiry, abandoned, alert
@@ -731,11 +825,7 @@ def unmet_after(lab, name):
                     after = ln.split(":", 1)[1]
     except OSError:
         return []
-    try:
-        done = {pkg_key(n) for n in os.listdir(os.path.join(lab, "relay", "done"))}
-    except OSError:
-        done = set()
-    return unmet_after_ids(after, done)
+    return unmet_after_ids(after, satisfied_after(lab))
 
 
 BUSY_RX = re.compile(r"^API Error: 529 .*(All free providers failed or are paused|Every free model was busy)", re.M)

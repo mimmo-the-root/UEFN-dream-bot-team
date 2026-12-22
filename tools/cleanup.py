@@ -2,6 +2,7 @@
 """Safe cleanup after integration: merged package branches, their worktrees and old temp folders.
 
 Usage: python tools/cleanup.py --repo REPO --target release/x [--lab LAB] [--tmp-hours 24] [--apply] [--json]
+       python tools/cleanup.py --self-clean --lab LAB/Claude [--repo REPO] [--apply] [--json]   (T-848: archives, never deletes)
 
 Without --apply it only reports. With --apply it removes, and only these:
   - a worktree under REPO/.par whose branch is already contained in the target (or that has no branch), has no local change
@@ -100,7 +101,7 @@ def keep_reason(lab, branch, path, now):
     return None
 
 
-def run(repo, target, apply, tmp_hours, now=None, lab=None):
+def run(repo, target, apply, tmp_hours, now=None, lab=None, branches=True):
     now = now or time.time()
     res = {"worktrees": [], "branches": [], "kept": [], "tmp": []}
     par = os.path.realpath(os.path.join(repo, ".par"))
@@ -135,7 +136,7 @@ def run(repo, target, apply, tmp_hours, now=None, lab=None):
             res["worktrees"].pop()
     if apply:
         git(repo, "worktree", "prune")
-    names = out(repo, "for-each-ref", "--format=%(refname:short)", "refs/heads/").splitlines()
+    names = out(repo, "for-each-ref", "--format=%(refname:short)", "refs/heads/").splitlines() if branches else []
     for b in sorted(names):
         if b == target or not b.startswith(PREFIXES) or b in held:
             continue
@@ -168,18 +169,282 @@ def run(repo, target, apply, tmp_hours, now=None, lab=None):
     return res
 
 
+# ---------------------------------------------------------------- self-clean (T-848)
+EVERY_HOURS = 24
+LIVE_PID_HOURS = 24      # a pid can be reused after a restart: a live pid with a cursor this old is not a worker
+ROW_FRESH_S = 3600       # a row somebody set In progress within the hour is being worked on
+LOCK_DIRS = ("", "docs", "logs", "relay")
+VERSION_RE = re.compile(r"(?<![\d.])v?(\d+\.\d+\.\d+)(?![\d.])")
+
+
+def _relay_lease():
+    top = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for d in (os.path.join(top, "project-template", "Claude", "hooks"),   # the kit repo
+              os.path.join(top, "Claude", "hooks"), os.path.join(top, "hooks")):   # an installed kit or a project
+        try:   # a lab can hold an old kit copy: take only one that has the lock helper
+            with open(os.path.join(d, "relay_lease.py"), encoding="utf-8", errors="replace") as f:
+                new_enough = "def retire_dead_lock" in f.read()
+        except OSError:
+            new_enough = False
+        if new_enough:
+            if d not in sys.path:
+                sys.path.insert(0, d)
+            break
+    import relay_lease
+    return relay_lease
+
+
+def _md(folder):
+    try:
+        return sorted(n for n in os.listdir(folder) if n.endswith(".md") and n[:1].isdigit())
+    except OSError:
+        return []
+
+
+def _live(rl, lease, now):
+    """A worker is really on this lease: the cursor moved within its limit, or its process runs and moved today."""
+    if not lease or lease.get("state") not in ("claimed", "running"):
+        return False
+    if rl.is_alive(lease, now):
+        return True
+    moved = float((lease.get("cursor") or {}).get("moved_at", 0) or 0)
+    return rl.pid_alive(lease.get("pid")) and now - moved < LIVE_PID_HOURS * 3600
+
+
+def _move(src, dst, apply):
+    """Move, never overwrite, never delete."""
+    if not apply:
+        return True
+    n, target = 1, dst
+    while os.path.exists(target):
+        target = "%s.%d" % (dst, n)
+        n += 1
+    try:
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        os.replace(src, target)
+        return True
+    except OSError:
+        return False
+
+
+def _clean_packages(rl, lab, arch, apply, now, res):
+    """inbox/running packages whose every task is Done (-> done/) or Out of scope (-> the archive)."""
+    relay, cells = os.path.join(lab, "relay"), rl.task_cells(lab)
+    for folder in ("inbox", "running"):
+        for n in _md(os.path.join(relay, folder)):
+            path = os.path.join(relay, folder, n)
+            tids = rl.tasks_in(path, n)
+            if not rl.task_closed(cells, tids):
+                continue
+            if folder == "running" and _live(rl, rl.read_lease(lab, n), now):
+                continue
+            done = all(cells[t].lower().startswith("done") for t in tids)
+            dst = os.path.join(relay, "done", n) if done else os.path.join(arch, folder, n)
+            if _move(path, dst, apply):
+                res["packages"].append(n)
+
+
+def _clean_leases(rl, lab, arch, apply, now, res):
+    """Lease files of nobody: expired, or of a package that is finished or gone. A requeued lease of a queued package stays."""
+    relay = os.path.join(lab, "relay")
+    held = {f: {rl.pkg_key(n) for n in _md(os.path.join(relay, f))} for f in ("running", "inbox", "later", "abandoned")}
+    queued = held["inbox"] | held["later"] | held["abandoned"]
+    try:
+        names = sorted(os.listdir(os.path.join(relay, "lease")))
+    except OSError:
+        return
+    for f in names:
+        key, ext = os.path.splitext(f)
+        if ext not in (".json", ".held") or key == "oc-wake" or key in held["running"]:
+            continue   # a running package is the job of reclaim_orphans
+        lease = rl.read_lease(lab, key) if ext == ".json" else {}
+        state = lease.get("state")
+        if _live(rl, lease, now) or (key in queued and state in ("requeued", "abandoned")):
+            continue
+        if _move(os.path.join(relay, "lease", f), os.path.join(arch, "lease", f), apply):
+            res["leases"].append(f)
+
+
+def _clean_locks(rl, lab, arch, apply, res):
+    for sub_dir in LOCK_DIRS:
+        folder = os.path.join(lab, sub_dir) if sub_dir else lab
+        try:
+            names = sorted(n for n in os.listdir(folder) if n.endswith(".lock"))
+        except OSError:
+            continue
+        for n in names:
+            path = os.path.join(folder, n)
+            dst = os.path.join(arch, "locks", (sub_dir + "-" if sub_dir else "") + n)
+            # only a roadmap lock is held for a moment; another lock with no pid (editor.lock has its own timer) waits a day
+            age = rl.LOCK_DEAD_S if "ROADMAP" in n else EVERY_HOURS * 3600
+            if apply:
+                gone = rl.retire_dead_lock(path, move_to=dst, max_age=age)
+            else:   # dry run: try it on a copy, so nothing moves
+                probe = tempfile.mkdtemp(prefix="selfclean-probe-")
+                try:
+                    gone = rl.retire_dead_lock(shutil.copy2(path, os.path.join(probe, n)), max_age=age)
+                except OSError:
+                    gone = False
+                finally:
+                    shutil.rmtree(probe, ignore_errors=True)
+            if gone:
+                res["locks"].append(n)
+
+
+def _clean_brakes(lab, repo, arch, apply, res):
+    """relay/STOP-<worker> naming only versions that git already has as tags. relay/STOP and Claude/STOP are never touched."""
+    relay = os.path.join(lab, "relay")
+    try:
+        names = sorted(n for n in os.listdir(relay) if n.startswith("STOP-"))
+    except OSError:
+        return
+    if not names or not repo:
+        return
+    tags = {t.lstrip("v") for t in out(repo, "tag", "--list").split()}
+    for n in names:
+        try:
+            with open(os.path.join(relay, n), encoding="utf-8", errors="replace") as f:
+                named = set(VERSION_RE.findall(f.read()))
+        except OSError:
+            continue
+        if named and named <= tags and _move(os.path.join(relay, n), os.path.join(arch, "brakes", n), apply):
+            res["brakes"].append(n)
+
+
+def _recent_rows(lab, now):
+    """Tasks somebody flipped to In progress within ROW_FRESH_S (logs/task-status.log), plus a fresh .active-task."""
+    ids = set()
+    try:
+        with open(os.path.join(lab, "logs", "task-status.log"), encoding="utf-8", errors="replace") as f:
+            for line in f.read().splitlines()[-500:]:
+                try:
+                    when = time.mktime(time.strptime(line[:19], "%Y-%m-%d %H:%M:%S"))
+                except (ValueError, OverflowError):
+                    continue
+                if now - when < ROW_FRESH_S:
+                    ids.update(re.findall(r"\bT-\d+\b", line))
+    except OSError:
+        pass
+    for p in (os.path.join(lab, ".active-task"), os.path.join(os.path.dirname(lab), ".active-task")):
+        try:
+            if now - os.path.getmtime(p) < LIVE_PID_HOURS * 3600:
+                with open(p, encoding="utf-8", errors="replace") as f:
+                    ids.update(re.findall(r"\bT-\d+\b", f.read()))
+        except OSError:
+            pass
+    return ids
+
+
+def _reset_rows(rl, lab, apply, now, res):
+    """In progress with no live worker -> To do. Kept: a live lease, finished work waiting for its gate (a result in
+    outbox), a queued gate package, a row set within the hour."""
+    relay = os.path.join(lab, "relay")
+    keep = _recent_rows(lab, now)
+    for n in _md(os.path.join(relay, "running")):
+        if _live(rl, rl.read_lease(lab, n), now) or rl.result_file(lab, n):
+            keep.update(rl.covered_tasks(lab, n))
+    for n in _md(os.path.join(relay, "outbox")):
+        if rl.task_id(n):
+            keep.add(rl.task_id(n))
+    for folder in ("inbox", "later", "done"):
+        for n in _md(os.path.join(relay, folder)):
+            if rl.result_file(lab, n) or "gate" in n:
+                keep.update(rl.tasks_in(os.path.join(relay, folder, n), n))
+
+    def change(tid, cell):
+        if tid in keep or not cell.lower().startswith("in progress"):
+            return None
+        res["rows"].append(tid)
+        return "To do - reset by the kit self-clean: no live worker" if apply else None
+    if apply:
+        rl._edit_rows(lab, change)
+    else:
+        for tid, cell in rl.task_cells(lab).items():
+            change(tid, cell)
+
+
+def self_clean(lab, repo=None, apply=False, now=None):
+    """Archive what a long pause leaves behind. lab = <project>/Claude. Nothing is deleted: files move to
+    relay/archive/self-clean/<stamp>/. relay/STOP, Claude/STOP and manual locks are never touched."""
+    now = time.time() if now is None else now
+    rl = _relay_lease()
+    lab = os.path.abspath(lab)
+    res = {"packages": [], "leases": [], "locks": [], "brakes": [], "requeued": [], "worktrees": [], "rows": [], "errors": []}
+    if not os.path.isdir(lab):
+        return res
+    arch = os.path.join(lab, "relay", "archive", "self-clean", time.strftime("%Y%m%d-%H%M%S", time.localtime(now)))
+
+    def requeue():
+        if apply:
+            res["requeued"] += [m for m in rl.reclaim_orphans(lab, "self-clean", now=now) if not m.startswith("skipped")]
+
+    def worktree_step():
+        if repo and os.path.isdir(os.path.join(repo, ".git")):
+            branch = out(repo, "rev-parse", "--abbrev-ref", "HEAD")
+            res["worktrees"] = run(repo, branch, apply, EVERY_HOURS, lab=lab, branches=False)["worktrees"]
+
+    for name, step in (("locks", lambda: _clean_locks(rl, lab, arch, apply, res)),
+                       ("packages", lambda: _clean_packages(rl, lab, arch, apply, now, res)),
+                       ("leases", lambda: _clean_leases(rl, lab, arch, apply, now, res)),
+                       ("requeue", requeue),
+                       ("brakes", lambda: _clean_brakes(lab, repo, arch, apply, res)),
+                       ("worktrees", worktree_step),
+                       ("rows", lambda: _reset_rows(rl, lab, apply, now, res))):
+        try:
+            step()
+        except Exception as e:   # one broken step must not stop the others, or the pipeline
+            res["errors"].append("%s: %s" % (name, type(e).__name__))
+    if apply:
+        stamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now))
+        detail = "".join(" | %s: %s" % (k, ", ".join(v)) for k, v in res.items() if v)
+        try:
+            logs = os.path.join(lab, "logs")
+            os.makedirs(logs, exist_ok=True)
+            with open(os.path.join(logs, "self-clean.log"), "a", encoding="utf-8", newline="\n") as f:
+                f.write("%s | %s%s\n" % (stamp, self_clean_summary(res), detail))
+            with open(os.path.join(logs, "self-clean.json"), "w", encoding="utf-8", newline="\n") as f:
+                json.dump({"ts": now}, f)
+        except OSError:
+            pass
+    return res
+
+
+def self_clean_summary(res):
+    return "self-clean: " + ", ".join("%d %s" % (len(v), k) for k, v in res.items())
+
+
+def self_clean_due(lab, now=None, hours=EVERY_HOURS):
+    try:
+        with open(os.path.join(lab, "logs", "self-clean.json"), encoding="utf-8") as f:
+            last = float(json.load(f)["ts"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return True
+    return (time.time() if now is None else now) - last >= hours * 3600
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="cleanup.py", description=__doc__.split("\n")[0])
-    ap.add_argument("--repo", required=True)
-    ap.add_argument("--target", required=True)
+    ap.add_argument("--repo")
+    ap.add_argument("--target")
     ap.add_argument("--lab")
     ap.add_argument("--tmp-hours", type=float, default=24)
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--self-clean", action="store_true", help="archive stale leases, packages, brakes, locks (needs --lab)")
     try:
         args = ap.parse_args(argv)
     except SystemExit as e:
         return 2 if e.code else 0
+    if args.self_clean:
+        if not args.lab:
+            print("cleanup: --self-clean needs --lab", file=sys.stderr)
+            return 2
+        res = self_clean(args.lab, args.repo and os.path.abspath(args.repo), args.apply)
+        print(json.dumps(res, indent=2) if args.json else self_clean_summary(res) + ("" if args.apply else " (dry run)"))
+        return 0
+    if not args.repo or not args.target:
+        print("cleanup: --repo and --target are required", file=sys.stderr)
+        return 2
     repo = os.path.abspath(args.repo)
     if not os.path.isdir(repo) or git(repo, "rev-parse", "--git-dir").returncode != 0 \
             or git(repo, "rev-parse", "--verify", "--quiet", "refs/heads/" + args.target).returncode != 0:

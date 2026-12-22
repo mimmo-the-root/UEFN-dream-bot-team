@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.121": {
+   "title": "The kit cleans itself",
+   "features": 1,
+   "fixes": 3,
+   "other": 0,
+   "headlines": [
+    "The kit tidies up after a long pause",
+    "A lock left behind no longer stops the pipeline",
+    "The pipeline no longer ends by itself",
+    "A dependency on a finished task counts as met"
+   ]
+  },
   "1.124.120": {
    "title": "Models page totals that add up",
    "features": 0,

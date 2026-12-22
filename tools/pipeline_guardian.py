@@ -19,7 +19,9 @@ reported as one clear skipped line instead of a failing rc=2 cycle.
 A stalled package (in running for more than 60 minutes, the same failure twice with nothing changed, or a flat
 progress metric for three cycles) is moved back to inbox with a stall_note line; the heartbeat says "stalled" with
 the reason and the guardian keeps cycling, waiting longer after each stall with no progress (at most 20 minutes).
-It never exits because of a stall: only STOP, pipeline.enabled false or a newer file end it.
+It never exits because of a stall or an error in a cycle: only STOP or pipeline.enabled false end it. After a newer
+file it relaunches itself. Every cycle it retires roadmap locks whose owner is gone; at start and once a day it runs
+the kit self-clean (tools/cleanup.py, T-848).
 Logs: LAB/logs/pipeline-guardian.log and LAB/logs/pipeline-guardian.json (heartbeat).
 Stdlib only. No live LLM, no MCP, no pushes.
 """
@@ -32,9 +34,10 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS_DIR = os.path.join(ROOT, "tools")
 HOOKS_DIR = os.path.join(ROOT, "project-template", "Claude", "hooks")
@@ -375,6 +378,28 @@ def _cod_activity_fresh(lab, pkg_id, now):
     except OSError:
         pass
     return False
+
+
+def self_clean_step(lab, force=False):
+    """T-848: dead roadmap locks every cycle; the full self-clean at start and once a day. Never stops the guardian."""
+    try:
+        if relay_lease:
+            for name in ("ROADMAP.md.lock", "ROADMAP.lock", ".ROADMAP.md.lock", ".ROADMAP.lock"):
+                if relay_lease.retire_dead_lock(os.path.join(lab, "docs", name)):
+                    append_log(lab, "dead lock retired: docs/%s" % name)
+        if TOOLS_DIR not in sys.path:
+            sys.path.insert(0, TOOLS_DIR)
+        import cleanup
+        if not (force or cleanup.self_clean_due(lab)):
+            return None
+        # a lab in the temp folder is a test lab: the kit repo (worktrees, tags) is none of its business
+        temp = path_inside(lab, (tempfile.gettempdir(), os.path.realpath(tempfile.gettempdir())))
+        res = cleanup.self_clean(lab, None if temp else ROOT, apply=True)
+        append_log(lab, cleanup.self_clean_summary(res))
+        return res
+    except Exception as e:
+        append_log(lab, "self-clean error: %s" % type(e).__name__)
+        return None
 
 
 def check_stall(lab, cycle, results, now=None, logger=None):
@@ -804,6 +829,7 @@ def stop(lab):
 def once(lab):
     # Call reclaim_orphans once at guardian start, before the first cycle.
     reclaim_orphans_now(lab, "guardian start")
+    self_clean_step(lab)
 
     enabled, interval, components = config(lab)
     if os.path.isfile(stop_path(lab)):
@@ -872,6 +898,7 @@ def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, cl
                     append_log(lab, "cycle %d | locked: another process holds the lab cycle lock, skipped" % cycle)
                 else:
                     try:
+                        self_clean_step(lab, force=cycle == 1)
                         results = run_cycle(lab, cycle, components, last=last)
                     finally:
                         if relay_lease:
@@ -879,7 +906,11 @@ def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, cl
             except Exception as e:
                 results = []
                 append_log(lab, "cycle %d error: %s" % (cycle, type(e).__name__))
-            stall = check_stall(lab, cycle, results, now=clock(), logger=lambda m: append_log(lab, m))
+            try:
+                stall = check_stall(lab, cycle, results, now=clock(), logger=lambda m: append_log(lab, m))
+            except Exception as e:   # the guardian reports, it never stops by itself
+                stall = None
+                append_log(lab, "cycle %d stall check error: %s" % (cycle, type(e).__name__))
             # C4: one watchdog log line per cycle
             append_log(lab, "cycle %d | watchdog: guardian cycle ran %d step(s)" % (cycle, len(results)))
             heartbeat = {"pid": os.getpid(), "cycle": cycle, "interval_min": interval,
@@ -895,7 +926,7 @@ def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, cl
             write_heartbeat(lab, heartbeat)
             found = disk_version()
             if newer_version(found):
-                append_log(lab, "hot update: file has %s, running %s: exiting for ensure-pipeline" % (found, VERSION))
+                append_log(lab, "hot update: file has %s, running %s: relaunching" % (found, VERSION))
                 write_heartbeat(lab, {"pid": os.getpid(), "cycle": cycle, "status": "hot-update", "steps": results})
                 return "hot-update"
             if max_cycles is None or cycle < max_cycles:
@@ -906,6 +937,22 @@ def supervise(lab=None, interval_min=None, sleep=time.sleep, max_cycles=None, cl
         return "rounds"
     finally:
         release_lock(lab)
+
+
+def relaunch(lab, interval_min=None):
+    """T-848: after a hot update start the new file, detached; the lock is already released."""
+    cmd = [sys.executable, os.path.abspath(__file__), "supervise", "--lab", lab]
+    if interval_min:
+        cmd += ["--interval-min", str(interval_min)]
+    flags = 0x08000000 | 0x00000200 if os.name == "nt" else 0   # no window, own process group
+    try:
+        subprocess.Popen(cmd, cwd=lab, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, creationflags=flags, start_new_session=os.name != "nt")
+    except OSError as e:
+        append_log(lab, "relaunch failed: %s" % type(e).__name__)
+        return False
+    append_log(lab, "relaunched after the hot update")
+    return True
 
 
 def main(argv=None):
@@ -923,6 +970,8 @@ def main(argv=None):
     lab = lab_dir(args.lab)
     if args.mode == "supervise":
         outcome = supervise(lab, getattr(args, "interval_min", None))
+        if outcome == "hot-update":
+            relaunch(lab, getattr(args, "interval_min", None))
         print("Pipeline guardian: %s." % outcome)
     elif args.mode == "once":
         return once(lab)

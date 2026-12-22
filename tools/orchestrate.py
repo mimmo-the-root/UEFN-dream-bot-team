@@ -737,6 +737,7 @@ def plan_run(lab, repo=None, now_ts=None, logline=None, dry_run=False):
     moved_out = {(s, f) for s, _, f in moves} | {(s, f) for s, _, f in carry_moves}
     active_now = [f for sub in ("inbox", "running") for f in pkg_files(os.path.join(relay, sub)) if (sub, f) not in moved_out]
     artifacts = artifact_ids(relay)
+    met = artifacts | (relay_lease.satisfied_after(lab, filed=False) if relay_lease else set())   # T-848: what an `after:` accepts
     depth = queue_depth(lab)
     where = {f: sub for sub in ("inbox", "running") for f in pkg_files(os.path.join(relay, sub))}
     worker_of = lambda f: header(os.path.join(relay, where.get(f, "inbox"), f), "worker").lower() or "cod"
@@ -751,7 +752,7 @@ def plan_run(lab, repo=None, now_ts=None, logline=None, dry_run=False):
         p = os.path.join(relay, sub, f)
         if header(p, "needs_owner").lower() == "yes" or "[owner]" in read(p).lower():
             return False
-        if any(d not in artifacts for d in re.findall(r"\d+", header(p, "after"))):
+        if any(d not in met for d in re.findall(r"\d+", header(p, "after"))):
             return False
         return True
 
@@ -779,7 +780,7 @@ def plan_run(lab, repo=None, now_ts=None, logline=None, dry_run=False):
             return None
         if header(p, "switch").lower() == "off":   # T-843: the owner switched this task off on the console
             return None
-        if any(d not in artifacts for d in re.findall(r"\d+", header(p, "after"))):
+        if any(d not in met for d in re.findall(r"\d+", header(p, "after"))):
             return None
         return (is_mcp(f), rel_key(r["release"]) if any_release else (0,), r["idx"], f)
 
@@ -963,7 +964,11 @@ def main(argv=None):
 
     docs = os.path.join(lab, "docs")
     for lk in LOCKS:
-        if os.path.exists(os.path.join(docs, lk)):
+        path = os.path.join(docs, lk)
+        if os.path.exists(path) and relay_lease and not args.dry_run and relay_lease.retire_dead_lock(path):
+            logline("dead roadmap lock retired: %s" % lk)
+            append_log(log, "dead roadmap lock retired (%s)" % lk, now, False)
+        if os.path.exists(path):
             append_log(log, "roadmap locked (%s): nothing done" % lk, now, args.dry_run)
             print("roadmap locked: nothing done")
             return 1

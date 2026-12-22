@@ -257,6 +257,7 @@ def set_release(project, ids, release):
             os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
             break
         except FileExistsError:
+            rl.retire_dead_lock(lock)   # T-848: its owner may be gone
             time.sleep(0.1)
     else:
         raise OSError("ROADMAP.md is being written by someone else: try again")

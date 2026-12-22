@@ -215,6 +215,8 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
     outbox = os.path.join(relay, "outbox")
     results = {num(n) for n in (os.listdir(outbox) if os.path.isdir(outbox) else []) if n.endswith(".result.md")}
     done = {"%03d" % num(n) for n in ls("done") if num(n)}
+    if relay_lease:   # T-848: a package whose tasks are already Done counts as met, filed or not
+        done |= relay_lease.satisfied_after(os.path.dirname(os.path.abspath(relay)))
     running = [n for n in ls("running") if _plan_worker(header(os.path.join(relay, "running", n))) == worker]
     close = [n for n in running if num(n) in results and
              _lane(header(os.path.join(relay, "running", n)).get("lane")) == lane]
