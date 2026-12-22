@@ -935,7 +935,8 @@ def pipeline_status(lab=None, now=None, router_path=None):
     steps = hb.get("steps") if isinstance(hb.get("steps"), list) else []
     out["components"] = [{"name": str(s.get("name")), "result": str(s.get("result")), "elapsed_s": s.get("elapsed")}
                          for s in steps if isinstance(s, dict)]
-    lock_pid = gm.read_lock(lab).get("pid")
+    lock_data = gm.read_lock(lab)
+    lock_pid = lock_data.get("pid") or lock_data.get("running")   # T-842: a manual lock set over a running guardian
     lstate = None
     if lock_pid is not None:
         # The console's own reading: a live pid holding a lock whose file has not been touched for 2.5 cycle intervals is "hung".
@@ -947,6 +948,14 @@ def pipeline_status(lab=None, now=None, router_path=None):
         if lock_mtime is not None and gm.pid_alive(lock_pid) and now - lock_mtime > 2.5 * max(60.0, float(interval) * 60.0):
             lstate = "hung"
     out["lock"] = {"pid": lock_pid, "alive": bool(gm.pid_alive(lock_pid)), "state": lstate}
+    # T-842: what the Lock switch shows: is there a lock, was it set by hand, how old is it, and in which lab folder
+    out["lab"] = lab
+    try:
+        age_s = max(0.0, now - os.path.getmtime(gm.lock_path(lab)))
+    except OSError:
+        age_s = None
+    out["lock"].update({"present": age_s is not None, "manual": bool(gm.read_lock(lab).get("manual")),
+                        "age_s": None if age_s is None else round(age_s)})
     iv_s = interval * 60.0
     # A guardian that has not finished its first cycle is not in the heartbeat yet: the lock tells it is there.
     if not alive and out["lock"]["alive"] and not out["stop_file"]:
@@ -1035,7 +1044,7 @@ def _pipeline_steps_since_start(lab, pid):
     return steps
 
 
-def pipeline_control(action, lab=None, who="console", launcher=None, wait_s=None, sleep=None):
+def pipeline_control(action, lab=None, who="console", launcher=None, wait_s=None, sleep=None, confirm=False):
     """stop = write LAB/STOP (never kills). start = remove STOP and, only when no guardian is alive, start the loop hidden."""
     import time as _t
     sleep = sleep or _t.sleep
@@ -1052,8 +1061,16 @@ def pipeline_control(action, lab=None, who="console", launcher=None, wait_s=None
         except OSError:
             pass
 
+    if action in ("lock", "unlock"):   # T-842: the logic is in pipeline_guardian
+        if not gm or not hasattr(gm, "set_manual_lock"):
+            return 500, {"ok": False, "error": "The pipeline tools were not found."}
+        try:
+            res = gm.set_manual_lock(lab, by=who) if action == "lock" else gm.remove_lock(lab, by=who, confirm=confirm)
+        except OSError as e:
+            return 500, {"ok": False, "error": "could not write the lock: %s" % type(e).__name__}
+        return (200 if res["ok"] else 409), res
     if action not in ("start", "stop"):
-        return 400, {"ok": False, "error": "action must be start or stop"}
+        return 400, {"ok": False, "error": "action must be start, stop, lock or unlock"}
     if action == "stop":
         try:
             os.makedirs(lab, exist_ok=True)
@@ -2065,7 +2082,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._send_json_status(413, {"ok": False, "error": "body too large"})
             data = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
             action = str(data.get("action") or "")
-            code, res = pipeline_control(action)
+            code, res = pipeline_control(action, confirm=data.get("confirm") is True)
             return self._send_json_status(code, res)
         if self.path.startswith("/quit"):  # v1.110: lets a newer fab_lab.py replace an out-of-date console of the same product
             origin = self.headers.get("Origin")

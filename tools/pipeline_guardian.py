@@ -169,9 +169,12 @@ HUNG_WARN_S = 1800              # live pid, no cycle for 30 min -> warn only
 
 
 def lock_state(lab, interval_min, now=None):
-    """Return ('live'|'stale'|'hung', pid, idle_seconds) for an existing lock file."""
+    """Return ('manual'|'live'|'stale'|'hung', pid, idle_seconds) for an existing lock file."""
     now = time.time() if now is None else now
-    pid = read_lock(lab).get("pid")
+    lock = read_lock(lab)
+    if lock.get("manual"):   # T-842: set on purpose from the console: never stale, never reclaimed
+        return "manual", None, 0.0
+    pid = lock.get("pid")
     stamps = []
     try:
         stamps.append(os.path.getmtime(lock_path(lab)))
@@ -496,6 +499,60 @@ def acquire_lock(lab):
             pass
         return False
     return True
+
+
+def _write_lock(lab, lock):
+    path = lock_path(lab)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(lock, f)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def set_manual_lock(lab, by="console"):
+    """T-842: hold the lock on purpose, so no guardian starts. A guardian that is already running is not touched."""
+    old = read_lock(lab)
+    running = old.get("running") if old.get("manual") else old.get("pid")
+    lock = {"manual": True, "by": by, "time": datetime.datetime.now().isoformat(timespec="seconds")}
+    if pid_alive(running):
+        lock["running"] = running   # not "pid": release_lock of that guardian must not remove the manual lock
+    _write_lock(lab, lock)
+    append_log(lab, "lock set by hand (by %s): no guardian will start until it is removed" % by)
+    return {"ok": True, "message": "Lock set: no new pipeline will start. A running one keeps running."}
+
+
+def remove_lock(lab, by="console", confirm=False, now=None):
+    """T-842: remove the lock when it is manual, its process is gone, or (with confirm) the process has not finished a cycle for
+    more than 30 minutes. The lock of a healthy running guardian is refused. No process is ever killed."""
+    path = lock_path(lab)
+    if not os.path.isfile(path):
+        return {"ok": True, "message": "There is no lock."}
+    lock = read_lock(lab)
+    pid = lock.get("pid")
+    if lock.get("manual"):
+        why = "manual lock"
+    elif not pid_alive(pid):
+        why = "pid %s is not running" % pid
+    else:
+        idle = lock_state(lab, 5, now)[2]
+        if idle <= HUNG_WARN_S:
+            return {"ok": False, "error": "The pipeline (pid %s) is running and healthy: turn it off instead." % pid}
+        if not confirm:
+            return {"ok": False, "need_confirm": True,
+                    "error": "Pid %s has not finished a cycle for %d min. Removing the lock does not stop that process." % (pid, idle // 60)}
+        why = "pid %s hung, no cycle for %d min, process not killed" % (pid, idle // 60)
+    running = lock.get("running") if lock.get("manual") else None
+    try:
+        if running and pid_alive(running):   # the guardian that was running under the manual lock gets its own lock back
+            _write_lock(lab, {"pid": running, "time": datetime.datetime.now().isoformat(timespec="seconds")})
+        else:
+            os.remove(path)
+    except OSError as e:
+        return {"ok": False, "error": "could not remove the lock: %s" % type(e).__name__}
+    append_log(lab, "lock removed by %s (%s)" % (by, why))
+    return {"ok": True, "message": "Lock removed."}
 
 
 def release_lock(lab):

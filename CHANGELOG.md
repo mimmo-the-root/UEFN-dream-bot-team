@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.114 — See and set the pipeline lock from the console
+
+- [feature] **A Lock switch on the automatic pipeline** holds its lock on purpose so no new one starts, and removes a lock left by a gone or hung process. It never kills a process and shows the lock's owner, age and project folder. (T-842)
+
 ## v1.124.113 — One on/off switch for the automatic pipeline
 
 - [feature] **One on/off switch replaces Stop and Start** on the automatic pipeline. It shows the real state: on, off or stopping, and asks before turning off. (T-841)

@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.114": {
+   "title": "See and set the pipeline lock from the console",
+   "features": 1,
+   "fixes": 0,
+   "other": 0,
+   "headlines": [
+    "A Lock switch on the automatic pipeline"
+   ]
+  },
   "1.124.113": {
    "title": "One on/off switch for the automatic pipeline",
    "features": 1,

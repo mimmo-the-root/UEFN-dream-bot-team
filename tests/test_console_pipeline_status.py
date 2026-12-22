@@ -94,7 +94,7 @@ d = state(steps=[{"name": "a", "result": "ok", "elapsed": 2.5}, {"name": "b", "r
 check("shape: guardian/lock/stop_file/components/router keys",
       all(k in d for k in ("state", "reason", "guardian", "lock", "stop_file", "components", "router"))
       and set(d["guardian"]) == {"pid", "alive", "cycle", "status", "interval_min", "last_cycle_age_s"}
-      and set(d["lock"]) == {"pid", "alive", "state"} and d["router"] == {"up": False})
+      and set(d["lock"]) == {"pid", "alive", "state", "present", "manual", "age_s"} and d["router"] == {"up": False})
 check("components carry name/result/elapsed_s", d["components"][1] == {"name": "b", "result": "WARN", "elapsed_s": 7})
 os.remove(os.path.join(logs, "pipeline-guardian.json"))
 d = srv.pipeline_status(lab, now=NOW)

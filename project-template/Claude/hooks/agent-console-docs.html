@@ -499,7 +499,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
       <div class="dcmds" id="demoCmds"><div class="act"><span class="cmd">/demo</span><button class="btn" type="button" data-cmd="/demo">Copy text</button><small>with you</small></div><div class="act"><span class="cmd">/demo --auto</span><button class="btn" type="button" data-cmd="/demo --auto">Copy text</button><small>on its own</small></div></div></div></div>
     <div class="flowrow" id="flowRow"><div class="stp" id="pageSteps" role="tablist" aria-label="Workflow"></div></div>
     <div id="loopBar"></div>
-    <div class="card" id="pipeBlock" aria-live="polite"><div class="pipe-row"><span class="pipe-dot grey" id="pipeDot"></span><span id="pipeMsg">Pipeline: no data</span><span class="pipe-age" id="pipeAge"></span><span class="pipe-btns"><button type="button" id="pipeSwitch" class="pipe-switch" role="switch" aria-checked="false" aria-label="Automatic pipeline" disabled><span class="pipe-knob"></span></button><span id="pipeSwitchText">no data</span></span></div><div class="pipe-comps" id="pipeComps"></div></div>
+    <div class="card" id="pipeBlock" aria-live="polite"><div class="pipe-row"><span class="pipe-dot grey" id="pipeDot"></span><span id="pipeMsg">Pipeline: no data</span><span class="pipe-age" id="pipeAge"></span><span class="pipe-btns"><button type="button" id="pipeSwitch" class="pipe-switch" role="switch" aria-checked="false" aria-label="Automatic pipeline" disabled><span class="pipe-knob"></span></button><span id="pipeSwitchText">no data</span><span>Lock</span><button type="button" id="pipeLock" class="pipe-switch" role="switch" aria-checked="false" aria-label="Guardian lock" disabled><span class="pipe-knob"></span></button></span></div><div class="pipe-comps" id="pipeLockInfo"></div><div class="pipe-comps" id="pipeComps"></div></div>
 <script>
 /* Hide or show the "Next action" and "Live demo" row. The choice is kept in this browser (localStorage "nxHidden"). */
 (function(){
@@ -2476,12 +2476,19 @@ setInterval(refreshDocs, 5000);
 <script>
 /* Pipeline status block: GET /pipeline-status every 15 s, POST /pipeline-control {action}. Grey "no data" when the endpoint is missing. */
 (function(){
-  var dot = document.getElementById("pipeDot"), msg = document.getElementById("pipeMsg"), age = document.getElementById("pipeAge"), comps = document.getElementById("pipeComps"), sw = document.getElementById("pipeSwitch"), swText = document.getElementById("pipeSwitchText");
+  var dot = document.getElementById("pipeDot"), msg = document.getElementById("pipeMsg"), age = document.getElementById("pipeAge"), comps = document.getElementById("pipeComps"), sw = document.getElementById("pipeSwitch"), swText = document.getElementById("pipeSwitchText"), lk = document.getElementById("pipeLock"), lkInfo = document.getElementById("pipeLockInfo");
   if (!dot || !sw) return;
   /* The position is the server state, never the click: on = guardian alive and no stop_file. */
   function setSwitch(state){ sw.setAttribute("aria-checked", state === "on" ? "true" : "false"); sw.disabled = state === "no data"; swText.textContent = state; }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  function none(){ dot.className = "pipe-dot grey"; msg.textContent = "Pipeline: no data"; age.textContent = ""; comps.innerHTML = ""; setSwitch("no data"); }
+  function paintLock(d){
+    var l = d && d.lock;
+    lk.disabled = !l; lk.setAttribute("aria-checked", l && l.present ? "true" : "false");
+    if (!l) { lkInfo.textContent = ""; return; }
+    var age = l.age_s == null ? "" : (l.age_s < 90 ? l.age_s + " s" : Math.round(l.age_s / 60) + " min");
+    lkInfo.textContent = (l.present ? "Lock: " + (l.manual ? "set by hand" : "pid " + l.pid) + ", " + age + " old" : "No lock") + " · " + (d.lab || "");
+  }
+  function none(){ dot.className = "pipe-dot grey"; msg.textContent = "Pipeline: no data"; age.textContent = ""; comps.innerHTML = ""; setSwitch("no data"); paintLock(null); }
   var note = "", noteUntil = 0;
   function paint(d){
     if (!d || !d.state) return none();
@@ -2492,18 +2499,20 @@ setInterval(refreshDocs, 5000);
       return '<span class="pc" title="' + esc(c.result) + '"><span class="pd' + cl + '"></span>' + esc(c.name) + ": " + esc(c.result) + (typeof c.elapsed_s === "number" ? " (" + Math.round(c.elapsed_s) + " s)" : "") + "</span>"; }).join("");
     var alive = !!(d.guardian && d.guardian.alive);
     setSwitch(!alive ? "off" : (d.stop_file ? "stopping" : "on"));
+    paintLock(d);
   }
   function load(){ fetch("/pipeline-status", {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(paint).catch(none); }
-  function act(action){ return fetch("/pipeline-control", {method: "POST", cache: "no-store", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({action: action})})
-    .then(function(r){ return r.json(); }).then(function(j){ if (j && (j.error || j.message)) { note = j.error || j.message; noteUntil = Date.now() + 20000; msg.textContent = note; } load(); }).catch(load); }
+  function act(action, sure){ return fetch("/pipeline-control", {method: "POST", cache: "no-store", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({action: action, confirm: !!sure})})
+    .then(function(r){ return r.json(); }).then(function(j){ if (j && j.need_confirm) { if (confirm(j.error + " Remove the lock anyway?")) return act(action, true); return load(); } if (j && (j.error || j.message)) { note = j.error || j.message; noteUntil = Date.now() + 20000; msg.textContent = note; } load(); }).catch(load); }
   sw.addEventListener("click", function(){
     if (sw.getAttribute("aria-checked") !== "true") return act("start");
     if (confirm("Turn off the automatic pipeline? It will finish its current cycle and then stop.")) act("stop");
   });
+  lk.addEventListener("click", function(){ act(lk.getAttribute("aria-checked") === "true" ? "unlock" : "lock"); });
   none(); load(); setInterval(load, 15000);
 })();
 </script>
-<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.113";})();</script>
+<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.114";})();</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */

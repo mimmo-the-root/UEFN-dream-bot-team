@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.113
-updated: kit-1.124.113
+created: kit-1.124.114
+updated: kit-1.124.114
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
@@ -169,6 +169,8 @@ When your computer holds a newer kit version than the project you are in, the co
 
 One switch turns the automatic pipeline on and off. Its position shows what is really running: **on**, **off**, or **stopping** while the current cycle finishes (click it again to cancel the stop). Turning it off asks you to confirm.
 
+The **Lock** switch next to it holds the pipeline's lock on purpose, so that no new one starts (a running one keeps running). Turning it off removes a lock set by hand or left by a process that is gone. For a process that has not finished a cycle for over 30 minutes it asks first, and it never kills the process. The line below shows who holds the lock, its age and the project folder the console is reading.
+
 Turning it on builds the guardian command itself (`python tools/pipeline_guardian.py supervise --lab <lab>`) from the Python in use and the real lab folder. A hand-written `plan/START-KIT-GUARDIAN-LOOP.cmd` is ignored. If no guardian shows up within 8 seconds, the button shows the reason (the last guardian log line) instead of staying red. `/kit-doctor` lists an old launcher file that points to a missing folder.
 
 ## Which worker the automatic pipeline starts
@@ -191,4 +193,4 @@ The kit touches only UEFN projects and only its own console. A folder with the s
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.113. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.114. Rebuilt on every kit release: do not edit this page, edit the manual.
