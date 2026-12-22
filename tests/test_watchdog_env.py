@@ -47,7 +47,7 @@ with open(marker, "w") as f:
 
 def test_start_run_passes_token_to_child():
     """start_run with env= parameter uses it (direct call, not full run() path)."""
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         lab = setup_lab(tmpdir)
         marker = lab / "child_env.json"
         pkg_path = lab / "relay" / "inbox" / "test-t-616.md"
@@ -83,7 +83,7 @@ def test_start_run_passes_token_to_child():
 
 def test_real_wake_opencode_passes_token_to_child():
     """REAL start: wake_opencode claims the lease FIRST, then the child gets that exact token."""
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         lab = setup_lab(tmpdir)
 
         # Write an opencode package (the worker comes from the header, not the filename)
@@ -139,7 +139,7 @@ def test_real_wake_opencode_passes_token_to_child():
 
 def test_start_run_direct_with_env():
     """start_run with explicit env= parameter uses it."""
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         lab = setup_lab(tmpdir)
         marker = lab / "direct_env.json"
         pkg_path = lab / "test-direct.md"

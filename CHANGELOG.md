@@ -3,6 +3,7 @@
 ## v1.124.127 — Kit messages start moving to language files
 
 - [other] The two messages of tools/parse_nofit.py now come from i18n/en/messages.json; the English output is unchanged.
+- [fix] The watchdog environment test no longer fails when its own child process still holds the temporary folder. (T-850)
 
 ## v1.124.126 — Checked by running it
 - [feature] **A package can name its plan model** with a `model:` header (for example `haiku`); free routes keep their own model. (T-863)
