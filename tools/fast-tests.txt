@@ -2,6 +2,8 @@
 # it covers: the test itself, x.py or x-y.py for test_x_y.py, or a file named after the colon.
 # Measured: each passed in 10 s or less. The full suite stays in publish.ps1.
 test_agent_cost.py
+test_allow_rules.py
+test_auto_mode_block.py
 test_agent_default_name.py
 test_agent_flags.py
 test_arch_router.py

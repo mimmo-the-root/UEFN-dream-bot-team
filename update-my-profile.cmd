@@ -67,6 +67,12 @@ copy /Y "%SRC%tools\plan_state.py" "%DST%\hooks\plan_state.py" >nul
 copy /Y "%SRC%user-level-hooks\dream-router.cmd" "%DST%\hooks\dream-router.cmd" >nul
 copy /Y "%SRC%user-level-hooks\cod.cmd" "%DST%\hooks\cod.cmd" >nul
 py -3 "%SRC%tools\install-global-hook.py" "%DST%\settings.json" "%DST%\hooks\kit-sync-global.py" || python "%SRC%tools\install-global-hook.py" "%DST%\settings.json" "%DST%\hooks\kit-sync-global.py"
+rem T-815: managed auto-mode block. Shows the diff; writes only if you type GO. Remove it with: python tools\auto_mode_block.py remove
+rem To trust a test project too: set DREAM_KIT_LAB=<project>\Content before running this.
+echo Auto-mode block (optional, press Enter to skip)...
+set PY=python
+where py >nul 2>nul && set PY=py -3
+%PY% "%SRC%tools\auto_mode_block.py" apply
 echo.
 echo Done. Now open a project session: the kit updates the project by itself and the
 echo official LLM pack appears on the Skills page for your approval.

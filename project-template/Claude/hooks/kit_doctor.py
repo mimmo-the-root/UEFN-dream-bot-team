@@ -403,6 +403,12 @@ def check(project, fix=False):
         add("OK", "Path guard is on (best effort for Bash).") if not miss else add("PROBLEM", "Path guard: %s. Run /kit-update." % miss)
     except Exception:
         pass
+    try:  # T-815: broad, stale or push allow rules
+        import allow_rules
+        for s, tx in allow_rules.check(project):
+            add(s, tx)
+    except Exception:
+        pass
     add(*supervisor_check(project))
     add(*temp_worktree_check(project))
     add(*guardian_launcher_check(project))

@@ -101,6 +101,9 @@ If it stays down, go in this order:
 
 They are different and must never be merged by hand. `~/.claude/settings.json` is yours: Claude Code's own preferences. `<project>/.claude/settings.json` belongs to that project: the kit's hooks and permissions. Claude Code reads both and combines them. The full table is in [Full installation](ch:install#two-files-called-settings-json).
 
+## Auto mode keeps blocking the kit's own scripts
+`update-my-profile.cmd` offers an optional block for auto mode. It tells Claude Code's safety check which folder and scripts are yours, and that pushing and publishing stay blocked there. It shows the difference first and writes only if you type GO; your own entries are not changed. To also trust a test project, set `DREAM_KIT_LAB` to its `Content` folder before you run it. See the difference at any time with `python tools\auto_mode_block.py show`, and take the block out with `python tools\auto_mode_block.py remove`. The block trusts scripts that helpers can edit, so read it before you type GO. `/kit-doctor` also points out allow rules that are too broad, stale, or that let a push through.
+
 ## The Knowledge page of a Fab product looks old, or has no Checklist tab
 The console you see was started before the last update. Run `update-my-profile.cmd`, then start the console again with `fab_lab.py console <project> --foreground`: it now replaces an older console of the same product by itself. Press Ctrl+F5 in the browser.
 
