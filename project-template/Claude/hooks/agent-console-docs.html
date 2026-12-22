@@ -1402,13 +1402,13 @@ async function renderRoadmapTaskList(){
     return '<div class="relhead"><span class="name">' + escH(g.name) + '</span>' +
       '<span style="display:flex;align-items:center;gap:8px;"><span class="bar" style="height:5px;border-radius:3px;background:#182338;overflow:hidden;width:110px;"><i style="display:block;height:100%;width:' + pct + '%;background:var(--green);"></i></span>' +
       '<span class="pct">' + done + '/' + g.rows.length + ' done · ' + pct + '%</span></span></div>' + pipeBtns(g.rows.filter(isOpenT).map(r => r.id), "release", "") +
-      '<table class="datatable" data-kind="task"><tr><th style="width:56px;">ID</th><th style="width:150px;">Status</th><th>Description</th></tr>' +
+      '<table class="datatable" data-kind="task"><tr><th style="width:70px;">ID</th><th class="tsw-col">Pipeline</th><th style="width:150px;">Status</th><th>Description</th></tr>' +
       rshown.map(r => {
         const badge = taskBadge(r), pri = priorityPill(r.priority);
-        return '<tr data-id="' + escH((r.id || "").trim()) + '"><td style="white-space:nowrap;"><span class="sdot ' + statusBucket(r.status) + '" title="' + escH(String(r.status || "").slice(0, 160)) + '"></span><b>' + escH(r.id || "?") + '</b></td><td>' +
+        return '<tr data-id="' + escH((r.id || "").trim()) + '"><td style="white-space:nowrap;"><span class="sdot ' + statusBucket(r.status) + '" title="' + escH(String(r.status || "").slice(0, 160)) + '"></span><b>' + escH(r.id || "?") + '</b></td><td class="tsw-col">' + (isOpenT(r) ? pipeSw(r.id) : '') + '</td><td>' +
           '<span class="pill ' + pri.cls + '" title="' + escH(r.priority || "") + '">' + escH(pri.label) + '</span> ' +
           '<span class="badge ' + badge.cls + '" title="' + escH(r.status || "") + '"><span class="dot"></span>' + escH(badge.label) + '</span>' +
-          '<span class="lbslot"></span></td><td>' + escH((r.feature || "(untitled)").replace(/~~/g, "")) + (isOpenT(r) ? ' ' + pipeSw(r.id) : '') + pctBar(r) + '</td></tr>';
+          '<span class="lbslot"></span></td><td>' + escH((r.feature || "(untitled)").replace(/~~/g, "")) + pctBar(r) + '</td></tr>';
       }).join("") + '</table>' + (rpages > 1 ? '<div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 12px;color:var(--dim);">' + rbtn('&larr; Previous', -1, rpg <= 0) + '<span>Page ' + (rpg + 1) + ' of ' + rpages + ' &middot; ' + (rfrom + 1) + '-' + (rfrom + rshown.length) + ' of ' + open.length + '</span>' + rbtn('Next &rarr;', 1, rpg >= rpages - 1) + '</div>' : "");
   }).join("");
   applyLiveBadges();
@@ -1416,7 +1416,7 @@ async function renderRoadmapTaskList(){
 
 async function renderStatusTasks(){
   const el = document.getElementById('statusTaskTable'); if (!el) return;
-  const head = '<table class="datatable"><tr><th style="width:56px;">ID</th><th>Task</th><th style="width:150px;">Status</th><th style="width:70px;">Priority</th></tr>';
+  const head = '<table class="datatable"><tr><th style="width:70px;">ID</th><th class="tsw-col">Pipeline</th><th>Task</th><th style="width:150px;">Status</th><th style="width:70px;">Priority</th></tr>';
   const empty = msg => { el.innerHTML = head + '<tr><td colspan="5" style="color:var(--dim);font-style:italic;padding:14px 8px;">' + msg + '</td></tr></table>'; };
   const roadmap = await fetchDoc('roadmap');
   if (roadmap.error){ el.innerHTML = '<span style="color:var(--red);">Could not reach the local server.</span>'; return; }
@@ -1432,8 +1432,8 @@ async function renderStatusTasks(){
   if (KF !== "all") rows = rows.filter(r => taskKind(r) === KF);
   if (!allRows.length){ empty('No tasks yet. After the plan is approved, <code>/task-list</code> fills this table: one row per task with its status.'); return; }
   const trow = r => { const badge = taskBadge(r), pri = priorityPill(r.priority);
-    return '<tr data-id="' + escH((r.id || "").trim()) + '"><td style="white-space:nowrap;"><span class="sdot ' + statusBucket(r.status) + '" title="' + escH(String(r.status || "").slice(0, 160)) + '"></span><b>' + escH(r.id || "?") + '</b></td><td>' + escH((r.feature || "(untitled)").replace(/~~/g, "")) + ' <span class="tkind ' + taskKind(r) + '">' + KINDS[taskKind(r)] + '</span>' + (KS === "all" && r.release ? ' <span class="tkind" style="opacity:.75;">' + escH(r.release) + '</span>' : '') + (r.source ? ' <small style="color:var(--dim);">' + escH(r.source) + '</small>' : '') + (statusBucket(r.status) === "todo" || statusBucket(r.status) === "active" || statusBucket(r.status) === "blocked" ? ' ' + pipeSw(r.id) : '') + pctBar(r) + '</td><td><span class="badge ' + badge.cls + '" title="' + escH(r.status || "") + '"><span class="dot"></span>' + escH(badge.label) + '</span></td><td><span class="pill ' + pri.cls + '">' + escH(pri.label) + '</span></td></tr>'; };
-  const h2 = '<table class="datatable"><tr><th style="width:56px;">ID</th><th>Task</th><th style="width:150px;">Status</th><th style="width:70px;">Priority</th></tr>';
+    return '<tr data-id="' + escH((r.id || "").trim()) + '"><td style="white-space:nowrap;"><span class="sdot ' + statusBucket(r.status) + '" title="' + escH(String(r.status || "").slice(0, 160)) + '"></span><b>' + escH(r.id || "?") + '</b></td><td class="tsw-col">' + (statusBucket(r.status) === "todo" || statusBucket(r.status) === "active" || statusBucket(r.status) === "blocked" ? pipeSw(r.id) : '') + '</td><td>' + escH((r.feature || "(untitled)").replace(/~~/g, "")) + ' <span class="tkind ' + taskKind(r) + '">' + KINDS[taskKind(r)] + '</span>' + (KS === "all" && r.release ? ' <span class="tkind" style="opacity:.75;">' + escH(r.release) + '</span>' : '') + (r.source ? ' <small style="color:var(--dim);">' + escH(r.source) + '</small>' : '') + pctBar(r) + '</td><td><span class="badge ' + badge.cls + '" title="' + escH(r.status || "") + '"><span class="dot"></span>' + escH(badge.label) + '</span></td><td><span class="pill ' + pri.cls + '">' + escH(pri.label) + '</span></td></tr>'; };
+  const h2 = '<table class="datatable"><tr><th style="width:70px;">ID</th><th class="tsw-col">Pipeline</th><th>Task</th><th style="width:150px;">Status</th><th style="width:70px;">Priority</th></tr>';
   const isOpenT = r => { const b = statusBucket(r.status); return b === "todo" || b === "active" || b === "blocked"; };
   const PER = 8, slides = [];
   if (KS === "all" || KS === "me"){
@@ -1494,7 +1494,7 @@ function pipeBtns(ids, what, fixLabel){
 function pipeSw(id){
   id = String(id || "").trim(); if (!/^T-\d{3}$/.test(id)) return "";
   const s = (FIX.sw || {})[id], why = s ? s.locked : "";
-  return '<span class="tsw-box"><button type="button" role="switch" class="tsw" aria-checked="' + (s ? "true" : "false") + '" aria-label="' + id + ' in the pipeline"' + (why ? ' disabled' : '') + ' title="' + escH(why || (s ? "In the pipeline. Press to take it out." : "Press to put it in the pipeline.")) + '" onclick="swFlip(\'' + id + '\',' + (s ? "false" : "true") + ')"><span class="tsw-knob"></span></button><small>' + (why ? escH(s.running ? "running" : "shared command") : s ? "in pipeline" : "off") + '</small></span>';
+  return '<span class="tsw-box"><button type="button" role="switch" class="tsw" aria-checked="' + (s ? "true" : "false") + '" aria-label="' + id + ' in the pipeline"' + (why ? ' disabled' : '') + ' title="' + escH(why || (s ? "In the pipeline. Press to take it out." : "Press to put it in the pipeline.")) + '" onclick="swFlip(\'' + id + '\',' + (s ? "false" : "true") + ')"><span class="tsw-knob"></span></button><small>' + escH(s ? s.label || "in pipeline" : "off") + '</small></span>';
 }
 function swPost(id, on, dry){
   return fetch("/fix-request", {method: "POST", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({switch: on ? "on" : "off", id: id, dry: !!dry})}).then(r => r.json());
@@ -2546,7 +2546,7 @@ setInterval(refreshDocs, 5000);
   none(); load(); setInterval(load, 15000);
 })();
 </script>
-<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.118";})();</script>
+<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.119";})();</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */
@@ -2910,7 +2910,7 @@ body .view-switch a:not(.on):hover,body .vs a:not(.on):hover,body .top nav a:not
 #pipeBlock .pipe-switch[aria-checked="true"]{background:#17b6c9;box-shadow:0 0 8px rgba(63,224,238,.7);}
 .pipe-switch[aria-checked="true"] .pipe-knob{transform:translateX(20px);background:#fff;}
 #pipeBlock .pipe-switch:focus-visible{outline:2px solid #3fe0ee;outline-offset:2px;}
-.tsw-box{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;vertical-align:middle;}.tsw-box small{color:var(--dim);font-size:10.5px;}
+table.datatable .tsw-col{width:132px;min-width:132px;white-space:nowrap;}.tsw-box{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;vertical-align:middle;}.tsw-box small{color:var(--dim);font-size:10.5px;}
 .tsw{position:relative;width:34px;height:18px;padding:0;border-radius:9px;border:1px solid rgba(63,224,238,.55);background:#3a4350;cursor:pointer;}
 .tsw-knob{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#c9d1d9;transition:transform .2s ease;}
 .tsw[aria-checked="true"]{background:#17b6c9;box-shadow:0 0 8px rgba(63,224,238,.7);}.tsw[aria-checked="true"] .tsw-knob{transform:translateX(16px);background:#fff;}

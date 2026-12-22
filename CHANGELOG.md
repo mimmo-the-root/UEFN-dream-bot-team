@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.119 — The pipeline switches in their own column
+
+- [fix] **The pipeline switch of each task has its own column**, right after the ID, so it no longer moves with the length of the text. (T-858)
+- [fix] **The word next to the switch follows the real state.** It says *running* only while a worker is really working on the task; otherwise *blocked*, *no worker*, *shared command*, *in pipeline* or *off*. (T-858)
+
 ## v1.124.118 — One usage threshold for router and pipeline
 
 - [fix] **The router and the pipeline now switch to free models at the same number**, the block percentage in the settings (95). Before, the pipeline already left the plan at the throttle percentage, which is now only a warning. (T-857)

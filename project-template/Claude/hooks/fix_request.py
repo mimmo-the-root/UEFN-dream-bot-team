@@ -6,6 +6,7 @@ Usage: python fix_request.py <project dir> [--dry] T-002 T-003      (prints one 
 import json, os, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import relay_lease as rl  # noqa: E402
 OPEN = re.compile(r"^(to do|todo|planned|in progress|blocked|da fare|in corso|bloccat\w*|wip)\b", re.I)
 OWNER_WAIT = re.compile(r"owner|\byou\b|your|manual|by hand|tuo|a mano", re.I)   # same words the console uses for "waiting for you"
 TEMPLATE = """id: {id}
@@ -134,17 +135,35 @@ def _packages(project):
 
 
 def switch_state(project):
-    """{task id: {"running": bool, "locked": why the switch cannot be turned off, or ""}} for every task that is in the pipeline (queued or running)."""
+    """{task id: {"running": bool, "locked": why the switch cannot be turned off, or "", "label": what the console writes}} for every task
+    that is in the pipeline (queued or claimed). "running" only while a worker with a live lease really works on that task."""
     out = {}
+    tasks = _tasks(project)
+    lab = os.path.join(project, "Claude")
+    now = time.time()
     for p in _packages(project):
         if p["sub"] == "later":
             continue
+        live = p["sub"] == "running" and rl.is_alive(rl.read_lease(lab, p["file"]), now)
         for i in p["ids"]:
-            s = out.setdefault(i, {"running": False, "locked": ""})
+            s = out.setdefault(i, {"running": False, "locked": "", "label": "in pipeline"})
+            status_text = tasks.get(i, {}).get("status", "").strip().lower()
+            blocked = status_text.startswith(("blocked", "bloccat"))
+            # one package with several tasks works on one of them at a time: only the row In progress is running
+            if live and not blocked and (len(p["ids"]) == 1 or status_text.startswith(("in progress", "in corso"))):
+                s.update(running=True, locked="Claude Code is working on it", label="running")
+                continue
+            if s["running"]:
+                continue
             if p["sub"] == "running":
-                s.update(running=True, locked="Claude Code is working on it")
-            elif len(p["ids"]) > 1 and not s["running"]:
-                s["locked"] = "Queued in one command with " + ", ".join(x for x in p["ids"] if x != i)
+                s["locked"] = "Its command is claimed by a worker" if live else "Claimed, but no worker is active on it now"
+                if not live:
+                    s["label"] = "no worker"
+            elif len(p["ids"]) > 1:
+                s["locked"] = s["locked"] or "Queued in one command with " + ", ".join(x for x in p["ids"] if x != i)
+                s["label"] = "shared command"
+            if blocked:
+                s["label"] = "blocked"
     return out
 
 

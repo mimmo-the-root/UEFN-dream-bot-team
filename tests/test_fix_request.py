@@ -80,7 +80,7 @@ try:
     r = fr.switch(d, "T-002", True, dry=True); assert r["action"] == "move" and ls("inbox") == [], r
     assert fr.switch(d, "T-002", True)["action"] == "move" and ls("inbox") == ["300-t-002-crash.md"] and ls("later") == []
     assert fr.switch(d, "T-002", True)["action"] == "none" and len(ls("inbox")) == 1
-    assert fr.status(d)["switch"] == {"T-002": {"running": False, "locked": ""}}
+    assert fr.status(d)["switch"] == {"T-002": {"running": False, "locked": "", "label": "in pipeline"}}
     assert fr.switch(d, "T-002", False)["ok"] and ls("later") == ["300-t-002-crash.md"] and ls("inbox") == []
     parked = os.path.join(rd, "later", "300-t-002-crash.md")
     sys.path.insert(0, os.path.join(root, "project-template", "Claude", "tools")); import pm_routine as pm
@@ -92,6 +92,20 @@ try:
     assert fr.switch(d, "T-005", False)["ok"] and ls("withdrawn") == ["310-old.md", "311-fix-tasks.md"] and ls("inbox") == []
     assert fr.switch(d, "T-005", False)["action"] == "none"
     put("running", "320-t-005-x.md", "T-005 x")
+    # T-858: the label follows the real state. A package in running/ with no live lease has no worker on it
+    w = fr.status(d)["switch"]["T-005"]; assert not w["running"] and w["label"] == "no worker", w
+    assert not fr.switch(d, "T-005", False)["ok"]
+    import time, relay_lease as rl
+    lab = os.path.join(d, "Claude")
+    lease = {"worker": "cod", "state": "running", "cursor": {"moved_at": time.time() - 3600}}
+    rl._write_json(rl.lease_path(lab, "320-t-005-x.md"), lease)
+    assert fr.status(d)["switch"]["T-005"]["label"] == "no worker", "a stale lease is not a worker"
+    rl._write_json(rl.lease_path(lab, "320-t-005-x.md"), dict(lease, cursor={"moved_at": time.time()}))
+    assert fr.status(d)["switch"]["T-005"]["label"] == "running"
+    road = os.path.join(d, "Claude", "docs", "ROADMAP.md")
+    open(road, "w", encoding="utf-8").write(RM.replace("| Late block | To do |", "| Late block | Blocked - waits |"))
+    w = fr.status(d)["switch"]["T-005"]; assert not w["running"] and w["label"] == "blocked", w
+    open(road, "w", encoding="utf-8").write(RM)
     assert fr.status(d)["switch"]["T-005"]["running"] and not fr.switch(d, "T-005", False)["ok"] and ls("running") == ["320-t-005-x.md"]
     assert fr.switch(d, "T-005", True)["action"] == "none"
     assert fr.enqueue(d, ["T-002", "T-003"])["ok"]   # a shared command cannot be taken out for one task only
