@@ -525,11 +525,11 @@ class QueueRefillFromRoadmap(unittest.TestCase):
         self.assertIn("skip: T-004", log)
 
     def test_generated_packages_validate_and_run_is_idempotent(self):
-        rows = self.rows_active() + [row(n, "To do", "P0-R13", "[Cod] tools/g%d.py" % n) for n in range(3, 7)]
+        rows = self.rows_active() + [row(n, "To do", "P0-R13", "[Cod] tools/g%d.py" % n) for n in range(3, 10)]
         lab = make_lab(rows, [])
         self.assertEqual(run(lab).returncode, 0)
         names = self.generated(lab)
-        self.assertEqual(len(names), 3)
+        self.assertEqual(len(names), 5)
         for name in names:
             path = os.path.join(lab, "relay", "inbox", name)
             text = open(path, encoding="utf-8").read()

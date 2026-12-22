@@ -3,6 +3,7 @@
 ## v1.124.128 — Console pages can be translated while they are served
 
 - [feature] **Console pages can be translated while they are served.** Text marked with `data-i18n` is replaced from the language file of the page; English pages and texts with no translation stay as written. No real page is marked yet. (T-864)
+- [fix] **The mailbox runs up to 5 packages at once by default, a result closes its package only with a `Check:` block, and a package waiting for another says the right reason.** (T-818)
 
 ## v1.124.127 — Kit messages start moving to language files
 

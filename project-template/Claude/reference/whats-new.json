@@ -4,10 +4,11 @@
   "1.124.128": {
    "title": "Console pages can be translated while they are served",
    "features": 1,
-   "fixes": 0,
+   "fixes": 1,
    "other": 0,
    "headlines": [
-    "Console pages can be translated while they are served"
+    "Console pages can be translated while they are served",
+    "The mailbox runs up to 5 packages at once by default, a result closes its package only with a `Check:` block, "
    ]
   },
   "1.124.127": {

@@ -16,7 +16,7 @@ def cmd(folder, name, parallel="yes", after="", approved="yes", base=None, **ext
 cmd("done", "001-a.md")
 for i in range(2, 5):
     cmd("running", "%03d-r.md" % i)
-open(os.path.join(r, "outbox", "002-r.result.md"), "w").write("ok")
+open(os.path.join(r, "outbox", "002-r.result.md"), "w").write("Check: python tests/x.py\nok\n")
 for i in range(10, 16):
     cmd("inbox", "%03d-p.md" % i)
 cmd("inbox", "020-s.md", parallel="no")
@@ -24,8 +24,8 @@ cmd("inbox", "020-s.md", parallel="no")
 cmd("inbox", "021-w.md", after="")  # no after: dependency
 p = rp.plan(r)
 assert p["close"] == ["002-r.md"] and p["active"] == ["003-r.md", "004-r.md"], p
-assert p["max_parallel"] == 3, "new default => 3 slots"
-assert p["start"] == ["010-p.md", "011-p.md"], "3 slots minus 1 running = 2 start, got %s" % p["start"]
+assert p["max_parallel"] == 5, "new default => 5 slots"
+assert p["start"] == ["010-p.md", "011-p.md", "012-p.md"], "5 slots minus 2 running = 3 start, got %s" % p["start"]
 assert p["run_now"] == "020-s.md", "run_now should be 020-s.md"
 open(os.path.join(r, "STOP"), "w").write("x")
 assert rp.plan(r)["start"] == [] and rp.plan(r)["run_now"] is None
@@ -58,14 +58,14 @@ def test_max_parallel_setting_changes_slots():
     write_settings(cfg, {"max_parallel": 4, "lab_permission_block": False})
     p = rp.plan(box, proj)
     assert p["max_parallel"] == 4 and len(p["start"]) == 4, p
-    # also test the new default of 3
-    write_settings(cfg, {"lab_permission_block": False})  # no max_parallel => 3
+    # also test the default of 5
+    write_settings(cfg, {"lab_permission_block": False})  # no max_parallel => 5
     proj2, box2, cfg2 = project_with({"lab_permission_block": False})
     for i in range(3):
         cmd("inbox", "%03d-p.md" % (20 + i), base=box2)
     p2 = rp.plan(box2, proj2)
-    assert p2["max_parallel"] == 3, "no max_parallel => 3 slots"
-    assert len(p2["start"]) == 2, "3 slots minus 1 running = 2 start, got %s" % p2["start"]
+    assert p2["max_parallel"] == 5, "no max_parallel => 5 slots"
+    assert len(p2["start"]) == 3, "5 slots, 3 waiting = 3 start, got %s" % p2["start"]
 
 
 def test_tier_by_task_kind_setting_changes_tier():
@@ -155,7 +155,7 @@ assert first["run_now"] == "320-a.md" and second["run_now"] == "321-b.md", (firs
 cmd("running", "322-r.md", base=box3, worker="opencode", parallel="no", lane="1")
 assert rp.plan(box3, r3, worker="opencode", lane=1, lanes=2)["run_now"] is None
 assert rp.plan(box3, r3, worker="opencode", lane=2, lanes=2)["run_now"] == "321-b.md"
-open(os.path.join(box3, "outbox", "322-r.result.md"), "w").write("ok")
+open(os.path.join(box3, "outbox", "322-r.result.md"), "w").write("Check: python tests/x.py\nok\n")
 assert rp.plan(box3, r3, worker="opencode", lane=1, lanes=2)["close"] == ["322-r.md"]
 assert rp.plan(box3, r3, worker="opencode", lane=2, lanes=2)["close"] == []
 print("relay_plan lanes ok")
@@ -171,7 +171,7 @@ def test_blocked_by_every_reason():
     cmd("inbox", "105-owner.md", base=box, approved="no", needs_owner="yes")
     cmd("running", "106-done.md", base=box)
     with open(os.path.join(box, "outbox", "106-done.result.md"), "w", encoding="utf-8") as f:
-        f.write("ok")
+        f.write("Check: python tests/x.py\nok\n")
     with open(os.path.join(box, "inbox", "107-bad.md"), "w", encoding="utf-8") as f:
         f.write("not a header\njust prose\n")
     cmd("inbox", "108-result.md", base=box)
@@ -187,6 +187,9 @@ def test_blocked_by_every_reason():
         "107-bad.md": "header error",
         "108-result.md": "already has a result",
     }, p
+    assert any(w.startswith("101-after.md: after 099 references a non-existent package") for w in p["waiting"]), p
+    cmd("inbox", "099-dep.md", base=box, worker="opencode")   # now it exists, only not done yet
+    assert "101-after.md: after 099" in rp.plan(box, proj)["waiting"]
     assert set(p) == {"close", "start", "run_now", "waiting", "active", "max_parallel",
                       "lab_permission_block", "tiers", "worker", "other_workers", "solo",
                       "solo_marker", "solo_idle_s", "lane", "lanes", "release_lessons",

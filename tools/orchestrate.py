@@ -30,7 +30,7 @@ try:
 except ImportError:
     kit_config = None
 
-DEFAULT_PARALLEL = 3
+DEFAULT_PARALLEL = 5
 DEFAULT_QUEUE_DEPTH = 10
 WORKERS = ("cod", "opencode")
 EXECUTOR_RE = re.compile(r"\[(Cod|OpenCode|Claude|Owner)\]", re.I)

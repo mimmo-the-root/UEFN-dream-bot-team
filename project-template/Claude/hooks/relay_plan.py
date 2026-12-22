@@ -32,7 +32,7 @@ try:
 except ImportError:
     relay_lease = None
 
-MAX_PARALLEL = 3  # max 3 parallel packages as per M-8 audit (T-818)
+MAX_PARALLEL = 5  # owner 2026-12-23: cap 5 (setting agents.max_parallel)
 
 # M-8 (T-818): a package result .md file must contain a "Check:" block with the command run
 # and its last lines. Without it, the package cannot be marked Done.
@@ -292,17 +292,12 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
     def blocked(h, name):
         need = [x for x in re.findall(r"\d{3}", h.get("after", "")) if x not in done]
         if need:
-            # M-8 (T-818): verify after: lines point to real packages in results/
-            verified = []
-            for n in need:
-                # Check if the package number exists in results or done
-                if n in results or n in done or any(n == num(r) for r in ls("running")):
-                    verified.append(n)
-                else:
-                    # M-8: after: references a package that doesn't exist yet
-                    return ("%s: after %s references a non-existent package (T-818)" % (name, ",".join(need)), "after: not done")
-            if len(verified) < len(need):
-                return ("%s: after %s references a non-existent package (T-818)" % (name, ",".join(need)), "after: not done")
+            # M-8 (T-818): say so when after: names a package that exists nowhere in the mailbox
+            known = {"%03d" % num(f) for d in ("inbox", "running", "done", "outbox") for f in ls(d) if num(f)}
+            missing = [n for n in need if n not in known]
+            if missing:
+                return ("%s: after %s references a non-existent package (T-818)" % (name, ",".join(missing)), "after: not done")
+            return ("%s: after %s" % (name, ",".join(need)), "after: not done")
         if h.get("approved") != "yes" and (h.get("risk") == "high" or h.get("needs_owner", "no").startswith("yes")):
             return ("%s: waits for the owner's approved: yes" % name, "needs_owner")
         if cfg["lab_permission_block"] and h.get("lab_permission", "").lower() in ("off", "remove", "false", "no") and h.get("approved") != "yes":
