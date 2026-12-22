@@ -13,6 +13,23 @@ import argparse, hashlib, json, os, shutil, subprocess, sys, time
 import argparse, hashlib, json, os, re, shutil, subprocess, sys, time
 
 
+def release_rows(lab, name):
+    """T-851: a package put back into the inbox no longer shows its tasks In progress."""
+    hooks = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "project-template", "Claude", "hooks")
+    for d in (os.path.join(lab, "hooks"), hooks):
+        if os.path.isfile(os.path.join(d, "relay_lease.py")):
+            sys.path.insert(0, d)
+            break
+    try:
+        import relay_lease as rl
+        lease = rl.read_lease(lab, name)
+        if lease.get("rows"):
+            rl.restore_rows(lab, name, lease)
+            rl._write_json(rl.lease_path(lab, name), lease)
+    except (ImportError, AttributeError, OSError):
+        pass
+
+
 def _lines(path):
     try:
         with open(path, "rb") as f:
@@ -174,6 +191,7 @@ def probe(lab, repo, now=None, stall_min=10, apply=False):
             for sub, n in waiting[w]:
                 if sub == "running":
                     shutil.move(os.path.join(lab, "relay", "running", n), os.path.join(lab, "relay", "inbox", n))
+                    release_rows(lab, n)
                     mine.append(n)
             res["requeued"] += mine
             if not wst[w].get("alerted"):

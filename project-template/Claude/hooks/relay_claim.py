@@ -120,6 +120,8 @@ def finish(lab, pkg, outcome, reason="", worker="cod", now=None):
         os.makedirs(d["done"], exist_ok=True)
         shutil.move(os.path.join(d["running"], name), os.path.join(d["done"], name))
     lease = rl.read_lease(lab, name)
+    if lease and not ok:   # T-851: the other tasks of the package go back; its own row says Blocked
+        rl.restore_rows(lab, name, lease)
     if lease:
         lease["state"] = "done" if ok else "blocked"
         rl._write_json(rl.lease_path(lab, name), lease)

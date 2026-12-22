@@ -71,10 +71,10 @@ def make_gate(lab, tid, after, now=None):
     num = next_number(lab)
     name = "%d-t-%s-gate.md" % (num, tid[2:])
     body = ("id: pkg-%d\ntitle: [Cod] Gate for %s\nrisk: low\nneeds_owner: no\nneeds_mcp: no\n"
-            "do: The work of %s is finished; do not redo it. Run its tests, then intent-reviewer and compliance-reviewer. "
+            "do: The work of %s is finished; do not redo it. TASK STATUS (mandatory): first python Claude/hooks/task_status.py %s \"In progress\" \"gate running\" --pct 90. Run its tests, then intent-reviewer and compliance-reviewer. "
             "If both PASS, planner-docs marks the ROADMAP row Done; if not, planner-docs writes the reason in the row.\n"
             "report: verdict, tests run, max 5 lines\napproved: yes\nparallel: no\n%sworker: cod\nexecutor: cod\nagent: coder\nkind: gate\n"
-            % (num, tid, tid, ("after: %s\n" % after) if after else ""))
+            % (num, tid, tid, tid, ("after: %s\n" % after) if after else ""))
     inbox = os.path.join(lab, "relay", "inbox")
     os.makedirs(inbox, exist_ok=True)
     write_atomic(os.path.join(inbox, name), body)

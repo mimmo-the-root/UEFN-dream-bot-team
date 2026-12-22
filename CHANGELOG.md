@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.117 — A running package always shows In progress
+
+- [fix] **A task no longer looks idle while a package works on it.** Claiming a package sets every task it covers to In progress (file name, title, and the tasks its text says it covers); giving the package back restores each row, and Done rows are never touched. (T-851)
+
 ## v1.124.116 — A whole release or section in the pipeline
 
 - [feature] **Put a whole release or section into the pipeline, or take it out**, on the release pages and on Tasks, Bugs, Audit and Performance. One package per task, with a list of what is queued and what is skipped before you confirm. (T-847)

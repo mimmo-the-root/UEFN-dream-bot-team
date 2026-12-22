@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.117": {
+   "title": "A running package always shows In progress",
+   "features": 0,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "A task no longer looks idle while a package works on it"
+   ]
+  },
   "1.124.116": {
    "title": "A whole release or section in the pipeline",
    "features": 2,

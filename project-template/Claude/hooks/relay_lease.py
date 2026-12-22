@@ -188,6 +188,10 @@ def claim(lab, name, worker="cod", pid=None, session="", now=None, token=None):
     lease = {"worker": worker, "pid": os.getpid() if pid is None else pid, "session": session or os.environ.get("CLAUDE_SESSION_ID", ""),
              "token": token or uuid.uuid4().hex, "claimed_at": now, "lease_until": now + limit_min(worker) * 60, "attempt": attempt,
              "cursor": {"calls": 0, "commit": "", "moved_at": now}, "state": "claimed", "pkg": os.path.splitext(os.path.basename(name))[0]}
+    held = prev.get("rows") if prev.get("state") in ("claimed", "running") else None
+    rows = dict(mark_running(lab, os.path.basename(name), worker), **(held or {}))   # an older cell wins over one read again
+    if rows:
+        lease["rows"] = rows
     _write_json(lease_path(lab, name), lease)
     return lease
 
@@ -289,6 +293,122 @@ def oc_wake_fresh(lab, now, st=None, hb_path=None):
     moved = float((lease.get("cursor") or {}).get("moved_at", lease.get("claimed_at", lease.get("started_at", now))) or now)
     age_min = max(0.0, (now - moved) / 60.0)
     return age_min <= OC_FROZEN_MIN, "oc-wake cursor %.1f min old" % age_min
+
+
+# ---------------------------------------------------------------- 2b. the roadmap follows the claim (T-851)
+ROW_RE = re.compile(r"^\|\s*(T-\d+)\s*\|")
+CELL_SPLIT = re.compile(r"(?<!\\)\|")   # "\|" is text, not a new column
+
+
+def covered_tasks(lab, name):
+    """Every task a package covers: the T-id of the file name, those of its title, and those the do text names as covered
+    ("covers: T-1, T-2" or "task_status.py T-1")."""
+    ids = [task_id(name)] if task_id(name) else []
+    for d in ("running", "inbox", "later"):
+        path = os.path.join(lab, "relay", d, name)
+        if not os.path.isfile(path):
+            continue
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                text = f.read()
+        except OSError:
+            break
+        title = re.search(r"(?m)^title:(.*)$", text)
+        ids += re.findall(r"\bT-\d+\b", title.group(1)) if title else []
+        ids += re.findall(r"task_status\.py\s+(T-\d+)", text)
+        for m in re.finditer(r"(?i)\bcovers?:?\s+((?:T-\d+(?:\s*(?:,|and)\s*)?)+)", text):
+            ids += re.findall(r"T-\d+", m.group(1))
+        break
+    return sorted(set(ids))
+
+
+def _edit_rows(lab, change):
+    """change(tid, status cell) -> new cell or None, for every task row of docs/ROADMAP.md, under task_status.py's lock.
+    The claim must never fail because of the roadmap: any problem leaves the file as it is."""
+    road = os.path.join(lab, "docs", "ROADMAP.md")
+    if not os.path.isfile(road):
+        return
+    lock, held = road + ".lock", False
+    try:
+        for _ in range(50):
+            try:
+                os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+                held = True
+                break
+            except FileExistsError:
+                if time.time() - os.path.getmtime(lock) > 30:
+                    os.remove(lock)   # stale
+                time.sleep(0.1)
+        if not held:
+            return
+        with open(road, "rb") as f:
+            lines = f.read().decode("utf-8").split("\n")
+        changed = False
+        for i, line in enumerate(lines):
+            m = ROW_RE.match(line)
+            if not m:
+                continue
+            cells = CELL_SPLIT.split(line)
+            if len(cells) < 5:
+                continue
+            new = change(m.group(1), cells[3].strip())
+            if new is not None:
+                cells[3] = " %s " % new
+                lines[i] = "|".join(cells)
+                changed = True
+        if changed:
+            try:
+                import task_status
+                task_status._reorder_rows(lines)   # the file keeps the owner's order: In progress first
+            except (ImportError, IndexError, ValueError, KeyError):
+                pass
+            tmp ="%s.%d.tmp" % (road, os.getpid())
+            with open(tmp, "wb") as f:
+                f.write("\n".join(lines).encode("utf-8"))
+            os.replace(tmp, road)
+    except (OSError, UnicodeDecodeError):
+        pass
+    finally:
+        if held:
+            try:
+                os.remove(lock)
+            except OSError:
+                pass
+
+
+def mark_running(lab, name, worker="cod"):
+    """Claim: every open task of the package shows In progress. Returns {tid: the cell it had} to put back on release.
+    Done, Out of scope and rows already In progress are left alone."""
+    ids, before = set(covered_tasks(lab, name)), {}
+
+    def change(tid, cell):
+        if tid not in ids or not re.match(r"(?i)(to do|todo|planned|blocked)\b", cell):
+            return None
+        before[tid] = cell
+        return "In progress - 10%% - claimed by %s (pkg-%s)" % (worker, pkg_key(name))
+    if ids:
+        _edit_rows(lab, change)
+    return before
+
+
+def restore_rows(lab, name, lease):
+    """Release or abandon: put back the cells the claim changed, unless a worker already wrote Blocked or Done, or another
+    running package covers the task."""
+    before = dict((lease or {}).pop("rows", None) or {})
+    if not before:
+        return
+    try:
+        others = [n for n in os.listdir(os.path.join(lab, "relay", "running")) if n.endswith(".md") and n != name]
+    except OSError:
+        others = []
+    for n in others:
+        for tid in covered_tasks(lab, n):
+            before.pop(tid, None)
+
+    def change(tid, cell):
+        return before.get(tid) if cell.lower().startswith("in progress") else None
+    if before:
+        _edit_rows(lab, change)
 
 
 # ---------------------------------------------------------------- 3. expiry, abandoned, alert
@@ -667,6 +787,7 @@ def _requeue(lab, name, lease, now, why, count_attempt=True):
     attempt = int((lease or {}).get("attempt", 1) or 1)
     if count_attempt and busy_runs(lab, base)[0]:   # T-856: busy free models are not the package's failure
         count_attempt = False
+    restore_rows(lab, name, lease)   # T-851: nobody works on it any more
     if count_attempt and attempt >= MAX_ATTEMPTS:
         # C3: every move of a running/ package happens here, in _requeue().
         os.makedirs(os.path.join(relay, "abandoned"), exist_ok=True)

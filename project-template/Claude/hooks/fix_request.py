@@ -18,6 +18,7 @@ do: |
   The owner pressed "Fix" on the console for these ROADMAP tasks: {ids}.
   Read each task in Claude/docs/ROADMAP.md (and the BUGS.md / AUDIT.md / PERFORMANCE.md entry named in its Source). Work on them one at a time, most serious first (major, then medium, then the rest).
   For each: set it In progress, make the change its acceptance criteria describe, run the checks (/verse-check and the review gates of the kit), and have planner-docs mark it Done only after the reviewers pass.
+  TASK STATUS (mandatory): before you touch a task run python Claude/hooks/task_status.py T-NNN "In progress" "<note>" --pct N, and keep it current until it is Done or Blocked.
   Stop at the first task that fails twice, say which one and why, and leave the rest To do. Do not start any task that is not in this list.
 report: for each task id: done, failed (why) or not started; then one line on what to test in play.
 """
