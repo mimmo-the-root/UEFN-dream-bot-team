@@ -526,6 +526,22 @@ def _console_runtime_settings():
         return defaults
 
 
+_STAMP_RE = re.compile(rb"""((?:textContent|KIT_VERSION)\s*=\s*["'])v\d+\.\d+\.\d+(?=["'])""")
+
+
+def _inject_kit_version(body):
+    """T-849: the number stamped in a page file can lag behind (a release or a sync that skipped that page); what is served
+    always says the version in Claude/KIT-VERSION. No file, or a strange content, leaves the page unchanged."""
+    try:
+        with open(os.path.join(os.path.dirname(ROOT), "KIT-VERSION"), "rb") as f:
+            v = f.read().strip()
+    except OSError:
+        return body
+    if not re.fullmatch(rb"\d+\.\d+\.\d+", v):
+        return body
+    return _STAMP_RE.sub(lambda m: m.group(1) + b"v" + v, body)
+
+
 def _inject_console_settings(html_bytes):
     try:
         h = html_bytes.decode("utf-8")
@@ -1470,7 +1486,27 @@ def _model_health_view():
 
 
 
+class _Chunked:
+    """T-849: one large write over loopback can arrive cut (seen on Windows: tail lost, reset after about 19 s), 16 KB pieces do not."""
+
+    def __init__(self, raw):
+        self._raw = raw
+
+    def write(self, data):
+        view = memoryview(data).cast("B")
+        for i in range(0, len(view), 16384):
+            self._raw.write(view[i:i + 16384])
+        return len(view)
+
+    def __getattr__(self, name):
+        return getattr(self._raw, name)
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
+    def setup(self):
+        super().setup()
+        self.wfile = _Chunked(self.wfile)
+
     def log_message(self, format, *args):
         pass  # keep the terminal quiet — the browser polls this every second
 
@@ -2350,7 +2386,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             has = re.search(rb'<a\b[^>]*href="agent-console-fab\.html"[^>]*>Checklist</a>', body)  # the Checklist page carries its own tab (with class="on")
             if m and not has:
                 body = body[:m.end()] + real + body[m.end():]
-        body = _inject_console_settings(_inject_problems_panel(body))
+        body = _inject_kit_version(_inject_console_settings(_inject_problems_panel(body)))
         self.send_response(200)
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -2365,6 +2401,9 @@ if __name__ == "__main__":
     # process alive after Ctrl+C.
     class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
         daemon_threads = True
+        # T-849: on Windows SO_REUSEADDR lets a SECOND server bind the same port: loads then go to the old or the new one at
+        # random and fail. Only one console per port there; elsewhere the flag only skips TIME_WAIT, so it stays.
+        allow_reuse_address = os.name != "nt"
 
     ensure_router()
     import threading

@@ -82,7 +82,7 @@ One design system for every page: colour means status (green done, amber your tu
 
 Also: **Stats** (time and tokens), **Score** (the game against its plan, criterion by criterion), **News** (what changed in the kit) and **Fab** (is the product package ready).
 
-## What's new (v1.108 - v1.124.121)
+## What's new (v1.108 - v1.124.122)
 
 - **v1.124.107**: the watchdog tests pass on a machine with no Claude Code or OpenCode installed (GitHub runners).
 - **v1.124.95**: the kit acts only on UEFN projects and stops only the console it started, never a program that merely holds the port.

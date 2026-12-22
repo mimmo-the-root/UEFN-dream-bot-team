@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.122 — The console pages load whole
+
+- [fix] **Console pages no longer drop.** A page sent in one large piece could arrive cut on this kind of PC and reset after about 20 seconds; the server now sends 16 KB pieces. (T-849)
+- [fix] **Only one console server per port.** On Windows a second server could start beside the first and take some of the loads; a server started with a relative path is now found and replaced too. (T-849)
+- [fix] **Every page shows the version on disk**, also when its file carries an older number. (T-849)
+
 ## v1.124.121 — The kit cleans itself
 
 - [feature] **The kit tidies up after a long pause.** At kit start and once a day it moves aside expired leases, packages of finished tasks, dead locks and old worker brakes, and puts abandoned tasks back to To do. Nothing is deleted and your STOP files are never touched. (T-848)

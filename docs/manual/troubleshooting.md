@@ -107,6 +107,9 @@ The console you see was started before the last update. Run `update-my-profile.c
 ## The console stops by itself
 The SessionEnd hook (`Claude/hooks/agent-console-shutdown.ps1`) stops the console server and the pipeline guardian only when the session that ends is the last interactive one. A headless worker (`claude -p`, or a session started by a package) stops nothing, and neither does an interactive session while another one is still open. To see what it decided, create an empty file `Claude/logs/shutdown-debug.on`, close a session, then read `Claude/logs/shutdown.log`: the lines say `worker session: nothing stopped`, `left running: N other sessions` or which process was stopped. If the pipeline is off after a restart, `Claude/plan/NIGHT-LOG-<date>.md` has a line saying no guardian was alive and `Claude/STOP` was written: press Start on the console.
 
+## A console page does not load, or ends on an error page
+Since v1.124.122 the console sends every page in small pieces, because on some Windows PCs one large piece sent to `127.0.0.1` arrived cut and the browser gave up after about 20 seconds. It also refuses to start a second server on a port that already has one, and pages always show the version in `Claude/KIT-VERSION`. A server started before the update still runs the old code: restart it with `python Claude/hooks/console_restart.py`, then press Ctrl+F5.
+
 ## The What's new page is empty
 
 It shows the summary of the last release, shipped with the kit. After a release, run `/kit-update --fetch` and open a new session. Sections about contributors fill up only when lessons from other creators arrive.
