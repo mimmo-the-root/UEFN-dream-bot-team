@@ -59,6 +59,11 @@ for body, want in (('{"pipeline": {"max_subagents": 2}}', "At most 2 at once"), 
     got = argv_for(watchdog.DEFAULT_RUN_CMD, None)
     assert (want in got) if want else ("ORCHESTRATE" not in got), (body, got[-300:])
 os.remove(settings)
+with open(pkg, "w", encoding="utf-8") as f:
+    f.write("id: pkg-001\nmodel: haiku\ndo: say hello\n")
+assert "--model haiku" in argv_for(watchdog.DEFAULT_RUN_CMD, None)
+assert "--model dream:kilo/x" in argv_for(watchdog.DEFAULT_RUN_CMD, "kilo/x")   # a free route keeps its own model
+assert "haiku" not in argv_for(watchdog.DEFAULT_FREE_CMD, None)
 os.environ["UEFN_NO_SUBAGENTS"] = "1"
 assert "ORCHESTRATE" not in prompt_for(None, "off")
 print("test_watchdog_orchestrate: ok")

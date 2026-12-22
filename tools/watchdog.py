@@ -410,6 +410,20 @@ def subagent_limit(project):
         return 5   # no readable settings: the defaults
 
 
+def package_model(pkg_path):
+    """Value of the `model:` header line of a package (a plan model such as haiku); "" = none or not a plain name."""
+    try:
+        with open(pkg_path, encoding="utf-8-sig") as f:
+            for line in f.read().splitlines()[:20]:
+                key, sep, value = line.partition(":")
+                if sep and key.strip().lower() == "model":
+                    value = value.strip().lower()
+                    return value if re.fullmatch(r"[a-z0-9][a-z0-9.-]*", value) else ""
+    except OSError:
+        pass
+    return ""
+
+
 def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None, model=None, env=None):
     pid = os.path.splitext(os.path.basename(pkg_path))[0]
     do = package_do(pkg_path)
@@ -417,6 +431,8 @@ def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None
     first = (cmd_template.strip().strip('"').split() or [""])[0] if not cmd_template.strip().startswith('"') else cmd_template.strip().split('"')[1]
     if model and os.path.basename(first).lower().startswith("claude") and not str(model).startswith("dream:"):
         model = "dream:" + str(model)   # T-796: the router pins a free model with --model dream:<provider>/<model>
+    elif not model and os.path.basename(first).lower().startswith("claude"):
+        model = package_model(pkg_path) or model   # a paid package may name its plan model: `model: haiku`
     # T-318 (pkg-518): shlex.split on Windows with posix=True treats backslashes as
     # shell escapes, destroying paths like C:\Foo\bar.exe. On nt use posix=False so
     # quotes still split but backslashes survive.
