@@ -84,6 +84,7 @@
       "ui-motion-decisions": "T3",
       "ui-stress-test": "T2",
       "unreal-export": "T2",
+      "verify": "T2",
       "verse-patterns": "T1",
       "verse-ui-kit": "T1",
       "vertical-slice": "T2",
@@ -133,14 +134,14 @@
     "T3": "paid — planning, splitting, hard review, architecture decisions, audit, orchestration, gatekeeping, final verdict"
   },
   "coverage": {
-    "skills_total": 98,
-    "skills_covered": 98,
-    "skills_unique": 87,
-    "skills_unique_covered": 87,
+    "skills_total": 99,
+    "skills_covered": 99,
+    "skills_unique": 88,
+    "skills_unique_covered": 88,
     "agents_total": 35,
     "agents_covered": 35,
-    "total_items": 133,
-    "total_covered": 133,
+    "total_items": 134,
+    "total_covered": 134,
     "percentage": 100
   }
 }

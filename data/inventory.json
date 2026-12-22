@@ -471,6 +471,11 @@
       "path": "user-level-skills/unreal-export/SKILL.md"
     },
     {
+      "name": "verify",
+      "kind": "skill",
+      "path": "user-level-skills/verify/SKILL.md"
+    },
+    {
       "name": "verse-patterns",
       "kind": "skill",
       "path": "user-level-skills/verse-patterns/SKILL.md"
@@ -668,6 +673,6 @@
       "path": "user-level-agents/verse-dev.md"
     }
   ],
-  "total_skills": 98,
+  "total_skills": 99,
   "total_agents": 35
 }
