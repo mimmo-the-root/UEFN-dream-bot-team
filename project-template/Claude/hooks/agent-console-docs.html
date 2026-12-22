@@ -1401,7 +1401,7 @@ async function renderRoadmapTaskList(){
     const rbtn = (label, d, off) => '<button type="button"' + (off ? ' disabled' : '') + ' data-rel="' + escH(g.name) + '" onclick="rtlGo(this.dataset.rel,' + d + ')" style="background:transparent;border:1px solid var(--line);color:' + (off ? 'var(--dim)' : 'var(--blue)') + ';border-radius:6px;padding:2px 10px;cursor:' + (off ? 'default' : 'pointer') + ';font-size:11.5px;">' + label + '</button>';
     return '<div class="relhead"><span class="name">' + escH(g.name) + '</span>' +
       '<span style="display:flex;align-items:center;gap:8px;"><span class="bar" style="height:5px;border-radius:3px;background:#182338;overflow:hidden;width:110px;"><i style="display:block;height:100%;width:' + pct + '%;background:var(--green);"></i></span>' +
-      '<span class="pct">' + done + '/' + g.rows.length + ' done · ' + pct + '%</span></span></div>' +
+      '<span class="pct">' + done + '/' + g.rows.length + ' done · ' + pct + '%</span></span></div>' + pipeBtns(g.rows.filter(isOpenT).map(r => r.id), "release", "") +
       '<table class="datatable" data-kind="task"><tr><th style="width:56px;">ID</th><th style="width:150px;">Status</th><th>Description</th></tr>' +
       rshown.map(r => {
         const badge = taskBadge(r), pri = priorityPill(r.priority);
@@ -1459,7 +1459,7 @@ relOrder(groupByRelease(rows)).forEach(g => {
   const cur = (relOrder(groupByRelease(allRows))[0] || {rows: []}).rows;
   const doing = (KS === "all" ? allRows : cur).filter(r => statusBucket(r.status) === "active");
   const openIds = (KS === "all" ? allRows : cur).filter(r => (KF === "all" || taskKind(r) === KF) && (statusBucket(r.status) === "todo" || statusBucket(r.status) === "active" || statusBucket(r.status) === "blocked")).map(r => (r.id || "").trim()).filter(Boolean);
-  const fixAll = openIds.length ? ' ' + fixBtn(openIds, "Fix all " + openIds.length + " open" + (KF === "all" ? "" : " " + KF) + (KS === "all" ? " (all releases)" : " in this release"), true) : '';
+  const fixAll = openIds.length ? ' ' + pipeBtns(openIds, "these " + openIds.length, "Fix all " + openIds.length + " open" + (KF === "all" ? "" : " " + KF) + (KS === "all" ? " (all releases)" : " in this release")) : '';
   const waiting = allRows.filter(r => statusBucket(r.status) === "blocked" && /owner|\byou\b|your|manual|by hand|tuo|a mano/i.test(r.status || ""));
   const waitTxt = waiting.length ? ' <span style="color:var(--red,#ff4d5e);">⏸ Waiting for you: ' + waiting.map(r => '<b>' + escH(r.id) + '</b>').join(", ") + '</span>' : '';
   const strip = '<div class="nowstrip">' + (doing.length ? '▶ In progress now: ' + doing.map(r => '<b>' + escH(r.id) + '</b> ' + escH((r.feature || "").replace(/~~/g, "").slice(0, 60))).join(" · ") : 'Nothing in progress right now.') + waitTxt + fixAll + '</div>';
@@ -1476,21 +1476,19 @@ relOrder(groupByRelease(rows)).forEach(g => {
     if (nb || na) outside = '<div style="margin:2px 0 8px;color:var(--dim);font-size:12px;">Not in the roadmap (own tabs): ' + (nb ? nb + ' open bug' + (nb > 1 ? 's' : '') + ' in BUGS.md' : '') + (nb && na ? ' · ' : '') + (na ? na + ' open audit finding' + (na > 1 ? 's' : '') : '') + '. Turn them into roadmap tasks to run them.</div>'; }catch(e){}
   el.innerHTML = strip + scope + sumLine + chips + outside + (slides.length ? slideBox("statusRel", slides) : '<div style="color:var(--dim);font-style:italic;padding:10px 0;">No ' + escH(KF) + ' tasks.</div>');
 }
-// v1.121: "Fix all": two steps. Step 1 shows exactly what will be sent (the server builds it from the ids only); step 2 enqueues ONE relay command.
+// T-847: a whole release or section. Two steps: a dry run lists what happens and what is skipped, then confirm. One package per task, same logic as the switch.
 function jsArr(ids){ return '[' + ids.map(i => "'" + String(i).replace(/[^A-Za-z0-9-]/g, "") + "'").join(",") + ']'; }
-function fixPost(ids, dry){
-  return fetch("/fix-request", {method: "POST", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({ids: ids, dry: !!dry})}).then(r => r.json());
+function bulkPost(mode, ids, dry){
+  return fetch("/fix-request", {method: "POST", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({bulk: mode, ids: ids, dry: !!dry})}).then(r => r.json());
 }
 // Fixes queue up: each press makes its own relay command (Scheduled, waiting in the inbox -> In progress, Claude Code took it -> Done). Only a task already in a waiting or running fix is locked.
 let FIX = {active: null, queue: [], busy: {}, last: null, relay: null, sw: {}}, fixSeen = "", fixDismissed = "", fixSending = false;
-function fixBtn(ids, label, on){
-  const free = ids.filter(i => !FIX.busy[i]);
-  if (!free.length){
-    const run = ids.some(i => FIX.busy[i] === "running");
-    return '<button type="button" class="kchip" disabled style="opacity:.6;cursor:default;" title="Already in a fix: ' + (run ? "Claude Code is working on it" : "waiting for Claude Code") + '">' + (run ? "In progress" : "Scheduled") + '</button>';
-  }
-  const part = free.length < ids.length;
-  return '<button type="button" class="kchip' + (on ? " on" : "") + '" onclick="fixAsk(' + jsArr(free) + ')">' + escH(part ? "Add " + free.length + " more to the queue" : (Object.keys(FIX.busy).length ? label + " (queue)" : label)) + '</button>';
+function pipeBtns(ids, what, fixLabel){
+  ids = ids.map(i => String(i || "").trim()).filter(i => /^T-\d{3}$/.test(i)); if (!ids.length) return "";
+  const sw = FIX.sw || {}, inside = ids.filter(i => sw[i]), canOut = inside.filter(i => !sw[i].locked), all = inside.length === ids.length;
+  const b = (mode, label, on, off, why) => '<button type="button" class="kchip' + (on ? " on" : "") + '"' + (off ? ' disabled title="' + why + '"' : '') + ' onclick="bulkAsk(\'' + mode + '\',' + jsArr(ids) + ')">' + escH(label) + '</button>';
+  return '<span class="pipe-all">' + b("on", "Put " + what + " in pipeline", false, all, "Every open task here is already in the pipeline") +
+    b("off", "Take " + what + " out", false, !canOut.length, "Nothing here can be taken out") + (fixLabel ? b("fix", fixLabel, true, false, "") : "") + '</span>';
 }
 // T-843: per task switch, in the pipeline or out. The state comes from the relay folders, so it survives a reload; only the task id is sent.
 function pipeSw(id){
@@ -1513,15 +1511,16 @@ function swFlip(id, on){
   const first = on ? swPost(id, true, true).then(ok).then(j => j.action === "none" || confirm(j.text)) : Promise.resolve(true);
   first.then(go => go ? swPost(id, on, false).then(ok).then(fixClose) : null)
     .catch(e => swFail(String(e && e.message || e)))
-    .then(() => { fixSending = false; return fixPoll(); });
+    .then(() => { fixSending = false; freshDocs(); return fixPoll(); });
 }
 function fixBanner(){
   const el = document.getElementById("fixBar"); if (!el) return;
   const q = FIX.queue || [], l = FIX.last; let h = "";
-  if (q.length) h = q.map(a => a.state === "running" ? '▶ <b>In progress</b> · command ' + escH(a.id) + ' · ' + escH(a.ids.join(", ")) + '. Claude Code is working on it; the task statuses below change by themselves.'
+  if (q.length > 3){ const run = q.filter(a => a.state === "running").length; h = '⏳ <b>' + q.length + ' commands in the pipeline</b>' + (run ? ' · ' + run + ' in progress' : "") + ' · ' + escH(q.reduce((n, a) => n.concat(a.ids), []).join(", ")); }
+  else if (q.length) h = q.map(a => a.state === "running" ? '▶ <b>In progress</b> · command ' + escH(a.id) + ' · ' + escH(a.ids.join(", ")) + '. Claude Code is working on it; the task statuses below change by themselves.'
     : '⏳ <b>Scheduled</b> · command ' + escH(a.id) + ' · ' + escH(a.ids.join(", ")) + '. Waiting: Claude Code starts it at its next poll (up to 2 minutes), after the ones above.').join("<br>");
   if (q.length && FIX.relay && !FIX.relay.alive) h += '<br><span style="color:var(--red);">⚠ <b>Nobody is listening.</b> No Claude Code session is polling the mailbox (' + escH(FIX.relay.why || "") + '). Open Claude Code in this project and type <code>/relay</code>: the scheduled fixes start right after.</span>';
-  else if (l && fixDismissed !== l.id){
+  if (!q.length && l && fixDismissed !== l.id){
     const left = l.ids.filter(i => { const r = (lastSt && lastSt.tasks || []).find(t => (t.id || "").trim() === i); return r && statusBucket(r.status) !== "done"; });
     h = (left.length ? '⚠ <b>Finished, not complete</b> · command ' + escH(l.id) + ': still open ' + escH(left.join(", ")) : '✔ <b>Done</b> · command ' + escH(l.id) + ' · ' + escH(l.ids.join(", "))) + (l.result ? ' · ' + escH(l.result) : '') + '. <button type="button" class="kchip" onclick="fixDismiss(\'' + escH(l.id) + '\')">Close</button>';
   }
@@ -1534,32 +1533,44 @@ function fixPoll(){
     const key = JSON.stringify([j.queue, j.last && j.last.id, j.relay && j.relay.alive, j.switch]);
     FIX = {active: j.active || null, queue: j.queue || [], busy: j.busy || {}, last: j.last || null, relay: j.relay || null, sw: j.switch || {}};
     fixBanner();
-    if (key !== fixSeen){ fixSeen = key; try{ renderStatusTasks(); renderRoadmapTaskList(); renderJourney(); }catch(e){} }
+    if (key !== fixSeen){ fixSeen = key; delete docCache.roadmap; try{ renderStatusTasks(); renderRoadmapTaskList(); renderJourney(); }catch(e){} }
   }).catch(() => {});
 }
 setInterval(fixPoll, 3000); setTimeout(fixPoll, 600);
-function fixAsk(ids){
-  const box = document.getElementById("fixBox"); if (!box) return;
-  if (fixSending) return;
-  box.innerHTML = '<div class="nowstrip">Preparing…</div>';
-  fixPost(ids, true).then(j => {
-    if (!j.ok){ box.innerHTML = '<div class="nowstrip" style="color:var(--red);">' + escH(j.error || "could not prepare") + ' <button type="button" class="kchip" onclick="fixClose()">Close</button></div>'; return; }
-    box.innerHTML = '<div class="card" style="margin-bottom:10px;border-color:var(--amber);"><div class="label">Send to Claude Code: ' + j.ids.length + ' task(s) · ' + escH(j.ids.join(", ")) + '</div>' +
-      '<pre style="white-space:pre-wrap;font-size:11px;margin:6px 0;max-height:190px;overflow:auto;">' + escH(j.prompt) + '</pre>' +
-      '<button type="button" class="kchip on" id="fixGo">Confirm and send once</button> <button type="button" class="kchip" onclick="fixClose()">Cancel</button> ' +
-      '<button type="button" class="kchip" id="fixCopy">Copy text instead</button></div>';
-    document.getElementById("fixCopy").onclick = function(){ try{ navigator.clipboard.writeText(j.prompt); this.textContent = "Copied"; }catch(e){ this.textContent = "Select the text above"; } };
-    document.getElementById("fixGo").onclick = function(){
-      this.disabled = true; this.textContent = "Sending…"; fixSending = true;
-      fixPost(j.ids, false).then(r => {
-        fixSending = false;
-        if (r.ok){ const it = {id: r.id, state: "scheduled", ids: r.ids}; FIX.queue = (FIX.queue || []).concat([it]); FIX.active = FIX.active || it; r.ids.forEach(i => { FIX.busy[i] = "scheduled"; }); fixBanner(); try{ renderStatusTasks(); renderJourney(); }catch(e){} }
-        box.innerHTML = r.ok ? ""
-          : '<div class="nowstrip" style="color:var(--red);">' + escH(r.error || "not sent") + ' <button type="button" class="kchip" onclick="fixClose()">Close</button></div>';
-      }).catch(() => { fixSending = false; box.innerHTML = '<div class="nowstrip" style="color:var(--red);">Could not reach the local server. <button type="button" class="kchip" onclick="fixClose()">Close</button></div>'; });
-    };
-  }).catch(() => { box.innerHTML = '<div class="nowstrip" style="color:var(--red);">Could not reach the local server. <button type="button" class="kchip" onclick="fixClose()">Close</button></div>'; });
+function bulkCard(mode, j){
+  const name = i => '<b>' + escH(i) + '</b> ' + escH(plainTxt(((j.titles || {})[i] || "").replace(/~~/g, "")));
+  const list = (title, items) => items.length ? '<div style="margin-top:6px;"><div class="sub">' + escH(title) + ' (' + items.length + ')</div><ul class="pipe-list">' + items.map(x => '<li>' + x + '</li>').join("") + '</ul></div>' : "";
+  return list(mode === "off" ? "Taken out of the pipeline" : "Queued, one package each", j.done.map(name)) +
+    list("Moved to the active release " + j.release, j.moved.map(m => name(m.id) + ' <small>from ' + escH(m.from || "no release") + '</small>')) +
+    list("Skipped", j.skipped.map(x => name(x.id) + ' <small>' + escH(x.why) + '</small>'));
 }
+function bulkShow(html){
+  const box = document.getElementById("fixBox"); if (!box) return;
+  box.innerHTML = html; box.scrollIntoView({block: "nearest"});
+}
+function bulkAsk(mode, ids){
+  if (fixSending) return;
+  const close = ' <button type="button" class="kchip" onclick="fixClose()">Close</button>';
+  const fail = t => bulkShow('<div class="nowstrip" role="alert" style="color:var(--red);">' + escH(t) + close + '</div>');
+  const title = mode === "fix" ? "Fix all" : mode === "on" ? "Put in pipeline" : "Take out of the pipeline";
+  bulkShow('<div class="nowstrip">Preparing…</div>');
+  bulkPost(mode, ids, true).then(j => {
+    if (!j.ok) return fail(j.error || "could not prepare");
+    const work = j.done.length + j.moved.length;
+    bulkShow('<div class="card" style="margin-bottom:10px;border-color:var(--amber);"><div class="label">' + title + (work ? ": please confirm" : ": nothing to do") + '</div>' + bulkCard(mode, j) +
+      (work ? '<button type="button" class="kchip on" id="fixGo">Confirm</button> <button type="button" class="kchip" onclick="fixClose()">Cancel</button>' : close) + '</div>');
+    const go = document.getElementById("fixGo"); if (!go) return;
+    go.onclick = function(){
+      this.disabled = true; this.textContent = "Working…"; fixSending = true;
+      bulkPost(mode, ids, false).then(r => {
+        if (!r.ok) return fail(r.error || "not changed");
+        bulkShow('<div class="card" style="margin-bottom:10px;"><div class="label">' + title + ': done</div>' + bulkCard(mode, r) + close + '</div>');
+      }).catch(() => fail("Could not reach the local server.")).then(() => { fixSending = false; freshDocs(); return fixPoll(); });
+    };
+  }).catch(() => fail("Could not reach the local server."));
+}
+// after a change made here: read the documents again now, without waiting for the owner to stop moving the mouse
+function freshDocs(){ lastUserAct = 0; docsPending = true; refreshDocs(); }
 function fixClose(){ const b = document.getElementById("fixBox"); if (b) b.innerHTML = ""; }
 function setKF(k){ KF = k; SL.statusRel = 0; renderStatusTasks(); }
 function setKS(k){ KS = k; SL.statusRel = 0; renderStatusTasks(); }
@@ -2307,7 +2318,7 @@ function kindTable(st, k){
   rows.sort((a, b) => ((statusBucket(b.status) !== "done") - (statusBucket(a.status) !== "done")) || (rmRank(a) - rmRank(b)) || (isCur(b) - isCur(a)) || idNum(a.id) - idNum(b.id));
   KT_ROWS[k] = rows;
   const ids = rows.filter(t => statusBucket(t.status) !== "done").map(t => (t.id || "").trim()).filter(Boolean);
-  return '<div class="card" style="margin-bottom:12px;"><div class="label" style="margin-bottom:6px;">' + KINDS[k] + ' tasks · ' + open + ' open of ' + rows.length + (ids.length ? ' ' + fixBtn(ids, "Fix all " + ids.length, true) : '') + '</div><div data-ktb="' + k + '">' + ktBody(k) + '</div></div>';
+  return '<div class="card" style="margin-bottom:12px;"><div class="label" style="margin-bottom:6px;">' + KINDS[k] + ' tasks · ' + open + ' open of ' + rows.length + (ids.length ? ' ' + pipeBtns(ids, "section", "Fix all " + ids.length) : '') + '</div><div data-ktb="' + k + '">' + ktBody(k) + '</div></div>';
 }
 // Roadmap tab (owner request 2026-11-19): every baseline (release) is always visible in a sideways slider, the release in progress first,
 // then queued ones, then Later (backlog), then finished ones dimmed. Tasks never disappear: each shows its status dot (grey to do, green done,
@@ -2344,7 +2355,7 @@ function jRoadmap(st){
     const open = g.rows.length - done, tag = cur ? " &middot; now" : later ? " &middot; backlog" : fin ? " &middot; finished" : " &middot; queued";
     RM_ROWS[k] = g.rows.slice().sort((a, b) => rmRank(a) - rmRank(b) || idNum(a.id) - idNum(b.id));
     return '<div class="rmcard' + (cur ? " cur" : "") + (fin ? " fin" : "") + '"><h4>' + escH(g.name) + tag + '</h4><div class="rmk">' + done + '/' + g.rows.length + ' done &middot; ' + open + ' open</div>' +
-      (later ? "" : '<div class="rmbarp"><i style="width:' + pct + '%"></i></div>') + '<div data-rmb="' + k + '">' + rmBody(k) + '</div></div>';
+      (later ? "" : '<div class="rmbarp"><i style="width:' + pct + '%"></i></div>') + pipeBtns(g.rows.filter(t => statusBucket(t.status) !== "done").map(t => t.id), "release", "") + '<div data-rmb="' + k + '">' + rmBody(k) + '</div></div>';
   });
   RM_REL = Math.min(RM_REL, gs.length - 1); const sel = RM_REL;
   const ph = st.phaseNote ? '<div style="font-size:11.5px;color:var(--dim);margin-bottom:8px;">' + escH(st.phaseNote) + '</div>' : "";
@@ -2535,7 +2546,7 @@ setInterval(refreshDocs, 5000);
   none(); load(); setInterval(load, 15000);
 })();
 </script>
-<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.115";})();</script>
+<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.116";})();</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */
@@ -2904,6 +2915,8 @@ body .view-switch a:not(.on):hover,body .vs a:not(.on):hover,body .top nav a:not
 .tsw-knob{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#c9d1d9;transition:transform .2s ease;}
 .tsw[aria-checked="true"]{background:#17b6c9;box-shadow:0 0 8px rgba(63,224,238,.7);}.tsw[aria-checked="true"] .tsw-knob{transform:translateX(16px);background:#fff;}
 .tsw:disabled{opacity:.6;cursor:not-allowed;}.tsw:focus-visible{outline:2px solid #3fe0ee;outline-offset:2px;}
+.pipe-all{display:inline-flex;flex-wrap:wrap;gap:6px;margin:4px 0;vertical-align:middle;}.pipe-all .kchip:disabled{opacity:.45;cursor:default;}
+.pipe-list{margin:4px 0 8px;padding-left:16px;max-height:170px;overflow:auto;font-size:11.5px;line-height:1.6;}.pipe-list small{color:var(--dim);}
 @media (pointer:coarse){.tsw::after{content:"";position:absolute;inset:-12px -3px;}}
 @media (prefers-reduced-motion:reduce){html:not(.motion-full) .tsw-knob{transition:none;}}
 .lp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:2px solid rgba(63,224,238,.55);border-radius:2px;padding-top:6px;font-size:11px;color:var(--dim);position:relative;}

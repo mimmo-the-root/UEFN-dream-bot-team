@@ -1,6 +1,17 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.116": {
+   "title": "A whole release or section in the pipeline",
+   "features": 2,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "Put a whole release or section into the pipeline, or take it out",
+    "Fix all moves the tasks into the active release",
+    "The page reads the roadmap again right after a change made from it"
+   ]
+  },
   "1.124.115": {
    "title": "One switch per task, in the pipeline or out",
    "features": 1,

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.116 — A whole release or section in the pipeline
+
+- [feature] **Put a whole release or section into the pipeline, or take it out**, on the release pages and on Tasks, Bugs, Audit and Performance. One package per task, with a list of what is queued and what is skipped before you confirm. (T-847)
+- [feature] **Fix all moves the tasks into the active release** and queues one package per task instead of one shared command. The roadmap as it was is kept in `Claude/backup`. (T-847)
+- [fix] **The page reads the roadmap again right after a change made from it**, without waiting for a manual reload. (T-847)
+
 ## v1.124.115 — One switch per task, in the pipeline or out
 
 - [feature] **A switch on every open task replaces Fix this.** On queues that one task, reusing its waiting package; off takes it out if it has not started, the planner routines do not queue it again, and nothing is deleted. A running task is locked on. (T-843)

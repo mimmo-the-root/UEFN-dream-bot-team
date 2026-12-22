@@ -6,7 +6,8 @@ Usage: python fix_request.py <project dir> [--dry] T-002 T-003      (prints one 
 import json, os, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-OPEN = re.compile(r"^(to do|todo|in progress|blocked|da fare|in corso|bloccat\w*|wip)\b", re.I)
+OPEN = re.compile(r"^(to do|todo|planned|in progress|blocked|da fare|in corso|bloccat\w*|wip)\b", re.I)
+OWNER_WAIT = re.compile(r"owner|\byou\b|your|manual|by hand|tuo|a mano", re.I)   # same words the console uses for "waiting for you"
 TEMPLATE = """id: {id}
 title: Fix {n} roadmap task(s): {ids}
 risk: medium
@@ -33,7 +34,7 @@ def _tasks(project):
         if head is None and re.match(r"^\|\s*ID\s*\|", line, re.I) and re.search(r"\|\s*Feature\s*\|", line, re.I):  # not the Phases table, which also starts with ID
             head = [c.strip().lower() for c in line.strip().strip("|").split("|")]
         elif head and re.match(r"^\|\s*T-\d{3}\s*\|", line):
-            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]   # "\|" is text, not a new column
             out[cells[0]] = dict(zip(head, cells))
     return out
 
@@ -212,6 +213,115 @@ def switch(project, tid, on, dry=False):
         return {"ok": False, "error": "%s was just started or moved: reload the page" % tid}
     except OSError as e:
         return {"ok": False, "error": str(e)}
+
+
+def active_release(tasks):
+    """Same rule as the orchestrator: the lowest numbered release with a task In progress, else one still to do. "Later" is not a release."""
+    def key(name):
+        m = re.search(r"R(\d+)", name)
+        return (int(m.group(1)) if m else 10 ** 6, name)
+    for words in (("in progress",), ("planned", "to do")):
+        rels = [t.get("release", "") for t in tasks.values()
+                if t.get("status", "").split(" - ")[0].strip().lower() in words and t.get("release", "").lower() not in ("", "later", "backlog")]
+        if rels:
+            return min(rels, key=key)
+    return ""
+
+
+def set_release(project, ids, release):
+    """Rewrite only the Release cell of these ROADMAP rows. The file as it was is copied to Claude/backup first; line ends stay as they are."""
+    path = os.path.join(project, "Claude", "docs", "ROADMAP.md")
+    lock = path + ".lock"   # the same lock task_status.py takes
+    for _ in range(100):
+        try:
+            os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            break
+        except FileExistsError:
+            time.sleep(0.1)
+    else:
+        raise OSError("ROADMAP.md is being written by someone else: try again")
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read()
+        lines = raw.decode("utf-8").split("\n")
+        from_end = None
+        for n, line in enumerate(lines):
+            cells = [c.strip().lower() for c in line.split("|")]
+            if from_end is None:
+                if re.match(r"^\|\s*ID\s*\|", line, re.I) and "feature" in cells and "release" in cells:
+                    from_end = len(cells) - cells.index("release")   # counted from the end: a "|" inside the task text does not shift it
+                continue
+            m = re.match(r"^\|\s*(T-\d{3})\s*\|", line)
+            if m and m.group(1) in ids:
+                parts = line.split("|")
+                parts[-from_end] = " %s " % release
+                lines[n] = "|".join(parts)
+        keep = os.path.join(project, "Claude", "backup")
+        os.makedirs(keep, exist_ok=True)
+        with open(os.path.join(keep, "ROADMAP-before-fix-all-%s-%d.md" % (time.strftime("%Y%m%d-%H%M%S"), os.getpid())), "wb") as fh:
+            fh.write(raw)
+        with open(path + ".tmp", "wb") as fh:
+            fh.write("\n".join(lines).encode("utf-8"))
+        os.replace(path + ".tmp", path)
+    finally:
+        os.remove(lock)
+
+
+def bulk(project, ids, on, move=False, dry=False):
+    """A whole release or section: the per task switch, once for each id, so one package per task and nothing twice.
+    move=True ("Fix all"): the tasks that are (or go) in the pipeline also get the active release. Every task left out is listed with the reason."""
+    if not isinstance(ids, (list, tuple)) or not ids:
+        return {"ok": False, "error": "no task ids given"}
+    if any(not isinstance(i, str) or not re.fullmatch(r"T-\d{3}", i) for i in ids):
+        return {"ok": False, "error": "only task ids like T-012 are accepted"}
+    tasks = _tasks(project)
+    release = active_release(tasks) if move else ""
+    done, skipped, moved = [], [], []
+    for tid in sorted(set(ids)):
+        task = tasks.get(tid)
+        status_text = (task or {}).get("status", "")
+        state = switch_state(project).get(tid)
+        why, live = "", False   # live: in the pipeline, now or after this
+        if task is None:
+            why = "not in ROADMAP.md"
+        elif not OPEN.match(status_text):
+            why = "done or closed"
+        elif on and state:
+            why, live = "already in the pipeline", True
+        elif on and re.match(r"(blocked|bloccat)", status_text, re.I) and OWNER_WAIT.search(status_text):
+            why = "blocked, waits for you"
+        elif on and any(_owner_package(project, p) for p in _packages(project) if p["sub"] == "later" and p["ids"] == [tid]):
+            why = "its package waits for your approval"
+        elif not on and not state:
+            why = "not in the pipeline"
+        else:
+            r = switch(project, tid, on, dry=dry)
+            if r["ok"]:
+                done.append(tid)
+                live = on
+            else:
+                why = r["error"]
+        if why:
+            skipped.append({"id": tid, "why": why})
+        if live and release and task.get("release", "") != release:
+            moved.append({"id": tid, "from": task.get("release", "")})
+    if moved and not dry:
+        try:
+            set_release(project, [m["id"] for m in moved], release)
+        except (OSError, UnicodeDecodeError) as e:
+            return {"ok": False, "error": "%d task(s) queued, but the release was not changed: %s" % (len(done), e)}
+    titles = {i: tasks[i].get("feature", "")[:110] for i in ids if i in tasks}   # for the confirmation list
+    return {"ok": True, "on": bool(on), "release": release, "done": done, "moved": moved, "skipped": skipped, "titles": titles}
+
+
+def _owner_package(project, pkg):
+    """True when the header says needs_owner: yes and the owner has not written approved: yes."""
+    try:
+        with open(os.path.join(project, "Claude", "relay", pkg["sub"], pkg["file"]), encoding="utf-8", errors="replace") as fh:
+            head = fh.read(800)
+    except OSError:
+        return False
+    return bool(re.search(r"^needs_owner:\s*yes", head, re.M | re.I)) and not re.search(r"^approved:\s*yes", head, re.M | re.I)
 
 
 def enqueue(project, ids, dry=False, mark=""):

@@ -96,6 +96,39 @@ try:
     assert fr.switch(d, "T-005", True)["action"] == "none"
     assert fr.enqueue(d, ["T-002", "T-003"])["ok"]   # a shared command cannot be taken out for one task only
     r = fr.switch(d, "T-002", False); assert not r["ok"] and "T-003" in r["error"] and len(ls("inbox")) == 1, r
+    # a whole release or section, and "Fix all" moving the tasks into the active release (T-847)
+    for sub in ("inbox", "running", "done", "outbox", "later", "withdrawn"):
+        shutil.rmtree(os.path.join(rd, sub), ignore_errors=True); os.makedirs(os.path.join(rd, sub))
+    road = os.path.join(d, "Claude", "docs", "ROADMAP.md")
+    before = ("| ID | Feature | Status | Acceptance criteria | Priority | Release | Kind | Source |\r\n|---|---|---|---|---|---|---|---|\r\n"
+              "| T-101 | a \\| b | In progress - 10% | x | P0 | P0-R5 | bug | |\r\n"
+              "| T-102 | old | To do | x | P1 | P0-R2 | bug | |\r\n"
+              "| T-103 | done | Done | x | P1 | P0-R2 | bug | |\r\n"
+              "| T-104 | yours | Blocked - waits for the owner | x | P1 | P0-R2 | bug | |\r\n"
+              "| T-105 | asks | To do | x | P1 | Later | bug | |\r\n"
+              "| T-106 | planned | Planned | x | P1 | P0-R7 | bug | |\r\n")
+    open(road, "wb").write(before.encode("utf-8"))
+    put("running", "400-t-101-a.md", "T-101 a")
+    open(os.path.join(rd, "later", "401-t-105-asks.md"), "w", encoding="utf-8").write("id: x\ntitle: T-105\nneeds_owner: yes\ndo: x\n")
+    ids = ["T-101", "T-102", "T-103", "T-104", "T-105", "T-106", "T-999"]
+    for bad in ([], None, ["T-102; rm"], "T-102"):
+        assert not fr.bulk(d, bad, True)["ok"], bad
+    r = fr.bulk(d, ids, True, move=True, dry=True)
+    assert r["titles"]["T-102"] == "old" and r["done"] == ["T-102", "T-106"] and r["release"] == "P0-R5" and ls("inbox") == [] and open(road, "rb").read() == before.encode("utf-8"), r
+    assert {s["id"]: s["why"] for s in r["skipped"]} == {"T-101": "already in the pipeline", "T-103": "done or closed", "T-104": "blocked, waits for you",
+                                                       "T-105": "its package waits for your approval", "T-999": "not in ROADMAP.md"}, r
+    r = fr.bulk(d, ids, True)   # no move: a release or section switch leaves the releases alone
+    assert r["done"] == ["T-102", "T-106"] and r["moved"] == [] and len(ls("inbox")) == 2 and open(road, "rb").read() == before.encode("utf-8"), r
+    assert fr.bulk(d, ids, True)["done"] == [] and len(ls("inbox")) == 2, "nothing is queued twice"
+    r = fr.bulk(d, ids, False)
+    assert r["done"] == ["T-102", "T-106"] and ls("inbox") == [] and ls("running") == ["400-t-101-a.md"], r
+    r = fr.bulk(d, ids, True, move=True)
+    assert r["done"] == ["T-102", "T-106"] and [m["id"] for m in r["moved"]] == ["T-102", "T-106"] and len(ls("inbox")) == 2, r
+    now = open(road, "rb").read()
+    assert now == before.replace("| P0-R2 | bug | |\r\n| T-103", "| P0-R5 | bug | |\r\n| T-103").replace("| P0-R7 |", "| P0-R5 |").encode("utf-8"), now
+    kept = os.listdir(os.path.join(d, "Claude", "backup"))
+    assert len(kept) == 1 and open(os.path.join(d, "Claude", "backup", kept[0]), "rb").read() == before.encode("utf-8")
+    assert not os.path.exists(road + ".lock")
     print("fix request tests OK")
 finally:
     shutil.rmtree(d, ignore_errors=True)
