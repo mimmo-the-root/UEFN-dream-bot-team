@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.128": {
+   "title": "Console pages can be translated while they are served",
+   "features": 1,
+   "fixes": 0,
+   "other": 0,
+   "headlines": [
+    "Console pages can be translated while they are served"
+   ]
+  },
   "1.124.127": {
    "title": "Kit messages start moving to language files",
    "features": 0,

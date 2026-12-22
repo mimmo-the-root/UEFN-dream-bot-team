@@ -565,6 +565,76 @@ def _inject_kit_version(body):
     return _STAMP_RE.sub(lambda m: m.group(1) + b"v" + v, body)
 
 
+# T-864: static page text. One token per comment, script/style block (skipped) or start tag; the .ps1 server uses the same.
+_I18N_TOKEN_RE = re.compile(r"""<!--.*?-->|<(script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>.*?</\1\s*>|<([A-Za-z][\w:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>""", re.I | re.S)
+_I18N_ATTR_RE = re.compile(r"""([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?""")
+_I18N_VOID = ("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr")
+
+
+def _i18n_escape(v):
+    return v.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;").replace("'", "&#x27;")
+
+
+def _translate_page(body, page_path, lang):
+    """Returns the page with data-i18n text, data-i18n-title and data-i18n-placeholder taken from
+    i18n/<lang>/console.<page>.json. English, no catalog or nothing to replace: the same bytes. A missing key stays
+    English, and so does a data-i18n element that has child elements or comments (mark the inner elements instead)."""
+    if lang == "en":
+        return body
+    page = os.path.splitext(os.path.basename(page_path))[0]
+    page = re.sub(r"^(agent-console-|console-)", "", page)
+    dirs = [os.path.join(os.path.dirname(ROOT), "i18n")]   # a project: Claude/i18n
+    template = os.path.dirname(os.path.dirname(ROOT))
+    if os.path.basename(template) == "project-template":   # the kit folder itself: i18n/
+        dirs.append(os.path.join(os.path.dirname(template), "i18n"))
+    catalog = None
+    for d in dirs:
+        try:
+            with open(os.path.join(d, lang, "console.%s.json" % page), encoding="utf-8-sig") as f:
+                catalog = json.load(f)
+            break
+        except (OSError, ValueError):
+            continue
+    if not isinstance(catalog, dict):
+        return body
+    try:
+        html = body.decode("utf-8")
+    except UnicodeDecodeError:
+        return body
+
+    def value(key):
+        v = catalog.get(key)
+        return _i18n_escape(v) if isinstance(v, str) else None
+
+    edits = []   # (start, end, new text), in page order
+    for m in _I18N_TOKEN_RE.finditer(html):
+        tag, attrs = m.group(2), m.group(3)
+        if not tag or "data-i18n" not in attrs:
+            continue
+        found = {a.group(1).lower(): a for a in _I18N_ATTR_RE.finditer(attrs)}
+        key_of = lambda n: (found[n].group(2) or found[n].group(3) or found[n].group(4)) if n in found else None
+        for name in ("title", "placeholder"):
+            v = value(key_of("data-i18n-" + name))
+            if v is not None and name in found:
+                a = found[name]
+                edits.append((m.start(3) + a.start(), m.start(3) + a.end(), '%s="%s"' % (name, v)))
+        v = value(key_of("data-i18n"))
+        if v is None or tag.lower() in _I18N_VOID or attrs.endswith("/"):
+            continue
+        end = html.find("<", m.end())
+        if end < 0 or not re.compile(r"</%s[\s>]" % re.escape(tag), re.I).match(html, end):
+            continue
+        text = html[m.end():end]
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):] if text.strip() else ""
+        edits.append((m.end(), end, lead + v + tail))
+    if not edits:
+        return body
+    for start, end, new in sorted(edits, reverse=True):
+        html = html[:start] + new + html[end:]
+    return html.encode("utf-8")
+
+
 def _inject_console_settings(html_bytes):
     try:
         h = html_bytes.decode("utf-8")
@@ -2368,6 +2438,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         with open(file_path, "rb") as f:
             body = f.read()
+        body = _translate_page(body, file_path, _console_runtime_settings()["console"]["language"])   # T-864
         if FAB_LAB:  # a Fab product: the Checklist tab is added here, on the server, so it never depends on the browser cache or a script
             real = b'<a href="agent-console-fab.html">Checklist</a>'  # the REAL link: the fallback script also contains the text href="agent-console-fab.html"
             m = re.search(rb'<a\b[^>]*href="agent-console-score\.html"[^>]*>Score</a>', body)

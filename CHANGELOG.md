@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.128 — Console pages can be translated while they are served
+
+- [feature] **Console pages can be translated while they are served.** Text marked with `data-i18n` is replaced from the language file of the page; English pages and texts with no translation stay as written. No real page is marked yet. (T-864)
+
 ## v1.124.127 — Kit messages start moving to language files
 
 - [other] The two messages of tools/parse_nofit.py now come from i18n/en/messages.json; the English output is unchanged.

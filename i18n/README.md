@@ -10,6 +10,22 @@ English is the source of truth. A translation is a copy that says the same thing
 ## File header
 Markdown, first lines: `<!-- i18n: lang=it source=docs/manual/faq.md reviewed=no -->`. JSON: a top key `"_i18n": {"lang": "it", "source": "...", "reviewed": "no"}`. Set `reviewed=yes` only after a native speaker read it.
 
+## Static text of the console pages (`data-i18n`)
+A console page keeps its English text in the HTML. To make a text translatable, mark its element:
+
+- `data-i18n="key"`: the text inside the element.
+- `data-i18n-title="key"`: its `title` attribute.
+- `data-i18n-placeholder="key"`: its `placeholder` attribute.
+
+Keep the English `title` or `placeholder` next to the marker: without it there is nothing to replace.
+
+The language is `console.language` in the settings (today `en` or `it`; the project file wins over the global one). When it is not `en`, both console servers replace the marked text while serving the page, with the value of the key in `i18n/<lang>/console.<page>.json`. `<page>` is the file name without `.html` and without the `agent-console-` or `console-` prefix: `agent-console-stats.html` reads `console.stats.json`, `console-review.html` reads `console.review.json`, `agent-console.html` reads `console.agent-console.json`. In a project the catalogs are read from `Claude/i18n/`; in the kit folder also from `i18n/`.
+
+- The catalog is flat: `{"key": "text"}`. Values are escaped, so a catalog cannot add markup.
+- English, a missing catalog or a missing key: the page stays as written.
+- `data-i18n` works only on an element that holds plain text. One with child elements or comments inside stays English: put the marker on the inner elements (wrap loose text in a `<span>`).
+- Comments, `<script>` and `<style>` blocks are never touched. Text that a script writes into the page is not covered.
+
 ## Rules
 1. Same placeholders (`{name}`, `%s`), same code blocks, same links, same number of headings, same JSON keys.
 2. Terms in `keep` stay as written. First use of a glossary term: the translation, then the English term in parentheses.

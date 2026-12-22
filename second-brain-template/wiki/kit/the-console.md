@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.127
-updated: kit-1.124.127
+created: kit-1.124.128
+updated: kit-1.124.128
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
@@ -167,6 +167,10 @@ The rules and the reasons are in [the console design](https://github.com/mimmo-t
 
 When your computer holds a newer kit version than the project you are in, the console says so. Run `/kit-update`, open a new session, and reload the page.
 
+## Page text in your language
+
+Page text that is marked for translation follows the console language of the Settings page. English pages are served as they are, and a text with no translation stays in English. How a text is marked is in `i18n/README.md` of the kit.
+
 ## The on/off switch of the automatic pipeline
 
 One switch turns the automatic pipeline on and off. Its position shows what is really running: **on**, **off**, or **stopping** while the current cycle finishes (click it again to cancel the stop). Turning it off asks you to confirm.
@@ -219,4 +223,4 @@ The kit touches only UEFN projects and only its own console. A folder with the s
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.127. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.128. Rebuilt on every kit release: do not edit this page, edit the manual.

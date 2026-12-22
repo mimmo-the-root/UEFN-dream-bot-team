@@ -361,6 +361,72 @@ $RequestHandler = {
         }
     }
 
+    # T-864: static page text from i18n/<lang>/console.<page>.json. Same rules and patterns as agent-console-server.py:
+    # English, no catalog or nothing to replace gives the file's own bytes; a data-i18n element with children stays English.
+    function Read-Page([string]$Path) {
+        $bytes = [System.IO.File]::ReadAllBytes($Path)
+        try {
+            $claude = Join-Path $State.ProjectDir "Claude"
+            $globalFile = if ($env:KIT_GLOBAL_SETTINGS) { $env:KIT_GLOBAL_SETTINGS } else { Join-Path $env:USERPROFILE ".dream-bot-team\kit-settings.json" }
+            $lang = "en"
+            foreach ($f in @($globalFile, (Join-Path $claude "config\kit-settings.json"))) {
+                try { $l = ([System.IO.File]::ReadAllText($f) | ConvertFrom-Json).console.language; if ($l -ceq "it" -or $l -ceq "en") { $lang = $l } } catch { }
+            }
+            if ($lang -eq "en") { return ,$bytes }
+            $page = [System.IO.Path]::GetFileNameWithoutExtension($Path) -replace '^(agent-console-|console-)', ''
+            $hooks = Split-Path -Parent $Path
+            $dirs = @(Join-Path (Split-Path -Parent $hooks) "i18n")
+            $template = Split-Path -Parent (Split-Path -Parent $hooks)
+            if ((Split-Path -Leaf $template) -eq "project-template") { $dirs += Join-Path (Split-Path -Parent $template) "i18n" }
+            $catalog = $null
+            foreach ($d in $dirs) {
+                $file = Join-Path $d "$lang\console.$page.json"
+                if (Test-Path -LiteralPath $file) { $catalog = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8) | ConvertFrom-Json; break }
+            }
+            if (-not $catalog) { return ,$bytes }
+            $utf8 = New-Object System.Text.UTF8Encoding($false, $true)
+            $html = $utf8.GetString($bytes)
+            $tokenRe = [regex]::new('<!--.*?-->|<(script|style)\b(?:[^>"'']|"[^"]*"|''[^'']*'')*>.*?</\1\s*>|<([A-Za-z][\w:-]*)((?:[^>"'']|"[^"]*"|''[^'']*'')*)>', 'IgnoreCase, Singleline')
+            $attrRe = [regex]'([^\s"''=<>/]+)(?:\s*=\s*(?:"([^"]*)"|''([^'']*)''|([^\s"''=<>`]+)))?'
+            $void = @("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr")
+            function Get-Value($Found, [string]$Name) {
+                $a = $Found[$Name]
+                if (-not $a) { return $null }
+                $key = $a.Groups[2].Value + $a.Groups[3].Value + $a.Groups[4].Value
+                $p = $catalog.PSObject.Properties[$key]
+                if (-not $p -or $p.Name -cne $key -or $p.Value -isnot [string]) { return $null }
+                return $p.Value.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace('"', "&quot;").Replace("'", "&#x27;")
+            }
+            $edits = New-Object System.Collections.Generic.List[object]
+            foreach ($m in $tokenRe.Matches($html)) {
+                $tag = $m.Groups[2].Value; $attrs = $m.Groups[3].Value
+                if (-not $tag -or -not $attrs.Contains("data-i18n")) { continue }
+                $found = @{}
+                foreach ($a in $attrRe.Matches($attrs)) { $found[$a.Groups[1].Value] = $a }
+                foreach ($name in @("title", "placeholder")) {
+                    $v = Get-Value $found "data-i18n-$name"
+                    if ($null -ne $v -and $found[$name]) {
+                        $edits.Add(@(($m.Groups[3].Index + $found[$name].Index), $found[$name].Length, "$name=`"$v`""))
+                    }
+                }
+                $v = Get-Value $found "data-i18n"
+                if ($null -eq $v -or $void -contains $tag -or $attrs.EndsWith("/")) { continue }
+                $from = $m.Index + $m.Length
+                $to = $html.IndexOf("<", $from)
+                if ($to -lt 0 -or -not ([regex]::new("\G</$([regex]::Escape($tag))[\s>]", 'IgnoreCase')).Match($html, $to).Success) { continue }
+                $text = $html.Substring($from, $to - $from)
+                $lead = $text.Substring(0, $text.Length - $text.TrimStart().Length)
+                $tail = if ($text.Trim()) { $text.Substring($text.TrimEnd().Length) } else { "" }
+                $edits.Add(@($from, $text.Length, "$lead$v$tail"))
+            }
+            if ($edits.Count -eq 0) { return ,$bytes }
+            foreach ($e in @($edits | Sort-Object { $_[0] } -Descending)) { $html = $html.Remove($e[0], $e[1]).Insert($e[0], $e[2]) }
+            return ,$utf8.GetBytes($html)
+        } catch {
+            return ,$bytes   # a broken catalog never breaks a page
+        }
+    }
+
     try {
         if ($request.Url.AbsolutePath -eq "/log") {
             $lines = @()
@@ -482,7 +548,7 @@ $RequestHandler = {
             if (-not (Test-Path $State.StatsHtmlPath)) {
                 $response.StatusCode = 404
             } else {
-                $bytes = [System.IO.File]::ReadAllBytes($State.StatsHtmlPath)
+                $bytes = Read-Page $State.StatsHtmlPath
                 $response.ContentType = "text/html; charset=utf-8"
                 $response.ContentLength64 = $bytes.Length
                 $response.OutputStream.Write($bytes, 0, $bytes.Length)
@@ -491,7 +557,7 @@ $RequestHandler = {
             if (-not (Test-Path $State.DocsHtmlPath)) {
                 $response.StatusCode = 404
             } else {
-                $bytes = [System.IO.File]::ReadAllBytes($State.DocsHtmlPath)
+                $bytes = Read-Page $State.DocsHtmlPath
                 $response.ContentType = "text/html; charset=utf-8"
                 $response.ContentLength64 = $bytes.Length
                 $response.OutputStream.Write($bytes, 0, $bytes.Length)
@@ -657,7 +723,7 @@ $RequestHandler = {
             if (-not (Test-Path $State.NewsHtmlPath)) {
                 $response.StatusCode = 404
             } else {
-                $bytes = [System.IO.File]::ReadAllBytes($State.NewsHtmlPath)
+                $bytes = Read-Page $State.NewsHtmlPath
                 $response.ContentType = "text/html; charset=utf-8"
                 $response.ContentLength64 = $bytes.Length
                 $response.OutputStream.Write($bytes, 0, $bytes.Length)
@@ -666,7 +732,7 @@ $RequestHandler = {
             if (-not (Test-Path $State.ScoreHtmlPath)) {
                 $response.StatusCode = 404
             } else {
-                $bytes = [System.IO.File]::ReadAllBytes($State.ScoreHtmlPath)
+                $bytes = Read-Page $State.ScoreHtmlPath
                 $response.ContentType = "text/html; charset=utf-8"
                 $response.ContentLength64 = $bytes.Length
                 $response.OutputStream.Write($bytes, 0, $bytes.Length)
@@ -676,7 +742,7 @@ $RequestHandler = {
             if (-not (Test-Path $State.ModelsHtmlPath)) {
                 $response.StatusCode = 404
             } else {
-                $bytes = [System.IO.File]::ReadAllBytes($State.ModelsHtmlPath)
+                $bytes = Read-Page $State.ModelsHtmlPath
                 $response.ContentType = "text/html; charset=utf-8"
                 $response.ContentLength64 = $bytes.Length
                 $response.OutputStream.Write($bytes, 0, $bytes.Length)
@@ -685,7 +751,7 @@ $RequestHandler = {
             if (-not (Test-Path $State.SkillsHtmlPath)) {
                 $response.StatusCode = 404
             } else {
-                $bytes = [System.IO.File]::ReadAllBytes($State.SkillsHtmlPath)
+                $bytes = Read-Page $State.SkillsHtmlPath
                 $response.ContentType = "text/html; charset=utf-8"
                 $response.ContentLength64 = $bytes.Length
                 $response.OutputStream.Write($bytes, 0, $bytes.Length)
@@ -694,13 +760,13 @@ $RequestHandler = {
             if (-not (Test-Path $State.FlowHtmlPath)) {
                 $response.StatusCode = 404
             } else {
-                $bytes = [System.IO.File]::ReadAllBytes($State.FlowHtmlPath)
+                $bytes = Read-Page $State.FlowHtmlPath
                 $response.ContentType = "text/html; charset=utf-8"
                 $response.ContentLength64 = $bytes.Length
                 $response.OutputStream.Write($bytes, 0, $bytes.Length)
             }
         } else {
-            $bytes = [System.IO.File]::ReadAllBytes($State.HtmlPath)
+            $bytes = Read-Page $State.HtmlPath
             $response.ContentType = "text/html; charset=utf-8"
             $response.ContentLength64 = $bytes.Length
             $response.OutputStream.Write($bytes, 0, $bytes.Length)
