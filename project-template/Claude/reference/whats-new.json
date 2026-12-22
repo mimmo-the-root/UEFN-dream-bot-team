@@ -4,10 +4,11 @@
   "1.124.127": {
    "title": "Kit messages start moving to language files",
    "features": 0,
-   "fixes": 0,
+   "fixes": 1,
    "other": 1,
    "headlines": [
-    "The two messages of tools/parse_nofit.py now come from i18n/en/messages.json; the English output is unchanged"
+    "The two messages of tools/parse_nofit.py now come from i18n/en/messages.json; the English output is unchanged",
+    "The watchdog environment test no longer fails when its own child process still holds the temporary folder"
    ]
   },
   "1.124.126": {
