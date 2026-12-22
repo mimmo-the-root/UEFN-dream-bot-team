@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.112
-updated: kit-1.124.112
+created: kit-1.124.113
+updated: kit-1.124.113
 sources: [docs/manual/troubleshooting.md]
 type: kit
 status: current
@@ -136,4 +136,4 @@ Open an issue on the [GitHub repo](https://github.com/mimmo-the-root/UEFN-dream-
 - [[community|Community]]
 
 ## Sources
-- The kit manual, chapter "Troubleshooting" (docs/manual/troubleshooting.md), kit v1.124.112. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Troubleshooting" (docs/manual/troubleshooting.md), kit v1.124.113. Rebuilt on every kit release: do not edit this page, edit the manual.

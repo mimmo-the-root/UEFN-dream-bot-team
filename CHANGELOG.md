@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.113 — One on/off switch for the automatic pipeline
+
+- [feature] **One on/off switch replaces Stop and Start** on the automatic pipeline. It shows the real state: on, off or stopping, and asks before turning off. (T-841)
+
 ## v1.124.112 — The keeper closes finished packages and queues their review
 
 - [fix] **Finished work is no longer redone or left hanging.** A commit naming the task or package, or a fresh result that reports no block or failure, closes the package; a requeued package that is already done is never claimed again. `(part)` commits do not count. (T-839)

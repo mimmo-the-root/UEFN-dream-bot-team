@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.113": {
+   "title": "One on/off switch for the automatic pipeline",
+   "features": 1,
+   "fixes": 0,
+   "other": 0,
+   "headlines": [
+    "One on/off switch replaces Stop and Start"
+   ]
+  },
   "1.124.112": {
    "title": "The keeper closes finished packages and queues their review",
    "features": 1,

@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.112
-updated: kit-1.124.112
+created: kit-1.124.113
+updated: kit-1.124.113
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
@@ -165,9 +165,11 @@ The rules and the reasons are in [the console design](https://github.com/mimmo-t
 
 When your computer holds a newer kit version than the project you are in, the console says so. Run `/kit-update`, open a new session, and reload the page.
 
-## The Start button of the automatic pipeline
+## The on/off switch of the automatic pipeline
 
-Start builds the guardian command itself (`python tools/pipeline_guardian.py supervise --lab <lab>`) from the Python in use and the real lab folder. A hand-written `plan/START-KIT-GUARDIAN-LOOP.cmd` is ignored. If no guardian shows up within 8 seconds, the button shows the reason (the last guardian log line) instead of staying red. `/kit-doctor` lists an old launcher file that points to a missing folder.
+One switch turns the automatic pipeline on and off. Its position shows what is really running: **on**, **off**, or **stopping** while the current cycle finishes (click it again to cancel the stop). Turning it off asks you to confirm.
+
+Turning it on builds the guardian command itself (`python tools/pipeline_guardian.py supervise --lab <lab>`) from the Python in use and the real lab folder. A hand-written `plan/START-KIT-GUARDIAN-LOOP.cmd` is ignored. If no guardian shows up within 8 seconds, the button shows the reason (the last guardian log line) instead of staying red. `/kit-doctor` lists an old launcher file that points to a missing folder.
 
 ## Which worker the automatic pipeline starts
 
@@ -189,4 +191,4 @@ The kit touches only UEFN projects and only its own console. A folder with the s
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.112. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.113. Rebuilt on every kit release: do not edit this page, edit the manual.

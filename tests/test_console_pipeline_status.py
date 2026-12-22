@@ -198,9 +198,11 @@ finally:
 
 # ---- page
 page = open(os.path.join(hooks, "agent-console-docs.html"), encoding="utf-8").read()
-check("page has the pipeline block", 'id="pipeBlock"' in page and 'id="pipeStop"' in page and 'id="pipeStart"' in page and 'id="pipeDot"' in page)
+check("page has the pipeline block", 'id="pipeBlock"' in page and 'id="pipeSwitch"' in page and 'id="pipeDot"' in page)
+check("one accessible switch replaced Stop and Start", 'role="switch"' in page and 'aria-checked="false"' in page and 'id="pipeStop"' not in page and 'id="pipeStart"' not in page)
+check("switch position comes from the server state, with a stopping state", 'setSwitch(!alive ? "off" : (d.stop_file ? "stopping" : "on"))' in page)
 check("page names both endpoints and the header", "/pipeline-status" in page and "/pipeline-control" in page and "X-Skills-Action" in page)
-check("page refreshes every 15 s with no-store and confirms Stop", "15000" in page and 'cache: "no-store"' in page and "confirm(" in page)
+check("page refreshes every 15 s with no-store and confirms turning off", "15000" in page and 'cache: "no-store"' in page and "confirm(" in page)
 check("block sits after the loop bar, before the tabs", page.index('id="loopBar"') < page.index('id="pipeBlock"') < page.index('id="pageTabs"'))
 
 print("\n%d failed" % len(fails))

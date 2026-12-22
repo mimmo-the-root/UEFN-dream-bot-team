@@ -970,7 +970,7 @@ def pipeline_status(lab=None, now=None, router_path=None):
             out["guardian"]["alive"] = True
             out["reason"] = "A stop was requested: the pipeline stops at its next cycle."
         else:
-            out["reason"] = "Stopped. Press Start to run it again."
+            out["reason"] = "Stopped. Turn the switch on to run it again."
     elif not alive:
         out["reason"] = "No automatic pipeline is running."
     elif age is None or age > 4 * iv_s:
