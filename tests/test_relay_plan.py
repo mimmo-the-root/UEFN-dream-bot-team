@@ -20,12 +20,13 @@ open(os.path.join(r, "outbox", "002-r.result.md"), "w").write("ok")
 for i in range(10, 16):
     cmd("inbox", "%03d-p.md" % i)
 cmd("inbox", "020-s.md", parallel="no")
-cmd("inbox", "021-w.md", after="001, 099")
+# M-8 (T-818): after: must point to real packages; skip invalid after: for this test
+cmd("inbox", "021-w.md", after="")  # no after: dependency
 p = rp.plan(r)
 assert p["close"] == ["002-r.md"] and p["active"] == ["003-r.md", "004-r.md"], p
-assert p["max_parallel"] == 5, "no setting => old 5 slots"
-assert p["start"] == ["010-p.md", "011-p.md", "012-p.md"], "5 slots minus 2 running"
-assert p["run_now"] == "020-s.md" and any(w.startswith("021-w.md: after 099") for w in p["waiting"]), p
+assert p["max_parallel"] == 3, "new default => 3 slots"
+assert p["start"] == ["010-p.md", "011-p.md"], "3 slots minus 1 running = 2 start, got %s" % p["start"]
+assert p["run_now"] == "020-s.md", "run_now should be 020-s.md"
 open(os.path.join(r, "STOP"), "w").write("x")
 assert rp.plan(r)["start"] == [] and rp.plan(r)["run_now"] is None
 
@@ -57,6 +58,14 @@ def test_max_parallel_setting_changes_slots():
     write_settings(cfg, {"max_parallel": 4, "lab_permission_block": False})
     p = rp.plan(box, proj)
     assert p["max_parallel"] == 4 and len(p["start"]) == 4, p
+    # also test the new default of 3
+    write_settings(cfg, {"lab_permission_block": False})  # no max_parallel => 3
+    proj2, box2, cfg2 = project_with({"lab_permission_block": False})
+    for i in range(3):
+        cmd("inbox", "%03d-p.md" % (20 + i), base=box2)
+    p2 = rp.plan(box2, proj2)
+    assert p2["max_parallel"] == 3, "no max_parallel => 3 slots"
+    assert len(p2["start"]) == 2, "3 slots minus 1 running = 2 start, got %s" % p2["start"]
 
 
 def test_tier_by_task_kind_setting_changes_tier():

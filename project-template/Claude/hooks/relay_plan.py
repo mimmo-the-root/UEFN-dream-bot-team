@@ -32,7 +32,34 @@ try:
 except ImportError:
     relay_lease = None
 
-MAX_PARALLEL = 5  # legacy fallback when agents.max_parallel is not configured
+MAX_PARALLEL = 3  # max 3 parallel packages as per M-8 audit (T-818)
+
+# M-8 (T-818): a package result .md file must contain a "Check:" block with the command run
+# and its last lines. Without it, the package cannot be marked Done.
+def _has_check_output_block(path):
+    """Return True if path/.result.md contains a Check: block with command and last lines."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            content = f.read()
+        # Look for a Check: block (e.g., "Command: ..." followed by last lines of output)
+        has_check = False
+        for line in content.splitlines():
+            if line.strip().startswith("Check:") or line.strip().startswith("Command:"):
+                has_check = True
+                break
+        # Also verify there's content after the command (last lines)
+        if has_check:
+            # Check that there's at least one line after a "Command:" marker
+            lines = content.splitlines()
+            for i, line in enumerate(lines):
+                if line.strip().startswith("Command:") or line.strip().startswith("Check:"):
+                    # Look ahead for last lines content
+                    for j in range(i + 1, min(i + 10, len(lines))):
+                        if lines[j].strip():
+                            return True
+        return False
+    except OSError:
+        return False
 SOLO_FILE = "OPENCODE-SOLO"
 SOLO_IDLE_SECONDS = 600
 _BLOCK_RANK = {"parallel limit": 0, "needs_owner": 1, "after: not done": 2,
@@ -218,9 +245,22 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
     if relay_lease:   # T-848: a package whose tasks are already Done counts as met, filed or not
         done |= relay_lease.satisfied_after(os.path.dirname(os.path.abspath(relay)))
     running = [n for n in ls("running") if _plan_worker(header(os.path.join(relay, "running", n))) == worker]
-    close = [n for n in running if num(n) in results and
+    # M-8 (T-818): validate that each result file has a Check: block with command and last lines
+    # results is a set of integers; map each to its validation status
+    result_checks = {}
+    for n in results:
+        # n is an integer; look for a matching .result.md file in outbox
+        matching = [f for f in os.listdir(outbox) if f.endswith(".result.md") and num(f) == n]
+        if matching:
+            result_path = os.path.join(outbox, matching[0])
+            result_checks[n] = _has_check_output_block(result_path)
+        else:
+            result_checks[n] = False
+    # close: packages whose result passes the check output block validation
+    close = [n for n in running if num(n) in results and result_checks.get(num(n), False) and
              _lane(header(os.path.join(relay, "running", n)).get("lane")) == lane]
-    active = [n for n in running if num(n) not in results]
+    # active: packages either not yet in results or whose result failed the check
+    active = [n for n in running if num(n) not in results or not result_checks.get(num(n), False)]
     marker = os.path.isfile(os.path.join(relay, SOLO_FILE))
     cod_idle = _file_age_seconds(os.path.join(outbox, "HEARTBEAT-cod.md"), clock)
     solo = worker == "opencode" and marker and (cod_idle is None or cod_idle >= SOLO_IDLE_SECONDS)
@@ -252,7 +292,17 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
     def blocked(h, name):
         need = [x for x in re.findall(r"\d{3}", h.get("after", "")) if x not in done]
         if need:
-            return ("%s: after %s" % (name, ",".join(need)), "after: not done")
+            # M-8 (T-818): verify after: lines point to real packages in results/
+            verified = []
+            for n in need:
+                # Check if the package number exists in results or done
+                if n in results or n in done or any(n == num(r) for r in ls("running")):
+                    verified.append(n)
+                else:
+                    # M-8: after: references a package that doesn't exist yet
+                    return ("%s: after %s references a non-existent package (T-818)" % (name, ",".join(need)), "after: not done")
+            if len(verified) < len(need):
+                return ("%s: after %s references a non-existent package (T-818)" % (name, ",".join(need)), "after: not done")
         if h.get("approved") != "yes" and (h.get("risk") == "high" or h.get("needs_owner", "no").startswith("yes")):
             return ("%s: waits for the owner's approved: yes" % name, "needs_owner")
         if cfg["lab_permission_block"] and h.get("lab_permission", "").lower() in ("off", "remove", "false", "no") and h.get("approved") != "yes":
