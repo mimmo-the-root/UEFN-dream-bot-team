@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.111 — Three gated fixes: session end, test output, telemetry
+
+- [fix] **Closing a session no longer stops the console or the pipeline** unless it is the last interactive one; a headless worker stops nothing. (T-830)
+- [fix] **A failed test with an unusual character still prints its FAIL line** in `tests/run_all.py`. (T-834)
+- [fix] **The telemetry hook no longer crashes on an unreplaced time placeholder**; it uses the current time. (T-835)
+
 ## v1.124.110 — Plan usage is measured, never typed
 
 - [fix] **A hand-typed usage number no longer drives anything.** `budget.json` and the `weekly_used_pct` setting are ignored; the router records what the plan's own answers say, and a stop ends at the plan's reset time. (T-857)

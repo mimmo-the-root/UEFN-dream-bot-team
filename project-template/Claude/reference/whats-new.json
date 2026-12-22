@@ -1,6 +1,17 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.111": {
+   "title": "Three gated fixes: session end, test output, telemetry",
+   "features": 0,
+   "fixes": 3,
+   "other": 0,
+   "headlines": [
+    "Closing a session no longer stops the console or the pipeline",
+    "A failed test with an unusual character still prints its FAIL line",
+    "The telemetry hook no longer crashes on an unreplaced time placeholder"
+   ]
+  },
   "1.124.110": {
    "title": "Plan usage is measured, never typed",
    "features": 0,
