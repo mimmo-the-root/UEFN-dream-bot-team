@@ -68,6 +68,34 @@ try:
     for hook in ("session-start-reminder.ps1", "session-start-reminder.sh"):   # both hooks tell the session to run /relay, unless the owner opted out
         t = open(os.path.join(os.path.dirname(fr.__file__), hook), encoding="utf-8").read()
         assert "NO-AUTOSTART" in t and "/relay" in t and "HEARTBEAT" in t, hook
+    # the per task switch (T-843)
+    for sub in ("inbox", "running", "done", "outbox", "later", "withdrawn"):
+        shutil.rmtree(os.path.join(rd, sub), ignore_errors=True); os.makedirs(os.path.join(rd, sub))
+    def put(sub, name, title): open(os.path.join(rd, sub, name), "w", encoding="utf-8").write("id: x\ntitle: %s\ndo: x\n" % title)
+    ls = lambda sub: sorted(os.listdir(os.path.join(rd, sub)))
+    put("later", "300-t-002-crash.md", "[Cod] T-002 fix, follow-up of T-005"); put("withdrawn", "310-old.md", "old")
+    for bad in ("T-999", "T-002; rm", "../x", None, ["T-002"]):
+        assert not fr.switch(d, bad, True)["ok"], bad
+    assert not fr.switch(d, "T-001", True)["ok"]   # done
+    r = fr.switch(d, "T-002", True, dry=True); assert r["action"] == "move" and ls("inbox") == [], r
+    assert fr.switch(d, "T-002", True)["action"] == "move" and ls("inbox") == ["300-t-002-crash.md"] and ls("later") == []
+    assert fr.switch(d, "T-002", True)["action"] == "none" and len(ls("inbox")) == 1
+    assert fr.status(d)["switch"] == {"T-002": {"running": False, "locked": ""}}
+    assert fr.switch(d, "T-002", False)["ok"] and ls("later") == ["300-t-002-crash.md"] and ls("inbox") == []
+    parked = os.path.join(rd, "later", "300-t-002-crash.md")
+    sys.path.insert(0, os.path.join(root, "project-template", "Claude", "tools")); import pm_routine as pm
+    assert pm.switched_off(parked), "the planner routines must not queue it again"
+    assert fr.switch(d, "T-002", True)["action"] == "move" and not pm.switched_off(os.path.join(rd, "inbox", "300-t-002-crash.md"))
+    assert fr.switch(d, "T-002", False)["ok"] and pm.switched_off(parked)
+    r = fr.switch(d, "T-005", True); assert r["action"] == "create" and ls("inbox") == ["311-fix-tasks.md"], (r, ls("inbox"))   # counts later and withdrawn
+    assert fr.status(d)["busy"] == {"T-005": "scheduled"}
+    assert fr.switch(d, "T-005", False)["ok"] and ls("withdrawn") == ["310-old.md", "311-fix-tasks.md"] and ls("inbox") == []
+    assert fr.switch(d, "T-005", False)["action"] == "none"
+    put("running", "320-t-005-x.md", "T-005 x")
+    assert fr.status(d)["switch"]["T-005"]["running"] and not fr.switch(d, "T-005", False)["ok"] and ls("running") == ["320-t-005-x.md"]
+    assert fr.switch(d, "T-005", True)["action"] == "none"
+    assert fr.enqueue(d, ["T-002", "T-003"])["ok"]   # a shared command cannot be taken out for one task only
+    r = fr.switch(d, "T-002", False); assert not r["ok"] and "T-003" in r["error"] and len(ls("inbox")) == 1, r
     print("fix request tests OK")
 finally:
     shutil.rmtree(d, ignore_errors=True)

@@ -96,6 +96,15 @@ def idle_report(path, idle_gap):
     return {"present": True, "workers": workers, "mean_idle_s": round(sum(means) / len(means), 1) if means else None}
 
 
+def switched_off(path):
+    """T-843: the console switch tags a package it took out of the pipeline; it waits until the owner switches it on again."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return any(line.strip().lower() == "switch: off" for line in f.read(1500).splitlines())
+    except OSError:
+        return False
+
+
 def routine(lab, queue_path, history_path="", apply=False, max_parallel=3, idle_gap=120.0, loop_at=3):
     relay = os.path.join(lab, "relay")
     inbox, running, done, later = [md_files(os.path.join(relay, d)) for d in ("inbox", "running", "done", "later")]
@@ -111,7 +120,7 @@ def routine(lab, queue_path, history_path="", apply=False, max_parallel=3, idle_
             continue
         if any(has_id(n, i) for n in inbox + running + done):
             continue
-        cands = [n for n in later if has_id(n, i)]
+        cands = [n for n in later if has_id(n, i) and not switched_off(os.path.join(relay, "later", n))]
         if not cands:
             continue
         if len(requeue) < free:

@@ -777,6 +777,8 @@ def plan_run(lab, repo=None, now_ts=None, logline=None, dry_run=False):
             return None
         if "[owner]" in r["text"].lower() or header(p, "needs_owner").lower() == "yes":
             return None
+        if header(p, "switch").lower() == "off":   # T-843: the owner switched this task off on the console
+            return None
         if any(d not in artifacts for d in re.findall(r"\d+", header(p, "after"))):
             return None
         return (is_mcp(f), rel_key(r["release"]) if any_release else (0,), r["idx"], f)

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.115 — One switch per task, in the pipeline or out
+
+- [feature] **A switch on every open task replaces Fix this.** On queues that one task, reusing its waiting package; off takes it out if it has not started, the planner routines do not queue it again, and nothing is deleted. A running task is locked on. (T-843)
+- [fix] **New command numbers also count the waiting and withdrawn packages**, so two packages can no longer get the same number. (T-843)
+
 ## v1.124.114 — See and set the pipeline lock from the console
 
 - [feature] **A Lock switch on the automatic pipeline** holds its lock on purpose so no new one starts, and removes a lock left by a gone or hung process. It never kills a process and shows the lock's owner, age and project folder. (T-842)

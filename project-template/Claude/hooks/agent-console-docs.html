@@ -1408,7 +1408,7 @@ async function renderRoadmapTaskList(){
         return '<tr data-id="' + escH((r.id || "").trim()) + '"><td style="white-space:nowrap;"><span class="sdot ' + statusBucket(r.status) + '" title="' + escH(String(r.status || "").slice(0, 160)) + '"></span><b>' + escH(r.id || "?") + '</b></td><td>' +
           '<span class="pill ' + pri.cls + '" title="' + escH(r.priority || "") + '">' + escH(pri.label) + '</span> ' +
           '<span class="badge ' + badge.cls + '" title="' + escH(r.status || "") + '"><span class="dot"></span>' + escH(badge.label) + '</span>' +
-          '<span class="lbslot"></span></td><td>' + escH((r.feature || "(untitled)").replace(/~~/g, "")) + pctBar(r) + '</td></tr>';
+          '<span class="lbslot"></span></td><td>' + escH((r.feature || "(untitled)").replace(/~~/g, "")) + (isOpenT(r) ? ' ' + pipeSw(r.id) : '') + pctBar(r) + '</td></tr>';
       }).join("") + '</table>' + (rpages > 1 ? '<div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 12px;color:var(--dim);">' + rbtn('&larr; Previous', -1, rpg <= 0) + '<span>Page ' + (rpg + 1) + ' of ' + rpages + ' &middot; ' + (rfrom + 1) + '-' + (rfrom + rshown.length) + ' of ' + open.length + '</span>' + rbtn('Next &rarr;', 1, rpg >= rpages - 1) + '</div>' : "");
   }).join("");
   applyLiveBadges();
@@ -1432,7 +1432,7 @@ async function renderStatusTasks(){
   if (KF !== "all") rows = rows.filter(r => taskKind(r) === KF);
   if (!allRows.length){ empty('No tasks yet. After the plan is approved, <code>/task-list</code> fills this table: one row per task with its status.'); return; }
   const trow = r => { const badge = taskBadge(r), pri = priorityPill(r.priority);
-    return '<tr data-id="' + escH((r.id || "").trim()) + '"><td style="white-space:nowrap;"><span class="sdot ' + statusBucket(r.status) + '" title="' + escH(String(r.status || "").slice(0, 160)) + '"></span><b>' + escH(r.id || "?") + '</b></td><td>' + escH((r.feature || "(untitled)").replace(/~~/g, "")) + ' <span class="tkind ' + taskKind(r) + '">' + KINDS[taskKind(r)] + '</span>' + (KS === "all" && r.release ? ' <span class="tkind" style="opacity:.75;">' + escH(r.release) + '</span>' : '') + (r.source ? ' <small style="color:var(--dim);">' + escH(r.source) + '</small>' : '') + (statusBucket(r.status) === "todo" || statusBucket(r.status) === "active" || statusBucket(r.status) === "blocked" ? ' ' + fixBtn([(r.id || "").trim()], "Fix this", false) : '') + pctBar(r) + '</td><td><span class="badge ' + badge.cls + '" title="' + escH(r.status || "") + '"><span class="dot"></span>' + escH(badge.label) + '</span></td><td><span class="pill ' + pri.cls + '">' + escH(pri.label) + '</span></td></tr>'; };
+    return '<tr data-id="' + escH((r.id || "").trim()) + '"><td style="white-space:nowrap;"><span class="sdot ' + statusBucket(r.status) + '" title="' + escH(String(r.status || "").slice(0, 160)) + '"></span><b>' + escH(r.id || "?") + '</b></td><td>' + escH((r.feature || "(untitled)").replace(/~~/g, "")) + ' <span class="tkind ' + taskKind(r) + '">' + KINDS[taskKind(r)] + '</span>' + (KS === "all" && r.release ? ' <span class="tkind" style="opacity:.75;">' + escH(r.release) + '</span>' : '') + (r.source ? ' <small style="color:var(--dim);">' + escH(r.source) + '</small>' : '') + (statusBucket(r.status) === "todo" || statusBucket(r.status) === "active" || statusBucket(r.status) === "blocked" ? ' ' + pipeSw(r.id) : '') + pctBar(r) + '</td><td><span class="badge ' + badge.cls + '" title="' + escH(r.status || "") + '"><span class="dot"></span>' + escH(badge.label) + '</span></td><td><span class="pill ' + pri.cls + '">' + escH(pri.label) + '</span></td></tr>'; };
   const h2 = '<table class="datatable"><tr><th style="width:56px;">ID</th><th>Task</th><th style="width:150px;">Status</th><th style="width:70px;">Priority</th></tr>';
   const isOpenT = r => { const b = statusBucket(r.status); return b === "todo" || b === "active" || b === "blocked"; };
   const PER = 8, slides = [];
@@ -1476,13 +1476,13 @@ relOrder(groupByRelease(rows)).forEach(g => {
     if (nb || na) outside = '<div style="margin:2px 0 8px;color:var(--dim);font-size:12px;">Not in the roadmap (own tabs): ' + (nb ? nb + ' open bug' + (nb > 1 ? 's' : '') + ' in BUGS.md' : '') + (nb && na ? ' · ' : '') + (na ? na + ' open audit finding' + (na > 1 ? 's' : '') : '') + '. Turn them into roadmap tasks to run them.</div>'; }catch(e){}
   el.innerHTML = strip + scope + sumLine + chips + outside + (slides.length ? slideBox("statusRel", slides) : '<div style="color:var(--dim);font-style:italic;padding:10px 0;">No ' + escH(KF) + ' tasks.</div>');
 }
-// v1.121: "Fix this" / "Fix all": two steps. Step 1 shows exactly what will be sent (the server builds it from the ids only); step 2 enqueues ONE relay command.
+// v1.121: "Fix all": two steps. Step 1 shows exactly what will be sent (the server builds it from the ids only); step 2 enqueues ONE relay command.
 function jsArr(ids){ return '[' + ids.map(i => "'" + String(i).replace(/[^A-Za-z0-9-]/g, "") + "'").join(",") + ']'; }
 function fixPost(ids, dry){
   return fetch("/fix-request", {method: "POST", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({ids: ids, dry: !!dry})}).then(r => r.json());
 }
 // Fixes queue up: each press makes its own relay command (Scheduled, waiting in the inbox -> In progress, Claude Code took it -> Done). Only a task already in a waiting or running fix is locked.
-let FIX = {active: null, queue: [], busy: {}, last: null, relay: null}, fixSeen = "", fixDismissed = "", fixSending = false;
+let FIX = {active: null, queue: [], busy: {}, last: null, relay: null, sw: {}}, fixSeen = "", fixDismissed = "", fixSending = false;
 function fixBtn(ids, label, on){
   const free = ids.filter(i => !FIX.busy[i]);
   if (!free.length){
@@ -1491,6 +1491,29 @@ function fixBtn(ids, label, on){
   }
   const part = free.length < ids.length;
   return '<button type="button" class="kchip' + (on ? " on" : "") + '" onclick="fixAsk(' + jsArr(free) + ')">' + escH(part ? "Add " + free.length + " more to the queue" : (Object.keys(FIX.busy).length ? label + " (queue)" : label)) + '</button>';
+}
+// T-843: per task switch, in the pipeline or out. The state comes from the relay folders, so it survives a reload; only the task id is sent.
+function pipeSw(id){
+  id = String(id || "").trim(); if (!/^T-\d{3}$/.test(id)) return "";
+  const s = (FIX.sw || {})[id], why = s ? s.locked : "";
+  return '<span class="tsw-box"><button type="button" role="switch" class="tsw" aria-checked="' + (s ? "true" : "false") + '" aria-label="' + id + ' in the pipeline"' + (why ? ' disabled' : '') + ' title="' + escH(why || (s ? "In the pipeline. Press to take it out." : "Press to put it in the pipeline.")) + '" onclick="swFlip(\'' + id + '\',' + (s ? "false" : "true") + ')"><span class="tsw-knob"></span></button><small>' + (why ? escH(s.running ? "running" : "shared command") : s ? "in pipeline" : "off") + '</small></span>';
+}
+function swPost(id, on, dry){
+  return fetch("/fix-request", {method: "POST", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({switch: on ? "on" : "off", id: id, dry: !!dry})}).then(r => r.json());
+}
+function swFail(text){
+  const box = document.getElementById("fixBox"); if (!box) return;
+  box.innerHTML = '<div class="nowstrip" role="alert" style="color:var(--red);">' + escH(text) + ' <button type="button" class="kchip" onclick="fixClose()">Close</button></div>';
+  box.scrollIntoView({block: "nearest"});
+}
+function swFlip(id, on){
+  if (fixSending) return;
+  fixSending = true;
+  const ok = j => { if (!j || !j.ok) throw new Error((j && j.error) || "not changed"); return j; };
+  const first = on ? swPost(id, true, true).then(ok).then(j => j.action === "none" || confirm(j.text)) : Promise.resolve(true);
+  first.then(go => go ? swPost(id, on, false).then(ok).then(fixClose) : null)
+    .catch(e => swFail(String(e && e.message || e)))
+    .then(() => { fixSending = false; return fixPoll(); });
 }
 function fixBanner(){
   const el = document.getElementById("fixBar"); if (!el) return;
@@ -1508,10 +1531,10 @@ function fixDismiss(id){ fixDismissed = id; fixBanner(); }
 function fixPoll(){
   return fetch("/fix-request", {method: "POST", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({state: true})}).then(r => r.json()).then(j => {
     if (!j || j.ok === false) return;
-    const key = JSON.stringify([j.queue, j.last && j.last.id, j.relay && j.relay.alive]);
-    FIX = {active: j.active || null, queue: j.queue || [], busy: j.busy || {}, last: j.last || null, relay: j.relay || null};
+    const key = JSON.stringify([j.queue, j.last && j.last.id, j.relay && j.relay.alive, j.switch]);
+    FIX = {active: j.active || null, queue: j.queue || [], busy: j.busy || {}, last: j.last || null, relay: j.relay || null, sw: j.switch || {}};
     fixBanner();
-    if (key !== fixSeen){ fixSeen = key; try{ renderStatusTasks(); renderJourney(); }catch(e){} }
+    if (key !== fixSeen){ fixSeen = key; try{ renderStatusTasks(); renderRoadmapTaskList(); renderJourney(); }catch(e){} }
   }).catch(() => {});
 }
 setInterval(fixPoll, 3000); setTimeout(fixPoll, 600);
@@ -2131,7 +2154,7 @@ function jBuild(st){
     '<div class="jbar' + (act ? " live" : "") + '" style="margin:10px 0 12px;"><i style="width:' + pct + '%"></i></div>' +
     '<div class="sub" style="margin-bottom:4px;">' + (open.length ? open.length + ' task' + (open.length === 1 ? "" : "s") + ' left in this release' : 'Release finished: the last tasks') + '</div>' +
     '<table class="jt"><tr><th>ID</th><th>Task</th><th>Status</th></tr>' + shown.map(t => { const key = "t:" + t.id, ch = prevSnap[key] !== undefined && prevSnap[key] !== t.status; prevSnap[key] = t.status;
-      return '<tr class="' + (ch ? "flash" : "") + '"><td><b>' + escH(t.id) + '</b></td><td>' + escH(plainTxt((t.feature||"").replace(/~~/g,""))) + ' <span class="tkind ' + taskKind(t) + '">' + KINDS[taskKind(t)] + '</span>' + (t.source ? ' <small style="color:var(--dim);">' + escH(t.source) + '</small>' : '') + (statusBucket(t.status) !== "done" && (t.id || "").trim() ? ' ' + fixBtn([(t.id || "").trim()], "Fix this", false) : '') + '</td><td>' + (fb[(t.id || "").trim()] && statusBucket(t.status) !== "done" ? '<span class="jpill ' + (fb[(t.id || "").trim()] === "running" ? "jlive" : "jamber") + '">' + (fb[(t.id || "").trim()] === "running" ? "In progress" : "Scheduled") + '</span> <small style="color:var(--dim);">Fix</small>' : (curId && String(t.id).toUpperCase()===curId && statusBucket(t.status)==="todo") ? '<span class="jpill jlive">In progress</span> <small style="color:var(--dim);">from the timer</small>' : bucketPill(t.status)) + '</td></tr>'; }).join("") + '</table>' +
+      return '<tr class="' + (ch ? "flash" : "") + '"><td><b>' + escH(t.id) + '</b></td><td>' + escH(plainTxt((t.feature||"").replace(/~~/g,""))) + ' <span class="tkind ' + taskKind(t) + '">' + KINDS[taskKind(t)] + '</span>' + (t.source ? ' <small style="color:var(--dim);">' + escH(t.source) + '</small>' : '') + (statusBucket(t.status) !== "done" && (t.id || "").trim() ? ' ' + pipeSw(t.id) : '') + '</td><td>' + (fb[(t.id || "").trim()] && statusBucket(t.status) !== "done" ? '<span class="jpill ' + (fb[(t.id || "").trim()] === "running" ? "jlive" : "jamber") + '">' + (fb[(t.id || "").trim()] === "running" ? "In progress" : "Scheduled") + '</span> <small style="color:var(--dim);">Fix</small>' : (curId && String(t.id).toUpperCase()===curId && statusBucket(t.status)==="todo") ? '<span class="jpill jlive">In progress</span> <small style="color:var(--dim);">from the timer</small>' : bucketPill(t.status)) + '</td></tr>'; }).join("") + '</table>' +
     '<div class="jrow" style="margin-top:12px;border-top:1px solid var(--line);padding-top:8px;"><span class="k">Whole project</span><span class="v">' + S.done + ' / ' + S.total + ' tasks · ' + S.pct + '%</span></div>' +
     '<div style="font-size:11px;color:var(--dim);">Not counted: ' + S.out + ' out of scope, ' + S.backlog + ' in the backlog (Later). The Release tab lists every release.</div>' +
     '<a href="#" onclick="openPreview(\'roadmap\');return false;" style="display:block;margin-top:10px;font-size:11.5px;color:var(--blue);">Open full ROADMAP.md &rarr;</a></div>';
@@ -2159,7 +2182,7 @@ function jAudit(st){
   const taskOf = f => named[f.n] || (String(f.cls || "").toLowerCase() === "minor" ? minorTask : null) || null;
   const taskTag = f => { const t = taskOf(f); if (!t) return ' <span class="jpill" title="No ROADMAP task carries this finding yet">no task</span>';
     const id = (t.id || "").trim(), done = statusBucket(t.status) === "done";
-    return ' <span class="jpill ' + (done ? "jgreen" : "jamber") + '" title="' + escH((t.feature || "").replace(/~~/g, "")) + '">' + escH(id) + ' · ' + escH(t.release || "Unassigned") + (done ? " · done" : "") + '</span>' + (done || !id ? "" : ' ' + fixBtn([id], "Fix this", false)); };
+    return ' <span class="jpill ' + (done ? "jgreen" : "jamber") + '" title="' + escH((t.feature || "").replace(/~~/g, "")) + '">' + escH(id) + ' · ' + escH(t.release || "Unassigned") + (done ? " · done" : "") + '</span>' + (done || !id ? "" : ' ' + pipeSw(id)); };
   const kind = f => { const t = String(f.text||"") + " " + String(f.where||""); return /fab|licen|third-party|asset name/i.test(t) ? "fab" : /placement|stand|demodisplay|support device/i.test(t) ? "place" : /island|memory|publishing|time limit|respawn|player/i.test(t) ? "island" : "rules"; };
   const cnt = {rules:0, place:0, fab:0, island:0}; open.forEach(f => cnt[kind(f)]++);
   const scanTxt = sc && sc[1].trim() && !/^(<|pending)/i.test(sc[1].trim()) ? sc[1].trim() : "";
@@ -2272,7 +2295,7 @@ function ktBody(k){
   const btn = (label, d, off) => '<button type="button"' + (off ? ' disabled' : '') + ' onclick="ktGo(\'' + k + '\',' + d + ')">' + label + '</button>';
   return '<table class="datatable"><tr><th style="width:62px;">ID</th><th>Task</th><th style="width:96px;">Priority</th><th style="width:130px;">Status</th></tr>' +
     shown.map(r => { const b = taskBadge(r), rid = (r.id || "").trim(), bk = statusBucket(r.status);
-      return '<tr><td style="white-space:nowrap;"><span class="sdot ' + bk + '" title="' + escH(String(r.status || "").slice(0, 160)) + '"></span><b>' + escH(r.id || "?") + '</b></td><td>' + escH((r.feature || "").replace(/~~/g, "")) + (r.source ? ' <small style="color:var(--dim);">' + escH(r.source) + '</small>' : '') + ((r.release || "").trim() ? ' <small style="color:var(--dim);">· ' + escH(r.release.trim()) + '</small>' : '') + (rid && bk !== "done" ? ' ' + fixBtn([rid], "Fix this", false) : '') + pctBar(r) + '</td><td><span title="' + escH(r.priority || "") + '">' + escH(prioShort(r)) + '</span></td><td><span class="badge ' + b.cls + '"><span class="dot"></span>' + b.label + '</span></td></tr>'; }).join("") + '</table>' +
+      return '<tr><td style="white-space:nowrap;"><span class="sdot ' + bk + '" title="' + escH(String(r.status || "").slice(0, 160)) + '"></span><b>' + escH(r.id || "?") + '</b></td><td>' + escH((r.feature || "").replace(/~~/g, "")) + (r.source ? ' <small style="color:var(--dim);">' + escH(r.source) + '</small>' : '') + ((r.release || "").trim() ? ' <small style="color:var(--dim);">· ' + escH(r.release.trim()) + '</small>' : '') + (rid && bk !== "done" ? ' ' + pipeSw(rid) : '') + pctBar(r) + '</td><td><span title="' + escH(r.priority || "") + '">' + escH(prioShort(r)) + '</span></td><td><span class="badge ' + b.cls + '"><span class="dot"></span>' + b.label + '</span></td></tr>'; }).join("") + '</table>' +
     (pages > 1 ? '<div class="rmpg">' + btn('&larr; Previous', -1, pg <= 0) + '<span>Page ' + (pg + 1) + ' of ' + pages + ' &middot; ' + (from + 1) + '-' + (from + shown.length) + ' of ' + rs.length + '</span>' + btn('Next &rarr;', 1, pg >= pages - 1) + '</div>' : "");
 }
 function ktGo(k, d){ KTP[k] = Math.max(0, (KTP[k] || 0) + d); const el = document.querySelector('[data-ktb="' + k + '"]'); if (el) el.innerHTML = ktBody(k); }
@@ -2302,7 +2325,7 @@ function rmBody(k){
   if ((RMP[k] || 0) > pages - 1) RMP[k] = pages - 1;
   const pg = RMP[k] || 0, from = pg * RM_PER, shown = rs.slice(from, from + RM_PER);
   const btn = (label, d, off) => '<button type="button"' + (off ? ' disabled' : '') + ' onclick="rmGo(' + k + ',' + d + ')">' + label + '</button>';
-  return '<div class="rmgrid">' + shown.map(t => '<div class="rmtask' + (statusBucket(t.status) === "done" ? " isdone" : "") + '"><span class="sdot ' + statusBucket(t.status) + '" title="' + escH(String(t.status || "").slice(0, 160)) + '"></span><div style="flex:1;min-width:0;"><b>' + escH(t.id || "?") + '</b>' + escH((t.feature || "").replace(/~~/g, "")) + pctBar(t) + (statusBucket(t.status) === "done" && typeof khTaskTokens === "function" && khTaskTokens(t.id) ? '<div class="pnote">' + escH(khTaskTokens(t.id)) + '</div>' : "") + '</div></div>').join("") + '</div>' +
+  return '<div class="rmgrid">' + shown.map(t => '<div class="rmtask' + (statusBucket(t.status) === "done" ? " isdone" : "") + '"><span class="sdot ' + statusBucket(t.status) + '" title="' + escH(String(t.status || "").slice(0, 160)) + '"></span><div style="flex:1;min-width:0;"><b>' + escH(t.id || "?") + '</b>' + escH((t.feature || "").replace(/~~/g, "")) + (statusBucket(t.status) !== "done" ? ' ' + pipeSw(t.id) : '') + pctBar(t) + (statusBucket(t.status) === "done" && typeof khTaskTokens === "function" && khTaskTokens(t.id) ? '<div class="pnote">' + escH(khTaskTokens(t.id)) + '</div>' : "") + '</div></div>').join("") + '</div>' +
     (pages > 1 ? '<div class="rmpg">' + btn('&larr; Previous', -1, pg <= 0) + '<span>Page ' + (pg + 1) + ' of ' + pages + ' &middot; ' + (from + 1) + '-' + (from + shown.length) + ' of ' + rs.length + '</span>' + btn('Next &rarr;', 1, pg >= pages - 1) + '</div>' : "");
 }
 function rmGo(k, d){ RMP[k] = Math.max(0, (RMP[k] || 0) + d); const el = document.querySelector('[data-rmb="' + k + '"]'); if (el) el.innerHTML = rmBody(k); }
@@ -2512,7 +2535,7 @@ setInterval(refreshDocs, 5000);
   none(); load(); setInterval(load, 15000);
 })();
 </script>
-<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.114";})();</script>
+<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.115";})();</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */
@@ -2876,6 +2899,13 @@ body .view-switch a:not(.on):hover,body .vs a:not(.on):hover,body .top nav a:not
 #pipeBlock .pipe-switch[aria-checked="true"]{background:#17b6c9;box-shadow:0 0 8px rgba(63,224,238,.7);}
 .pipe-switch[aria-checked="true"] .pipe-knob{transform:translateX(20px);background:#fff;}
 #pipeBlock .pipe-switch:focus-visible{outline:2px solid #3fe0ee;outline-offset:2px;}
+.tsw-box{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;vertical-align:middle;}.tsw-box small{color:var(--dim);font-size:10.5px;}
+.tsw{position:relative;width:34px;height:18px;padding:0;border-radius:9px;border:1px solid rgba(63,224,238,.55);background:#3a4350;cursor:pointer;}
+.tsw-knob{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#c9d1d9;transition:transform .2s ease;}
+.tsw[aria-checked="true"]{background:#17b6c9;box-shadow:0 0 8px rgba(63,224,238,.7);}.tsw[aria-checked="true"] .tsw-knob{transform:translateX(16px);background:#fff;}
+.tsw:disabled{opacity:.6;cursor:not-allowed;}.tsw:focus-visible{outline:2px solid #3fe0ee;outline-offset:2px;}
+@media (pointer:coarse){.tsw::after{content:"";position:absolute;inset:-12px -3px;}}
+@media (prefers-reduced-motion:reduce){html:not(.motion-full) .tsw-knob{transition:none;}}
 .lp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:2px solid rgba(63,224,238,.55);border-radius:2px;padding-top:6px;font-size:11px;color:var(--dim);position:relative;}
 .lp::before,.lp::after{content:"";position:absolute;top:-2px;width:2px;height:7px;background:rgba(63,224,238,.55);}.lp::before{left:0;}.lp::after{right:0;}
 .lp-tag{color:#3fe0ee;font-size:10px;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;}

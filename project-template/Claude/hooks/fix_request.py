@@ -40,7 +40,7 @@ def _tasks(project):
 
 def _next_id(rdir):
     n = 0
-    for sub in ("inbox", "running", "done", "outbox", "_moved"):
+    for sub in ("inbox", "running", "done", "outbox", "_moved", "later", "withdrawn"):
         d = os.path.join(rdir, sub)
         if os.path.isdir(d):
             for f in os.listdir(d):
@@ -104,10 +104,117 @@ def status(project):
             if busy.get(i) != "running":
                 busy[i] = c["state"]
     last = next((c for c in cmds if c["state"] == "done"), None)
-    return {"active": act, "queue": queue, "busy": busy, "last": last, "relay": relay_state(project)}
+    return {"active": act, "queue": queue, "busy": busy, "last": last, "relay": relay_state(project), "switch": switch_state(project)}
 
 
-def enqueue(project, ids, dry=False):
+MARK = "source: console-switch"   # header line of a command the switch created: turning it off parks it in relay/withdrawn
+
+
+def _packages(project):
+    """Packages waiting in later, queued in inbox or running: [{"sub", "file", "ids", "made"}]. The T-id in the file name wins over the ids in the title."""
+    out = []
+    for sub in ("running", "inbox", "later"):
+        d = os.path.join(project, "Claude", "relay", sub)
+        if not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            if not re.match(r"^\d{3,}-.*\.md$", f) or f.endswith(".result.md"):
+                continue
+            try:
+                head = open(os.path.join(d, f), encoding="utf-8", errors="replace").read(800)
+            except OSError:
+                continue
+            m = re.match(r"^\d+-t-(\d{3})-", f, re.I)
+            t = re.search(r"^title:(.*)$", head, re.M)
+            ids = ["T-" + m.group(1)] if m else sorted(set(re.findall(r"\bT-\d{3}\b", t.group(1)))) if t else []
+            out.append({"sub": sub, "file": f, "ids": ids, "made": bool(re.search("^" + MARK + r"\s*$", head, re.M))})
+    return out
+
+
+def switch_state(project):
+    """{task id: {"running": bool, "locked": why the switch cannot be turned off, or ""}} for every task that is in the pipeline (queued or running)."""
+    out = {}
+    for p in _packages(project):
+        if p["sub"] == "later":
+            continue
+        for i in p["ids"]:
+            s = out.setdefault(i, {"running": False, "locked": ""})
+            if p["sub"] == "running":
+                s.update(running=True, locked="Claude Code is working on it")
+            elif len(p["ids"]) > 1 and not s["running"]:
+                s["locked"] = "Queued in one command with " + ", ".join(x for x in p["ids"] if x != i)
+    return out
+
+
+OFF = b"switch: off"   # header of a waiting package the owner switched off: orchestrate.py and pm_routine.py do not promote it
+
+
+def _tag(path, off):
+    with open(path, "rb") as fh:
+        lines = [x for x in fh.read().split(b"\n") if x.strip() != OFF]
+    if off:
+        lines.insert(1, OFF + (b"\r" if lines[0].endswith(b"\r") else b""))
+    with open(path, "wb") as fh:
+        fh.write(b"\n".join(lines))
+
+
+def _move(project, pkg, dest):
+    """Move one package between relay folders, never over an existing file."""
+    rdir = os.path.join(project, "Claude", "relay")
+    os.makedirs(os.path.join(rdir, dest), exist_ok=True)
+    to = os.path.join(rdir, dest, pkg["file"])
+    if os.path.exists(to):
+        raise OSError("%s is already in relay/%s" % (pkg["file"], dest))
+    os.rename(os.path.join(rdir, pkg["sub"], pkg["file"]), to)
+
+
+def switch(project, tid, on, dry=False):
+    """The per task switch. ON: queue this one task, reusing its waiting package. OFF: take it out again, only if not started. Nothing is deleted."""
+    if not isinstance(tid, str) or not re.fullmatch(r"T-\d{3}", tid):
+        return {"ok": False, "error": "only task ids like T-012 are accepted"}
+    task = _tasks(project).get(tid)
+    if task is None:
+        return {"ok": False, "error": "%s is not in ROADMAP.md" % tid}
+    mine = [p for p in _packages(project) if tid in p["ids"]]
+    state = switch_state(project).get(tid)
+
+    def done(action, text):
+        return {"ok": True, "id": tid, "action": action, "text": text}
+
+    try:
+        if on:
+            if not OPEN.match(task.get("status", "")):
+                return {"ok": False, "error": "%s is not open (status: %s)" % (tid, task.get("status", ""))}
+            if state:
+                return done("none", "%s is already in the pipeline." % tid)
+            wait = [p for p in mine if p["sub"] == "later" and p["ids"] == [tid]]
+            if wait:
+                if not dry:
+                    for p in wait:
+                        _move(project, p, "inbox")
+                        _tag(os.path.join(project, "Claude", "relay", "inbox", p["file"]), False)
+                return done("move", "Put %s in the pipeline? Its waiting package goes back into the queue: %s" % (tid, ", ".join(p["file"] for p in wait)))
+            r = enqueue(project, [tid], dry=dry, mark=MARK)
+            if not r["ok"]:
+                return r
+            return done("create", "Put %s in the pipeline? One new command (%s) is queued for Claude Code, made from the fixed template." % (tid, r["id"]))
+        if not state:
+            return done("none", "%s is not in the pipeline." % tid)
+        if state["locked"]:
+            return {"ok": False, "error": "%s cannot be taken out: %s" % (tid, state["locked"])}
+        if not dry:
+            for p in [p for p in mine if p["sub"] == "inbox"]:
+                _move(project, p, "withdrawn" if p["made"] else "later")
+                if not p["made"]:
+                    _tag(os.path.join(project, "Claude", "relay", "later", p["file"]), True)
+        return done("off", "%s taken out of the pipeline." % tid)
+    except FileNotFoundError:
+        return {"ok": False, "error": "%s was just started or moved: reload the page" % tid}
+    except OSError as e:
+        return {"ok": False, "error": str(e)}
+
+
+def enqueue(project, ids, dry=False, mark=""):
     if not isinstance(ids, (list, tuple)) or not ids:
         return {"ok": False, "error": "no task ids given"}
     if any(not isinstance(i, str) or not re.fullmatch(r"T-\d{3}", i) for i in ids):
@@ -128,6 +235,8 @@ def enqueue(project, ids, dry=False):
         return {"ok": False, "error": "no relay folder in this project (Claude/relay/inbox): copy the text instead"}
     cid = _next_id(rdir)
     text = TEMPLATE.format(id=cid, n=len(ids), ids=", ".join(ids))
+    if mark:
+        text = text.replace("\nrisk:", "\n%s\nrisk:" % mark, 1)
     res = {"ok": True, "id": cid, "ids": ids, "prompt": text}
     if dry:
         return res
