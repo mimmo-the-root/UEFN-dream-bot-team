@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.124.124 — The pipeline looks after itself
 - [fix] **The test run says why each step failed, and tests leave your router settings alone.** The log of failures is in `_private/test-runs/`. (T-850)
 - [feature] **Sub-agents can be switched off on the Settings page**, with a maximum from 1 to 5 (default 5). The pipeline worker follows it. (T-861)
 - [feature] **The console shows the last tidy-up, and old archives expire.** The Problems page says what the self-clean did. A new setting (30 days, 0 keeps forever) says how long the files it archived are kept; after that only those files are deleted, never yours. (T-862, T-848)

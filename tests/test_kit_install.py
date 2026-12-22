@@ -5,6 +5,7 @@ hooks = os.path.join(os.path.dirname(__file__), "..", "user-level-hooks")
 home = tempfile.mkdtemp()
 os.environ["HOME"] = home
 os.environ["USERPROFILE"] = home
+os.environ.pop("UEFN_KIT_TEMPLATE", None)   # a pipeline worker sets it: the test must use its own temp template
 sys.path.insert(0, hooks)
 import kit_install as ki
 

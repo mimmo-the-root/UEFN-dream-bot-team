@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.124": {
+   "title": "The pipeline looks after itself",
+   "features": 3,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "The test run says why each step failed, and tests leave your router settings alone",
+    "Sub-agents can be switched off on the Settings page",
+    "The console shows the last tidy-up, and old archives expire",
+    "A paid pipeline worker decides package by package whether sub-agents would finish it sooner"
+   ]
+  },
   "1.124.123": {
    "title": "The Problems page cleans itself",
    "features": 2,
