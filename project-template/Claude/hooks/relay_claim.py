@@ -86,6 +86,9 @@ def claim(lab, pkg, worker="cod", now=None):
         name = find(lab, "inbox", pkg)
         if not name:
             return None, "package %s is not in inbox/ or running/" % pkg
+        closed = rl.close_if_done(lab, name, now)   # T-839: never redo finished work
+        if closed:
+            return None, closed
         shutil.move(os.path.join(d["inbox"], name), os.path.join(d["running"], name))
     lease = rl.claim(lab, name, worker, pid=rl.session_pid(), now=now)   # never this short-lived script
     lease["state"] = "running"

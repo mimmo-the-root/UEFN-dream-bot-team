@@ -325,6 +325,15 @@ def _repos(lab):
     return out
 
 
+PART_RE = re.compile(r"\(part\)|\bwip\b", re.I)   # T-839: a commit that does not finish the package is no evidence
+
+
+def _id_rx(name):
+    """The ids that name a package in a commit: pkg-NNN plus its own T-id; only a file name without a T-id falls back to T-NNN."""
+    key, tid = pkg_key(name), task_id(name)
+    return r"(pkg-%s|%s)([^0-9]|$)" % (key, tid or ("T-%s" % key))
+
+
 def has_commit(lab, name):
     """T-808: is there a git commit whose message names the package (T-NNN or pkg-NNN)? Any git failure counts as no."""
     import subprocess
@@ -333,10 +342,9 @@ def has_commit(lab, name):
         return False
     for repo in _repos(lab):
         try:
-            r = subprocess.run(["git", "-C", repo, "log", "--all", "-i", "-E", "-n", "1", "--format=%h",
-                                "--grep", r"(T|pkg)-%s([^0-9]|$)" % key],
-                               capture_output=True, text=True, timeout=30)
-            if r.returncode == 0 and r.stdout.strip():
+            r = subprocess.run(["git", "-C", repo, "log", "--all", "-i", "-E", "--format=%s", "--grep", _id_rx(name)],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+            if r.returncode == 0 and any(not PART_RE.search(s) for s in r.stdout.splitlines()):
                 return True
         except (OSError, subprocess.SubprocessError):
             continue
@@ -390,7 +398,7 @@ def commit_evidence(lab, name, since=None):
             mine = {x.strip() for x in tracked.stdout.splitlines() if x.strip()}
             if not mine:
                 continue
-            log = subprocess.run(["git", "-C", repo, "log", "--all", "-n", "60", "--name-only", "--format=%x01%h %ct"],
+            log = subprocess.run(["git", "-C", repo, "log", "--all", "-n", "60", "--name-only", "--format=%x01%h %ct %s"],
                                  capture_output=True, text=True, timeout=30)
             if log.returncode != 0:
                 continue
@@ -403,7 +411,7 @@ def commit_evidence(lab, name, since=None):
                 ts = float(lines[0].split()[1])
             except (IndexError, ValueError):
                 continue
-            if ts >= float(since) - 5:
+            if ts >= float(since) - 5 and not PART_RE.search(lines[0]):
                 touched.update(x.strip() for x in lines[1:] if x.strip())
         hit = len(mine & touched)
         if hit == len(mine):
@@ -413,13 +421,71 @@ def commit_evidence(lab, name, since=None):
     return ""
 
 
+NOT_DONE_RE = re.compile(r"(?m)^\W*(?i:blocked|fail|failed|stopped at)\b|\bBLOCKED\b|STOPPED AT|(?i:waiting for the owner)")
+
+
+def task_id(name):
+    """'T-839' from '798-t-839-x.md'; '' when the file name carries no task id."""
+    m = re.match(r"\d+-t-(\d+)", os.path.basename(str(name)), re.I)
+    return "T-%s" % m.group(1) if m else ""
+
+
+def _claimed_at(lab, name):
+    try:
+        return float((read_lease(lab, name) or {}).get("claimed_at"))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def result_not_done(lab, name):
+    """T-839: the result itself says the package is blocked, failed or stopped."""
+    try:
+        with open(result_file(lab, name), encoding="utf-8", errors="replace") as f:
+            return bool(NOT_DONE_RE.search(f.read(400)))
+    except OSError:
+        return False
+
+
+def fresh_result(lab, name):
+    """T-839: a result written after the claim that does not report a block or a failure."""
+    path, since = result_file(lab, name), _claimed_at(lab, name)
+    if not path or not since:
+        return False
+    try:
+        return os.path.getmtime(path) >= since - 5 and not result_not_done(lab, name)
+    except OSError:
+        return False
+
+
+def has_task_commit(lab, name):
+    """T-839: a commit made after the claim that names pkg-NNN or the T-id of the package. A '(part)' or 'wip' commit does not count."""
+    import subprocess
+    since, key = _claimed_at(lab, name), pkg_key(name)
+    if not since or not key.isdigit():
+        return False
+    for repo in _repos(lab):
+        try:
+            r = subprocess.run(["git", "-C", repo, "log", "--all", "-i", "-E", "--since=@%d" % int(since - 5), "--format=%s",
+                                "--grep", _id_rx(name)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if r.returncode == 0 and any(not PART_RE.search(s) for s in r.stdout.splitlines()):
+            return True
+    return False
+
+
 def finish_state(lab, name):
     """T-808: 'closed' = result and commit both exist (close it, never restart it); 'held' = result only (no worker is started
     for it until a human or Cod interactive looks); '' = no result (restart as before).
-    Evidence without a result file or without an id in the commit text (see commit_evidence) closes or holds it too."""
+    Evidence without a result file or without an id in the commit text (see commit_evidence) closes or holds it too.
+    T-839: a fresh result, or a commit after the claim that names the package or its task, is enough to close."""
     if not result_file(lab, name):
-        return commit_evidence(lab, name)
-    return "closed" if (has_commit(lab, name) or commit_evidence(lab, name) == "closed") else "held"
+        state = commit_evidence(lab, name)
+        return "closed" if (state == "closed" or has_task_commit(lab, name)) else state
+    if result_not_done(lab, name):
+        return "held"
+    done = has_commit(lab, name) or commit_evidence(lab, name) == "closed" or has_task_commit(lab, name) or fresh_result(lab, name)
+    return "closed" if done else "held"
 
 
 def _night_log(lab, name, step, note, now=None):
@@ -445,6 +511,25 @@ def close_package(lab, name, now=None, note="result and commit exist"):
             pass
     _night_log(lab, name, "close", note, now)
     return "closed %s (%s)" % (os.path.splitext(name)[0], note)
+
+
+def close_if_done(lab, name, now=None):
+    """T-839: a requeued package (inbox/ or later/) whose work is already done goes to done/ before anybody claims it again."""
+    if (read_lease(lab, name) or {}).get("state") != "requeued" or finish_state(lab, name) != "closed":
+        return ""
+    relay = os.path.join(lab, "relay")
+    for d in ("inbox", "later"):
+        src = os.path.join(relay, d, name)
+        if os.path.isfile(src):
+            os.makedirs(os.path.join(relay, "done"), exist_ok=True)
+            os.replace(src, os.path.join(relay, "done", name))
+            try:
+                os.remove(lease_path(lab, name))
+            except OSError:
+                pass
+            _night_log(lab, name, "close", "work already done, not claimed again", now)
+            return "closed %s (already done)" % os.path.splitext(name)[0]
+    return ""
 
 
 def hold_package(lab, name, now=None):
@@ -497,6 +582,11 @@ def _abandon(lab, name, lease, now, why, count_attempt=False):
     with open(prob, "a", encoding="utf-8", newline="\n") as f:
         f.write("%s | relay-keeper | package %s was returned %d times with no progress and is parked in relay/abandoned/ | "
                 "see relay/abandoned/%s.reason.md | owner: decide to split it, fix the blocker or drop it\n" % (_stamp(now), base, MAX_ATTEMPTS, base))
+    outbox = os.path.join(relay, "outbox")
+    os.makedirs(outbox, exist_ok=True)
+    with open(os.path.join(outbox, base + ".needs-review.md"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("# %s needs review %s\n\nThe worker made calls but left no evidence of finished work. %s\n"
+                "Reason file: relay/abandoned/%s.reason.md\n" % (base, _stamp(now), why, base))
     lease = dict(lease or {})
     lease["state"] = "abandoned"
     lease["abandoned_at"] = now

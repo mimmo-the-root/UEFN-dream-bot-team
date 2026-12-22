@@ -69,6 +69,13 @@ check("half the files -> held", rl.finish_state(lab, name) == "held", rl.finish_
 lab, name = make("edit tools/a.py", ["tools/a.py"], int(NOW - 9000))
 check("old commit is no evidence", rl.finish_state(lab, name) == "", rl.finish_state(lab, name))
 
+# 3b. every named file committed after the claim, but the subject says (part) -> no evidence
+lab, name = make("edit tools/a.py", ["other.py"], int(NOW - 9000), tracked_extra=["tools/a.py"])
+repo = os.environ["UEFN_KIT_REPO"]
+open(os.path.join(repo, "tools", "a.py"), "w").write("v1\n")
+git(repo, "commit", "-q", "-am", "half of it (part)", when=int(NOW - 900))
+check("(part) commit is no evidence", rl.finish_state(lab, name) == "", rl.finish_state(lab, name))
+
 # 4. no named path in the repo -> no evidence
 lab, name = make("edit plan/ANSWERS.md only", ["tools/a.py"], int(NOW - 1000))
 check("no repo path named -> no evidence", rl.finish_state(lab, name) == "", rl.finish_state(lab, name))

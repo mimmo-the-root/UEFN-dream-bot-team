@@ -1,6 +1,17 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.112": {
+   "title": "The keeper closes finished packages and queues their review",
+   "features": 1,
+   "fixes": 2,
+   "other": 0,
+   "headlines": [
+    "Finished work is no longer redone or left hanging",
+    "A review package is queued by itself",
+    "An abandoned package leaves a needs-review note"
+   ]
+  },
   "1.124.111": {
    "title": "Three gated fixes: session end, test output, telemetry",
    "features": 0,

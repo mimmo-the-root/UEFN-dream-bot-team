@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.112 — The keeper closes finished packages and queues their review
+
+- [fix] **Finished work is no longer redone or left hanging.** A commit naming the task or package, or a fresh result that reports no block or failure, closes the package; a requeued package that is already done is never claimed again. `(part)` commits do not count. (T-839)
+- [feature] **A review package is queued by itself** when a task's package reaches done and its roadmap row is still open. (T-839)
+- [fix] **An abandoned package leaves a needs-review note**, and a package is not closed on commits while its worker is still alive. (T-839)
+
 ## v1.124.111 — Three gated fixes: session end, test output, telemetry
 
 - [fix] **Closing a session no longer stops the console or the pipeline** unless it is the last interactive one; a headless worker stops nothing. (T-830)

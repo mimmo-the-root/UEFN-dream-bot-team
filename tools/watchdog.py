@@ -74,7 +74,8 @@ OC_PROMPT += FREE_MODE_RULE
 # A headless run is ONE turn: without the loop suffix it did one package and ended, leaving the rest of the queue waiting (analysis T-228, 2026-11-25).
 LOOP_SUFFIX = ("\n\nWhen this package is finished and its result is written, run `python Claude/hooks/relay_plan.py --worker cod`; "
                "if it names a next package (run_now), take it from Claude/relay/inbox and do it too. Keep going until it says nothing is left for Cod. "
-               "Never ask the owner; write a DECISION line when unclear." + FREE_MODE_RULE)
+               "Never ask the owner; write a DECISION line when unclear. "
+               "Every commit subject starts with its T-NNN or pkg-NNN." + FREE_MODE_RULE)
 DEFAULT_RUN_CMD = "claude -p {do}{loop} --permission-mode acceptEdits {model}"   # T-218: {model} becomes --model when routing picked one
 DEFAULT_FREE_CMD = "opencode run {do}{loop} {model}"   # T-213: free route; T-218: with the selected free model when known
 LIMIT_RE = re.compile(r"usage limit reached|rate[ _-]?limit(?:ed| reached| exceeded)?|limit (?:will )?reset|you.ve hit your (?:usage )?limit|out of extra usage|429 too many", re.I)
@@ -110,6 +111,13 @@ def budget_gate(lab, now):
         return "plan", "governor error %s" % str(e)[:60], None, ""
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import reconcile  # noqa: E402  (T-839)
+except ImportError:
+    reconcile = None
+
+
 def now_str(t=None):
     return time.strftime("%Y-%m-%d %H:%M", time.localtime(time.time() if t is None else t))
 
@@ -143,6 +151,9 @@ def close_finished(lab):
         if relay_lease:
             # T-808: result AND a commit naming the package -> close it, never restart it; result only -> hold it (one night-log
             # line, no worker started for it); no result -> untouched, restarted as before.
+            # T-839: with no result yet, commits are only evidence once the worker stopped (dead or frozen lease)
+            if not relay_lease.result_file(lab, name) and relay_lease.is_alive(relay_lease.read_lease(lab, name), time.time()):
+                continue
             fin = relay_lease.finish_state(lab, name)
             if fin == "closed":
                 relay_lease.close_package(lab, name)
@@ -910,6 +921,11 @@ def run(lab, run_cmd=DEFAULT_RUN_CMD, idle_min=10, dry_run=False, now=None, stal
         except Exception:
             wres = None
     closed = [] if dry_run else close_finished(lab)
+    if not dry_run and reconcile and relay_lease:   # T-839: close what is done in inbox/, queue the missing gate packages
+        try:
+            reconcile.reconcile(lab, now)
+        except (OSError, ValueError) as e:
+            append(os.path.join(lab, "logs", "reconcile.log"), "%s reconcile failed: %s" % (now_str(now), e))
     inbox = cod_pkgs(os.path.join(lab, "relay", "inbox"))
     running = cod_pkgs(os.path.join(lab, "relay", "running"))
     act_path = os.path.join(lab, "logs", "cod-activity.jsonl")

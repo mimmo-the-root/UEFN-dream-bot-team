@@ -117,6 +117,9 @@ One mailbox, one set of folders (`inbox/`, `running/`, `done/`, `outbox/`), one 
 
 A second worktree of the same worker polls the same mailbox with a lane number: `--lane 1 --lanes 2` in one worktree, `--lane 2 --lanes 2` in the other. Each lane gets its own `run_now` for serial commands, and a command moved to `running/` carries a `lane:` header so only that lane closes or holds it. Two `after:` packages need a real dependency: the earlier package declares `artifact:` and the later one declares `needs:` with the same artifact. `tools/check_edges.py <relay-folder>` lists waits that do not name that artifact.
 
+## Commit subjects (T-839)
+A commit made for a package starts with its task id or package number: `T-NNN ...` or `pkg-NNN ...`. It is how the keeper finds the finished work. Put `(part)` in the subject of a commit that does not finish the package.
+
 ## The close rule: a package is finished only when its file is in `relay/done` (T-808)
 Free-mode workers forget what they did and stop halfway; a result in `outbox/` with the package still in `running/` was restarted about 35 times in one night. So:
 - (A) At the START of a package write 3 lines at the top of the night log: package, goal, steps left.
