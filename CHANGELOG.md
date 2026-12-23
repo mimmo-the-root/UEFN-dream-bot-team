@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.142 — German translation
+
+- [feature] **The kit now speaks German.** The console texts, the README, the quick start and the manual are in `i18n/de/`, you can choose `de` as the console language, and the language line links to it (machine translated, corrections welcome). (T-769)
+
 ## Unreleased
 
 - [fix] **The manual now shows the Settings page and the Checklist of a Fab product,** in English and in the translations. (T-854)

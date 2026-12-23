@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.142": {
+   "title": "German translation",
+   "features": 1,
+   "fixes": 3,
+   "other": 0,
+   "headlines": [
+    "The kit now speaks German",
+    "The manual now shows the Settings page and the Checklist of a Fab product,",
+    "New console screenshots in the docs, and no more error on the Score page",
+    "The console numbers stay the same after the daily log rotation"
+   ]
+  },
   "1.124.141": {
    "title": "Russian translation",
    "features": 1,

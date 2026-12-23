@@ -1,0 +1,12 @@
+{
+  "_i18n": {
+    "lang": "de",
+    "source": "i18n/en/messages.json",
+    "reviewed": "no",
+    "source_version": "1.124.140",
+    "note": "machine translated, corrections welcome",
+    "srcsha": "abea3536751f"
+  },
+  "parse_nofit.usage": "Nutzung: python tools/parse_nofit.py <result-file>",
+  "parse_nofit.cannot_read": "FAIL: kann nicht lesen {path}: {error}"
+}

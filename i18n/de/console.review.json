@@ -1,0 +1,28 @@
+{
+  "_i18n": {
+    "lang": "de",
+    "source": "i18n/en/console.review.json",
+    "reviewed": "no",
+    "source_version": "1.124.140",
+    "note": "machine translated, corrections welcome",
+    "srcsha": "b7aa7d22d337"
+  },
+  "console.review.title": "DREAM BOT TEAM AGENT CONSOLE FÜR UEFN - Prüfung",
+  "console.review.nav.console": "Konsole",
+  "console.review.nav.docs": "Dokumente",
+  "console.review.nav.news": "Neuigkeiten",
+  "console.review.heading": "PRÜFUNG",
+  "console.review.note": "Fertige Pakete, sortiert nach Art. Ein Tippen genehmigt oder lehnt ab (eine Ablehnung braucht einen Grund). Du genehmigst nur Merge und Publish.",
+  "console.review.loading": "Lädt...",
+  "console.review.hero.reviewed": "Geprüft",
+  "console.review.hero.seconds": "Sekunden pro Prüfung",
+  "console.review.hero.reject_reason": "Abgelehnt mit Grund",
+  "console.review.load_error": "Warteschlange konnte nicht gelesen werden.",
+  "console.review.reviewed_as": "Geprüft: ",
+  "console.review.approve": "Genehmigen",
+  "console.review.reason_select": "Grund...",
+  "console.review.edit_placeholder": "deine Bearbeitung (optional)",
+  "console.review.reject": "Ablehnen",
+  "console.review.pick_reason": "Wähle zuerst einen Grund.",
+  "console.review.empty": "Keine fertigen Pakete zur Prüfung."
+}
