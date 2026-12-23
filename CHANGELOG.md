@@ -2,6 +2,8 @@
 
 ## v1.124.138 — Translations: language line, freshness warnings and release checks
 
+- [fix] **A refused request no longer breaks the connection on Windows.** The console and the router read the request body before closing, so the caller gets the 403 or 404 instead of a connection reset. (T-850)
+
 - [feature] **The kit is translated into five languages so far.** Italiano, Español, Français, 日本語 and 简体中文 have the console texts, the README, the quick start and the manual (`i18n/<language>/`, machine translated, corrections welcome). Português (BR), Deutsch and Русский are not in this release yet. (T-765, T-766, T-768, T-770, T-772, T-773)
 - [feature] **A language line at the top of the README and of the manual.** Each language name is written in its own script and links to that language's README. A language with no translation yet is shown as plain text, never as a dead link. (T-773)
 - [feature] **Translations warn when the English text changed.** Every translated file records the version of the English text it was made from. The release checks warn for each translation older than its English source. Warnings only: nothing is stopped. (T-773)

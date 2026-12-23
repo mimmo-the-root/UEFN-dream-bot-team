@@ -1605,6 +1605,40 @@ class _Chunked:
         return getattr(self._raw, name)
 
 
+class _UnreadBody:
+    """The request body of one POST. What no route read (a 403/404 refusal) is read and thrown away before the close:
+    closing a Windows socket that holds unread bytes sends a TCP reset and the client never sees the status (T-850)."""
+
+    LIMIT = 2 * 1024 * 1024
+
+    def __init__(self, raw, length):
+        self.raw = raw
+        try:
+            self.left = min(int(length or 0), self.LIMIT)
+        except ValueError:
+            self.left = 0
+
+    def read(self, n=-1):
+        data = self.raw.read(n)
+        self.left -= len(data)
+        return data
+
+    def __getattr__(self, name):
+        return getattr(self.raw, name)
+
+    def discard(self, connection):
+        if self.left <= 0:
+            return
+        try:
+            old = connection.gettimeout()
+            connection.settimeout(2)  # a client that sends less than it announced is cut
+            while self.left > 0 and self.read(min(self.left, 65536)):
+                pass
+            connection.settimeout(old)
+        except OSError:
+            pass
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def setup(self):
         super().setup()
@@ -2180,6 +2214,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self._send_json_status(200, {"ok": True, "value": kc.get(key, PROJECT_DIR), "source": kc.source(key, PROJECT_DIR)})
 
     def do_POST(self):
+        body = _UnreadBody(self.rfile, self.headers.get("Content-Length"))
+        self.rfile = body
+        try:
+            return self._do_post()
+        finally:
+            body.discard(self.connection)
+            self.rfile = body.raw
+
+    def _do_post(self):
         path = self.path.split("?")[0]
         if path == "/config":
             return self._config_post()

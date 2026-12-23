@@ -2731,6 +2731,40 @@ def state_view():
 ALLOWED_ORIGINS = re.compile(r"^https?://(127\.0\.0\.1|localhost)(:\d+)?\Z")
 
 
+class _UnreadBody:
+    """The request body of one POST. What no route read (a 403/404 refusal) is read and thrown away before the close:
+    closing a Windows socket that holds unread bytes sends a TCP reset and the client never sees the status (T-850)."""
+
+    LIMIT = 2 * 1024 * 1024
+
+    def __init__(self, raw, length):
+        self.raw = raw
+        try:
+            self.left = min(int(length or 0), self.LIMIT)
+        except ValueError:
+            self.left = 0
+
+    def read(self, n=-1):
+        data = self.raw.read(n)
+        self.left -= len(data)
+        return data
+
+    def __getattr__(self, name):
+        return getattr(self.raw, name)
+
+    def discard(self, connection):
+        if self.left <= 0:
+            return
+        try:
+            old = connection.gettimeout()
+            connection.settimeout(2)  # a client that sends less than it announced is cut
+            while self.left > 0 and self.read(min(self.left, 65536)):
+                pass
+            connection.settimeout(old)
+        except OSError:
+            pass
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "DreamRouter/" + VERSION
 
@@ -2809,9 +2843,13 @@ class Handler(BaseHTTPRequestHandler):
         """Counts the requests in flight, so the guardian replaces an old router only when nothing is running (1.124.34)."""
         with LOCK:
             STATE["inflight"] = STATE.get("inflight", 0) + 1
+        body = _UnreadBody(self.rfile, self.headers.get("Content-Length"))
+        self.rfile = body
         try:
             self._do_post()
         finally:
+            body.discard(self.connection)
+            self.rfile = body.raw
             with LOCK:
                 STATE["inflight"] -= 1
                 STATE["idle_since"] = time.time()
