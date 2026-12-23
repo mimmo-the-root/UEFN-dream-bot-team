@@ -107,7 +107,7 @@ Aussi : **Stats** (temps et jetons), **Score** (le jeu face à son plan, critèr
 - **v1.114, étude et design.** `/spec` et `/game-plan` partent des connaissances du kit et écrivent leurs sources ; `/environment` liste ce que vous seul pouvez faire ; un seul système de design pour toutes les pages de la console (skill `console-ui` et `ui_lint.py`), des pulsations plus légères, des chiffres alignés, sans bandes latérales ; l'idée et la philosophie en mots et en images.
 - **v1.113, de la spécification aux tâches.** `/game-plan`, `/task-list`, `/consistency`.
 - **v1.112, partir d'une idée.** `/spec` avec genre, trois variantes et critères mesurables.
-- **v1.111, un seul flux pour tout ce que vous partagez.** Leçons, recettes, skills et preuves MCP partagent états et boutons.
+- **v1.111, un seul circuit pour tout ce que vous partagez.** Leçons, recettes, skills et preuves MCP partagent états et boutons.
 - **v1.110, page Knowledge à onglets, LEARN, Checklist Fab.**
 - **v1.109, produits Fab, simulateur d'économie, modification sûre** (verrou de l'éditeur, plan d'annulation, contrôle statique de Verse).
 - **v1.108, prêt pour la jam et page Score** ; le kit se met à jour tout seul depuis GitHub.

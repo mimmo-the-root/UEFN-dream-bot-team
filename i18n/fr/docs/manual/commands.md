@@ -69,9 +69,9 @@ Tapez une commande dans le chat de Claude Code. Une commande ne s'exécute jamai
 | `/pieces` | Découpe une grosse tâche en petits morceaux, chacun exécuté dans une session courte et neuve ; les échecs sont redécoupés ou relancés sur d'autres modèles, sans jamais s'arrêter |
 | `/relay` | Devient le worker de la boîte aux lettres : interroge Claude/relay/inbox, lance jusqu'à 5 commandes en parallèle (relay_plan.py), répond dans outbox (ou affiche l'état avec `status`) |
 | `/release-run` | Mène une version de bout en bout à partir des lignes de ROADMAP : crée les paquets du relais, boucle pm_routine/integrate/gate/task_status, s'arrête avec un résumé |
-| `/verse-test` | Flux de test Verse en jeu : écrire les tests, les lancer dans une session, lire les résultats |
+| `/verse-test` | Cycle de test Verse en jeu : écrire les tests, les lancer dans une session, lire les résultats |
 
-## Deux façons de voir le flux fonctionner
+## Deux façons de voir le circuit fonctionner
 
 - `/demo` : le tour complet sur un jeu pilote (idée, spécification, plan, tâches, environnement, build, audit, livraison), en vous demandant une approbation à chaque étape.
 - `/demo --auto` : le même tour, sans questions : l'IA approuve à votre place et le consigne. La page Docs affiche l'horloge.

@@ -18,7 +18,7 @@ Chaque nouvelle conversation commence vierge. Les plans, les décisions et ce qu
 | `wiki/hot.md` | Une douzaine de lignes : sur quoi vous travaillez, ce qui a changé en dernier, ce qui reste ouvert | Le bibliothécaire, après chaque compilation |
 | `wiki/kit/` | Ce manuel, écrit sous forme de pages wiki, pour que le kit puisse répondre à « comment le kit fait-il ceci ? » | Produit par le kit à chaque version |
 | `output/` | Réponses et brouillons qui peuvent être jetés | N'importe quel assistant |
-| `CLAUDE.md` | Les règles du coffre : format des pages, règle de mise à jour sur place, flux de travail | Vous, une fois (le kit vous fournit le modèle) |
+| `CLAUDE.md` | Les règles du coffre : format des pages, règle de mise à jour sur place, méthodes de travail | Vous, une fois (le kit vous fournit le modèle) |
 
 Les premiers éléments qu'il contient sont des **mécaniques** qui ont fonctionné (un ramassage, un minuteur de manche, un panneau de score en Verse), ce qui n'a **pas** fonctionné (gardé comme contre-preuve), les **leçons** de chaque carte et les **connaissances propres au kit**. Une mécanique a une seule page, et non une page par projet : quand une version meilleure est construite, l'ancienne passe dans un historique daté, et une approche différente mais valide reste comme variante.
 
