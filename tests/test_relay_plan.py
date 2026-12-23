@@ -193,7 +193,7 @@ def test_blocked_by_every_reason():
     assert set(p) == {"close", "start", "run_now", "waiting", "active", "max_parallel",
                       "lab_permission_block", "tiers", "worker", "other_workers", "solo",
                       "solo_marker", "solo_idle_s", "lane", "lanes", "release_lessons",
-                      "blocked_by", "opencode_down"}, p
+                      "blocked_by", "opencode_down", "warnings"}, p
     assert p["close"] == ["106-done.md"] and p["start"] == [], p
     assert p["run_now"] == "107-bad.md" and p["other_workers"] == {"opencode": 1}, p
     assert any(w.startswith("101-after.md: after 099") for w in p["waiting"]), p
@@ -203,3 +203,25 @@ def test_blocked_by_every_reason():
 
 test_blocked_by_every_reason()
 print("relay_plan blocked_by ok")
+
+
+# T-818: after: with no visible reason is called serial by habit; a shared file, a reference or why_after: silence it
+def test_serial_by_habit():
+    proj, box, _ = project_with({"max_parallel": 5, "lab_permission_block": False})
+
+    def put(name, after, text):
+        head = "worker: cod\nparallel: no\n" + ("after: %s\n" % after if after else "")
+        with open(os.path.join(box, "inbox", name), "w", encoding="utf-8") as f:
+            f.write(head + "do: " + text + "\n")
+
+    put("201-t-1-base.md", "", "edit tools/a.py")
+    put("202-habit.md", "201", "edit tools/b.py")
+    put("203-shared.md", "201", "edit tools/a.py")
+    put("204-ref.md", "201", "edit tools/c.py with the rule T-1 adds")
+    put("205-why.md", "201", "edit tools/d.py\nwhy_after: same release step")
+    got = rp.plan(box, proj)["warnings"]
+    assert len(got) == 1 and got[0].startswith("202-habit.md: after 201"), got
+
+
+test_serial_by_habit()
+print("relay_plan serial by habit ok")

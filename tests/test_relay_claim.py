@@ -77,6 +77,18 @@ old = time.time() + 3600
 check("an idle claim stops counting as running", cs.relay_counts(claude, now=old)["running"] == 0)
 
 name, msg = rc.finish(lab, "686", "done", "verified")
+check("finish done without a result is refused", name is None and "Check:" in msg, msg)
+result = os.path.join(lab, "relay", "outbox", "686-t-715-fake.result.md")
+for label, text in (("no Check: block", "all good\n"), ("Check: with free text", "Check: looks fine to me\nyes\n"),
+                    ("a command with no output", "Check: python tests/x.py\nSUBAGENTS: 1\n")):
+    with open(result, "w", encoding="utf-8") as f:
+        f.write(text)
+    name, msg = rc.finish(lab, "686", "done", "verified")
+    check("rejected: " + label, name is None and msg.startswith("REFUSED") and "Done" not in road(lab), msg)
+    check("the watchdog holds it too: " + label, rl.finish_state(lab, "686-t-715-fake.md") == "held")
+with open(result, "w", encoding="utf-8") as f:
+    f.write("Check: python tests/x.py\n3/3 steps passed\n")
+name, msg = rc.finish(lab, "686", "done", "verified")
 check("finish done moves package to done/", os.path.isfile(os.path.join(lab, "relay", "done", name)) and not os.path.exists(os.path.join(lab, "relay", "running", name)))
 check("finish done sets the task Done", "| T-715 | fake task | Done" in road(lab), road(lab))
 check("finish closes the lease", rl.read_lease(lab, name).get("state") == "done")

@@ -121,6 +121,7 @@ watchdog(lab, m, result)
 assert wait_marker(m), "run not started for the queued package"
 assert "started 300-a" in log(lab) and "inbox=0" in log(lab), log(lab)
 assert os.path.isfile(result) and not os.listdir(os.path.join(lab, "relay", "inbox"))
+open(result, "w").write("Check: python tests/x.py\n1/1 steps passed\n")   # T-818: only a result with its check output closes a package
 watchdog(lab, m)
 assert "closed 300-a" in log(lab), log(lab)
 assert os.path.isfile(os.path.join(lab, "relay", "done", "300-a.md"))

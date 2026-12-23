@@ -115,6 +115,8 @@ def finish(lab, pkg, outcome, reason="", worker="cod", now=None):
     if not name:
         return None, "REFUSED: package %s is not claimed (not in running/)" % pkg
     ok = outcome == "done"
+    if ok and not rl.has_check_block(rl.result_file(lab, name)):   # T-818
+        return None, "REFUSED: %s has no result with a Check: <command> line and its output; write it, or finish blocked and say what blocks" % name
     note = _task_status(lab, task_id(name), "Done" if ok else "Blocked", reason or ("finished by %s" % worker), 100 if ok else None, gate=ok)
     if ok:
         os.makedirs(d["done"], exist_ok=True)

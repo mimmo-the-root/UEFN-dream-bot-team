@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.148 — No package closes without its check
+
+- [fix] **A package is closed only when its result shows the check.** The command that was run and its output must be there; the watchdog and the finish command refuse anything else. The mailbox guide has the result template and what Done and Blocked mean. (T-818)
+- [feature] **A warning for waiting that has no reason.** The relay plan says when one package waits for another only by habit. (T-818)
+
 ## v1.124.147 — Faster kit checks
 
 - [other] **The full check of the kit is about three times faster.** Test files now run several at once; the few that measure time or load the local network run alone at the end. UEFN_TEST_JOBS=1 runs them one after another as before. (T-866)

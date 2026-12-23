@@ -525,6 +525,30 @@ def result_file(lab, name):
     return ""
 
 
+CHECK_RE = re.compile(r"^\s*(?:[-*]\s*)?(?:Check|Command):\s*`?(?:(?:python3?|py|git|pwsh|powershell|node|npm|pytest|bash|sh|cmd)\s+\S"
+                      r"|\S+\.(?:py|ps1|cmd|exe|sh)\b)", re.I)
+CHECK_OUTPUT_RE = re.compile(r"\d|\b(?:ok|pass|passed|fail|failed|clean|error|done)\b", re.I)
+FIELD_RE = re.compile(r"^\s*(?:SUBAGENTS|DECISION|Check|Command|Files|Report):", re.I)
+
+
+def has_check_block(path):
+    """T-818: a result shows its check: a 'Check: <command>' line, then real output of that command within 10 lines."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return False
+    for i, line in enumerate(lines):
+        if not CHECK_RE.match(line):
+            continue
+        for after in lines[i + 1:i + 11]:
+            if FIELD_RE.match(after):
+                break
+            if not after.strip().startswith("```") and CHECK_OUTPUT_RE.search(after):
+                return True
+    return False
+
+
 def _repos(lab):
     """Git folders that may hold the commit of a package: UEFN_KIT_REPO, the kit this file sits in, the lab and its parent."""
     out = []
@@ -696,7 +720,7 @@ def finish_state(lab, name):
     if not result_file(lab, name):
         state = commit_evidence(lab, name)
         return "closed" if (state == "closed" or has_task_commit(lab, name)) else state
-    if result_not_done(lab, name):
+    if result_not_done(lab, name) or not has_check_block(result_file(lab, name)):   # T-818: no check output, no close
         return "held"
     done = has_commit(lab, name) or commit_evidence(lab, name) == "closed" or has_task_commit(lab, name) or fresh_result(lab, name)
     return "closed" if done else "held"
@@ -750,7 +774,11 @@ def hold_package(lab, name, now=None):
     """T-808: result exists but no commit: leave it in running/, start no worker, write the night-log line once."""
     marker = os.path.join(lab, "relay", "lease", pkg_key(name) + ".held")
     if not os.path.isfile(marker):
-        _night_log(lab, name, "hold", "result exists, not closed", now)
+        why = "result exists, not closed"
+        path = result_file(lab, name)
+        if path and not has_check_block(path):
+            why += ": no Check: block with the command and its output"
+        _night_log(lab, name, "hold", why, now)
         try:
             os.makedirs(os.path.dirname(marker), exist_ok=True)
             with open(marker, "w", encoding="utf-8") as f:

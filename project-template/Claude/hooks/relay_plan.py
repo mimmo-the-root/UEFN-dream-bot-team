@@ -34,32 +34,6 @@ except ImportError:
 
 MAX_PARALLEL = 5  # owner 2026-12-23: cap 5 (setting agents.max_parallel)
 
-# M-8 (T-818): a package result .md file must contain a "Check:" block with the command run
-# and its last lines. Without it, the package cannot be marked Done.
-def _has_check_output_block(path):
-    """Return True if path/.result.md contains a Check: block with command and last lines."""
-    try:
-        with open(path, encoding="utf-8", errors="replace") as f:
-            content = f.read()
-        # Look for a Check: block (e.g., "Command: ..." followed by last lines of output)
-        has_check = False
-        for line in content.splitlines():
-            if line.strip().startswith("Check:") or line.strip().startswith("Command:"):
-                has_check = True
-                break
-        # Also verify there's content after the command (last lines)
-        if has_check:
-            # Check that there's at least one line after a "Command:" marker
-            lines = content.splitlines()
-            for i, line in enumerate(lines):
-                if line.strip().startswith("Command:") or line.strip().startswith("Check:"):
-                    # Look ahead for last lines content
-                    for j in range(i + 1, min(i + 10, len(lines))):
-                        if lines[j].strip():
-                            return True
-        return False
-    except OSError:
-        return False
 SOLO_FILE = "OPENCODE-SOLO"
 SOLO_IDLE_SECONDS = 600
 _BLOCK_RANK = {"parallel limit": 0, "needs_owner": 1, "after: not done": 2,
@@ -223,6 +197,46 @@ def release_lessons(project):
         return []
 
 
+# --- T-818: serial by habit ---
+_EVERYWHERE = {"task_status.py", "relay_plan.py", "changelog.md", "roadmap.md", "status.md"}   # named by most packages
+
+
+def _files_named(text):
+    found = re.findall(r"[A-Za-z0-9_./\\-]+\.(?:py|ps1|cmd|md|json|html|js|yml|yaml|txt)\b", text)
+    return {os.path.basename(x.replace("\\", "/")).lower() for x in found} - _EVERYWHERE
+
+
+def serial_by_habit(relay, names):
+    """A warning (never a block) for an inbox package whose `after:` points at a waiting package with no visible reason:
+    both name files, none in common, the text never mentions the other package or its task, and there is no `why_after:`."""
+    open_pkgs = {}
+    for d in ("running", "inbox"):
+        folder = os.path.join(relay, d)
+        for n in (os.listdir(folder) if os.path.isdir(folder) else []):
+            if n.endswith(".md") and num(n):
+                open_pkgs["%03d" % num(n)] = os.path.join(folder, n)
+    out = []
+    for n in names:
+        path = os.path.join(relay, "inbox", n)
+        h = header(path)
+        for dep in re.findall(r"\d{3,}", h.get("after", "")):
+            if dep not in open_pkgs:
+                continue
+            try:
+                with open(path, encoding="utf-8", errors="replace") as f:
+                    mine = re.sub(r"(?mi)^after:.*$", "", f.read())
+                with open(open_pkgs[dep], encoding="utf-8", errors="replace") as f:
+                    theirs = f.read()
+            except OSError:
+                continue
+            tid = re.search(r"\d+-t-(\d+)", os.path.basename(open_pkgs[dep]), re.I)
+            refs = r"pkg-%s\b" % dep + (r"|T-%s\b" % tid.group(1) if tid else "")
+            a, b = _files_named(mine), _files_named(theirs)
+            if a and b and not a & b and not re.search(refs + r"|(?m:^why_after:)", mine, re.I):
+                out.append("%s: after %s looks serial by habit (no file or reference in common); drop it or add why_after:" % (n, dep))
+    return out
+
+
 # --- plan() ---
 # The plan of ONE worker. Commands of another worker are not listed (only counted in `other_workers`).
 def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
@@ -253,7 +267,7 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
         matching = [f for f in os.listdir(outbox) if f.endswith(".result.md") and num(f) == n]
         if matching:
             result_path = os.path.join(outbox, matching[0])
-            result_checks[n] = _has_check_output_block(result_path)
+            result_checks[n] = bool(relay_lease) and relay_lease.has_check_block(result_path)   # one rule for every closer
         else:
             result_checks[n] = False
     # close: packages whose result passes the check output block validation
@@ -271,7 +285,8 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
            "worker": worker, "other_workers": {}, "solo": solo, "opencode_down": worker == "cod" and worker_down(relay),
            "solo_marker": marker, "solo_idle_s": cod_idle, "lane": lane, "lanes": lanes,
            "release_lessons": release_lessons(project),
-           "blocked_by": {n: "already has a result" for n in close}}
+           "blocked_by": {n: "already has a result" for n in close},
+           "warnings": serial_by_habit(relay, [n for n in ls("inbox") if _plan_worker(header(os.path.join(relay, "inbox", n))) == worker])}
     blocked_by = out["blocked_by"]
 
     def mark(name, kind):

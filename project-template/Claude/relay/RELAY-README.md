@@ -131,4 +131,19 @@ Free-mode workers forget what they did and stop halfway; a result in `outbox/` w
 - (B) Steps in this order, each ticked in the night log: commit, result file in `relay/outbox`, move the package file to `relay/done`, roadmap row Done. The package is NOT finished until its file is in `relay/done`.
 - (C) Before stopping, or when the context gets long, write `STOPPED AT <step>` in the night log.
 - (D) At the start of a session read the last 20 night-log lines and `relay/running` first, and finish what is there before anything new.
-Safety net (watchdog and `relay_lease._requeue`): a package in `running/` with a result (`NNN-*.result.md` or `NNN-results.md`) AND a git commit naming it (`T-NNN` or `pkg-NNN`) is closed (moved to `done/`, lease removed, one night-log line) and never restarted. With the result only, one night-log line `result exists, not closed` is written and no worker is started for it until a human or Cod interactive looks. With no result it is restarted as before.
+## Result template, done and blocked
+
+A result without a `Check:` block is not accepted: the package is not closed (watchdog, reconcile and `relay_claim.py finish PKG done` all refuse).
+
+```
+# pkg-NNN T-NNN title - DONE | BLOCKED
+- what changed, how it was verified, what was not verified
+Check: <the command you ran, for example python tests/run_all.py>
+<its last lines, pasted as printed>
+```
+
+- **Done** means the checks passed and their output is in the result. Nothing less is Done.
+- **Blocked** means stop and say what blocks: the file and line, the command, what it printed, what is needed.
+- `after:` is for a real dependency. When the files do not show it, add `why_after:`; otherwise the plan warns `serial by habit`.
+
+Safety net (watchdog and `relay_lease._requeue`): a package in `running/` with a result (`NNN-*.result.md` or `NNN-results.md`) AND a git commit naming it (`T-NNN` or `pkg-NNN`) is closed (moved to `done/`, lease removed, one night-log line) and never restarted. The result needs its `Check:` block. With the result only, one night-log line `result exists, not closed` is written and no worker is started for it until a human or Cod interactive looks. With no result it is restarted as before.

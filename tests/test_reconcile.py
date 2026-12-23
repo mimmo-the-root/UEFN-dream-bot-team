@@ -50,7 +50,7 @@ def make(commit="", result="", calls=3, attempt=1, age=3000, folder="running", s
              "cursor": {"calls": calls, "commit": "", "moved_at": NOW - age}}
     write(rl.lease_path(lab, name), json.dumps(lease))
     if result:
-        write(os.path.join(lab, "relay", "outbox", "910001-t-920001-x.result.md"), result)
+        write(os.path.join(lab, "relay", "outbox", "910001-t-920001-x.result.md"), result + "Check: python tests/x.py\n1/1 steps passed\n")
     return lab, name
 
 

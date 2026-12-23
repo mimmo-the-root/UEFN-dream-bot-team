@@ -37,7 +37,7 @@ def pkg(n, result=None):
     open(os.path.join(lab, "relay", "running", name), "w", newline="\n").write("id: pkg-%s\ndo: x\n" % n)
     open(os.path.join(lab, "relay", "lease", "%s.json" % n), "w").write('{"state": "running"}')
     if result:
-        open(os.path.join(lab, "relay", "outbox", result % n), "w").write("done\n")
+        open(os.path.join(lab, "relay", "outbox", result % n), "w").write("done\nCheck: python tests/x.py\n1/1 steps passed\n")
     return name
 
 
