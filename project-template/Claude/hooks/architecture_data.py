@@ -204,6 +204,159 @@ def progress_last(claude_dir, worker, now, window=600):
     return max(ts or [0])
 
 
+AGENT_NODES = {"coder": "coder", "coder-prep": "coder", "intent-gate": "reviewers", "intent-reviewer": "reviewers",
+               "compliance-reviewer": "reviewers", "planner-docs": "planner_docs"}
+AGENT_RUN_SECONDS = 1800   # a started sub-agent with no SubagentStop counts as running this long after its last row
+SILENT_SECONDS = 180       # a running package quiet this long is "waiting for the model"
+GUARDIAN_STALL_SECONDS = 900
+ACTOR_NAMES = {"cod": "Cod", "opencode": "OpenCode"}
+
+
+def running_agents(claude_dir, now):
+    """T-853: sub-agents started and not yet ended (SubagentStart / agent fields of a tool call, SubagentStop ends them)."""
+    live = {}
+    for r in _jsonl(os.path.join(claude_dir, "logs", "cod-activity.jsonl"), 1500):
+        name, t = r.get("agent"), r.get("ts")
+        if not name or not r.get("agent_id") or not isinstance(t, (int, float)):
+            continue
+        if r.get("event") == "SubagentStop":
+            live.pop(r["agent_id"], None)
+        else:
+            a = live.setdefault(r["agent_id"], {"id": r["agent_id"], "name": name, "pkg": "", "since": int(t), "t": 0})
+            a["t"], a["pkg"] = int(t), r.get("pkg") or a["pkg"]
+    return [a for a in live.values() if 0 <= now - a["t"] <= AGENT_RUN_SECONDS]
+
+
+def _relay_lib():
+    try:
+        import relay_lease
+        return relay_lease
+    except Exception:
+        return None
+
+
+def running_packages(claude_dir, now):
+    """T-853: one row per package in relay/running: actor, task, sub-agents, model and state (working / waiting / paused / blocked / stopped) with the reason."""
+    relay = os.path.join(claude_dir, "relay")
+    lib = _relay_lib()
+    rows = _jsonl(os.path.join(claude_dir, "logs", "cod-activity.jsonl"), 1500)
+    agents = running_agents(claude_dir, now)
+    models = {}
+    for r in _jsonl(os.path.join(claude_dir, "logs", "router-calls.jsonl"), 1500):
+        if r.get("pkg") and r.get("model"):
+            models[str(r["pkg"]).lower().replace("pkg-", "")] = str(r["model"])
+    runs = dict(re.findall(r"^--- [\d-]+ [\d:]+ (\S+) (\S+) ---\s*$", "\n".join(_tail_lines(os.path.join(claude_dir, "logs", "cod-run.log"), 3000)), re.M))
+    out = []
+    for path in sorted(glob.glob(os.path.join(relay, "running", "*.md"))):
+        base = os.path.splitext(os.path.basename(path))[0]
+        m = re.match(r"(\d{3}[a-z]?)-", base)
+        if not m:
+            continue
+        num = m.group(1)
+        head = _relay_header(path)
+        worker = "opencode" if head.get("worker") == "opencode" else "cod"
+        lease = {}
+        try:
+            lease = json.loads(_read(os.path.join(relay, "lease", num + ".json"), "{}") or "{}")
+        except ValueError:
+            pass
+        ids = (base, "pkg-" + num, num)
+        seen = [r["ts"] for r in rows if r.get("pkg") in ids and isinstance(r.get("ts"), (int, float))]
+        moved = (lease.get("cursor") or {}).get("moved_at")
+        try:
+            since = os.path.getmtime(path)
+        except OSError:
+            since = now
+        last = int(max(seen + [moved or 0, lease.get("claimed_at") or 0]) or since)
+        silent = max(0, int(now - last))
+        task = re.search(r"T-\d+", head.get("title", ""))
+        blocked = next(("%s %s" % (k, v) for k, v in (lease.get("rows") or {}).items() if str(v).startswith("Blocked")), "")
+        busy = lib.busy_runs(claude_dir, base)[0] if lib else 0
+        until = float(lease.get("lease_until") or 0)
+        if not lease:
+            state, why = "stopped", "no lease: nobody holds this package"
+        elif until and until < now:
+            state, why = "stopped", "lease ran out %d min ago" % ((now - until) // 60)
+        elif busy:
+            state, why = "paused", "provider paused (529): no free model could answer, %d run%s in a row" % (busy, "" if busy == 1 else "s")
+        elif blocked:
+            state, why = "blocked", blocked
+        elif silent >= SILENT_SECONDS:
+            state, why = "waiting", "waiting for the model (silent %d min)" % (silent // 60)
+        else:
+            state, why = "working", ""
+        out.append({"pkg": "pkg-" + num, "cmd": num, "base": base, "task": task.group(0) if task else "", "title": head.get("title", base),
+                    "worker": worker, "state": state, "why": why[:200], "last": last,
+                    "model": models.get(num) or head.get("model", "") or runs.get(base, ""),
+                    "agents": sorted({a["name"] for a in agents if a["pkg"] in ids})})
+    return out
+
+
+def package_line(p):
+    """The one line shown for a running package: actor, package, sub-agent, model, then why it waits or stopped."""
+    bits = [ACTOR_NAMES[p["worker"]], p["pkg"] + (" " + p["task"] if p["task"] else "")]
+    if p["agents"]:
+        bits.append("sub-agent " + ", ".join(p["agents"]))
+    bits.append("model " + (p["model"] or "not reported"))
+    bits.append(p["why"] or "working")
+    return " · ".join(bits)
+
+
+def guardian_state(claude_dir, now):
+    """(badge, alert, failed steps {name: result}, last beat) from logs/pipeline-guardian.json; all empty when the guardian never ran here."""
+    try:
+        g = json.loads(_read(os.path.join(claude_dir, "logs", "pipeline-guardian.json"), "") or "null")
+        ts = float(g["ts"])
+        interval = float(g.get("interval_min") or 5)
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return "", "", {}, 0
+    failed = {str(s.get("name")): str(s.get("result")) for s in g.get("steps") or []
+              if isinstance(s, dict) and not str(s.get("result", "")).startswith(("ok", "skipped"))}
+    age = now - ts
+    alert = ""
+    if age > max(GUARDIAN_STALL_SECONDS, interval * 180):
+        alert = "guardian stalled: no heartbeat for %d min" % (age // 60)
+    badge = "cycle %s · %s" % (g.get("cycle", "?"), g.get("status", "?"))
+    return badge, alert, failed, int(ts)
+
+
+def keeper_lines(claude_dir):
+    """Lines written by the relay keeper (relay_lease.py) in plan/PROBLEMS-FROM-COD.md: [(epoch, text)]."""
+    out = []
+    for ln in _tail_lines(os.path.join(claude_dir, "plan", "PROBLEMS-FROM-COD.md"), 300):
+        m = re.match(r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \| relay-keeper \| ([^|]+)", ln)
+        if m:
+            out.append((_epoch_local(m.group(1)) or 0, m.group(2).strip()))
+    return out
+
+
+def failures(claude_dir, now, packages):
+    """T-853: {node: reason} for what stopped or failed, so it shows on the actor instead of nowhere."""
+    out = {}
+
+    def add(node, text):
+        out[node] = (out[node] + " | " if node in out else "") + text
+    for p in packages:
+        if p["state"] in ("paused", "blocked", "stopped"):
+            add(p["worker"], "%s %s" % (p["pkg"], p["why"]))
+            if p["state"] == "paused":
+                add("free", "%s %s" % (p["pkg"], p["why"]))
+            if p["state"] == "stopped":
+                add("relay_keeper", "%s %s" % (p["pkg"], p["why"]))
+    badge, alert, failed, _ = guardian_state(claude_dir, now)
+    if alert:
+        add("guardian", alert)
+    for name, res in failed.items():
+        add("guardian", "%s failed: %s" % (name, res[:100]))
+        add({"orchestrate": "orchestrator", "watchdog": "watchdog", "pm_routine": "pm", "dc_auto": "directors_cut"}.get(name, "guardian"),
+            "%s failed: %s" % (name, res[:100]))
+    tail = _tail_lines(os.path.join(claude_dir, "logs", "orchestrator.log"), 1)
+    if tail and "roadmap locked" in tail[-1]:
+        add("orchestrator", "roadmap locked: nothing was done")
+        add("plan", "roadmap locked")
+    return out
+
+
 def events(claude_dir, now, since):
     ev = []
     t0 = now - since
@@ -259,7 +412,20 @@ def events(claude_dir, now, since):
     # Cod's own tool calls (cod_activity.py): every call starts at the Cod node; MCP calls go through the guard, the server and the toolset
     for r in _jsonl(os.path.join(logs, "cod-activity.jsonl"), 600):
         t, tool = r.get("ts"), str(r.get("tool") or "")
-        if not isinstance(t, (int, float)) or r.get("event") != "PostToolUse":
+        if not isinstance(t, (int, float)) or r.get("event") not in ("PostToolUse", "SubagentStart", "SubagentStop"):
+            continue
+        name, track = str(r.get("agent") or ""), "session"
+        num = re.match(r"(?:pkg-)?(\d{3}[a-z]?)(?:-|$)", str(r.get("pkg") or ""))
+        if num:
+            track = "cmd-" + num.group(1)
+        if name and (r.get("agent_id") or r.get("event") != "PostToolUse"):
+            what = {"SubagentStart": "starts", "SubagentStop": "ends"}.get(r.get("event"), "uses " + (tool or "a tool"))
+            for node in ("agents", AGENT_NODES.get(name)):
+                if node:
+                    add(t, node, track, "agent %s %s" % (name, what), executor="Cod")
+            if not tool.startswith("mcp__"):
+                continue
+        elif r.get("event") != "PostToolUse":
             continue
         add(t - 0.4, "cod", "session", "Cod: " + (tool or "tool"), "Claude Code session", "Cod")
         if tool.startswith("mcp__"):
@@ -268,6 +434,8 @@ def events(claude_dir, now, since):
             add(t - 0.1, "toolsets", "session", tool[5:60], "Claude Code session", "Cod")
         elif r.get("agent"):
             add(t - 0.1, "agents", "session", "agent " + r["agent"], "Claude Code session", "Cod")
+            if AGENT_NODES.get(r["agent"]):
+                add(t - 0.1, AGENT_NODES[r["agent"]], "session", "agent " + r["agent"], "Claude Code session", "Cod")
         elif r.get("skill"):
             add(t - 0.1, "skills", "session", "skill " + r["skill"], "Claude Code session", "Cod")
     # Claude Code session (hooks log)
@@ -323,7 +491,9 @@ def events(claude_dir, now, since):
         elif kind == "release":
             add(t, "release_notes", tr, "package %s released %s" % (pkg, str(r.get("sha") or "")[:12]), "", ex)
     # pipeline: orchestrator + guardian (collapse repeated lines)
-    for fn, node in (("orchestrator.log", "orchestrator"), ("pipeline-guardian.log", "orchestrator")):
+    for t, text in keeper_lines(claude_dir):
+        add(t, "relay_keeper", "pipeline", text, "Relay keeper", "Relay keeper")
+    for fn, node in (("orchestrator.log", "orchestrator"), ("pipeline-guardian.log", "guardian")):
         prev = None
         for ln in _tail_lines(os.path.join(logs, fn), 400):
             m = re.match(r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?)\s*\|?\s*(.*)", ln)
@@ -347,7 +517,7 @@ def _has_open_relay_task(claude_dir):
     # Count non-.gitkeep files as open tasks
     return len([f for f in running_files if f.endswith(".md") and not f.endswith(".gitkeep")]) > 0
 
-def tracks(ev, now, window=180, has_open_task=None):
+def tracks(ev, now, window=180, has_open_task=None, limit=12):
     by = {}
     for e in ev:
         by.setdefault(e["track"], []).append(e)
@@ -369,7 +539,7 @@ def tracks(ev, now, window=180, has_open_task=None):
                     "router_calls": sum(1 for e in es if e["node"] == "router"),
                     "last_activity": last})
     out.sort(key=lambda t: -t["last"])
-    return out[:12]
+    return out[:limit]
 
 
 def sla_benched(now):
@@ -445,8 +615,10 @@ def activity_now(claude_dir, now, window=300):
         if not isinstance(t, (int, float)) or not (0 <= now - t <= window):
             continue
         for fld, store in (("agent", ag), ("skill", sk)):
-            if r.get(fld):
+            if r.get(fld) and not (fld == "agent" and r.get("agent_id")):   # rows with an id: running_agents decides
                 store[r[fld]] = max(store.get(r[fld], 0), int(t))
+    for a in running_agents(claude_dir, now):
+        ag[a["name"]] = max(ag.get(a["name"], 0), a["t"])
     mk = lambda d: sorted(({"name": k, "t": v, "age": int(now - v)} for k, v in d.items()), key=lambda x: x["age"])
     return mk(ag), mk(sk)
 
@@ -670,7 +842,51 @@ def node_badges(claude_dir, reg, ev, now):
             res["opencode"]["active"] = True
         if now - prog < STALL_ALERT_SECONDS:
             res["opencode"]["alert"] = ""
+    _flow_actors(claude_dir, res, ag_live, now, window)
     return res
+
+
+def _flow_actors(claude_dir, res, ag_live, now, window):
+    """T-853: the actors the map did not have, the line of each running package on its worker, and the failures. Never marks a node active for a silent package."""
+    def node(k):
+        return res.setdefault(k, {"badge": "", "last": 0, "active": False})
+    for k in ("coder", "reviewers", "planner_docs"):
+        mine = sorted({a["name"] for a in ag_live if AGENT_NODES.get(a["name"]) == k})
+        node(k)["badge"] = ("running: " + ", ".join(mine)) if mine else ""
+    badge, _, _, beat = guardian_state(claude_dir, now)
+    g = node("guardian")
+    g["badge"], g["last"], g["active"] = badge or "never ran here", max(g["last"], beat), bool(beat) and now - beat < window
+    parked = len(glob.glob(os.path.join(claude_dir, "relay", "abandoned", "*.reason.md")))
+    node("relay_keeper")["badge"] = "%d parked" % parked
+    keeper = model_keeper_line(claude_dir, now)
+    node("model_keeper")["badge"] = keeper.replace("keeper: ", "")[:60]
+    pk = running_packages(claude_dir, now)
+    for w in ("cod", "opencode"):
+        mine = [p for p in pk if p["worker"] == w]
+        if mine:
+            node(w)["now"] = " | ".join(package_line(p) for p in mine)
+            node(w)["badge"] = " · ".join("%s %s" % (p["pkg"], p["state"]) for p in mine)
+    for k, text in failures(claude_dir, now, pk).items():
+        have = node(k).get("alert", "")
+        res[k]["alert"] = (have + " | " if have else "") + text
+
+
+def package_tracks(claude_dir, out, now):
+    """T-853: every running package has a track with its state line, even when its model has been silent for longer than the activity window."""
+    by = {t["id"]: t for t in out}
+    mine = []
+    for p in running_packages(claude_dir, now):
+        tid = "cmd-" + p["cmd"]
+        t = by.pop(tid, None)
+        if t is None:
+            e = {"t": p["last"], "node": p["worker"], "track": tid, "text": "running", "title": p["title"], "executor": ACTOR_NAMES[p["worker"]]}
+            t = {"id": tid, "title": p["title"], "executor": e["executor"], "first": e["t"], "last": e["t"], "path": [p["worker"]],
+                 "events": [e], "router_calls": 0, "last_activity": e["t"], "state": "recent"}
+        if p["state"] != "working":
+            t["state"] = p["state"]
+        t["note"] = package_line(p)
+        mine.append(t)
+    return mine + [t for t in out if t["id"] in by][:max(0, 12 - len(mine))]
 
 
 def _console_state(claude_dir, fn, summary_only=False):
@@ -690,7 +906,7 @@ def payload(claude_dir, since=21600, now=None, map_path=None):
     window = _get_agent_inuse_window(claude_dir)
     has_open_task = _has_open_relay_task(claude_dir)
     return {"map": load_map(map_path), "now": now, "window": since, "registry": reg,
-            "tracks": tracks(ev, now, window=window, has_open_task=has_open_task),
+            "tracks": package_tracks(claude_dir, tracks(ev, now, window=window, has_open_task=has_open_task, limit=None), now),
             "agents_inuse": agents_inuse(ev, now, _get_agent_use_window(claude_dir), has_open_task), "nodes": node_badges(claude_dir, reg, ev, now),
             "baseline": _console_state(claude_dir, "baseline_version"), "progress": _console_state(claude_dir, "task_progress", summary_only=True)}
 

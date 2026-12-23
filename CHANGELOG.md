@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.124.136 — the Flow page always shows what the pipeline is doing
+
+- [feature] **Flow page shows who is working and why it waits.** Each running package shows actor, task, sub-agent, model and its state; sub-agents appear when they start. (T-853)
+- [fix] **Failures are visible on the actor.** Busy free models (529), a blocked or stopped package, a failed or stalled pipeline guardian and a locked roadmap show with their reason. (T-853)
+- [other] **Missing actors added to the map:** pipeline guardian, relay keeper, model keeper, coder, reviewers and planner-docs. (T-853)
+
 ## v1.124.135 — Simplified Chinese translation of the console, the manual and the kit texts
 
 - [feature] **Simplified Chinese (zh-Hans) is available.** The console catalogs, the README, the quick start and all 25 manual chapters are translated into Simplified Chinese (`i18n/zh-Hans/`, machine translated, corrections welcome), and zh-Hans is added to the console language list. (T-772)

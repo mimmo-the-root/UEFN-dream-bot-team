@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.135
-updated: kit-1.124.135
+created: kit-1.124.136
+updated: kit-1.124.136
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
@@ -100,6 +100,8 @@ The pipeline as a U-shaped board: every station a task passes through, in order.
 Some steps (task intake, read context, skill match, pre-check, MCP place, sealed) are not agents and write no events. They show "done" only when a later station is working, and they carry no numbers. A figure the kit cannot read is shown as a dash, never invented.
 
 **Why it is there.** To see where a task is, what it costs and why it waits. If the tokens pile up at one station, that is where the cost is. A reject at a gate explains why a task goes back to the coder. The "asked you" ring counts how often the team had to stop and wait for you, which is the number to bring down.
+
+**What is running now.** Every package a worker holds has its own line: who has it, the task, the sub-agent (from the moment it starts), the model, and whether it is working, waiting for the model, paused because the free models are busy, blocked or stopped, with the reason. A red triangle on a box shows what failed there: a stalled pipeline guardian, a failed step, a locked roadmap or a lease that ran out. A worker that is only waiting does not light up the map.
 
 ## Skills
 
@@ -225,4 +227,4 @@ The kit touches only UEFN projects and only its own console. A folder with the s
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.135. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.136. Rebuilt on every kit release: do not edit this page, edit the manual.

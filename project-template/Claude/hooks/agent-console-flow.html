@@ -295,6 +295,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
 .a-det{max-height:300px;overflow:auto;font-size:11px;line-height:1.45}.a-det .row{display:flex;gap:8px;margin-bottom:5px}.a-det .n{flex:none;width:20px;height:20px;border-radius:10px;background:#ffc857;color:#0d0b1f;font-weight:700;text-align:center;line-height:20px;font-size:10.5px}.a-det .t{color:var(--dim);font-variant-numeric:tabular-nums}
 .a-det .mono{font-family:var(--mono);font-size:10.5px}
 .a-empty{color:var(--dim);font-size:11px;padding:4px 0}
+.a-tr .a-note{display:block;white-space:normal}.a-tr .st.waiting,.a-tr .st.paused{color:var(--amber)}.a-tr .st.blocked,.a-tr .st.stopped{color:#ff4d5e}
 .a-ctl{margin-left:auto;display:inline-flex;gap:4px}.a-ctl button{font:inherit;font-size:10px;text-transform:none;letter-spacing:0;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 9px;cursor:pointer}.a-ctl button.on{color:var(--text);border-color:var(--blue)}.a-ctl .live{color:#4be3a0}.a-ctl .live.off{color:var(--amber)}
 .a-tl{margin-top:12px}.a-tlbox{position:relative;min-height:60px;user-select:none}
 .a-tlrow{position:absolute;left:0;right:0;height:26px}.a-tlrow .lb{position:absolute;left:0;top:4px;width:200px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -362,7 +363,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
 </div>
 </div>
 
-<script>document.getElementById('flowKitVersion').textContent = 'v1.124.135';</script>
+<script>document.getElementById('flowKitVersion').textContent = 'v1.124.136';</script>
 <script id="arch-js">
 (function(){
 "use strict";
@@ -405,7 +406,8 @@ function viewTracks(){
     var es=tr.events.filter(function(e){return e.t<=T;});if(!es.length)return;
     var path=[];es.forEach(function(e){if(!path.length||path[path.length-1]!==e.node)path.push(e.node);});
     var last=es[es.length-1].t,age=T-last;
-    out.push({id:tr.id,title:tr.title,executor:tr.executor,first:es[0].t,last:last,events:es,path:path.slice(-14),age:age,state:age<180?"active":(age<1800?"recent":"closed")});
+    var live=cursor==null&&tr.note,held=live&&/^(waiting|paused|blocked|stopped)$/.test(tr.state);   // T-853: the server knows why a running package is quiet
+    out.push({id:tr.id,title:tr.title,executor:tr.executor,first:es[0].t,last:last,events:es,path:path.slice(-14),age:age,note:live?tr.note:"",state:held?tr.state:(age<180?"active":(age<1800?"recent":"closed"))});
   });
   out.sort(function(a,b){return a.first-b.first;});return out;
 }
@@ -502,7 +504,8 @@ function render(){
     if(!txt&&ns.last[n.id])txt=ago(nowT()-ns.last[n.id])+" ago";
     bd.textContent=txt;bd.style.display=txt?"":"none";
     var sp=el.querySelector("span"),lv=(n.id==="free"||n.id==="opencode")?(b.live||[]):[];
-    if(sp&&n.id==="watchdog"){var wd=(b.decisions||[]);sp.textContent=wd.length?wd.map(function(v){return v.worker+": "+v.decision;}).join(" | "):n.sub;sp.style.whiteSpace=wd.length?"normal":"";}
+    if(sp&&b.now){sp.textContent=b.now;sp.style.whiteSpace="normal";}
+    else if(sp&&n.id==="watchdog"){var wd=(b.decisions||[]);sp.textContent=wd.length?wd.map(function(v){return v.worker+": "+v.decision;}).join(" | "):n.sub;sp.style.whiteSpace=wd.length?"normal":"";}
     else if(sp&&(n.id==="agents"||n.id==="skills")){var nl=(b.live||[]).map(function(x){return x.name;});sp.textContent=nl.length?"now: "+nl.slice(0,3).join(", ")+(nl.length>3?" +"+(nl.length-3):""):n.sub;sp.style.whiteSpace=nl.length?"normal":"";}
     else if(sp){var kt=(n.id==="free"&&b.keeper)?b.keeper:"",lm=lv.length?lv.map(function(v){return v.provider+" · "+String(v.model).split("/").pop();}).join("  |  "):"";sp.textContent=[lm,kt].filter(Boolean).join("  |  ")||n.sub;sp.style.whiteSpace=(lv.length||kt)?"normal":"";}
     var al=el.querySelector(".alert"),at=b.alert||"";
@@ -520,8 +523,8 @@ function renderTracks(tracks){
   var h="",T=nowT(),act=tracks.filter(function(t){return t.state==="active";}).length;
   $("aTrN").textContent=act+" active of "+tracks.length;
   tracks.slice().sort(function(a,b){return b.last-a.last;}).forEach(function(t){
-    var st=t.state==="active"?"in progress":(t.state==="recent"?"recente":"closed"),rc=t.router_calls||0;
-    h+='<div class="a-tr'+(sel&&sel.type==="track"&&sel.id===t.id?" sel":"")+'" data-t="'+esc(t.id)+'"><i class="dot" style="background:'+col(t.id)+'"></i><div><b>'+esc(t.title)+'</b><span>'+esc(t.executor||"")+' · '+esc(t.id)+' · '+ago(T-t.last)+' ago'+(rc?' · '+rc+' router call'+(rc>1?'s':''):'')+'</span></div><div class="st '+t.state+'">'+st+'</div></div>';
+    var st={active:"in progress",recent:"recent",closed:"closed"}[t.state]||t.state,rc=t.router_calls||0;
+    h+='<div class="a-tr'+(sel&&sel.type==="track"&&sel.id===t.id?" sel":"")+'" data-t="'+esc(t.id)+'"><i class="dot" style="background:'+col(t.id)+'"></i><div><b>'+esc(t.title)+'</b><span>'+esc(t.executor||"")+' · '+esc(t.id)+' · '+ago(T-t.last)+' ago'+(rc?' · '+rc+' router call'+(rc>1?'s':''):'')+'</span>'+(t.note?'<span class="a-note">'+esc(t.note)+'</span>':'')+'</div><div class="st '+t.state+'">'+st+'</div></div>';
   });
   $("aTracks").innerHTML=h||'<div class="a-empty">No activity in the last '+Math.round(win/60)+' minutes.</div>';
   Array.prototype.forEach.call($("aTracks").querySelectorAll(".a-tr"),function(e){e.addEventListener("click",function(){pick("track",e.getAttribute("data-t"));});});

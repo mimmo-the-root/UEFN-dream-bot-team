@@ -249,6 +249,17 @@
         ]
       }
     ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/Claude/hooks/cod_activity.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "SubagentStop": [
       {
         "_comment": "Feeds the optional real-time Agent Console — logs the moment a subagent ACTUALLY finishes. Deliberately not a PostToolUse hook on the dispatch tool: for a subagent dispatched to run in the background, PostToolUse fires the instant the dispatch returns, not when the work is actually done (confirmed via a real test where the console showed 'finished' seconds after 'started' while the agent was still working) — SubagentStop is the hook Claude Code fires on real completion either way. Safe to remove if you don't use the console.",

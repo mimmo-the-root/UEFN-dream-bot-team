@@ -8,7 +8,8 @@ else the newest file in relay/running, else "").
 The file is capped at 2000 lines (the newest are kept).
 
 Claude Code events (checked against https://code.claude.com/docs/en/hooks, 33 events listed):
-  Wire these (all exist): PostToolUse, PostToolUseFailure, Stop, SubagentStop, Notification, PermissionDenied.
+  Wire these (all exist): PostToolUse, PostToolUseFailure, Stop, SubagentStart, SubagentStop, Notification, PermissionDenied.
+  T-853: a row made inside a sub-agent carries agent / agent_id (payload agent_type / agent_id), so it shows up when it starts.
   Events that do NOT exist and must not be wired: none of the six requested ones is missing.
   (PermissionRequest and StopFailure exist too but are not used here.)
 
@@ -139,6 +140,9 @@ def build_row(p, lab, now=None):
     ti = p.get("tool_input") if isinstance(p.get("tool_input"), dict) else {}
     if ev == "PostToolUse" and tool in ("Task", "Agent") and ti.get("subagent_type"):
         row["agent"] = str(ti["subagent_type"])[:60]
+    if p.get("agent_type"):   # T-853: SubagentStart, SubagentStop and every tool call made inside a sub-agent
+        row["agent"] = str(p["agent_type"])[:60]
+        row["agent_id"] = str(p.get("agent_id") or "")[:60]
     if ev == "PostToolUse" and tool == "Skill" and ti.get("skill"):
         row["skill"] = str(ti["skill"])[:80]
     return row

@@ -102,6 +102,8 @@ Some steps (task intake, read context, skill match, pre-check, MCP place, sealed
 
 ![The Flow page (demo data)](shot-flow.png)
 
+**What is running now.** Every package a worker holds has its own line: who has it, the task, the sub-agent (from the moment it starts), the model, and whether it is working, waiting for the model, paused because the free models are busy, blocked or stopped, with the reason. A red triangle on a box shows what failed there: a stalled pipeline guardian, a failed step, a locked roadmap or a lease that ran out. A worker that is only waiting does not light up the map.
+
 ## Skills
 
 What the kit has learned, and what waits for you. At the top, four cards (what waits for you, lessons, recipes, the projects the kit learns from), each with a ring, and a **LEARN** block with one button: *Learn from this map* or *Learn from this product*. Under them, the tabs:

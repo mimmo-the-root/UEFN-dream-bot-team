@@ -27,7 +27,7 @@
    "label": "MCP, UEFN and kit"
   }
  ],
- "rows": 6,
+ "rows": 7,
  "nodes": [
   {
    "id": "owner",
@@ -325,7 +325,13 @@
     "col": 5,
     "row": 5,
     "source": "watchdog"
-   }
+   },
+  {"id": "guardian", "label": "Pipeline guardian", "sub": "orchestrate · watchdog · PM", "kind": "ctrl", "col": 0, "row": 4, "source": null},
+  {"id": "relay_keeper", "label": "Relay keeper", "sub": "leases · requeue · parked", "kind": "ctrl", "col": 0, "row": 5, "source": null},
+  {"id": "model_keeper", "label": "Model keeper", "sub": "probes the free models", "kind": "router", "col": 4, "row": 5, "source": null},
+  {"id": "coder", "label": "coder", "sub": "writes the code", "kind": "agent", "col": 0, "row": 6, "source": null},
+  {"id": "reviewers", "label": "Reviewers", "sub": "intent · compliance", "kind": "agent", "col": 1, "row": 6, "source": null},
+  {"id": "planner_docs", "label": "planner-docs", "sub": "roadmap · status", "kind": "agent", "col": 2, "row": 6, "source": null}
   ],
 
  "flows": [
@@ -420,9 +426,11 @@
    "title": "Orchestrator cycle",
    "sub": "Orchestrator → relay → worker → gate",
    "steps": [
+    "guardian",
     "orchestrator",
     "pm",
     "relay",
+    "relay_keeper",
     "cod",
     "opencode",
     "gate"
