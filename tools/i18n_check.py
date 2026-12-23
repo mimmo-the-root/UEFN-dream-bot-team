@@ -5,13 +5,13 @@
   python tools/i18n_check.py --all [i18n-folder]       every file in i18n/<code>/ (source: i18n/en/<rel>, else <repo>/<rel>)
 
 Errors (exit 1): different placeholders, code blocks, links, heading count; JSON keys missing or extra; keep-as-is terms missing.
-Warnings: length over 1.6 times the source (2.2 for ja, zh-Hans); missing header. With no language folder present --all passes."""
+Warnings: length over 1.6 times the source (2.2 for ja, zh-Hans, ko); missing header. With no language folder present --all passes."""
 import json, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 GLOSSARY = os.path.join(ROOT, "i18n", "glossary.json")
-LANGS = ("it", "es-419", "pt-BR", "fr", "de", "ja", "ru", "zh-Hans")
-WIDE = ("ja", "zh-Hans")
+LANGS = ("it", "es-419", "pt-BR", "fr", "de", "ja", "ru", "zh-Hans", "ko")
+WIDE = ("ja", "zh-Hans", "ko")
 PH = re.compile(r"\{\{?[A-Za-z0-9_.]*\}?\}|%[sdif]|%\([A-Za-z_]+\)[sdif]|<[A-Z][A-Z0-9_]+>")
 HEADER = re.compile(r"<!--\s*i18n:[^>]*lang=\S+[^>]*-->")
 LANGBLOCK = re.compile(r"<!-- langs -->.*?<!-- /langs -->\n*", re.S)   # T-773: the language line differs per file (relative links), never compared

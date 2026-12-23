@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """T-783: the translation probe of the model keeper. One call asks for four fixed short English lines in one language; each line
 carries a {name} placeholder, a `code span`, a keep-as-is term from i18n/glossary.json and a negation. Automatic checks only
-(no second model judges): placeholder kept, code span kept, keep term kept, right script (ja, ru, zh), no English left, negation
+(no second model judges): placeholder kept, code span kept, keep term kept, right script (ja, ru, zh, ko), no English left, negation
 present, sensible length. lang_score = lines that pass every check, 0 to 4. <think> blocks are stripped before scoring."""
 import json
 import os
 import re
 
-LANGS = ("it", "es-419", "pt-BR", "fr", "de", "ja", "ru", "zh-Hans")
+LANGS = ("it", "es-419", "pt-BR", "fr", "de", "ja", "ru", "zh-Hans", "ko")
 LANG_NAMES = {"it": "Italian", "es-419": "Latin American Spanish", "pt-BR": "Brazilian Portuguese", "fr": "French", "de": "German",
-              "ja": "Japanese", "ru": "Russian", "zh-Hans": "Simplified Chinese"}
+              "ja": "Japanese", "ru": "Russian", "zh-Hans": "Simplified Chinese", "ko": "Korean"}
 # (source line, code span, keep term). The keep terms are all in i18n/glossary.json "keep" (test_model_kinds checks that).
 TEXTS = (
     ("{name}, do not close UEFN before you run `verse_check.py`.", "`verse_check.py`", "UEFN"),
@@ -22,9 +22,9 @@ ENGLISH_WORDS = frozenset("the do not before you never your use to see until can
 NEGATION = {
     "it": r"\b(non|mai|nessun\w*|senza)\b", "es-419": r"\b(no|nunca|ning\w+|sin)\b", "pt-BR": r"\b(não|nunca|nenhum\w*|sem)\b",
     "fr": r"\b(ne|n'|pas|jamais|aucun\w*|sans)\b|n'", "de": r"\b(nicht|kein\w*|nie|ohne)\b",
-    "ja": "ない|ません|せん|できず|ず|なけれ|無し|なし", "ru": r"\b(не|нет|ни|нельзя|без)\b", "zh-Hans": "不|没|无|别|未|非",
+    "ja": "ない|ません|せん|できず|ず|なけれ|無し|なし", "ru": r"\b(не|нет|ни|нельзя|без)\b", "zh-Hans": "不|没|无|别|未|非", "ko": "않|못|없|아니|마세요|마십시오|말아|안 |금지",
 }
-SCRIPT = {"ja": r"[\u3040-\u30ff\u4e00-\u9fff]", "ru": r"[\u0400-\u04ff]", "zh-Hans": r"[\u4e00-\u9fff]"}
+SCRIPT = {"ja": r"[\u3040-\u30ff\u4e00-\u9fff]", "ru": r"[\u0400-\u04ff]", "zh-Hans": r"[\u4e00-\u9fff]", "ko": r"[\uac00-\ud7a3]"}
 
 
 def build_prompt(lang):
@@ -66,7 +66,7 @@ def line_ok(lang, index, out):
         return False
     if not re.search(NEGATION[lang], out, flags=re.I):
         return False
-    low = 0.15 if lang in ("ja", "zh-Hans") else 0.5
+    low = 0.15 if lang in ("ja", "zh-Hans", "ko") else 0.5
     return low <= len(out) / float(len(src)) <= 3.0
 
 

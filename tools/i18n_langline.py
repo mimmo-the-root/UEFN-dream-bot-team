@@ -15,7 +15,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 I18N = os.path.join(ROOT, "i18n")
 # order and names as the owner asked: each in its own script
 LANGS = [("en", "English"), ("it", "Italiano"), ("es-419", "Español"), ("pt-BR", "Português (BR)"),
-         ("fr", "Français"), ("de", "Deutsch"), ("ja", "日本語"), ("ru", "Русский"), ("zh-Hans", "简体中文")]
+         ("fr", "Français"), ("de", "Deutsch"), ("ja", "日本語"), ("ru", "Русский"), ("zh-Hans", "简体中文"), ("ko", "한국어")]
 BLOCK = re.compile(r"<!-- langs -->.*?<!-- /langs -->\n*", re.S)
 
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.144 — Korean translation
+
+- [feature] **The kit now speaks Korean.** The console texts, the README, the quick start and the manual are in `i18n/ko/`, you can choose `ko` as the console language, and the language line links to it (machine translated, corrections welcome). (T-874)
+
 ## v1.124.143 — Four security scan alerts fixed
 
 - [fix] **Four security scan (CodeQL) alerts are fixed.** The stop hook uses SHA-256 for its file names, and the Review page escapes every text it puts on screen. (T-873)

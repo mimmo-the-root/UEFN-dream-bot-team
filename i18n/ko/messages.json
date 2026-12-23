@@ -1,0 +1,12 @@
+{
+  "_i18n": {
+    "lang": "ko",
+    "source": "i18n/en/messages.json",
+    "reviewed": "no",
+    "source_version": "1.124.144",
+    "note": "machine translated, corrections welcome",
+    "srcsha": "abea3536751f"
+  },
+  "parse_nofit.usage": "사용법: python tools/parse_nofit.py <result-file>",
+  "parse_nofit.cannot_read": "실패: {path}을(를) 읽을 수 없습니다: {error}"
+}

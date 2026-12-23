@@ -22,7 +22,7 @@ LOG_REL = os.path.join("Claude", "logs", "config-changes.log")
 RISKY_KEYS = ("permissions", "safety_check")
 LEVELS = ("off", "errors", "full")
 TIERS = ("T0", "T1", "T2", "T3")
-LANGUAGES = ("it", "en", "es-419", "pt-BR", "fr", "de", "ja", "ru", "zh-Hans")
+LANGUAGES = ("it", "en", "es-419", "pt-BR", "fr", "de", "ja", "ru", "zh-Hans", "ko")
 PALETTES = ("dark", "light", "contrast")
 LEARN_MODES = ("every-change", "gated")
 ROUTER_MODES = ("auto", "plan", "free", "safe", "paid")
@@ -69,7 +69,7 @@ _DEFAULTS = {
         "lab_permission_block": True,
     },
     "console": {
-        "description": "Agent Console look. language = it | en | es-419 | pt-BR | fr | de | ja | ru | zh-Hans. palette = dark | light | contrast. page_size = rows per page in console lists (5-200). Invalid values fall back to the default with a note.",
+        "description": "Agent Console look. language = it | en | es-419 | pt-BR | fr | de | ja | ru | zh-Hans | ko. palette = dark | light | contrast. page_size = rows per page in console lists (5-200). Invalid values fall back to the default with a note.",
         "language": "en",
         "palette": "dark",
         "page_size": 20,
@@ -211,7 +211,7 @@ def _bad_keys(data):
     c = data.get("console")
     if isinstance(c, dict):
         if "language" in c and c["language"] not in LANGUAGES:
-            bad["console.language"] = "console.language must be one of \"it\", \"en\", \"es-419\", \"pt-BR\", \"fr\", \"de\", \"ja\", \"ru\" or \"zh-Hans\""
+            bad["console.language"] = "console.language must be one of \"it\", \"en\", \"es-419\", \"pt-BR\", \"fr\", \"de\", \"ja\", \"ru\", \"zh-Hans\" or \"ko\""
         if "palette" in c and c["palette"] not in PALETTES:
             bad["console.palette"] = "console.palette must be one of: " + ", ".join(PALETTES)
         ps = c.get("page_size")
