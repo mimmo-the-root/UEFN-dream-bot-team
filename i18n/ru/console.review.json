@@ -1,0 +1,25 @@
+{
+  "_i18n": {
+    "lang": "ru",
+    "source": "project-template/Claude/hooks/console-review.html",
+    "reviewed": "no"
+  },
+  "console.review.title": "DREAM BOT TEAM AGENT CONSOLE FOR UEFN - Проверка",
+  "console.review.nav.console": "Консоль",
+  "console.review.nav.docs": "Документы",
+  "console.review.nav.news": "Что нового",
+  "console.review.heading": "ПРОВЕРКА",
+  "console.review.note": "Готовые пакеты, сгруппированные по типу. Одно нажатие одобряет или отклоняет (для отклонения нужна причина). Вы одобряете только слияние и публикацию.",
+  "console.review.loading": "Загрузка...",
+  "console.review.hero.reviewed": "Проверено",
+  "console.review.hero.seconds": "секунд на проверку",
+  "console.review.hero.reject_reason": "Отклонения с причиной",
+  "console.review.load_error": "Не удалось прочитать очередь проверки.",
+  "console.review.reviewed_as": "Проверено: ",
+  "console.review.approve": "Одобрить",
+  "console.review.reason_select": "причина...",
+  "console.review.edit_placeholder": "ваша правка (необязательно)",
+  "console.review.reject": "Отклонить",
+  "console.review.pick_reason": "Сначала выберите причину.",
+  "console.review.empty": "Нет готовых пакетов для проверки."
+}

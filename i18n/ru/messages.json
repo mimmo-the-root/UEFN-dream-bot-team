@@ -1,0 +1,9 @@
+{
+  "_i18n": {
+    "lang": "ru",
+    "source": "i18n/en/messages.json",
+    "reviewed": "no"
+  },
+  "parse_nofit.usage": "использование: python tools/parse_nofit.py <result-file>",
+  "parse_nofit.cannot_read": "FAIL не удаётся прочитать {path}: {error}"
+}
