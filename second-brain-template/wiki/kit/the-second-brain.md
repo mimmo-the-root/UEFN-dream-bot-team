@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.140
-updated: kit-1.124.140
+created: kit-1.124.141
+updated: kit-1.124.141
 sources: [docs/manual/the-second-brain.md]
 type: kit
 status: current
@@ -89,4 +89,4 @@ The checks prove that a page copies its source, not that the source is right. A 
 - [[install|Full installation]]
 
 ## Sources
-- The kit manual, chapter "The second brain" (docs/manual/the-second-brain.md), kit v1.124.140. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The second brain" (docs/manual/the-second-brain.md), kit v1.124.141. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.141 — Russian translation
+
+- [feature] **The kit now speaks Russian.** The console texts, the README, the quick start and the manual are in `i18n/ru/`, you can choose `ru` as the console language, and the language line links to it (machine translated, corrections welcome). (T-771)
+
 ## v1.124.140 — Portuguese (Brazil) translation
 
 - [feature] **The kit now speaks Brazilian Portuguese.** The console texts, the README, the quick start and the manual are in `i18n/pt-BR/`, you can choose `pt-BR` as the console language, and the language line links to it (machine translated, corrections welcome). (T-767)
