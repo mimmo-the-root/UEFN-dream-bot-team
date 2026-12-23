@@ -3,6 +3,7 @@
 ## v1.124.130 — Review rules and a learning draft
 
 - [feature] **The two reviewers follow the project's `REVIEW.md`, and repeated failures become a draft of proposals.** `tools/learn_from_runs.py` only reads the past results and changes no rule. (T-819)
+- [other] **A warning check lists console texts that are not ready for other languages.** `python tools/i18n_lint.py` names each text written in a console page without a translation marker; it warns and never stops anything. Only the review page is fully translated so far. (T-763)
 
 ## v1.124.129 — Review page text is ready for other languages
 

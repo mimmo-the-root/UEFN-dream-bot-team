@@ -32,6 +32,7 @@ The language is `console.language` in the settings (today `en` or `it`; the proj
 3. Headings of templates that tools read (GAME-SPEC, ROADMAP, BUGS, STATUS) stay in English; translate the text under them.
 4. Messages that tests or tools parse stay in English.
 5. Length: the checker warns over 1.6 times the English (2.2 for `ja`, `zh-Hans`); shorten, buttons break first.
+6. Visible text is English by default. Any other language comes from the catalogs in `i18n/<code>/`. `python tools/i18n_lint.py` warns (warning level, exit 0) about console text that is written in a page without a `data-i18n` marker.
 
 ## Tone
 - it: friendly, "tu". es-419: neutral Latin American, "tu". pt-BR: friendly, "voce". fr: "vous", clear and short. de: "du", direct. ja: polite (desu/masu). ru: "vy". zh-Hans: plain and polite.
