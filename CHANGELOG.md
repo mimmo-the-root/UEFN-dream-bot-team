@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.146 — Clearer session start and honest reports
+
+- [other] **One order at the start of a session.** The kit update check comes first, then the genre check. (T-869)
+- [other] **Reports say what is missing.** Every subagent and final report states what failed, what was assumed and what was not verified, even when that makes it longer than usual. (T-869)
+
 ## v1.124.145 — Fewer repeated instructions
 
 - [other] **Small tasks need fewer reviews.** One rule now says which review gates run by task size: small = compliance only, medium = intent and compliance, large = all three. (T-869)

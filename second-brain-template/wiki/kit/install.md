@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.145
-updated: kit-1.124.145
+created: kit-1.124.146
+updated: kit-1.124.146
 sources: [docs/manual/install.md]
 type: kit
 status: current
@@ -34,7 +34,7 @@ The default port is 8000. On Windows run `netstat -ano | findstr :8000`; on macO
 
 ### Upgrading from an older kit: delete the retired agents
 
-Copying `user-level-agents/` into `~/.claude/agents/` only adds or replaces files. An agent the kit has since renamed or retired stays on disk and can still be called by habit. In the console it shows up as an agent that is not in the roster. Before you copy a new version, compare the file list with what is in `~/.claude/agents/` and delete everything that is not one of the 35 agents listed in [[your-team|Your team]].
+Copying `user-level-agents/` into `~/.claude/agents/` only adds or replaces files. Leave out `mcp-build.md`, `mcp-level.md` and `mcp-material-vfx.md`: they are for the exploration lab only. An agent the kit has since renamed or retired stays on disk and can still be called by habit. In the console it shows up as an agent that is not in the roster. Before you copy a new version, compare the file list with what is in `~/.claude/agents/` and delete everything that is not one of the 35 agents listed in [[your-team|Your team]].
 
 ### Install Anthropic's Unreal Engine skills plugin
 
@@ -116,4 +116,4 @@ Claude Code reads both and layers the project's on top of yours.
 - [[troubleshooting|Troubleshooting]]
 
 ## Sources
-- The kit manual, chapter "Full installation" (docs/manual/install.md), kit v1.124.145. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Full installation" (docs/manual/install.md), kit v1.124.146. Rebuilt on every kit release: do not edit this page, edit the manual.

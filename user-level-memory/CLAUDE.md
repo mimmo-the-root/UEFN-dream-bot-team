@@ -10,7 +10,7 @@ Loaded every session. Each rule says what to do; full text is in `~/.claude/kit-
 5. **State machine** — new multi-phase logic is a state machine; propose one for old projects only when flags cause bugs. Full: `~/.claude/kit-rules/05-state-machine.md`.
 6. **Verse header** — every Verse file starts with file/summary/last-modified header; log changes with `verse_changes.py add`. Full: `~/.claude/kit-rules/06-verse-header.md`.
 7-8. **DemoDisplay and support devices** — one stand per Verse device, outside play, listing what it does and every device it uses; logic/support devices go on that stand; never move gameplay-position devices (they stay where players need them). Full: `~/.claude/kit-rules/07-demodisplay.md`.
-9. **Concise style** — results first, no preamble, diff not whole files, task ids; subagent reports max 15 lines. Full: `~/.claude/kit-rules/09-concise-style.md`.
+9. **Concise style** — results first, no preamble, diff not whole files, task ids; subagent reports max 15 lines, but every subagent and final report states what failed, what was assumed and what was not verified, even over that limit. Full: `~/.claude/kit-rules/09-concise-style.md`.
 10. **Compiles = done** — compile, read exact error, fix, recompile; 5 tries then BUGS.md and ask; save reusable lessons and MCP contracts. Full: `~/.claude/kit-rules/10-compile-and-learning.md`.
 11. **Second brain (optional)** — **Second brain path**: `<SECOND_BRAIN_PATH>` (placeholder means off); when set, read `wiki/hot.md`, `wiki/index.md`, the thematic index, then the page; query the vault before asking, never block; fix broken links/quotes; only `second-brain-librarian` writes `wiki/`; ingest via `vault_check.py`. Full: `~/.claude/kit-rules/11-second-brain.md`.
 12. **Brand collections** — brand-looking projects check the brand skill; unknown brands are a SPEC.md note, never an error. Full: `~/.claude/kit-rules/12-brand-collections.md`.
@@ -18,7 +18,7 @@ Loaded every session. Each rule says what to do; full text is in `~/.claude/kit-
 <!-- KIT:END base-rules -->
 
 <!-- KIT:BEGIN kit-self-update -->
-14. **Kit self-update** — first action in a project with `Claude/` next to `CLAUDE.md`: compare `Claude/KIT-VERSION` with `~/.claude/kit-template/Claude/KIT-VERSION`; if missing, older or no `kit-sync`, run `python ~/.claude/kit-template/Claude/hooks/kit_sync.py <project folder>` once, tell the owner, restart; keep `.uplugin` `"EnableVerseAssetReflection": true`. The kit acts only on UEFN projects: a `.uefnproject` file in the folder or its parent, or the explicit marker written by the kit installer. A foreign folder that merely has `Claude/hooks` and `CLAUDE.md` is left byte for byte alone. Full: `~/.claude/hooks/kit_sync.py`.
+14. **Kit self-update** — first action of a session in a project with `Claude/` next to `CLAUDE.md`, before the project's genre check: compare `Claude/KIT-VERSION` with `~/.claude/kit-template/Claude/KIT-VERSION`; if missing, older or no `kit-sync`, run `python ~/.claude/kit-template/Claude/hooks/kit_sync.py <project folder>` once, tell the owner, restart; keep `.uplugin` `"EnableVerseAssetReflection": true`. The kit acts only on UEFN projects: a `.uefnproject` file in the folder or its parent, or the explicit marker written by the kit installer. A foreign folder that merely has `Claude/hooks` and `CLAUDE.md` is left byte for byte alone. Full: `~/.claude/hooks/kit_sync.py`.
 <!-- KIT:END kit-self-update -->
 
 <!-- KIT:BEGIN no-delete -->

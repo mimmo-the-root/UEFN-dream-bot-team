@@ -8,8 +8,8 @@ The project CLAUDE.md is a short map. Each rule below is the complete text of th
   (S: compliance only; M: intent + compliance, intent-gate only if vague; L: all), then **planner-docs** marks Done. Reviewers,
   **qa-regression**, **release-gate** and **codebase-auditor** never write code. No agent touches files outside `Content/`
   (only exception: **growth-manager** for `Resources/` and `keyArt`). Who owns what, in full: `Claude/reference/rules/team-roles.md`.
-- **Genre check (automatic, every session, independent of `project-bootstrap`)**: as your very
-  first action in ANY session on this project — before the Agent Console check below, before
+- **Genre check (automatic, every session, independent of `project-bootstrap`)**: in ANY session on
+  this project, right after the kit self-update (global rule 14, which comes first) — before the Agent Console check below, before
   reading STATUS.md, regardless of whether `project-bootstrap` has ever run here — check whether
   `Claude/docs/.genre` exists and has a non-empty value. This is a one-line file-existence check,
   cheap enough to do every session; don't skip it just because the project already has a lot of

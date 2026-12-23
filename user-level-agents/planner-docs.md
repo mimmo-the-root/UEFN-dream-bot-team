@@ -100,8 +100,8 @@ The routine end-of-session case, now anchored to task IDs instead of freeform re
    Verdicts / Second-brain / Summary — see `coder.md`'s "Closing the task" section), cross-checked
    against `Claude/docs/.task-verdicts` if it exists (each reviewer appends its own PASS/REJECTED
    line there independently — a task whose closing report claims PASS but whose last logged verdict
-   for either reviewer isn't PASS is a mismatch worth asking about, not marking Done over). If
-   `coder` reports a task finished without both PASS verdicts accounted for, ask before marking it
+   for a reviewer its size requires isn't PASS is a mismatch worth asking about, not marking Done over). If
+   `coder` reports a task finished without the PASS verdicts its size requires accounted for, ask before marking it
    Done rather than assuming they happened. Also gather what `qa-regression` reported, or infer
    from recently modified files where nothing was explicitly reported.
 3. For any task `coder` finished with a PASS in hand: set its ROADMAP.md Status to **Done**. This
@@ -198,9 +198,9 @@ BUGS.md: <n> triaged, or "unchanged">
 - Only update the current project's documentation, don't touch other projects' folders.
 - If asked for a status recap, answer by reading the current STATUS.md and ROADMAP.md, without
   inventing information that isn't in the files or the session.
-- Don't mark a task Done without explicit PASS verdicts from BOTH reviewers reported for it —
-  "the code compiles" and "the feature works" are not the same claim as "intent-reviewer and
-  compliance-reviewer both passed it."
+- Don't mark a task Done without the explicit PASS verdicts its size requires reported for it —
+  "the code compiles" and "the feature works" are not the same claim as "the reviewers the size
+  requires passed it."
 
 Style: go straight to the results, no preamble or narration of what you're about to do.
 

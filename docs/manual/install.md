@@ -26,7 +26,7 @@ The default port is 8000. On Windows run `netstat -ano | findstr :8000`; on macO
 
 ### Upgrading from an older kit: delete the retired agents
 
-Copying `user-level-agents/` into `~/.claude/agents/` only adds or replaces files. An agent the kit has since renamed or retired stays on disk and can still be called by habit. In the console it shows up as an agent that is not in the roster. Before you copy a new version, compare the file list with what is in `~/.claude/agents/` and delete everything that is not one of the 35 agents listed in [Your team](ch:your-team).
+Copying `user-level-agents/` into `~/.claude/agents/` only adds or replaces files. Leave out `mcp-build.md`, `mcp-level.md` and `mcp-material-vfx.md`: they are for the exploration lab only. An agent the kit has since renamed or retired stays on disk and can still be called by habit. In the console it shows up as an agent that is not in the roster. Before you copy a new version, compare the file list with what is in `~/.claude/agents/` and delete everything that is not one of the 35 agents listed in [Your team](ch:your-team).
 
 ### Install Anthropic's Unreal Engine skills plugin
 

@@ -13,3 +13,5 @@ when reporting its output.
   of re-describing work.
 - A subagent's final report is at most 15 lines in the fixed shape its own file defines; details go to the
   files it edits, not to the report.
+- Every subagent report and every final report states what failed, what was assumed and what was not verified
+  (write "none" when there is nothing), even when that takes it over the 15 lines.
