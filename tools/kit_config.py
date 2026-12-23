@@ -22,7 +22,7 @@ LOG_REL = os.path.join("Claude", "logs", "config-changes.log")
 RISKY_KEYS = ("permissions", "safety_check")
 LEVELS = ("off", "errors", "full")
 TIERS = ("T0", "T1", "T2", "T3")
-LANGUAGES = ("it", "en", "es-419", "fr")
+LANGUAGES = ("it", "en", "es-419", "fr", "ja")
 PALETTES = ("dark", "light", "contrast")
 LEARN_MODES = ("every-change", "gated")
 ROUTER_MODES = ("auto", "plan", "free", "safe", "paid")
@@ -69,7 +69,7 @@ _DEFAULTS = {
         "lab_permission_block": True,
     },
     "console": {
-        "description": "Agent Console look. language = it | en | es-419. palette = dark | light | contrast. page_size = rows per page in console lists (5-200). Invalid values fall back to the default with a note.",
+        "description": "Agent Console look. language = it | en | es-419 | fr | ja. palette = dark | light | contrast. page_size = rows per page in console lists (5-200). Invalid values fall back to the default with a note.",
         "language": "en",
         "palette": "dark",
         "page_size": 20,

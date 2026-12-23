@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.134": {
+   "title": "Japanese translation of the console, the manual and the kit texts",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Notes to write"
+   ]
+  },
   "1.124.133": {
    "title": "Test runs clean up after themselves",
    "features": 0,

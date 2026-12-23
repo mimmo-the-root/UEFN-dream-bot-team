@@ -1,0 +1,37 @@
+# 日本語版（ja）の確認が必要な箇所
+
+<p><em>機械翻訳の確認メモ。ソース版 1.124.133。翻訳の修正は歓迎します。</em></p>
+
+## 実行したチェック
+
+- `python tools/i18n_check.py --all`: 145 ファイル、エラー 0 件。
+- 逆翻訳（別モデルによる英語への戻し訳と意味の比較）: **未実行**。
+- コンソールのレイアウト確認（3 つの幅、Playwright）: **未実行**。Playwright がこの環境にインストールされていないためです。
+- テスト: `tests.test_console_i18n`、`tests.test_i18n_lint`、`tests.test_kit_config`、`tests.test_kit_config_history`、`tests.test_console_language_palette_paging`、`tests.test_changelog_notes` はすべて成功。
+
+## 既定の判断（DEFAULT）
+
+- 用語集（`i18n/glossary.json`）の日本語欄はまだ空です。そのため、用語は次の既定で訳しました。Verse、UEFN、MCP、Claude Code、ツール名、スキル名、コマンド名、ファイル名は英語のまま。それ以外（Roadmap、Release、Pipeline など）は、意味が通る日本語にしました。
+- 丁寧語（です・ます）で統一しました。
+- 表（MCP ツール一覧）の「see mcp_map.py --find」は「mcp_map.py --find で確認」、「no recipe」は「レシピなし」と訳しました。ツール名は変えていません。
+- 各ファイルの先頭に、機械翻訳であることと英語の原文へのリンクを付けました。
+
+## キー、プライバシー、削除、支払いに関わる文
+
+確認を優先してください。意味がずれると、ユーザーの判断に影響します。
+
+- `docs/manual/free-models.md`（ja 版）: 無料プロバイダーの API キーの説明（「長いパスワード」の比喩）、有料プロバイダーの料金の説明（DeepSeek、ZenMux の従量課金）、モデルキーパーが有料モデルを呼ばないという約束。
+- `docs/manual/free-models.md`（ja 版）: 「Plan, then free (PAID)」で、プランのログインがプログラムを通ること、およびプランの利用規約に関する注意。
+- `docs/manual/the-console.md`（ja 版）: 「Nothing of yours is deleted」（あなたのファイルは削除されない）、「Delete everything」「Delete this one」（退避フォルダーの削除、2 回クリックで確認）、アーカイブの 30 日後の削除、`logs.keep_days` による 7 日後の削除。
+- `docs/manual/the-console.md`（ja 版）: 「Put in pipeline」「Take out」と、キューに入ったパッケージの扱い。
+- `docs/manual/skill-catalog.md`（ja 版）: 「The kit does not delete skills you added yourself」（あなたが追加したスキルは削除されない）。
+- `docs/manual/skills-and-lessons.md`（ja 版）: 「local/」の私的な層。地図の名前、タスク ID、メモ、証拠は外に出ないという約束。
+- `i18n/ja/console.json`: `console.settings.pipeline.subagents.help`（有料ワーカーだけが補助エージェントを開始する）、`console.settings.pipeline.archive_retention_days.help`（アーカイブの削除。あなたのファイルではない）、`console.settings.budget.block_pct.help`（有料の作業がブロックされる週の使用率）。
+- キーの値は、この訳の中に一切書いていません。キーの名前（API キーの種類）だけを説明しています。
+
+## その他の既定（DEFAULT）の選択
+
+- `the-console.md`（ja）: 「Update banner」の見出しは、英語版と同じく本文のない節としました。
+- `mcp-tool-reference.md`（ja）: 英語版の表の見出し（ツールセット名）は、識別子なので英語のままです。説明の段落は訳しました。
+- `the-console.md`（ja）: **Tokens per agent (last 30 days)** などの画面の表示名は、英語のまま残しています。画面に出る英語の名前と一致させるためです。
+- 英語版のガイドは **UEFN 6.0.0** と **43.00** の数字を含みます。ja 版でも同じ数字を使い、変えていません。

@@ -1,0 +1,27 @@
+{
+  "_i18n": {
+    "lang": "ja",
+    "source": "i18n/en/console.review.json",
+    "reviewed": "no",
+    "source_version": "1.124.133",
+    "note": "machine translated, corrections welcome"
+  },
+  "console.review.title": "DREAM BOT TEAM AGENT CONSOLE FOR UEFN - レビュー",
+  "console.review.nav.console": "コンソール",
+  "console.review.nav.docs": "ドキュメント",
+  "console.review.nav.news": "新着情報",
+  "console.review.heading": "レビュー",
+  "console.review.note": "完了したパッケージを種類ごとにまとめています。1回のタップで承認または却下できます（却下には理由が必要です）。あなたが承認するのは、マージと公開だけです。",
+  "console.review.loading": "読み込み中...",
+  "console.review.hero.reviewed": "レビュー済み",
+  "console.review.hero.seconds": "1件のレビューあたりの秒数",
+  "console.review.hero.reject_reason": "理由付きで却下",
+  "console.review.load_error": "レビューのキューを読み込めませんでした。",
+  "console.review.reviewed_as": "レビュー結果: ",
+  "console.review.approve": "承認",
+  "console.review.reason_select": "理由...",
+  "console.review.edit_placeholder": "修正内容（任意）",
+  "console.review.reject": "却下",
+  "console.review.pick_reason": "先に理由を選んでください。",
+  "console.review.empty": "レビューする完了済みパッケージはありません。"
+}

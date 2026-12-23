@@ -122,7 +122,7 @@ with tempfile.TemporaryDirectory() as d:
     c, k = kc.defaults()["console"], kc.defaults()["skills"]
     check((c["language"], c["palette"], c["page_size"]) == ("en", "dark", 20), "console defaults")
     check(k["enabled"] == [] and k["learn_mode"] == "gated" and k["second_brain"] is False, "skills defaults")
-    for bad in ({"console": {"language": "fr"}}, {"console": {"palette": "pink"}}, {"console": {"page_size": 4}},
+    for bad in ({"console": {"language": "xx"}}, {"console": {"palette": "pink"}}, {"console": {"page_size": 4}},
                 {"console": {"page_size": 201}}, {"console": {"page_size": True}}, {"skills": {"enabled": "a"}},
                 {"skills": {"enabled": ["a", 3]}}, {"skills": {"enabled": [""]}}, {"skills": {"learn_mode": "always"}},
                 {"skills": {"second_brain": "on"}}):

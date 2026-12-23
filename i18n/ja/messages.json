@@ -1,0 +1,11 @@
+{
+  "_i18n": {
+    "lang": "ja",
+    "source": "i18n/en/messages.json",
+    "reviewed": "no",
+    "source_version": "1.124.133",
+    "note": "machine translated, corrections welcome"
+  },
+  "parse_nofit.usage": "使い方: python tools/parse_nofit.py <result-file>",
+  "parse_nofit.cannot_read": "FAIL {path} を読み込めません: {error}"
+}

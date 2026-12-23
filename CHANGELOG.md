@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.134 — Japanese translation of the console, the manual and the kit texts
+
+- [feature] **Japanese (ja) is available.** The console catalogs, the README, the quick start and all 24 manual chapters are translated into Japanese (`i18n/ja/`, machine translated, corrections welcome), and ja is added to the console language list. (T-770)
+
 ## v1.124.133 — Test runs clean up after themselves
 
 - [fix] **A passing test leaves nothing behind.** `python tests/run_all.py` gives every step its own temp folder and removes it when the step passes; a green run keeps only the one-line summary. A failed step keeps its temp files, and the run log says where. Before this, one run left about 700 entries in the temp folder. (T-845)

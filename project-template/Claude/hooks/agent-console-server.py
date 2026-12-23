@@ -533,7 +533,7 @@ def _console_runtime_settings():
         cfg, _note = kc.load(PROJECT_DIR)
         c = cfg.get("console") if isinstance(cfg.get("console"), dict) else {}
         s = cfg.get("skills") if isinstance(cfg.get("skills"), dict) else {}
-        lang = c.get("language") if c.get("language") in ("it", "en", "es-419", "fr") else "en"
+        lang = c.get("language") if c.get("language") in ("it", "en", "es-419", "fr", "ja") else "en"
         pal = c.get("palette") if c.get("palette") in ("dark", "light", "contrast") else "dark"
         ps = c.get("page_size")
         ps = ps if isinstance(ps, int) and not isinstance(ps, bool) and 5 <= ps <= 200 else 20
