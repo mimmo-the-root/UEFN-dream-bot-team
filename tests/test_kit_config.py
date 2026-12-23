@@ -128,6 +128,7 @@ with tempfile.TemporaryDirectory() as d:
                 {"skills": {"second_brain": "on"}}):
         check(kc.validate(bad), "validate rejects %r" % (bad,))
     for ok in ({"console": {"language": "it", "palette": "light", "page_size": 50}},
+               {"console": {"language": "zh-Hans"}},
                {"skills": {"enabled": ["a", "b"], "learn_mode": "every-change", "second_brain": True}}):
         check(not kc.validate(ok), "validate accepts %r" % (ok,))
     write(d, json.dumps({"console": {"language": "it", "palette": "neon", "page_size": 9999},

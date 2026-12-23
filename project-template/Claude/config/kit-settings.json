@@ -46,7 +46,7 @@
     "lab_permission_block": true
   },
   "console": {
-    "description": "Agent Console look. language = it | en | es-419 | fr | ja. palette = dark | light | contrast. page_size = rows per page in console lists (5-200). Invalid values fall back to the default with a note.",
+    "description": "Agent Console look. language = it | en | es-419 | fr | ja | zh-Hans. palette = dark | light | contrast. page_size = rows per page in console lists (5-200). Invalid values fall back to the default with a note.",
     "language": "en",
     "palette": "dark",
     "page_size": 20

@@ -1,0 +1,27 @@
+{
+  "_i18n": {
+    "lang": "zh-Hans",
+    "source": "i18n/en/console.review.json",
+    "reviewed": "no",
+    "source_version": "1.124.135",
+    "note": "machine translated, corrections welcome"
+  },
+  "console.review.title": "DREAM BOT TEAM AGENT CONSOLE FOR UEFN - 审阅",
+  "console.review.nav.console": "控制台",
+  "console.review.nav.docs": "文档",
+  "console.review.nav.news": "最新动态",
+  "console.review.heading": "审阅",
+  "console.review.note": "已完成的任务包按类别分组。点一下即可批准或拒绝（拒绝时需要填写原因）。您只需批准合并与发布。",
+  "console.review.loading": "加载中...",
+  "console.review.hero.reviewed": "已审阅",
+  "console.review.hero.seconds": "每次审阅所需秒数",
+  "console.review.hero.reject_reason": "附原因的拒绝",
+  "console.review.load_error": "无法读取审阅队列。",
+  "console.review.reviewed_as": "审阅结果: ",
+  "console.review.approve": "批准",
+  "console.review.reason_select": "原因...",
+  "console.review.edit_placeholder": "您的修改（可选）",
+  "console.review.reject": "拒绝",
+  "console.review.pick_reason": "请先选择原因。",
+  "console.review.empty": "没有需要审阅的已完成任务包。"
+}

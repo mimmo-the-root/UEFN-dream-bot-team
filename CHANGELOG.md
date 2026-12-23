@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.135 — Simplified Chinese translation of the console, the manual and the kit texts
+
+- [feature] **Simplified Chinese (zh-Hans) is available.** The console catalogs, the README, the quick start and all 25 manual chapters are translated into Simplified Chinese (`i18n/zh-Hans/`, machine translated, corrections welcome), and zh-Hans is added to the console language list. (T-772)
+
 ## v1.124.134 — Japanese translation of the console, the manual and the kit texts
 
 - [feature] **Japanese (ja) is available.** The console catalogs, the README, the quick start and all 24 manual chapters are translated into Japanese (`i18n/ja/`, machine translated, corrections welcome), and ja is added to the console language list. (T-770)

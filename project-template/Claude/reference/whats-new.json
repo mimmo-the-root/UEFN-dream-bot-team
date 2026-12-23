@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.135": {
+   "title": "Simplified Chinese translation of the console, the manual and the kit texts",
+   "features": 1,
+   "fixes": 0,
+   "other": 0,
+   "headlines": [
+    "Simplified Chinese (zh-Hans) is available"
+   ]
+  },
   "1.124.134": {
    "title": "Japanese translation of the console, the manual and the kit texts",
    "features": 1,
