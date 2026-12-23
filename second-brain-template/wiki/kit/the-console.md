@@ -1,11 +1,15 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.137
-updated: kit-1.124.137
+created: kit-1.124.138
+updated: kit-1.124.138
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
 ---
+<!-- langs -->
+**Languages:** [English](../../README.md) &#183; [Italiano](../../i18n/it/README.md) &#183; [Espa&#241;ol](../../i18n/es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../i18n/fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../i18n/ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../i18n/zh-Hans/README.md)
+<!-- /langs -->
+
 # The console
 
 A local web page that shows what your team is doing, what the kit has learned, and what changed.
@@ -130,6 +134,8 @@ The last release in plain words, the skills that improved, the top contributors,
 
 Free routing on or off, how Cod works (Free, Paid (plan), Mixed (plan then free), Safe), your provider keys with **Test keys**, the Keeper, the models used in the last 72 hours and the last errors. It needs the free router running: see [[free-models|Free models and 24/7]].
 
+**Why it is there.** So you can choose what a session costs and see which free models really answer.
+
 ## Score
 
 How far the project is against its own plan, release by release. A chart shows the plan, what is built and what is proven, with a forecast at the current pace. Under it, every criterion has a traffic light (red act now, yellow watch, green fine) and a number saying where to work first. The primary criteria are the quality criteria of the contest or genre (70 points); the additional ones are ours (feasibility, scope, retention, publishing readiness, documentation; 30 points); a bonus track is shown but not counted.
@@ -235,4 +241,4 @@ The kit touches only UEFN projects and only its own console. A folder with the s
 - [[free-models|Free models and 24/7]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.137. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.138. Rebuilt on every kit release: do not edit this page, edit the manual.

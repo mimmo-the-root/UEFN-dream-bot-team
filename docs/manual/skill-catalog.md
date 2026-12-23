@@ -1,3 +1,7 @@
+<!-- langs -->
+**Languages:** [English](../../README.md) &#183; [Italiano](../../i18n/it/README.md) &#183; [Espa&#241;ol](../../i18n/es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../i18n/fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../i18n/ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../i18n/zh-Hans/README.md)
+<!-- /langs -->
+
 # Skills catalog
 
 Skills are small folders of knowledge that Claude reads only when the task needs them. Each has a short description (so Claude knows when it is relevant without loading it), a dense body, and a `references/` folder for detail that is loaded on demand. That keeps your sessions cheap. For the skills that learn from your own maps, read [Skills and lessons](ch:skills-and-lessons).

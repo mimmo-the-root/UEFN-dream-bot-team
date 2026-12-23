@@ -11,7 +11,9 @@ root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 steps = [(os.path.basename(f), [sys.executable, f]) for f in sorted(glob.glob(os.path.join(root, "tests", "test_*.py")) + glob.glob(os.path.join(root, "tests", "acceptance", "test_*.py")))]
 steps += [("privacy_scan", [sys.executable, os.path.join(root, "tools", "privacy_scan.py")]),
           ("validate_skills", [sys.executable, os.path.join(root, "tools", "validate_skills.py")]),
-          ("token_budget", [sys.executable, os.path.join(root, "tools", "token_budget.py")])]
+          ("token_budget", [sys.executable, os.path.join(root, "tools", "token_budget.py")]),
+          ("i18n_fresh", [sys.executable, os.path.join(root, "tools", "i18n_fresh.py")])]
+WARN_ONLY = {"i18n_fresh"}   # T-773: a translation older than its English source is a warning, never a failed step
 bad = 0
 RUN_TMP = tempfile.mkdtemp(prefix="suite-")   # everything the steps write in "temp" lands here
 _calls = os.path.join(RUN_TMP, "router-calls.jsonl")  # tests never write a live router log (T-220)
@@ -146,6 +148,13 @@ for number, (name, cmd) in enumerate(steps):
             continue
     except OSError as e:
         out, err, rc = "", "step could not start: %s" % e, -1
+    if name in WARN_ONLY:
+        for line in (out or "").splitlines():
+            if line.startswith(("WARN", "i18n_fresh:")):
+                safe_print("  " + line)
+        print("ok    " + name + " (warnings only)" if rc == 0 else "ok    " + name + " (warnings only; the check itself could not finish)", flush=True)
+        remove_tree(step_tmp)
+        continue
     ok = rc == 0
     print(("ok    " if ok else "FAIL  ") + name)
     if ok:

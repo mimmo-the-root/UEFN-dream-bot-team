@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.124.138 — Translations: language line, freshness warnings and release checks
+
+- [feature] **The kit is translated into five languages so far.** Italiano, Español, Français, 日本語 and 简体中文 have the console texts, the README, the quick start and the manual (`i18n/<language>/`, machine translated, corrections welcome). Português (BR), Deutsch and Русский are not in this release yet. (T-765, T-766, T-768, T-770, T-772, T-773)
+- [feature] **A language line at the top of the README and of the manual.** Each language name is written in its own script and links to that language's README. A language with no translation yet is shown as plain text, never as a dead link. (T-773)
+- [feature] **Translations warn when the English text changed.** Every translated file records the version of the English text it was made from. The release checks warn for each translation older than its English source. Warnings only: nothing is stopped. (T-773)
+- [fix] **The language line stays out of the checks and the HTML manual.** The translation checker, the freshness check and the HTML manual build skip it, so it never shows up as a text difference. (T-773)
+- [other] **45 translations are older than the English text** (the README and eight manual pages in each of the five languages, which the English text has changed since). They still show the earlier text until they are updated. (T-773)
+
 ## v1.124.137 — Manual and README checked against the console
 
 - [fix] **The manual matches the current console.** The pages are named Roadmap and Knowledge, Models and Settings are described, the Flow page is described as it is today, and the four router modes use the names on the Models page. (T-854)

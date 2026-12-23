@@ -53,6 +53,9 @@ if ($LASTEXITCODE -ne 0) { throw "build_kit_stats.py failed: nothing was publish
 if ($hasPy) { py -3 tools/build_kit_wiki.py } else { python tools/build_kit_wiki.py }
 if ($LASTEXITCODE -ne 0) { throw "build_kit_wiki.py failed: nothing was published" }
 
+# 1e. translations (T-773): WARN when an English source changed after its translation. A warning only: it prints and the release goes on
+if ($hasPy) { py -3 tools/i18n_fresh.py } else { python tools/i18n_fresh.py }
+
 # 2. tests (tests, privacy scan, skill validator, token budget)
 # the test output goes through the PowerShell pipeline so the log keeps EVERY line (which test failed, and why), not only the last ones
 $prevEap = $ErrorActionPreference; $ErrorActionPreference = "Continue"
@@ -70,7 +73,7 @@ if (git tag --list $tag) {
   throw "Tag $tag already exists (on $($tagCommit.Substring(0,7))). If it points to an old commit: git tag -d $tag ; git push origin :refs/tags/$tag ; then run again. Otherwise raise the version."
 }
 Write-Host "[1/4] Tests passed. Staging release paths only..."
-$allowed = @("CHANGELOG.md", "README.md", "publish.ps1", "reset-lab.ps1", "tools", "tests", "user-level-hooks", "user-level-skills", "project-template", "second-brain-template", "docs")
+$allowed = @("CHANGELOG.md", "README.md", "publish.ps1", "reset-lab.ps1", "tools", "tests", "user-level-hooks", "user-level-skills", "project-template", "second-brain-template", "docs", "i18n")
 $changed = @(git diff --name-only --diff-filter=ACMR) + @(git ls-files --others --exclude-standard)
 $stage = @()
 foreach ($p in $changed) {

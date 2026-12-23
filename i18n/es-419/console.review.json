@@ -3,7 +3,8 @@
     "lang": "es-419",
     "source": "project-template/Claude/hooks/console-review.html",
     "reviewed": "no",
-    "version": "1.124.130"
+    "version": "1.124.130",
+    "srcsha": "b7aa7d22d337"
   },
   "console.review.title": "DREAM BOT TEAM AGENT CONSOLE FOR UEFN - Revisión",
   "console.review.nav.console": "Consola",

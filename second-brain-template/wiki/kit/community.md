@@ -1,11 +1,15 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.137
-updated: kit-1.124.137
+created: kit-1.124.138
+updated: kit-1.124.138
 sources: [docs/manual/community.md]
 type: kit
 status: current
 ---
+<!-- langs -->
+**Languages:** [English](../../README.md) &#183; [Italiano](../../i18n/it/README.md) &#183; [Espa&#241;ol](../../i18n/es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../i18n/fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../i18n/ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../i18n/zh-Hans/README.md)
+<!-- /langs -->
+
 # Community
 
 Share what your maps taught you, and receive what everyone's maps taught. Voluntary, on by default (nothing is sent until you press a button), lessons only.
@@ -51,4 +55,4 @@ Your handle is shown on your lessons. The score grows when your lessons are conf
 Use **Submit an issue** on the What's new page, or the *Wrong community lesson* form on GitHub. A lesson that is wrong or unsafe is revoked and leaves everyone's skills at the next update.
 
 ## Sources
-- The kit manual, chapter "Community" (docs/manual/community.md), kit v1.124.137. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Community" (docs/manual/community.md), kit v1.124.138. Rebuilt on every kit release: do not edit this page, edit the manual.

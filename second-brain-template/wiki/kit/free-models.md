@@ -1,11 +1,15 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.137
-updated: kit-1.124.137
+created: kit-1.124.138
+updated: kit-1.124.138
 sources: [docs/manual/free-models.md]
 type: kit
 status: current
 ---
+<!-- langs -->
+**Languages:** [English](../../README.md) &#183; [Italiano](../../i18n/it/README.md) &#183; [Espa&#241;ol](../../i18n/es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../i18n/fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../i18n/ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../i18n/zh-Hans/README.md)
+<!-- /langs -->
+
 # Free models and 24/7
 
 The Dream Router is a small program on your PC that lets Cod work on free AI models: all the time, or only when your Claude plan is at its limit. It starts and stops with Cod by itself, and a guardian starts it again if it ever stops.
@@ -169,4 +173,4 @@ A small link **"history"** next to the **learned** chip on the Models page opens
 | In Mixed (plan then free), a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Paid (plan) or Free |
 
 ## Sources
-- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.137. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Free models and 24/7" (docs/manual/free-models.md), kit v1.124.138. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -1,11 +1,15 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.137
-updated: kit-1.124.137
+created: kit-1.124.138
+updated: kit-1.124.138
 sources: [docs/manual/troubleshooting.md]
 type: kit
 status: current
 ---
+<!-- langs -->
+**Languages:** [English](../../README.md) &#183; [Italiano](../../i18n/it/README.md) &#183; [Espa&#241;ol](../../i18n/es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../i18n/fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../i18n/ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../i18n/zh-Hans/README.md)
+<!-- /langs -->
+
 # Troubleshooting
 
 Updates, the doctor, and the problems people meet most.
@@ -142,4 +146,4 @@ Open an issue on the [GitHub repo](https://github.com/mimmo-the-root/UEFN-dream-
 - [[community|Community]]
 
 ## Sources
-- The kit manual, chapter "Troubleshooting" (docs/manual/troubleshooting.md), kit v1.124.137. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Troubleshooting" (docs/manual/troubleshooting.md), kit v1.124.138. Rebuilt on every kit release: do not edit this page, edit the manual.

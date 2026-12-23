@@ -4,7 +4,8 @@
     "source": "i18n/en/console.json",
     "reviewed": "no",
     "source_version": "1.124.135",
-    "note": "machine translated, corrections welcome"
+    "note": "machine translated, corrections welcome",
+    "srcsha": "6fc1f171ca9c"
   },
   "console.review.title": "DREAM BOT TEAM AGENT CONSOLE FOR UEFN - 审阅",
   "console.review.h1": "审阅",

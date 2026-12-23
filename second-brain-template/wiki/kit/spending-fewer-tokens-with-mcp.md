@@ -1,11 +1,15 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.137
-updated: kit-1.124.137
+created: kit-1.124.138
+updated: kit-1.124.138
 sources: [docs/manual/spending-fewer-tokens-with-mcp.md]
 type: kit
 status: current
 ---
+<!-- langs -->
+**Languages:** [English](../../README.md) &#183; [Italiano](../../i18n/it/README.md) &#183; [Espa&#241;ol](../../i18n/es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../i18n/fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../i18n/ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../i18n/zh-Hans/README.md)
+<!-- /langs -->
+
 # Spending fewer tokens with MCP
 
 UEFN's MCP answers can be huge. One unfiltered tag list is 2.87 million characters, about 718,000 tokens, in a single reply. This chapter says how the kit keeps the answers small and what that saved when it was measured on a live editor (release R16).
@@ -41,4 +45,4 @@ The rule was: keep a change only if tokens fall by at least 30% and every answer
 The full report with every number and its source is `docs/R16-MCP-TOKENS-REPORT.md`.
 
 ## Sources
-- The kit manual, chapter "Spending fewer tokens with MCP" (docs/manual/spending-fewer-tokens-with-mcp.md), kit v1.124.137. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Spending fewer tokens with MCP" (docs/manual/spending-fewer-tokens-with-mcp.md), kit v1.124.138. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -1,4 +1,8 @@
-<!-- i18n: lang=ja source=docs/manual/community.md reviewed=no -->
+<!-- i18n: lang=ja source=docs/manual/community.md reviewed=no srcsha=a2f11a2335e8 -->
+<!-- langs -->
+**Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md)
+<!-- /langs -->
+
 <p><em>機械翻訳: 修正を歓迎します。英語の原文（ソース版 1.124.133）: <a href="../../../docs/manual/community.md">docs/manual/community.md</a>。</em></p>
 
 # コミュニティ

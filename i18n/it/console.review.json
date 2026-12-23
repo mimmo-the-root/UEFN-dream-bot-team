@@ -2,7 +2,8 @@
   "_i18n": {
     "lang": "it",
     "source": "i18n/en/console.review.json",
-    "reviewed": "no"
+    "reviewed": "no",
+    "srcsha": "b7aa7d22d337"
   },
   "console.review.title": "DREAM BOT TEAM AGENT CONSOLE FOR UEFN - Revisione",
   "console.review.nav.console": "Console",

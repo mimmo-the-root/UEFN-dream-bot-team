@@ -1,4 +1,8 @@
-<!-- i18n: lang=fr source=docs/manual/uefn-map-project.md reviewed=no -->
+<!-- i18n: lang=fr source=docs/manual/uefn-map-project.md reviewed=no srcsha=ea79b8d67359 -->
+<!-- langs -->
+**Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md)
+<!-- /langs -->
+
 <p><em>Traduction automatique : les corrections sont les bienvenues. Texte de référence en anglais : <a href="../../../docs/manual/uefn-map-project.md">docs/manual/uefn-map-project.md</a>.</em></p>
 
 # Un projet de carte UEFN

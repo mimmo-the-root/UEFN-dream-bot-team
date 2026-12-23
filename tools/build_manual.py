@@ -168,7 +168,8 @@ def load():
     chapters = {}
     for slug in order:
         with open(os.path.join(SRC, slug + ".md"), encoding="utf-8") as f:
-            chapters[slug] = f.read()
+            # T-773: the language line (between the langs markers) is for the Markdown manual; the HTML manual leaves it out
+            chapters[slug] = re.sub(r"<!-- langs -->.*?<!-- /langs -->\n?", "", f.read(), flags=re.S)
     return cfg, order, chapters
 
 

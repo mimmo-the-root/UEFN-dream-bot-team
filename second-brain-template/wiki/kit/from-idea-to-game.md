@@ -1,11 +1,15 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.137
-updated: kit-1.124.137
+created: kit-1.124.138
+updated: kit-1.124.138
 sources: [docs/manual/from-idea-to-game.md]
 type: kit
 status: current
 ---
+<!-- langs -->
+**Languages:** [English](../../README.md) &#183; [Italiano](../../i18n/it/README.md) &#183; [Espa&#241;ol](../../i18n/es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../i18n/fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../i18n/ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../i18n/zh-Hans/README.md)
+<!-- /langs -->
+
 # From an idea to a playable game
 
 The whole path of a new game in the kit, step by step: what you type, what Claude writes, what you decide, and what you see on the Docs page. It is the same path in a normal project and in a game jam.
@@ -86,4 +90,4 @@ The demo refuses when the project already has your own spec, a plan or tasks, an
 - A tab is missing: the project has tasks and no `GAME-SPEC.md`; run `/spec` or the demo in a test project.
 
 ## Sources
-- The kit manual, chapter "From an idea to a playable game" (docs/manual/from-idea-to-game.md), kit v1.124.137. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "From an idea to a playable game" (docs/manual/from-idea-to-game.md), kit v1.124.138. Rebuilt on every kit release: do not edit this page, edit the manual.

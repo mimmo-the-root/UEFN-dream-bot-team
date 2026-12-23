@@ -3,7 +3,8 @@
     "lang": "fr",
     "source": "i18n/en/messages.json",
     "reviewed": "no",
-    "version": "1.124.132"
+    "version": "1.124.132",
+    "srcsha": "abea3536751f"
   },
   "parse_nofit.usage": "usage : python tools/parse_nofit.py <fichier-résultat>",
   "parse_nofit.cannot_read": "ÉCHEC impossible de lire {path} : {error}"

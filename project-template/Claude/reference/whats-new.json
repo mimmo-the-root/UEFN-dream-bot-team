@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.138": {
+   "title": "Translations: language line, freshness warnings and release checks",
+   "features": 3,
+   "fixes": 1,
+   "other": 1,
+   "headlines": [
+    "The kit is translated into five languages so far",
+    "A language line at the top of the README and of the manual",
+    "Translations warn when the English text changed",
+    "The language line stays out of the checks and the HTML manual"
+   ]
+  },
   "1.124.137": {
    "title": "Manual and README checked against the console",
    "features": 0,

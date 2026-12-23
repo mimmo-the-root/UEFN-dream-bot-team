@@ -1,3 +1,7 @@
+<!-- langs -->
+**Languages:** [English](../../README.md) &#183; [Italiano](../../i18n/it/README.md) &#183; [Espa&#241;ol](../../i18n/es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../i18n/fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../i18n/ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../i18n/zh-Hans/README.md)
+<!-- /langs -->
+
 # 2026 Epic AI MegaJam
 
 How the kit helps in [the 2026 Epic AI MegaJam](https://itch.io/jam/2026-epic-ai-megajam), what we added for it in version 1.108, and what Epic's official rules ask of you. Epic's announcement is on [unrealengine.com](https://www.unrealengine.com/news/2026-epic-ai-megajam). This chapter summarises the Official Rules published on 22 October 2026; the rules themselves always win, so read them before you start.
