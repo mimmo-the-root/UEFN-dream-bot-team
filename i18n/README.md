@@ -39,3 +39,11 @@ The language is `console.language` in the settings (today `en` or `it`; the proj
 
 ## Correct a translation
 Edit the file, run the checker, set `reviewed=no` again until someone reads it.
+
+## Which free model translated which language (hint, 2026-12-23)
+A hint for the next run, not a rule: the free model lists change daily. Measured with the translation probe (`tools/model_translate.py`, four lines per language, scored 0 to 4) on 2026-12-23:
+- ja: `gemini/models/gemini-3.1-flash-lite` 4 of 4 (then `upstage/solar-mini-4-5-free` 4 of 4).
+- zh-Hans: `upstage/solar-mini-4-5-free` 4 of 4 (then `openrouter/free` 4 of 4; gemini-3.1-flash-lite scored 3).
+- fr, it, es-419: `gemini/models/gemini-3.1-flash-lite` 4 of 4 (solar 4 of 4 for fr and it).
+- `openrouter/free` returned empty text for fr, it and es-419: do not use it for those.
+The redo of 2026-12-23 kept the old file whenever the checker or the back-translation gate failed; see `Claude/relay/outbox/784-results.md` for the counts.

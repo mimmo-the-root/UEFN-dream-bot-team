@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.139 — translation pass: flagged pages redone with free models
+
+- [other] **Flagged translations redone with free models.** 26 pages were translated again (French 5, Italian 5, Simplified Chinese 16) and kept only when the checker passed and a second model's back-translation showed no change of numbers, negations or warnings; every other flagged page keeps its earlier text. (T-784)
+- [other] **Translation model hint.** The translations README now says which free model was best for each language on 2026-12-23. (T-784)
+
 ## v1.124.138 — Translations: language line, freshness warnings and release checks
 
 - [fix] **A refused request no longer breaks the connection on Windows.** The console and the router read the request body before closing, so the caller gets the 403 or 404 instead of a connection reset. (T-850)

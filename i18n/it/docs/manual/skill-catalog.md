@@ -3,159 +3,157 @@
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md)
 <!-- /langs -->
 
-<p><em>Traduzione automatica: correzioni benvenute. Testo di riferimento in inglese: <a href="../../../docs/manual/skill-catalog.md">docs/manual/skill-catalog.md</a>.</em></p>
+<p><em>Traduzione automatica, correzioni benvenute. Testo inglese di origine (versione 1.124.139).</em></p>
 
 # Catalogo delle skill
 
-Le skill sono piccole cartelle di conoscenza che Claude legge solo quando il compito lo richiede. Ognuna ha una breve descrizione (così Claude sa quando è pertinente senza caricarla), un corpo denso e una cartella `references/` per i dettagli, caricata su richiesta. Così le tue sessioni restano economiche. Per le skill che imparano dalle tue mappe, leggi [Skill e lezioni](ch:skills-and-lessons).
+Le skill sono piccole cartelle di conoscenza che Claude legge solo quando il compito le richiede. Ognuna ha una breve descrizione (così Claude sa quando è pertinente senza caricarla), un corpo denso e una cartella `references/` per i dettagli che vengono caricati su richiesta. Questo mantiene le tue sessioni economiche. Per le skill che imparano dalle tue mappe, leggi [Skills and lessons](ch:skills-and-lessons).
 
 ## Costruire la mappa
 
-| Skill | Cosa ti dà |
+| Skill | Cosa ti offre |
 |---|---|
-| `verse-patterns` | Idiomi Verse riutilizzabili: macchine a stati, autorità multiplayer, log centralizzato e timer, pool di oggetti, avanzamento dei round. Il coder legge il file corrispondente prima di scrivere da zero un pattern comune. |
-| `uefn-device-gotchas` | Stranezze di singoli tipi di device: dimensione e orientamento di DemoDisplay, tempistiche di Elimination Manager e Item Granter, posizionamento di Storm Controller e Player Spawner. |
-| `uefn-lessons` | Errori di Verse, UEFN e MCP visti in tutti i tuoi progetti. Si legge prima di scrivere o correggere Verse, e si amplia quando si trova qualcosa di non ovvio. |
-| `mcp-tool-contracts` | Una tabella di "cosa voglio fare tramite il server MCP" e "lo strumento esatto che funziona per farlo". Coder, QA e agenti di bootstrap la usano tutti invece di descrivere ciascuno il controllo con parole proprie. |
-| `performance-uefn-checklist` | La breve checklist che il bootstrap esegue nella sua revisione statica e che il QA usa quando controlla il frame rate. |
-| `brand-collections-uefn` | Riconosce su quale collezione ufficiale di Fortnite (TMNT, LEGO, Fall Guys e altre) è costruito un progetto, e come registrare i marcatori per una nuova. |
-| `game-ui-designer` | Una guida di stile per le schermate di gioco come negozi, missioni o teletrasporti. È ancora una bozza che cresce man mano che aggiungi esempi di riferimento. |
-| `ui-motion-decisions` | Decide se un momento dell'interfaccia di gioco deve animarsi, poi fissa scopo, frequenza, proprietà, curva e durata prima che venga costruito qualsiasi movimento. |
-| `motion-review` | Esamina il movimento dell'interfaccia esistente e restituisce risultati in ordine di priorità, correzioni concrete e un verdetto BLOCK, APPROVE WITH CHANGES o APPROVE. |
-| `motion-performance` | Diagnostica il movimento UI di UEFN a scatti indicando la causa, la correzione più piccola e la misura che lo dimostra sull'hardware di riferimento. |
-| `motion-audit-plan` | Controlla il movimento UI in un progetto UEFN e scrive piani di correzione con priorità, autonomi, senza toccare i file sorgente. |
-| `ui-stress-test` | Inserisce dati realistici nel caso peggiore in una schermata UEFN, espone un interruttore demo/peggiore solo per lo sviluppo e segnala cosa si rompe prima di correggerlo. |
-| `motion-vocabulary` | Trasforma una descrizione vaga di un effetto di movimento nel termine preciso, nelle alternative vicine e nella probabile superficie di implementazione in UEFN. |
-| `verse-ui-kit` | Come costruire e collegare le schermate con il Verse UI Kit gratuito di Epic: focus, gamepad, Indietro, eventi di clic condivisi, e cosa fare quando Epic aggiorna la sua guida. È ancora una bozza. |
-| `console-ui` | Come costruire o modificare una pagina della console con i colori e i pezzi condivisi del kit, così ogni pagina ha lo stesso aspetto e lo stesso ritmo. `Claude/hooks/ui_lint.py` la controlla. |
-| `dream-illustration` | Lo stile dei disegni a mano del README, del manifesto e della filosofia, con lo script che li disegna, così le nuove immagini combaciano con le vecchie. |
-| `project-scoring` | Come la pagina Score della console misura il progetto rispetto al suo piano: cosa conta ogni criterio, come i task sono collegati ai criteri e come un nuovo criterio viene proposto e approvato. |
-| `fab-product` | Prepara un prodotto Fab: controlla il pacchetto con le regole di Epic, crea i testi Documentation e FabListing a partire dal codice, e scrive uno zip pulito. |
-| `economy-sim` | Pianifica con i numeri un'economia tycoon o arena: quanto dura ogni traguardo, quale generatore non vale mai la pena di comprare. Solo aritmetica, non serve l'editor. |
-| `genre` | Le tue skill di genere, compilate dalle tue mappe reali. Vedi [Skill e lezioni](ch:skills-and-lessons). |
-| `uefn-disciplines` | Un indice: indichi un concetto (feedback, layout, camera, nemici, ondate, negozio, quest) o un genere e dice quale skill o ricetta leggere. |
-| `game-feel-uefn` | Feedback a più strati con suono, effetti e testo a schermo, in proporzione a quanto è importante ogni evento. |
-| `uefn-pcg` | Dispone oggetti di scena, alberi e rocce su un'area con un grafo PCG creato tramite l'MCP: l'ordine, la trappola del posizionamento, cosa chiedere al proprietario. |
-| `uefn-profiling` | Misura le prestazioni tramite l'MCP: metriche e hotspot dello Spatial Profiler, tracce di Insights e snapshot di memoria, e cosa segnalare. |
-| `uefn-asset-budget` | Il controllo per un oggetto di scena generato o importato: fascia di triangoli, un solo materiale, collisione semplice, dimensione delle texture, scala in centimetri, un test nell'editor e una registrazione. |
-| `uefn-quests` | Quest personalizzate con la Verse Progression API che UEFN 43.00 ti permette di pubblicare: componenti, flusso di lavoro, errori di compilazione e relative correzioni, un esempio minimo. |
-| `uefn-version-upgrade` | La routine per ogni nuova release di UEFN (circa ogni 15 giorni): confronta la API di Verse e gli strumenti, aggiorna i pochi punti del kit che contengono dati di versione, e controlla un progetto prima di pubblicarlo. Note per release, prima 43.00. |
-| `uefn-epic-skills` | Quando leggere le skill dell'editor di Epic fornite dall'MCP (PCG, Sequencer, MetaSound, illuminazione, media generati) e quale skill prevale quando si applicano sia quella di Epic sia quella del kit. |
-| `level-design-uefn` | Prima il blockout, dimensioni misurate con il personaggio reale, un ritmo di tensione e riposo, cancelli che insegnano prima di mettere alla prova, nessun vicolo cieco. |
-| `camera-audio-uefn` | Quando cambiare la camera e come restituirla, e un mix audio che resti leggibile. |
-| `game-ai-uefn` | Ruoli, numeri e pressione per nemici e creature, e come tenere veloce la mappa. |
+| `verse-patterns` | Idiomi Verse riutilizzabili: macchine a stati, autorità multiplayer, logging e timer centralizzati, pool di oggetti, progressione dei round. Il coder legge il file corrispondente prima di scrivere un pattern comune da zero. |
+| `uefn-device-gotchas` | Particolarità dei singoli tipi di dispositivo: dimensioni e orientamento di DemoDisplay, tempistiche di Elimination Manager e Item Granter, posizionamento di Storm Controller e Player Spawner. |
+| `uefn-lessons` | Errori in Verse, UEFN e MCP riscontrati in tutti i tuoi progetti. Da leggere prima di scrivere o eseguire il debug di Verse, e da espandere quando viene trovato qualcosa di non ovvio. |
+| `mcp-tool-contracts` | Una tabella unica di "cosa voglio fare tramite il server MCP" e "lo strumento esatto che funziona per questo". Il coder, il QA e gli agenti di bootstrap la usano tutti invece di descrivere il controllo con parole proprie. |
+| `performance-uefn-checklist` | La breve lista di controllo che il bootstrap esegue nella sua revisione statica e che il QA usa quando monitora il frame rate. |
+| `brand-collections-uefn` | Riconosce su quale collezione ufficiale Fortnite (TMNT, LEGO, Fall Guys e altre) è costruito un progetto e come registrare i marker per una nuova. |
+| `game-ui-designer` | Una guida di stile per schermate in-game come negozi, missioni o teletrasporti. Ancora una bozza che cresce man mano che aggiungi esempi di riferimento. |
+| `ui-motion-decisions` | Decide se un momento dell'interfaccia in-game debba animarsi, quindi ne stabilisce lo scopo, la frequenza, le proprietà, la curva e la durata prima che venga costruito qualsiasi movimento. |
+| `motion-review` | Revisiona il movimento dell'interfaccia esistente e restituisce risultati classificati, correzioni concrete e un verdetto di BLOCK, APPROVE WITH CHANGES o APPROVE. |
+| `motion-performance` | Diagnostica i movimenti dell'interfaccia UEFN scattosi nominando la causa, la correzione più piccola e la misurazione che lo dimostra sull'hardware target. |
+| `motion-audit-plan` | Controlla il movimento dell'interfaccia in un progetto UEFN e scrive piani di correzione prioritari e autonomi senza toccare i file sorgente. |
+| `ui-stress-test` | Inserisce dati realistici "worst-case" in una schermata UEFN, espone uno switch demo/worst solo per dev e segnala cosa si rompe prima di correggerlo. |
+| `motion-vocabulary` | Trasforma una descrizione vaga di un effetto di movimento nel termine preciso, alternative vicine e la probabile superficie di implementazione in UEFN. |
+| `verse-ui-kit` | Come costruire e collegare schermate con il Verse UI Kit gratuito di Epic: focus, gamepad, Back, eventi click condivisi e cosa fare quando Epic aggiorna la sua guida. Ancora una bozza. |
+| `console-ui` | Come costruire o modificare qualsiasi pagina della console dai colori e dai pezzi condivisi del kit, in modo che ogni pagina appaia e pulsi allo stesso modo. `Claude/hooks/ui_lint.py` lo controlla. |
+| `dream-illustration` | Lo stile dei disegni a mano del README, del manifesto e della filosofia, con lo script che li disegna, così le nuove immagini corrispondono a quelle vecchie. |
+| `project-scoring` | Come la pagina Score della console misura il progetto rispetto al suo piano: cosa conta ogni criterio, come i task sono collegati ai criteri e come viene proposto e approvato un nuovo criterio. |
+| `fab-product` | Prepara un prodotto Fab: controlla il pacchetto rispetto alle regole di Epic, crea i testi Documentation e FabListing dal codice e scrive uno zip pulito. |
+| `economy-sim` | Pianifica l'economia di un tycoon o di un'arena con i numeri: quanto tempo richiede ogni milestone, quale generatore non vale mai la pena acquistare. Pura aritmetica, nessun editor necessario. |
+| `genre` | Le tue skill di genere, riempite dalle tue mappe reali. Vedi [Skills and lessons](ch:skills-and-lessons). |
+| `uefn-disciplines` | Un indice: tu nomini un concetto (feedback, layout, camera, nemici, ondate, negozio, quest) o un genere e ti dice quale skill o ricetta leggere. |
+| `game-feel-uefn` | Feedback a strati con suoni, effetti e testo su schermo, in proporzione all'importanza di ogni evento. |
+| `uefn-pcg` | Disperdi oggetti, alberi e rocce su un'area con un grafo PCG creato tramite MCP: l'ordine, la trappola di posizionamento, cosa chiedere al proprietario. |
+| `uefn-profiling` | Misura le prestazioni tramite MCP: metriche e hotspot dello Spatial Profiler, tracce Insights e snapshot di memoria, e cosa segnalare. |
+| `uefn-asset-budget` | Il cancello per un oggetto generato o importato: banda dei triangoli, un materiale, collisione semplice, dimensione della texture, scala in centimetri, un test nell'editor e un record. |
+| `uefn-quests` | Quest personalizzate con la Verse Progression API che UEFN 43.00 ti permette di pubblicare: pezzi, workflow, errori di compilazione e le loro correzioni, un esempio minimo. |
+| `uefn-version-upgrade` | La routine per ogni nuova release UEFN (circa ogni 15 giorni): confronta la Verse API e gli strumenti, aggiorna i pochi punti del kit che contengono fatti di versione e controlla un progetto prima di una pubblicazione. Note per ogni release, prima la 43.00. |
+| `uefn-epic-skills` | Quando leggere le skill dell'editor di Epic servite dall'MCP (PCG, Sequencer, MetaSound, illuminazione, media generati) e quale skill vince quando si applicano sia quella di Epic che quella del kit. |
+| `level-design-uefn` | Blockout per primo, dimensioni misurate con il personaggio reale, un ritmo di tensione e riposo, cancelli che insegnano prima di testare, nessun vicolo cieco. |
+| `camera-audio-uefn` | Quando cambiare la telecamera e come restituirla, e un mix audio che rimanga leggibile. |
+| `game-ai-uefn` | Ruoli, conteggi e pressione per nemici e creature, e come mantenere la mappa veloce. |
 
-## Tenere basso l'uso dei token
+## Mantenere basso l'uso dei token
 
-| Skill | Cosa ti dà |
+| Skill | Cosa ti offre |
 |---|---|
-| `token-aware-coding` | Abitudini per ogni agente: ricerca mirata invece di leggere un intero file, riferimenti precisi ai file, niente rilettura di ciò che è già nel contesto. |
-| `docs-librarian` | Regola in un solo passaggio per le modifiche alla documentazione: classifica cosa è cambiato, aggiorna ogni file toccato (console, manuale, CHANGELOG, testi di release), ricostruisce e controlla una volta, poi riferisce in cinque righe. |
-| `second-brain-query` | Regole per chiedere al second brain in modo mirato, così la risposta resta breve, e i suoi controlli gratuiti (`status`, `done`, `quotes`, `links`, `hot`) che non consumano token. |
-| `discover-retention` | I dati sui segnali che usa Discover (bounce rate, QPTR e altri) più un registro delle idee di retention provate e di cosa è successo. |
+| `token-aware-coding` | Abitudini per qualsiasi agente: ricerca mirata invece di leggere un intero file, menzioni precise dei file, non rileggere ciò che è già nel contesto. |
+| `docs-librarian` | Regola a passaggio singolo per le modifiche ai documenti: classifica ciò che è cambiato, aggiorna ogni file toccato (console, manuale, CHANGELOG, testi di rilascio), ricostruisci e controlla una volta, poi riporta in cinque righe. |
+| `second-brain-query` | Regole per interrogare il secondo cervello in modo mirato, affinché una risposta rimanga breve, e i suoi controlli gratuiti (`status`, `done`, `quotes`, `links`, `hot`) che non costano token. |
+| `discover-retention` | I fatti sui segnali usati da Discover (frequenza di rimbalzo, QPTR e altri) più un registro delle idee di fidelizzazione provate e cosa è successo. |
 
 ## Far crescere la mappa
 
-Queste otto skill riguardano ciò che succede una volta che la mappa esiste: essere trovata, cliccata, giocata più a lungo e visitata di nuovo. Non serve che tu ne conosca i nomi. Parla con **growth-manager** con parole semplici (*aiutami a pianificare il lancio*, *perché il mio CTR è basso*, *scrivi una miniatura per questa mappa*) e sceglie una skill o ne concatena più d'una in un ordine sensato. Puoi anche nominare tu una skill: *usa la skill fortnite-thumbnail-pro per questo*.
+Queste otto skill riguardano ciò che accade una volta che la mappa esiste: essere trovata, cliccata, giocata più a lungo e visitata di nuovo. Non hai bisogno di conoscere i loro nomi. Parla con **growth-manager** in parole povere (*aiutami a pianificare il lancio*, *perché il mio CTR è basso*, *scrivi una miniatura per questa mappa*) e lui sceglierà una skill o ne concatenarà diverse in un ordine sensato. Puoi anche nominare una skill tu stesso: *usa la skill fortnite-thumbnail-pro per questo*.
 
-| Skill | Quando si usa |
+| Skill | Quando viene usata |
 |---|---|
-| `fortnite-analytics-coach` | Incolli i numeri del Creator Portal (CTR, tempo di gioco, retention del giorno 1 e del giorno 7, CCU) o chiedi una lettura delle prestazioni. Restituisce un piano con priorità. |
-| `fortnite-competitor-analyzer` | Chiedi cosa funziona nel tuo genere. Studia le mappe più in vista dai tracker pubblici e trova dove puoi distinguerti. |
-| `fortnite-marketing-launch` | Stai per lanciare, o vuoi spingere una mappa già online. Un piano di pre-lancio, lancio e post-lancio con un calendario dei contenuti. |
-| `fortnite-retention-gamedesign` | I giocatori se ne vanno troppo presto. Correzioni a livello di design per onboarding, ciclo di gioco principale, progressione e ritmo. |
-| `fortnite-social-trailer` | Script di trailer, hook per video brevi e didascalie costruiti attorno a un primo secondo efficace. |
-| `fortnite-thumbnail-pro` | Concept di miniature e prompt di generazione che rispettano le regole di Epic (1920x1080, niente clickbait). |
-| `fortnite-title-description` | L'intero pacchetto di pubblicazione: titolo, descrizione, genere, quattro tag e tre righe su come giocare, con i conteggi dei caratteri controllati, più un testo per il blog della community. |
-| `fortnite-update-writer` | Note di patch, versioni brevi per Discord e annunci che fanno venire voglia ai giocatori di tornare. |
-| `fortnite-growth-lessons` | Il registro condiviso di ciò che ha davvero funzionato o non ha funzionato nel lavoro di crescita. Si legge prima degli otto sopra, e si amplia quando si conosce un risultato reale. |
+| `fortnite-analytics-coach` | Incolli i numeri del Creator Portal (CTR, tempo di gioco, ritenzione al giorno 1 e 7, CCU) o chiedi una lettura delle prestazioni. Restituisce un piano prioritario. |
+| `fortnite-competitor-analyzer` | Chiedi cosa funziona nel tuo genere. Studia le migliori mappe dai tracker pubblici e trova dove puoi distinguerti. |
+| `fortnite-marketing-launch` | Stai per lanciare, o vuoi spingere una mappa live. Un piano pre-lancio, lancio e post-lancio con un calendario dei contenuti. |
+| `fortnite-retention-gamedesign` | I giocatori se ne vanno troppo presto. Correzioni a livello di design per l'onboarding, il loop principale, la progressione e il ritmo. |
+| `fortnite-social-trailer` | Script di trailer, hook per video brevi e didascalie costruite attorno a un primo secondo forte. |
+| `fortnite-thumbnail-pro` | Concetti di miniature e prompt di generazione che rispettano le regole di Epic (1920x1080, niente clickbait). |
+| `fortnite-title-description` | L'intero pacchetto di pubblicazione: titolo, descrizione, genere, quattro tag e tre righe su come giocare, con conteggio dei caratteri controllato, più un testo per il blog della community. |
+| `fortnite-update-writer` | Patch note, versioni brevi per Discord e annunci che fanno venire voglia ai giocatori di tornare. |
+| `fortnite-growth-lessons` | Il registro condiviso di ciò che ha realmente funzionato o fallito nel lavoro di crescita. Da leggere prima delle otto precedenti, e da espandere quando si conosce un risultato reale. |
 
-> **Nota** `growth-manager` non tocca Verse né i device e non scrive mai `STATUS.md`, `ROADMAP.md` o `BUGS.md`.
+> **Nota** `growth-manager` non tocca Verse o i dispositivi e non scrive mai `STATUS.md`, `ROADMAP.md` o `BUGS.md`.
+## Competenze MCP di UEFN
 
-## Skill dell'MCP di UEFN
+Quattordici competenze costruite a partire dai 388 strumenti dell'MCP di Epic, testate in un progetto di laboratorio. Dettagli per area, ricette (ognuna con uno stato `verified` o `unverified`) e il report di copertura risiedono nei riferimenti di `mcp-tool-contracts`.
 
-Quattordici skill costruite sui 388 strumenti dell'MCP di Epic, testate in un progetto lab. Il dettaglio per area, le ricette (ognuna con stato `verified` o `unverified`) e il rapporto di copertura stanno nei riferimenti di `mcp-tool-contracts`.
-
-| Skill | Cosa ti dà |
+| Competenza | Cosa ti offre |
 |---|---|
-| `uefn-mcp-lab-guard` | Come un agente prova in sicurezza gli strumenti MCP nel progetto lab: forma dei percorsi GUID, cosa rifiuta la guardia e perché, senza mai aggirare un rifiuto. |
-| `uefn-validation-failure-diagnosis` | Cosa fare quando `StartSession` fallisce con `Validation failed` (per esempio un attore TargetPoint dimenticato) e come leggere il log di validazione. |
-| `uefn-create-use-remove-one-script` | Crea, usa e rimuove un oggetto di test in UNA sola chiamata di script, così un fallimento non lascia mai disordine nel livello. |
-| `uefn-mcp-heavy-calls` | Limiti di costo per letture e scritture MCP pesanti: quali chiamate sono lente o grandi, e come raggrupparle o filtrarle. Le peggiori due sono rifiutate anche da un hook. |
-| `uefn-ui-widgets` | Widget Blueprint tramite l'MCP: albero dei widget, testo, campi Verse, collegamenti MVVM, animazioni. |
-| `uefn-assets-data` | Crea, trova, copia, sposta ed elimina asset e tabelle di dati tramite l'MCP. |
-| `uefn-editor-logs` | Leggi solo le NUOVE righe di log dell'editor dopo un'azione; filtri del log e limiti del log dei client. |
-| `uefn-level-devices` | Posiziona e modifica attori e device, tag, cartelle, collegamenti di eventi, entità e proprietà dei device. |
-| `uefn-editor-dispatch` | Un'unica porta controllata per le scritture nell'editor: controlla l'island, indica la risorsa toccata, mette in sequenza i conflitti, rilegge. |
-| `uefn-plan-verify` | Piccole foglie di task con un controllo Done.when scritto, poi Diagnose, Fix, Verify con prove indipendenti. |
-| `uefn-private-publish` | Carica una build privata dell'island, conserva il codice di accesso e verificala su un client prima di dire che è pubblicabile. |
-| `uefn-safe-verification` | Verifica una build o uno script in uno stato usa e getta; rileggi il risultato e non lascia traccia nel progetto del proprietario. |
-| `uefn-agent-discipline` | Regole di efficienza e di prova: letture in blocco, una sola ricerca, resta nella tua corsia, usa prima gli strumenti mappati, dimostra il risultato. |
-| `uefn-verse-build` | Leggi, scrivi, compila e correggi Verse tramite l'MCP: la scrittura, BuildAll, la lettura degli errori, il ciclo di correzione. |
-| `uefn-session-regression` | Test rapido di gioco nell'editor: StartSession, prontezza di StartGame, verdetto dal log, StopGame, StopSession. |
-| `uefn-scripting-batch` | Esegui cinque o più chiamate MCP in un unico script lato server, e le trappole (nessun rollback, la guardia non vede dentro gli script). |
+| `uefn-mcp-lab-guard` | Come un agente prova gli strumenti MCP in sicurezza nel progetto di laboratorio: formato del percorso GUID, cosa rifiuta la guardia e perché, non aggirare mai un rifiuto. |
+| `uefn-validation-failure-diagnosis` | Cosa fare quando `StartSession` fallisce con `Validation failed` (ad esempio un attore TargetPoint fuori posto) e come leggere il log di validazione. |
+| `uefn-create-use-remove-one-script` | Crea, usa e rimuovi un oggetto di test in UNA chiamata di script, così un fallimento non lascia mai disordine nel livello. |
+| `uefn-mcp-heavy-calls` | Limiti di costo per letture e scritture MCP pesanti: quali chiamate sono lente o grandi, e come raggrupparle o filtrarle. Le due peggiori sono anche rifiutate da un hook. |
+| `uefn-ui-widgets` | Widget Blueprints tramite MCP: albero dei widget, testo, campi Verse, binding MVVM, animazioni. |
+| `uefn-assets-data` | Crea, trova, copia, sposta ed elimina asset e tabelle dati tramite MCP. |
+| `uefn-editor-logs` | Leggi solo le NUOVE righe di log dell'editor dopo un'azione; filtri di log e limiti dei client-log. |
+| `uefn-level-devices` | Posiziona e modifica attori e dispositivi, tag, cartelle, binding di eventi, entità e proprietà dei dispositivi. |
+| `uefn-editor-dispatch` | Un'unica porta controllata per le scritture dell'editor: controlla l'isola, dai un nome alla risorsa toccata, serializza i conflitti, leggi il risultato. |
+| `uefn-plan-verify` | Piccoli compiti che partono con un controllo Done.when scritto, poi Diagnostica, Risolvi, Verifica con prove indipendenti. |
+| `uefn-private-publish` | Carica una build di un'isola privata, conserva il codice di accesso e verificalo su un client prima di definirlo pubblicabile. |
+| `uefn-safe-verification` | Verifica una build o uno script in uno stato usa e getta; leggi il risultato e non lasciare traccia nel progetto del proprietario. |
+| `uefn-agent-discipline` | Regole di efficienza e prove: letture in batch, cerca una volta, resta nel tuo ambito, usa prima gli strumenti mappati, dimostra il risultato. |
+| `uefn-verse-build` | Leggi, scrivi, compila e correggi Verse tramite MCP: scrittura, BuildAll, lettura errori, ciclo di correzione. |
+| `uefn-session-regression` | Smoke test Play-in-editor: StartSession, prontezza di StartGame, verdetto del log, StopGame, StopSession. |
+| `uefn-scripting-batch` | Esegui cinque o più chiamate MCP in uno script lato server, e le insidie (nessun rollback, la guardia è cieca all'interno degli script). |
 | `uefn-materials` | Materiali e istanze di materiale: crea, parametri, genitore, flag di utilizzo. |
 | `uefn-vfx-niagara` | Sistemi ed emettitori Niagara: crea, aggiungi e imposta moduli, leggi e ripristina. |
-| `uefn-physics-mesh` | Mesh statiche e scheletriche, asset di fisica e texture tramite l'MCP, con gli strumenti noti per essere rifiutati o soggetti a crash. |
-| `scenegraph` | Entità, componenti ed Entity Prefab di Scene Graph da Verse: generazione, query, concessioni di inventario, camere e rilettura sotto l'autorità del server. |
-| `virtualpointer` | Input del puntatore multipiattaforma: TouchMapping, PointerSelect/PointerZoom, gesti di tap e swipe, deproiezione sullo schermo e tracce nel mondo. |
-| `localization` | Localizzazione del progetto, esportazione PO, traduzione automatica e manuale rivista, asset L10N e testi Verse o UMG localizzabili. |
-| `animation` | Importa, reindirizza, bake e riproduce animazioni scheletriche: Mixamo/FBX, IK Rig, AnimSequence, device Animated Mesh e controller di animazione del giocatore. |
-| `playtester` | Brevi playtest osservati con script a passi, prove per ogni passo e tester simultanei per giudicare cosa vedono e fanno davvero i giocatori. |
-| `asset-authoring` | Percorso integrato di creazione 3D: modella, scolpisci, UV, PBR, rig e QA di un asset, poi controllalo rispetto al budget UEFN ed esporta. |
-| `blender` | Blender tramite MCP: ispeziona la scena, esegui modifiche bpy, pulisci UV, materiali e collisioni, esporta con assi e scala espliciti per UEFN. |
-| `asset-optimization` | Controllo del budget prima dell'importazione: triangoli, un solo materiale, collisione semplice, dimensione delle texture, scala in centimetri, LOD e un verdetto dell'editor. |
-| `unreal-export` | Esportazione da Blender a UEFN: nomi delle collisioni UCX, trasformazioni applicate, socket e ossa stabili, LOD, slot dei materiali e controlli dopo l'importazione. |
-| `islandsettings` | Impostazione del nucleo di sessione: MaxPlayers, classe iniziale, squadre e regole di spawn, con un Player Spawn Pad per slot e un controllo di lobby piena. |
-| `metahuman` | Pipeline MetaHuman per UEFN: Creator, Mesh to MetaHuman, esportazione UEFN, collegamento di NPC Spawner, animazione di viso/corpo e budget del groom. |
-| `tester` | Test ripetibili di UEFN: simulazione del grafo dei device, asserzioni del harness Verse e sonde di sessione con pulizia e verdetti registrati. |
-| `game-design-review` | Triage del design interdisciplinare: trasforma feedback piatti, lenti o ingiusti in tre correzioni con priorità, con le skill del proprietario e le prove. |
-| `balance-check` | Trova opzioni troppo potenti, progressioni rotte e strategie dominanti, poi restituisce correzioni con un solo parametro e controlli ripetibili. |
-| `art-bible` | Contratto visivo di una pagina per un island: lettura del gameplay, linguaggio delle forme, palette, superfici, tono dell'interfaccia e criteri di accettazione. |
-| `asset-audit` | Inventario degli asset a livello di progetto: deriva dei nomi, duplicati, orfani, riferimenti mancanti e un piano di pulizia ordinato e verificabile. |
-| `content-audit` | Tabella dei divari tra design e island: funzioni promesse e consegnate, parziali, segnaposto o non documentate, in ordine di impatto sui giocatori. |
-| `playtest-report` | Prove strutturate di un playtest: risultato per passo, gravità, sistema, una correzione e un passo di prova per la prossima esecuzione. |
-| `soak-test` | Protocollo di sessione lunga di UEFN per perdite di memoria, calo degli FPS, bug di spawn ripetuto, giocatori che entrano tardi e stanchezza del ciclo. |
-| `security-audit` | Revisione dei percorsi di abuso per ricompense, inventari e stato nascosto: fiducia nel client, trigger ripetuti, autorità e correzioni di validazione. |
-| `vertical-slice` | L'island giocabile completo più piccolo: un ciclo, un'area, un incontro, una ricompensa e un verdetto chiaro procedi/correggi/fermati. |
-| `review-all-gdds` | Matrice dei conflitti tra documenti: regole in contrasto, strategie dominanti, lacune di dipendenza e deriva dei pilastri, con le decisioni del proprietario. |
-| `prototype` | Il test più economico e usa e getta di un'ipotesi di design, con un segnale scritto in anticipo e un verdetto PROCEED / PIVOT / KILL. |
-| `uefn-editor-automation` | Mappa sicura dell'automazione Python installata per l'editor: modifiche in blocco, stato del livello, arene, ponte Verse e stranezze, con prima l'MCP ufficiale. |
+| `uefn-physics-mesh` | Mesh statiche e scheletriche, asset fisici e texture tramite MCP, con gli strumenti noti per essere rifiutati o inclini a crash. |
+| `scenegraph` | Entità, componenti ed Entity Prefabs del Scene Graph da Verse: spawn, query, assegnazione inventario, telecamere e lettura sotto l'autorità del server. |
+| `virtualpointer` | Input del puntatore cross-platform: TouchMapping, PointerSelect/PointerZoom, gesti di tap e swipe, de-proiezione dello schermo e tracce nel mondo. |
+| `localization` | Localizzazione del progetto, esportazione PO, traduzione automatica e manuale revisionata, asset L10N e testo localizzabile Verse o UMG. |
+| `animation` | Importa, ri-targetizza, esegui il bake e riproduci animazioni scheletriche: Mixamo/FBX, IK Rig, AnimSequence, dispositivo Animated Mesh e controller di animazione del giocatore. |
+| `playtester` | Brevi playtest osservati con script di passaggi, prove per ogni passaggio e tester simultanei per giudicare ciò che i giocatori vedono e fanno realmente. |
+| `asset-authoring` | Percorso di authoring 3D integrato: modella, scolpisci, UV, PBR, rigga e fai QA di un asset, poi controllalo rispetto al budget di UEFN ed esportalo. |
+| `blender` | Blender via MCP: ispeziona la scena, esegui modifiche bpy, pulisci UV, materiali e collisioni, esporta con assi e scala espliciti per UEFN. |
+| `asset-optimization` | Gate di budget pre-importazione: triangoli, un materiale, collisione semplice, dimensione texture, scala in centimetri, LOD e verdetto dell'editor. |
+| `unreal-export` | Esportazione da Blender a UEFN: nomi delle collisioni UCX, trasformazioni applicate, socket e ossa stabili, LOD, slot materiale e controlli post-importazione. |
+| `islandsettings` | Configurazione base della sessione: MaxPlayers, classe di partenza, squadre e regole di spawn, con un Player Spawn Pad per slot e un controllo dell'intera lobby. |
+| `metahuman` | Pipeline MetaHuman per UEFN: Creator, Mesh to MetaHuman, esportazione UEFN, cablaggio NPC Spawner, animazione viso/corpo e budget groom. |
+| `tester` | Test UEFN ripetibili: simulazione del grafo dei dispositivi, asserzioni dell'harness Verse e sonde di sessione con pulizia e verdetti registrati. |
+| `game-design-review` | Triage di design interdisciplinare: trasforma feedback piatti, lenti o ingiusti in tre correzioni prioritarie con competenze del proprietario e prove. |
+| `balance-check` | Trova opzioni troppo potenti, progressioni interrotte e strategie dominanti, poi restituisce correzioni a manopola singola con controlli ripetibili. |
+| `art-bible` | Contratto visivo di una pagina per un'isola: lettura del gameplay, linguaggio delle forme, palette, superfici, tono dell'interfaccia utente e criteri di accettazione. |
+| `asset-audit` | Inventario asset dell'intero progetto: deriva dei nomi, duplicati, orfani, riferimenti mancanti e un piano di pulizia classificato e revisionabile. |
+| `content-audit` | Tabella del divario tra design e isola: funzionalità promesse vs consegnate, parziali, segnaposto o non documentate, classificate per impatto sul giocatore. |
+| `playtest-report` | Prove di playtest strutturate: risultato per passaggio, gravità, sistema, una correzione e un passaggio di prova per l'esecuzione successiva. |
+| `soak-test` | Protocollo UEFN per sessioni lunghe per perdite, decadimento FPS, bug di spawn ripetuti, partecipanti in ritardo e fatica da loop. |
+| `security-audit` | Revisione dei percorsi di abuso per ricompense, inventari e stato nascosto: fiducia del client, trigger ripetuti, autorità e correzioni di validazione. |
+| `vertical-slice` | Isola giocabile completa più piccola: un loop, un'area, un incontro, una ricompensa e un chiaro verdetto di procedere/correggere/fermare. |
+| `review-all-gdds` | Matrice di conflitto tra documenti: regole opposte, strategie dominanti, lacune di dipendenza e deriva dei pilastri con decisioni del proprietario. |
+| `prototype` | Test usa e getta più economico di un'ipotesi di design con un segnale pre-scritto e un verdetto PROCEED / PIVOT / KILL. |
+| `uefn-editor-automation` | Mappa sicura dell'automazione Python dell'editor installata: modifiche di massa, integrità del livello, arene, bridge Verse e stranezze, con MCP ufficiale per primo. |
+## Revisione del design, testing, arte e movimento
 
-## Revisione del design, test, arte e movimento
-
-| Skill | Cosa ti dà |
+| Skill | Cosa ti offre |
 |---|---|
-| `art-bible` | Definisce le regole visive per un island UEFN o Fortnite prima della produzione degli asset: silhouette, palette, linguaggio delle forme, trattamento delle superfici, tono dell'interfaccia e criteri di accettazione. |
-| `asset-audit` | Controlla l'inventario degli asset di un progetto UEFN per deriva dei nomi, contenuti duplicati o orfani, riferimenti mancanti, cartelle sbagliate e dipendenze rotte. |
-| `asset-authoring` | Crea e consegna asset 3D con un motore di creazione integrato basato su Blender: hard-surface, scultura, retopo, UV, PBR, rig, animazione, QA ed esportazione verso UEFN, UE, Unity, Godot, Roblox o stampa. |
-| `asset-optimization` | Controlla un oggetto di scena o un materiale rispetto al budget UEFN prima dell'importazione: fascia di triangoli, un solo materiale, collisione semplice, dimensione delle texture, scala in centimetri, LOD e un test nell'editor. |
-| `balance-check` | Trova errori di bilanciamento in un gioco UEFN o Fortnite — opzioni troppo potenti o inutili, progressioni rotte, strategie dominanti e ricompense ingiuste — e restituisce un breve elenco ordinato di correzioni con un controllo ripetibile. |
-| `blender` | Guida Blender tramite MCP per il lavoro sugli asset UEFN: ispeziona la scena, esegue operazioni bpy, importa ed esporta FBX o glTF, imposta materiali, UV e collisioni, e indirizza le molte sotto-skill artistiche che dipendono da una scena Blender pulita. |
-| `content-audit` | Confronta ciò che un documento di game design promette con ciò che un progetto UEFN contiene davvero, trovando modalità, livelli, personaggi, oggetti o meccaniche annunciati che mancano o sono solo in parte costruiti. |
-| `game-design-review` | Esegue una revisione interdisciplinare di un'idea di gioco UEFN o Fortnite, di un prototipo o di un documento di design, e trasforma feedback vaghi come piatto, lento o ingiusto in un breve elenco di correzioni con priorità. |
-| `islandsettings` | Imposta il nucleo di sessione dell'island UEFN: MaxPlayers, classe iniziale, squadre e regole di spawn, con l'abbinamento rigido di un Player Spawn Pad per slot di giocatore. |
-| `localization` | Localizza gli island UEFN: impostazioni del progetto, file PO di Export Localization, traduzione automatica e manuale, cartelle degli asset L10N e testi Verse o UMG che si possono davvero tradurre. |
-| `metahuman` | Crea e assembla personaggi MetaHuman per UEFN: MetaHuman Creator, Mesh to MetaHuman, esportazione UEFN, collegamento di NPC Spawner, animazione di viso e corpo, e prestazioni del groom. |
-| `motion-audit-plan` | Controlla tutto il movimento UI di un progetto UEFN e scrive piani di correzione con priorità e autonomi, senza modificare i file sorgente. |
-| `motion-performance` | Diagnostica il movimento UI a scatti o che fa cadere i frame in UEFN e restituisce la causa indicata, una correzione limitata e la misura che lo dimostra. |
-| `motion-review` | Esamina il movimento UI esistente nei progetti UEFN e restituisce risultati in ordine di priorità, correzioni concrete e un verdetto chiaro. |
-| `motion-vocabulary` | Trasforma una descrizione vaga di un effetto di movimento nel termine preciso e nelle alternative vicine, poi lo associa a una superficie di implementazione UEFN. |
-| `playtest-report` | Trasforma appunti grezzi di playtest, registrazioni o osservazioni in un rapporto UEFN strutturato con prove per passo, gravità, principio coinvolto, correzione concreta e un passo di prova per la prossima esecuzione. |
-| `playtester` | Esegue playtest reali e osservabili con uno o più tester: un breve script a passi, un'azione circa ogni secondo, e reazioni registrate dalle build di Fortnite, UEFN, UE o Godot. |
-| `prototype` | Mette alla prova un'idea di gioco con la build usa e getta più economica in grado di rispondere a una domanda di design, poi restituisce un verdetto esplicito PROCEED, PIVOT o KILL. |
-| `review-all-gdds` | Incrocia più documenti di design UEFN per contraddizioni, regole in conflitto, strategie dominanti, lacune di dipendenza e deriva dai pilastri portanti dell'island. |
-| `scenegraph` | Crea e collega entità, componenti ed Entity Prefab di UEFN Scene Graph da Verse, con rilettura e controlli di autorità. |
-| `security-audit` | Esamina un island UEFN per cheat, fiducia lato client, percorsi di exploit, manipolazione di salvataggi o punteggi e fughe di informazioni tra giocatori, con correzioni di autorità del server. |
-| `soak-test` | Esegue una sessione UEFN più lunga per trovare guasti che un test rapido non vede: crescita della memoria, calo degli FPS, bug di spawn ripetuto, stanchezza nel ciclo e casi limite a fine sessione. |
-| `tester` | Esegue la suite di test di UEFN: simulazione del grafo dei device, asserzioni del harness Verse e sonde di sessione che verificano device e logica senza un playtest manuale. |
-| `uefn-editor-automation` | Mappa un pacchetto di automazione Python installato per UEFN verso compiti sicuri di creazione del gioco — stato del livello, arene procedurali, organizzazione degli asset, un ponte Verse e stranezze documentate dell'editor — mantenendo prima l'MCP ufficiale di Epic. |
-| `ui-motion-decisions` | Decide se un momento dell'interfaccia di gioco debba animarsi, poi fissa scopo, frequenza, proprietà, curva e durata per le schermate UEFN. |
-| `ui-stress-test` | Mette sotto stress le schermate dell'interfaccia UEFN con dati realistici nel caso peggiore e segnala ogni rottura prima di correggere qualsiasi cosa. |
-| `unreal-export` | Esporta asset da Blender verso Unreal e UEFN con i dettagli di compatibilità che contano: nomi delle collisioni UCX, LOD, socket, mesh scheletriche, slot dei materiali e un controllo dopo l'importazione. |
-| `vertical-slice` | Costruisce la porzione giocabile completa più piccola di un island UEFN — ciclo principale, un'area, un incontro, interfaccia minima e una ricompensa — così il team può giudicare il gioco reale prima di espandere i contenuti. |
-| `virtualpointer` | Aggiunge input del puntatore multipiattaforma a UEFN con Verse Enhanced Input: TouchMapping, PointerSelect, PointerZoom, gesti di swipe e tap, deproiezione sullo schermo e tracce nel mondo. |
+| `art-bible` | Definisce le regole visive per un'isola UEFN o Fortnite prima della produzione degli asset: silhouette, palette, linguaggio delle forme, trattamento delle superfici, tono dell'UI e criteri di accettazione. |
+| `asset-audit` | Controlla l'inventario degli asset di un progetto UEFN per individuare derive nei nomi, contenuti duplicati o orfani, riferimenti mancanti, cartelle errate e dipendenze interrotte. |
+| `asset-authoring` | Crea e distribuisce asset 3D con un motore di authoring integrato basato su Blender: hard-surface, sculpt, retopo, UV, PBR, rig, animazione, QA ed esportazione verso UEFN, UE, Unity, Godot, Roblox o stampa. |
+| `asset-optimization` | Verifica un prop o un materiale rispetto al budget UEFN prima dell'importazione: banda dei triangoli, materiale singolo, collisione semplice, dimensione della texture, scala in centimetri, LOD e un test nell'editor. |
+| `balance-check` | Trova errori di bilanciamento in un gioco UEFN o Fortnite — opzioni troppo potenti o inutili, progressioni interrotte, strategie dominanti e ricompense ingiuste — e restituisce una breve lista classificata di correzioni con un controllo ripetibile. |
+| `blender` | Gestisce Blender tramite MCP per il lavoro sugli asset UEFN: ispeziona la scena, esegue operazioni bpy, importa ed esporta FBX o glTF, imposta materiali, UV e collisioni, e indirizza le molte sottoskills artistiche che dipendono da una scena Blender pulita. |
+| `content-audit` | Confronta ciò che promette un documento di game design con ciò che contiene effettivamente un progetto UEFN, trovando modalità, livelli, personaggi, oggetti o meccaniche annunciati che mancano o sono costruiti solo parzialmente. |
+| `game-design-review` | Esegue una revisione interdisciplinare di un'idea, prototipo o documento di design di un gioco UEFN o Fortnite e trasforma feedback vaghi come "piatto", "lento" o "ingiusto" in una breve lista prioritaria di correzioni. |
+| `islandsettings` | Imposta il nucleo della sessione dell'isola UEFN: MaxPlayers, classe iniziale, squadre e regole di spawn, con l'abbinamento rigido di un Player Spawn Pad per slot giocatore. |
+| `localization` | Localizza le isole UEFN: impostazioni di progetto, esportazione file PO di localizzazione, traduzione automatica e manuale, cartelle asset L10N e testo Verse o UMG che può effettivamente essere tradotto. |
+| `metahuman` | Crea e assembla personaggi MetaHuman per UEFN: MetaHuman Creator, Mesh to MetaHuman, esportazione UEFN, collegamento NPC Spawner, animazione di corpo e volto, e performance del groom. |
+| `motion-audit-plan` | Controlla tutto il movimento dell'UI in un progetto UEFN e scrive piani di correzione prioritari e autonomi senza modificare i file sorgente. |
+| `motion-performance` | Diagnostica il movimento dell'UI scattoso o con cali di frame in UEFN e restituisce la causa nominata, una correzione limitata e la misurazione che la dimostra. |
+| `motion-review` | Esamina il movimento dell'UI esistente nei progetti UEFN e restituisce risultati classificati, correzioni concrete e un verdetto chiaro. |
+| `motion-vocabulary` | Trasforma una descrizione vaga di un effetto di movimento nel termine preciso e in alternative vicine, poi la mappa su una superficie di implementazione UEFN. |
+| `playtest-report` | Trasforma appunti, registrazioni o osservazioni di playtest grezzi in un report UEFN strutturato con prove passo-passo, gravità, principio interessato, correzione concreta e un passaggio di verifica per la prossima esecuzione. |
+| `playtester` | Esegue playtest reali e osservabili con uno o più tester: uno script a passi brevi, un'azione ogni secondo circa e reazioni registrate da build Fortnite, UEFN, UE o Godot. |
+| `prototype` | Testa un'idea di gioco con la build usa e getta più economica in grado di rispondere a una domanda di design, poi restituisce un verdetto esplicito: PROCEED, PIVOT o KILL. |
+| `review-all-gdds` | Controlla incrociando diversi documenti di design UEFN alla ricerca di contraddizioni, regole in conflitto, strategie dominanti, lacune nelle dipendenze e deviazioni dai pilastri fondamentali dell'isola. |
+| `scenegraph` | Crea e collega entità, componenti ed Entity Prefabs di Scene Graph UEFN da Verse, con letture di ritorno e controlli di autorità. |
+| `security-audit` | Esamina un'isola UEFN per cheat, fiducia lato client, percorsi di exploit, manipolazione di salvataggi o punteggi e fughe di informazioni tra giocatori, con correzioni basate sull'autorità del server. |
+| `soak-test` | Esegue una sessione UEFN più lunga per trovare errori che un breve smoke test non rileva: crescita della memoria, calo di FPS, bug di spawn ripetuto, fatica nel loop e casi limite di fine sessione. |
+| `tester` | Esegue la suite di test UEFN: simulazione del grafo dei dispositivi, asserzioni dell'harness Verse e probe di sessione che verificano dispositivi e logica senza un playtest manuale. |
+| `uefn-editor-automation` | Mappa un pacchetto di automazione Python installato per UEFN su compiti sicuri di creazione del gioco — integrità del livello, arene procedurali, organizzazione degli asset, un ponte Verse e stranezze dell'editor documentate — mantenendo sempre l'MCP ufficiale di Epic come priorità. |
+| `ui-motion-decisions` | Decide se un momento dell'UI in gioco debba animarsi o meno, quindi ne corregge scopo, frequenza, proprietà, curva e durata per gli schermi UEFN. |
+| `ui-stress-test` | Sottopone a stress-test gli schermi dell'interfaccia UEFN con dati realistici nel caso peggiore e segnala ogni rottura prima di correggere qualsiasi cosa. |
+| `unreal-export` | Esporta asset Blender verso Unreal e UEFN con i dettagli di compatibilità che contano: nomi delle collisioni UCX, LOD, socket, skeletal mesh, slot dei materiali e un controllo post-importazione. |
+| `vertical-slice` | Costruisce la fetta giocabile completa più piccola di un'isola UEFN — loop principale, un'area, un incontro, UI minima e una ricompensa — in modo che il team possa giudicare il gioco reale prima di espandere i contenuti. |
+| `virtualpointer` | Aggiunge l'input del puntatore multipiattaforma a UEFN con Verse Enhanced Input: TouchMapping, PointerSelect, PointerZoom, gesti di scorrimento e tocco, deproiezione dello schermo e tracciamenti del mondo. |
 
-## Dove stanno
+## Dove si trovano
 
-Le skill a livello utente sono installate in `~/.claude/skills/<name>/`. Il kit non elimina le skill che hai aggiunto tu. Un progetto può sostituire un agente qualsiasi mettendo nella propria cartella `.claude/agents/` un agente con lo stesso nome; vince la versione del progetto, e solo lì.
+Le skill a livello utente sono installate in `~/.claude/skills/<name>/`. Il kit non elimina le skill che hai aggiunto tu stesso. Un progetto può sovrascrivere qualsiasi agente inserendo un agente con lo stesso nome nella propria cartella `.claude/agents/`; la versione del progetto vince, solo lì.

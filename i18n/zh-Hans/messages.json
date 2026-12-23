@@ -3,10 +3,10 @@
     "lang": "zh-Hans",
     "source": "i18n/en/messages.json",
     "reviewed": "no",
-    "source_version": "1.124.135",
+    "source_version": "1.124.139",
     "note": "machine translated, corrections welcome",
     "srcsha": "abea3536751f"
   },
   "parse_nofit.usage": "用法: python tools/parse_nofit.py <result-file>",
-  "parse_nofit.cannot_read": "失败 无法读取 {path}: {error}"
+  "parse_nofit.cannot_read": "FAIL 无法读取 {path}: {error}"
 }

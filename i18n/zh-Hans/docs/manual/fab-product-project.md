@@ -1,41 +1,41 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/fab-product-project.md reviewed=no srcsha=cd85ee7398cc -->
+<!-- i18n: lang=zh-Hans source=docs/manual/fab-product-project.md reviewed=no srcsha=8c9e81fab36f -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md)
 <!-- /langs -->
 
-<p><em>机器翻译：欢迎指正。英文原文（源版本 1.124.135）：<a href="../../../../docs/manual/fab-product-project.md">docs/manual/fab-product-project.md</a>。</em></p>
+<p><em>机器翻译，欢迎修正。英文原文（源版本 1.124.139）。</em></p>
 
-# Fab 产品项目
+# A Fab product project
 
-**Fab 产品**是一个小型的 UEFN 项目，其组件由客户添加到他们自己的项目中。这会改变套件可以放入其中的内容。
+A **Fab product** is a small UEFN project whose components the customer adds to their own project. That changes what the kit may put in it.
 
-## 规则：套件不安装任何东西
+## The rule: the kit installs nothing
 
-套件自己的文件（`Claude/`、`.claude/`、`CLAUDE.md`）绝不能放在 Fab 产品内部。Epic 对“UEFN Source”上传的规定不允许压缩包中包含 Python 脚本（`.py`），而套件的钩子都是 Python 脚本。即使没有这条规定，客户收到的也应该是您的组件，而不是我们的工具。
+The kit's own files (`Claude/`, `.claude/`, `CLAUDE.md`) must never be inside a Fab product. Epic's rules for an "UEFN Source" upload do not allow Python scripts (`.py`) in the archive, and the kit's hooks are Python. Even without that rule, the customer should receive your components, not our tooling.
 
-因此，在新项目中，当套件询问时请回答 **Fab 产品**。它不会安装任何东西，并且会在您的电脑上（项目之外）记住您的回答，因此只会询问一次。
+So, in a new project, answer **Fab product** when the kit asks. It installs nothing and remembers your answer on your computer (outside the project), so it asks only once.
 
-## 仍然有效的功能与不起作用的功能
+## What still works, and what does not
 
-仍然有效：代理、技能，以及与已打开编辑器的连接，因为它们位于您的用户配置文件中，而不在项目中。
+Works: the agents, skills and the connection to the open editor, because they live in your user profile, not in the project.
 
-同样有效：**学习**。名称中包含 FAB 一词的文件夹（例如 `root_FAB_rainbow`）本身就会被识别为 Fab 产品，无需提问。在“知识”页面上按下 *Learn from this product*：代理会提出经验（主要是做事的方法，而不仅仅是错误），并为您的设备和机制准备配方，您可以在 *To approve* 中批准它们。Fab 配方会立即被视为已确认，因为您在编辑器中已经检查过它们。套件不会在项目中安装任何东西，因此它会把您的编辑器工作记录在您的配置文件中（`~/.claude/fab-lab/<Product>/`）：每一次 MCP 调用，无论成功还是失败，与地图项目一样。`fab_lab.py status <project>` 显示已记录的内容，`fab_lab.py card <project>` 为一个已完成的材质或机制写出草稿结束卡（改动了什么、失败了什么、最终配方和第三方资产的待办事项），而 `fab_lab.py console <project> --foreground` 会基于这些数据打开 Agent Console（端口 8766，因此不会与地图控制台冲突；请在您自己的 PowerShell 窗口中运行它并保持该窗口打开，关闭窗口即可停止控制台）。控制台还会在代理运行时显示它们的工作状态（例如 `materials-expert`）。只有在您同意之后，一张卡片才会成为技能或配方。在 Fab 控制台的“知识”页面上，**FAB LAB** 部分有一个“Learn from this product”按钮：它会从失败的调用中收集候选项，并在代理下一次回答结束时请它提出经验；您可以在那里编辑、批准或拒绝这些经验，而已批准的经验会在每次启动时被所有 Fab 产品读取。从 Fab 产品保存的配方会立即被视为已确认。除材质之外，还有一种**机制**配方类型，用于独立设备、游戏机制和完整的地图模板：`fab_lab.py draft-recipe <project> "<name>"` 会根据产品起草它（包括带代码的 Verse 文件，以及成功的编辑器调用），代理填写设备、设置、连接、资产和验证方法，然后用 `skills_lib.py recipe-add mechanics` 保存。要重建其中之一，请按名称请求，或运行 `skills_lib.py recipes mechanics <keyword>`。套件会自行从 Verse 代码中准备这些配方（对于 Fab 产品，在控制台读取它时进行；对于地图，则在每次会话开始时进行）。在“知识”页面上，每个已学习的配方都有 **Share in the kit** 或 **Keep private** 按钮：只有您分享的配方才会被 `publish.ps1`（`tools/collect_recipes.py`，经过隐私检查）收集到套件的官方配方中，因此每位用户都会在下次更新时获得它们。分享的配方是公开的，附带其 Verse 代码，遵循套件的 MIT 许可证。配方也会像经验一样通过社区流转：**Send to the community** 会打开一个 GitHub 提案，由您自己完成；其他人分享的内容会随套件更新一起抵达“知识”页面的收件箱，会再次接受检查，并且只有在您批准之后才会被使用。需要更新配置文件（`update-my-profile.cmd`）并开始新会话。
+Also works: **learning**. A folder whose name has FAB as a word (for example `root_FAB_rainbow`) is a Fab product by itself, with no question. Press *Learn from this product* on the Knowledge page: the agent proposes lessons (mostly how things are done, not only errors) and prepares the recipes of your devices and mechanics, and you approve them in *To approve*. Fab recipes count as confirmed at once, because you check them in the editor. The kit installs nothing in the project, so it records your editor work in your profile instead (`~/.claude/fab-lab/<Product>/`): every MCP call, worked or failed, as in a map. `fab_lab.py status <project>` shows what was recorded, `fab_lab.py card <project>` writes a draft closing card for a finished material or mechanic (what changed, what failed, TODO for the final recipe and third-party assets), and `fab_lab.py console <project> --foreground` opens the Agent Console on that data (port 8766, so it does not clash with a map console; run it in your own PowerShell window and leave that window open, close it to stop the console). The console also shows the agents (for example `materials-expert`) working while they run. A card becomes a skill or recipe only with your yes. On the Knowledge page of the Fab console the section **FAB LAB** has a button "Learn from this product": it collects candidates from the failed calls and asks the agent (at the end of its next answer) for lessons; you edit, approve or reject them there, and approved ones are read by every Fab product at start. Recipes saved from a Fab product count as confirmed at once. Besides materials there is a **mechanics** recipe type for stand-alone devices, game mechanics and whole map templates: `fab_lab.py draft-recipe <project> "<name>"` drafts it from the product (Verse files with their code, the editor calls that worked), the agent fills in devices, settings, wiring, assets and how to verify, and saves it with `skills_lib.py recipe-add mechanics`. To rebuild one, ask for it by name or run `skills_lib.py recipes mechanics <keyword>`. The kit prepares these recipes by itself from the Verse code (for a Fab product when the console reads it, for a map at every session start). On the Knowledge page each learned recipe has **Share in the kit** or **Keep private**: only the ones you share are collected by `publish.ps1` (`tools/collect_recipes.py`, privacy checked) into the kit's official recipes, so every user gets them with the next update. A shared recipe is public, with its Verse code, under the kit's MIT license. Recipes also travel through the community like lessons: **Send to the community** opens a GitHub proposal you finish yourself; what others shared arrives with a kit update in an inbox on the Knowledge page, is checked again, and is used only after you approve it. Needs the profile update (`update-my-profile.cmd`) and a new session.
 
-不起作用的功能：随项目脚手架附带的命令（`/verse-check`、`/handoff`、`/devlog`、`/jam-check`、`/concept-card`）以及会话之间的 `Claude/docs/` 记忆。这些只属于地图。
+Does not work: the commands that come with the project scaffold (`/verse-check`, `/handoff`, `/devlog`, `/jam-check`, `/concept-card`) and the `Claude/docs/` memory between sessions. Those belong to a map.
 
-## 资产内部的名称
+## Names inside the assets
 
-编辑器会记住文件是从哪里导入的，因此一张纹理可能带有 Windows 用户名或您另一个项目的名称。在每次 `check` 和 `zip` 之前，套件都会将这些名称替换为等长的星号（文件大小不变），把原始内容保存在您项目之外的配置文件中，并说明它清理了什么；在它自己的报告中，该名称写作 `***anonymized***`。资产中的其他内容不会被改动。
+The editor remembers where a file was imported from, so a texture can carry a Windows user name or the name of another of your projects. Before every `check` and `zip` the kit replaces those names with asterisks of the same length (the file size does not change), keeps the original in your profile outside the project, and says what it cleaned; in its own reports the name is written `***anonymized***`. Nothing else in an asset is touched.
 
-**隐私规则（GDPR）。** 欧盟第 2016/679 号条例（GDPR，在欧盟生效）要求只处理所需的个人数据（数据最小化，第 5(1)(c) 条）；您分享的文件中的 Windows 用户名、电子邮件地址或主文件夹路径属于个人数据。在套件撰写的每一段文本中（报告、列表、文档、日志、提交信息），个人标识符都会写作 `***anonymized***`。在您自己的二进制资产中，由于文本长度无法更改，名称会被等长的星号覆盖（文件保持其大小）。该规则仅适用于您自己的文件：Epic 创建的资产（库、模板、Fortnite 和 Engine 内容）绝不会被改动，以避免与编辑器和 Epic 的验证产生问题。匿名化的数据不在 GDPR 的适用范围之内（序言第 26 条）。这不是法律建议。
+**Privacy rule (GDPR).** Regulation (EU) 2016/679 (the GDPR, in force in the European Union) asks to process only the personal data that is needed (data minimisation, Article 5(1)(c)); a Windows user name, an email address or a home folder path in a file that you share is personal data. In every text the kit writes (reports, listings, documents, logs, commit messages) a personal identifier is written `***anonymized***`. In your own binary assets, where the length of the text cannot change, the name is overwritten with asterisks of the same length (the file keeps its size). The rule applies ONLY to your own files: assets created by Epic (libraries, templates, Fortnite and Engine content) are never touched, to avoid problems with the editor and with Epic's validation. Anonymised data is outside the scope of the GDPR (Recital 26). This is not legal advice.
 
-## Epic 对 Fab 上传的要求
+## What Epic asks of a Fab upload
 
-根据 Epic 的 Fab 文档：压缩包中不得包含 Python 脚本；资产和文件夹名称只能使用字母、数字和下划线；路径长度不得超过 140 个字符（计入项目的顶层文件夹）；不得包含 `Saved` 或 `Intermediate` 文件夹；必须在一个干净的项目中测试该包；第三方软件和资产必须在商品列表中声明；标题约为 30 个字符或更少。Epic 没有给出商品列表图片的尺寸，因此在制作图片之前，请查看当前的 Fab 页面。
+From Epic's Fab documentation: no Python scripts in the archive; asset and folder names with letters, digits and underscore only; paths no longer than 140 characters, counting the project's top-level folder; no `Saved` or `Intermediate` folders; test the package in a clean project; third-party software and assets declared in the listing; a title of about 30 characters or fewer. Epic gives no image sizes for the listing, so check the current Fab pages before you make images.
 
-## 代理必须遵循的文件夹布局
+## Folder layout the agent must follow
 
-在 `Content/<Product>/` 内部，每种资产类型都有自己的文件夹，套件会自行检查（第 1 站，无需手动勾选）。以下是一个已完成产品的示例：
+Inside `Content/<Product>/` every asset type has its own folder, and the kit checks it by itself (station 1, no tick by hand). Example from a finished product:
 
 ```
 CurrencySystem/
@@ -44,60 +44,59 @@ CurrencySystem/
   Texture/  Widget_ui/  Player_ui/  Verse_device/  custom_popups/  Custom_mat/
 ```
 
-- **产品文件夹中不得有任何零散资产**，**也不得在一个文件夹中混放不同种类**（例如材质中混入一个控件）。资产种类由 Epic 的前缀决定：`M_`、`MI_`、`MF_` 为材质，`WBP_` 为控件，`T_` 为纹理，`SM_` 为网格体，`BP_` 为蓝图。没有已知前缀的名称不会被评判。
-- **每一次移动或重命名都会留下一个重定向器。** 代理会在此之后立即对产品文件夹运行 *Fix Up Redirectors*。套件会在文件中查找残留项，并在 “No redirectors left in the folders” 检查中失败，同时列出每一个残留项。
-- 这两条规则也写在代理的会话开始文本中，以及 `fab-product` 技能中（第 12 和第 13 条规则）。
+- **No asset lies loose** in the product folder, and **no folder mixes kinds** (a widget among materials). The kind is read from the Epic prefix: `M_`, `MI_`, `MF_` materials, `WBP_` widgets, `T_` textures, `SM_` meshes, `BP_` blueprints. Names with no known prefix are not judged.
+- **Every move or rename leaves a redirector.** The agent runs *Fix Up Redirectors* on the product folder right after it. The kit finds leftovers in the files and fails "No redirectors left in the folders", naming each one.
+- Both rules are also in the agent's session start text and in the `fab-product` skill (rules 12 and 13).
 
-## 文档：地图与 Fab 并列对照
+## Documents: map and Fab side by side
 
-| | 地图项目 | Fab 产品 |
+| | Map project | Fab product |
 |---|---|---|
-| 项目中是否安装套件 | 是 | **否，绝不** |
-| 项目文档 | `Claude/docs/`（规格、状态、路线图、缺陷、地图、交接、开发日志） | 目前没有 |
-| 文档面向谁 | 您和代理 | 客户和 Fab 商品列表 |
-| Verse 文件头 | 摘要、日期、版本；更改记录在日志中 | 对您编写的代码适用同样的规则 |
-| 包中的 Python 和套件文件 | 无害 | **禁止** |
+| Kit installed in the project | Yes | **No, never** |
+| Project documents | `Claude/docs/` (spec, status, roadmap, bugs, map, handoff, dev log) | `Documentation/` and `FabListing/` (made by `fab_pack.py docs`) |
+| Who the documents are for | You and the agents | The customer and the Fab listing |
+| Verse headers | Summary, date, version; changes in the log | Same rule for the code you write |
+| Python and kit files in the package | Harmless | **Forbidden** |
 
-## Fab 产品的“状态”页面（1.123）
+## The Status page of a Fab product (1.123)
 
-在 Fab 产品中，文档页面不会显示地图的进展路线。它的箭头对应下方清单的八个站点，每个站点显示有多少项检查为绿色；其下方的进度条是结论（百分比、通过、失败、待办、您的检查）；点击某个站点会列出其检查项，包括状态、由谁执行、证据以及需要做什么。失败的检查会使其所在站点变为红色。要勾选您负责的检查，或粘贴 UEFN 验证结果，请使用“清单”页面。
+In a Fab product the Docs page does not show the journey of a map. Its arrows are the eight stations of the checklist below, each with how many checks are green; the bar under them is the verdict (percentage, passes, fails, to do, your checks); a click on a station lists its checks with the state, who does it, the evidence and what to do. A failed check turns its station red. To tick a check of yours or paste the UEFN validation, use the Checklist page.
+## 检查清单页面
 
-## 清单页面
+在 Fab 产品的控制台中，会出现一个名为 **Checklist** 的选项卡（其他项目没有此选项）。它将所有检查分组为八个站点：Project、Content、Build（Verse 构建、UEFN 验证，以及在玩法会话中用 `/performance` 测量的性能）、Listing、Docs（README、AUTHOR、SETTINGS、listing 和第三方声明，每个都带有 TODO 计数）、Extra（内存计算和私有发布，再额外一轮验证）、Zip 和 Submit。纹理由工具包从打开的编辑器中读取；不适用的检查（没有声音的 audio、没有 Verse 代码的 devices 和 play loop）会自动跳过。每行说明工具包查看了什么以及需要做什么；标签说明由谁检查：工具包、编辑器（来自 UEFN 的记录）、你，或 "extra"（被拒绝后新增的检查）。在有东西阻止上传时，结论显示 NOT READY，并有一个通过检查比例的进度条和百分比。
 
-在 Fab 产品的控制台中会出现一个 **Checklist** 标签（其他项目没有该标签）。它将每项检查分为八个站点：项目、内容、构建（Verse 构建、UEFN 验证，以及在试玩会话中用 `/performance` 测得的性能）、商品列表、文档（README、AUTHOR、SETTINGS、列表和第三方声明，每项附有待办数）、额外（内存计算和私人发布，再加一轮验证）、压缩包和提交。纹理由套件从已打开的编辑器中读取；不适用的检查（没有声音的音频，没有 Verse 代码的设备和播放循环）会自动跳过。每一行都说明套件检查了什么以及需要做什么；标签说明由谁检查：套件、编辑器（来自 UEFN 的记录）、您，或“额外”（在被拒绝后新增的检查）。在有任何内容阻止上传时，结论会显示为 NOT READY，并附带进度条和通过检查的百分比。
+只有你才能判断的行有一个框：当你完成检查时勾选它。对于 UEFN 验证，在 UEFN 中运行它，选择 **Skip Fix-up**，复制输出并粘贴到站点 3 的框中；工具包会计算错误和警告并保留记录。以 `fab_lab.py console <project>` 开始页面，就像课程中的做法。不会在项目中写入任何内容。
 
-只有您能判断的行会有一个复选框：完成该检查后请勾选。对于 UEFN 验证，请在 UEFN 中以 **Skip Fix-up** 运行它，复制输出并粘贴到第 3 站的方框中；套件会统计错误和警告，并保留记录。与经验一样，使用 `fab_lab.py console <project>` 启动该页面。项目中不会写入任何内容。
+## Fab 辅助工具（版本 1.109）
 
-## Fab 辅助工具（1.109 版本）
+在聊天中请求 **fab-product** 技能，或直接运行该辅助工具。它位于你的配置文件中（`~/.claude/hooks/fab_pack.py`），从不位于项目中，且不需要项目中的工具包。
 
-在聊天中请求 **fab-product** 技能，或自己运行该辅助工具。它位于您的配置文件中（`~/.claude/hooks/fab_pack.py`），而不在项目中，并且不需要项目中有套件。
-
-| 命令 | 作用 |
+| 命令 | 它做什么 |
 |---|---|
-| `python fab_pack.py check "<project>"` | 依据 Epic 的规则检查包，并列出阻止上传的问题、警告和提示。路径按 `<ProjectName>/Content/<path>` 计算。 |
-| `python fab_pack.py docs "<project>"` | 显示它将创建哪些文档。添加 `--apply` 即可写入。 |
-| `python fab_pack.py grid "<images folder>" [out.png]` | 将某个文件夹中的图片（列表用的截图）放在纯色背景上，拼成一张全景网格。选项 `--cols`、`--size`、`--bg`。需要 Pillow。 |
-| `python fab_pack.py zip "<project>"` | 在项目旁边写出 `<ProjectName>.zip`，只包含一个顶层文件夹，不含 `.py`、`Saved`、`Intermediate` 或套件文件。在名称或路径有误时拒绝执行。 |
+| `python fab_pack.py check "<project>"` | 根据 Epic 的规则检查包，并列出阻止上传的内容、警告和注释。路径按 `<ProjectName>/Content/<path>` 统计。 |
+| `python fab_pack.py docs "<project>"` | 显示它将创建哪些文档。添加 `--apply` 来写入它们。 |
+| `python fab_pack.py grid "<images folder>" [out.png]` | 将文件夹中的图像（listing 的捕获）排列在纯背景上的全景网格中。选项 `--cols`、`--size`、`--bg`。需要 Pillow。 |
+| `python fab_pack.py zip "<project>"` | 在项目旁边写入 `<ProjectName>.zip`，只有一个顶层文件夹，且不包含 `.py`、`Saved`、`Intermediate` 或工具包文件。如果名称或路径有错误，它会拒绝执行。 |
 
-### Verse 文件风格
+### Verse 文件样式
 
-在 Fab 产品中，每个 Verse 文件都以手写的文件头开始（说明它做什么、为什么有用、快速设置、注意事项、版本和日期），并以您的签名块结束文件头：作者、ASCII 艺术和链接。使用 `python fab_pack.py signature save <file>` 从一个已完成的文件中保存一次该块（它保存在您的配置文件中，绝不会存在于项目中）；`python fab_pack.py header <Name>` 会输出一个带有该签名的新文件头，而 `check` 会在文件头缺少某部分或缺少签名时发出警告。这只适用于 Fab 产品，不适用于地图。
+在 Fab 产品中，每个 Verse 文件都以手动头部开始（它做什么、为什么有用、快速设置、值得知道、版本和日期），并以你的签名块结束该头部：作者、ASCII 艺术和链接。请从一个已完成的文件保存该块，命令为 `python fab_pack.py signature save <file>`（它保存在你的配置文件中，从不保存在项目中）；`python fab_pack.py header <Name>` 会使用它打印一个新头部，而 `check` 在头部缺少某部分或签名时发出警告。这只适用于 Fab 产品，不适用于 maps。
 
-### 文件放在哪里
+### 文件的存放位置
 
-Fab 要求整个**项目压缩**，因此每个生成的文件都位于 `Content` 内，即包含产品资产的文件夹（`Content/<Product>/`）中。辅助工具会选择文件最多的 Content 文件夹（绝不会选择 `Collections`、`Developers` 或 `VerseUIKit` 这样的第三方库）；如需选择其他文件夹，请使用 `--product NAME`。如果旧版本在 `Content` 旁边留下了 `Documentation/` 或 `FabListing/`，`docs --apply` 会将它们移入（不会覆盖任何内容），并把 `third-party.md` 重命名为 `third_party.md`，因为压缩包内的名称不得包含连字符。
+Fab 希望**整个项目打包为 zip**，因此每个生成的文件都位于 `Content` 中，位于存放产品资源的文件夹内（`Content/<Product>/`）。工具包会选择文件最多的 Content 文件夹（永远不会是 `Collections`、`Developers` 或像 `VerseUIKit` 这样的第三方库）；使用 `--product NAME` 来选择其他文件夹。如果较旧的版本在 `Content` 旁边留下了 `Documentation/` 或 `FabListing/`，`docs --apply` 会将它们移入（不会覆盖任何内容），并将 `third-party.md` 重命名为 `third_party.md`，因为归档内的名称不能包含连字符。
 
 ### 两个文件夹
 
-- **`Documentation/`**（位于 `Content/<Product>/` 内部，随产品一起发布）：`README.md`（设置和用法，并带有供您填写的 TODO 字段）、`SETTINGS.md`（根据 `@editable` 设置、其默认值，以及每个设置上方的 `#` 注释，再加上每个 Verse 文件的摘要生成；只有在它仍带有生成标记时才会重新生成，因此您手动的修改会被保留）。
-- **`FabListing/`**（同样位于 `Content/<Product>/` 内部：Fab 会获取整个项目，因此列表文本会随压缩包一起传输；请将它们复制到门户中）：`listing.md`（标题、描述、标签、技术细节）、`third_party.md`（需要声明的资产和库，例如 Epic 的 Verse UI Kit）。列表图片需要手动制作。
+- **`Documentation/`**（位于 `Content/<Product>/` 内部，与产品一起移动）：`README.md`（设置和使用，并为你提供 TODO 字段）、`SETTINGS.md`（从 `@editable` 设置生成，包括它们的默认值和每个设置上方的 `#` 注释，以及每个 Verse 文件的 Summary；只要它仍携带生成标记就会重新生成，因此你的手工编辑会被保留）。
+- **`FabListing/`**（也位于 `Content/<Product>/` 内部：Fab 取整个项目，因此 listing 文本随归档一起旅行；将其复制到门户）：`listing.md`（标题、描述、标签、技术细节）、`third_party.md`（要声明的资源和库，例如 Epic 的 Verse UI Kit）。listing 图像是手动制作的。
 
-现有文档绝不会被覆盖。没有 `--apply` 时不会写入任何内容。
+现有文档不会被覆盖。没有 `--apply` 就不会写入任何内容。
 
-### 列表图片
+### listing 的图像
 
-在编辑器中截取画面（该技能使用配方（在较早版本的 UEFN 上已验证）和实验室防护），将其保存为 PNG 放在 `FabListing/images/` 中，然后运行 `grid` 制作全景图。Epic 没有提供图片尺寸：在选择 `--size` 之前，请查看当前的 Fab 页面。
+在编辑器中捕获图像（该技能使用配方——已在较早的 UEFN 上验证过——和实验室守卫），将它们保持为 `FabListing/images/` 中的 PNG，然后运行 `grid` 生成全景图像。Epic 不提供图像尺寸：在选择 `--size` 之前，请查看当前的 Fab 页面。
 
-### 不属于套件的部分
+### 不属于工具包的部分
 
-缩短过长的路径和检查第三方授权需要手动完成：`check` 会列出超出限制的路径以及第三方内容，由您决定重命名或声明哪些内容。
+缩短过长的路径和检查第三方许可证由人工完成：`check` 列出超过限制的路径和第三方内容，你决定重命名或声明什么。

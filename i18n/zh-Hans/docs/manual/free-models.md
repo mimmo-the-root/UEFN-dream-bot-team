@@ -3,163 +3,164 @@
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md)
 <!-- /langs -->
 
-<p><em>机器翻译：欢迎指正。英文原文（源版本 1.124.135）：<a href="../../../../docs/manual/free-models.md">docs/manual/free-models.md</a>。</em></p>
+<p><em>机器翻译，欢迎修正。英文原文（源版本 1.124.139）。</em></p>
 
-# 免费模型与 24/7 运行
+# 免费模型与 24/7 服务
 
-Dream Router 是您电脑上的一个小程序，它让 Cod 能够使用免费的 AI 模型工作：可以一直使用，也可以仅在您的 Claude 套餐达到上限时使用。它会随 Cod 自动启动和停止，如果它意外停止，守护进程会重新启动它。
+Dream Router 是一款运行于你 PC 上的小程序，可让 Cod 使用免费的 AI 模型：全天候使用，或只在你的 Claude 计划用尽时使用。它会随 Cod 自动启动和停止；如果停止，守护进程会重新启动它。
 
-## 三种模式
+## 四种模式
 
-在控制台的 **Models** 页面选择一种模式。它适用于下一次 Cod 会话，无论您以何种方式启动 Cod。
+在控制台页面的 **Models** 中选择一种。它适用于下一个 Cod 启动方式无论如何启动 Cod 时。
 
-| 模式 | 运行情况 | 您的 Claude 套餐 |
+| 模式 | 发生了什么 | 你的 Claude 计划 |
 |---|---|---|
-| **先套餐，后免费（PAID）**（默认） | Cod 使用您的套餐工作；当达到阻止百分比阈值时，该会话切换为免费模型。第 3 级任务会等待（暂停） | 优先使用；路由器会原样将 Claude Code 自身的请求和登录转发给 Claude |
-| **混合（MIXED）** | 工作使用免费模型，套餐仅用于安全检查，其余由本地判定 | 仅用于安全检查 |
-| **仅免费（FREE）** | 只使用免费模型 | 从不使用 |
+| **Mixed (plan then free)**（默认） | Cod 使用你的计划；达到上限后，在同一会话中切换到免费模型。Tier 3 任务会等待（被暂停） | 优先使用；路由器会原样传递 Claude Code 自己的请求和登录信息给 Claude |
+| **Paid (plan)** | 仅使用你的 Claude 计划；不使用免费模型 | 始终使用 |
+| **Safe** | 在免费模型上工作；仅安全检查使用你的计划，否则使用本地判定 | 仅用于安全检查 |
+| **Free** | 仅使用免费模型 | 永不使用 |
 
-**所选模式会被保留（1.124.97）。** 路由器会把最近一次正常的模式保存在 `routing.json` 旁边的 `last-mode.json` 中。如果 `routing.json` 缺失、为空、写了一半，或短暂被占用，或者路由器重启，您选择的模式仍然保留；只有全新安装才会使用默认模式。每次模式更改以及每次回退，都会以一行的形式写入路由器文件夹中的 `mode-changes.jsonl`（时间、旧模式、新模式、原因、请求者；绝不包含密钥或提示词）。
+**所选模式会保持不变（1.124.97）。** 路由器会将最后一个有效模式保存在 `routing.json` 旁边的 `last-mode.json` 中。如果 `routing.json` 缺失、为空、写入一半或短暂忙碌，或者路由器重启，你的选择模式会保持不变；只有全新安装才以默认值开始。每次模式更改和每次回退都会各占一行写入路由器文件夹中的 `mode-changes.jsonl`（时间、旧值、新值、原因、请求者；从不会包含密钥或提示）。
 
-路由器会把所选模式写入您 Claude Code 设置（`%USERPROFILE%\.claude\settings.json`）的 `env` 中：只写入它需要的值，并保留一份副本，名为 `settings.json.dream-router.bak`，您自己设置的任何内容都不会被改动。
+路由器会将所选模式写入你 Claude Code 设置的 `env` 中（`%USERPROFILE%\.claude\settings.json`）：只包含它所需的值，副本保存在 `settings.json.dream-router.bak` 中，而你自行设置的内容保持不动。
 
-先套餐，后免费（PAID）会通过您电脑上的一个程序发送您套餐的登录信息。Claude 的套餐条款限制其凭据在 Anthropic 应用之外的使用：由您自行选择。
+Mixed (plan then free) 会通过你 PC 上的一个程序传递你计划的登录信息。Claude 的计划条款限制其凭证在 Anthropic 应用之外的使用：这个选择由你自行决定。
 
-## 您需要准备的内容
+## 你需要什么
 
-1. 在几家提供方注册免费账户。每家都会给您一个 **API 密钥**：路由器用来调用其免费模型的一串长密码。无需订阅，也无需银行卡。
+1. 在几个提供商处免费注册账户。每个账户都会给你一个 **API key**：路由器用它来调用其免费模型的长密码。无需订阅，无需银行卡。
 
-| 提供方 | 在哪里获取密钥 | 备注 |
+| 提供商 | 获取密钥的位置 | 注意事项 |
 |---|---|---|
-| Google Gemini | https://aistudio.google.com/apikey | 密钥以 `AIza` 开头；有每日配额 |
+| Google Gemini | https://aistudio.google.com/apikey | 密钥以 `AIza` 开头；每日配额 |
 | Z.ai | https://z.ai/manage-apikey/apikey-list | 仅使用免费的 GLM Flash 模型 |
-| NVIDIA | https://build.nvidia.com/settings/api-keys | 密钥以 `nvapi-` 开头；免费用于评估；处理大型请求较慢 |
+| NVIDIA | https://build.nvidia.com/settings/api-keys | 密钥以 `nvapi-` 开头；免费用途仅供评估；大请求较慢 |
 | OpenRouter | https://openrouter.ai/keys | `:free` 模型，每天 50 次请求 |
-| Kilo Gateway | 无需密钥 | 免费模型；提示词可能会被记录 |
-| LLM7.io | https://dash.llm7.io（免费令牌，2026 年起需要） | |
-| DeepSeek（付费，但便宜） | https://platform.deepseek.com/api_keys | 并非免费：每百万输入令牌约 0.30 美元；排在最后，仅当所有免费提供方都失败时才使用 |
-| Groq | https://console.groq.com/keys | 只有小型请求符合其免费限额 |
-| Ollama Cloud | https://ollama.com/settings/keys | 排在最后：在我们的测试中，其免费套餐对每个模型都返回“add credits” |
-| Cohere | https://dashboard.cohere.com/api-keys | 试用密钥：约每分钟 20 次请求、每月 1,000 次；仅限 Command 模型 |
-| Cloudflare Workers AI | https://dash.cloudflare.com/profile/api-tokens | 仅令牌即可（账户会自动查找）；`ACCOUNT_ID:TOKEN` 也可以使用 |
-| ZenMux（付费） | https://zenmux.ai | 按量付费：按令牌计费，在免费提供方之后使用，类似 DeepSeek |
+| Kilo Gateway | 无需密钥 | 免费模型；提示词可能被记录 |
+| LLM7.io | https://dash.llm7.io（免费 token，2026 年起需要） | |
+| DeepSeek（付费，便宜） | https://platform.deepseek.com/api_keys | 不是免费的：每百万输入 token 约 0.30 USD；不在免费链中，因此免费模式永远不会使用它 |
+| Groq | https://console.groq.com/keys | 仅小请求适合其免费限额 |
+| Ollama Cloud | https://ollama.com/settings/keys | 顺序排在最后：我们的测试中，其免费计划对每个模型都回复“添加信用” |
+| Cohere | https://dashboard.cohere.com/api-keys | 试用密钥：每分钟约 20 次请求、每月 1,000 次；仅 Command 模型 |
+| Cloudflare Workers AI | https://dash.cloudflare.com/profile/api-tokens | 仅需 token（账户会自动找到）；`ACCOUNT_ID:TOKEN` 也可使用 |
+| api.airforce | https://api.airforce/ | 仅其 `:free` 模型 |
+| OrcaRouter | https://www.orcarouter.ai/ | 仅 `orcarouter/free` |
+| ZenMux（付费） | https://zenmux.ai | 按 token 计费；不在免费链中，与 DeepSeek 类似 |
 
-2. 运行一次 `update-my-profile.cmd`（以及每次套件更新之后），使路由器位于您的配置文件中。
+2. 运行 `update-my-profile.cmd` 一次（以及每次套件更新后），这样路由器就会进入你的配置文件。
 
-## 启动
+## 开始使用
 
-无需手动启动：当 Cod 启动时，套件会启动路由器的**守护进程（guardian）**，它负责启动路由器、在其停止时重新启动它，并在更新之后替换旧版本。当您关闭最后一个 Cod 会话时，路由器也会停止。如果您需要手动重启，可以运行 `dream-router.cmd`（位于 `%USERPROFILE%\.claude\hooks`）。
+无需手动启动：Cod 启动时，套件会启动路由器的 **guardian**，它会启动路由器、在停止时重新启动，并在更新后替换旧版本。当你关闭最后一个 Cod 会话时，路由器也会停止。`dream-router.cmd`（位于 `%USERPROFILE%\.claude\hooks`）会在你需要时通过手动重新启动它。
 
-打开控制台，进入 **Models** 页面，将每个密钥粘贴到对应的输入框中，然后按 **Save**（密钥只保存在这台电脑上，位于 `%USERPROFILE%\.dream-router\keys.env`，仅显示最后 4 个字符）。路由器会在启动时测试每个密钥，之后每 30 分钟测试一次，并且在您保存某个密钥之后也会测试；**Test keys** 会立即测试。当某个提供方的密钥有效时，它显示为绿色；正在检查时为灰色；无效时为红色，并附带原因。
+打开控制台，进入 **Models** 页面，将每个密钥粘贴到相应框中并按下 **Save**（密钥仅保存在这台 PC 上，位置为 `%USERPROFILE%\.dream-router\keys.env`，显示最后 4 个字符）。路由器在启动时、每 30 分钟以及你保存密钥后都会测试每个密钥；**Test keys** 会立即测试它们。提供商的状态为绿色表示密钥有效，灰色表示正在检查中，红色并附上原因表示无效。
+## The Models page
 
-## Models 页面
+- **Free models**: switches the router on or off. **How Cod works**: the four modes above.
+- **Providers and keys**: which providers are ready, paused (and when they come back) or not working, the model each one uses, and the key boxes. **Kilo Gateway is always the first card** (the model counts of every card are over the models the provider lists now: working, not working and untested add up to the number listed; a model that left the list is not counted), with a cyan border and the label "No key needed - start here": it works without a key and its free models are found automatically; while no other provider has a key, the card also says "Add a provider key to unlock more models."
+- **Models used in the last 72 hours** (8 per page): each model appears as it works, with a bar of its tokens, the most used first. Your plan shows as `claude-plan`. If the list stays empty although Cod ran, the router's `usage-72h.json` may be damaged (after a power cut): from 1.124.85 the router keeps it aside as `usage-72h.json.bad-<time>` and starts a new one by itself (restart the router once to load this).
+- **Where the tokens go**: for every Claude Code request, how much is instructions, tools and conversation, and for the last request how many UEFN tools were sent and which ones tool search loaded.
+- **Last errors**: which provider and model failed, the provider's own message and how big the request was.
+- **Model health** (1.124.60): a table with one row per free model: working, failing or not tested yet, why it failed (limit reached, not free, gone, server trouble, too slow), when it is tested next and how often it answered well. **Test keys** records its results here too. A model that turned out to be paid is marked permanent and is never tried again.
+- **The totals** (1.124.120): the chips above the table add up to the number of models offered in the top line: working + failing + paid + needs key + untested. Only what the shown providers list today is counted (old records stay on disk); a listed model never tested counts as untested. **Tests overdue** says how many wait for the keeper, which makes a limited number of calls a day.
 
-- **Free models**：开启或关闭路由器。**How Cod works**：即上面的三种模式。
-- **Providers and keys**：哪些提供方已就绪，哪些已暂停（以及何时恢复），哪些无法工作，每个提供方使用的模型，以及密钥输入框。**Kilo Gateway 始终是第一张卡片**（每张卡片的模型数量，都是基于该提供方目前列出的模型：可用、不可用和未测试的数量之和等于列出的数量；已从列表中移除的模型不计入），带有青色边框和标签“No key needed - start here”：它无需密钥即可工作，其免费模型会被自动发现；在没有任何其他提供方配置密钥期间，该卡片还会显示“Add a provider key to unlock more models.”。
-- **过去 72 小时内使用的模型**（每页 8 个）：每个模型按其工作状态显示，附带其令牌用量条，使用最多的排在最前。您的套餐显示为 `claude-plan`。如果 Cod 已运行但此列表仍为空，可能是路由器的 `usage-72h.json` 已损坏（例如断电之后）：从 1.124.85 起，路由器会将其保存为 `usage-72h.json.bad-<time>`，并自动开始一个新文件（需要重启一次路由器以加载此功能）。
-- **令牌去向**：对于每个 Claude Code 请求，显示指令、工具和对话各占多少；对于最后一个请求，显示发送了多少个 UEFN 工具，以及工具搜索加载了哪些工具。
-- **最近的错误**：哪个提供方和模型失败，提供方自身的消息，以及请求有多大。
-- **Model health**（1.124.60）：每个免费模型一行的表格：可用、失败或尚未测试，失败的原因（已达上限、非免费、已不存在、服务器故障、速度过慢），下次测试的时间，以及它回答良好的频率。**Test keys** 的结果也会记录在这里。被证实为付费的模型会被标记为 permanent，并且永远不会再次尝试。
-- **总计**（1.124.120）：表格上方的标签数量加起来，等于顶部一行显示的模型提供数量：可用 + 失败 + 付费 + 需要密钥 + 未测试。只统计显示的提供方目前列出的模型（旧记录仍保存在磁盘上）；列出但从未测试的模型计为未测试。**Tests overdue** 显示有多少模型在等待守护进程处理，它每天只会进行有限次数的调用。
+A small helper, the **model keeper**, checks the free models slowly in the background, one at a time, with spacing between providers. It refuses a paid or unknown-price model before any request is made, so the check never costs money. The list of allowed free providers (addresses and prices) lives in a catalog file. When the team sends work to a free model, it picks one that is healthy and spreads parallel jobs over different providers so they do not all hit the same limit.
 
-一个名为**模型保活（model keeper）**的小助手会在后台缓慢地检查免费模型，每次一个，并在不同提供方之间留出间隔。在发出任何请求之前，它会拒绝付费或价格未知的模型，因此检查永远不会产生费用。允许使用的免费提供方列表（地址和价格）保存在一个目录文件中。当团队把工作交给免费模型时，它会选择一个状态良好的模型，并将并行任务分散到不同的提供方，以免它们都撞上同一个限额。
+### The keeper runs by itself (1.124.77)
 
-### 保活器自动运行（1.124.77）
+The **Keeper** switch at the top of *Providers and keys* turns the model keeper on or off. It is **on by default**, in every router mode (free, mixed and paid), and it uses free models only. When it is on, a small separate process (`python tools/model_keeper.py loop --lab <Claude folder>`) checks one free model every 10 minutes, with nothing else: no package, no pipeline, no work, so it keeps running when the pipeline is stopped. The line next to the switch says if it is running, when it last ran, when it runs next and how many calls it made today out of 100.
 
-*Providers and keys* 顶部的 **Keeper** 开关可以开启或关闭模型保活器。它**默认开启**，适用于每一种路由器模式（免费、混合和付费），并且只使用免费模型。开启时，一个单独的小进程（`python tools/model_keeper.py loop --lab <Claude folder>`）每 10 分钟检查一个免费模型，别无其他操作：不处理任何任务包，不运行流水线，不做任何工作，因此即使流水线已停止，它也会持续运行。开关旁边的那一行会显示它是否在运行、上次运行的时间、下次运行的时间，以及今天已进行了多少次调用（上限为 100 次）。
+What it will never do: call a paid provider or a model that is not free (`is_free` and the paid-provider list decide before any request), make more than 100 calls a day (the number is in the code; the command can only lower it), call the same provider twice within 2 minutes, or keep calling a provider that has stopped answering. It does not wait for your agents to be idle. It runs in every router mode (paid, mixed, free), because it only ever calls free models, and it ignores `Claude/STOP`, which belongs to the pipeline: only `Claude/KEEPER-STOP` stops it (the switch creates and removes that file). On start it also clears the entries of `lockout.json` and `pauses.json` whose time has already passed. One keeper at a time runs for a project (a lock file in `Claude/logs`).
 
-它绝不会做的事：调用付费提供方或非免费的模型（在任何请求之前，`is_free` 和付费提供方列表会先作出判断），每天进行超过 100 次调用（该数字写在代码中；命令只能将其调低），在 2 分钟之内两次调用同一个提供方，或持续调用一个已停止响应的提供方。它不会等待您的代理空闲。它在每一种路由器模式（付费、混合、免费）下都会运行，因为它只调用免费模型；它也会忽略属于流水线的 `Claude/STOP`：只有 `Claude/KEEPER-STOP` 才能停止它（开关会创建和删除该文件）。启动时，它还会清除 `lockout.json` 和 `pauses.json` 中已过期的条目。每个项目同一时间只运行一个保活器（`Claude/logs` 中的锁文件）。
+**To turn it off:** press the Keeper switch on the Models page, or create the file `Claude/KEEPER-STOP` (it stops the loop within seconds; delete the file and it starts again at the next session start). **What it costs:** nothing; it makes free probes only, one round every 10 minutes and at most 100 calls a day. The keeper is **on by default** (1.124.79): a project without the setting counts as on, and only an explicit `false` (the switch off) or `Claude/KEEPER-STOP` stops it. The switch is saved as `model_keeper.enabled` in `Claude/config/kit-settings.json`. At every session start `ensure-keeper.ps1` starts the loop. It finds the script in `~/.claude/kit-template/tools`, where `update-my-profile.cmd` puts `model_keeper.py` and the modules it needs; `model_keeper.script` is only for a custom location.
 
-**要关闭它：** 按下 Models 页面上的 Keeper 开关，或创建文件 `Claude/KEEPER-STOP`（它会在几秒钟内停止循环；删除该文件后，下次会话开始时它会重新启动）。**它的费用：** 无；它只进行免费的探测，每 10 分钟一轮，每天最多 100 次调用。保活器**默认开启**（1.124.79）：未设置该选项的项目视为开启，只有明确的 `false`（开关关闭）或 `Claude/KEEPER-STOP` 才会停止它。该开关保存为 `Claude/config/kit-settings.json` 中的 `model_keeper.enabled`。每次会话开始时，`ensure-keeper.ps1` 都会启动循环。它在 `~/.claude/kit-template/tools` 中找到脚本，`update-my-profile.cmd` 会把 `model_keeper.py` 及其所需模块放在那里；`model_keeper.script` 仅用于自定义位置。
+**It finds free models by itself** (1.124.81): once a day, and at start when nothing works, the keeper reads each usable provider's model list (Kilo needs no key; the others once their key is in `keys.env`, and a key you add is picked up on the next round). It reads the list only, never calls a model for this, and keeps the cap of 100 calls a day. A model is added as "never tested" only if it is free (price zero, a `:free` name, or a free rule in the catalog) and the list says it answers in text only. If a list does not say what a model produces, the model is left out. A model whose list contradicts itself (price zero but marked not free, or the reverse) is left out too, unless its name ends in `:free` or the catalog has a free rule for it. The Models page shows "Discovering free models: X of Y checked, Z working", and "Add a provider key to find more" when you have no key yet.
 
-**它自行发现免费模型**（1.124.81）：每天一次，并且在没有任何模型可用时于启动时进行，保活器会读取每个可用提供方的模型列表（Kilo 无需密钥；其他提供方在其密钥写入 `keys.env` 后读取，您新增的密钥会在下一轮被采用）。它只读取列表，绝不为此调用模型，并保持每天 100 次的上限。只有当某个模型是免费的（价格为零、名称含 `:free`，或目录中有免费规则），并且列表表明它只回答文本时，它才会被添加为“从未测试”。如果列表没有说明模型产生什么，该模型会被排除。如果列表自相矛盾的模型（价格为零却标记为非免费，或反之），也会被排除，除非其名称以 `:free` 结尾，或目录中为其设置了免费规则。Models 页面会显示“Discovering free models: X of Y checked, Z working”，并且当您尚未配置任何密钥时，显示“Add a provider key to find more”。
+**Which model it tries next** (1.124.79): first the ones never tested, then working ones to refresh (oldest first), then failed ones. A model found by the sweep is called at its provider's address like any catalog model. A failed model waits 1 hour, doubled at each failure in a row, up to 24 hours. A model that answers "not found" (404 or 410) three times in a row is set aside until the sweep lists it again. **Free or paid** is worked out each time from the catalog and the provider's own listing, never from a saved flag; a model with no price information is unknown and is not called.
 
-**它下一个尝试哪个模型**（1.124.79）：先是从未测试过的模型，然后是为了刷新而重新检查的可用模型（最旧的优先），最后是失败的模型。由扫描发现的模型会像目录中的任何模型一样，通过其提供方的地址调用。失败的模型会等待 1 小时，每次连续失败时等待时间加倍，最长 24 小时。连续三次回答“未找到”（404 或 410）的模型会被搁置，直到扫描再次将其列出。**免费还是付费**每次都根据目录和提供方自身的列表来判断，绝不根据保存的标志；没有价格信息的模型属于未知，不会被调用。
+**The free chain** (1.124.77): DeepSeek and ZenMux (pay per token) are no longer in the router's chain of free providers and the free modes never use them; they stay defined for the paid mode. The chain is now the twelve free providers.
+## 路由器如何节省 token 并让 Cod 保持运行
 
-**免费链（free chain）**（1.124.77）：DeepSeek 和 ZenMux（按令牌付费）已不再属于路由器的免费提供方链，免费模式也从不使用它们；它们仍然为付费模式而定义。现在的链是十二个免费提供方。
+- **当每个免费模型同时忙碌时**（所有配额已使用一段时间），路由器不会放弃：它会保留请求，并每 3 分钟重新尝试每个提供商（当某个提供商的暂停结束时得更早）。如果 Claude Code 在自身重试后仍然放弃，一个钩子会每 3 分钟向会话输入一条短的“继续”，直到有模型响应：Cod 不会停下来等你。
+- **固定模型仅是第一选择。** 固定到某个模型的任务（`--model dream:provider/model`）在该模型暂停或失败时会转移到下一个免费模型，且永远不会转移到付费模型。要只使用固定模型而不使用其他模型，请在 `routing.json` 中设置 `"pin_strict": true`。
+- **因模型忙碌而停止的任务会重试。** 管道会等待 2、4、8 … 最多 30 分钟，然后再次启动同一任务；这些尝试不计入该任务的次数。
+- 当提供商达到限额、变慢或拒绝请求时，路由器会自动转到下一个提供商。对你的账户不可用的模型会被暂停 6 小时，即使跨重启也是如此。
+- **混合（先计划后免费）** 会通过你 PC 上的程序发送你计划的登录凭证。Claude 的计划条款限制其凭证在 Anthropic 应用外的使用：这个选择由你决定。
+- 发往免费模型的工具输出以相同的方式每次都被缩减：颜色和重复行被移除，非常长的输出保留开头和结尾，并附上一条说明。你的计划上的请求会原样通过，因此 Claude 的提示缓存仍能工作。
+- **清理旧工具结果**（默认开启）：在长对话中，路由器会用一条一行说明（工具名称和被截断的量）替换早于最后 5 条的工具结果，并只保留出现两次的长文本的最后一份副本。你写的内容永远不会被触碰，最近的工作保持完整。模型页面会显示节省了多少。
+- UEFN 工具可用于免费模型：路由器按 Claude 的方式加载它们，仅当工具搜索请求它们时才加载，并缩短免费提供商无法接受的工具名称（64 个字符），然后返回真实名称。
+- **分散负载**（默认开启）：最近 30 分钟内响应过的提供商轮流处理，因此没有单个免费配额会先用尽。关闭后，最后响应的提供商会优先尝试。挂起或已用完每日配额的提供商会被独留 10 分钟（跨重启记住）；连续两次挂起的模型会被暂停 30 分钟。
+- 自动权限模式可在免费模型上工作：其安全检查会作为普通请求通过路由器发送。该检查会为每个操作重新发送整个会话（约 45k token）：通过 **免费模型上的安全检查：Short**（默认值）时，路由器只发送你的消息和会话的最近部分，只是很小一部分 token。Full 会发送一切，就像 Claude 那样。
+- **免费模型上的接受编辑**（默认关闭）：使用 Free 模式时，Cod 以接受编辑的权限模式启动，因此安全检查根本不会运行，但 Cod 在每个尚未允许的命令之前会询问。关闭后，Cod 保持自动模式，安全检查以短形式发送。你离开 Free 模式时，自己的权限模式会恢复。
 
-## 路由器如何节省令牌并保持 Cod 运行
+## 何时使用你的 Claude 计划
 
-- **当所有免费模型同时繁忙**（所有配额在一段时间内都已用完）时，路由器不会放弃：它会保留请求，并每 3 分钟重新尝试每个提供方一次（当某个提供方的暂停结束时会更早）。如果 Claude Code 在其自身重试之后仍然放弃，一个钩子会每 3 分钟在会话中输入一句简短的“continue”，直到某个模型给出回应：Cod 从不会停下来等您。
-- **固定模型只是首选。** 固定到某个模型的任务（`--model dream:provider/model`）在该模型暂停或失败时会转到下一个免费模型，并且绝不会转到付费模型。若只想使用固定的模型，不使用其他任何模型，请在 `routing.json` 中设置 `"pin_strict": true`。
-- **因繁忙模型而停止的任务会被重试。** 流水线会等待 2、4、8……最多 30 分钟，然后重新开始同一个任务；这些尝试不计入该任务的次数。
-- 当某个提供方达到上限、速度缓慢或拒绝请求时，路由器会自行转到下一个提供方。对于您的账户而言不是免费的模型会被搁置 6 小时，即使在重启之后也是如此。
-- **先套餐，后免费（PAID）**会通过您电脑上的一个程序发送您套餐的登录信息。Claude 的套餐条款限制其凭据在 Anthropic 应用之外的使用：由您自行选择。
-- 发往免费模型的工具输出每次都以相同方式缩减：去掉颜色和重复行，非常长的输出只保留开头和结尾，并附上说明。您套餐上的请求会原样转发，因此 Claude 的提示缓存依然有效。
-- **清理旧的工具结果**（默认开启）：在长对话中，路由器会把比最近 5 条更早的工具结果替换为一行说明（工具名称以及被裁剪的数量），并且对于重复出现两次的长文本只保留最后一份副本。您写的内容从不会被改动，最近的工作也保持完整。Models 页面会显示节省了多少。
-- UEFN 工具可以用于免费模型：路由器以与 Claude 相同的方式加载它们，只在工具搜索请求时加载，并将长于免费提供方所接受长度（64 个字符）的工具名称缩短，然后再还原为真实名称。
-- **分散负载**（默认开启）：在过去 30 分钟内回答过的提供方轮流使用，因此没有任何一个免费配额会先用完。关闭时，最近回答过的提供方会被优先尝试。挂起或已用完每日配额的提供方会被暂时搁置 10 分钟（跨重启保留记录）；连续两次挂起的模型会被搁置 30 分钟。
-- 自动权限模式可用于免费模型：其安全检查会作为普通请求通过路由器发送。该检查会为每个操作重新发送整个会话（约 45k 令牌）：在 **Safety check on free models: Short**（默认）设置下，路由器只发送您的消息和会话的最近部分，令牌量只是一小部分。Full 则会像 Claude 一样发送全部内容。
-- **免费模型自动接受编辑**（默认关闭）：在仅免费（FREE）模式下，Cod 以接受编辑的权限模式启动，因此该安全检查根本不会运行，但 Cod 会在每个尚未被允许的命令前询问您。关闭时，Cod 保持在自动模式，安全检查以简短形式发送。当您离开仅免费（FREE）模式时，您自己的权限模式会恢复。
+你无需输入自己已使用多少计划。路由器会记录计划自身回答所说的内容（`plan-state.json` 位于路由器文件夹中）：当达到限制时，它会保留确切的重置时间，之后时间到了，下一个真实请求会再次尝试该计划。不会发出探测调用。只有当计划的回答包含使用百分比时才会显示，并且在窗口重置时或一天后会忘记。什么都不知道时，由模式决定。
 
-## 何时使用您的 Claude 套餐
-
-您无需输入已使用了多少套餐额度。路由器会记录套餐自身的回应（路由器文件夹中的 `plan-state.json`）：当达到上限时，它会保存确切的重置时间，此后下一次真实请求会再次尝试套餐。不会进行任何探测调用。只有当套餐的回应包含使用百分比时才会显示该百分比，并且它会在窗口重置或一天之后被遗忘。当一切未知时，由模式决定。
-
-| 模式 | 何时使用套餐 |
+| 模式 | 计划使用时 |
 |---|---|
-| 仅免费 | 从不 |
-| 安全 | 仅用于安全检查 |
-| 先套餐，后免费 | 当套餐未被停止，且其报告的用量低于设置中的阻止百分比时（除非更改，否则为 95%） |
-| 仅套餐 | 始终使用；套餐自身的拒绝即为停止 |
+| Free | 永不 |
+| Safe | 仅用于安全检查 |
+| Mixed (plan then free) | 当计划未被停止且其报告的使用量低于设置中的阻塞百分比（默认 95%，除非更改）时 |
+| Paid (plan) | 总是；计划自身的拒绝即为停止 |
 
-Models 页面会显示模式、套餐的状态和用量、它们来自何处、它们有多旧，以及最近一次请求是由谁处理的。旧的 `weekly_used_pct` 设置或手写的 `budget.json` 会被忽略。
+模型页面会显示模式、计划的状态和使用量、它们的来源、它们的年龄以及谁服务了最后一次请求。旧的 `weekly_used_pct` 设置或手写的 `budget.json` 会被忽略。
 
-## 大任务：拆分为小块
+## 大任务：小块
 
-长会话在每次请求时都会重新读取整个对话，而这占了大部分令牌（在免费模型上也占用大量时间）。对于大任务，请使用 `/pieces <task>`（代理 `piece-orchestrator`）：任务会被切分为 2 到 6 个小块，每个小块在一个全新的短会话中运行，只获得它的简报以及前面各块的笔记。当某个小块失败时，说明它太大：它会被再次切分为更小的块（最多 3 层）。仍然失败的小块会在至少 10 个其他免费模型上依次尝试，只有在这之后才会被跳过；后续的小块会收到通知，并绕过它进行工作。整个运行不会因失败而停止，并会尽可能多地完成各个小块（`python Claude/hooks/pieces.py status <task>` 显示任务树）。只读取关卡的 UEFN 工具无需询问权限即可运行，因此无人值守的会话不会在那里停下；会更改地图的工具仍然会询问。
+长对话会在每次请求时重新读取整个对话，而这大部分是 token（在免费模型上还包括分钟数）。对于大任务，请使用 `/pieces <task>`（agent `piece-orchestrator`）：任务会被切成 2-6 个小块，每个块在一个新的短会话中运行，该会话只获得其说明和之前块的笔记。当一个块失败时，说明它太大：它会再次被切成更小的块（最多 3 层）。仍然失败的块会依次在至少 10 个其他免费模型上尝试，只有之后才会跳过；下一步会告知并围绕它工作。运行不会因失败而停止，并会尽可能完成多个块（`python Claude/hooks/pieces.py status <task>` 会显示树）。只读取关卡的 UEFN 工具会在不询问权限的情况下运行，因此无人值守的会话不会在那里停止；更改地图的工具仍会询问。
 
-## 预期会发生什么
+## 期待什么
 
-免费模型在 Verse 和编辑器工具方面比 Claude 弱：预计会有更多的修正轮次。套件的审查员以及“同一失败出现两次就停下来询问”的规则会保持开启。免费提供方可能会将您发送的内容用于训练其模型。免费配额会在一天中用完：如果只配置了少数几个密钥，Cod 可能会发现所有提供方都暂停了一段时间。
+免费模型在 Verse 和编辑器工具方面不如 Claude 强：期待更多修正轮次。套件的审查员和规则“同样失败两次：停止并询问”保持开启。免费提供商可能使用你发送的内容来训练其模型。免费配额会在一天中用完：当只有少数密钥时，Cod 可能发现每个提供商都有一段时间暂停。
 
 ## 模型历史
 
-路由器会保存它使用的每个免费模型的每日历史，并在第二大脑中保存一个每周摘要页面。
+路由器会记录它使用的每个免费模型的每日历史，并在第二大脑中生成每周摘要页面。
 
 ### 每日 JSONL 文件
 
 - **位置**：`%USERPROFILE%\.dream-router\history\YYYY-MM.jsonl`（每个月一个文件）
-- **写入时机**：午夜后的第一次请求时，以及路由器退出时（`/router/quit`）
-- **每个模型每天一行**，绝不重复。每行包含：
+- **写入**：午夜后的第一次请求时，以及路由器退出时（`/router/quit`）
+- **每模型每天一行** —— 绝不重复。每行包含：
   - `date`（YYYY-MM-DD）
   - `provider`（gemini、openrouter、nvidia 等）
   - `model`（例如 `gemini-flash-latest`、`qwen/qwen3-coder:free`）
-  - `requests`（当天的总请求数）
+  - `requests`（当天的请求总数）
   - `failures`（当天失败的请求数）
   - `tokens_in`、`tokens_out`（当天的总数）
-  - `median_ms`（来自 `perf.json` 的回答时间中位数）
-- 超过 12 个月的文件会被保留（不会自动删除）。
+  - `median_ms`（来自 `perf.json` 的中位回答时间）
+- 超过 12 个月的文件会被保持不变（不自动删除）。
 
 ### 第二大脑中的每周摘要页面
 
-- **时间**：每周一，在该周第一次启动路由器时。
-- **位置**：`<vault>/wiki/kit/modelli-gratuiti.md`（库路径来自 `~/.claude/CLAUDE.md` 的第 11 条规则；如果它是占位符 `C:\SecondBrainOssidian`，则跳过）。
-- **内容**：带有库前置元数据的 Markdown，说明它由路由器（而非 second-brain-librarian）撰写。每周会替换自身。
-- **索引**：如果缺失，则在 `wiki/indice.md` 中添加一行。
-- **日志**：在 `wiki/log.md` 中添加一行。
+- **何时**：周一、该周的第一次路由器启动时。
+- **在哪里**：`<vault>/wiki/kit/modelli-gratuiti.md`（vault 路径来自 `~/.claude/CLAUDE.md` 的规则 11；当它是占位符 `C:\SecondBrainOssidian` 时跳过）。
+- **包含什么**：带有 vault frontmatter 的 Markdown，声明它由路由器编写（不是由 second-brain-librarian 编写）。每周替换自己。
+- **索引**：如果缺失，在 `wiki/indice.md` 中添加一行。
+- **日志**：在 `wiki/log.md` 中写一行。
 
-### 命令行摘要
+### CLI 摘要
 
 ```bash
 python %USERPROFILE%\.claude\hooks\model_history.py summary [--weeks 4]
 ```
-输出 Markdown，其中包括：
-- 最佳模型（回答数 / 失败数 / 平均时间）
-- 有效工作的提供方
-- 已停止工作的模型（有过请求，但最近一周为 0）
+打印 Markdown：
+- 最佳模型（已回答 / 失败 / 平均时间）
+- 曾成功工作的提供商
+- 已停止工作的模型（有请求，但过去一周为 0）
 
-### Models 页面的历史链接
+### 模型页面历史链接
 
-Models 页面上 **learned** 标签旁边的一个小链接 **“history”** 会打开 `GET /router/history`（与上述摘要相同，但为 HTML 安全的文本）。
+模型页面上 **learned** 标签旁的一个小链接 **“history”** 会打开 `GET /router/history`（与 HTML 安全文本相同的摘要）。
 
-## 出现问题时
+## 当出错时
 
-| 您看到的内容 | 应该怎么做 |
+| 你看到什么 | 该怎么做 |
 |---|---|
-| `cod.cmd --plan` 仍在使用免费模型 | 已在 1.124.21 中修复：请更新您的配置文件（`update-my-profile.cmd`） |
-| Cod：“Connection refused” | 路由器未运行：运行 `dream-router.cmd`；此后守护进程会让它保持运行。请查看 `%USERPROFILE%\.dream-router\guardian.log` 和 `router.log` |
-| 某个提供方显示红色 | 阅读其旁边的原因：密钥错误、防火墙，或模型并非免费。粘贴新密钥或放弃它 |
-| LLM7 显示“no key” | LLM7 现在需要来自 dash.llm7.io 的免费令牌：粘贴它，或将 LLM7 排除在外 |
-| 所有提供方都已暂停 | 免费配额已用完；它们会自行恢复（页面会显示恢复时间） |
-| 在“先套餐，后免费”模式下，一行红色文字说您的套餐登录无法到达路由器 | 您的套餐无法通过这台电脑上的路由器传递：选择“仅套餐”或“仅免费” |
+| `cod.cmd --plan` 仍使用免费模型 | 已在 1.124.21 中修复：更新你的配置文件（`update-my-profile.cmd`） |
+| Cod: “Connection refused” | 路由器未运行：运行 `dream-router.cmd`；此后守护程序会保持其运行。查看 `%USERPROFILE%\.dream-router\guardian.log` 和 `router.log` |
+| 某个提供商是红色 | 阅读它旁边的原因：密钥错误、防火墙、或某个模型不是免费的。粘贴新密钥或保留它 |
+| LLM7 显示“no key” | LLM7 现在需要 dash.llm7.io 上的免费令牌：粘贴它，或不使用 LLM7 |
+| 所有提供商都暂停 | 免费配额已用尽；它们会自己恢复（页面会说明时间） |
+| 在 Mixed (plan then free) 中，一条红线表示你的计划登录无法到达路由器 | 你的计划无法通过这台 PC 上的路由器：选择 Paid (plan) 或 Free |
