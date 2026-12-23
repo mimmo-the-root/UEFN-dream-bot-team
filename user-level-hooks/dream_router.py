@@ -2771,6 +2771,12 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
+    def send_response(self, code, message=None):
+        """An error answer reads the unread body first: answering while the client is still sending can stall it (T-850)."""
+        if code >= 400 and isinstance(self.rfile, _UnreadBody):
+            self.rfile.discard(self.connection)
+        super().send_response(code, message)
+
     def _cors(self):
         o = self.headers.get("Origin") or ""
         if ALLOWED_ORIGINS.match(o):

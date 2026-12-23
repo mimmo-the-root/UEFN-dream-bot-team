@@ -1647,6 +1647,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass  # keep the terminal quiet — the browser polls this every second
 
+    def send_response(self, code, message=None):
+        """An error answer reads the unread body first: answering while the client is still sending can stall it (T-850)."""
+        if code >= 400 and isinstance(self.rfile, _UnreadBody):
+            self.rfile.discard(self.connection)
+        super().send_response(code, message)
+
     def _send_json_bytes(self, body):
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
