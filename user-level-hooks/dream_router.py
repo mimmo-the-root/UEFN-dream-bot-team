@@ -24,7 +24,7 @@ Usage: dream_router.py serve [--port 8787] | status | check (tests every key, sp
 Endpoints: POST /v1/messages, POST /v1/messages/count_tokens, GET /v1/models, GET /router/state, POST /router/settings,
 POST /router/keys (add, change or remove one key), POST /router/check (test every key, no tokens spent).
 Standard library only."""
-import hashlib, json, os, random, re, sys, time, threading, urllib.request, urllib.error, uuid  # noqa: E401
+import glob, gzip, hashlib, json, os, random, re, sys, time, threading, urllib.request, urllib.error, uuid  # noqa: E401
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from datetime import datetime, timedelta, timezone
@@ -1334,18 +1334,23 @@ def recent_errors(n=120, hours=6):
     """Newest first, only the last few hours (the Models page shows them in pages)."""
     cut = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() - hours * 3600))
     out = []
-    try:
-        with open(_path("errors.log"), encoding="utf-8") as f:
-            for x in f.read().splitlines()[::-1]:
-                try:
-                    e = json.loads(x)
-                except ValueError:
-                    continue
-                if e.get("at", "") < cut or len(out) >= n:
-                    break
-                out.append(e)
-    except OSError:
-        pass
+    live = _path("errors.log")
+    rows = []
+    # T-844: the daily rotation moves past days to archive/errors.log-<day>.gz; the last hours can reach into them
+    for p in sorted(glob.glob(glob.escape(os.path.join(os.path.dirname(live), "archive", "errors.log")) + "-*.gz"))[-2:] + [live]:
+        try:
+            with (gzip.open if p.endswith(".gz") else open)(p, "rt", encoding="utf-8", errors="replace") as f:
+                rows += f.read().splitlines()
+        except OSError:
+            pass
+    for x in rows[::-1]:
+        try:
+            e = json.loads(x)
+        except ValueError:
+            continue
+        if e.get("at", "") < cut or len(out) >= n:
+            break
+        out.append(e)
     return out
 
 

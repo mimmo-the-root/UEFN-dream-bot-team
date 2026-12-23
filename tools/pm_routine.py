@@ -23,6 +23,11 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path += [os.path.join(_HERE, *p) for p in ((), ("..", "hooks"), ("..", "Claude", "hooks"), ("..", "project-template", "Claude", "hooks"))]
+import log_archive  # noqa: E402  (T-844: archived days + live file)
+
+
 def md_files(d):
     try:
         return sorted(n for n in os.listdir(d) if n.lower().endswith(".md") and os.path.isfile(os.path.join(d, n)))
@@ -78,16 +83,14 @@ def start_counts(ids, log_path, history_path):
 
 def idle_report(path, idle_gap):
     rows = []
-    try:
-        with open(path, "r", encoding="utf-8", errors="replace") as f:
-            for ln in f:
-                try:
-                    r = json.loads(ln)
-                    rows.append((str(r.get("pkg") or "(none)"), float(r["ts"])))
-                except (ValueError, KeyError, TypeError, AttributeError):
-                    continue
-    except OSError:
+    if not log_archive.exists(path):
         return {"present": False, "workers": {}, "mean_idle_s": None}
+    for ln in log_archive.lines(path):
+        try:
+            r = json.loads(ln)
+            rows.append((str(r.get("pkg") or "(none)"), float(r["ts"])))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
     by = {}
     for pkg, ts in rows:
         by.setdefault(pkg, []).append(ts)

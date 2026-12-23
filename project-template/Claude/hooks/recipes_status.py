@@ -22,6 +22,7 @@ import argparse, json, os, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import mcp_lessons as ML  # noqa: E402
+import log_archive  # noqa: E402  (T-844: archived days + live file)
 
 RECIPES = os.path.join(HERE, "..", "..", "..", "user-level-skills", "mcp-tool-contracts", "references", "areas", "recipes.json")
 DEFAULT_RECIPES = [RECIPES, os.path.join(os.path.expanduser("~"), ".claude", "skills", "mcp-tool-contracts", "references", "areas", "recipes.json")]
@@ -55,11 +56,7 @@ def evidence_from_ledger(path, uefn=None, by=None):
     """uefn: when given, only the rows written on that UEFN build count (a row carries "uefn"; older rows carry none, so they never match).
     by: "mcp_lab" = only the rows the guarded wrapper mcp_lab.py wrote (a validation replay or battery, run on purpose), never the rows the work hook notes from ordinary calls."""
     ev = {}  # "toolset/tool" -> {form: [ok_n, fail_n, last_fail]}
-    try:
-        f = open(path, encoding="utf-8", errors="replace")
-    except OSError:
-        return ev
-    for line in f:
+    for line in log_archive.lines(path):
         try:
             r = json.loads(line)
         except ValueError:
@@ -181,16 +178,13 @@ def gap(merged, tools, ledger, area=None):
         if v["status"] != "note":
             have.add(key.split("#")[0])
     last = {}
-    try:
-        for line in open(ledger, encoding="utf-8", errors="replace"):
-            try:
-                r = json.loads(line)
-            except ValueError:
-                continue
-            if r.get("r") == "ok" and "tool" in r:
-                last["%s/%s" % (r.get("toolset", ""), r["tool"])] = r.get("args") or "{}"
-    except OSError:
-        pass
+    for line in log_archive.lines(ledger):
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("r") == "ok" and "tool" in r:
+            last["%s/%s" % (r.get("toolset", ""), r["tool"])] = r.get("args") or "{}"
     out = []
     for name, e in tools.items():
         if not isinstance(e, dict) or e.get("s") != "ok":
@@ -277,17 +271,13 @@ def ledger_ok_tools(led):
     """Tools with at least one answered call (r == "ok") in the explore ledger, as "Toolset/Tool" keys (old or new names). A validation sweep or a
     replay run writes there, so the top card moves with the lab without a hand-built file. {} if there is no ledger."""
     out = set()
-    try:
-        with open(led, encoding="utf-8", errors="replace") as f:
-            for line in f:
-                try:
-                    r = json.loads(line)
-                except ValueError:
-                    continue
-                if r.get("r") == "ok" and r.get("toolset") and r.get("tool"):
-                    out.add(r["toolset"] + "/" + r["tool"])
-    except OSError:
-        pass
+    for line in log_archive.lines(led):
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("r") == "ok" and r.get("toolset") and r.get("tool"):
+            out.add(r["toolset"] + "/" + r["tool"])
     return out
 
 

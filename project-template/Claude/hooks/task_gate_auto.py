@@ -13,6 +13,8 @@ import os
 import re
 import subprocess
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import log_archive  # noqa: E402  (T-844: archived days + live file)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.path.join(HERE, "..", "logs", "agent-console.jsonl")
@@ -23,17 +25,13 @@ ROW = re.compile(r"^\|\s*(T-\d+)\s*\|([^|]*)\|([^|]*)\|", re.M)
 
 def events():
     out = []
-    try:
-        with open(LOG, encoding="utf-8-sig") as f:
-            for line in f:
-                try:
-                    d = json.loads(line)
-                except ValueError:
-                    continue
-                if isinstance(d, dict):
-                    out.append(d)
-    except OSError:
-        pass
+    for line in log_archive.lines(LOG):
+        try:
+            d = json.loads(line.lstrip("\ufeff"))
+        except ValueError:
+            continue
+        if isinstance(d, dict):
+            out.append(d)
     return out
 
 

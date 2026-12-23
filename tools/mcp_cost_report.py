@@ -2,12 +2,20 @@
 import argparse
 import json
 import os
+import io
 import sys
+
+
+for _h in (os.path.join("project-template", "Claude", "hooks"), os.path.join("Claude", "hooks")):
+    sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), _h))
+import log_archive  # noqa: E402  (T-844: archived days + live file)
 
 
 def load_rows(path):
     rows = []
-    stream = sys.stdin if path == "-" else open(path, encoding="utf-8")
+    if path != "-" and not log_archive.exists(path):
+        raise FileNotFoundError(path)
+    stream = sys.stdin if path == "-" else io.StringIO("".join(log_archive.lines(path)))
     try:
         for line in stream:
             line = line.strip()

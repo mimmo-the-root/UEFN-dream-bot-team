@@ -4,9 +4,9 @@
 Line cap (T-092): older lines beyond debug.max_lines are moved to Claude/logs/archive/<file>-<YYYY-MM-DD>.txt (appended,
 with a summary header). A leading header block of a plan file (lines up to the first blank line) is kept.
 Daily (T-844): lines of the days before today are moved from LAB/logs, the kit's Claude/logs and the router home into
-<logs>/archive/<file>-<day>.gz; archives older than logs.keep_days are deleted. Only *.log and the jsonl files named
-below are logs: everything else is data and is never touched. The totals files (router-calls, explore-ledger) are copied
-and summarised per day (<file>-summary.json) but never trimmed, so the console numbers do not change. A locked file is
+<logs>/archive/<file>-<day>.gz. Only *.log and the jsonl files named below are logs: everything else is data and is
+never touched. Text log archives older than logs.keep_days are deleted; jsonl archives are kept, and their readers go
+through Claude/hooks/log_archive.py (archived days + live file), so the console numbers do not change. A locked file is
 retried, then left for the next run: the day is marked done only when nothing was skipped.
 API: rotate(project=None, max_lines=None, today=None) -> list of result strings.
      daily(lab, today=None, extra=None, if_missed=False, wait=0.5) -> {"done": [...], "skipped": [...], "deleted": [...]}.
@@ -27,13 +27,17 @@ FILES = [
 ]
 
 KIT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOTALS = {"router-calls.jsonl": "model", "explore-ledger.jsonl": "tool"}   # file -> field counted in the summary
+ONCE_COPIED = ("router-calls.jsonl", "explore-ledger.jsonl")   # copied, not moved, by the first version
 JSONL_LOGS = ("agent-console.jsonl", "agent-console-mcp.jsonl", "cod-activity.jsonl", "guardian-watch.jsonl",
-              "hook-nudges.jsonl", "model-keeper.jsonl", "progress.jsonl", "watchdog-decisions.jsonl")
+              "hook-nudges.jsonl", "model-keeper.jsonl", "progress.jsonl", "watchdog-decisions.jsonl",
+              "touch-log.jsonl", "skill-reads.jsonl", "mcp-slots.jsonl", "mcp-preflight-ledger.jsonl",
+              "phase-times.jsonl") + ONCE_COPIED
+KEEP_YESTERDAY = ("cod-activity.jsonl",)   # the watchdog takes "last activity" from the live file, also just after midnight
 NOT_DAILY = ("task-status.log", "config-changes.log")   # history the self-clean and the settings undo read back
 STATE = "rotation-state.json"
 DAY = re.compile(r"(?<!\d)(20\d\d-\d\d-\d\d)(?!\d)")
-ARCHIVE_NAME = re.compile(r"\.(?:log|jsonl)-(\d{4}-\d\d-\d\d)\.(?:gz|txt)$")
+ARCHIVE_NAME = re.compile(r"\.log-(\d{4}-\d\d-\d\d)\.(?:gz|txt)$")   # only text logs expire: jsonl rows are counted
+EPOCH = re.compile(r'"(?:ts|time)":\s*(\d{10})(?!\d)')
 
 
 def rotate_file(fp, archive_dir, max_lines, today):
@@ -89,14 +93,22 @@ def _yesterday(today):
     return (datetime.date.fromisoformat(today) - datetime.timedelta(days=1)).isoformat()
 
 
+def _day_of(line):
+    m = DAY.search(line[:80])
+    if m:
+        return m.group(1)
+    m = EPOCH.search(line)
+    return datetime.date.fromtimestamp(int(m.group(1))).isoformat() if m else None
+
+
 def _split(data, today):
     """(bytes per past day, bytes that stay). A line with no date follows the line before it."""
     lines = data.splitlines(True)
-    found = [DAY.search(ln[:80].decode("utf-8", "replace")) for ln in lines]
-    day = next((m.group(1) for m in found if m), _yesterday(today))
+    found = [_day_of(ln.decode("utf-8", "replace")) for ln in lines]
+    day = next((d for d in found if d), _yesterday(today))
     old, keep = {}, []
-    for ln, m in zip(lines, found):
-        day = m.group(1) if m else day
+    for ln, d in zip(lines, found):
+        day = d or day
         if day < today:
             old.setdefault(day, []).append(ln)
         else:
@@ -118,44 +130,26 @@ def _gz_temp(path, data):
     return tmp
 
 
-def _copy_totals(fp, ad, today):
-    """Summary first, then one compressed copy per past day. The live file is only read."""
+def _set_copies_aside(fp, ad):
+    """The first version only copied the totals files into the archive: the live file still holds those rows. Keep each
+    old copy under another name, so moving the rows now does not count them twice."""
     name = os.path.basename(fp)
-    with open(fp, "rb") as f:
-        old = _split(f.read(), today)[0]
-    if not old:
+    marker = os.path.join(ad, name + "-summary.json")
+    if name not in ONCE_COPIED or not os.path.isfile(marker):
         return
-    os.makedirs(ad, exist_ok=True)
-    sp = os.path.join(ad, name + "-summary.json")
-    try:
-        with open(sp, encoding="utf-8") as f:
-            summary = json.load(f)
-    except (OSError, ValueError):
-        summary = {}
-    for day, blob in old.items():
-        rows, by = 0, {}
-        for ln in blob.decode("utf-8", "replace").splitlines():
-            try:
-                r = json.loads(ln)
-                key = str(r.get(TOTALS[name]))
-            except (ValueError, AttributeError):
-                continue
-            rows += 1
-            by[key] = by.get(key, 0) + 1
-        summary[day] = {"rows": rows, "by": by}
-    with open(sp + ".tmp", "w", encoding="utf-8", newline="\n") as f:
-        json.dump(summary, f, indent=1, sort_keys=True)
-    os.replace(sp + ".tmp", sp)
-    for day, blob in old.items():
-        ap = os.path.join(ad, "%s-%s.gz" % (name, day))
-        os.replace(_gz_temp(ap, blob), ap)   # the live file holds every row: the copy is rewritten, not appended
+    for n in os.listdir(ad):
+        if n.startswith(name + "-") and n.endswith(".gz"):
+            os.replace(os.path.join(ad, n), os.path.join(ad, n + ".copy"))
+    os.replace(marker, marker + ".old")
 
 
 def _move_old(fp, ad, today):
     """Past days of one log into the archive. Raises OSError (locked file) leaving the log and the archives as they were."""
+    _set_copies_aside(fp, ad)
+    mtime = os.stat(fp).st_mtime
     with open(fp, "rb") as f:
         data = f.read()
-    old, keep = _split(data, today)
+    old, keep = _split(data, _yesterday(today) if os.path.basename(fp) in KEEP_YESTERDAY else today)
     if not old:
         return False
     os.makedirs(ad, exist_ok=True)
@@ -170,6 +164,7 @@ def _move_old(fp, ad, today):
             keep += f.read()   # lines written while we were working
         with open(live, "wb") as f:
             f.write(keep)
+        os.utime(live, (mtime, mtime))   # readers take the time of the last write from the file
         os.replace(live, fp)   # fails while another program holds the file
         for tmp, ap in temps:
             os.replace(tmp, ap)
@@ -229,13 +224,11 @@ def daily(lab, today=None, extra=None, if_missed=False, wait=0.5):
         for name in sorted(os.listdir(d)):
             fp = os.path.join(d, name)
             is_log = name.endswith(".log") and name not in NOT_DAILY or name in JSONL_LOGS
-            if not (is_log or name in TOTALS) or not os.path.isfile(fp) or fp in handled:
+            if not is_log or not os.path.isfile(fp) or fp in handled:
                 continue
             for attempt in range(3):
                 try:
-                    if name in TOTALS:
-                        _copy_totals(fp, ad, today)
-                    elif _move_old(fp, ad, today):
+                    if _move_old(fp, ad, today):
                         res["done"].append(fp)
                     handled.add(fp)
                     break

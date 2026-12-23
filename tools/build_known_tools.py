@@ -45,9 +45,14 @@ def short(v, n=90):
     return re.sub(r"\s+", " ", str(v or "")).strip()[:n]
 
 
+for _h in (os.path.join("project-template", "Claude", "hooks"), os.path.join("Claude", "hooks")):
+    sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), _h))
+import log_archive  # noqa: E402  (T-844: archived days + live file)
+
+
 def build(ledger_path, coverage_path, recipes_path):
     led = collections.defaultdict(list)
-    for line in open(ledger_path, encoding="utf-8", errors="replace"):
+    for line in log_archive.lines(ledger_path):
         try:
             r = json.loads(line)
         except ValueError:
@@ -96,7 +101,7 @@ def build43(mp_tools, ledger_path, recipes_path, validation_dir, avoid, old_know
     said no), rejected (the editor answered with an error: a fixture or the argument shape was missing), no_answer, never (not tried, or skipped on purpose)."""
     led = collections.defaultdict(list)
     try:
-        for line in open(ledger_path, encoding="utf-8", errors="replace"):
+        for line in log_archive.lines(ledger_path):
             try:
                 r = json.loads(line)
             except ValueError:

@@ -19,6 +19,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
+import log_archive  # noqa: E402  (T-844: archived days + live file)
 
 
 def _read(path, default=""):
@@ -38,7 +39,7 @@ def _json(path, default=None):
 
 def _jsonl(path, n=4000):
     out = []
-    for line in _read(path).splitlines()[-n:]:
+    for line in log_archive.tail(path, n):
         line = line.strip()
         if line.startswith("{"):
             try:
@@ -323,8 +324,8 @@ def mcp_numbers(claude, class_file=None, telemetry=None):
         if got:
             last = max(last, m.group(1))
     led = os.path.join(claude, "logs", "explore-ledger.jsonl")
-    rows = _jsonl(led, 20000) if os.path.isfile(led) else []
-    ledger = {"present": os.path.isfile(led), "rows": len(rows), "last_write": max([str(r.get("d") or "") for r in rows] or [""])}
+    rows = _jsonl(led, 20000) if log_archive.exists(led) else []
+    ledger = {"present": log_archive.exists(led), "rows": len(rows), "last_write": max([str(r.get("d") or "") for r in rows] or [""])}
     ledger_ok = {(str(r["toolset"]) + "." + str(r["tool"])) for r in rows if r.get("r") == "ok" and r.get("toolset") and r.get("tool")}
     try:   # reuse recipes_status' reading of the ledger so both pages agree on what "answered in the lab" means
         import recipes_status

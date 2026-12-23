@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- [fix] **The console numbers stay the same after the daily log rotation.** The console, the ledger readers and the reports now read the archived days together with the live file; five more logs and the two totals files are rotated too; archives of `.jsonl` records are never deleted. (T-844)
+
 ## v1.124.141 — Russian translation
 
 - [feature] **The kit now speaks Russian.** The console texts, the README, the quick start and the manual are in `i18n/ru/`, you can choose `ru` as the console language, and the language line links to it (machine translated, corrections welcome). (T-771)

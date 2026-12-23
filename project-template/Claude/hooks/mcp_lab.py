@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import mcp_map as m
 import toolset_diff as td
+import log_archive  # noqa: E402  (T-844: archived days + live file)
 
 AGGR = os.environ.get("LAB_AGGRESSIVE") == "1"
 
@@ -437,7 +438,7 @@ def coverage():
     """Distinct tools with at least one ok / rejected call, from the ledger."""
     ok, rej = set(), set()
     try:
-        for line in open(LEDGER, encoding="utf-8"):
+        for line in log_archive.lines(LEDGER):
             r = json.loads(line)
             k = r["toolset"] + "/" + r["tool"]
             if r["r"] == "ok":

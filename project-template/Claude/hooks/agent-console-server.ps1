@@ -212,6 +212,29 @@ $RequestHandler = {
     $allowed = @("http://127.0.0.1:$($State.Port)", "http://localhost:$($State.Port)")
     if ($allowed -contains $origin) { $response.Headers.Add("Access-Control-Allow-Origin", $origin) }
 
+    # T-844: the daily rotation moves past days to archive/<log>-<day>.gz; the counts need them back.
+    function Get-LogLines {
+        param([string]$Path)
+        $dir = Join-Path (Split-Path -Parent $Path) "archive"
+        $name = Split-Path -Leaf $Path
+        if (Test-Path $dir) {
+            $pattern = "^" + [regex]::Escape($name) + "-\d{4}-\d{2}-\d{2}\.gz$"
+            foreach ($f in @(Get-ChildItem -Path $dir -File | Where-Object { $_.Name -match $pattern } | Sort-Object Name)) {
+                $reader = $null
+                try {
+                    $gz = New-Object System.IO.Compression.GZipStream([System.IO.File]::OpenRead($f.FullName), [System.IO.Compression.CompressionMode]::Decompress)
+                    $reader = New-Object System.IO.StreamReader($gz, [System.Text.Encoding]::UTF8)
+                    while ($null -ne ($line = $reader.ReadLine())) { if ($line.Trim() -ne "") { $line } }
+                } catch {
+                    # a broken archive must not break the page
+                } finally {
+                    if ($reader) { $reader.Dispose() }
+                }
+            }
+        }
+        if (Test-Path $Path) { Get-Content -Path $Path -Encoding UTF8 | Where-Object { $_.Trim() -ne "" } }
+    }
+
     function Get-IslandCode {
         if (Test-Path $State.IslandCodeFile) {
             $code = (Get-Content -Path $State.IslandCodeFile -Raw -Encoding UTF8).Trim()
@@ -450,10 +473,7 @@ $RequestHandler = {
 
     try {
         if ($request.Url.AbsolutePath -eq "/log") {
-            $lines = @()
-            if (Test-Path $State.LogFile) {
-                $lines = @(Get-Content -Path $State.LogFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
-            }
+            $lines = @(Get-LogLines $State.LogFile)
             $json = "[" + ($lines -join ",") + "]"
             $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
             $response.ContentType = "application/json"
@@ -470,10 +490,7 @@ $RequestHandler = {
             $response.ContentLength64 = $bytes.Length
             $response.OutputStream.Write($bytes, 0, $bytes.Length)
         } elseif ($request.Url.AbsolutePath -eq "/mcp") {
-            $lines = @()
-            if (Test-Path $State.McpFile) {
-                $lines = @(Get-Content -Path $State.McpFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
-            }
+            $lines = @(Get-LogLines $State.McpFile)
             $json = "[" + ($lines -join ",") + "]"
             $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
             $response.ContentType = "application/json"

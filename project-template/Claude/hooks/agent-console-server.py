@@ -60,6 +60,8 @@ import urllib.request
 from urllib.parse import quote, unquote, urlparse, parse_qs
 import urllib.error
 from datetime import datetime, timezone, timedelta
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import log_archive  # noqa: E402  (T-844: archived days + live file)
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -150,9 +152,7 @@ def _inject_problems_panel(body):
 def _last_self_clean(lab):
     """T-862: the last line of logs/self-clean.log as {when, counts (non-zero only)}; None when it never ran."""
     try:
-        with open(os.path.join(lab, "logs", "self-clean.log"), "rb") as f:
-            f.seek(max(0, f.seek(0, 2) - 65536))
-            lines = f.read().decode("utf-8", "replace").strip().splitlines()
+        lines = "".join(log_archive.tail(os.path.join(lab, "logs", "self-clean.log"), 50)).strip().splitlines()
         when, summary = lines[-1].split(" | ")[:2]
     except (OSError, IndexError, ValueError):
         return None
@@ -508,16 +508,14 @@ def _now_stamp():
 
 def _read_jsonl(path):
     entries = []
-    if os.path.exists(path):
-        with open(path, "r", encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                try:
-                    entries.append(json.loads(line))
-                except json.JSONDecodeError:
-                    continue
+    for line in log_archive.lines(path):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            entries.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
     return entries
 
 
@@ -1156,11 +1154,7 @@ def _add_workers(out, lab):
 
 def _pipeline_steps_since_start(lab, pid):
     """Steps the guardian with this pid has finished, read from its log (the heartbeat is written only at the end of a cycle)."""
-    try:
-        with open(os.path.join(lab, "logs", "pipeline-guardian.log"), encoding="utf-8", errors="replace") as f:
-            lines = f.read().splitlines()[-300:]
-    except OSError:
-        return []
+    lines = [ln.rstrip("\r\n") for ln in log_archive.tail(os.path.join(lab, "logs", "pipeline-guardian.log"), 300)]
     start = None
     for i, line in enumerate(lines):
         if " guardian v" in line and "(pid %s," % pid in line:

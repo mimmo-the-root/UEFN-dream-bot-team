@@ -19,7 +19,7 @@ Lives in ~/.claude/hooks.
 Rules: only projects registered as "fab" (kit_install.py --kind) are recorded; maps keep using their own hooks.
 Nothing is sent anywhere. Nothing is written in the project. The hook never blocks or fails a tool call.
 """
-import json, os, re, subprocess, sys, time
+import glob, gzip, json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOME = os.path.join(os.path.expanduser("~"), ".claude")
@@ -151,15 +151,18 @@ def record(payload):
 
 def read_rows(root):
     rows = []
-    try:
-        with open(ledger_path(root), encoding="utf-8") as f:
-            for line in f:
-                try:
-                    rows.append(json.loads(line))
-                except ValueError:
-                    pass
-    except OSError:
-        pass
+    live = ledger_path(root)
+    old = sorted(glob.glob(glob.escape(os.path.join(os.path.dirname(live), "archive", os.path.basename(live))) + "-*.gz"))
+    for path in old + [live]:
+        try:
+            with (gzip.open if path.endswith(".gz") else open)(path, "rt", encoding="utf-8") as f:
+                for line in f:
+                    try:
+                        rows.append(json.loads(line))
+                    except ValueError:
+                        pass
+        except OSError:
+            pass
     return rows
 
 

@@ -10,6 +10,8 @@ A phase that was started and never stopped is shown as open."""
 import json, os, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import log_archive  # noqa: E402  (T-844: archived days + live file)
 
 
 def log_path(base=None):
@@ -26,10 +28,7 @@ def add(ev, phase, note="", tokens=0, now=None, base=None):
 
 def rows(base=None):
     p, ph, order = log_path(base), {}, []
-    try:
-        lines = [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
-    except OSError:
-        lines = []
+    lines = [json.loads(l) for l in log_archive.lines(p) if l.strip()]
     for e in lines:
         k = e["phase"]
         if k not in ph:

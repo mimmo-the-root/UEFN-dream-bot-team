@@ -16,6 +16,8 @@ import json
 import os
 import re
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import log_archive  # noqa: E402  (T-844: archived days + live file)
 
 READ_WORDS = re.compile(r"^(Get|List|Find|Is|Has|Query|Search|Read|Describe|Capture|Count|Check|Validate|Resolve|Preview|Show|Fetch|Lookup|Select|Open|Load|Exists|Diff|Compare|Grep|Extract|Export|Reveal|Release)", re.I)
 CREATE_WORDS = re.compile(r"^(Create|Spawn|Add|Duplicate|Import|New|Make|Place|Build|Instantiate|Clone)", re.I)
@@ -30,12 +32,11 @@ def is_write(tool):
 def load(project):
     p = os.path.join(project, "Claude", "logs", "explore-ledger.jsonl")
     rows = []
-    if os.path.isfile(p):
-        for l in open(p, encoding="utf-8", errors="replace"):
-            try:
-                rows.append(json.loads(l))
-            except ValueError:
-                pass
+    for l in log_archive.lines(p):
+        try:
+            rows.append(json.loads(l))
+        except ValueError:
+            pass
     return rows
 
 

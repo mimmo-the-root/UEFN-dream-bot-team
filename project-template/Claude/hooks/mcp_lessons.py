@@ -10,6 +10,8 @@ import json
 import os
 import re
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import log_archive  # noqa: E402  (T-844: archived days + live file)
 
 MAX_SIG = 120
 GUID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
@@ -88,18 +90,13 @@ def is_noise(row):
 
 
 def read_ledger(path):
-    try:
-        f = open(path, encoding="utf-8", errors="replace")
-    except OSError:
-        return
-    with f:
-        for line in f:
-            try:
-                d = json.loads(line)
-            except ValueError:
-                continue
-            if isinstance(d, dict) and d.get("toolset") and d.get("tool"):
-                yield d
+    for line in log_archive.lines(path):
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get("toolset") and d.get("tool"):
+            yield d
 
 
 def collect(ledger, names, areas, min_count):

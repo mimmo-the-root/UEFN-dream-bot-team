@@ -38,6 +38,11 @@ def _lines(path):
         return 0
 
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path += [os.path.join(_HERE, *p) for p in ((), ("..", "hooks"), ("..", "Claude", "hooks"), ("..", "project-template", "Claude", "hooks"))]
+import log_archive  # noqa: E402  (T-844: archived days + live file)
+
+
 def _size(path):
     try:
         return os.path.getsize(path)
@@ -71,17 +76,13 @@ OWN = {"cod": ("cod_rows", "progress_cod"), "opencode": ("oc_log", "oc_poll", "p
 def _progress_rows(path):
     """Rows of progress.jsonl per worker (a row without a worker field counts for nobody)."""
     n = {w: 0 for w in WORKERS}
-    try:
-        with open(path, "rb") as f:
-            for raw in f:
-                try:
-                    w = str(json.loads(raw.decode("utf-8", "replace")).get("worker", "")).lower()
-                except (ValueError, AttributeError):
-                    continue
-                if w in n:
-                    n[w] += 1
-    except OSError:
-        pass
+    for raw in log_archive.lines(path):
+        try:
+            w = str(json.loads(raw).get("worker", "")).lower()
+        except (ValueError, AttributeError):
+            continue
+        if w in n:
+            n[w] += 1
     return n
 
 
@@ -132,8 +133,7 @@ def _errors(lab, tail=40):
     for name in ("watchdog.log", "pipeline-guardian.log"):
         path = os.path.join(lab, "logs", name)
         try:
-            with open(path, encoding="utf-8", errors="replace") as f:
-                lines = f.read().splitlines()[-tail:]
+            lines = log_archive.tail(path, tail)
             mt = os.path.getmtime(path)
         except OSError:
             continue
@@ -146,7 +146,7 @@ def _errors(lab, tail=40):
 def fingerprint(lab, repo):
     logs = os.path.join(lab, "logs")
     prog = _progress_rows(os.path.join(logs, "progress.jsonl"))
-    return {"cod_rows": _lines(os.path.join(logs, "cod-activity.jsonl")),
+    return {"cod_rows": len(log_archive.lines(os.path.join(logs, "cod-activity.jsonl"))),
             "progress_cod": prog["cod"], "progress_opencode": prog["opencode"],
             "oc_log": _size(os.path.join(logs, "opencode-run.log")),
             "oc_poll": _last_poll(lab),

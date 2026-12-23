@@ -16,21 +16,22 @@ def jload(p):
         return {}
 
 
+for _h in (os.path.join("project-template", "Claude", "hooks"), os.path.join("Claude", "hooks")):
+    sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), _h))
+import log_archive  # noqa: E402  (T-844: archived days + live file)
+
+
 def explore_stats(p):
     calls, by_tool, by_day, chars = 0, collections.Counter(), collections.Counter(), 0
-    try:
-        with open(p, encoding="utf-8", errors="replace") as f:
-            for ln in f:
-                try:
-                    r = json.loads(ln)
-                except ValueError:
-                    continue
-                calls += 1
-                by_tool[str(r.get("tool"))] += 1
-                by_day[str(r.get("d"))] += 1
-                chars += int(r.get("chars") or 0)  # written by the R16 hook (T-170); 0 before it exists
-    except OSError:
-        pass
+    for ln in log_archive.lines(p):
+        try:
+            r = json.loads(ln)
+        except ValueError:
+            continue
+        calls += 1
+        by_tool[str(r.get("tool"))] += 1
+        by_day[str(r.get("d"))] += 1
+        chars += int(r.get("chars") or 0)  # written by the R16 hook (T-170); 0 before it exists
     return {"calls": calls, "top_tools": by_tool.most_common(5), "calls_last_days": sorted(by_day.items())[-3:],
             "answer_chars": chars}
 

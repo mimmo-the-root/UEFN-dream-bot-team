@@ -20,6 +20,11 @@ MARK = re.compile(r"\s*\[HANDLED (\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?)\]\s*$")
 DATE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}):(\d{2}))?")
 
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path += [os.path.join(_HERE, *p) for p in ((), ("..", "hooks"), ("..", "Claude", "hooks"), ("..", "project-template", "Claude", "hooks"))]
+import log_archive  # noqa: E402  (T-844: archived days + live file)
+
+
 def line_id(text):
     return hashlib.sha1(MARK.sub("", text).strip().encode("utf-8")).hexdigest()[:8]
 
@@ -351,11 +356,7 @@ def check(text, lab, repo=None, now=None):
         err = msg.split(":", 1)[1].split(" | ")[0].strip()[:120]
         seen = False
         for log in ("watchdog.log", "pipeline-guardian.log"):
-            try:
-                with open(os.path.join(lab, "logs", log), encoding="utf-8", errors="replace") as f:
-                    seen = seen or any(err in ln for ln in f.read().splitlines()[-40:])
-            except OSError:
-                pass
+            seen = seen or any(err in ln for ln in log_archive.tail(os.path.join(lab, "logs", log), 40))
         return "component", seen
     if ref == "integrate":
         tip = _TIP.search(msg)

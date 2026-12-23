@@ -18,6 +18,8 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import log_archive  # noqa: E402  (T-844: archived days + live file)
 
 
 def _read(path, default=""):
@@ -29,8 +31,7 @@ def _read(path, default=""):
 
 
 def _tail_lines(path, n=3000):
-    txt = _read(path)
-    return txt.splitlines()[-n:] if txt else []
+    return [ln.rstrip("\r\n") for ln in log_archive.tail(path, n)]
 
 
 def _jsonl(path, n=3000):
