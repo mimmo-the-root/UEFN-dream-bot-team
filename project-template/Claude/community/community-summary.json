@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.124.107"
+   "tag": "v1.124.108"
   },
   "state": {
    "genres": [],
@@ -22,16 +22,23 @@
   }
  },
  "release": {
-  "date": "2026-12-21",
+  "date": "2026-12-23",
   "items": [
-   "[fix] The pipeline no longer writes STOP by itself. `ensure-pipeline.ps1` now recognises its guardian whether the project path uses `C:/` or `C:\\`. (T-841)",
-   "[fix] A claimed job is owned by the long-lived session. `relay_claim.py` no longer registers its own short-lived process as lease owner, so the pipeline does not start a second worker on the same job. (T-841)",
-   "[security] Console pages escape quotes in every HTML helper and the skills counts (CodeQL alerts 83-107). (T-842)",
-   "[fix] Model health store: the file lock now works between threads and retries a Windows file replace. (T-840)",
-   "[fix] Tests: the watchdog test builds its own repository (works in a shallow clone); the health tests use a temporary store."
+   "[feature] The kit now speaks German. The console texts, the README, the quick start and the manual are in `i18n/de/`, you can choose `de` as the console language, and the language line links to it (machine translated, corrections welcome). (T-769)",
+   "[feature] The kit now speaks Russian. The console texts, the README, the quick start and the manual are in `i18n/ru/`, you can choose `ru` as the console language, and the language line links to it (machine translated, corrections welcome). (T-771)",
+   "[feature] The kit now speaks Brazilian Portuguese. The console texts, the README, the quick start and the manual are in `i18n/pt-BR/`, you can choose `pt-BR` as the console language, and the language line links to it (machine translated, corrections welcome). (T-767)",
+   "[other] Flagged translations redone with free models. 26 pages were translated again (French 5, Italian 5, Simplified Chinese 16) and kept only when the checker passed and a second model's back-translation showed no change of numbers, negations or warnings; every other flagged page keeps its earlier text. (T-784)",
+   "[other] Translation model hint. The translations README now says which free model was best for each language on 2026-12-23. (T-784)",
+   "[fix] A refused request no longer breaks the connection on Windows. The console and the router read the request body before closing, so the caller gets the 403 or 404 instead of a connection reset. (T-850)",
+   "[feature] The kit is translated into five languages so far. Italiano, Espa\u00f1ol, Fran\u00e7ais, \u65e5\u672c\u8a9e and \u7b80\u4f53\u4e2d\u6587 have the console texts, the README, the quick start and the manual (`i18n/<language>/`, machine translated, corrections welcome). Portugu\u00eas (BR), Deutsch and \u0420\u0443\u0441\u0441\u043a\u0438\u0439 are not in this release yet. (T-765, T-766, T-768, T-770, T-772, T-773)",
+   "[feature] A language line at the top of the README and of the manual. Each language name is written in its own script and links to that language's README. A language with no translation yet is shown as plain text, never as a dead link. (T-773)",
+   "[feature] Translations warn when the English text changed. Every translated file records the version of the English text it was made from. The release checks warn for each translation older than its English source. Warnings only: nothing is stopped. (T-773)",
+   "[fix] The language line stays out of the checks and the HTML manual. The translation checker, the freshness check and the HTML manual build skip it, so it never shows up as a text difference. (T-773)",
+   "[other] 45 translations are older than the English text (the README and eight manual pages in each of the five languages, which the English text has changed since). They still show the earlier text until they are updated. (T-773)",
+   "[fix] The manual matches the current console. The pages are named Roadmap and Knowledge, Models and Settings are described, the Flow page is described as it is today, and the four router modes use the names on the Models page. (T-854)"
   ],
-  "tag": "v1.124.108",
-  "title": "v1.124.108 \u2014 The automatic pipeline no longer stops itself, console XSS fixes"
+  "tag": "v1.124.142",
+  "title": "v1.124.142 \u2014 German translation"
  },
  "schema": 1,
  "skills": [],
