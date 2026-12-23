@@ -1,5 +1,5 @@
 <!-- langs -->
-**Languages:** English &#183; [Italiano](i18n/it/README.md) &#183; [Espa&#241;ol](i18n/es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](i18n/fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](i18n/ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](i18n/zh-Hans/README.md)
+**Languages:** English &#183; [Italiano](i18n/it/README.md) &#183; [Espa&#241;ol](i18n/es-419/README.md) &#183; [Portugu&#234;s (BR)](i18n/pt-BR/README.md) &#183; [Fran&#231;ais](i18n/fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](i18n/ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](i18n/ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](i18n/zh-Hans/README.md)
 <!-- /langs -->
 
 <p align="center"><img src="docs/images/logo.jpg" alt="Dream Bot Team for UEFN: AI agents for Fortnite maps" width="640"></p>
@@ -86,9 +86,9 @@ One design system for every page: colour means status (green done, amber your tu
 
 Also: **Stats** (time and tokens), **Score** (the game against its plan, criterion by criterion), **News** (what changed in the kit), **Models** (free routing and keys) and **Fab** (is the product package ready).
 
-## What's new (v1.108 - v1.124.139)
+## What's new (v1.108 - v1.124.140)
 
-- **v1.124.108 to v1.124.139**: the automatic pipeline has one on/off switch and a switch per task or release, cleans itself and rotates its logs; the Problems page lists only what is still wrong; the Flow page always shows what the pipeline is doing; the console and the manual are available in more languages (`i18n/`).
+- **v1.124.108 to v1.124.140**: the automatic pipeline has one on/off switch and a switch per task or release, cleans itself and rotates its logs; the Problems page lists only what is still wrong; the Flow page always shows what the pipeline is doing; the console and the manual are available in more languages (`i18n/`).
 - **v1.124.107**: the watchdog tests pass on a machine with no Claude Code or OpenCode installed (GitHub runners).
 - **v1.124.95**: the kit acts only on UEFN projects and stops only the console it started, never a program that merely holds the port.
 - **v1.124.94**: the automatic pipeline starts its own worker (Claude Code headless or OpenCode, whichever is installed; setting `pipeline.worker`), and says plainly when a worker program is missing.

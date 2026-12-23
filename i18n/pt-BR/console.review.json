@@ -1,0 +1,26 @@
+{
+  "_i18n": {
+    "lang": "pt-BR",
+    "source": "project-template/Claude/hooks/console-review.html",
+    "reviewed": "no",
+    "srcsha": "b7aa7d22d337"
+  },
+  "console.review.title": "DREAM BOT TEAM AGENT CONSOLE FOR UEFN - Revisão",
+  "console.review.nav.console": "Console",
+  "console.review.nav.docs": "Documentos",
+  "console.review.nav.news": "Novidades",
+  "console.review.heading": "REVISÃO",
+  "console.review.note": "Pacotes concluídos, agrupados por tipo. Um toque aprova ou rejeita (a rejeição precisa de um motivo). Você aprova somente o merge e a publicação.",
+  "console.review.loading": "Carregando...",
+  "console.review.hero.reviewed": "Revisados",
+  "console.review.hero.seconds": "segundos por revisão",
+  "console.review.hero.reject_reason": "Rejeições com motivo",
+  "console.review.load_error": "Não foi possível ler a fila de revisão.",
+  "console.review.reviewed_as": "Revisado: ",
+  "console.review.approve": "Aprovar",
+  "console.review.reason_select": "motivo...",
+  "console.review.edit_placeholder": "sua edição (opcional)",
+  "console.review.reject": "Rejeitar",
+  "console.review.pick_reason": "Escolha um motivo primeiro.",
+  "console.review.empty": "Nenhum pacote concluído para revisar."
+}

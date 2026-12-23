@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.140 — Portuguese (Brazil) translation
+
+- [feature] **The kit now speaks Brazilian Portuguese.** The console texts, the README, the quick start and the manual are in `i18n/pt-BR/`, you can choose `pt-BR` as the console language, and the language line links to it (machine translated, corrections welcome). (T-767)
+
 ## v1.124.139 — translation pass: flagged pages redone with free models
 
 - [other] **Flagged translations redone with free models.** 26 pages were translated again (French 5, Italian 5, Simplified Chinese 16) and kept only when the checker passed and a second model's back-translation showed no change of numbers, negations or warnings; every other flagged page keeps its earlier text. (T-784)

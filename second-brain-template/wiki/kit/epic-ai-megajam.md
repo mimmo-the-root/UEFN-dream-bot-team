@@ -1,13 +1,13 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.139
-updated: kit-1.124.139
+created: kit-1.124.140
+updated: kit-1.124.140
 sources: [docs/manual/epic-ai-megajam.md]
 type: kit
 status: current
 ---
 <!-- langs -->
-**Languages:** [English](../../README.md) &#183; [Italiano](../../i18n/it/README.md) &#183; [Espa&#241;ol](../../i18n/es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../../i18n/fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../i18n/ja/README.md) &#183; &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#183; [&#31616;&#20307;&#20013;&#25991;](../../i18n/zh-Hans/README.md)
+**Languages:** [English](../../README.md) &#183; [Italiano](../../i18n/it/README.md) &#183; [Espa&#241;ol](../../i18n/es-419/README.md) &#183; [Portugu&#234;s (BR)](../../i18n/pt-BR/README.md) &#183; [Fran&#231;ais](../../i18n/fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../i18n/ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../i18n/ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../i18n/zh-Hans/README.md)
 <!-- /langs -->
 
 # 2026 Epic AI MegaJam
@@ -93,4 +93,4 @@ The steps are the ones in *A working day*, section "Starting a new game: from th
 The kit checks what it can see in your files. It cannot know the private version code, the video, the licences or whether your idea honours the theme, so `/jam-check` lists them from the rules for you to tick. The "How AI was used" part of the dev log is your own account of what you decided: the kit proposes a draft and you correct it.
 
 ## Sources
-- The kit manual, chapter "2026 Epic AI MegaJam" (docs/manual/epic-ai-megajam.md), kit v1.124.139. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "2026 Epic AI MegaJam" (docs/manual/epic-ai-megajam.md), kit v1.124.140. Rebuilt on every kit release: do not edit this page, edit the manual.
