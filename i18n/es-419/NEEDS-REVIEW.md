@@ -1,0 +1,47 @@
+# Revisar (es-419)
+
+Esta lista dice qué frases de la traducción al español (es-419) necesitan una persona que las lea. Se escribió tras la pasada de retrotraducción del texto a inglés. Los hallazgos se comprobaron frente al original en inglés.
+
+**Limitación de este método.** La retrotraducción la hizo el mismo modelo (Haiku), en línea, sin un segundo modelo independiente, porque el paquete no usa agentes en segundo plano. Una segunda opinión de otro modelo o de una persona sigue siendo necesaria antes de marcar `reviewed=yes`.
+
+## Qué se comparó
+
+Frases sobre claves de API, privacidad, borrado y pagos, en estos archivos:
+
+- `docs/manual/free-models.md` (claves, modelos de pago, cadena gratuita, entrenamiento)
+- `docs/manual/faq.md` (si hace falta Obsidian, clave o Discord)
+- `docs/manual/daily-work.md` (archivos que no se pueden borrar)
+- `docs/manual/from-idea-to-game.md` (la demo nunca borra nada)
+- `docs/manual/how-the-kit-thinks.md` (precio de deshacer; borrar nunca ocurre)
+- `docs/manual/the-console.md` (archivos aparcados; limpieza; subagentes)
+
+## Resultado
+
+| Archivo | Frase (es-419) | Retrotraducción | Diferencia con el original | Veredicto |
+|---|---|---|---|---|
+| free-models.md | Sin suscripción, sin tarjeta. | No subscription, no card. | Ninguna | OK |
+| free-models.md | las claves se guardan solo en este PC ... se muestran con los 4 últimos caracteres | keys are saved only on this PC ... shown with the last 4 characters | Ninguna | OK |
+| free-models.md | Un modelo que resultó ser de pago se marca como permanente y nunca se vuelve a probar. | A model that turned out to be paid is marked permanent and is never tried again. | Ninguna | OK |
+| free-models.md | Los proveedores gratuitos pueden usar lo que envías para entrenar sus modelos. | Free providers may use what you send to train their models. | Ninguna | OK |
+| free-models.md | DeepSeek ... no es gratuito: unos 0,30 USD por millón de tokens de entrada | DeepSeek ... not free: about 0.30 USD per million input tokens | Ninguna en el texto; ver "Formato de números" | Revisar formato |
+| free-models.md | La cadena son ahora los doce proveedores gratuitos. | The chain is now the twelve free providers. | Ninguna | OK |
+| free-models.md | Cohere: clave de prueba: unas 20 peticiones por minuto y 1,000 al mes | (no encontrado en el original de la pasada) | Cifra de límite sin comprobar contra la fuente del proveedor | Revisar la cifra |
+| faq.md | el clasificador ... necesita una clave de API opcional y el kit funciona sin ella | the classifier needs an optional API key and the kit works without it | Ninguna | OK |
+| daily-work.md | Vacías esa carpeta cuando estés seguro. | You empty that folder when you are sure. | Ninguna | OK |
+| from-idea-to-game.md | Nunca lanza UEFN y nunca borra nada. | It never launches UEFN and never deletes anything. | Ninguna | OK |
+| how-the-kit-thinks.md | Borrar nunca ocurre: las cosas se aparcan en una carpeta segura, y decides tú. | Deleting never happens: things are parked in a safe folder, and you decide. | Ninguna | OK |
+| the-console.md | No se borra nada tuyo. | Nothing of yours is deleted. | Ninguna | OK |
+| README.md | No se borra nada a tus espaldas y no se publica nada hasta que tú lo digas. | (frase de cabecera; no retrotraducida en esta pasada) | Pendiente | Revisar en la siguiente pasada |
+| README.md | ... crea el archivo `Claude/KEEPER-STOP`; no cuesta nada. | (no retrotraducida en esta pasada) | Pendiente | Revisar en la siguiente pasada |
+
+## Puntos a decidir
+
+1. **Formato de números.** La traducción usa coma decimal (`0,30`) y coma de miles (`1,000`). En es-419 se usa mucho el punto decimal (`0.30`, `1,000`, como en México). Decisión sugerida: punto decimal en todo es-419. Esto está pendiente en los textos de free-models.md; no se cambió en esta pasada.
+2. **Cifra de Cohere** (`free-models.md`): comprobar contra la página del proveedor antes de publicar.
+3. **Cabecera del README**: la frase "no se borra nada a tus espaldas" es la misma idea del original; la revisión de esa frase queda para una persona.
+4. **Términos de interfaz en inglés** (Copy text, Put in pipeline, Play and confirm, Your turn): se mantienen en inglés y en negrita, igual que en el piloto italiano. El glosario `i18n/glossary.json` no tiene términos oficiales para es-419.
+5. **Páginas largas** (`the-console.md`, `mcp-tool-reference.md`): la retrotraducción de `the-console.md` se hizo solo en las frases de borrado y limpieza. `mcp-tool-reference.md` es una tabla de nombres de herramientas generada; los nombres se dejaron tal cual y solo se tradujeron el texto y las cabeceras de columna.
+
+## Qué no cambia
+
+Los nombres de herramientas, archivos, comandos y URLs se dejan en inglés en todo el texto. Los prefijos de claves (`AIza`, `nvapi-`) aparecen como en el original; no se escribió ningún valor de clave.

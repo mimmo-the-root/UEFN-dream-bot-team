@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.132 — Spanish (Latin America) for the console and the manual
+
+- [feature] **The console can show Spanish (Latin America).** Settings > Console language now offers `es-419`: the console texts, the messages and the first manual pages (quick start through MCP reference) are in `i18n/es-419/`. Pages with no Spanish catalog stay in English, and the review of the machine translation is listed in `i18n/es-419/NEEDS-REVIEW.md`. (T-766)
+
 ## v1.124.131 — Daily log rotation
 
 - [feature] **Logs are rotated every day, and at kit start when a day was missed.** Past days move to compressed files in `logs/archive/`, kept 7 days (setting `logs.keep_days`); data files are never touched and the console totals stay the same. (T-844)

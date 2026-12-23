@@ -370,7 +370,7 @@ $RequestHandler = {
             $globalFile = if ($env:KIT_GLOBAL_SETTINGS) { $env:KIT_GLOBAL_SETTINGS } else { Join-Path $env:USERPROFILE ".dream-bot-team\kit-settings.json" }
             $lang = "en"
             foreach ($f in @($globalFile, (Join-Path $claude "config\kit-settings.json"))) {
-                try { $l = ([System.IO.File]::ReadAllText($f) | ConvertFrom-Json).console.language; if ($l -ceq "it" -or $l -ceq "en") { $lang = $l } } catch { }
+                try { $l = ([System.IO.File]::ReadAllText($f) | ConvertFrom-Json).console.language; if ($l -ceq "it" -or $l -ceq "en" -or $l -ceq "es-419") { $lang = $l } } catch { }
             }
             if ($lang -eq "en") { return ,$bytes }
             $page = [System.IO.Path]::GetFileNameWithoutExtension($Path) -replace '^(agent-console-|console-)', ''

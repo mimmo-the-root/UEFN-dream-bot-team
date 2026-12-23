@@ -1,0 +1,10 @@
+{
+  "_i18n": {
+    "lang": "es-419",
+    "source": "i18n/en/messages.json",
+    "reviewed": "no",
+    "version": "1.124.130"
+  },
+  "parse_nofit.usage": "uso: python tools/parse_nofit.py <result-file>",
+  "parse_nofit.cannot_read": "FAIL no se puede leer {path}: {error}"
+}
