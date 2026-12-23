@@ -222,6 +222,8 @@ Logo、标题和版本、菜单，然后是标题下的一行：**Aura**（六�
 
 设置位于菜单最后，按主题打开工具包设置，带有搜索框、**reset** 和用于更改的 **undo**，以及 **Export debug bundle**。危险的设置会要求你确认。
 
+![Settings](images/shot-settings.png)
+
 ## Problems 页面
 
 该页面只列出仍有问题的内容。相同的消息占一行；事件最多的行排在前面，每次一页，带有 **Previous** 和 **Next**。

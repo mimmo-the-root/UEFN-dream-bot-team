@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- [fix] **The manual now shows the Settings page and the Checklist of a Fab product,** in English and in the translations. (T-854)
 - [fix] **New console screenshots in the docs, and no more error on the Score page.** The manual shows the Models and Problems pages too; the token strip no longer stops when a page builds its header late. (T-854)
 - [fix] **The console numbers stay the same after the daily log rotation.** The console, the ledger readers and the reports now read the archived days together with the live file; five more logs and the two totals files are rotated too; archives of `.jsonl` records are never deleted. (T-844)
 

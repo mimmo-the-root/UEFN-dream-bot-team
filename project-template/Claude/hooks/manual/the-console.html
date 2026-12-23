@@ -137,6 +137,7 @@
 <p>The pipeline also no longer ends by itself: an error in one cycle is reported and the next cycle runs, and after a kit update it starts its new version on its own.</p>
 <h2 id="settings">Settings</h2>
 <p>Settings, last in the menu, opens the kit settings by topic, with a search box, <strong>reset</strong> and <strong>undo</strong> for changes, and <strong>Export debug bundle</strong>. A risky setting asks you to confirm.</p>
+<p><img src="shot-settings.png" alt="The Settings page" loading="lazy"></p>
 <h2 id="the-problems-page">The Problems page</h2>
 <p>The page lists only what is still wrong. Equal messages are one row; the rows with the most events come first, one page at a time, with <strong>Previous</strong> and <strong>Next</strong>.</p>
 <p>Nothing has to be ticked off. At every cycle of the pipeline a problem that is solved is removed: the package is finished, the blocked branch is merged, the missing file is back, the worker is up again. A parked package stays until you split it, fix it or drop it. Messages the kit cannot check are removed after 7 days (<code>console.problems_retention_days</code> in the settings).</p>

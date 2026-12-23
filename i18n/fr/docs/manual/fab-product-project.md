@@ -67,6 +67,8 @@ Dans la console d'un produit Fab, un onglet **Checklist** apparaît (les autres 
 
 Les lignes que vous seul pouvez juger ont une case : cochez-la quand vous avez effectué la vérification. Pour la validation UEFN, exécutez-la dans UEFN avec **Skip Fix-up**, copiez le résultat et collez-le dans la case de la station 3 ; le kit compte les erreurs et les avertissements et conserve l'enregistrement. Démarrez la page avec `fab_lab.py console <project>`, comme pour les leçons. Rien n'est écrit dans le projet.
 
+![Checklist](images/shot-fab.png)
+
 ## Le helper Fab (version 1.109)
 
 Demandez dans le chat la compétence **fab-product**, ou exécutez le helper vous-même. Il se trouve dans votre profil (`~/.claude/hooks/fab_pack.py`), jamais dans le projet, et ne nécessite aucun kit dans le projet.

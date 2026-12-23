@@ -222,6 +222,8 @@ The pipeline also no longer ends by itself: an error in one cycle is reported an
 
 Settings, last in the menu, opens the kit settings by topic, with a search box, **reset** and **undo** for changes, and **Export debug bundle**. A risky setting asks you to confirm.
 
+![The Settings page](images/shot-settings.png)
+
 ## The Problems page
 
 The page lists only what is still wrong. Equal messages are one row; the rows with the most events come first, one page at a time, with **Previous** and **Next**.

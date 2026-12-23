@@ -219,6 +219,8 @@ El proceso tampoco termina ya por sí solo: un error en un ciclo se informa y el
 
 Settings, el último del menú, abre los ajustes del kit por tema, con un cuadro de búsqueda, **reset** y **undo** para los cambios y **Export debug bundle**. Un ajuste riesgoso pide confirmación.
 
+![Settings](images/shot-settings.png)
+
 ## La página Problemas
 
 La página solo lista lo que todavía está mal. Los mensajes iguales son una sola fila; las filas con más eventos van primero, una página cada vez, con **Anterior** y **Siguiente**.

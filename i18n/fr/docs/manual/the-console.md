@@ -219,6 +219,8 @@ Le pipeline ne s'arrête plus non plus tout seul : une erreur dans un cycle est 
 
 Settings, dernier du menu, ouvre les réglages du kit par thème, avec une zone de recherche, **reset** et **undo** pour les changements et **Export debug bundle**. Un réglage risqué demande une confirmation.
 
+![Settings](images/shot-settings.png)
+
 ## La page Problems
 
 La page ne liste que ce qui n'est pas encore réglé. Les messages identiques forment une seule ligne ; les lignes avec le plus d'événements viennent en premier, une page à la fois, avec **Previous** et **Next**.

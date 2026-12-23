@@ -68,6 +68,8 @@ Nella console di un prodotto Fab compare una scheda **Checklist** (gli altri pro
 
 Le righe che solo tu puoi giudicare hanno una casella: spuntala quando hai fatto il controllo. Per la validazione UEFN, eseguila in UEFN con **Skip Fix-up**, copia l'output e incollalo nella casella della stazione 3; il kit conta errori e avvisi e conserva la registrazione. Avvia la pagina con `fab_lab.py console <project>`, come per le lezioni. Nel progetto non viene scritto nulla.
 
+![Checklist](images/shot-fab.png)
+
 ## L'helper Fab (versione 1.109)
 
 Chiedi in chat la skill **fab-product**, oppure esegui tu l'helper. Sta nel tuo profilo (`~/.claude/hooks/fab_pack.py`), mai nel progetto, e non richiede il kit nel progetto.

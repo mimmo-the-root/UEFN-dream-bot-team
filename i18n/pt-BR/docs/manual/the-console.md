@@ -225,6 +225,8 @@ O pipeline também não termina mais sozinho: um erro em um ciclo é relatado e 
 
 Settings, por último no menu, abre as configurações do kit por tema, com uma caixa de busca, **reset** e **undo** para mudanças, e **Export debug bundle**. Uma configuração arriscada pede que você confirme.
 
+![Settings](images/shot-settings.png)
+
 ## A página Problems
 
 A página lista somente o que ainda está errado. Mensagens iguais são uma linha; as linhas com mais eventos vêm primeiro, uma página por vez, com **Previous** e **Next**.

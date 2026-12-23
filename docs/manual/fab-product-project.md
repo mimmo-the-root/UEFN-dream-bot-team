@@ -65,6 +65,8 @@ In the console of a Fab product a tab **Checklist** appears (other projects do n
 
 Lines only you can judge have a box: tick it when you have done the check. For the UEFN validation, run it in UEFN with **Skip Fix-up**, copy the output and paste it in the box of station 3; the kit counts errors and warnings and keeps the record. Start the page with `fab_lab.py console <project>`, as for the lessons. Nothing is written in the project.
 
+![The Checklist page of a Fab product (demo data)](images/shot-fab.png)
+
 ## The Fab helper (version 1.109)
 
 Ask in the chat for the **fab-product** skill, or run the helper yourself. It lives in your profile (`~/.claude/hooks/fab_pack.py`), never in the project, and needs no kit in the project.

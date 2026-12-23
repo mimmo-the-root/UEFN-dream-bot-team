@@ -67,6 +67,8 @@ In a Fab product the Docs page does not show the journey of a map. Its arrows ar
 
 只有你才能判断的行有一个框：当你完成检查时勾选它。对于 UEFN 验证，在 UEFN 中运行它，选择 **Skip Fix-up**，复制输出并粘贴到站点 3 的框中；工具包会计算错误和警告并保留记录。以 `fab_lab.py console <project>` 开始页面，就像课程中的做法。不会在项目中写入任何内容。
 
+![Checklist](images/shot-fab.png)
+
 ## Fab 辅助工具（版本 1.109）
 
 在聊天中请求 **fab-product** 技能，或直接运行该辅助工具。它位于你的配置文件中（`~/.claude/hooks/fab_pack.py`），从不位于项目中，且不需要项目中的工具包。

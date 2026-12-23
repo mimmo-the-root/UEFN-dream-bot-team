@@ -222,6 +222,8 @@ La pipeline inoltre non termina più da sola: un errore in un ciclo viene segnal
 
 Impostazioni, l'ultima nel menu, apre le impostazioni del kit per argomento, con una casella di ricerca, **reset** e **undo** per le modifiche, e **Export debug bundle**. Un'impostazione rischiosa ti chiede di confermare.
 
+![Settings](images/shot-settings.png)
+
 ## La pagina Problemi
 
 La pagina elenca solo ciò che non va ancora. I messaggi uguali formano una riga; le righe con il maggior numero di eventi appaiono per prime, una pagina alla volta, con **Previous** e **Next**.
