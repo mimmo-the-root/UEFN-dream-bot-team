@@ -3,11 +3,11 @@
  "versions": {
   "1.124.134": {
    "title": "Japanese translation of the console, the manual and the kit texts",
-   "features": 0,
+   "features": 1,
    "fixes": 0,
-   "other": 1,
+   "other": 0,
    "headlines": [
-    "Notes to write"
+    "Japanese (ja) is available"
    ]
   },
   "1.124.133": {
