@@ -23,6 +23,15 @@ try {
             Log ("{0}" -f $said)
         }
     } catch { Log "self-clean could not run" }
+    # T-844: kit start = the daily log rotation when a day was missed (does nothing when today's is done). A test can point KIT_ROTATE elsewhere.
+    try {
+        $rotate = @($env:KIT_ROTATE, (Join-Path $lab "tools\debug_log_rotate.py"), (Join-Path $env:USERPROFILE ".claude\kit-template\tools\debug_log_rotate.py"),
+            (Join-Path $PSScriptRoot "..\..\..\tools\debug_log_rotate.py")) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+        if ($rotate -and (Test-Path $lab)) {
+            $said = & python $rotate --daily --lab $lab --if-missed 2>&1 | Select-Object -Last 1
+            Log ("{0}" -f $said)
+        }
+    } catch { Log "log rotation could not run" }
     $settings = Join-Path $lab "config\kit-settings.json"
     if (Test-Path $settings) {
         $cfg = Get-Content -LiteralPath $settings -Raw | ConvertFrom-Json

@@ -37,12 +37,12 @@ import sys
 import tempfile
 import time
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS_DIR = os.path.join(ROOT, "tools")
 HOOKS_DIR = os.path.join(ROOT, "project-template", "Claude", "hooks")
-DEFAULT_COMPONENTS = ["orchestrate", "watchdog", "pm_routine", "dc_auto", "brain_hot_update"]
-OPTIONAL = ("dc_auto", "brain_hot_update")
+DEFAULT_COMPONENTS = ["orchestrate", "watchdog", "pm_routine", "dc_auto", "brain_hot_update", "log_rotate"]
+OPTIONAL = ("dc_auto", "brain_hot_update", "log_rotate")
 STEP_TIMEOUT = 900
 try:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
@@ -657,6 +657,9 @@ def resolve_component(component, lab):
         if name == "brain_hot_update":
             hot = brain_hot_script(lab)
             return name, [sys.executable, hot] if hot else None
+        if name == "log_rotate":
+            # T-844: once a day; --if-missed also retries the files that were locked
+            return name, [sys.executable, os.path.join(TOOLS_DIR, "debug_log_rotate.py"), "--daily", "--lab", lab, "--if-missed"]
         if name == "model_keeper":
             script = os.path.join(TOOLS_DIR, "model_keeper.py")
             return name, [sys.executable, script, "once", "--lab", lab]

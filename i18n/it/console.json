@@ -37,6 +37,8 @@
   "console.settings.pipeline.subagents.help": "I worker a pagamento possono avviare aiutanti per finire prima. I gratuiti non lo fanno mai.",
   "console.settings.pipeline.max_subagents.label": "Massimo sotto-agenti",
   "console.settings.pipeline.max_subagents.help": "Aiutanti al massimo insieme per un pacchetto (1-5).",
+  "console.settings.logs.keep_days.label": "Conservazione log (giorni)",
+  "console.settings.logs.keep_days.help": "Giorni in cui restano i log compressi. I file di dati non si toccano.",
   "console.settings.pipeline.archive_retention_days.label": "Giorni di conservazione degli archivi",
   "console.settings.pipeline.archive_retention_days.help": "Giorni dopo i quali viene cancellato ciò che il riordino ha archiviato. Mai i tuoi file. 0 = conserva sempre.",
   "console.settings.pipeline.components.label": "Passi della pipeline",

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.131 — Daily log rotation
+
+- [feature] **Logs are rotated every day, and at kit start when a day was missed.** Past days move to compressed files in `logs/archive/`, kept 7 days (setting `logs.keep_days`); data files are never touched and the console totals stay the same. (T-844)
+
 ## v1.124.130 — Review rules and a learning draft
 
 - [feature] **The two reviewers follow the project's `REVIEW.md`, and repeated failures become a draft of proposals.** `tools/learn_from_runs.py` only reads the past results and changes no rule. (T-819)

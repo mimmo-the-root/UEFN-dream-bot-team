@@ -87,6 +87,10 @@
    "group": "advanced",
    "main": false
   },
+  "logs.keep_days": {
+   "group": "advanced",
+   "main": false
+  },
   "skills.disabled": {
    "group": "advanced",
    "main": false

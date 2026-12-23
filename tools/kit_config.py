@@ -41,6 +41,10 @@ _DEFAULTS = {
         "all_off": False,
         "max_lines": 2000,
     },
+    "logs": {
+        "description": "Daily log rotation (tools/debug_log_rotate.py --daily). keep_days = days the compressed copies in logs/archive are kept (1 or more, default 7). Data files are never touched.",
+        "keep_days": 7,
+    },
     "routing": {
         "description": "Model routing, pushed to the router (POST /router/settings). mode = auto | plan | free | safe | paid. safety_check = off | short | mixed-safe (RISKY: changing it needs confirm). free_accept_edits = true lets free models apply edits. spread = true spreads load over the free models. chain = ordered list of provider names ([] = router default). Invalid values fall back to the default with a note.",
         "mode": "auto",
@@ -92,7 +96,7 @@ _DEFAULTS = {
         "archive_retention_days": 30,
         "worker": "auto",
         "worker_description": "Which program the pipeline starts for a package. auto (default) uses what is installed: Claude Code headless (claude -p, same router and free models as the interactive Cod) and OpenCode when present; a package goes to the worker named in its worker: header line. cod or opencode forces one worker. A missing worker is reported once per worker and holds only its own packages. Optional pipeline.max_parallel (default 5) caps how many Cod packages run at once.",
-        "components": ["orchestrate", "watchdog", "pm_routine", "dc_auto", "brain_hot_update"],
+        "components": ["orchestrate", "watchdog", "pm_routine", "dc_auto", "brain_hot_update", "log_rotate"],
         "component_examples": {
             "model_keeper": {
                 "enabled": False,

@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.130
-updated: kit-1.124.130
+created: kit-1.124.131
+updated: kit-1.124.131
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
@@ -169,7 +169,7 @@ When your computer holds a newer kit version than the project you are in, the co
 
 ## Page text in your language
 
-Page text that is marked for translation follows the console language of the Settings page. English pages are served as they are, and a text with no translation stays in English. How a text is marked is in `i18n/README.md` of the kit. The review screen is the first page whose whole text, including the texts its script shows, comes from the language files.
+Page text that is marked for translation follows the console language of the Settings page. English pages are served as they are, and a text with no translation stays in English. How a text is marked is in `i18n/README.md` of the kit. The review screen is the first page whose whole text, including the texts its script shows, comes from the language files. The check `python tools/i18n_lint.py` lists the texts of the console pages that are still written in English without a marker; it only warns.
 
 ## The on/off switch of the automatic pipeline
 
@@ -190,6 +190,8 @@ After days or weeks away, old leftovers must not block the pipeline. At every ki
 - an `after:` pointing at a finished task counts as met.
 
 Nothing of yours is deleted. Moved files stay in `Claude/relay/archive/self-clean/` for 30 days (setting `pipeline.archive_retention_days`, 0 keeps them forever), then only the files the tidy-up put there are deleted. The Problems page shows what the last tidy-up did. `Claude/logs/self-clean.log` says what happened. Your own `STOP` files are never touched. To see what it would do without changing anything: `python tools/cleanup.py --self-clean --lab <lab>`.
+
+Logs are rotated once a day, and at kit start when a day was missed. The lines of past days move from each log into `logs/archive/` as compressed `.gz` files, one per log and day. Archives older than 7 days are deleted (setting `logs.keep_days`). This covers the project's `Claude/logs`, the kit's own logs and the router's. Data files (token ledger, model health, recipes, MCP map) are never touched, and `router-calls.jsonl` and `explore-ledger.jsonl` are only copied and summarised per day, so the console totals do not change. A log another program holds open is retried and left for the next run.
 
 The Settings page also has the switch "Sub-agents" (on by default) and the number "Max sub-agents" (1 to 5): paid workers may start helpers on a package; free models never do.
 
@@ -223,4 +225,4 @@ The kit touches only UEFN projects and only its own console. A folder with the s
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.130. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.131. Rebuilt on every kit release: do not edit this page, edit the manual.

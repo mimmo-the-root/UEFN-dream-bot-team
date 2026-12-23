@@ -32,6 +32,8 @@
   "console.settings.pipeline.subagents.help": "Paid workers may start helpers to finish sooner. Free models never do.",
   "console.settings.pipeline.max_subagents.label": "Max sub-agents",
   "console.settings.pipeline.max_subagents.help": "Most helpers at once for one package (1-5).",
+  "console.settings.logs.keep_days.label": "Keep logs (days)",
+  "console.settings.logs.keep_days.help": "Days the compressed logs are kept. Data files are never touched.",
   "console.settings.pipeline.archive_retention_days.label": "Keep archived files (days)",
   "console.settings.pipeline.archive_retention_days.help": "Days until what the tidy-up archived is deleted. Never your files. 0 keeps.",
   "console.settings.pipeline.components.label": "Pipeline steps",

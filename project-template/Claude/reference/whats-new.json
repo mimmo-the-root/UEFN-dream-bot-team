@@ -1,13 +1,23 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
-  "1.124.130": {
-   "title": "Review rules and a learning draft",
+  "1.124.131": {
+   "title": "Daily log rotation",
    "features": 1,
    "fixes": 0,
    "other": 0,
    "headlines": [
-    "The two reviewers follow the project's `REVIEW.md`, and repeated failures become a draft of proposals"
+    "Logs are rotated every day, and at kit start when a day was missed"
+   ]
+  },
+  "1.124.130": {
+   "title": "Review rules and a learning draft",
+   "features": 1,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "The two reviewers follow the project's `REVIEW.md`, and repeated failures become a draft of proposals",
+    "A warning check lists console texts that are not ready for other languages"
    ]
   },
   "1.124.129": {

@@ -169,9 +169,11 @@ class KitStart(Base):
     def test_session_start_cleans_and_still_leaves_the_pipeline_stopped(self):
         import subprocess
         self.put("docs/ROADMAP.md.lock", age=120)
-        env = dict(os.environ, KIT_CLEANUP=os.path.join(ROOT, "tools", "cleanup.py"))
+        env = dict(os.environ, KIT_CLEANUP=os.path.join(ROOT, "tools", "cleanup.py"),
+                   KIT_ROTATE=os.path.join(ROOT, "tools", "debug_log_rotate.py"))
         subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                         os.path.join(HOOKS, "ensure-pipeline.ps1"), "-ProjectDir", self.tmp], env=env, timeout=120, check=True)
+        self.assertTrue(self.has("logs/archive/rotation-state.json"))   # T-844: a missed day is rotated at kit start
         self.assertFalse(self.has("docs/ROADMAP.md.lock"))
         self.assertTrue(self.has("logs/self-clean.json"))
 
