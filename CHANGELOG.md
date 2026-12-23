@@ -1,8 +1,12 @@
 # Changelog
 
+## v1.124.149 — Start the pipeline without the console
+
+- [feature] **A start command for the pipeline alone.** Double-click Claude/start-pipeline.cmd: one pipeline per project plus the free-model router, and a clear message when the Lock switch is on. New and updated projects get it. (T-875)
+
 ## v1.124.148 — No package closes without its check
 
-- [fix] **A package is closed only when its result shows the check.** The command that was run and its output must be there; the watchdog and the finish command refuse anything else. The mailbox guide has the result template and what Done and Blocked mean. (T-818)
+- [fix] **A package is closed only when its result shows the check.** The command that was run and its output must be there; without them the watchdog holds the package and the finish command refuses it. The mailbox guide has the result template and what Done and Blocked mean. (T-818)
 - [feature] **A warning for waiting that has no reason.** The relay plan says when one package waits for another only by habit. (T-818)
 
 ## v1.124.147 — Faster kit checks

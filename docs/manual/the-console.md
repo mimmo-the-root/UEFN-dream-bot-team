@@ -200,6 +200,8 @@ The **Lock** switch next to it holds the pipeline's lock on purpose, so that no 
 
 Turning it on builds the guardian command itself (`python tools/pipeline_guardian.py supervise --lab <lab>`) from the Python in use and the real lab folder. A hand-written `plan/START-KIT-GUARDIAN-LOOP.cmd` is ignored. If no guardian shows up within 8 seconds, the button shows the reason (the last guardian log line) instead of staying red. `/kit-doctor` lists an old launcher file that points to a missing folder.
 
+To run the pipeline without opening the console, double-click `Claude/start-pipeline.cmd` (Windows). It starts the pipeline and the free-model router in the background: no console page, no browser, no UEFN. Starting it twice keeps one pipeline per project. With the **Lock** switch on it starts no pipeline and says how to unlock it.
+
 ## The kit cleans itself
 
 After days or weeks away, old leftovers must not block the pipeline. At every kit start, and once a day while the pipeline runs, the kit tidies the project:

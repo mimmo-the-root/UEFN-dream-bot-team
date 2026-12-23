@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.149": {
+   "title": "Start the pipeline without the console",
+   "features": 1,
+   "fixes": 0,
+   "other": 0,
+   "headlines": [
+    "A start command for the pipeline alone"
+   ]
+  },
   "1.124.148": {
    "title": "No package closes without its check",
    "features": 1,
