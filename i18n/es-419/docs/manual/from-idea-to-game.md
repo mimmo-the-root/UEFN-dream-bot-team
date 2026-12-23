@@ -27,21 +27,21 @@ Puedes parar después de cualquier paso. Cada archivo es texto plano en `Claude/
 
 Después pide lo mínimo (la idea, **cuántos jugadores**, la duración de la ronda, el tema, los días que quedan), te pide confirmar el género, puntúa tres variantes (los 70 puntos del jurado más 30 de construibilidad) y escribe el bucle: **Action, Rule, Reward, End, Replay**. La especificación dice qué y por qué, nunca cómo. La lista de calidad, `spec_check.py`, es su prueba: una primera historia que sea todo el bucle con una prueba que puedes hacer jugando, criterios de éxito medibles, una tabla de riesgos, ninguna pregunta abierta. Por debajo de 60 puntos puedes seguir: lo fuerzas, y queda anotado.
 
-![Pestaña Idea](shot-docs-idea.png)
+![Pestaña Idea](images/shot-docs-idea.png)
 
-![Pestaña Spec](shot-docs-spec.png)
+![Pestaña Spec](images/shot-docs-spec.png)
 
 ## Paso 3: `/game-plan`
 
 Solo con una especificación aprobada (`python spec_check.py --gate`). Escribe la **constitución** (principios con su motivo y fuente, palabras prohibidas, nombres y presupuesto, y el bloque de **Autorreparación**: qué errores pequeños puede corregir el kit por sí solo, con 3 intentos por error y 10 correcciones por sesión) y el **plan**: por historia, los dispositivos (una receta probada, una skill documentada, o "explore": pruébalo primero), los archivos Verse, los assets (presentes, importar, crear), los pasos manuales que solo puedes hacer tú, el orden de construcción en dos pasadas con una muestra probada primero sola, y la primera tarea que reduce cada riesgo. El estudio también va primero aquí.
 
-![Pestaña Plan](shot-docs-plan.png)
+![Pestaña Plan](images/shot-docs-plan.png)
 
 ## Pasos 4 y 5: `/task-list` y `/consistency`
 
 `/task-list` convierte el plan en tareas, cada una con una prueba que puedes hacer jugando, la historia a la que sirve, aquello de lo que depende y lo que puede ejecutarse en paralelo. Las tres primeras tareas cubren los riesgos altos. `/consistency` se puede ejecutar en cualquier momento: nunca cambia un archivo, y lista lo que no encaja (una historia sin tarea, una tarea sin prueba, una palabra que la constitución prohíbe). Un conflicto con la constitución es siempre CRITICAL.
 
-![Pestaña Roadmap](shot-docs-road.png)
+![Pestaña Roadmap](images/shot-docs-road.png)
 
 ## Pasos 6 y 7: `/environment` y el playtest
 
@@ -68,7 +68,7 @@ La página mantiene su cabecera y los tres anillos de progreso (Roadmap, Bug fix
 - **Documents** tiene una tarjeta por archivo; los archivos nuevos llevan una insignia NEW, y un archivo que aún no existe dice "not created yet".
 - La página sigue a los archivos y se redibuja en unos cinco segundos.
 
-![Pestaña Documents con la tarjeta de la demo piloto](shot-docs-docs.png)
+![Pestaña Documents con la tarjeta de la demo piloto](images/shot-docs-docs.png)
 
 ## La demo piloto: Chicken Roundup
 

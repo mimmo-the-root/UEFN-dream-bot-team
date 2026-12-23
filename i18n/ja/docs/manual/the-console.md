@@ -37,7 +37,7 @@
 
 **なぜあるのか。** ログを読まずに 1 つの問いに答えるためです: チームは働いているか、何をしているか、どこかで止まっていないか。リングは誰が忙しいかを示し、レールはタスクがどこまで進んだかを示し、赤いランプは不自然に長く動いているエージェントを警告します。
 
-![The Console page while a task runs (demo data)](shot-console.png)
+![The Console page while a task runs (demo data)](images/shot-console.png)
 
 - **キューの深さ**（1.124.60）: Cod と OpenCode のカードには、それぞれ待機中のコマンド数、実行中の数、開始できる状態の数、今日完了した数が表示されます。コマンドが待っているのに何も動いていないときは、カードに待ち始めた時刻も表示されるので、止まったキューが一目でわかります。
 - **要約行のバックログ**（1.124.60）: 要約がプラン全体を数えるとき、すでに完了していて Backlog にあるタスクは、総数から消えずに `+N in Backlog`（Backlog に N 件）として数えられます。
@@ -50,7 +50,7 @@ Epic は通常、マップが公開されて訪問者が来てから数字を出
 
 **なぜあるのか。** Epic の数字は、人が来るか、残るか、また戻ってくるかを教えてくれます。見るべきは 1 日目と 7 日目の継続率です。最初の数分がうまく働いているか、マップに戻ってくる価値があるかを示すからです。分析コーチも同じ数字をもとに変更を提案します。
 
-![The Stats page (demo data)](shot-stats.png)
+![The Stats page (demo data)](images/shot-stats.png)
 
 ## Docs
 
@@ -84,9 +84,9 @@ Epic は通常、マップが公開されて訪問者が来てから数字を出
 
 **なぜあるのか。** ファイルを開かずに、プロジェクトがどこまで来ているかを見られるようにするためです。また、エージェントが書いたものを確認するためでもあります。`planner-docs` だけがロードマップと状態を編集します。あなたは読み、判断が必要なものを承認します。
 
-![The Docs page, Roadmap tab (demo data)](shot-docs-road.png)
+![The Docs page, Roadmap tab (demo data)](images/shot-docs-road.png)
 
-![The Docs page, Idea tab](shot-docs-idea.png)
+![The Docs page, Idea tab](images/shot-docs-idea.png)
 
 ## Flow
 
@@ -104,7 +104,7 @@ Epic は通常、マップが公開されて訪問者が来てから数字を出
 
 **なぜあるのか。** タスクがどこにあり、どれだけかかり、なぜ待っているかを見るためです。トークンがある段階で積み上がっているなら、そこにコストがあります。ゲートでの差し戻しは、なぜタスクが coder に戻されたかを説明します。「asked you」（あなたに尋ねた）のリングは、チームが止まってあなたを待った回数を数えます。これを減らすことが大事です。
 
-![The Flow page (demo data)](shot-flow.png)
+![The Flow page (demo data)](images/shot-flow.png)
 
 ## Skills
 
@@ -124,7 +124,7 @@ Fab 製品では、コンソールに **Checklist**（チェックリスト）�
 
 **なぜあるのか。** キットはあなたのマップから学び、何を残すかはあなたが決めます。このページでは、教訓を承認または却下したり、キットが UEFN のツールセットのどれだけを実際に使っているかを見たり、コミュニティと何かを共有するかを選んだりできます。
 
-![The Knowledge page (demo data)](shot-skills.png)
+![The Knowledge page (demo data)](images/shot-skills.png)
 
 ## What's new
 
@@ -132,7 +132,11 @@ Fab 製品では、コンソールに **Checklist**（チェックリスト）�
 
 **なぜあるのか。** アップデートの後で、何が変わったか、それがあなたに関係するかを知るためです。また、そこでのコミュニティの貢献を見るためです。
 
-![The What's new page (demo data)](shot-news.png)
+![The What's new page (demo data)](images/shot-news.png)
+
+## モデル
+
+無料ルーティングのオン/オフ、Cod の動き方（Free、Paid (plan)、Mixed (plan then free)、Safe）、**Test keys** 付きのプロバイダーキー、Keeper、直近72時間に使ったモデル、最近のエラーを表示します。無料ルーターの起動が必要です：[無料モデルと 24/7](ch:free-models) を参照してください。
 
 ## Score
 
@@ -144,7 +148,7 @@ Fab 製品では、コンソールに **Checklist**（チェックリスト）�
 
 **なぜあるのか。** 進んだプロジェクトで何が足りないかを一目で見るためです。また、あるリリースを前のリリースと比べるためです。
 
-![The Score page (demo data)](shot-score.png)
+![The Score page (demo data)](images/shot-score.png)
 
 ## ヘッダー（すべてのページ共通）
 
@@ -153,8 +157,6 @@ Fab 製品では、コンソールに **Checklist**（チェックリスト）�
 ## 背景音楽
 
 ヘッダーの **♪ Music** は、プロジェクトの `Claude/music` にある音声ファイルを、順番に、ループで再生します（mp3、m4a、mp4、ogg、wav。名前順なので、`01 `、`02 ` ... で始めると順番を選べます）。隣のスライダーで音量を設定します。スイッチ、音量、曲、再生位置はブラウザーに保存されるので、ほかのコンソールのページでも音楽が続きます。ページを切り替えた後は、ブラウザーが一度クリックを求めることがあります。そのときボタンには **Resume**（再開）と表示されます。キットには 1 曲、`Nocturnal Focus.mp3` が 1 回だけ入っています。削除するか、自分の曲を追加してください。キットのアップデートでこのフォルダーに触れることは二度とありません。手順は `Claude/music/README.md` にもあります。
-
-## アップデートのバナー
 
 ## ページの見た目と動き（1.114）
 
@@ -207,6 +209,10 @@ Fab 製品では、コンソールに **Checklist**（チェックリスト）�
 設定ページには、スイッチ「Sub-agents」（既定でオン）と、数字「Max sub-agents」（1 から 5）もあります。お金を払うワーカーは、パッケージのために補助エージェントを開始できます。無料のモデルは決して開始しません。
 
 パイプラインは、もう自分では終わりません。1 つのサイクルのエラーは報告され、次のサイクルが実行されます。キットを更新した後は、新しいバージョンを自分で開始します。
+
+## 設定
+
+メニューの最後の Settings は、キットの設定をトピック別に開きます。検索欄、変更の **reset** と **undo**、**Export debug bundle** があります。リスクのある設定は確認を求めます。
 
 ## 問題ページ
 

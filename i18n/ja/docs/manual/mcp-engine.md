@@ -102,9 +102,9 @@ UEFN がツールを変えると、それを使うレシピはもう証明済み
 
 あなたは何もする必要がありません。実際の作業中にエージェントが UEFN に行うすべての呼び出しは、小さなフック（`Claude/hooks/mcp_work_log.py`）が `Claude/logs/explore-ledger.jsonl` に記録します。これはあなたのコンピューターだけにあり、証明は自動で積み上がります。証明は、あなたのプロフィール（`~/.claude/mcp-evidence.json`。引数フィールドの名前だけ）にも保存されるので、ディスクからプロジェクトを削除しても失われません。今どこにいるかを見るには、`python Claude/hooks/recipes_status.py --report` を実行してください。これは読んで表示するだけで、何も書き込みません。Knowledge タブには、UEFN MCP ツールのカードに同じ数が表示されます。レシピの割合（証明済み、ツールが応答、未確認、失敗）を示す4つの輪、証明が欠けている場所を見るための領域ごとの棒、そして最近の数週間に証明されたレシピの小さな行です。
 
-![The Editor tools card: tools by state, validation (ok, failed, not tried) and the closed By area line](shot-mcp-map.png)
+![The Editor tools card: tools by state, validation (ok, failed, not tried) and the closed By area line](images/shot-mcp-map.png)
 
-![The same card with By area open: two columns, short names, the full name in a tooltip](shot-mcp-map-areas.png)
+![The same card with By area open: two columns, short names, the full name in a tooltip](images/shot-mcp-map-areas.png)
 
 証明したものを共有するには、Knowledge タブを開き（Contribute to the community は既定でオン）、*To share* の *UEFN MCP evidence* の隣にある **Contribute** を押します。*UEFN MCP* タブの *Not in the kit yet*（キットにまだない）の箱には、あなたの作業が証明したレシピが、その状態と、同じ **Keep private** / **Promote all** のボタンとともに一覧されます。正確な JSON が表示され、あなた自身のアカウントで GitHub で仕上げます。キットが自分で何かを送ることはありません。（ターミナルからは、`recipes_status.py --export out.json` が同じファイルを作ります。）このファイルには、レシピごとの数だけが入ります（何回動いたか、何回失敗したか、最後の短いエラー）。引数、パス、プロジェクト名は入らないので、あなたのアイランドを明かすことはありません。メンテナーは多くの人の数を合わせ、`--apply --write` を使って、次のリリースでレシピを証明済みとして印を付けます。次のバッテリーは、すでに証明されたレシピを飛ばします。そして、自分の引数で再生されて動いたレシピも、証明済みになります。
 

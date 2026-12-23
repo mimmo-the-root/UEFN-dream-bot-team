@@ -5,7 +5,7 @@
 
 **Ne rendez pas la question meilleure. Rendez meilleur l'environnement qui l'entoure.**
 
-![Tell it your dream](01-tell-it-your-dream.png)
+![Tell it your dream](images/01-tell-it-your-dream.png)
 
 *Hacking*, dans son premier et meilleur sens, c'est améliorer un système, encore et encore, jusqu'à ce qu'il soit discrètement parfait. Vous trouvez le petit changement astucieux qui fait disparaître toute une famille de problèmes. Dream Bot Team est cela, appliqué à une seule question :
 
@@ -34,7 +34,7 @@ Un souhait est « s'il te plaît, ne touche pas à ce fichier ». Un **mur** est
 
 Le contrôle est l'idée la plus forte de l'étape Loop. Classez chaque preuve selon la difficulté de la falsifier : un build qui passe et une valeur relue depuis l'éditeur sont fortes ; « je suis sûr » est la plus faible. Et un contrôle qui passe déjà avant le travail ne prouve rien : vous devez le voir échouer une fois. Si vous ne pouvez pas dire ce que « vert » signifie, l'écrire *est* la spécification.
 
-![Four steps to magic](06-four-steps-to-magic.png)
+![Four steps to magic](images/06-four-steps-to-magic.png)
 
 ### Où se situe Dream Bot Team, honnêtement
 
@@ -56,7 +56,7 @@ Les startups ont un problème que nous connaissons bien : personne ne sait encor
 - **Étapes courtes (Agile).** Travailler par cycles courts, pour qu'il existe toujours quelque chose d'utilisable et que chaque cycle soit un peu meilleur que le précédent.
 - **Croître (Growth hacking).** Quand cela marche, observer comment les gens le trouvent, l'essaient, reviennent, le soutiennent et en parlent à leurs amis (les « pirate metrics », AARRR), et améliorer ces chiffres un par un.
 
-![The loop we borrowed](11-the-loop-we-borrowed.png)
+![The loop we borrowed](images/11-the-loop-we-borrowed.png)
 
 Voilà la boucle. Ce n'est pas une ligne droite : elle repart, à chaque fois avec quelque chose d'appris.
 
@@ -68,7 +68,7 @@ Nous n'avons pas copié une méthode. Pendant quatre mois, nous avons lu, étudi
 
 ## 3. Ce que le kit vous apporte, de l'idée au MVP et au-delà
 
-![What the kit gives you](12-from-idea-to-mvp-and-beyond.png)
+![What the kit gives you](images/12-from-idea-to-mvp-and-beyond.png)
 
 | Étape | Ce que fait le kit | Ce que vous faites |
 |---|---|---|
@@ -97,7 +97,7 @@ Les étapes 1 à 4 mènent au MVP. Les étapes 5 et 6 sont la boucle qui repart,
 
 En une phrase : **vous dites ce que « terminé » veut dire, l'équipe construit, l'éditeur le prouve, vous dites oui, et le kit se souvient.**
 
-![Meet your dream team](02-meet-your-dream-team.png)
+![Meet your dream team](images/02-meet-your-dream-team.png)
 
 ---
 
@@ -109,7 +109,7 @@ Chaque choix ci-dessous supprime un problème. Il ne fait pas que le gérer.
 
 Un assistant peut dire « fini » et se tromper. Donc rien ne compte comme terminé tant que l'éditeur lui-même ne le montre pas : le code compile, la valeur est relue, le contrôle ne trouve rien d'anormal. L'équipe propose. L'éditeur décide.
 
-![Done is not proof](08-done-is-not-proof.png)
+![Done is not proof](images/08-done-is-not-proof.png)
 
 ### Celui qui construit ne contrôle jamais
 
@@ -127,31 +127,31 @@ La porte dépend du **prix de l'annulation**, et non de la confiance que l'assis
 
 Vous êtes la partie la plus lente et la plus précieuse du système, donc nous ne vous plaçons que là où une erreur ne peut pas être reprise.
 
-![You stay in charge](09-you-stay-in-charge.png)
+![You stay in charge](images/09-you-stay-in-charge.png)
 
 ### Tout est un fichier
 
 Le plan, les notes, la liste de contrôle, les décisions sont des fichiers texte brut. Vous pouvez ouvrir chacun d'eux. Il n'y a pas de mémoire cachée, et rien d'important ne vit seulement dans un chat. Ce que l'équipe sait, vous pouvez le lire. Ce que vous cochez, l'équipe le lit.
 
-![Everything is a file](07-everything-is-a-file.png)
+![Everything is a file](images/07-everything-is-a-file.png)
 
 ### Une boîte aux lettres entre deux lieux
 
 Le planificateur peut être très loin. Le worker est à côté de l'éditeur. Entre les deux il y a un dossier, comme une boîte aux lettres : un côté dépose une lettre, l'autre répond. C'est la chose la plus simple qui fonctionne à travers un réseau, un ordinateur portable et un téléphone.
 
-![A mailbox between two worlds](10-a-mailbox-between-two-worlds.png)
+![A mailbox between two worlds](images/10-a-mailbox-between-two-worlds.png)
 
 ### La même erreur, jamais deux fois
 
 Quand quelque chose se passe mal, le kit propose une leçon. Vous l'approuvez. Elle reste privée par défaut. Une réponse corrigée aide une seule exécution. Un système corrigé aide chaque exécution.
 
-![It grows with you](05-it-grows-with-you.png)
+![It grows with you](images/05-it-grows-with-you.png)
 
 ### Le second cerveau : là où le kit garde ce qu'il sait
 
 Chaque nouvelle conversation commence vierge. La réponse du kit est un **second cerveau** : un dossier de fichiers texte brut, en dehors de tout projet, que les assistants lisent et aussi écrivent. La session suivante, et la carte suivante, commencent là où la précédente s'est arrêtée.
 
-![The second brain](13-the-second-brain.png)
+![The second brain](images/13-the-second-brain.png)
 
 Il contient ce qui a fonctionné (un ramassage, un minuteur de manche, un panneau de score en Verse), ce qui n'a pas fonctionné (gardé comme preuve contraire), les leçons de chaque carte et **les connaissances propres au kit**, de sorte que le second cerveau que Cod lit connaît déjà le fonctionnement du kit. Un hook place le court cache `wiki/hot.md` devant les assistants au démarrage d'une session ; ils lisent dans un ordre fixe (hot, index, sujet, page) et jamais pour une simple question de code ; et des scripts simples, qui ne coûtent aucun jeton, contrôlent chaque page : liens cassés, sources modifiées après leur ingestion, et chaque citation doit exister mot pour mot dans sa source. Ces contrôles prouvent qu'une page recopie sa source, pas que la source a raison, donc les désaccords sont notés au lieu d'être lissés. Il est désactivé tant que vous ne lui donnez pas de dossier, et le kit fonctionne sans lui. L'histoire complète, avec les cinq étapes pour l'activer et les contrôles gratuits, se trouve dans [Le second cerveau](ch:the-second-brain).
 
@@ -159,7 +159,7 @@ Il contient ce qui a fonctionné (un ramassage, un minuteur de manche, un pannea
 
 Un écran immobile ne peut pas vous dire si le système fonctionne ou s'il est bloqué. Alors les écrans *pulsent*. Chaque assistant s'allume pendant qu'il travaille, les flèches respirent, une étape terminée devient verte toute seule. On fait confiance à ce qu'on voit vivre. La pulsation est légère et douce : pour quiconque demande moins de mouvement, tout ce qui bouge s'arrête et seule la lumière reste, et un interrupteur dans l'en-tête rétablit le mouvement.
 
-![A system that breathes](03-a-system-that-breathes.png)
+![A system that breathes](images/03-a-system-that-breathes.png)
 
 ---
 

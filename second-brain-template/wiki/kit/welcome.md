@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.136
-updated: kit-1.124.136
+created: kit-1.124.137
+updated: kit-1.124.137
 sources: [docs/manual/welcome.md]
 type: kit
 status: current
@@ -24,7 +24,7 @@ Dream Bot Team is a setup for [Claude Code](https://claude.com/claude-code) made
 ## What it does not do
 
 - It does not replace UEFN or Claude Code. It runs inside Claude Code, in a terminal opened in your project's `Content/` folder.
-- It does not send anything to anyone by itself. Sharing lessons with the community is on by default but nothing leaves until you press a button, lessons only, and only after you press a button. See [[community|Community]].
+- It does not send anything to anyone by itself. Sharing lessons with the community is on by default but nothing leaves until you press a button, and only lessons. See [[community|Community]].
 - Every real change still goes through you. The console says it plainly: *every real change still waits on you*.
 
 > **Note** The kit is free and open source under the MIT License. It is not affiliated with Epic Games.
@@ -44,4 +44,4 @@ Ready? Go to the [[quick-start|quick start]].
 - [[quick-start|Quick start]]
 
 ## Sources
-- The kit manual, chapter "What this kit is" (docs/manual/welcome.md), kit v1.124.136. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "What this kit is" (docs/manual/welcome.md), kit v1.124.137. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -75,7 +75,7 @@ Epic の Verse UI Kit は、既製のウィジェット（ボタン、スイッ�
 
 [コンソール](ch:the-console) の **Skills** ページにあります。どのコンソールページの Knowledge タブにも、教訓やパックの更新があなたの「はい」を待っているとき、またはジャンルの確認があなたを待っているとき、カウンターが表示されます。
 
-![The Knowledge page (demo data)](shot-skills.png)
+![The Knowledge page (demo data)](images/shot-skills.png)
 
 ### ページの構成
 

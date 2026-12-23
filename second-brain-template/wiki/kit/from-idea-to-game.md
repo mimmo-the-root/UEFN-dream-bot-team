@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.136
-updated: kit-1.124.136
+created: kit-1.124.137
+updated: kit-1.124.137
 sources: [docs/manual/from-idea-to-game.md]
 type: kit
 status: current
@@ -74,7 +74,7 @@ There are two ways to run it and the work is exactly the same: **`/demo`** asks 
 **Do not run it in your real map.** The demo needs a test project:
 
 1. In UEFN make a **new empty project** just for tests (Fortnite > Create).
-2. Open Claude Code in its `Content` folder and install the kit (`/kit-update`).
+2. Open Claude Code in its `Content` folder and answer **map** when the kit asks to install.
 3. On the Docs page, **Documents** tab, press **Copy /demo** or **Copy /demo --auto** and paste it in the chat. That is all.
 
 The demo refuses when the project already has your own spec, a plan or tasks, and it never overwrites a file. To run it again in the same test project, just run it again: the files of the earlier demo are moved to `_to_delete`. It never launches UEFN and never deletes anything.
@@ -86,4 +86,4 @@ The demo refuses when the project already has your own spec, a plan or tasks, an
 - A tab is missing: the project has tasks and no `GAME-SPEC.md`; run `/spec` or the demo in a test project.
 
 ## Sources
-- The kit manual, chapter "From an idea to a playable game" (docs/manual/from-idea-to-game.md), kit v1.124.136. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "From an idea to a playable game" (docs/manual/from-idea-to-game.md), kit v1.124.137. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -50,11 +50,11 @@ skills = sorted(d for d in os.listdir(os.path.join(root, "user-level-skills")) i
 cat = md("skill-catalog") + md("skills-and-lessons")
 ok(all(sk in cat for sk in skills), "every user-level skill is in the Skills catalog")
 con = md("the-console")
-ok(all(("## " + n) in con for n in ("Console", "Stats", "Docs", "Flow", "Skills", "What's new")), "every console page has a section in The console")
+ok(all(("## " + n) in con for n in ("Console", "Stats", "Roadmap", "Flow", "Knowledge", "What's new", "Score", "Models")), "every console page has a section in The console")
 for f in sorted(os.listdir(srcdir)):
     if f.endswith(".md"):
         for img in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", md(f[:-3])):
-            ok(os.path.isfile(os.path.join(srcdir, "images", img)), "%s: image %s exists" % (f, img))
+            ok(img.startswith("images/") and os.path.isfile(os.path.join(srcdir, img)),"%s: image %s exists" % (f, img))
 for f in os.listdir(os.path.join(srcdir, "images")):
     ok(os.path.getsize(os.path.join(srcdir, "images", f)) < 400 * 1024, "images/%s stays under 400 KB (it ships to every project)" % f)
 

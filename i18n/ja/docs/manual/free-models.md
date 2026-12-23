@@ -138,7 +138,7 @@ Models ページには、モード、プランの状態と使用量、それら�
 ### CLI のまとめ
 
 ```bash
-python user-level-hooks/model_history.py summary [--weeks 4]
+python %USERPROFILE%\.claude\hooks\model_history.py summary [--weeks 4]
 ```
 次のものを含む Markdown を表示します:
 - 最もよいモデル（応答した / 失敗した / 平均時間）

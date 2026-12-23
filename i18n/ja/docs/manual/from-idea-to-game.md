@@ -27,21 +27,21 @@
 
 そのあと最小限のこと（アイデア、**何人のプレイヤーか**、ラウンドの長さ、テーマ、残りの日数）を尋ね、ジャンルを確認するよう求め、3つの案を採点し（70の審査点と、作れるかどうかの30点）、ループを書きます: **Action、Rule、Reward、End、Replay**（行動、ルール、報酬、終わり、リプレイ）。仕様が書くのは何をなぜ作るかであって、どう作るかではありません。品質の一覧 `spec_check.py` がそのテストです。遊びながらできるテストのある、ループ全体を表す最初のストーリー、測定可能な成功基準、リスクの表、そして未解決の質問がないこと、を確認します。60点未満でも進めることはできます。その場合は、強制したことが記録されます。
 
-![Idea tab](shot-docs-idea.png)
+![Idea tab](images/shot-docs-idea.png)
 
-![Spec tab](shot-docs-spec.png)
+![Spec tab](images/shot-docs-spec.png)
 
 ## 手順3: `/game-plan`
 
 承認された仕様がある場合だけです（`python spec_check.py --gate`）。このコマンドは **constitution**（憲法）を書きます。原則（理由と出典つき）、禁止語、名前と予算、そして **Self-healing**（自己修復）の節です。キットが自分で直してよい小さなバグを示し、バグごとに3回、セッションごとに10回までの修正を許します。さらに **plan**（計画）を書きます。ストーリーごとに、デバイス（実績のあるレシピ、文書化されたスキル、または「explore」: 先に試す）、Verse ファイル、アセット（存在するもの、取り込むもの、作るもの）、あなたにしかできない手作業の手順、2段階のビルド順（1つのサンプルを単独で先に試す）、そしてリスクを減らす最初のタスクです。ここでも、まず調べることから始まります。
 
-![Plan tab](shot-docs-plan.png)
+![Plan tab](images/shot-docs-plan.png)
 
 ## 手順4と5: `/task-list` と `/consistency`
 
 `/task-list` は計画をタスクに変えます。各タスクには、遊びながら行えるテスト、そのタスクが役立つストーリー、待っているもの、並列に実行できるものが付きます。最初の3つのタスクは、高いリスクを扱います。`/consistency` はいつでも実行できます。ファイルは決して変えず、合わないものを一覧にします（タスクのないストーリー、テストのないタスク、憲法が禁止している語）。憲法との衝突は、必ず CRITICAL です。
 
-![Roadmap tab](shot-docs-road.png)
+![Roadmap tab](images/shot-docs-road.png)
 
 ## 手順6と7: `/environment` とプレイテスト
 
@@ -68,7 +68,7 @@
 - **Documents** には、ファイルごとにカードが1つあります。新しいファイルには NEW の印が付き、まだ存在しないファイルには「not created yet」（まだ作られていません）と表示されます。
 - ページはファイルに追従し、約5秒以内に描き直されます。
 
-![Documents tab with the pilot demo card](shot-docs-docs.png)
+![Documents tab with the pilot demo card](images/shot-docs-docs.png)
 
 ## パイロットのデモ: Chicken Roundup
 

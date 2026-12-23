@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.136
-updated: kit-1.124.136
+created: kit-1.124.137
+updated: kit-1.124.137
 sources: [docs/manual/quick-start.md]
 type: kit
 status: current
@@ -26,7 +26,7 @@ This page is the short path. [[install|Full installation]] has the long version,
 ```
 
 3. **Turn the server on** in UEFN: Edit, Editor Preferences, Model Context Protocol, then switch on *Auto Start Server*.
-4. **Install the agents and skills.** Copy everything inside the kit's `user-level-agents/` folder into `~/.claude/agents/` (on Windows `%USERPROFILE%\.claude\agents\`). Copy each folder inside `user-level-skills/` into `~/.claude/skills/`. Copy `user-level-memory/CLAUDE.md` to `~/.claude/CLAUDE.md`, or paste it at the end of yours if you already have one.
+4. **Install the agents, commands, skills and hooks.** Double-click `update-my-profile.cmd` in the kit folder.
 5. **Keep a copy for automatic updates.** Copy the whole `project-template/` folder into `~/.claude/kit-template/`. From then on every new session updates the kit files of the project you are in.
 6. **Register the UEFN server once** by running this in a terminal:
 
@@ -65,4 +65,4 @@ Work as usual. Ask the coder agent for a feature, let the checks run, and ask th
 - [[your-team|Your team]]
 
 ## Sources
-- The kit manual, chapter "Quick start" (docs/manual/quick-start.md), kit v1.124.136. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Quick start" (docs/manual/quick-start.md), kit v1.124.137. Rebuilt on every kit release: do not edit this page, edit the manual.

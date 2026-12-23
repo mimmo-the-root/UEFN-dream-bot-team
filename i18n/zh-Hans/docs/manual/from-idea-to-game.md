@@ -27,21 +27,21 @@
 
 然后它会询问最少的必要信息（创意、**玩家人数**、每局时长、主题、剩余天数），请您确认类型，为三个变体评分（70 分的评审分加上 30 分的可构建分），并写出循环：**Action、Rule、Reward、End、Replay**。规格说明的是做什么以及为什么，而从不说明怎么做。质量清单 `spec_check.py` 就是它的测试：第一个故事就是完整的循环，并附带一项您可以在游玩中完成的测试，成功标准可以衡量，有风险表，且没有未解决的问题。低于 60 分时，您仍然可以继续：您强制继续，这一点会被记录下来。
 
-![Idea tab](shot-docs-idea.png)
+![Idea tab](images/shot-docs-idea.png)
 
-![Spec tab](shot-docs-spec.png)
+![Spec tab](images/shot-docs-spec.png)
 
 ## 第 3 步：`/game-plan`
 
 仅在规格已批准（`python spec_check.py --gate`）时进行。它会编写**宪法**（带有理由和来源的原则、禁用词、名称和预算，以及**自我修复**块：套件可以自行修复哪些小缺陷，每个缺陷最多 3 次尝试，每次会话最多修复 10 个）以及**计划**：每个故事的设备（经过验证的配方、有文档的技能，或“explore”，即先尝试）、Verse 文件、资产（已存在、需导入、需创建）、只有您才能完成的手动步骤、分两轮进行的构建顺序（先单独试做一个样例），以及降低每项风险的第一个任务。这里同样先进行研究。
 
-![Plan tab](shot-docs-plan.png)
+![Plan tab](images/shot-docs-plan.png)
 
 ## 第 4 和第 5 步：`/task-list` 和 `/consistency`
 
 `/task-list` 将计划转化为任务，每个任务都附有一项您可以在游玩中完成的测试、它所服务的故事、它在等待什么，以及哪些可以并行运行。前三个任务涵盖高风险部分。`/consistency` 可以随时运行：它从不修改任何文件，而是列出不匹配之处（没有任务的故事、没有测试的任务、宪法禁止的词语）。与宪法的冲突始终是 CRITICAL。
 
-![Roadmap tab](shot-docs-road.png)
+![Roadmap tab](images/shot-docs-road.png)
 
 ## 第 6 和第 7 步：`/environment` 与试玩
 
@@ -68,7 +68,7 @@
 - **Documents** 为每个文件提供一张卡片；新文件带有 NEW 徽章，尚未创建的文件会显示“not created yet”。
 - 页面会跟随文件变化，并在约五秒内重新绘制。
 
-![Documents tab with the pilot demo card](shot-docs-docs.png)
+![Documents tab with the pilot demo card](images/shot-docs-docs.png)
 
 ## 试点演示：Chicken Roundup
 

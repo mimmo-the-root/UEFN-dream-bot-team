@@ -46,7 +46,7 @@ CurrencySystem/
 | | Map project | Fab product |
 |---|---|---|
 | Kit installed in the project | Yes | **No, never** |
-| Project documents | `Claude/docs/` (spec, status, roadmap, bugs, map, handoff, dev log) | None today |
+| Project documents | `Claude/docs/` (spec, status, roadmap, bugs, map, handoff, dev log) | `Documentation/` and `FabListing/` (made by `fab_pack.py docs`) |
 | Who the documents are for | You and the agents | The customer and the Fab listing |
 | Verse headers | Summary, date, version; changes in the log | Same rule for the code you write |
 | Python and kit files in the package | Harmless | **Forbidden** |

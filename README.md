@@ -15,7 +15,7 @@ v1.114 is the **first milestone**, not the end: the whole loop from an idea to a
 
 ## What you get
 
-- **Thirty-two agents, one job each** (seventeen team agents, five UEFN MCP sub-agents for the lab, and ten area agents that each own a slice of the editor's tools). The one that writes the code never reviews it.
+- **Thirty-five agents, one job each** (twenty team agents, five UEFN MCP sub-agents for the lab, and ten area agents that each own a slice of the editor's tools). The one that writes the code never reviews it.
 - **A plan-first loop.** Idea, spec, plan, tasks, environment, build, audit, delivery. A task is done only when two independent reviewers agree, and a step that belongs to you is shown as "your turn", never as green.
 - **The whole UEFN MCP mapped, and followed.** 109 toolsets and 1676 tools on UEFN 6.0.0 (668 read, 905 write, 103 execute, as the server declares them; 807 on 43.00, 388 on 42.40), found and compared by themselves, so a silent update or a renamed tool is noticed; every tool is in one of five states (proven on this UEFN, proven on an earlier UEFN and to replay here, answered, not tried, to replay) and known editor crashers are refused.
 - **A free-model keeper, on by default.** A small background helper checks free models only (one round every 10 minutes, at most 100 calls a day, never a paid model, in every router mode). To turn it off, use the Keeper switch on the Models page of the console or create the file `Claude/KEEPER-STOP`; it costs nothing.
@@ -33,7 +33,7 @@ We separate what ran on a real editor from what was only checked offline. Every 
 |---|---|
 | UEFN MCP recipes (599 of 614) | Each one ran and was read back on a live editor of an earlier UEFN (43.00 and before). None is yet proven on the current UEFN build (6.0.0): the proof is only counted when the UEFN build is recorded with it, so they are shown as proven on an earlier UEFN, to replay here |
 | Chicken Roundup pilot map (built through the MCP, Verse compiles, references read back) | Built and read back from a real editor; a full round with players is being validated and this line changes when it has been played |
-| Console pages, design rules, kit tests (80 steps) | Checked offline by tests and `ui_lint.py`; `tool/shoot_consoles.py` opens every page in a real browser |
+| Console pages, design rules, kit tests | Checked offline by tests and `ui_lint.py`; `tools/shoot_consoles.py` opens every page in a real browser |
 | Fab checks, economy simulator, jam checks, static Verse check | Checked offline on sample projects |
 
 ## When you do NOT need this kit
@@ -80,10 +80,11 @@ One design system for every page: colour means status (green done, amber your tu
 
 ![Flow page](docs/images/agent-console-flow-of-flows.png)
 
-Also: **Stats** (time and tokens), **Score** (the game against its plan, criterion by criterion), **News** (what changed in the kit) and **Fab** (is the product package ready).
+Also: **Stats** (time and tokens), **Score** (the game against its plan, criterion by criterion), **News** (what changed in the kit), **Models** (free routing and keys) and **Fab** (is the product package ready).
 
-## What's new (v1.108 - v1.124.136)
+## What's new (v1.108 - v1.124.137)
 
+- **v1.124.108 to v1.124.137**: the automatic pipeline has one on/off switch and a switch per task or release, cleans itself and rotates its logs; the Problems page lists only what is still wrong; the Flow page always shows what the pipeline is doing; the console and the manual are available in more languages (`i18n/`).
 - **v1.124.107**: the watchdog tests pass on a machine with no Claude Code or OpenCode installed (GitHub runners).
 - **v1.124.95**: the kit acts only on UEFN projects and stops only the console it started, never a program that merely holds the port.
 - **v1.124.94**: the automatic pipeline starts its own worker (Claude Code headless or OpenCode, whichever is installed; setting `pipeline.worker`), and says plainly when a worker program is missing.

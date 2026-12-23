@@ -69,7 +69,7 @@ _DEFAULTS = {
         "lab_permission_block": True,
     },
     "console": {
-        "description": "Agent Console look. language = it | en | es-419 | fr. palette = dark | light | contrast. page_size = rows per page in console lists (5-200). problems_retention_days = problem lines older than this are pruned (1-365, default 7). Invalid values fall back to the default with a note.",
+        "description": "Agent Console look. language = it | en | es-419 | fr | ja | zh-Hans. palette = dark | light | contrast. page_size = rows per page in console lists (5-200). problems_retention_days = problem lines older than this are pruned (1-365, default 7). Invalid values fall back to the default with a note.",
         "language": "en",
         "palette": "dark",
         "page_size": 20,
@@ -204,7 +204,7 @@ def _bad_keys(data):
     c = data.get("console")
     if isinstance(c, dict):
         if "language" in c and c["language"] not in LANGUAGES:
-            bad["console.language"] = "console.language must be \"it\", \"en\", \"es-419\" or \"fr\""
+            bad["console.language"] = "console.language must be \"it\", \"en\", \"es-419\", \"fr\", \"ja\" or \"zh-Hans\""
         if "palette" in c and c["palette"] not in PALETTES:
             bad["console.palette"] = "console.palette must be one of: " + ", ".join(PALETTES)
         ps = c.get("page_size")

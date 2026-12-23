@@ -75,7 +75,7 @@ Les noms de vos cartes, les identifiants de tâches, les notes et les preuves re
 
 Sur la page **Skills** de la [console](ch:the-console). L'onglet Knowledge de chaque page de la console affiche un compteur tant que des leçons ou des lots de mises à jour attendent votre oui, ou qu'une confirmation de genre attend votre décision.
 
-![The Knowledge page (demo data)](shot-skills.png)
+![The Knowledge page (demo data)](images/shot-skills.png)
 
 ### Comment la page est organisée
 

@@ -5,7 +5,7 @@
 
 Un dossier de fichiers texte brut que chaque projet lit et que les assistants tiennent à jour. La session suivante repart là où la précédente s'est arrêtée.
 
-![The second brain](13-the-second-brain.png)
+![The second brain](images/13-the-second-brain.png)
 
 Chaque nouvelle conversation commence vierge. Les plans, les décisions et ce qui a marché la semaine dernière disparaissent, sauf s'ils vivent à un endroit que les assistants peuvent lire. Le second cerveau est cet endroit. Il se trouve **en dehors de tout projet**, donc ce qu'une carte apprend, la carte suivante part de là. Il est désactivé tant que vous ne lui donnez pas de dossier, et le kit fonctionne sans lui. Avec lui, chaque carte démarre à partir de ce que le kit sait déjà.
 

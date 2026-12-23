@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.136
-updated: kit-1.124.136
+created: kit-1.124.137
+updated: kit-1.124.137
 sources: [docs/manual/mcp-engine.md]
 type: kit
 status: current
@@ -54,7 +54,7 @@ The MCP belongs to UEFN, not to a project, so there is **one map for all your pr
 
 The kit also tests the MCP, safely. It only calls tools that are read-only (the server says so, or the name starts with get, list, find, describe, query, search, count, is or has) and that need no arguments. Writing tools are never called. Each result is recorded, and a tool that worked last time and fails now is reported as **stopped working**: that is how you notice an UEFN update that broke something before it breaks your session.
 
-You can see the numbers on the **Skills** page of the console, in the UEFN MCP section: how many tools have a recipe out of the total, and how many of those are proven (recomputed at every map, so you see it grow as recipes are added), what the tests found, and the latest news.
+You can see the numbers on the **Knowledge** page of the console, in the UEFN MCP section: how many tools have a recipe out of the total, and how many of those are proven (recomputed at every map, so you see it grow as recipes are added), what the tests found, and the latest news.
 
 ## How the agents use it
 
@@ -181,11 +181,11 @@ The kit does not only map the tools; it tries them. The first full map of the li
 
 Some UEFN builds show only four tools (`call_tool`, `describe_tools`, `describe_toolsets`, `list_toolsets`) and keep the real tools in toolsets: measured 109 toolsets and 1676 tools. The map reads them with `list_toolsets` and `describe_toolsets` (plural, a list of names, 12 per request) and saves each tool with its toolset name and tool name apart, because `call_tool` takes `toolset_name` and `tool_name` separately and answers "not found" for a name prefixed by its toolset. Only reads are made.
 
-Read, write and execute come from the server's `accessMode`; the tool's name is used only when the server gives none. If the name and the server disagree, the tool counts as writing and the kit never calls it. `python Claude/hooks/mcp_map.py --contrasts` lists those tools (toolset, tool, what the name says, what the server says) in `Claude/logs/mcp-access-contrasts.md`. The Editor tools page shows read, write and execute separately.
+Read, write and execute come from the server's `accessMode`; the tool's name is used only when the server gives none. If the name and the server disagree, the tool counts as writing and the kit never calls it. `python Claude/hooks/mcp_map.py --contrasts` lists those tools (toolset, tool, what the name says, what the server says) in `Claude/logs/mcp-access-contrasts.md`. The Editor tools card shows read, write and execute separately.
 
 ## Recipes and the gateway (MCP-1B)
 
 `python Claude/hooks/recipes_map.py --report` checks every recipe against the saved map without running anything: is its tool there (toolset name plus tool name), what accessMode does the server declare for it, and are the argument names the recipe sends still the tool's (the schemas come from `describe_tools`, only for the tools the recipes use). A recipe whose tool only changed toolset name is *renamed*; one whose arguments changed, whose tool is gone or whose match is not unique is listed in `Claude/logs/recipes-to-replay.md` and counts as to replay on the Editor tools page. `--apply` first copies the recipes and the registry of proven calls into `Claude/logs/recipes-backup-<time>/`, then gives the renamed recipes their new name. It never edits the registry and never marks a recipe proven: only a successful call in real work does that. If any schema could not be read, nothing is written.
 
 ## Sources
-- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.136. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.124.137. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -37,7 +37,7 @@ L'explication détaillée de chaque animation est repliée sous **How to read th
 
 **Pourquoi elle existe.** Pour répondre à une seule question sans lire un journal : mon équipe travaille-t-elle, sur quoi, et quelque chose est-il bloqué ? L'anneau montre qui est occupé, la barre montre où en est la tâche, et la lumière rouge signale un agent qui tourne depuis un temps suspect.
 
-![The Console page while a task runs (demo data)](shot-console.png)
+![The Console page while a task runs (demo data)](images/shot-console.png)
 - **Profondeur de file** (1.124.60) : les cartes Cod et OpenCode affichent chacune combien de commandes attendent, combien tournent, combien sont prêtes à démarrer et combien sont terminées aujourd'hui. Quand des commandes attendent et que rien ne tourne, la carte indique aussi depuis quand, pour qu'une file bloquée se voie d'un coup d'œil.
 - **Arriéré dans la ligne de résumé** (1.124.60) : quand le résumé compte tout le plan, les tâches déjà terminées qui restent dans l'Arriéré sont comptées comme `+N in Backlog` au lieu de disparaître du total.
 
@@ -49,7 +49,7 @@ Epic n'affiche en général les chiffres qu'une fois la carte publiée et visit�
 
 **Pourquoi elle existe.** Les chiffres d'Epic vous disent si les gens viennent, restent et reviennent. La rétention du jour 1 et du jour 7 est celle à surveiller : elles montrent si les premières minutes fonctionnent et si la carte mérite d'être revisitée. Le coach d'analytique travaille à partir des mêmes chiffres quand il propose des modifications.
 
-![The Stats page (demo data)](shot-stats.png)
+![The Stats page (demo data)](images/shot-stats.png)
 
 ## Docs
 
@@ -83,9 +83,9 @@ La page suit les fichiers : quand un agent enregistre un document, la page se re
 
 **Pourquoi elle existe.** Pour voir où en est le projet sans ouvrir de fichiers, et vérifier ce que les agents ont écrit. `planner-docs` est le seul à modifier la feuille de route et l'état ; vous lisez, et vous approuvez ce qui demande votre décision.
 
-![The Docs page, Roadmap tab (demo data)](shot-docs-road.png)
+![The Docs page, Roadmap tab (demo data)](images/shot-docs-road.png)
 
-![The Docs page, Idea tab](shot-docs-idea.png)
+![The Docs page, Idea tab](images/shot-docs-idea.png)
 
 ## Flow
 
@@ -103,7 +103,7 @@ Certaines étapes (admission de la tâche, lecture du contexte, correspondance d
 
 **Pourquoi elle existe.** Pour voir où en est une tâche, ce qu'elle coûte et pourquoi elle attend. Si les jetons s'accumulent à une station, c'est là que se trouve le coût. Un rejet à une porte explique pourquoi une tâche retourne au coder. L'anneau « asked you » compte combien de fois l'équipe a dû s'arrêter et attendre votre décision, c'est le chiffre à faire baisser.
 
-![The Flow page (demo data)](shot-flow.png)
+![The Flow page (demo data)](images/shot-flow.png)
 
 ## Skills
 
@@ -123,7 +123,7 @@ Les onglets portent de petits compteurs avec de vrais chiffres, masqués à zér
 
 **Pourquoi elle existe.** Le kit apprend de vos cartes, et vous décidez de ce qu'il garde. Cette page sert à approuver ou rejeter une leçon, à voir quelle part de l'ensemble d'outils d'UEFN le kit utilise réellement, et à choisir si vous partagez quelque chose avec la communauté.
 
-![The Knowledge page (demo data)](shot-skills.png)
+![The Knowledge page (demo data)](images/shot-skills.png)
 
 ## What's new
 
@@ -131,7 +131,11 @@ La dernière version expliquée simplement, les skills qui se sont améliorés, 
 
 **Pourquoi elle existe.** Après une mise à jour, pour savoir ce qui a changé et si cela vous concerne, et pour voir la part de la communauté dans tout cela.
 
-![The What's new page (demo data)](shot-news.png)
+![The What's new page (demo data)](images/shot-news.png)
+
+## Modèles
+
+Le routage gratuit activé ou non, la façon dont Cod travaille (Free, Paid (plan), Mixed (plan then free), Safe), les clés de vos fournisseurs avec **Test keys**, le Keeper, les modèles utilisés ces 72 dernières heures et les dernières erreurs. Le routeur gratuit doit être lancé : voir [Modèles gratuits et 24/7](ch:free-models).
 
 ## Score
 
@@ -143,7 +147,7 @@ Rien n'est saisi à la main. La page lit ROADMAP, BUGS et le verdict de prépara
 
 **Pourquoi elle existe.** Pour voir d'un coup d'œil ce qui manque dans un projet avancé, et comparer une version à la précédente.
 
-![The Score page (demo data)](shot-score.png)
+![The Score page (demo data)](images/shot-score.png)
 
 ## L'en-tête, sur chaque page
 
@@ -152,8 +156,6 @@ Logo, titre et version, le menu, puis une rangée sous le titre : **Aura** (six 
 ## Musique de fond
 
 **♪ Music** dans l'en-tête joue les fichiers audio de `Claude/music` de votre projet les uns après les autres, en boucle (mp3, m4a, mp4, ogg, wav ; ordre alphabétique, donc commencez les noms par `01 `, `02 `... pour choisir l'ordre). Le curseur à côté règle le volume. L'interrupteur, le volume, la piste et la position sont retenus par votre navigateur, donc une autre page de la console continue la musique ; après un changement de page, un navigateur peut demander un clic : le bouton indique alors **Resume**. Le kit livre une seule piste, `Nocturnal Focus.mp3`, une seule fois : supprimez-la ou ajoutez la vôtre, une mise à jour du kit ne touche plus jamais ce dossier. Les instructions se trouvent aussi dans `Claude/music/README.md`.
-
-## Bannière de mise à jour
 
 ## Comment les pages se présentent et bougent (1.114)
 
@@ -206,6 +208,10 @@ Les journaux sont archivés une fois par jour, et au démarrage du kit quand un 
 La page Settings a aussi l'interrupteur « Sub-agents » (activé par défaut) et le nombre « Max sub-agents » (1 à 5) : les workers payants peuvent lancer des aides sur un paquet ; les modèles gratuits n'en lancent jamais.
 
 Le pipeline ne s'arrête plus non plus tout seul : une erreur dans un cycle est signalée et le cycle suivant tourne, et après une mise à jour du kit il démarre tout seul sa nouvelle version.
+
+## Réglages
+
+Settings, dernier du menu, ouvre les réglages du kit par thème, avec une zone de recherche, **reset** et **undo** pour les changements et **Export debug bundle**. Un réglage risqué demande une confirmation.
 
 ## La page Problems
 

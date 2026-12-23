@@ -27,21 +27,21 @@ Vous pouvez vous arrêter après n'importe quelle étape. Chaque fichier est du 
 
 Ensuite il pose le minimum (idée, **combien de joueurs**, durée d'une manche, thème, jours restants), vous demande de confirmer le genre, note trois variantes (les 70 points de jugement plus 30 points réalisables) et écrit la boucle : **Action, Rule, Reward, End, Replay**. La spécification dit quoi et pourquoi, jamais comment. La liste de qualité, `spec_check.py`, est son test : une première histoire qui est la boucle entière avec un test que vous pouvez faire en jeu, des critères de réussite mesurables, un tableau de risques, aucune question ouverte. En dessous de 60 points, vous pouvez quand même continuer : vous l'imposez, et c'est noté.
 
-![Idea tab](shot-docs-idea.png)
+![Idea tab](images/shot-docs-idea.png)
 
-![Spec tab](shot-docs-spec.png)
+![Spec tab](images/shot-docs-spec.png)
 
 ## Étape 3 : `/game-plan`
 
 Seulement avec une spécification approuvée (`python spec_check.py --gate`). Il écrit la **constitution** (principes avec leur raison et leur source, mots interdits, noms et budget, et le bloc **Self-healing** : quels petits bugs le kit peut corriger seul, avec 3 tentatives par bug et 10 corrections par session) et le **plan** : pour chaque histoire, les appareils (une recette éprouvée, une skill documentée, ou « explore » : essayer d'abord), les fichiers Verse, les assets (présents, à importer, à créer), les étapes manuelles que vous seul pouvez faire, l'ordre de construction en deux passes avec un échantillon essayé seul d'abord, et la première tâche qui réduit chaque risque. L'étude vient aussi en premier ici.
 
-![Plan tab](shot-docs-plan.png)
+![Plan tab](images/shot-docs-plan.png)
 
 ## Étapes 4 et 5 : `/task-list` et `/consistency`
 
 `/task-list` transforme le plan en tâches, chacune avec un test que vous pouvez faire en jeu, l'histoire qu'elle sert, ce qu'elle attend et ce qui peut tourner en parallèle. Les trois premières tâches couvrent les risques élevés. `/consistency` peut être lancé à tout moment : il ne modifie jamais un fichier, il liste ce qui ne va pas ensemble (une histoire sans tâche, une tâche sans test, un mot que la constitution interdit). Un conflit avec la constitution est toujours CRITICAL.
 
-![Roadmap tab](shot-docs-road.png)
+![Roadmap tab](images/shot-docs-road.png)
 
 ## Étapes 6 et 7 : `/environment` et le playtest
 
@@ -68,7 +68,7 @@ La page garde son en-tête et les trois anneaux de progression (Roadmap, Bug fix
 - **Documents** a une carte par fichier ; les nouveaux fichiers portent un badge NEW, et un fichier qui n'existe pas encore indique « not created yet ».
 - La page suit les fichiers et se redessine en environ cinq secondes.
 
-![Documents tab with the pilot demo card](shot-docs-docs.png)
+![Documents tab with the pilot demo card](images/shot-docs-docs.png)
 
 ## La démo pilote : Chicken Roundup
 

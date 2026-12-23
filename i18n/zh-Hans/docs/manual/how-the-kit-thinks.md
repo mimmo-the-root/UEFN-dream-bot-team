@@ -5,7 +5,7 @@
 
 **不要把问题改得更好，要把问题周围的环境改得更好。**
 
-![Tell it your dream](01-tell-it-your-dream.png)
+![Tell it your dream](images/01-tell-it-your-dream.png)
 
 *Hacking*（黑客精神），取其最初也是最好的含义，就是不断地改进一个系统，直到它悄然变得完美。你找到那个聪明的小改动，它能让整整一类问题消失。Dream Bot Team 就是这样一个项目，它瞄准的是一个问题：
 
@@ -34,7 +34,7 @@
 
 检查是循环步骤中最有力的理念。把每一项证明按照伪造的难易程度排序：一次通过的构建，以及从编辑器中回读的数值，都是很强的证明；“我很有把握”则是最弱的。而且，一项在工作开始前就已经通过的检查什么也证明不了：你必须亲眼看到它失败一次。如果你说不清“绿色”意味着什么，把它写下来*就是*规格。
 
-![Four steps to magic](06-four-steps-to-magic.png)
+![Four steps to magic](images/06-four-steps-to-magic.png)
 
 ### Dream Bot Team 诚实的现状
 
@@ -56,7 +56,7 @@
 - **短周期（敏捷）。** 以短周期工作，使得总有可用的东西存在，并且每一轮都比上一轮好一点。
 - **增长（增长黑客）。** 当它奏效时，观察人们如何找到它、尝试它、再次回来、支持它，并把它推荐给朋友（“海盗指标”，AARRR），然后一次改善一个数字。
 
-![The loop we borrowed](11-the-loop-we-borrowed.png)
+![The loop we borrowed](images/11-the-loop-we-borrowed.png)
 
 这就是这个循环。它不是一条直线：它会不断地绕回来，每次都带着新学到的东西。
 
@@ -68,7 +68,7 @@
 
 ## 3. 套件从创意到 MVP 乃至之后提供什么
 
-![What the kit gives you](12-from-idea-to-mvp-and-beyond.png)
+![What the kit gives you](images/12-from-idea-to-mvp-and-beyond.png)
 
 | 阶段 | 套件做什么 | 您做什么 |
 |---|---|---|
@@ -97,7 +97,7 @@
 
 一句话概括：**您说明“完成”的含义，团队来构建，编辑器来证明，您说“是”，而套件会记住。**
 
-![Meet your dream team](02-meet-your-dream-team.png)
+![Meet your dream team](images/02-meet-your-dream-team.png)
 
 ---
 
@@ -109,7 +109,7 @@
 
 助手可能会说“完成了”而且是错的。因此，在编辑器本身显示之前，没有任何东西算作完成：代码构建通过，数值被回读，检查没有发现任何问题。团队提出建议，由编辑器来裁决。
 
-![Done is not proof](08-done-is-not-proof.png)
+![Done is not proof](images/08-done-is-not-proof.png)
 
 ### 构建者从不检查
 
@@ -127,31 +127,31 @@
 
 您是系统中最慢也最有价值的部分，因此我们只把您放在错误无法收回的地方。
 
-![You stay in charge](09-you-stay-in-charge.png)
+![You stay in charge](images/09-you-stay-in-charge.png)
 
 ### 一切都是文件
 
 计划、笔记、清单和决定都是纯文本文件。您可以打开其中的每一个。没有隐藏的记忆，也没有任何重要内容只存在于聊天之中。团队所知道的，您都能阅读。您勾选的，团队都会读取。
 
-![Everything is a file](07-everything-is-a-file.png)
+![Everything is a file](images/07-everything-is-a-file.png)
 
 ### 两地之间的一个信箱
 
 规划者可以身处远方。工作者则坐在编辑器旁边。两者之间有一个文件夹，像一个信箱：一方投递一封信，另一方回复。这是能够跨越网络、笔记本电脑和手机的最简单、可行的方法。
 
-![A mailbox between two worlds](10-a-mailbox-between-two-worlds.png)
+![A mailbox between two worlds](images/10-a-mailbox-between-two-worlds.png)
 
 ### 同一个错误绝不犯两次
 
 当出现问题时，套件会提出一条经验。您批准它。它默认保持私密。一次更正的回答只帮助一次运行；一次更正的系统会帮助每一次运行。
 
-![It grows with you](05-it-grows-with-you.png)
+![It grows with you](images/05-it-grows-with-you.png)
 
 ### 第二大脑：套件保存其所知的地方
 
 每个新聊天都是从空白开始的。套件的答案是**第二大脑**：一个位于任何项目之外的纯文本文件夹，助手既读取也写入它。下一次会话，以及下一张地图，都从上一次停下的地方开始。
 
-![The second brain](13-the-second-brain.png)
+![The second brain](images/13-the-second-brain.png)
 
 它保存有效的做法（一个拾取物、一个回合计时器、Verse 中的一个得分面板）、无效的做法（作为反证保留）、每张地图的经验，以及**套件自身的知识**，因此 Cod 读取的第二大脑已经知道套件是如何工作的。一个钩子会在会话开始时把简短的缓存 `wiki/hot.md` 放在助手面前，它们按固定顺序阅读（热缓存、索引、主题、页面），而对于普通的编码问题则从不阅读；一些不消耗令牌的简单脚本会检查每一页：断开的链接、摄取之后又被修改的来源，以及每一条引文都必须在其来源中逐字存在。这些检查只能证明一页复制了其来源，并不能证明来源是正确的，因此分歧会被记录下来，而不是被粉饰。在您提供一个文件夹之前它是关闭的，而套件在没有它的情况下也能工作。关于它的完整说明，包括启用它的五个步骤和免费检查，请参见[第二大脑](ch:the-second-brain)。
 
@@ -159,7 +159,7 @@
 
 静止的屏幕无法告诉您系统是在工作还是卡住了。因此，屏幕会*脉动*。每个助手在工作时都会亮起，箭头会呼吸，完成的步骤会自行变为绿色。您会信任您能看到其活动的东西。这种脉动既廉价又温和：对于要求减少动效的人，所有移动的部分都会停止，只保留光线；页眉中的一个开关可以让动效恢复。
 
-![A system that breathes](03-a-system-that-breathes.png)
+![A system that breathes](images/03-a-system-that-breathes.png)
 
 ---
 

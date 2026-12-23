@@ -5,7 +5,7 @@
 
 **No mejores la pregunta. Mejora el entorno que la rodea.**
 
-![Cuéntaselo a tu sueño](01-tell-it-your-dream.png)
+![Cuéntaselo a tu sueño](images/01-tell-it-your-dream.png)
 
 *Hackear*, en su primer y mejor sentido, es mejorar un sistema, una y otra vez, hasta que queda en silencio perfecto. Encuentras el pequeño cambio ingenioso que hace desaparecer toda una familia de problemas. Dream Bot Team es eso, apuntado a una sola pregunta:
 
@@ -34,7 +34,7 @@ Un deseo es "por favor, no toques ese archivo". Un **muro** es un permiso que el
 
 La comprobación es la idea más fuerte del paso Bucle. Ordena cada prueba según lo difícil que es falsificarla: una build que pasa y un valor releído desde el editor son fuertes; "estoy seguro" es lo más débil. Y una comprobación que ya pasa antes de hacer el trabajo no demuestra nada: tienes que verla fallar al menos una vez. Si no puedes decir qué significa "verde", escribirlo *es* la especificación.
 
-![Cuatro pasos hasta la magia](06-four-steps-to-magic.png)
+![Cuatro pasos hasta la magia](images/06-four-steps-to-magic.png)
 
 ### Dónde se encuentra Dream Bot Team, con honestidad
 
@@ -56,7 +56,7 @@ Las startups tienen un problema que conocemos bien: nadie sabe todavía lo que l
 - **Pasos cortos (Agile).** Trabajar en rondas cortas, para que siempre exista algo utilizable y cada ronda sea un poco mejor que la anterior.
 - **Crecer (Growth hacking).** Cuando funciona, observa cómo la gente lo encuentra, lo prueba, vuelve, lo apoya y se lo cuenta a sus amigos (las "pirate metrics", AARRR), y mejora esos números uno a uno.
 
-![El bucle que tomamos prestado](11-the-loop-we-borrowed.png)
+![El bucle que tomamos prestado](images/11-the-loop-we-borrowed.png)
 
 Ese es el bucle. No es una línea recta: da la vuelta otra vez, cada vez con algo aprendido.
 
@@ -68,7 +68,7 @@ No copiamos un método. Durante cuatro meses leímos, estudiamos y comparamos ot
 
 ## 3. Lo que el kit te da, desde la idea hasta el MVP y más allá
 
-![Lo que te da el kit](12-from-idea-to-mvp-and-beyond.png)
+![Lo que te da el kit](images/12-from-idea-to-mvp-and-beyond.png)
 
 | Etapa | Lo que hace el kit | Lo que haces tú |
 |---|---|---|
@@ -97,7 +97,7 @@ Los pasos 1 a 4 son el camino hasta el MVP. Los pasos 5 y 6 son el bucle dando o
 
 En una frase: **tú dices lo que significa "terminado", el equipo construye, el editor lo demuestra, tú dices que sí, y el kit recuerda.**
 
-![Conoce a tu equipo soñado](02-meet-your-dream-team.png)
+![Conoce a tu equipo soñado](images/02-meet-your-dream-team.png)
 
 ---
 
@@ -109,7 +109,7 @@ Cada decisión de abajo elimina un problema. No se limita a gestionarlo.
 
 Un ayudante puede decir "terminado" y equivocarse. Así que nada cuenta como terminado hasta que el propio editor lo muestra: el código compila, el valor se relee, la comprobación no encuentra nada malo. El equipo propone. El editor decide.
 
-![Terminado no es prueba](08-done-is-not-proof.png)
+![Terminado no es prueba](images/08-done-is-not-proof.png)
 
 ### Quien construye nunca comprueba
 
@@ -127,31 +127,31 @@ La puerta depende del **precio de deshacer**, no de lo seguro que se sienta el a
 
 Tú eres la parte más lenta y más valiosa del sistema, así que te ponemos solo donde un error no se puede retirar.
 
-![Tú mandas](09-you-stay-in-charge.png)
+![Tú mandas](images/09-you-stay-in-charge.png)
 
 ### Todo es un archivo
 
 El plan, las notas, la lista de comprobación y las decisiones son archivos de texto plano. Puedes abrir cada uno. No hay memoria oculta y nada importante vive solo en un chat. Lo que sabe el equipo, puedes leerlo. Lo que tú marcas, el equipo lo lee.
 
-![Todo es un archivo](07-everything-is-a-file.png)
+![Todo es un archivo](images/07-everything-is-a-file.png)
 
 ### Un buzón entre dos lugares
 
 El planner puede estar lejos. El worker está junto al editor. Entre ambos hay una carpeta, como un buzón: un lado deja una carta, el otro responde. Es lo más sencillo que funciona a través de una red, un portátil y un teléfono.
 
-![Un buzón entre dos mundos](10-a-mailbox-between-two-worlds.png)
+![Un buzón entre dos mundos](images/10-a-mailbox-between-two-worlds.png)
 
 ### El mismo error nunca dos veces
 
 Cuando algo sale mal, el kit propone una lección. Tú la apruebas. Se queda privada por defecto. Una respuesta corregida ayuda en una ejecución. Un sistema corregido ayuda en todas.
 
-![Crece contigo](05-it-grows-with-you.png)
+![Crece contigo](images/05-it-grows-with-you.png)
 
 ### El segundo cerebro: donde el kit guarda lo que sabe
 
 Cada chat nuevo empieza en blanco. La respuesta del kit es un **segundo cerebro**: una carpeta de archivos de texto plano, fuera de cualquier proyecto, que los ayudantes leen y también escriben. La siguiente sesión, y el siguiente mapa, empiezan donde se detuvo el anterior.
 
-![El segundo cerebro](13-the-second-brain.png)
+![El segundo cerebro](images/13-the-second-brain.png)
 
 Guarda lo que funcionó (un objeto recogible, un temporizador de ronda, un panel de puntuación en Verse), lo que no (guardado como contraevidencia), las lecciones de cada mapa y **el conocimiento propio del kit**, así que el segundo cerebro que lee Cod ya sabe cómo funciona el kit. Un hook pone la caché corta `wiki/hot.md` delante de los ayudantes al empezar una sesión; ellos leen en un orden fijo (hot, índice, tema, página) y nunca para una pregunta de programación sencilla, y unos scripts sencillos que no cuestan tokens comprueban cada página: enlaces rotos, fuentes editadas después de incorporarse, y cada afirmación citada debe existir palabra por palabra en su fuente. Esas comprobaciones demuestran que una página copia su fuente, no que la fuente sea correcta, así que los desacuerdos se escriben en lugar de suavizarse. Está desactivado hasta que le das una carpeta, y el kit funciona sin él. La historia completa, con los cinco pasos para activarlo y las comprobaciones gratuitas, está en [El segundo cerebro](ch:the-second-brain).
 
@@ -159,7 +159,7 @@ Guarda lo que funcionó (un objeto recogible, un temporizador de ronda, un panel
 
 Una pantalla quieta no puede decirte si el sistema funciona o está atascado. Así que las pantallas *pulsan*. Cada ayudante se ilumina mientras trabaja, las flechas respiran, y un paso terminado se pone verde solo. Confías en lo que ves vivo. El pulso es barato y suave: para quien pide menos movimiento, todo lo que se mueve se detiene y solo queda la luz, y un interruptor en la cabecera devuelve el movimiento.
 
-![Un sistema que respira](03-a-system-that-breathes.png)
+![Un sistema que respira](images/03-a-system-that-breathes.png)
 
 ---
 

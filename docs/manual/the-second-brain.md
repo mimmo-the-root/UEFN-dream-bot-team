@@ -2,7 +2,7 @@
 
 One folder of plain text files that every project reads and the helpers keep up to date. The next session starts where the last one stopped.
 
-![The second brain](13-the-second-brain.png)
+![The second brain](images/13-the-second-brain.png)
 
 Every new chat starts blank. Plans, decisions and what worked last week are gone unless they live somewhere the helpers can read. The second brain is that place. It sits **outside any project**, so what one map teaches, the next map starts from. It is off until you give it a folder, and the kit works without it. With it, each map starts from what the kit already knows.
 

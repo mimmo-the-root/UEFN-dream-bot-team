@@ -37,7 +37,7 @@
 
 **它为什么在这里。** 为了无需阅读日志即可回答一个问题：我的团队是否在工作，正在做什么，有没有什么卡住了？圆环显示谁在忙碌，轨道显示任务已推进到哪一步，而红色指示灯会对运行时间异常长的代理发出警告。
 
-![The Console page while a task runs (demo data)](shot-console.png)
+![The Console page while a task runs (demo data)](images/shot-console.png)
 - **队列深度**（1.124.60）：Cod 和 OpenCode 的卡片各自显示有多少命令在等待、有多少在运行、有多少已准备好开始，以及今天完成了多少。当有命令在等待而没有任何运行时，卡片还会显示自何时起如此，因此卡住的队列一目了然。
 - **摘要行中的待办积压**（1.124.60）：当摘要统计整个计划时，已完成但仍留在 Backlog 中的任务会计为 `+N in Backlog`，而不会从总数中丢失。
 
@@ -49,7 +49,7 @@ Epic 通常只在地图发布并有访客之后才显示数字，因此新地图
 
 **它为什么在这里。** Epic 的数字告诉您人们是否前来、是否停留以及是否会再次回来。第 1 天和第 7 天的留存是需要关注的指标：它们表明最初几分钟是否有效，以及这张地图是否值得再次游玩。分析教练在提出更改建议时，也基于同样的数字工作。
 
-![The Stats page (demo data)](shot-stats.png)
+![The Stats page (demo data)](images/shot-stats.png)
 
 ## Docs（文档）
 
@@ -83,9 +83,9 @@ Epic 通常只在地图发布并有访客之后才显示数字，因此新地图
 
 **它为什么在这里。** 这样您无需打开文件，就能看出项目目前所处的位置，并检查代理写了什么。`planner-docs` 是唯一编辑路线图和状态的代理；您负责阅读，并批准需要您决定的内容。
 
-![The Docs page, Roadmap tab (demo data)](shot-docs-road.png)
+![The Docs page, Roadmap tab (demo data)](images/shot-docs-road.png)
 
-![The Docs page, Idea tab](shot-docs-idea.png)
+![The Docs page, Idea tab](images/shot-docs-idea.png)
 
 ## Flow（流程）
 
@@ -103,7 +103,7 @@ Epic 通常只在地图发布并有访客之后才显示数字，因此新地图
 
 **它为什么在这里。** 为了看出一项任务位于何处、花费多少，以及它为什么在等待。如果令牌在某个站点堆积，那就是成本所在之处。关卡的一次拒绝会解释任务为什么被退回给 coder。“询问您”的圆环统计团队不得不停下来等待您的次数，而这正是需要降低的数字。
 
-![The Flow page (demo data)](shot-flow.png)
+![The Flow page (demo data)](images/shot-flow.png)
 
 ## Skills（技能）
 
@@ -123,7 +123,7 @@ Epic 通常只在地图发布并有访客之后才显示数字，因此新地图
 
 **它为什么在这里。** 套件从您的地图中学习，而您决定它保留什么。这个页面是您批准或拒绝经验的地方，您可以看到套件实际使用了 UEFN 工具集的多少，并选择是否与社区分享任何内容。
 
-![The Knowledge page (demo data)](shot-skills.png)
+![The Knowledge page (demo data)](images/shot-skills.png)
 
 ## What's new（最新动态）
 
@@ -131,7 +131,11 @@ Epic 通常只在地图发布并有访客之后才显示数字，因此新地图
 
 **它为什么在这里。** 在更新之后，为了了解发生了什么变化，以及它是否与您有关，并看到社区在其中做出的贡献。
 
-![The What's new page (demo data)](shot-news.png)
+![The What's new page (demo data)](images/shot-news.png)
+
+## 模型
+
+开启或关闭免费路由、Cod 的工作方式（Free、Paid (plan)、Mixed (plan then free)、Safe）、带 **Test keys** 的提供商密钥、Keeper、最近 72 小时用过的模型和最近的错误。需要免费路由器正在运行：参见[免费模型与 24/7](ch:free-models)。
 
 ## Score（评分）
 
@@ -143,7 +147,7 @@ Epic 通常只在地图发布并有访客之后才显示数字，因此新地图
 
 **它为什么在这里。** 为了一眼看出一个进展较深的项目缺少什么，并比较一个发布与上一个发布。
 
-![The Score page (demo data)](shot-score.png)
+![The Score page (demo data)](images/shot-score.png)
 
 ## The header, on every page（每个页面的页眉）
 
@@ -152,8 +156,6 @@ Epic 通常只在地图发布并有访客之后才显示数字，因此新地图
 ## Background music（背景音乐）
 
 页眉中的 **♪ Music** 会在循环中依次播放您项目中 `Claude/music` 里的音频文件（mp3、m4a、mp4、ogg、wav；按字母顺序排列，因此以 `01 `、`02 ` ……开头来命名即可选择顺序）。其旁边的滑块设置音量。开关、音量、曲目和播放位置都由您的浏览器保存，因此切换到控制台的其他页面时音乐会继续播放；页面切换之后，浏览器可能需要点击一次：按钮随即显示 **Resume**。套件只附带一首曲目 `Nocturnal Focus.mp3`，且只附带一次：您可以删除它或添加您自己的，套件更新将不再触及该文件夹。说明也保存在 `Claude/music/README.md` 中。
-
-## Update banner（更新横幅）
 
 ## How the pages look and move（页面的外观与动效）（1.114）
 
@@ -206,6 +208,10 @@ Epic 通常只在地图发布并有访客之后才显示数字，因此新地图
 “设置”页面还有开关“Sub-agents”（默认开启）以及数字“Max sub-agents”（1 到 5）：付费工作者可以在任务包上启动辅助代理；免费模型从不这样做。
 
 流水线也不再自行结束：某个周期中的错误会被报告，然后运行下一个周期；套件更新之后，它会自行启动新版本。
+
+## 设置
+
+菜单最后一项 Settings 按主题打开套件设置，带搜索框、用于撤销更改的 **reset** 和 **undo**，以及 **Export debug bundle**。有风险的设置会要求确认。
 
 ## The Problems page（问题页面）
 

@@ -2,7 +2,7 @@
 
 **Do not make the question better. Make the place around it better.**
 
-![Tell it your dream](01-tell-it-your-dream.png)
+![Tell it your dream](images/01-tell-it-your-dream.png)
 
 *Hacking*, in its first and best meaning, is making a system better, again and again, until it is quietly perfect. You find the small clever change that makes a whole family of problems disappear. Dream Bot Team is that, aimed at one question:
 
@@ -31,7 +31,7 @@ A wish is "please do not touch that file". A **wall** is a permission the helper
 
 The check is the strongest idea in the Loop step. Rank every proof by how hard it is to fake: a build that passes and a value read back from the editor are strong; "I am confident" is the weakest. And a check that already passes before the work proves nothing: you must see it fail once. If you cannot say what "green" means, writing that down *is* the spec.
 
-![Four steps to magic](06-four-steps-to-magic.png)
+![Four steps to magic](images/06-four-steps-to-magic.png)
 
 ### Where Dream Bot Team stands, honestly
 
@@ -53,7 +53,7 @@ Startups have a problem we know well: nobody knows yet what people really want. 
 - **Short steps (Agile).** Work in short rounds, so something usable always exists and each round is a little better than the last.
 - **Grow (Growth hacking).** When it works, watch how people find it, try it, come back, support it and tell their friends (the "pirate metrics", AARRR), and improve those numbers one at a time.
 
-![The loop we borrowed](11-the-loop-we-borrowed.png)
+![The loop we borrowed](images/11-the-loop-we-borrowed.png)
 
 That is the loop. It is not a straight line: it goes around again, every time with something learned.
 
@@ -65,7 +65,7 @@ We did not copy a method. For four months we read, studied and compared other pr
 
 ## 3. What the kit gives you, from the idea to the MVP and beyond
 
-![What the kit gives you](12-from-idea-to-mvp-and-beyond.png)
+![What the kit gives you](images/12-from-idea-to-mvp-and-beyond.png)
 
 | Stage | What the kit does | What you do |
 |---|---|---|
@@ -86,7 +86,7 @@ Steps 1 to 4 are the way to the MVP. Steps 5 and 6 are the loop going around aga
 
 1. **You** bring the dream, the choices and what only a person can do.
 2. **The plan** says what "done" means, written first.
-3. **The team** of 32 helpers does the work, one job each.
+3. **The team** of 35 helpers does the work, one job each.
 4. **The editor** is the place where every tool is known and every trick was tried for real.
 5. **Proof** comes from the editor: built, read back, checked, played.
 6. **Your yes**: only you tick the box.
@@ -94,7 +94,7 @@ Steps 1 to 4 are the way to the MVP. Steps 5 and 6 are the loop going around aga
 
 In one sentence: **you say what "done" means, the team builds, the editor proves it, you say yes, and the kit remembers.**
 
-![Meet your dream team](02-meet-your-dream-team.png)
+![Meet your dream team](images/02-meet-your-dream-team.png)
 
 ---
 
@@ -106,7 +106,7 @@ Every choice below removes a problem. It does not just manage it.
 
 A helper can say "finished" and be wrong. So nothing counts as done until the editor itself shows it: the code builds, the value is read back, the check finds nothing wrong. The team proposes. The editor decides.
 
-![Done is not proof](08-done-is-not-proof.png)
+![Done is not proof](images/08-done-is-not-proof.png)
 
 ### Whoever builds never checks
 
@@ -124,31 +124,31 @@ The gate depends on **the price of undo**, not on how sure the helper feels. Rea
 
 You are the slowest and most valuable part of the system, so we put you only where a mistake cannot be taken back.
 
-![You stay in charge](09-you-stay-in-charge.png)
+![You stay in charge](images/09-you-stay-in-charge.png)
 
 ### Everything is a file
 
 The plan, the notes, the checklist, the decisions are plain text files. You can open every one. There is no hidden memory and nothing important lives only in a chat. What the team knows, you can read. What you tick, the team reads.
 
-![Everything is a file](07-everything-is-a-file.png)
+![Everything is a file](images/07-everything-is-a-file.png)
 
 ### One mailbox between two places
 
 The planner can sit far away. The worker sits next to the editor. Between them is a folder, like a mailbox: one side drops a letter, the other answers. It is the simplest thing that works across a network, a laptop and a phone.
 
-![A mailbox between two worlds](10-a-mailbox-between-two-worlds.png)
+![A mailbox between two worlds](images/10-a-mailbox-between-two-worlds.png)
 
 ### The same mistake never twice
 
 When something goes wrong, the kit proposes a lesson. You approve it. It stays private by default. A corrected answer helps one run. A corrected system helps every run.
 
-![It grows with you](05-it-grows-with-you.png)
+![It grows with you](images/05-it-grows-with-you.png)
 
 ### The second brain: where the kit keeps what it knows
 
 Every new chat starts blank. The kit's answer is a **second brain**: one folder of plain text files, outside any project, that the helpers read and also write. The next session, and the next map, start where the last one stopped.
 
-![The second brain](13-the-second-brain.png)
+![The second brain](images/13-the-second-brain.png)
 
 It holds what worked (a pickup, a round timer, a score panel in Verse), what did not (kept as counter-evidence), the lessons of every map and **the kit's own knowledge**, so the second brain Cod reads already knows how the kit works. A hook puts the short cache `wiki/hot.md` in front of the helpers at the start of a session, they read in a fixed order (hot, index, topic, page) and never for a plain coding question, and plain scripts that cost no tokens check every page: broken links, sources edited after they were ingested, and every quoted claim must exist word for word in its source. Those checks prove a page copies its source, not that the source is right, so disagreements are written down instead of smoothed over. It is off until you give it a folder, and the kit works without it. The full story, with the five steps to turn it on and the free checks, is in [The second brain](ch:the-second-brain).
 
@@ -156,7 +156,7 @@ It holds what worked (a pickup, a round timer, a score panel in Verse), what did
 
 A still screen cannot tell you if the system is working or stuck. So the screens *pulse*. Each helper lights up while it works, the arrows breathe, a finished step turns green by itself. You trust what you can see living. The pulse is cheap and gentle: for anyone who asks for less motion, everything that moves stops and only the light stays, and a switch in the header brings the movement back.
 
-![A system that breathes](03-a-system-that-breathes.png)
+![A system that breathes](images/03-a-system-that-breathes.png)
 
 ---
 

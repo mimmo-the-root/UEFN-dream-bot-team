@@ -102,9 +102,9 @@ coder、QA 代理和 bootstrap 代理都被告知：在通过 UEFN 做任何事�
 
 您无需做任何事。您的代理在真实工作期间对 UEFN 进行的每一次调用，都会被一个小钩子（`Claude/hooks/mcp_work_log.py`）记录到 `Claude/logs/explore-ledger.jsonl` 中，仅保存在您的电脑上，证明会自行积累。证明也会保存在您的配置文件中（`~/.claude/mcp-evidence.json`，只包含参数字段的名称），因此从磁盘上删除一个项目不会丢失它。要查看您目前的状况，请运行 `python Claude/hooks/recipes_status.py --report`：它只读取并打印，不写入任何内容。“知识”标签页在 UEFN MCP 工具卡片中显示相同的计数：四个圆环，分别代表配方的百分比（已证明、工具已回应、未验证、失败），每个区域一个条形，用于查看缺少证明的位置，以及一行简短的文字，列出最近几周已证明的配方。
 
-![The Editor tools card: tools by state, validation (ok, failed, not tried) and the closed By area line](shot-mcp-map.png)
+![The Editor tools card: tools by state, validation (ok, failed, not tried) and the closed By area line](images/shot-mcp-map.png)
 
-![The same card with By area open: two columns, short names, the full name in a tooltip](shot-mcp-map-areas.png)
+![The same card with By area open: two columns, short names, the full name in a tooltip](images/shot-mcp-map-areas.png)
 
 要分享您已证明的内容，请打开“知识”标签页（默认开启 Contribute to the community），并在 *To share* 中的 *UEFN MCP evidence* 旁边按下 **Contribute**。在 *UEFN MCP* 标签页中，*Not in the kit yet* 框会列出您的工作所证明的配方及其状态，并附有相同的 **Keep private** / **Promote all** 按钮。您会看到确切的 JSON，然后用自己的账户在 GitHub 上完成操作；套件本身不发送任何内容。（在终端中，`recipes_status.py --export out.json` 会生成同样的文件。）该文件只包含每个配方的一个计数（它成功了多少次、失败了多少次、最后一次简短的错误）。它没有参数、路径或项目名称，因此不会泄露您的岛屿。维护者会合并许多人的计数，并通过 `--apply --write` 在下一个版本中将配方标记为已证明。下一个测试批次会跳过已经证明的配方；它使用自己的参数重放并且成功的配方也会被证明。
 

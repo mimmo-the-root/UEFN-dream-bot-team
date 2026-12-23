@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.136
-updated: kit-1.124.136
+created: kit-1.124.137
+updated: kit-1.124.137
 sources: [docs/manual/community.md]
 type: kit
 status: current
@@ -24,7 +24,7 @@ A lesson can be shared only if it was learned on a **published** map. The kit ch
 
 1. On the Knowledge page, tab **Community**, check that *Contribute to the community* is on and save your GitHub name once (it goes into the file name, so you never rename anything).
 2. Open the tab **To share** and press **Contribute** next to a lesson or a recipe that is *Ready*. You see the exact JSON that would leave your computer, and GitHub opens with the file name, the title and the description already filled in: you only click. Every item goes through the same states: *Collected* (waiting, the reason is shown) → *Ready* → *Shared*; **Keep private** takes it out at any time before it is shared (**Make shareable** brings it back).
-3. Press **Open GitHub**. The new-file page opens with the lesson filled in. Rename the file to your GitHub handle (for example `ada.json`) and press *Propose new file*. GitHub opens a pull request from your own account.
+3. Press **Open GitHub**. The new-file page opens with the lesson filled in. On GitHub press *Propose new file*. GitHub opens a pull request from your own account.
 
 > **Note** By proposing the file you agree that the anonymized lesson becomes part of the kit under the repository license, and that your handle is credited.
 
@@ -51,4 +51,4 @@ Your handle is shown on your lessons. The score grows when your lessons are conf
 Use **Submit an issue** on the What's new page, or the *Wrong community lesson* form on GitHub. A lesson that is wrong or unsafe is revoked and leaves everyone's skills at the next update.
 
 ## Sources
-- The kit manual, chapter "Community" (docs/manual/community.md), kit v1.124.136. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Community" (docs/manual/community.md), kit v1.124.137. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -138,7 +138,7 @@ Le routeur garde un historique quotidien de chaque modèle gratuit qu'il utilise
 ### Résumé en ligne de commande
 
 ```bash
-python user-level-hooks/model_history.py summary [--weeks 4]
+python %USERPROFILE%\.claude\hooks\model_history.py summary [--weeks 4]
 ```
 Affiche du Markdown avec :
 - Les meilleurs modèles (réponses / échecs / temps moyen)

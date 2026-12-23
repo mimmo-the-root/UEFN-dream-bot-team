@@ -18,7 +18,7 @@ This page is the short path. [Full installation](ch:install) has the long versio
 ```
 
 3. **Turn the server on** in UEFN: Edit, Editor Preferences, Model Context Protocol, then switch on *Auto Start Server*.
-4. **Install the agents and skills.** Copy everything inside the kit's `user-level-agents/` folder into `~/.claude/agents/` (on Windows `%USERPROFILE%\.claude\agents\`). Copy each folder inside `user-level-skills/` into `~/.claude/skills/`. Copy `user-level-memory/CLAUDE.md` to `~/.claude/CLAUDE.md`, or paste it at the end of yours if you already have one.
+4. **Install the agents, commands, skills and hooks.** Double-click `update-my-profile.cmd` in the kit folder.
 5. **Keep a copy for automatic updates.** Copy the whole `project-template/` folder into `~/.claude/kit-template/`. From then on every new session updates the kit files of the project you are in.
 6. **Register the UEFN server once** by running this in a terminal:
 

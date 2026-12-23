@@ -46,7 +46,7 @@ The MCP belongs to UEFN, not to a project, so there is **one map for all your pr
 
 The kit also tests the MCP, safely. It only calls tools that are read-only (the server says so, or the name starts with get, list, find, describe, query, search, count, is or has) and that need no arguments. Writing tools are never called. Each result is recorded, and a tool that worked last time and fails now is reported as **stopped working**: that is how you notice an UEFN update that broke something before it breaks your session.
 
-You can see the numbers on the **Skills** page of the console, in the UEFN MCP section: how many tools have a recipe out of the total, and how many of those are proven (recomputed at every map, so you see it grow as recipes are added), what the tests found, and the latest news.
+You can see the numbers on the **Knowledge** page of the console, in the UEFN MCP section: how many tools have a recipe out of the total, and how many of those are proven (recomputed at every map, so you see it grow as recipes are added), what the tests found, and the latest news.
 
 ## How the agents use it
 
@@ -99,9 +99,9 @@ Each recipe in `recipes.json` has one of three states in the file (the console a
 
 You do not have to do anything. Every call your agents make to UEFN during real work is noted by a small hook (`Claude/hooks/mcp_work_log.py`) in `Claude/logs/explore-ledger.jsonl`, on your computer only, and the proof builds up by itself. The proof is also kept in your profile (`~/.claude/mcp-evidence.json`, only the names of the argument fields), so deleting a project from the disk does not lose it. To see where you stand, run `python Claude/hooks/recipes_status.py --report`: it only reads and prints, it writes nothing. The Knowledge tab shows the same count in the UEFN MCP tools card: four rings with the percentage of recipes (proven, tool answered, not verified, failed), one bar per area to see where proof is missing, and a small line with the proven recipes of the last weeks.
 
-![The Editor tools card: tools by state, validation (ok, failed, not tried) and the closed By area line](shot-mcp-map.png)
+![The Editor tools card: tools by state, validation (ok, failed, not tried) and the closed By area line](images/shot-mcp-map.png)
 
-![The same card with By area open: two columns, short names, the full name in a tooltip](shot-mcp-map-areas.png)
+![The same card with By area open: two columns, short names, the full name in a tooltip](images/shot-mcp-map-areas.png)
 
 To share what you proved, open the Knowledge tab (Contribute to the community is on by default) and press **Contribute** next to *UEFN MCP evidence* in *To share*. In the *UEFN MCP* tab the box *Not in the kit yet* lists the recipes your work proved with their state and the same **Keep private** / **Promote all** buttons. You see the exact JSON, then finish on GitHub with your own account; nothing is sent by the kit. (From a terminal, `recipes_status.py --export out.json` makes the same file.) The file holds only a count per recipe (how many times it worked, how many failed, the last short error). It has no arguments, no paths and no project names, so it cannot reveal your islands. The maintainer merges the counts from many people and, with `--apply --write`, marks the recipes as proven in the next release. The next battery skips recipes that are already proven, and a recipe it replays with its own arguments and that works becomes proven too.
 
@@ -177,7 +177,7 @@ The kit does not only map the tools; it tries them. The first full map of the li
 
 Some UEFN builds show only four tools (`call_tool`, `describe_tools`, `describe_toolsets`, `list_toolsets`) and keep the real tools in toolsets: measured 109 toolsets and 1676 tools. The map reads them with `list_toolsets` and `describe_toolsets` (plural, a list of names, 12 per request) and saves each tool with its toolset name and tool name apart, because `call_tool` takes `toolset_name` and `tool_name` separately and answers "not found" for a name prefixed by its toolset. Only reads are made.
 
-Read, write and execute come from the server's `accessMode`; the tool's name is used only when the server gives none. If the name and the server disagree, the tool counts as writing and the kit never calls it. `python Claude/hooks/mcp_map.py --contrasts` lists those tools (toolset, tool, what the name says, what the server says) in `Claude/logs/mcp-access-contrasts.md`. The Editor tools page shows read, write and execute separately.
+Read, write and execute come from the server's `accessMode`; the tool's name is used only when the server gives none. If the name and the server disagree, the tool counts as writing and the kit never calls it. `python Claude/hooks/mcp_map.py --contrasts` lists those tools (toolset, tool, what the name says, what the server says) in `Claude/logs/mcp-access-contrasts.md`. The Editor tools card shows read, write and execute separately.
 
 ## Recipes and the gateway (MCP-1B)
 

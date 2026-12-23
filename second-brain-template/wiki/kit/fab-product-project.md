@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.136
-updated: kit-1.124.136
+created: kit-1.124.137
+updated: kit-1.124.137
 sources: [docs/manual/fab-product-project.md]
 type: kit
 status: current
@@ -54,7 +54,7 @@ CurrencySystem/
 | | Map project | Fab product |
 |---|---|---|
 | Kit installed in the project | Yes | **No, never** |
-| Project documents | `Claude/docs/` (spec, status, roadmap, bugs, map, handoff, dev log) | None today |
+| Project documents | `Claude/docs/` (spec, status, roadmap, bugs, map, handoff, dev log) | `Documentation/` and `FabListing/` (made by `fab_pack.py docs`) |
 | Who the documents are for | You and the agents | The customer and the Fab listing |
 | Verse headers | Summary, date, version; changes in the log | Same rule for the code you write |
 | Python and kit files in the package | Harmless | **Forbidden** |
@@ -104,4 +104,4 @@ Take the captures in the editor (the skill uses the recipes (proven on an earlie
 Shortening over-long paths and checking third-party licences are done by hand: `check` lists the paths over the limit and the third-party content, and you decide what to rename or declare.
 
 ## Sources
-- The kit manual, chapter "A Fab product project" (docs/manual/fab-product-project.md), kit v1.124.136. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "A Fab product project" (docs/manual/fab-product-project.md), kit v1.124.137. Rebuilt on every kit release: do not edit this page, edit the manual.

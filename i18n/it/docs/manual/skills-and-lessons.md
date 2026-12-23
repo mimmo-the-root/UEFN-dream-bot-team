@@ -75,7 +75,7 @@ I nomi delle tue mappe, gli ID dei task, le note e le prove restano in uno strat
 
 Nella pagina **Skills** della [console](ch:the-console). La scheda Knowledge di ogni pagina della console mostra un contatore mentre lezioni o aggiornamenti di pacchetti aspettano il tuo sì, oppure una conferma di genere aspetta te.
 
-![The Knowledge page (demo data)](shot-skills.png)
+![The Knowledge page (demo data)](images/shot-skills.png)
 
 ### Come è organizzata la pagina
 

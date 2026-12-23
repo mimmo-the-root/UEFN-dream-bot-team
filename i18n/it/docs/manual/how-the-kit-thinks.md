@@ -5,7 +5,7 @@
 
 **Non rendere migliore la domanda. Rendi migliore il contesto che la circonda.**
 
-![Raccontagli il tuo sogno](01-tell-it-your-dream.png)
+![Raccontagli il tuo sogno](images/01-tell-it-your-dream.png)
 
 *Hacking*, nel suo primo e miglior significato, è rendere un sistema migliore, ancora e ancora, finché è silenziosamente perfetto. Trovi la piccola modifica intelligente che fa sparire un'intera famiglia di problemi. Dream Bot Team è questo, puntato su una sola domanda:
 
@@ -34,7 +34,7 @@ Un desiderio è "per favore non toccare quel file". Un **muro** è un permesso c
 
 Il controllo è l'idea più forte del passo Loop. Ordina ogni prova per quanto è difficile da falsificare: una build che passa e un valore letto di nuovo dall'editor sono forti; "sono sicuro" è il più debole. E un controllo che già passa prima del lavoro non prova nulla: devi vederlo fallire almeno una volta. Se non sai dire cosa significa "verde", scriverlo *è* la specifica.
 
-![Quattro passi verso la magia](06-four-steps-to-magic.png)
+![Quattro passi verso la magia](images/06-four-steps-to-magic.png)
 
 ### Dove si trova Dream Bot Team, onestamente
 
@@ -56,7 +56,7 @@ Le startup hanno un problema che conosciamo bene: nessuno sa ancora cosa voglion
 - **Passi brevi (Agile).** Lavori in cicli brevi, così qualcosa di utilizzabile esiste sempre e ogni ciclo è un po' meglio del precedente.
 - **Crescere (Growth hacking).** Quando funziona, guardi come le persone lo trovano, lo provano, tornano, lo sostengono e lo raccontano agli amici (le "pirate metrics", AARRR), e migliori quei numeri uno alla volta.
 
-![Il loop che abbiamo preso in prestito](11-the-loop-we-borrowed.png)
+![Il loop che abbiamo preso in prestito](images/11-the-loop-we-borrowed.png)
 
 Questo è il loop. Non è una linea retta: torna indietro, ogni volta con qualcosa di imparato.
 
@@ -68,7 +68,7 @@ Non abbiamo copiato un metodo. Per quattro mesi abbiamo letto, studiato e confro
 
 ## 3. Cosa ti dà il kit, dall'idea all'MVP e oltre
 
-![Cosa ti dà il kit](12-from-idea-to-mvp-and-beyond.png)
+![Cosa ti dà il kit](images/12-from-idea-to-mvp-and-beyond.png)
 
 | Fase | Cosa fa il kit | Cosa fai tu |
 |---|---|---|
@@ -97,7 +97,7 @@ I passi da 1 a 4 sono la strada verso l'MVP. I passi 5 e 6 sono il loop che gira
 
 In una frase: **tu dici cosa significa "fatto", il team costruisce, l'editor lo prova, tu dici sì, e il kit ricorda.**
 
-![Incontra la tua squadra dei sogni](02-meet-your-dream-team.png)
+![Incontra la tua squadra dei sogni](images/02-meet-your-dream-team.png)
 
 ---
 
@@ -109,7 +109,7 @@ Ogni scelta qui sotto rimuove un problema. Non si limita a gestirlo.
 
 Un aiutante può dire "finito" ed essere in errore. Quindi nulla conta come fatto finché l'editor stesso non lo mostra: il codice si compila, il valore viene riletto, il controllo non trova nulla di sbagliato. Il team propone. L'editor decide.
 
-![Fatto non è prova](08-done-is-not-proof.png)
+![Fatto non è prova](images/08-done-is-not-proof.png)
 
 ### Chi costruisce non controlla mai
 
@@ -127,31 +127,31 @@ Il gate dipende dal **prezzo dell'annullamento**, non da quanto l'aiutante si se
 
 Tu sei la parte più lenta e più preziosa del sistema, quindi ti mettiamo solo dove un errore non si può riprendere indietro.
 
-![Sei tu al comando](09-you-stay-in-charge.png)
+![Sei tu al comando](images/09-you-stay-in-charge.png)
 
 ### Tutto è un file
 
 Il piano, gli appunti, la checklist, le decisioni sono file di testo semplice. Puoi aprirne ognuno. Non c'è nessuna memoria nascosta e nulla di importante vive solo in una chat. Ciò che il team sa, lo puoi leggere. Ciò che spunti, il team lo legge.
 
-![Tutto è un file](07-everything-is-a-file.png)
+![Tutto è un file](images/07-everything-is-a-file.png)
 
 ### Una casella postale tra due posti
 
 Il pianificatore può stare lontano. Il worker sta accanto all'editor. In mezzo c'è una cartella, come una casella postale: un lato lascia una lettera, l'altro risponde. È la cosa più semplice che funziona attraverso una rete, un portatile e un telefono.
 
-![Una casella postale tra due mondi](10-a-mailbox-between-two-worlds.png)
+![Una casella postale tra due mondi](images/10-a-mailbox-between-two-worlds.png)
 
 ### Lo stesso errore mai due volte
 
 Quando qualcosa va storto, il kit propone una lezione. Tu la approvi. Resta privata di default. Una risposta corretta aiuta una sola esecuzione. Un sistema corretto aiuta ogni esecuzione.
 
-![Cresce con te](05-it-grows-with-you.png)
+![Cresce con te](images/05-it-grows-with-you.png)
 
 ### La second brain: dove il kit conserva ciò che sa
 
 Ogni nuova chat parte da zero. La risposta del kit è una **second brain**: una cartella di file di testo semplice, fuori da qualsiasi progetto, che gli aiutanti leggono e anche scrivono. La sessione successiva, e la mappa successiva, ripartono da dove si era fermata l'ultima.
 
-![La second brain](13-the-second-brain.png)
+![La second brain](images/13-the-second-brain.png)
 
 Contiene ciò che ha funzionato (un pickup, un timer del round, un pannello del punteggio in Verse), ciò che non ha funzionato (conservato come prova contraria), le lezioni di ogni mappa e **la conoscenza del kit stesso**, quindi la second brain che legge Cod già sa come funziona il kit. Un hook mette la breve cache `wiki/hot.md` davanti agli aiutanti all'inizio di una sessione; leggono in un ordine fisso (hot, indice, argomento, pagina) e mai per una semplice domanda di codice; e script semplici, che non costano token, controllano ogni pagina: link rotti, fonti modificate dopo essere state acquisite, e ogni affermazione citata deve esistere parola per parola nella sua fonte. Quei controlli provano che una pagina copia la sua fonte, non che la fonte sia giusta, quindi i disaccordi vengono scritti invece di essere smussati. È spenta finché non le dai una cartella, e il kit funziona anche senza. La storia completa, con i cinque passi per attivarla e i controlli gratuiti, è in [La second brain](ch:the-second-brain).
 
@@ -159,7 +159,7 @@ Contiene ciò che ha funzionato (un pickup, un timer del round, un pannello del 
 
 Uno schermo fermo non ti dice se il sistema funziona o è bloccato. Quindi gli schermi *pulsano*. Ogni aiutante si accende mentre lavora, le frecce respirano, un passo finito diventa verde da solo. Ti fidi di ciò che vedi vivere. L'impulso è leggero ed economico: per chi chiede meno movimento, tutto ciò che si muove si ferma e resta solo la luce, e un interruttore nell'intestazione riporta il movimento.
 
-![Un sistema che respira](03-a-system-that-breathes.png)
+![Un sistema che respira](images/03-a-system-that-breathes.png)
 
 ---
 

@@ -72,7 +72,7 @@ Your map names, task ids, notes and evidence stay in a private layer called `loc
 
 On the **Skills** page of the [console](ch:the-console). The Knowledge tab of every console page shows a counter while lessons or pack updates wait for your yes, or a genre confirmation waits for you.
 
-![The Knowledge page (demo data)](shot-skills.png)
+![The Knowledge page (demo data)](images/shot-skills.png)
 
 ### How the page is organised
 

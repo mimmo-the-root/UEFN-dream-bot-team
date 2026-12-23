@@ -16,7 +16,7 @@ m = re.search(r"^## v(\d+\.\d+\.\d+)", read("CHANGELOG.md"), re.M)
 if not m or m.group(1) != ver:
     fails.append("CHANGELOG.md: first entry is %s, KIT-VERSION is %s" % (m.group(1) if m else "missing", ver))
 con = read("docs", "manual", "the-console.md")
-for page in ("Console", "Stats", "Docs", "Flow", "Skills", "What's new"):
+for page in ("Console", "Stats", "Roadmap", "Flow", "Knowledge", "What's new", "Score", "Models"):
     sec = re.search(r"^## %s\n(.*?)(?=^## |\Z)" % re.escape(page), con, re.M | re.S)
     if not sec or "Why it is there" not in sec.group(1):
         fails.append("docs/manual/the-console.md: page '%s' has no 'Why it is there' paragraph" % page)

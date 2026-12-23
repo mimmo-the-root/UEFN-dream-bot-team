@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.136
-updated: kit-1.124.136
+created: kit-1.124.137
+updated: kit-1.124.137
 sources: [docs/manual/spending-fewer-tokens-with-mcp.md]
 type: kit
 status: current
@@ -16,7 +16,7 @@ UEFN's MCP answers can be huge. One unfiltered tag list is 2.87 million characte
 |---|---|
 | **Safe set** | 30 read-only calls proven live on UEFN 43.00 are frozen in `data/mcp-golden.json`; `tools/mcp_golden.py` replays them, so a change can always be compared with the same yardstick. |
 | **Recipe search** | `tools/mcp_recipe.py find`, `show` and `schema` give names first (10 lines at most) so an agent never loads the whole recipe file. |
-| **Script library** | `Claude/mcp-scripts/` holds 5 scripts (actor summary, Verse file list, device inventory, widget class info, assets exist). One call replaces many and returns compact JSON. `tools/mcp_script.py NAME --arg ...` prints one ready for `execute_tool_script`. |
+| **Script library** | `Claude/mcp-scripts/` holds 5 scripts (actor summary, Verse file list, device inventory, widget class info, assets exist). One call replaces many and returns compact JSON. `tools/mcp_script.py NAME --arg ...` prints one ready for `execute_tool_script`. These files are in the kit's repository. |
 | **Filter rule** | Agents never print a list longer than 20 rows: they filter in the script, or ask with a filter such as a parent tag, and return counts. Three or more identical calls in a row become one script. |
 | **Pre-flight and retry brake** | Before an MCP call the hook checks the required arguments and refuses locally with one short correction line, and blocks the same call after a rejection. |
 
@@ -41,4 +41,4 @@ The rule was: keep a change only if tokens fall by at least 30% and every answer
 The full report with every number and its source is `docs/R16-MCP-TOKENS-REPORT.md`.
 
 ## Sources
-- The kit manual, chapter "Spending fewer tokens with MCP" (docs/manual/spending-fewer-tokens-with-mcp.md), kit v1.124.136. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Spending fewer tokens with MCP" (docs/manual/spending-fewer-tokens-with-mcp.md), kit v1.124.137. Rebuilt on every kit release: do not edit this page, edit the manual.

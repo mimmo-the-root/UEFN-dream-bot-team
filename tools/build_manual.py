@@ -9,7 +9,7 @@ Output : project-template/Claude/hooks/manual/  (index.html, <slug>.html, manual
 No dependencies, no JavaScript, no external fonts or scripts: the pages work offline and from file://.
 Markdown subset: # title, ## / ### headings, paragraphs, - lists, 1. steps, > callouts
 (first word in bold = Note, Tip, Warning or Checkpoint), | tables, ``` code ```, `code`, **bold**,
-*italic*, [text](url), [text](ch:slug#anchor) for a link to another chapter, ![alt](name.png) for a screenshot kept in docs/manual/images/.
+*italic*, [text](url), [text](ch:slug#anchor) for a link to another chapter, ![alt](images/name.png) for a screenshot kept in docs/manual/images/ (built flat).
 Raw HTML in the sources is escaped, never passed through.
 
     python tools/build_manual.py            build into the kit
@@ -56,7 +56,7 @@ def inline(t, chapters):
             out.append("<code>" + esc(p[1:-1]) + "</code>")
             continue
         p = esc(p)
-        p = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)", lambda m: '<img src="%s" alt="%s" loading="lazy">' % (m.group(2), m.group(1)), p)
+        p = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)", lambda m: '<img src="%s" alt="%s" loading="lazy">' % (re.sub(r"^images/", "", m.group(2)), m.group(1)), p)
 
         def lk(m):
             href, ext = link_target(html.unescape(m.group(2)), chapters)

@@ -2,7 +2,7 @@
 
 A local web page that shows what your team is doing, what the kit has learned, and what changed.
 
-The console runs on your own computer. It starts by itself when you open a session in a project, at `http://127.0.0.1:8765/`. Nothing in it is sent anywhere. Seven pages share one menu at the top.
+The console runs on your own computer. It starts by itself when you open a session in a project, at `http://127.0.0.1:8765/`. Nothing in it is sent anywhere. The menu at the top has Console, Stats, Roadmap, Flow, Knowledge, What's new, Score and Models, then Problems and Settings. A Fab product also has Checklist.
 
 > **Tip** Open it as that web address, not as a file from your disk, and reload the page after a kit update.
 
@@ -34,7 +34,10 @@ The long explanation of every animation is folded under **How to read this page*
 
 **Why it is there.** To answer one question without reading a log: is my team working, on what, and is something stuck? The ring shows who is busy, the rail shows how far the task has come, and the red light warns about an agent that has been running for suspiciously long.
 
-![The Console page while a task runs (demo data)](shot-console.png)
+![The Console page while a task runs (demo data)](images/shot-console.png)
+
+The **Your turn** box lists the steps only you can do.
+
 - **Queue depth** (1.124.60): the Cod and OpenCode cards each show how many commands wait, how many run, how many are ready to start and how many finished today. When commands wait and nothing runs, the card also says since when, so a stuck queue is visible at a glance.
 - **Backlog in the summary line** (1.124.60): when the summary counts the whole plan, tasks already finished that sit in the Backlog are counted as `+N in Backlog` instead of being lost from the total.
 
@@ -46,9 +49,9 @@ Epic usually shows numbers only after the map is published and has had visitors,
 
 **Why it is there.** Epic's numbers tell you whether people come, stay and come back. Day-1 and day-7 retention are the ones to watch: they show whether the first minutes work and whether the map is worth returning to. The analytics coach works from the same numbers when it proposes changes.
 
-![The Stats page (demo data)](shot-stats.png)
+![The Stats page (demo data)](images/shot-stats.png)
 
-## Docs
+## Roadmap
 
 The project's own documents, read from `Claude/docs/`: the game idea, spec and plan, the roadmap, bugs, status and release readiness. It is a read-only view of what the agents keep up to date. The full path of a game is in the chapter *From an idea to a playable game*.
 
@@ -56,20 +59,20 @@ The project's own documents, read from `Claude/docs/`: the game idea, spec and p
 
 - Three progress bars at the top: **Roadmap progress**, **Bug fixing progress** and **Release status**.
 - **Next action** (1.114): the card has a fixed order: **Found** (where we are), **Advice** (what Claude does), **Then**, and last, in an amber box, the **Question for you**. It has a **Copy text** button: nothing runs by itself, you paste the text in Claude Code and every change still waits for your approval. A task that is built and only waits for your playtest is shown as "Your turn", never as "Claude is building". The project name shows next to it and in the connection line (for a UEFN project the name of the folder above `Content`).
-- **The loop bar** (1.117): under steps Tasks to Play and confirm, a bar shows the tasks of the release in progress (for example `P1-R1: 6/11 tasks`). Those steps repeat for every release, so they have their own colour. When you confirm the release in *Play and confirm*, the bar moves to the next release of the Release column of `ROADMAP.md`; *Later* is the backlog and is not counted. The same step shows a counter of tasks done.
+- **The loop bar** (1.117): under the steps Release to Play and confirm, a bar shows the tasks of the release in progress (for example `P1-R1: 6/11 tasks`). Those steps repeat for every release, so they have their own colour. When you confirm the release in *Play and confirm*, the bar moves to the next release of the Release column of `ROADMAP.md`; *Later* is the backlog and is not counted. The same step shows a counter of tasks done.
 - **Running means In progress** (1.124.117): as soon as a worker takes a package, every task it covers shows **In progress**; if the package is given back, each task gets its earlier status again.
 - **A switch per task, a whole release or section, and Fix all** (1.124.116): each release, and the Tasks, Bugs, Audit and Performance sections, have **Put in pipeline** and **Take out**. They work like the switch, once per task, after a list of what will be queued and what is skipped (done, waiting for you, already queued, running). **Fix all** also moves the tasks it activates into the active release in `ROADMAP.md` (the lowest release with a task in progress), keeping a copy of the file in `Claude/backup`. Every open task row has a switch, *in the pipeline* or *off*. On asks first, then queues only that task: its waiting package is moved back into the queue, or one command is made from a fixed text. Off takes a task out only while it has not started: the package goes back to waiting and the planner routines leave it there, or a command made by the switch is parked in `Claude/relay/withdrawn`. A running task, or one queued in a command shared with other tasks, has the switch locked on with the reason. The banner and the status column show **Scheduled**, **In progress**, then **Done**. The Audit tab shows, for every finding, the task and the release that carry it (the Source column of `ROADMAP.md`: `AUDIT #4`). If no Claude Code session is polling the mailbox the banner says **Nobody is listening**; since 1.121.6 a new session starts `/relay` by itself (switch it off with an empty file `Claude/relay/NO-AUTOSTART`).
 - **The Pipeline column** (1.124.119): in the task tables the switch sits in its own column right after the ID. The word beside it is the real state: **running** (a worker is working on the task now), **blocked**, **no worker** (its package is claimed but no worker is active on it), **shared command**, **in pipeline** (queued) or **off**.
 - **The Roadmap tab** (1.122): the releases in progress or queued sit in a grid of at most four per row, the finished ones are one thin line each under it: no horizontal scrollbar. Every piece of work is a task with a *Kind* (feature, bug, audit, perf) and a *Source* (`B-033`, `AUDIT #7`, `PERF #2`).
-- **Audit and Performance tabs** (1.117): in the second row of tabs, next to Bugs, Status and Documents, *Audit* shows the last audit (bugs by severity, what was verified and what was not) and *Performance* shows `PERFORMANCE.md` (metrics against the budget, memory in MB, the worst areas). The second row has the same look as the top menu.
-- **The workflow as arrows** (1.114): Idea, Spec, Plan, Tasks, Environment, Build, Audit, Delivery. The arrow of the step in progress is lit and pulses; a finished step turns fully green; the ones not started are grey. When a step finishes, the page opens the next one by itself, so while Claude Code works you do not have to click: Build shows each task row light up as it changes, Environment each scenery row. After Delivery comes a ninth step, **Your turn**: everything that is left for you (tasks blocked on you, audit findings, what Claude cannot do). A task blocked on something only you can do turns the Build arrow red and the flow stops there until you act. Bugs, Status and Documents are the small tabs below. Every step shows its page even before there is any data (greyed, with the command that fills it), so you can see what is coming.
-- **Your turn and Play and confirm** (1.115): two steps where only you act. Step 8 "Your turn" lists what the build waits for (a device field the tools cannot fill, a choice), each with a **Done** button; the agent waits and goes on by itself when all are done. The last step lists the main things the player does (from the game loop); you play, and press **Gameplay works: confirm** only if you saw it work. What the agent checked by itself during the build is shown in the Build panel, not asked of you again.
+- **Audit and Performance tabs** (1.117): in the second row of tabs (Roadmap, Tasks, Bugs, Audit, Performance, Documents), *Audit* shows the last audit (bugs by severity, what was verified and what was not) and *Performance* shows `PERFORMANCE.md` (metrics against the budget, memory in MB, the worst areas). The second row has the same look as the top menu.
+- **The workflow as arrows** (1.114): Idea, Spec, Genre, Plan, Release, Environment, Build, Your turn, Learn, Audit, Delivery, Play and confirm. The arrow of the step in progress is lit and pulses; a finished step turns fully green; the ones not started are grey. When a step finishes, the page opens the next one by itself, so while Claude Code works you do not have to click: Build shows each task row light up as it changes, Environment each scenery row. A task blocked on something only you can do turns the Build arrow red and the flow stops there until you act. Roadmap, Tasks, Bugs, Audit, Performance and Documents are the small tabs below. Every step shows its page even before there is any data (greyed, with the command that fills it), so you can see what is coming.
+- **Your turn and Play and confirm** (1.115): two steps where only you act. The "Your turn" step lists what the build waits for (a device field the tools cannot fill, a choice), each with a **Done** button; the agent waits and goes on by itself when all are done. The last step lists the main things the player does (from the game loop); you play, and press **Gameplay works: confirm** only if you saw it work. What the agent checked by itself during the build is shown in the Build panel, not asked of you again.
 - **Ideas** (Idea step): one tab per idea, up to 5, each with its score, verdict, weak points and score history, and a **Compare** tab. With `/spec --improve N` you rework an idea to raise its score; `/spec --new-idea` adds another. If you have your own material (notes, a half-written spec) give it to `/spec`: it is the starting point; with nothing, Claude Code proposes three ideas and works with you.
-- **A new map** shows something else on purpose: the three top cards become the journey (0 of 8 steps), bugs 0 and the release not started, and the Status tab offers only two ways in: your own game (`/spec`) or the demo (`/demo`, `/demo --auto`), each with a copy button.
-- **The demo clock** is a box always visible next to the next action: hours, minutes and seconds in tiles, at 00:00:00 until a demo starts. While it runs it shows the running phase; when it has finished it says "Last demo finished in ..." with the date, so an old run is never mistaken for a current one.
+- **A new map** shows something else on purpose: the three top cards become the journey (0 of 8 steps), bugs 0 and the release not started, and the next action card offers only two ways in: your own game (`/spec`) or the demo (`/demo`, `/demo --auto`), each with a copy button.
+- **The demo clock** is a box next to the next action, visible unless you press **Hide next action and demo**: hours, minutes and seconds in tiles, at 00:00:00 until a demo starts. While it runs it shows the running phase; when it has finished it says "Last demo finished in ..." with the date, so an old run is never mistaken for a current one.
 - **The same header on every page**: the island strip (with a note while the map is not published), then the detail of the page. The session, tokens and project cards stay on the Console page only, so the other pages keep their room for data. Under the strip a line shows the commands useful on that page, and the footer of every page links to **All commands**, the list of every command of the kit (`/commands` chapter, written from the command files, so it is always the real one).
-- **Pilot demo** (Documents tab): the two buttons **Copy /demo** (interactive) and **Copy /demo --auto** (no questions) run the complete Chicken Roundup example into a test project; the **Demo timer** shows the total time on top and, smaller below, the running phase with its own time; it stops when everything is ready.
-- **Files parked for cleaning** (What's new page): the kit never deletes your files; replaced or old ones wait in the `_to_delete` folder of the project. **Open the folder to inspect** shows it in the file manager; **Delete everything** or **Delete this one** (one parked folder at a time, with a second click to confirm) cleans it when you decide. Old projects are migrated automatically on `/kit-update`: the old demo copy folder is moved there.
+- **Pilot demo** (the demo box above the steps): **Copy text** next to `/demo` (with you) and `/demo --auto` (on its own). They run the complete Chicken Roundup example into a test project; the **Demo timer** shows the total time on top and, smaller below, the running phase with its own time; it stops when everything is ready.
+- **Files parked for cleaning** (What's new and Models pages): the kit never deletes your files; replaced or old ones wait in the `_to_delete` folder of the project. **Open the folder to inspect** shows it in the file manager; **Delete everything** or **Delete this one** (one parked folder at a time, with a second click to confirm) cleans it when you decide. Old projects are migrated automatically on `/kit-update`: the old demo copy folder is moved there.
 - **Roadmap, open tasks by release**: what is still to do, grouped by the release it belongs to.
 - **Open bugs, sorted by severity**: the worst first, with status.
 - **Recent status**: the priorities and the actions that wait for you, taken from `STATUS.md`.
@@ -80,33 +83,30 @@ The page follows the files: when an agent saves a document, the page redraws wit
 
 **Why it is there.** So you can see where the project stands without opening files, and check what the agents wrote. `planner-docs` is the only one that edits the roadmap and the status; you read, and approve what asks for your decision.
 
-![The Docs page, Roadmap tab (demo data)](shot-docs-road.png)
+![The Roadmap page, Roadmap tab (demo data)](images/shot-docs-road.png)
 
-![The Docs page, Idea tab](shot-docs-idea.png)
+![The Roadmap page, Idea tab](images/shot-docs-idea.png)
 
 ## Flow
 
-The pipeline as a U-shaped board: every station a task passes through, in order. Intake runs down the left side, build and gate along the bottom, ship up the right side.
+A live map of how the kit works, in six columns: Actors, Control, Hooks and guards, Orchestration, Router and skills, and MCP, UEFN and kit.
 
 **What you see**
 
-- **Twelve stations**, each with a card: its number, its name, its state (done, working, waiting or idle), the agent that runs it, two figures and two bars. The agent's own icon sits on the track at its station, so you see who is where. The station that is working carries a tag with the task ID.
-- **The two figures** are the agent's tokens and, while it works, how long it has been at it; when it is not working, its last verdict. The bars show the agent's share of all sub-agent tokens (**tok**) and the share of its verdicts that passed (**pass**).
-- **Four bars at the top**, one per zone (intake, build, gate, ship), fill as stations are done.
-- **In the middle**, the **Control Tower** (the chief of staff and the token gauge, the same count as the Console page) with the **gate outcomes** (pass, reject, halted and asked you), and under it the **Pipeline pulse**: six rings for gate pass rate, session tokens, times the team asked you, the model tier used most, agent runs and decisions.
-- **Below the board**: the decision log, the model tiers, the cost of asking you, the agent list and the recent activity.
+- Numbers at the top: active tracks, relay, roadmap, agents and tasks done.
+- A timeline (15 min, 1 h, 6 h, 24 h, **Live**) to replay the past.
+- On the right, Parallel tracks, Flows (pick one and its path lights up) and Steps.
+- Tabs below list agents, skills, hooks, MCP, providers, commands and the second brain.
 
-Some steps (task intake, read context, skill match, pre-check, MCP place, sealed) are not agents and write no events. They show "done" only when a later station is working, and they carry no numbers. A figure the kit cannot read is shown as a dash, never invented.
+**Why it is there.** To see where a task is, what it is doing and why it waits.
 
-**Why it is there.** To see where a task is, what it costs and why it waits. If the tokens pile up at one station, that is where the cost is. A reject at a gate explains why a task goes back to the coder. The "asked you" ring counts how often the team had to stop and wait for you, which is the number to bring down.
-
-![The Flow page (demo data)](shot-flow.png)
+![The Flow page (demo data)](images/shot-flow.png)
 
 **What is running now.** Every package a worker holds has its own line: who has it, the task, the sub-agent (from the moment it starts), the model, and whether it is working, waiting for the model, paused because the free models are busy, blocked or stopped, with the reason. A red triangle on a box shows what failed there: a stalled pipeline guardian, a failed step, a locked roadmap or a lease that ran out. A worker that is only waiting does not light up the map.
 
-## Skills
+## Knowledge
 
-What the kit has learned, and what waits for you. At the top, four cards (what waits for you, lessons, recipes, the projects the kit learns from), each with a ring, and a **LEARN** block with one button: *Learn from this map* or *Learn from this product*. Under them, the tabs:
+**Knowledge** shows what the kit has learned, and what waits for you. At the top, four cards (what waits for you, lessons, recipes, the projects the kit learns from), each with a ring, and a **LEARN** block with one button: *Learn from this map* or *Learn from this product*. Under them, the tabs:
 
 - **To approve**: lessons from your work, lesson packs and recipes that came back from the community, and the lessons of a Fab product. One list, five per page, with *Approve all*. What you approve leaves the list.
 - **To share**: everything that can leave your computer (lessons, recipes, the UEFN MCP proof) in one list, with its state (collected, ready, shared, private) and a **Keep private** button. On the maintainer's computer ready items go out with the next release; the Community tab has a *View* switch (Maintainer / Contributor) to see what a user sees.
@@ -118,11 +118,11 @@ What the kit has learned, and what waits for you. At the top, four cards (what w
 
 In a Fab product the console also has a **Checklist** tab (see [A Fab product project](ch:fab-product-project)).
 
-The tabs carry small counters with real numbers, hidden at zero: **Skills** shows the lessons or pack updates waiting for your yes (plus a genre to confirm), **Docs** shows the tasks that wait for you (your playtest or your decision). The current tab is a filled pill with a soft gradient. More in [Skills and lessons](ch:skills-and-lessons).
+The tabs carry small counters with real numbers, hidden at zero: **Knowledge** shows the lessons or pack updates waiting for your yes (plus a genre to confirm), **Roadmap** shows the tasks that wait for you (your playtest or your decision). The current tab is a filled pill with a soft gradient. More in [Skills and lessons](ch:skills-and-lessons).
 
 **Why it is there.** The kit learns from your maps, and you decide what it keeps. This page is where you approve or reject a lesson, see how much of UEFN's toolset the kit really uses, and choose whether to share anything with the community.
 
-![The Knowledge page (demo data)](shot-skills.png)
+![The Knowledge page (demo data)](images/shot-skills.png)
 
 ## What's new
 
@@ -130,7 +130,13 @@ The last release in plain words, the skills that improved, the top contributors,
 
 **Why it is there.** After an update, to know what changed and whether it concerns you, and to see the community's part in it.
 
-![The What's new page (demo data)](shot-news.png)
+![The What's new page (demo data)](images/shot-news.png)
+
+## Models
+
+Free routing on or off, how Cod works (Free, Paid (plan), Mixed (plan then free), Safe), your provider keys with **Test keys**, the Keeper, the models used in the last 72 hours and the last errors. It needs the free router running: see [Free models and 24/7](ch:free-models).
+
+**Why it is there.** So you can choose what a session costs and see which free models really answer.
 
 ## Score
 
@@ -142,7 +148,7 @@ Nothing is typed by hand. The page reads ROADMAP, BUGS and the release-readiness
 
 **Why it is there.** To see at a glance what is missing in an advanced project, and to compare one release with the previous one.
 
-![The Score page (demo data)](shot-score.png)
+![The Score page (demo data)](images/shot-score.png)
 
 ## The header, on every page
 
@@ -151,8 +157,6 @@ Logo, title and version, the menu, then a row under the title: **Aura** (six sma
 ## Background music
 
 **♪ Music** in the header plays the audio files of `Claude/music` in your project one after the other, in a loop (mp3, m4a, mp4, ogg, wav; alphabetical order, so start names with `01 `, `02 `... to choose it). The slider next to it sets the volume. The switch, the volume, the track and the position are kept by your browser, so another console page continues the music; after a page change a browser may want one click: the button then says **Resume**. The kit ships one track, `Nocturnal Focus.mp3`, once: delete it or add your own, a kit update never touches that folder again. Instructions are also in `Claude/music/README.md`.
-
-## Update banner
 
 ## How the pages look and move (1.114)
 
@@ -174,13 +178,15 @@ Every page is built from the same pieces, so you learn one page and know them al
 
 The rules and the reasons are in [the console design](https://github.com/mimmo-the-root/UEFN-dream-bot-team/blob/main/docs/console/DESIGN.md) and what each page is for in [the console product notes](https://github.com/mimmo-the-root/UEFN-dream-bot-team/blob/main/docs/console/PRODUCT.md). If you add or change a page, run `python Claude/hooks/ui_lint.py`: it must print `ui_lint: ok`.
 
-When your computer holds a newer kit version than the project you are in, the console says so. Run `/kit-update`, open a new session, and reload the page.
+**Update banner.** When your computer holds a newer kit version than the project you are in, the console says so. Run `/kit-update`, open a new session, and reload the page.
 
 ## Page text in your language
 
 Page text that is marked for translation follows the console language of the Settings page. English pages are served as they are, and a text with no translation stays in English. How a text is marked is in `i18n/README.md` of the kit. The review screen is the first page whose whole text, including the texts its script shows, comes from the language files. The check `python tools/i18n_lint.py` lists the texts of the console pages that are still written in English without a marker; it only warns.
 
 ## The on/off switch of the automatic pipeline
+
+The switches are on the Roadmap page, next to the workflow arrows.
 
 One switch turns the automatic pipeline on and off. Its position shows what is really running: **on**, **off**, or **stopping** while the current cycle finishes (click it again to cancel the stop). Turning it off asks you to confirm.
 
@@ -205,6 +211,10 @@ Logs are rotated once a day, and at kit start when a day was missed. The lines o
 The Settings page also has the switch "Sub-agents" (on by default) and the number "Max sub-agents" (1 to 5): paid workers may start helpers on a package; free models never do.
 
 The pipeline also no longer ends by itself: an error in one cycle is reported and the next cycle runs, and after a kit update it starts its new version on its own.
+
+## Settings
+
+Settings, last in the menu, opens the kit settings by topic, with a search box, **reset** and **undo** for changes, and **Export debug bundle**. A risky setting asks you to confirm.
 
 ## The Problems page
 

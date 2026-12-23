@@ -27,21 +27,21 @@ Puoi fermarti dopo ogni passo. Ogni file è testo semplice in `Claude/docs/`, qu
 
 Poi chiede il minimo (idea, **quanti giocatori**, durata del round, tema, giorni rimasti), ti chiede di confermare il genere, assegna un punteggio a tre varianti (i 70 punti di giudizio più 30 di realizzabilità) e scrive il loop: **Action, Rule, Reward, End, Replay**. La specifica dice che cosa e perché, mai come. La lista di qualità, `spec_check.py`, è il suo test: una prima storia che è l'intero loop con una prova che puoi fare in gioco, criteri di successo misurabili, una tabella dei rischi, nessuna domanda aperta. Sotto 60 punti puoi comunque andare avanti: lo forzi, ed è scritto.
 
-![Idea tab](shot-docs-idea.png)
+![Idea tab](images/shot-docs-idea.png)
 
-![Spec tab](shot-docs-spec.png)
+![Spec tab](images/shot-docs-spec.png)
 
 ## Passo 3: `/game-plan`
 
 Solo con una specifica approvata (`python spec_check.py --gate`). Scrive la **costituzione** (principi con il loro motivo e la fonte, parole vietate, nomi e budget, e il blocco **Self-healing**: quali piccoli bug il kit può correggere da solo, con 3 tentativi per bug e 10 correzioni per sessione) e il **piano**: per ogni storia i device (una ricetta collaudata, una skill documentata, oppure "explore": provali prima), i file Verse, gli asset (presenti, da importare, da creare), i passaggi manuali che puoi fare solo tu, l'ordine di costruzione in due passaggi con un campione provato prima da solo, e il primo task che riduce ciascun rischio. Anche qui lo studio viene prima.
 
-![Plan tab](shot-docs-plan.png)
+![Plan tab](images/shot-docs-plan.png)
 
 ## Passi 4 e 5: `/task-list` e `/consistency`
 
 `/task-list` trasforma il piano in task, ciascuno con una prova che puoi fare in gioco, la storia che serve, ciò che aspetta e ciò che può andare in parallelo. I primi tre task coprono i rischi alti. `/consistency` si può eseguire in qualsiasi momento: non cambia mai un file, e elenca ciò che non torna (una storia senza task, un task senza prova, una parola che la costituzione vieta). Un conflitto con la costituzione è sempre CRITICAL.
 
-![Roadmap tab](shot-docs-road.png)
+![Roadmap tab](images/shot-docs-road.png)
 
 ## Passi 6 e 7: `/environment` e il playtest
 
@@ -68,7 +68,7 @@ La pagina conserva la sua intestazione e i tre anelli di avanzamento (Roadmap, B
 - **Documents** ha una scheda per file; i file nuovi hanno l'etichetta NEW, e un file che non esiste ancora dice "not created yet".
 - La pagina segue i file e si ridisegna entro circa cinque secondi.
 
-![Documents tab with the pilot demo card](shot-docs-docs.png)
+![Documents tab with the pilot demo card](images/shot-docs-docs.png)
 
 ## La demo pilota: Chicken Roundup
 

@@ -37,7 +37,7 @@ La spiegazione lunga di ogni animazione è raccolta sotto **Come leggere questa 
 
 **Perché c'è.** Per rispondere a una domanda senza leggere un log: il mio team sta lavorando, su cosa, e qualcosa è bloccato? L'anello mostra chi è occupato, la guida mostra a che punto è arrivato il task, e la luce rossa avvisa di un agente in funzione da un tempo sospettosamente lungo.
 
-![La pagina Console mentre un task è in corso (dati dimostrativi)](shot-console.png)
+![La pagina Console mentre un task è in corso (dati dimostrativi)](images/shot-console.png)
 - **Profondità della coda** (1.124.60): le schede Cod e OpenCode mostrano ciascuna quanti comandi aspettano, quanti girano, quanti sono pronti a partire e quanti sono finiti oggi. Quando i comandi aspettano e nulla gira, la scheda dice anche da quando, così una coda bloccata si vede a colpo d'occhio.
 - **Arretrato nella riga di riepilogo** (1.124.60): quando il riepilogo conta l'intero piano, i task già finiti che stanno nell'Arretrato sono contati come `+N in Backlog` invece di sparire dal totale.
 
@@ -49,7 +49,7 @@ Epic di solito mostra i numeri solo dopo che la mappa è pubblicata e ha avuto v
 
 **Perché c'è.** I numeri di Epic ti dicono se le persone arrivano, restano e tornano. La ritenzione del giorno 1 e del giorno 7 è quella da tenere d'occhio: mostra se i primi minuti funzionano e se la mappa vale un ritorno. L'analytics coach lavora sugli stessi numeri quando propone modifiche.
 
-![La pagina Statistiche (dati dimostrativi)](shot-stats.png)
+![La pagina Statistiche (dati dimostrativi)](images/shot-stats.png)
 
 ## Documenti
 
@@ -83,9 +83,9 @@ La pagina segue i file: quando un agente salva un documento, la pagina si ridise
 
 **Perché c'è.** Per vedere a che punto è il progetto senza aprire file, e controllare ciò che hanno scritto gli agenti. `planner-docs` è l'unico che modifica la roadmap e lo stato; tu leggi, e approvi ciò che chiede una decisione.
 
-![La pagina Documenti, scheda Roadmap (dati dimostrativi)](shot-docs-road.png)
+![La pagina Documenti, scheda Roadmap (dati dimostrativi)](images/shot-docs-road.png)
 
-![La pagina Documenti, scheda Idea](shot-docs-idea.png)
+![La pagina Documenti, scheda Idea](images/shot-docs-idea.png)
 
 ## Flusso
 
@@ -103,7 +103,7 @@ Alcuni passaggi (ingresso del task, lettura del contesto, abbinamento delle skil
 
 **Perché c'è.** Per vedere dove si trova un task, quanto costa e perché aspetta. Se i token si accumulano in una stazione, lì c'è il costo. Un reject a un gate spiega perché un task torna al coder. L'anello "ti ha chiesto" conta quante volte il team ha dovuto fermarsi e aspettare te, che è il numero da far scendere.
 
-![La pagina Flusso (dati dimostrativi)](shot-flow.png)
+![La pagina Flusso (dati dimostrativi)](images/shot-flow.png)
 
 ## Skills
 
@@ -123,7 +123,7 @@ Le schede hanno piccoli contatori con numeri reali, nascosti a zero: **Skills** 
 
 **Perché c'è.** Il kit impara dalle tue mappe, e decidi tu cosa tiene. Questa pagina è dove approvi o rifiuti una lezione, vedi quanto del set di strumenti di UEFN il kit usa davvero, e scegli se condividere qualcosa con la community.
 
-![La pagina Knowledge (dati dimostrativi)](shot-skills.png)
+![La pagina Knowledge (dati dimostrativi)](images/shot-skills.png)
 
 ## Novità
 
@@ -131,7 +131,11 @@ L'ultima release in parole semplici, le skill che sono migliorate, i principali 
 
 **Perché c'è.** Dopo un aggiornamento, per sapere cosa è cambiato e se ti riguarda, e per vedere la parte che ha avuto la community.
 
-![La pagina Novità (dati dimostrativi)](shot-news.png)
+![La pagina Novità (dati dimostrativi)](images/shot-news.png)
+
+## Modelli
+
+Il routing gratuito acceso o spento, come lavora Cod (Free, Paid (plan), Mixed (plan then free), Safe), le chiavi dei provider con **Test keys**, il Keeper, i modelli usati nelle ultime 72 ore e gli ultimi errori. Serve il router gratuito in esecuzione: vedi [Modelli gratuiti e 24/7](ch:free-models).
 
 ## Punteggio
 
@@ -143,7 +147,7 @@ Niente è scritto a mano. La pagina legge ROADMAP, BUGS e il verdetto di prontez
 
 **Perché c'è.** Per vedere a colpo d'occhio cosa manca in un progetto avanzato, e per confrontare una release con la precedente.
 
-![La pagina Punteggio (dati dimostrativi)](shot-score.png)
+![La pagina Punteggio (dati dimostrativi)](images/shot-score.png)
 
 ## L'intestazione, su ogni pagina
 
@@ -152,8 +156,6 @@ Logo, titolo e versione, il menu, poi una riga sotto il titolo: **Aura** (sei pi
 ## Musica di sottofondo
 
 **♪ Music** nell'intestazione riproduce i file audio di `Claude/music` nel tuo progetto uno dopo l'altro, in ciclo (mp3, m4a, mp4, ogg, wav; ordine alfabetico, quindi inizia i nomi con `01 `, `02 `... per scegliere l'ordine). Il cursore accanto imposta il volume. L'interruttore, il volume, la traccia e la posizione sono conservati dal browser, quindi un'altra pagina della console continua la musica; dopo un cambio pagina un browser può chiedere un clic: il pulsante dice allora **Riprendi**. Il kit include una sola traccia, `Nocturnal Focus.mp3`, una volta sola: eliminala o aggiungi la tua, un aggiornamento del kit non tocca più quella cartella. Le istruzioni sono anche in `Claude/music/README.md`.
-
-## Banner di aggiornamento
 
 ## Come si presentano e si muovono le pagine (1.114)
 
@@ -204,6 +206,10 @@ Nulla di tuo viene cancellato. I file spostati restano in `Claude/relay/archive/
 La pagina Impostazioni ha anche l'interruttore "Sotto-agenti" (acceso di default) e il numero "Max sotto-agenti" (da 1 a 5): i worker a pagamento possono avviare aiutanti su un pacchetto; i modelli gratuiti non lo fanno mai.
 
 La pipeline inoltre non si ferma più da sola: un errore in un ciclo viene segnalato e il ciclo successivo parte, e dopo un aggiornamento del kit riparte da sola con la nuova versione.
+
+## Impostazioni
+
+Settings, ultima voce del menu, apre le impostazioni del kit per argomento, con una casella di ricerca, **reset** e **undo** per le modifiche ed **Export debug bundle**. Un'impostazione rischiosa chiede conferma.
 
 ## La pagina Problemi
 

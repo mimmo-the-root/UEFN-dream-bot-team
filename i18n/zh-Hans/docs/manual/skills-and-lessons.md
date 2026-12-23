@@ -75,7 +75,7 @@ Epic 的 Verse UI Kit 是 Fab 上的一个免费下载项，包含现成的控�
 
 在[控制台](ch:the-console)的 **Skills** 页面上。每个控制台页面的“知识”标签都会在经验或包更新等待您同意，或类型确认等待您处理时显示一个计数器。
 
-![The Knowledge page (demo data)](shot-skills.png)
+![The Knowledge page (demo data)](images/shot-skills.png)
 
 ### 页面的组织方式
 

@@ -2,21 +2,22 @@
 
 The Dream Router is a small program on your PC that lets Cod work on free AI models: all the time, or only when your Claude plan is at its limit. It starts and stops with Cod by itself, and a guardian starts it again if it ever stops.
 
-## The three modes
+## The four modes
 
 Choose one on the console page **Models**. It applies to the next Cod session, however you start Cod.
 
 | Mode | What happens | Your Claude plan |
 |---|---|---|
-| **Plan, then free (PAID)** (default) | Cod works on your plan; when the block percentage threshold is reached, switches to free models for that session. Tier 3 tasks wait (parked) | Used first; the router passes Claude Code's own request and login to Claude untouched |
-| **Mixed (MIXED)** | Work on free models, paid plan used only for safety checks, else local verdict | Paid plan only for safety check |
-| **Free only (FREE)** | Only free models used | Never used |
+| **Mixed (plan then free)** (default) | Cod works on your plan; at the limit it switches to free models in the same session. Tier 3 tasks wait (parked) | Used first; the router passes Claude Code's own request and login to Claude untouched |
+| **Paid (plan)** | Your Claude plan only; no free models | Always used |
+| **Safe** | Work on free models; only the safety check uses your plan, else a local verdict | Only for the safety check |
+| **Free** | Only free models | Never used |
 
 **The chosen mode sticks (1.124.97).** The router keeps the last good mode in `last-mode.json` next to `routing.json`. If `routing.json` is missing, empty, half written or busy for a moment, or the router restarts, the mode you chose stays; only a brand new install starts in the default. Every change of the mode and every fallback is written, one line each, to `mode-changes.jsonl` in the router's folder (time, old, new, reason, who asked; never a key or a prompt).
 
 The router writes the chosen mode into the `env` of your Claude Code settings (`%USERPROFILE%\.claude\settings.json`): only the values it needs, a copy is kept as `settings.json.dream-router.bak`, and anything you set yourself is left alone.
 
-Plan, then free (PAID) sends your plan's login through a program on your PC. Claude's plan terms limit the use of its credentials outside Anthropic's apps: the choice is yours.
+Mixed (plan then free) sends your plan's login through a program on your PC. Claude's plan terms limit the use of its credentials outside Anthropic's apps: the choice is yours.
 
 ## What you need
 
@@ -30,12 +31,14 @@ Plan, then free (PAID) sends your plan's login through a program on your PC. Cla
 | OpenRouter | https://openrouter.ai/keys | `:free` models, 50 requests a day |
 | Kilo Gateway | no key needed | free models; prompts may be logged |
 | LLM7.io | https://dash.llm7.io (free token, needed since 2026) | |
-| DeepSeek (paid, cheap) | https://platform.deepseek.com/api_keys | not free: about 0.30 USD per million input tokens; last in the order, used only when every free provider fails |
+| DeepSeek (paid, cheap) | https://platform.deepseek.com/api_keys | not free: about 0.30 USD per million input tokens; not in the free chain, so the free modes never use it |
 | Groq | https://console.groq.com/keys | only small requests fit its free limit |
 | Ollama Cloud | https://ollama.com/settings/keys | last in the order: its free plan answered "add credits" for every model in our test |
 | Cohere | https://dashboard.cohere.com/api-keys | trial key: about 20 requests a minute and 1,000 a month; Command models only |
 | Cloudflare Workers AI | https://dash.cloudflare.com/profile/api-tokens | the token alone is enough (the account is found by itself); `ACCOUNT_ID:TOKEN` works too |
-| ZenMux (paid) | https://zenmux.ai | pay-as-you-go: per token, after the free ones, like DeepSeek |
+| api.airforce | https://api.airforce/ | only its `:free` models |
+| OrcaRouter | https://www.orcarouter.ai/ | only `orcarouter/free` |
+| ZenMux (paid) | https://zenmux.ai | pay-as-you-go per token; not in the free chain, like DeepSeek |
 
 2. Run `update-my-profile.cmd` once (and after every kit update), so the router is in your profile.
 
@@ -47,7 +50,7 @@ Open the console, page **Models**, paste each key in its box and press **Save** 
 
 ## The Models page
 
-- **Free models**: switches the router on or off. **How Cod works**: the three modes above.
+- **Free models**: switches the router on or off. **How Cod works**: the four modes above.
 - **Providers and keys**: which providers are ready, paused (and when they come back) or not working, the model each one uses, and the key boxes. **Kilo Gateway is always the first card** (the model counts of every card are over the models the provider lists now: working, not working and untested add up to the number listed; a model that left the list is not counted), with a cyan border and the label "No key needed - start here": it works without a key and its free models are found automatically; while no other provider has a key, the card also says "Add a provider key to unlock more models."
 - **Models used in the last 72 hours** (8 per page): each model appears as it works, with a bar of its tokens, the most used first. Your plan shows as `claude-plan`. If the list stays empty although Cod ran, the router's `usage-72h.json` may be damaged (after a power cut): from 1.124.85 the router keeps it aside as `usage-72h.json.bad-<time>` and starts a new one by itself (restart the router once to load this).
 - **Where the tokens go**: for every Claude Code request, how much is instructions, tools and conversation, and for the last request how many UEFN tools were sent and which ones tool search loaded.
@@ -77,13 +80,13 @@ What it will never do: call a paid provider or a model that is not free (`is_fre
 - **A pinned model is only the first choice.** A job pinned to one model (`--model dream:provider/model`) moves to the next free model when that one is paused or failing, and never to a paid one. To use the pinned model and nothing else, set `"pin_strict": true` in `routing.json`.
 - **A job stopped by busy models is retried.** The pipeline waits 2, 4, 8 ... up to 30 minutes and starts the same job again; those tries are not counted against it.
 - When a provider is at its limit, slow or refuses a request, the router moves to the next one by itself. A model that is not free for your account is set aside for 6 hours, even across restarts.
-- **Plan, then free (PAID)** sends your plan's login through a program on your PC. Claude's plan terms limit the use of its credentials outside Anthropic's apps: the choice is yours.
+- **Mixed (plan then free)** sends your plan's login through a program on your PC. Claude's plan terms limit the use of its credentials outside Anthropic's apps: the choice is yours.
 - Tool outputs going to a free model are shrunk the same way every time: colours and repeated lines out, very long outputs kept as their beginning and end with a note. Requests on your plan are passed through untouched, so Claude's prompt cache keeps working.
 - **Clear old tool results** (on by default): in a long conversation the router replaces tool results older than the last 5 with a one-line note (the tool name and how much was cut), and keeps only the last copy of a long text that appears twice. What you wrote is never touched, and the recent work stays whole. The Models page shows how much was saved.
 - The UEFN tools reach the free models: the router loads them the way Claude does, only when tool search asks for them, and shortens tool names longer than free providers accept (64 characters), then gives the real name back.
 - **Spread the load** (on by default): the providers that answered in the last 30 minutes take turns, so no single free quota runs out first. With it off, the provider that answered last is tried first. A provider that hangs or has used its daily quota is left alone for 10 minutes (remembered across restarts); a model that hangs twice in a row is set aside for 30 minutes.
 - Auto permission mode works on free models: its safety check is sent as an ordinary request through the router. That check re-sends the whole session for every action (about 45k tokens): with **Safety check on free models: Short** (the default) the router sends only your messages and the recent part of the session, a fraction of the tokens. Full sends everything, as Claude would.
-- **Accept edits on free models** (off by default): with Free only (FREE), Cod starts in accept-edits permission mode, so that safety check never runs at all, but Cod asks before every command that is not already allowed. Off, Cod stays in auto mode and the safety check is sent short. Your own permission mode comes back when you leave Free only (FREE).
+- **Accept edits on free models** (off by default): with the Free mode, Cod starts in accept-edits permission mode, so that safety check never runs at all, but Cod asks before every command that is not already allowed. Off, Cod stays in auto mode and the safety check is sent short. Your own permission mode comes back when you leave the Free mode.
 
 ## When your Claude plan is used
 
@@ -91,10 +94,10 @@ You never type how much of the plan you have used. The router records what the p
 
 | Mode | When the plan is used |
 |---|---|
-| Free only | Never |
+| Free | Never |
 | Safe | Only for the safety check |
-| Plan, then free | While the plan is not stopped and its reported usage is under the block percentage in the settings (95% unless changed) |
-| Plan only | Always; the plan's own refusal is the stop |
+| Mixed (plan then free) | While the plan is not stopped and its reported usage is under the block percentage in the settings (95% unless changed) |
+| Paid (plan) | Always; the plan's own refusal is the stop |
 
 The Models page shows the mode, the plan's state and usage, where they come from, how old they are and who served the last request. An old `weekly_used_pct` setting or a hand-written `budget.json` is ignored.
 
@@ -135,7 +138,7 @@ The router keeps a daily history of every free model it uses, and a weekly summa
 ### CLI summary
 
 ```bash
-python user-level-hooks/model_history.py summary [--weeks 4]
+python %USERPROFILE%\.claude\hooks\model_history.py summary [--weeks 4]
 ```
 Prints Markdown with:
 - Best models (answered / failed / average time)
@@ -155,4 +158,4 @@ A small link **"history"** next to the **learned** chip on the Models page opens
 | A provider is red | Read the reason next to it: a wrong key, a firewall, a model that is not free. Paste a new key or leave it |
 | LLM7 shows "no key" | LLM7 now needs a free token from dash.llm7.io: paste it, or leave LLM7 out |
 | Every provider paused | Free quotas are used up; they come back by themselves (the page says when) |
-| In Plan, then free, a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Plan only or Free only |
+| In Mixed (plan then free), a red line says your plan login does not reach the router | Your plan cannot pass through the router on this PC: choose Paid (plan) or Free |

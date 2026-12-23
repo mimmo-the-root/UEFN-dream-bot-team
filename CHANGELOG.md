@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.124.137 — Manual and README checked against the console
+
+- [fix] **The manual matches the current console.** The pages are named Roadmap and Knowledge, Models and Settings are described, the Flow page is described as it is today, and the four router modes use the names on the Models page. (T-854)
+- [fix] **Wrong counts, steps and commands corrected** in the manual and the README (35 agents, install steps, `/restore-point`). (T-854)
+- [fix] **Manual pictures also show when the pages are read on GitHub.** (T-854)
+- [other] **The console screenshots were not retaken** in this version; they still show the previous pages.
+
 ## v1.124.136 — the Flow page always shows what the pipeline is doing
 
 - [feature] **Flow page shows who is working and why it waits.** Each running package shows actor, task, sub-agent, model and its state; sub-agents appear when they start. (T-853)
@@ -12,7 +19,7 @@
 
 ## v1.124.134 — Japanese translation of the console, the manual and the kit texts
 
-- [feature] **Japanese (ja) is available.** The console catalogs, the README, the quick start and all 24 manual chapters are translated into Japanese (`i18n/ja/`, machine translated, corrections welcome), and ja is added to the console language list. (T-770)
+- [feature] **Japanese (ja) is available.** The console catalogs, the README, the quick start and all 25 manual chapters are translated into Japanese (`i18n/ja/`, machine translated, corrections welcome), and ja is added to the console language list. (T-770)
 
 ## v1.124.133 — Test runs clean up after themselves
 

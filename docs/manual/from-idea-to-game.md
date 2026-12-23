@@ -24,21 +24,21 @@ You can stop after any step. Each file is plain text in `Claude/docs/`, so you c
 
 Then it asks the minimum (idea, **how many players**, round length, theme, days left), asks you to confirm the genre, scores three variants (the 70 judging points plus 30 buildable) and writes the loop: **Action, Rule, Reward, End, Replay**. The spec says what and why, never how. The quality list, `spec_check.py`, is its test: a first story that is the whole loop with a test you can do in play, measurable success criteria, a risk table, no open question. Below 60 points you may still go on: you force it, and it is written down.
 
-![Idea tab](shot-docs-idea.png)
+![Idea tab](images/shot-docs-idea.png)
 
-![Spec tab](shot-docs-spec.png)
+![Spec tab](images/shot-docs-spec.png)
 
 ## Step 3: `/game-plan`
 
 Only with an approved spec (`python spec_check.py --gate`). It writes the **constitution** (principles with their reason and source, forbidden words, names and budget, and the **Self-healing** block: which small bugs the kit may fix by itself, with 3 attempts per bug and 10 fixes per session) and the **plan**: per story the devices (a proven recipe, a documented skill, or "explore": try it first), the Verse files, the assets (present, import, create), the manual steps only you can do, the build order in two passes with one sample tried alone first, and the first task that reduces each risk. The study comes first here too.
 
-![Plan tab](shot-docs-plan.png)
+![Plan tab](images/shot-docs-plan.png)
 
 ## Step 4 and 5: `/task-list` and `/consistency`
 
 `/task-list` turns the plan into tasks, each with a test you can do in play, the story it serves, what it waits for and what can run in parallel. The first three tasks cover the high risks. `/consistency` can be run at any time: it never changes a file, it lists what does not fit (a story without a task, a task without a test, a word the constitution forbids). A conflict with the constitution is always CRITICAL.
 
-![Roadmap tab](shot-docs-road.png)
+![Roadmap tab](images/shot-docs-road.png)
 
 ## Step 6 and 7: `/environment` and the playtest
 
@@ -65,7 +65,7 @@ The page keeps its header and the three progress rings (Roadmap, Bug fixing, Rel
 - **Documents** has one card per file; the new files carry a NEW badge, and a file that does not exist yet says "not created yet".
 - The page follows the files and redraws within about five seconds.
 
-![Documents tab with the pilot demo card](shot-docs-docs.png)
+![Documents tab with the pilot demo card](images/shot-docs-docs.png)
 
 ## The pilot demo: Chicken Roundup
 
@@ -76,7 +76,7 @@ There are two ways to run it and the work is exactly the same: **`/demo`** asks 
 **Do not run it in your real map.** The demo needs a test project:
 
 1. In UEFN make a **new empty project** just for tests (Fortnite > Create).
-2. Open Claude Code in its `Content` folder and install the kit (`/kit-update`).
+2. Open Claude Code in its `Content` folder and answer **map** when the kit asks to install.
 3. On the Docs page, **Documents** tab, press **Copy /demo** or **Copy /demo --auto** and paste it in the chat. That is all.
 
 

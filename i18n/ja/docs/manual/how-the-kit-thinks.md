@@ -5,7 +5,7 @@
 
 **質問を良くしようとしないでください。質問の周りの場所を良くしてください。**
 
-![Tell it your dream](01-tell-it-your-dream.png)
+![Tell it your dream](images/01-tell-it-your-dream.png)
 
 *Hacking*（ハッキング）は、その最初の、そして最もよい意味では、システムを何度も良くしていき、静かに完璧になるまで磨くことです。小さくて賢い変更を見つけ、問題のまるごとひとつの系統を消してしまいます。Dream Bot Team はそれであり、ひとつの問いを目指しています:
 
@@ -34,7 +34,7 @@
 
 チェックは、Loop の段階で最も強い考え方です。すべての証拠を、偽造するのがどれだけ難しいかで順位付けしてください。通ったビルドと、エディターから読み戻した値は強い証拠です。「自信があります」は最も弱いものです。そして、作業の前にすでに通っているチェックは何も証明しません。一度は失敗するのを見なければなりません。「緑」が何を意味するのか言えないなら、それを書き出すこと**が**仕様です。
 
-![Four steps to magic](06-four-steps-to-magic.png)
+![Four steps to magic](images/06-four-steps-to-magic.png)
 
 ### Dream Bot Team の現在地、正直に
 
@@ -56,7 +56,7 @@
 - **短い段階（Agile）。** 短いラウンドで作業するので、使えるものが常に存在し、各ラウンドは前より少しよくなります。
 - **成長させる（Growth hacking）。** うまくいったら、人々がどう見つけ、試し、戻ってきて、支持し、友人に話すかを見ます（「海賊指標」、AARRR）。そして、それらの数字を一度に1つずつ改善します。
 
-![The loop we borrowed](11-the-loop-we-borrowed.png)
+![The loop we borrowed](images/11-the-loop-we-borrowed.png)
 
 それがループです。直線ではありません。何かを学ぶたびに、もう一度回ります。
 
@@ -68,7 +68,7 @@
 
 ## 3. アイデアから MVP、その先まで、キットが与えるもの
 
-![What the kit gives you](12-from-idea-to-mvp-and-beyond.png)
+![What the kit gives you](images/12-from-idea-to-mvp-and-beyond.png)
 
 | Stage | What the kit does | What you do |
 |---|---|---|
@@ -97,7 +97,7 @@
 
 一文で言えば: **あなたが「完了」の意味を言い、チームが作り、エディターが証明し、あなたが「はい」と言い、キットが覚えています。**
 
-![Meet your dream team](02-meet-your-dream-team.png)
+![Meet your dream team](images/02-meet-your-dream-team.png)
 
 ---
 
@@ -109,7 +109,7 @@
 
 助手は「終わりました」と言っても、間違っているかもしれません。だから、エディター自身がそれを示すまで、何も完了とは数えられません。コードがビルドされ、値が読み戻され、チェックが問題を何も見つけなかったこと。チームは提案し、エディターが決めます。
 
-![Done is not proof](08-done-is-not-proof.png)
+![Done is not proof](images/08-done-is-not-proof.png)
 
 ### 作る人は、確かめない
 
@@ -127,31 +127,31 @@
 
 あなたは、システムの中で最も遅く、最も価値のある部分です。そのため、間違いが取り消せない場所にだけ、あなたを置きます。
 
-![You stay in charge](09-you-stay-in-charge.png)
+![You stay in charge](images/09-you-stay-in-charge.png)
 
 ### すべてはファイル
 
 計画、メモ、チェックリスト、決定は、普通のテキストファイルです。どれも開いて読めます。隠れた記憶はなく、大事なものが、チャットの中だけにあることもありません。チームが知っていることは、あなたが読めます。あなたが印を付けたものは、チームが読みます。
 
-![Everything is a file](07-everything-is-a-file.png)
+![Everything is a file](images/07-everything-is-a-file.png)
 
 ### 2つの場所の間のメールボックス
 
 プランナーは遠くに座ることができます。作業者はエディターのすぐ隣に座ります。両者の間にはフォルダーがあり、メールボックスのようなものです。一方が手紙を入れ、もう一方が答えます。ネットワーク、ノートパソコン、電話にまたがって動く、最も単純な方法です。
 
-![A mailbox between two worlds](10-a-mailbox-between-two-worlds.png)
+![A mailbox between two worlds](images/10-a-mailbox-between-two-worlds.png)
 
 ### 同じ間違いは二度と起こさない
 
 何かがうまくいかないとき、キットは教訓を提案します。あなたがそれを承認します。デフォルトでは非公開のままです。修正された答えは1回の実行を助けます。修正されたシステムは、すべての実行を助けます。
 
-![It grows with you](05-it-grows-with-you.png)
+![It grows with you](images/05-it-grows-with-you.png)
 
 ### セカンドブレイン: キットが知っていることを置く場所
 
 新しいチャットは、いつも白紙から始まります。キットの答えは **second brain**（セカンドブレイン）です。どのプロジェクトの外にもある、普通のテキストファイルのひとつのフォルダーで、助手が読み、また書きます。次のセッションと次のマップは、前回が止まったところから始まります。
 
-![The second brain](13-the-second-brain.png)
+![The second brain](images/13-the-second-brain.png)
 
 そこには、うまくいったもの（拾うもの、ラウンドのタイマー、Verse のスコアパネル）、うまくいかなかったもの（反証の証拠として残す）、すべてのマップの教訓、そして**キット自身の知識**が入っています。そのため、Cod が読むセカンドブレインは、キットの動き方をすでに知っています。フックが、セッションの開始時に、短いキャッシュ `wiki/hot.md` を助手の前に置きます。助手は決まった順序（hot、index、topic、page）で読み、普通のコーディングの質問では決して読みません。そして、トークンを使わない普通のスクリプトが、すべてのページを確認します: 壊れたリンク、取り込まれた後に編集された出典、そして引用されたすべての主張は、その出典に一語一句存在しなければなりません。それらのチェックが証明するのは、ページが出典をコピーしていることであって、出典が正しいことではありません。そのため、意見の不一致は、なめらかにごまかすのではなく、書き留められます。あなたがフォルダーを指定するまでオフで、キットはそれなしでも動きます。有効にするための5つの手順と、無料のチェックを含む全体の話は、[The second brain](ch:the-second-brain) にあります。
 
@@ -159,7 +159,7 @@
 
 動かない画面は、システムが働いているのか、止まっているのかを教えてくれません。だから、画面は*脈打ちます*。各助手は作業中に光り、矢印は呼吸し、終わった段階は自分で緑になります。生きて動くものは信頼できます。脈は軽くてやさしいものです。動きを少なくしたい人のためには、動くものはすべて止まり、光だけが残ります。ヘッダーのスイッチで、動きを戻せます。
 
-![A system that breathes](03-a-system-that-breathes.png)
+![A system that breathes](images/03-a-system-that-breathes.png)
 
 ---
 

@@ -138,7 +138,7 @@ Models 页面会显示模式、套餐的状态和用量、它们来自何处、�
 ### 命令行摘要
 
 ```bash
-python user-level-hooks/model_history.py summary [--weeks 4]
+python %USERPROFILE%\.claude\hooks\model_history.py summary [--weeks 4]
 ```
 输出 Markdown，其中包括：
 - 最佳模型（回答数 / 失败数 / 平均时间）

@@ -37,7 +37,7 @@ La explicación larga de cada animación está plegada bajo **Cómo leer esta p�
 
 **Por qué está ahí.** Para responder a una pregunta sin leer un registro: ¿está trabajando mi equipo, en qué, y hay algo atascado? El anillo muestra quién está ocupado, el riel muestra hasta dónde ha llegado la tarea, y la luz roja avisa de un agente que lleva funcionando un tiempo sospechosamente largo.
 
-![La página Consola mientras una tarea se ejecuta (datos de demostración)](shot-console.png)
+![La página Consola mientras una tarea se ejecuta (datos de demostración)](images/shot-console.png)
 - **Profundidad de la cola** (1.124.60): las tarjetas de Cod y de OpenCode muestran cada una cuántos comandos esperan, cuántos se ejecutan, cuántos están listos para empezar y cuántos terminaron hoy. Cuando hay comandos esperando y nada se ejecuta, la tarjeta también dice desde cuándo, así que una cola atascada se ve de un vistazo.
 - **Pendientes en la línea de resumen** (1.124.60): cuando el resumen cuenta todo el plan, las tareas ya terminadas que están en el Backlog se cuentan como `+N in Backlog` en lugar de perderse del total.
 
@@ -49,7 +49,7 @@ Epic suele mostrar los números solo después de que el mapa se publica y tiene 
 
 **Por qué está ahí.** Los números de Epic te dicen si la gente llega, se queda y vuelve. La retención del día 1 y del día 7 son las que hay que vigilar: muestran si funcionan los primeros minutos y si el mapa merece volver. El analista de analítica trabaja con los mismos números cuando propone cambios.
 
-![La página Estadísticas (datos de demostración)](shot-stats.png)
+![La página Estadísticas (datos de demostración)](images/shot-stats.png)
 
 ## Docs
 
@@ -83,9 +83,9 @@ La página sigue a los archivos: cuando un agente guarda un documento, la págin
 
 **Por qué está ahí.** Para ver en qué punto está el proyecto sin abrir archivos, y comprobar lo que escribieron los agentes. `planner-docs` es el único que edita la hoja de ruta y el estado; tú lees, y apruebas lo que pide tu decisión.
 
-![La página Docs, pestaña Hoja de ruta (datos de demostración)](shot-docs-road.png)
+![La página Docs, pestaña Hoja de ruta (datos de demostración)](images/shot-docs-road.png)
 
-![La página Docs, pestaña Idea](shot-docs-idea.png)
+![La página Docs, pestaña Idea](images/shot-docs-idea.png)
 
 ## Flujo
 
@@ -103,7 +103,7 @@ Algunos pasos (admisión de tareas, lectura de contexto, coincidencia de skills,
 
 **Por qué está ahí.** Para ver dónde está una tarea, cuánto cuesta y por qué espera. Si los tokens se acumulan en una estación, ahí está el coste. Un rechazo en un control explica por qué una tarea vuelve al coder. El anillo "te preguntó" cuenta cuántas veces el equipo tuvo que parar y esperarte, que es el número que hay que bajar.
 
-![La página Flujo (datos de demostración)](shot-flow.png)
+![La página Flujo (datos de demostración)](images/shot-flow.png)
 
 ## Skills
 
@@ -123,7 +123,7 @@ Las pestañas llevan pequeños contadores con números reales, ocultos en cero: 
 
 **Por qué está ahí.** El kit aprende de tus mapas, y tú decides qué conserva. Esta página es donde apruebas o rechazas una lección, ves cuánto del toolset de UEFN usa realmente el kit, y eliges si compartes algo con la comunidad.
 
-![La página Conocimiento (datos de demostración)](shot-skills.png)
+![La página Conocimiento (datos de demostración)](images/shot-skills.png)
 
 ## Novedades
 
@@ -131,7 +131,11 @@ La última versión en palabras sencillas, las skills que mejoraron, los mayores
 
 **Por qué está ahí.** Después de una actualización, para saber qué cambió y si te afecta, y para ver la parte que aporta la comunidad.
 
-![La página Novedades (datos de demostración)](shot-news.png)
+![La página Novedades (datos de demostración)](images/shot-news.png)
+
+## Modelos
+
+El enrutamiento gratuito activado o desactivado, cómo trabaja Cod (Free, Paid (plan), Mixed (plan then free), Safe), las claves de tus proveedores con **Test keys**, el Keeper, los modelos usados en las últimas 72 horas y los últimos errores. Necesita el router gratuito en ejecución: ver [Modelos gratuitos y 24/7](ch:free-models).
 
 ## Puntuación
 
@@ -143,7 +147,7 @@ Nada se escribe a mano. La página lee ROADMAP, BUGS y el veredicto de preparaci
 
 **Por qué está ahí.** Para ver de un vistazo qué falta en un proyecto avanzado, y para comparar una versión con la anterior.
 
-![La página Puntuación (datos de demostración)](shot-score.png)
+![La página Puntuación (datos de demostración)](images/shot-score.png)
 
 ## El encabezado, en cada página
 
@@ -152,8 +156,6 @@ Logotipo, título y versión, el menú, y luego una fila bajo el título: **Aura
 ## Música de fondo
 
 **♪ Música** en el encabezado reproduce los archivos de audio de `Claude/music` de tu proyecto uno tras otro, en bucle (mp3, m4a, mp4, ogg, wav; orden alfabético, así que empieza los nombres con `01 `, `02 `... para elegir el orden). El deslizador junto a él fija el volumen. El interruptor, el volumen, la pista y la posición los guarda tu navegador, así que otra página de la consola sigue la música; tras cambiar de página, un navegador puede pedir un clic: el botón dice entonces **Reanudar**. El kit trae una pista, `Nocturnal Focus.mp3`, una sola vez: bórrala o añade la tuya, una actualización del kit nunca vuelve a tocar esa carpeta. Las instrucciones están también en `Claude/music/README.md`.
-
-## Banner de actualización
 
 ## Cómo se ven y se mueven las páginas (1.114)
 
@@ -206,6 +208,10 @@ Los registros se rotan una vez al día, y al arrancar el kit cuando se perdió u
 La página Ajustes también tiene el interruptor "Subagentes" (activado por defecto) y el número "Máx. subagentes" (de 1 a 5): los trabajadores de pago pueden iniciar ayudantes en un paquete; los modelos gratuitos nunca lo hacen.
 
 El proceso tampoco termina ya por sí solo: un error en un ciclo se informa y el ciclo siguiente se ejecuta, y tras una actualización del kit arranca su nueva versión por sí solo.
+
+## Ajustes
+
+Settings, el último del menú, abre los ajustes del kit por tema, con un cuadro de búsqueda, **reset** y **undo** para los cambios y **Export debug bundle**. Un ajuste riesgoso pide confirmación.
 
 ## La página Problemas
 

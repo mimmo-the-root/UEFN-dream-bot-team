@@ -5,7 +5,7 @@
 
 Una carpeta de archivos de texto plano que todos los proyectos leen y que los ayudantes mantienen al día. La siguiente sesión empieza donde terminó la anterior.
 
-![El segundo cerebro](13-the-second-brain.png)
+![El segundo cerebro](images/13-the-second-brain.png)
 
 Cada chat nuevo empieza en blanco. Los planes, las decisiones y lo que funcionó la semana pasada se pierden, salvo que estén en un lugar que los ayudantes puedan leer. El segundo cerebro es ese lugar. Está **fuera de cualquier proyecto**, así que lo que enseña un mapa, el siguiente mapa lo parte de ahí. Está desactivado hasta que le das una carpeta, y el kit funciona sin él. Con él, cada mapa empieza desde lo que el kit ya sabe.
 

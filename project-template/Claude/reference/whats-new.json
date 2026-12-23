@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.137": {
+   "title": "Manual and README checked against the console",
+   "features": 0,
+   "fixes": 3,
+   "other": 1,
+   "headlines": [
+    "The manual matches the current console",
+    "Wrong counts, steps and commands corrected",
+    "Manual pictures also show when the pages are read on GitHub",
+    "The console screenshots were not retaken"
+   ]
+  },
   "1.124.136": {
    "title": "the Flow page always shows what the pipeline is doing",
    "features": 1,

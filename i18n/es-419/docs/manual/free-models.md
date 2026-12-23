@@ -138,7 +138,7 @@ El router guarda un historial diario de cada modelo gratuito que usa, y una pág
 ### Resumen por línea de comandos
 
 ```bash
-python user-level-hooks/model_history.py summary [--weeks 4]
+python %USERPROFILE%\.claude\hooks\model_history.py summary [--weeks 4]
 ```
 Imprime Markdown con:
 - Mejores modelos (respondieron / fallaron / tiempo medio)

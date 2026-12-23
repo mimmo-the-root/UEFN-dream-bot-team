@@ -5,7 +5,7 @@
 
 Una cartella di file di testo semplice che ogni progetto legge e che gli aiutanti tengono aggiornata. La sessione successiva parte da dove si era fermata la precedente.
 
-![The second brain](13-the-second-brain.png)
+![The second brain](images/13-the-second-brain.png)
 
 Ogni nuova chat parte vuota. Piani, decisioni e ciò che ha funzionato la settimana scorsa sono spariti, a meno che non stiano in un posto che gli aiutanti possono leggere. Il second brain è quel posto. Sta **fuori da ogni progetto**, quindi ciò che insegna una mappa è il punto di partenza della mappa successiva. È disattivato finché non gli dai una cartella, e il kit funziona anche senza. Con esso, ogni mappa parte da ciò che il kit sa già.
 
