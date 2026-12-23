@@ -1,6 +1,24 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.133": {
+   "title": "Test runs clean up after themselves",
+   "features": 0,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "A passing test leaves nothing behind"
+   ]
+  },
+  "1.124.132": {
+   "title": "Spanish (Latin America) for the console and the manual",
+   "features": 1,
+   "fixes": 0,
+   "other": 0,
+   "headlines": [
+    "The console can show Spanish (Latin America)"
+   ]
+  },
   "1.124.131": {
    "title": "Daily log rotation",
    "features": 1,

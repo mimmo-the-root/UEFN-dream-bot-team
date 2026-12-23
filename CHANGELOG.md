@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.133 — Test runs clean up after themselves
+
+- [fix] **A passing test leaves nothing behind.** `python tests/run_all.py` gives every step its own temp folder and removes it when the step passes; a green run keeps only the one-line summary. A failed step keeps its temp files, and the run log says where. Before this, one run left about 700 entries in the temp folder. (T-845)
+
 ## v1.124.132 — Spanish (Latin America) for the console and the manual
 
 - [feature] **The console can show Spanish (Latin America).** Settings > Console language now offers `es-419`: the console texts, the messages and the first manual pages (quick start through MCP reference) are in `i18n/es-419/`. Pages with no Spanish catalog stay in English, and the review of the machine translation is listed in `i18n/es-419/NEEDS-REVIEW.md`. (T-766)

@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.131
-updated: kit-1.124.131
+created: kit-1.124.133
+updated: kit-1.124.133
 sources: [docs/manual/troubleshooting.md]
 type: kit
 status: current
@@ -29,7 +29,7 @@ The copy in `~/.claude/` updates itself too: at most once every 6 hours the sess
 
 ## Checking the kit itself
 
-The official check is `python tests/run_all.py`, run from the kit repository root. It runs every test file in its own process, then the privacy, skill and token checks, and ends with a line such as `247/247 steps passed`. Use that number to say whether a change is safe.
+The official check is `python tests/run_all.py`, run from the kit repository root. It runs every test file in its own process, then the privacy, skill and token checks, and ends with a line such as `247/247 steps passed`. Use that number to say whether a change is safe. A step that passes leaves no temp files and a green run keeps only its summary; after a failure the log in `_private/test-runs/` says which temp folder was kept.
 
 Do not use plain `pytest tests` as the whole-kit check. Several older standalone test files call `sys.exit()` while they are being imported, so pytest stops during collection with `INTERNALERROR`. Naming one test file with pytest is still fine while you work on that file; the release check is always `python tests/run_all.py`.
 
@@ -142,4 +142,4 @@ Open an issue on the [GitHub repo](https://github.com/mimmo-the-root/UEFN-dream-
 - [[community|Community]]
 
 ## Sources
-- The kit manual, chapter "Troubleshooting" (docs/manual/troubleshooting.md), kit v1.124.131. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Troubleshooting" (docs/manual/troubleshooting.md), kit v1.124.133. Rebuilt on every kit release: do not edit this page, edit the manual.

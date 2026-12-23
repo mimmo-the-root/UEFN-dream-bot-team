@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Run every tests/test_*.py, then the repo checks. Prints one line per step; details only on failure.
-Each run also writes a log that says which step failed and why: _private/test-runs/ (git-ignored),
-summary in last-failures.txt. UEFN_TEST_LOG_DIR moves the folder."""
-import glob, os, platform, re, signal, socket, subprocess, sys, tempfile, time
+A failed run keeps a log that says which step failed and why: _private/test-runs/ (git-ignored),
+summary in last-failures.txt. UEFN_TEST_LOG_DIR moves the folder.
+Each step gets its own temp folder: removed when the step passes, kept when it fails (T-845)."""
+import glob, os, platform, re, shutil, signal, socket, stat, subprocess, sys, tempfile, time
 
 TIMEOUT_KEY = "UEFN_TEST_TIMEOUT"
 DEFAULT_TIMEOUT = 180
@@ -12,10 +13,11 @@ steps += [("privacy_scan", [sys.executable, os.path.join(root, "tools", "privacy
           ("validate_skills", [sys.executable, os.path.join(root, "tools", "validate_skills.py")]),
           ("token_budget", [sys.executable, os.path.join(root, "tools", "token_budget.py")])]
 bad = 0
-_calls = os.path.join(tempfile.mkdtemp(), "router-calls.jsonl")  # tests never write a live router log (T-220)
+RUN_TMP = tempfile.mkdtemp(prefix="suite-")   # everything the steps write in "temp" lands here
+_calls = os.path.join(RUN_TMP, "router-calls.jsonl")  # tests never write a live router log (T-220)
 timeout = int(os.environ.get(TIMEOUT_KEY, str(DEFAULT_TIMEOUT)))
 env = dict(os.environ, UEFN_KIT_NO_CONSOLE="1", DREAM_ROUTER_CALLS=_calls,
-           DREAM_HEALTH_PATH=os.path.join(tempfile.mkdtemp(prefix="suite-health-"), "model-health.json"))   # the suite never writes the real per-machine health store
+           DREAM_HEALTH_PATH=os.path.join(RUN_TMP, "model-health.json"))   # the suite never writes the real per-machine health store
 
 
 def kill_tree(proc):
@@ -34,6 +36,17 @@ def kill_tree(proc):
             proc.kill()
         except OSError:
             pass
+
+
+def remove_tree(path):
+    """Delete a temp folder, read-only files (git objects) included; a file still held open stays behind."""
+    def retry(fn, p, _):
+        try:
+            os.chmod(p, stat.S_IWRITE | stat.S_IREAD | stat.S_IEXEC)
+            fn(p)
+        except OSError:
+            pass
+    shutil.rmtree(path, onerror=retry)
 
 
 def safe_print(text):
@@ -103,8 +116,11 @@ log_write("run-%s.log" % STAMP, "run %s | %s | python %s | console 8765 %s | rou
           % (STAMP, platform.platform(), platform.python_version(),
              "listening" if listening(8765) else "off", "listening" if listening(8787) else "off"), "w")
 
-for name, cmd in steps:
+for number, (name, cmd) in enumerate(steps):
     print("RUN  " + name, flush=True)
+    step_tmp = os.path.join(RUN_TMP, str(number))   # short name: Windows path length
+    os.makedirs(step_tmp, exist_ok=True)
+    env.update(TEMP=step_tmp, TMP=step_tmp, TMPDIR=step_tmp)
     try:
         proc = subprocess.Popen(cmd, cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 text=True, encoding="utf-8", errors="replace", env=env,
@@ -132,7 +148,9 @@ for name, cmd in steps:
         out, err, rc = "", "step could not start: %s" % e, -1
     ok = rc == 0
     print(("ok    " if ok else "FAIL  ") + name)
-    if not ok:
+    if ok:
+        remove_tree(step_tmp)
+    else:
         bad += 1
         record(name, rc, out, err)
         safe_print(read_tail(out, err))
@@ -141,7 +159,14 @@ for name, cmd in steps:
             safe_print("STDERR: " + " / ".join(lines[:15]))
 summary = "%d/%d steps passed" % (len(steps) - bad, len(steps))
 report = "run %s: %s\n" % (STAMP, summary) + "".join("%s: %s\n" % f for f in failures)
-log_write("run-%s.log" % STAMP, "\n" + report)
+if failures:
+    log_write("run-%s.log" % STAMP, "\ntemp files kept: %s\n\n%s" % (RUN_TMP, report))
+else:
+    remove_tree(RUN_TMP)
+    try:
+        os.remove(os.path.join(LOG_DIR, "run-%s.log" % STAMP))   # a green run keeps only the summary
+    except OSError:
+        pass
 log_write("last-failures.txt", report, "w")
 for old in sorted(glob.glob(os.path.join(LOG_DIR, "run-*.log")))[:-LOG_KEEP]:
     try:

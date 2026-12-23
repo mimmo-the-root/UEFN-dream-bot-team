@@ -5,6 +5,7 @@ import http.server
 import importlib.util
 import json
 import os
+import shutil
 import socketserver
 import sys
 import tempfile
@@ -121,4 +122,6 @@ httpd.shutdown()
 if fails:
     print("FAIL: " + ", ".join(fails))
     sys.exit(1)
+shutil.rmtree(_home, ignore_errors=True)   # T-845: kept only when a check fails
+shutil.rmtree(tmp, ignore_errors=True)
 print("model health page tests OK")
