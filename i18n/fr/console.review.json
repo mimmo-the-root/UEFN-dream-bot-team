@@ -1,0 +1,26 @@
+{
+  "_i18n": {
+    "lang": "fr",
+    "source": "project-template/Claude/hooks/console-review.html",
+    "reviewed": "no",
+    "version": "1.124.132"
+  },
+  "console.review.title": "DREAM BOT TEAM AGENT CONSOLE FOR UEFN - Revue",
+  "console.review.nav.console": "Console",
+  "console.review.nav.docs": "Docs",
+  "console.review.nav.news": "Nouveautés",
+  "console.review.heading": "REVUE",
+  "console.review.note": "Paquets terminés, regroupés par type. Un seul geste approuve ou rejette (un rejet demande un motif). Vous n'approuvez que la fusion et la publication.",
+  "console.review.loading": "Chargement...",
+  "console.review.hero.reviewed": "Revus",
+  "console.review.hero.seconds": "secondes par revue",
+  "console.review.hero.reject_reason": "Rejets avec motif",
+  "console.review.load_error": "Impossible de lire la file de revue.",
+  "console.review.reviewed_as": "Revu : ",
+  "console.review.approve": "Approuver",
+  "console.review.reason_select": "motif...",
+  "console.review.edit_placeholder": "votre modification (facultatif)",
+  "console.review.reject": "Rejeter",
+  "console.review.pick_reason": "Choisissez d'abord un motif.",
+  "console.review.empty": "Aucun paquet terminé à revoir."
+}
