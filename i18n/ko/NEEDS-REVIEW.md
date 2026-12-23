@@ -12,8 +12,6 @@ Machine translation by Claude Haiku (paid plan), checked by script: same keys, p
 
 ## Sentences about keys, privacy, deleting or paying
 
-Lines could not be paired in `README.md`, `docs/manual/daily-work.md`, `docs/manual/epic-ai-megajam.md`, `docs/manual/mcp-engine.md`, `docs/manual/mcp-tool-reference.md`, `docs/manual/skill-catalog.md`, `docs/manual/skills-and-lessons.md`, `docs/manual/the-console.md`, `docs/manual/troubleshooting.md`: the English sentences are listed, read the Korean file next to them.
-
 ### `console.json`
 
 - console.settings.routing.mode.help: 실행할 모델: 자동, 계획, 무료, 안전 또는 유료.
@@ -25,13 +23,13 @@ Lines could not be paired in `README.md`, `docs/manual/daily-work.md`, `docs/man
 
 ### `README.md`
 
-- (English) **Dream Bot Team** is a free, open-source Claude Code kit that builds, tests and improves **UEFN** (Unreal Editor for Fortnite) maps with a team of AI agents. You describe the game; the team plans it, builds it through the **UEFN MCP**, writes the **Verse** code, checks its own work with two independent reviewers, and stops to ask you whenever a step is yours. Nothing is deleted behind your back and nothing is published until you say so.
-- (English) - **A free-model keeper, on by default.** A small background helper checks free models only (one round every 10 minutes, at most 100 calls a day, never a paid model, in every router mode). To turn it off, use the Keeper switch on the Models page of the console or create the file `Claude/KEEPER-STOP`; it costs nothing.
-- (English) - **It learns from your maps** and keeps your data on your computer. Sharing lessons is optional and private by default.
-- (English) - You already write Verse comfortably and one assistant is enough. The kit pays off when you juggle many maps or want an audit trail.
-- (English) | Delivery | `/delivery` | `DELIVERY-GATE.md` | tick each box yourself, make the private release |
-- (English) - **v1.124.60**: three cost modes (paid/mixed/free), progress probe keeps started packages, model keeper uncapped, hot cache per-worker, guardian/watchdog repaired, single model decision route.
-- (English) - **v1.117, UEFN 43.00.** New tool names, autodiscovery of new, renamed and removed tools, Epic's skills, `uefn-version-upgrade` for every release, quests, profiling and PCG skills, the loop bar of each release on the Docs page, and the console sees the worker's scripts.
+- **Dream Bot Team**은 AI 에이전트 팀과 함께 **UEFN**(Unreal Editor for Fortnite) 맵을 만들고, 테스트하고, 개선하는 무료 오픈소스 Claude Code 키트입니다. 게임을 설명해 주시면 팀이 계획을 세우고, **UEFN MCP**를 통해 게임을 만들고, **Verse** 코드를 작성하며, 두 명의 독립된 검토자와 함께 자체 작업을 점검합니다. 단계가 사용자의 몫일 때는 언제든 멈추고 확인을 요청합니다. 사용자 몰래 아무것도 삭제되지 않으며, 사용자가 말하기 전까지는 아무것도 게시되지 않습니다.
+- - **무료 모델 키퍼, 기본으로 켜짐.** 작은 백그라운드 도우미가 무료 모델만 점검합니다(10분마다 한 번, 하루 최대 100회 호출, 유료 모델은 절대 사용하지 않으며 모든 라우터 모드에서 동일). 끄려면 콘솔의 Models 페이지에 있는 Keeper 스위치를 사용하거나 파일 `Claude/KEEPER-STOP`을 만드세요. 비용은 들지 않습니다.
+- - **사용자의 맵으로부터 학습합니다.** 데이터는 사용자의 컴퓨터에 보관됩니다. 교훈 공유는 선택 사항이며 기본적으로 비공개입니다.
+- - 이미 Verse를 능숙하게 작성하고 어시스턴트 하나면 충분하다면 키트가 필요 없습니다. 키트는 여러 맵을 함께 관리하거나 감사 기록(audit trail)이 필요할 때 효과가 큽니다.
+- | 배포 | `/delivery` | `DELIVERY-GATE.md` | 각 체크박스는 직접 체크, 비공개 릴리스 생성 |
+- - **v1.124.60**: 세 가지 비용 모드(유료/혼합/무료), 진행 상황 프로브가 시작된 패키지를 유지, 모델 키퍼 상한 해제, 워커별 핫 캐시, 가디언/워치독 수정, 단일 모델 결정 경로.
+- - **v1.117, UEFN 43.00.** 새 도구 이름, 새로 추가되거나 이름이 바뀌거나 제거된 도구의 자동 감지, Epic의 스킬, 모든 릴리스의 `uefn-version-upgrade`, 퀘스트, 프로파일링과 PCG 스킬, Docs 페이지에 있는 각 릴리스의 루프 바, 콘솔이 워커의 스크립트를 봅니다.
 
 ### `docs/manual/commands.md`
 
@@ -47,15 +45,15 @@ Lines could not be paired in `README.md`, `docs/manual/daily-work.md`, `docs/man
 
 ### `docs/manual/daily-work.md`
 
-- (English) - **A file that cannot be deleted is parked, not forced:** when a file has to go (replaced in an update, obsolete, a test leftover) and the team is not allowed to delete it, it moves to a `_to_delete` folder at the project root, in a dated subfolder, and tells you. You empty that folder when you are sure. The same holds for the kit when it updates.
-- (English) About every 15 days. The skill `uefn-version-upgrade` is the routine: save the Verse digests before updating, diff them after (`digest_diff.py`), read what the tools learned by themselves (Knowledge, *Editor tools*: new, renamed, reworded and removed tools, also from silent updates), keep from the release notes only what touches the kit, and write a short file per release. A project made on an older version is built first, and the first error is read, not the last.
-- (English) New projects come with a short list of pre-approved commands in `.claude/settings.json`: the kit's read-only checks (`verse_check`, `verse_map`, `text_scan`, `agent_cost`, and `ui_kit_check` with `--check` or `--diff`, run with `py -3`, `python` or `python3`) and the read-only Git commands `git status`, `git diff` and `git log`. Everything that writes, deletes or publishes still asks you. Projects made before 1.105.0 keep their own settings untouched: to get the same convenience, copy the `allow` list from the kit's `project-template/.claude/settings.json` into your project's file, or add the rules one by one with `/permissions`.
+- - **삭제할 수 없는 파일은 강제로 지우지 않고 보관합니다:** 파일을 치워야 할 때(업데이트로 교체, 쓸모없음, 테스트 잔여물) 팀이 삭제할 수 없다면, 프로젝트 루트의 `_to_delete` 폴더 안 날짜별 하위 폴더로 옮기고 여러분께 알려 드립니다. 확실해지면 여러분이 그 폴더를 비웁니다. 키트가 업데이트될 때도 마찬가지입니다.
+- 약 15일마다 발생합니다. 스킬 `uefn-version-upgrade`이 이 루틴입니다. 업데이트 전에 Verse 다이제스트를 저장하고, 업데이트 후 `digest_diff.py`으로 비교합니다. 도구가 스스로 배운 내용을 읽습니다(Knowledge, *Editor tools*: 새로 추가되거나, 이름이 바뀌거나, 문구가 바뀌거나, 제거된 도구이며, 조용한 업데이트에서 생긴 것도 포함합니다). 릴리스 노트에서는 키트에 영향을 주는 내용만 남기고, 릴리스마다 짧은 파일을 작성합니다. 이전 버전에서 만든 프로젝트는 먼저 빌드하고, 마지막 오류가 아니라 첫 번째 오류를 읽습니다.
+- 새 프로젝트에는 `.claude/settings.json`에 미리 승인된 짧은 명령 목록이 함께 제공됩니다. 키트의 읽기 전용 점검(`verse_check`, `verse_map`, `text_scan`, `agent_cost`, 그리고 `ui_kit_check`을 `--check` 또는 `--diff`과 함께, `py -3`, `python` 또는 `python3`로 실행)과 읽기 전용 Git 명령 `git status`, `git diff`, `git log`가 포함됩니다. 쓰기, 삭제, 게시를 하는 작업은 여전히 여러분에게 묻습니다. 1.105.0 이전에 만든 프로젝트는 자체 설정을 그대로 유지합니다. 같은 편의를 얻으려면 키트의 `project-template/.claude/settings.json`에서 `allow` 목록을 프로젝트 파일에 복사하거나, `/permissions`로 규칙을 하나씩 추가하세요.
 
 ### `docs/manual/epic-ai-megajam.md`
 
-- (English) - **The UEFN MCP, mapped, with recipes proven on an earlier UEFN** (none yet on the current build), with a guard against calls that save or delete too much. See *The UEFN MCP engine*.
-- (English) - A **private version code** of your island, created during the contest period: the final build you want judged. Live island codes and playtest codes are not accepted, and later updates are not judged.
-- (English) The kit checks what it can see in your files. It cannot know the private version code, the video, the licences or whether your idea honours the theme, so `/jam-check` lists them from the rules for you to tick. The "How AI was used" part of the dev log is your own account of what you decided: the kit proposes a draft and you correct it.
+- - **UEFN MCP:** 매핑되어 있고, 이전 UEFN에서 검증된 레시피를 포함합니다(현재 빌드에는 아직 없음). 저장하거나 삭제하는 호출이 너무 많아지지 않도록 막는 장치도 있습니다. *UEFN MCP 엔진* 참조.
+- - 대회 기간 중에 만든 아일랜드의 **비공개 버전 코드**입니다. 심사를 받고 싶은 최종 빌드여야 합니다. 라이브 아일랜드 코드와 플레이테스트 코드는 접수되지 않으며, 이후의 업데이트는 심사 대상이 아닙니다.
+- 키트는 파일에서 볼 수 있는 내용만 확인할 수 있습니다. 비공개 버전 코드, 영상, 라이선스, 아이디어가 주제에 맞는지는 알 수 없습니다. 그래서 `/jam-check`는 규칙에서 가져온 항목을 나열하며, 여러분이 직접 체크하면 됩니다. 개발 로그의 "AI를 사용한 방법" 부분은 여러분이 내린 결정에 대한 설명입니다. 키트는 초안을 제안하고, 여러분이 수정합니다.
 
 ### `docs/manual/fab-product-project.md`
 
@@ -76,24 +74,24 @@ Lines could not be paired in `README.md`, `docs/manual/daily-work.md`, `docs/man
 
 ### `docs/manual/free-models.md`
 
-- | **Paid (plan)** | Claude 플랜만 사용합니다. 무료 모델은 없습니다 | 항상 사용됩니다 |
-- 1. 여러 제공업체의 무료 계정. 각 계정에서 **API 키**를 하나씩 받습니다. 라우터가 무료 모델을 호출할 때 사용하는 긴 비밀번호입니다. 구독도 카드도 필요 없습니다.
-- | DeepSeek (유료, 저렴) | https://platform.deepseek.com/api_keys | 무료가 아닙니다. 입력 토큰 100만 개당 약 0.30 USD입니다. 무료 체인에 포함되지 않아 무료 모드에서는 절대 사용되지 않습니다 |
-- | ZenMux (유료) | https://zenmux.ai | 토큰당 종량제입니다. DeepSeek처럼 무료 체인에 포함되지 않습니다 |
-- 콘솔을 열고 **Models** 페이지에서 각 키를 해당 칸에 붙여 넣은 뒤 **Save**를 누르세요. 키는 이 PC의 `%USERPROFILE%\.dream-router\keys.env`에만 저장되며, 마지막 4자리만 표시됩니다. 라우터는 시작할 때, 30분마다, 그리고 키를 저장한 후에 모든 키를 테스트합니다. **Test keys**를 누르면 지금 바로 테스트합니다. 제공업체는 키가 작동하면 초록색, 확인 중이면 회색, 작동하지 않으면 이유와 함께 빨간색으로 표시됩니다.
-- - **모델 상태** (1.124.60): 무료 모델마다 한 행씩 있는 표입니다. 작동 중인지, 실패했는지, 아직 테스트하지 않았는지 보여줍니다. 실패 이유(한도 도달, 무료 아님, 사라짐, 서버 문제, 너무 느림), 다음 테스트 시점, 정상 응답 빈도도 나옵니다. **테스트 키**의 결과도 여기에 기록됩니다. 유료로 확인된 모델은 영구 표시되며 다시 시도하지 않습니다.
-- - **합계** (1.124.120): 위쪽 칩의 합은 상단 줄에 표시된 제공 모델 수와 같습니다. 작동 + 실패 + 유료 + 키 필요 + 미테스트를 더한 값입니다. 현재 표시된 제공자가 나열하는 모델만 계산합니다(이전 기록은 디스크에 그대로 남습니다). 나열되어 있지만 한 번도 테스트하지 않은 모델은 미테스트로 계산합니다. **기한 초과 테스트**는 키퍼를 기다리는 테스트 수를 보여줍니다. 키퍼는 하루에 일정 횟수만 호출합니다.
-- 작은 도우미인 **모델 키퍼**가 백그라운드에서 무료 모델을 천천히, 한 번에 하나씩, 제공자 사이에 간격을 두고 확인합니다. 유료 모델이나 가격을 알 수 없는 모델은 요청을 보내기 전에 거부하므로, 확인 작업이 비용을 발생시키지 않습니다. 허용된 무료 제공자 목록(주소와 가격)은 카탈로그 파일에 있습니다. 팀이 작업을 무료 모델로 보낼 때는 정상 작동하는 모델을 고르고, 병렬 작업을 여러 제공자에 나눠서 같은 한도에 한꺼번에 걸리지 않도록 합니다.
-- *제공자 및 키* 상단의 **키퍼** 스위치로 모델 키퍼를 켜거나 끕니다. 기본값은 켜짐이며, 모든 라우터 모드(무료, 혼합, 유료)에서 작동하고 무료 모델만 사용합니다. 켜져 있으면 별도의 작은 프로세스(`python tools/model_keeper.py loop --lab <Claude folder>`)가 10분마다 무료 모델 하나만 확인합니다. 다른 작업은 없습니다. 패키지, 파이프라인, 작업이 필요 없으므로 파이프라인이 멈춰 있어도 계속 실행됩니다. 스위치 옆 줄에는 실행 중인지, 마지막 실행 시각, 다음 실행 시각, 오늘 100회 중 사용한 호출 수가 표시됩니다.
-- 키퍼는 다음을 절대 하지 않습니다. 유료 제공자나 무료가 아닌 모델을 호출하지 않습니다(`is_free`와 유료 제공자 목록이 요청 전에 판단합니다). 하루 100회를 넘게 호출하지 않습니다(숫자는 코드에 있으며, 명령으로는 낮출 수만 있습니다). 같은 제공자를 2분 안에 두 번 호출하지 않습니다. 응답을 멈춘 제공자를 계속 호출하지 않습니다. 에이전트가 쉬기를 기다리지 않습니다. 키퍼는 무료 모델만 호출하므로 모든 라우터 모드(유료, 혼합, 무료)에서 실행되며, 파이프라인용 파일인 `Claude/STOP`는 무시합니다. 키퍼를 멈출 수 있는 것은 `Claude/KEEPER-STOP`뿐입니다(스위치가 이 파일을 만들고 지웁니다). 시작할 때 `lockout.json`와 `pauses.json`에서 시간이 이미 지난 항목을 지웁니다. 프로젝트마다 키퍼는 한 번에 하나만 실행됩니다(`Claude/logs`의 잠금 파일로 관리합니다).
-- ## 라우터가 토큰을 절약하고 Cod가 계속 작동하게 하는 방법
-- **끄는 방법:** Models 페이지의 키퍼 스위치를 누르거나, 파일 `Claude/KEEPER-STOP`을 만드세요. 몇 초 안에 루프가 멈춥니다. 파일을 삭제하면 다음 세션 시작 때 다시 시작됩니다. **비용:** 없습니다. 무료 프로브만 보내며, 10분마다 한 라운드, 하루 최대 100회 호출입니다. 키퍼는 **기본적으로 켜져 있습니다**(1.124.79). 설정이 없는 프로젝트는 켜진 것으로 간주되며, 명시적인 `false`(스위치 끔) 또는 `Claude/KEEPER-STOP`만 키퍼를 멈춥니다. 스위치는 `Claude/config/kit-settings.json`의 `model_keeper.enabled`에 저장됩니다. 세션이 시작될 때마다 `ensure-keeper.ps1`가 루프를 시작합니다. 스크립트는 `~/.claude/kit-template/tools`에서 찾으며, `update-my-profile.cmd`가 `model_keeper.py`와 필요한 모듈을 그곳에 넣습니다. `model_keeper.script`는 사용자 지정 위치일 때만 사용합니다.
-- **무료 모델을 자동으로 찾습니다**(1.124.81): 하루에 한 번, 그리고 아무것도 작동하지 않을 때 시작 시점에 키퍼는 사용 가능한 각 제공자의 모델 목록을 읽습니다. Kilo는 키가 필요 없습니다. 나머지는 키가 `keys.env`에 들어간 뒤부터 읽으며, 새로 추가한 키는 다음 라운드에서 인식됩니다. 키퍼는 목록만 읽고, 이 용도로 모델을 호출하지 않으며, 하루 100회 한도를 지킵니다. 모델은 무료인 경우(가격 0, `:free` 이름, 또는 카탈로그의 무료 규칙)에만, 그리고 목록에 텍스트만 응답한다고 나와 있을 때만 "한 번도 테스트하지 않음" 상태로 추가됩니다. 목록에 모델이 무엇을 생성하는지 나와 있지 않으면 그 모델은 제외됩니다. 목록 내용이 서로 모순되는 모델(가격은 0인데 무료가 아니라고 표시되었거나 그 반대)도 제외합니다. 다만 이름이 `:free`로 끝나거나 카탈로그에 무료 규칙이 있으면 예외입니다. Models 페이지에는 "Discovering free models: X of Y checked, Z working"이 표시되며, 아직 키가 없으면 "Add a provider key to find more"가 표시됩니다.
-- **다음에 시도할 모델** (1.124.79): 먼저 한 번도 테스트하지 않은 모델을 시도하고, 다음은 작동하던 모델을 갱신하기 위해 가장 오래된 것부터, 마지막으로 실패한 모델을 시도합니다. 스윕에서 찾은 모델은 카탈로그 모델과 마찬가지로 해당 제공자의 주소로 호출됩니다. 실패한 모델은 1시간 기다리며, 연속으로 실패할 때마다 대기 시간이 두 배로 늘어나 최대 24시간까지 갑니다. "not found"(404 또는 410)로 응답하는 모델은 3회 연속이면, 스윕이 다시 목록에 올릴 때까지 제외합니다. **무료인지 유료인지**는 매번 카탈로그와 제공자 자체 목록에서 계산하며, 저장된 플래그에서 가져오지 않습니다. 가격 정보가 없는 모델은 알 수 없음으로 처리되어 호출되지 않습니다.
-- - **고정된 모델은 첫 번째 선택일 뿐입니다.** 하나의 모델(`--model dream:provider/model`)에 고정된 작업은 그 모델이 일시 중지되거나 실패하면 다음 무료 모델로 넘어가며, 유료 모델로는 절대 넘어가지 않습니다. 고정된 모델만 사용하고 다른 모델은 쓰지 않으려면 `routing.json`에서 `"pin_strict": true`를 설정하세요.
-- | 유료(계획) | 항상 사용하며, 계획 자체의 거부가 중지 조건입니다 |
+- | **유료 (요금제)** | Claude 요금제만 사용하며, 무료 모델은 사용하지 않습니다 | 항상 사용합니다 |
+- 1. 여러 제공업체의 무료 계정. 각 계정에서 **API 키**를 하나씩 받습니다. 라우터가 무료 모델을 호출할 때 사용하는 긴 비밀번호입니다. 구독이나 카드는 필요하지 않습니다.
+- | DeepSeek (유료, 저렴) | https://platform.deepseek.com/api_keys | 무료가 아닙니다. 백만 입력 토큰당 약 0.30 USD입니다. 무료 체인에 없어서 무료 모드에서는 사용되지 않습니다 |
+- | ZenMux (유료) | https://zenmux.ai | 토큰당 사용량만큼 결제합니다. DeepSeek와 마찬가지로 무료 체인에 없습니다 |
+- 콘솔의 **Models** 페이지를 열고 각 키를 입력란에 붙여넣은 뒤 **Save**를 누릅니다. 키는 이 PC의 `%USERPROFILE%\.dream-router\keys.env`에만 저장되며, 마지막 4자리만 표시됩니다. 라우터는 시작할 때, 30분마다, 그리고 키를 저장한 후에 각 키를 테스트합니다. **Test keys**를 누르면 지금 바로 테스트합니다. 키가 작동하면 제공업체가 초록색으로, 확인 중이면 회색으로, 작동하지 않으면 이유와 함께 빨간색으로 표시됩니다.
+- - **모델 상태**(1.124.60): 무료 모델마다 한 행씩 있는 표입니다. 작동 중인지, 실패했는지, 아직 테스트하지 않았는지 보여줍니다. 실패 이유(한도 도달, 유료, 사라짐, 서버 문제, 너무 느림), 다음 테스트 시점, 정상 응답 빈도도 표시됩니다. **키 테스트** 결과도 여기에 기록됩니다. 유료로 확인된 모델은 영구 표시되며 다시 시도하지 않습니다.
+- - **합계**(1.124.120): 표 위의 칩은 상단 줄에 표시된 제공 모델 수와 맞아야 합니다. 작동 + 실패 + 유료 + 키 필요 + 미테스트를 더한 값입니다. 현재 표시된 제공자가 나열한 모델만 계산되며(이전 기록은 디스크에 남아 있습니다), 나열되었지만 한 번도 테스트하지 않은 모델은 미테스트로 계산됩니다. **테스트 기한 초과**는 하루 제한된 횟수만 호출하는 모델 키퍼를 기다리는 테스트 수를 보여줍니다.
+- 모델 키퍼는 백그라운드에서 무료 모델을 천천히 한 번에 하나씩 확인하며, 제공자 사이에 간격을 둡니다. 요청을 보내기 전에 유료이거나 가격을 알 수 없는 모델은 거부하므로, 이 확인으로 비용이 발생하지 않습니다. 허용된 무료 제공자 목록(주소와 가격)은 카탈로그 파일에 있습니다. 팀이 무료 모델에 작업을 보낼 때는 정상 작동하는 모델을 고르고, 병렬 작업을 서로 다른 제공자에 나눠 같은 한도에 동시에 걸리지 않도록 합니다.
+- *제공자와 키* 상단의 **키퍼** 스위치로 모델 키퍼를 켜거나 끕니다. 기본값은 **켜짐**이며, 모든 라우터 모드(무료, 혼합, 유료)에서 작동합니다. 무료 모델만 사용합니다. 켜져 있으면 별도의 작은 프로세스(`python tools/model_keeper.py loop --lab <Claude folder>`)가 10분마다 무료 모델 하나를 확인하며, 다른 작업은 하지 않습니다. 패키지, 파이프라인, 작업이 없으므로 파이프라인이 중지되어도 계속 실행됩니다. 스위치 옆 줄에는 실행 중인지, 마지막 실행 시각, 다음 실행 시각, 오늘 100회 중 호출한 횟수가 표시됩니다.
+- 키퍼가 절대 하지 않는 일은 다음과 같습니다. 유료 제공자나 무료가 아닌 모델을 호출하지 않습니다(`is_free`와 유료 제공자 목록이 요청 전에 판단합니다). 하루 100회를 넘게 호출하지 않습니다(이 숫자는 코드에 있으며, 명령으로는 낮출 수만 있습니다). 같은 제공자를 2분 안에 두 번 호출하지 않습니다. 응답하지 않는 제공자를 계속 호출하지 않습니다. 에이전트가 쉴 때까지 기다리지 않습니다. 키퍼는 무료 모델만 호출하므로 모든 라우터 모드(유료, 혼합, 무료)에서 실행되며, 파이프라인에 속한 `Claude/STOP`는 무시합니다. 키퍼를 멈추는 것은 `Claude/KEEPER-STOP`뿐입니다(스위치가 이 파일을 만들거나 지웁니다). 시작할 때는 시간이 이미 지난 `lockout.json`와 `pauses.json` 항목도 지웁니다. 프로젝트마다 한 번에 하나의 키퍼만 실행됩니다(잠금 파일은 `Claude/logs`에 있습니다).
+- **끄려면:** 모델 페이지에서 Keeper 스위치를 누르거나, 파일 `Claude/KEEPER-STOP`을 만드세요. 몇 초 안에 루프가 멈춥니다. 파일을 삭제하면 다음 세션을 시작할 때 다시 시작됩니다. **비용:** 없습니다. 무료 프로브만 보내며, 10분마다 한 라운드, 하루 최대 100회 호출합니다. Keeper는 (1.124.79)부터 **기본으로 켜져 있습니다**. 설정이 없는 프로젝트는 켜진 것으로 봅니다. 명시적인 `false`(스위치 끔) 또는 `Claude/KEEPER-STOP`만 이를 멈춥니다. 스위치 값은 `Claude/config/kit-settings.json`의 `model_keeper.enabled`에 저장됩니다. 세션을 시작할 때마다 `ensure-keeper.ps1`가 루프를 시작합니다. 스크립트는 `~/.claude/kit-template/tools`에서 찾으며, `update-my-profile.cmd`이 `model_keeper.py`과 필요한 모듈을 그곳에 둡니다. `model_keeper.script`는 사용자 지정 위치일 때만 사용합니다.
+- **무료 모델을 스스로 찾습니다** (1.124.81): 하루에 한 번, 그리고 아무것도 작동하지 않을 때 시작 시점에 Keeper가 사용 가능한 각 제공업체의 모델 목록을 읽습니다. Kilo는 키가 필요 없고, 나머지는 키를 `keys.env`에 넣은 뒤부터 읽습니다. 새로 추가한 키는 다음 라운드에 반영됩니다. Keeper는 목록만 읽고, 이를 위해 모델을 호출하지 않습니다. 또한 하루 100회 호출 한도를 지킵니다. 모델은 무료(가격 0, `:free` 이름, 또는 카탈로그의 무료 규칙)이고 목록에 텍스트 응답만 한다고 적혀 있을 때만 "never tested"(테스트 안 됨)로 추가됩니다. 목록이 모델의 출력을 설명하지 않으면 그 모델은 제외됩니다. 목록 내용이 서로 모순되는 모델(가격은 0인데 무료가 아니라고 표시되거나 그 반대)도 제외됩니다. 단, 이름이 `:free`로 끝나거나 카탈로그에 해당 모델의 무료 규칙이 있으면 예외입니다. 모델 페이지에는 "무료 모델 검색 중: Y개 중 X개 확인, Z개 작동"이 표시되며, 아직 키가 없으면 "더 찾으려면 제공업체 키를 추가하세요"가 표시됩니다.
+- **다음에 시도할 모델** (1.124.79): 먼저 한 번도 테스트하지 않은 모델, 다음으로 작동하던 모델(갱신용, 오래된 순), 마지막으로 실패한 모델 순서입니다. 검색으로 찾은 모델도 카탈로그 모델과 마찬가지로 해당 제공업체의 주소로 호출됩니다. 실패한 모델은 1시간 기다립니다. 연속으로 실패할 때마다 대기 시간이 두 배가 되며, 최대 24시간입니다. "not found"(404 또는 410)를 연속으로 세 번 받은 모델은 Sweep이 다시 목록에 올릴 때까지 제외됩니다. **무료인지 유료인지**는 매번 카탈로그와 제공업체의 목록으로 판단하며, 저장된 플래그로는 판단하지 않습니다. 가격 정보가 없는 모델은 알 수 없음으로 처리되어 호출하지 않습니다.
+- **무료 체인** (1.124.77): DeepSeek와 ZenMux(토큰당 과금)는 라우터의 무료 제공업체 체인에서 빠졌으며, 무료 모드에서는 더 이상 사용하지 않습니다. 유료 모드를 위해 정의는 그대로 남아 있습니다. 이제 체인은 무료 제공업체 12곳으로 구성됩니다.
+- - **고정된 모델은 첫 번째 선택일 뿐입니다.** 한 모델에 고정된 작업(`--model dream:provider/model`)은 그 모델이 일시 중지되거나 실패하면 다음 무료 모델로 넘어가며, 유료 모델로는 절대 넘어가지 않습니다. 고정된 모델만 사용하고 다른 모델은 쓰지 않으려면 `routing.json`에서 `"pin_strict": true`를 설정하세요.
+- | Paid (plan) | 항상 사용; 요금제 자체의 거부가 중지 지점 |
 - - 12개월보다 오래된 파일은 그대로 둡니다(자동 삭제 없음).
-- | 혼합(요금제 후 무료)에서 빨간 줄이 "요금제 로그인이 라우터에 닿지 않는다"고 표시함 | 이 PC에서는 요금제가 라우터를 통과할 수 없습니다. 유료(요금제) 또는 무료를 선택하세요 |
+- | 혼합(요금제 후 무료)에서 빨간 줄이 "요금제 로그인이 라우터에 도달하지 않음"이라고 표시됨 | 이 PC에서는 요금제가 라우터를 통과할 수 없습니다: 유료(요금제) 또는 무료를 선택하세요 |
 
 ### `docs/manual/from-idea-to-game.md`
 
@@ -108,13 +106,13 @@ Lines could not be paired in `README.md`, `docs/manual/daily-work.md`, `docs/man
 
 ### `docs/manual/how-the-kit-thinks.md`
 
-- 대부분의 "자율" AI 설정에는 비밀이 숨어 있습니다. **바로 당신이 루프라는 점**입니다. AI가 쓰고, 당신이 읽습니다. AI가 "완료"라고 말하면 당신이 확인합니다. 무언가 망가뜨리면 당신이 설명합니다. 그러고 나면 다시 입력하죠.
-- - **3. 하네스:** 강합니다. 모든 에디터 도구가 매핑되어 있습니다. 계획, 메모, 결정은 파일입니다. 아무것도 삭제되지 않습니다. 사서함이 계획자와 작업자를 분리합니다. 아이디어에서 전달까지의 경로는 이미 하나의 사람 게이트를 가진 그래프입니다. 다음 목표는 나란히 놓이는 작업을 더 늘리고, 게이트를 되돌리는 비용에 맞춰 크기 조정하는 것입니다(아래 참고).
+- 대부분의 "자율 주행" AI 설정에는 숨은 비밀이 있습니다. **바로 여러분이 루프라는 것입니다.** AI가 쓰면 여러분이 읽습니다. AI가 "완료"라고 말하면 여러분이 확인합니다. AI가 무언가를 망가뜨리면 여러분이 설명합니다. 그리고 여러분이 다시 입력합니다.
+- - **3. 하네스:** 강합니다. 모든 에디터 도구가 매핑되어 있으며, 계획, 메모, 결정은 파일이고, 아무것도 삭제되지 않습니다. 사서함이 기획자와 작업자를 분리하며, 아이디어에서 전달까지의 경로는 이미 하나의 사람 관문이 있는 그래프입니다. 다음 목표: 더 많은 작업을 나란히 배치하고, 관문의 크기를 되돌리기 비용에 맞추는 것 (아래 참조).
 - 아래의 모든 선택은 문제를 관리하는 것이 아니라 제거합니다.
-- 게이트는 도우미가 얼마나 확신하는지가 아니라 **되돌리기의 대가**에 따라 정해집니다. 읽기는 비용이 없습니다. 변경은 여러분에게 보여집니다. 공개에는 여러분의 승인이 필요합니다. 삭제는 절대 일어나지 않습니다: 항목은 안전한 폴더에 보관되고, 결정은 여러분이 합니다. 규칙은 아래 표와 같습니다:
-- | 되돌리기의 대가 | 출시 조건 | 증명 |
-- | 되돌릴 수 없음 (공개, 삭제, 전송, 금전) | 소유자의 결정만 | DECISIONS.md 또는 릴레이 발신함에 기록된 명시적 승인 |
-- 무언가 잘못되면 키트가 교훈을 제안합니다. 여러분이 승인합니다. 기본적으로 비공개로 유지됩니다. 수정된 답변은 한 번의 실행을 돕고, 수정된 시스템은 모든 실행을 돕습니다.
+- 게이트는 도우미가 얼마나 확신하는지가 아니라 **되돌리기 비용**에 따라 정해집니다. 읽기는 비용이 없습니다. 변경은 당신에게 보여 드립니다. 배포에는 당신의 승인이 필요합니다. 삭제는 절대 일어나지 않습니다: 항목은 안전한 폴더에 보관되고, 결정은 당신이 합니다. 규칙은 다음 표와 같습니다:
+- | 되돌리기 비용 | 배포 조건 | 증명 |
+- | 되돌릴 수 없음 (배포, 삭제, 전송, 결제) | 오직 소유자의 결정만 | DECISIONS.md 또는 릴레이 발신함에 기록된 명시적 승인 |
+- 무언가 잘못되면 킷이 교훈을 제안합니다. 당신이 승인합니다. 기본값으로 비공개로 유지됩니다. 수정된 답변은 한 번의 실행을 돕고, 수정된 시스템은 모든 실행을 돕습니다.
 
 ### `docs/manual/install.md`
 
@@ -125,72 +123,72 @@ Lines could not be paired in `README.md`, `docs/manual/daily-work.md`, `docs/man
 
 ### `docs/manual/mcp-engine.md`
 
-- (English) - the **news**: the tools added, removed or changed since the last map, with a line on what each new tool does;
-- (English) When UEFN changes a tool, the recipes that use it are no longer proven. `python Claude/hooks/recipes_status.py --stale` lists the recipes whose tool changed or was removed since the last retest, from the saved map history. Replay them with the lab guard, then run `--retested` to stamp today: from then on only newer changes are listed.
-- (English) - **In a real project** the lab only writes inside a `KitTest` folder, needs a switch for level and play-session tools, and never deletes.
-- (English) - **In a laboratory project** (a clean project you can throw away) you set `LAB_AGGRESSIVE=1` and `LAB_ROOT=/<project name>` and create the file `Claude/LAB-PROJECT.txt`. The lab starts only if that file exists and the open level is really inside that project. Then it can delete, place devices, run game sessions, edit Verse and run Python. It never quits or restarts the editor and never touches a disk path outside the project.
-- (English) Three more suites repeat things to find what a single call hides: `soak` repeats create, edit, compile, save and delete many times and warns if the editor gets slower; `session` runs the game-session loop several times with timings and always stops the session; `mapcheck` confirms the saved map still matches the server.
-- (English) You do not have to do anything. Every call your agents make to UEFN during real work is noted by a small hook (`Claude/hooks/mcp_work_log.py`) in `Claude/logs/explore-ledger.jsonl`, on your computer only, and the proof builds up by itself. The proof is also kept in your profile (`~/.claude/mcp-evidence.json`, only the names of the argument fields), so deleting a project from the disk does not lose it. To see where you stand, run `python Claude/hooks/recipes_status.py --report`: it only reads and prints, it writes nothing. The Knowledge tab shows the same count in the UEFN MCP tools card: four rings with the percentage of recipes (proven, tool answered, not verified, failed), one bar per area to see where proof is missing, and a small line with the proven recipes of the last weeks.
-- (English) To share what you proved, open the Knowledge tab (Contribute to the community is on by default) and press **Contribute** next to *UEFN MCP evidence* in *To share*. In the *UEFN MCP* tab the box *Not in the kit yet* lists the recipes your work proved with their state and the same **Keep private** / **Promote all** buttons. You see the exact JSON, then finish on GitHub with your own account; nothing is sent by the kit. (From a terminal, `recipes_status.py --export out.json` makes the same file.) The file holds only a count per recipe (how many times it worked, how many failed, the last short error). It has no arguments, no paths and no project names, so it cannot reveal your islands. The maintainer merges the counts from many people and, with `--apply --write`, marks the recipes as proven in the next release. The next battery skips recipes that are already proven, and a recipe it replays with its own arguments and that works becomes proven too.
-- (English) **A silent update is noticed.** The 43.00 server reports no version at all, so the kit compares a fingerprint of the whole catalog and finds renames (same description, or the same name with other case or underscores), new tools with their first-seen date, reworded tools and removed tools, even between two UEFN releases. A cheap look at the list of tools runs at most every ten minutes; the full map and tests only when the fingerprint changed.
-- (English) **Tools that stop the editor.** A tool that closed the connection or crashed the editor goes on an avoid list (`mcp-avoid.json`, plus a list the map learns on your computer). The guard refuses it, the safe tests skip it, and only you can remove it after trying it in a throwaway project. Tools that wait for you to act in the viewport (like the PCG spline drawing) are on the list too. `tests/test_guard_names.py` checks, offline against the saved map, that every tool name in the avoid list, the rejection hints and the recipes still exists; a name that is gone is deleted from the guard files, or listed with a reason in `guard-names-allowlist.json`. `kit_doctor` shows the result in one line.
-- (English) - **"Overwrite Existing Object":** creating an asset with a name that already exists opens a window that waits for a click and blocks the MCP. Pick a new name, or check first that it does not exist.
+- - **소식**: 마지막 맵 이후 추가, 제거 또는 변경된 도구 목록입니다. 새 도구마다 무엇을 하는지 한 줄 설명이 붙습니다.
+- UEFN이 도구를 변경하면, 그 도구를 사용하는 레시피는 더 이상 검증된 상태가 아닙니다. `python Claude/hooks/recipes_status.py --stale`는 저장된 맵 기록을 바탕으로, 마지막 재테스트 이후 도구가 변경되었거나 제거된 레시피를 나열합니다. 실험실 가드를 사용해 이 레시피들을 다시 실행한 다음 `--retested`를 실행해 오늘 날짜를 기록합니다. 그 이후로는 더 새로운 변경 사항만 나열됩니다.
+- - **실제 프로젝트에서는** 실험실이 `KitTest` 폴더 안에서만 쓰기를 수행하고, 레벨 및 플레이 세션 도구에는 스위치가 필요하며, 절대 삭제하지 않습니다.
+- - **실험실 프로젝트(버려도 되는 깨끗한 프로젝트)에서는** `LAB_AGGRESSIVE=1`과 `LAB_ROOT=/<project name>`을 설정하고 파일 `Claude/LAB-PROJECT.txt`를 만듭니다. 실험실은 이 파일이 존재하고 열린 레벨이 실제로 그 프로젝트 안에 있을 때만 시작합니다. 그러면 삭제, 디바이스 배치, 게임 세션 실행, Verse 편집, Python 실행이 가능합니다. 에디터를 종료하거나 재시작하지 않으며, 프로젝트 밖의 디스크 경로는 절대 건드리지 않습니다.
+- 단일 호출에서는 드러나지 않는 문제를 찾기 위해 세 가지 스위트가 작업을 반복합니다. `soak`은 생성, 편집, 컴파일, 저장, 삭제를 여러 번 반복하고, 에디터가 느려지면 경고합니다. `session`은 게임 세션 루프를 여러 번 실행하며 시간을 측정하고, 항상 세션을 종료합니다. `mapcheck`는 저장된 맵이 여전히 서버와 일치하는지 확인합니다.
+- 별도로 하실 일은 없습니다. 에이전트가 실제 작업 중에 UEFN으로 보내는 모든 호출은 작은 후크(`Claude/hooks/mcp_work_log.py`)가 `Claude/logs/explore-ledger.jsonl`에 기록하며, 이는 사용자의 컴퓨터에만 남습니다. 증명은 그렇게 자동으로 쌓입니다. 증명은 프로필(`~/.claude/mcp-evidence.json`, 인수 필드의 이름만 저장)에도 보관되므로, 디스크에서 프로젝트를 삭제해도 잃어버리지 않습니다. 현재 상태를 확인하려면 `python Claude/hooks/recipes_status.py --report`을 실행하세요. 이 명령은 읽고 출력만 하며, 아무것도 쓰지 않습니다. 지식 탭의 UEFN MCP 도구 카드에 같은 개수가 표시됩니다. 네 개의 고리에는 레시피 비율(입증됨, 도구 응답, 미검증, 실패)이 나타나고, 영역별 막대로 증명이 부족한 곳을 볼 수 있으며, 최근 몇 주 동안 입증된 레시피를 보여 주는 작은 줄이 있습니다.
+- 입증한 내용을 공유하려면 지식 탭을 열고(커뮤니티에 기여하기는 기본적으로 켜져 있습니다), *공유할 항목*의 *UEFN MCP 증거* 옆에 있는 **기여하기**를 누르세요. *UEFN MCP* 탭의 *키트에 아직 없음* 상자에는 작업으로 입증된 레시피가 상태와 함께 나열되며, 같은 **비공개 유지** / **모두 게시** 버튼이 있습니다. 정확한 JSON을 확인한 뒤 자신의 GitHub 계정으로 마무리합니다. 키트가 직접 보내는 것은 없습니다. (터미널에서는 `recipes_status.py --export out.json`이 같은 파일을 만듭니다.) 이 파일에는 레시피별 개수만 들어 있습니다(성공 횟수, 실패 횟수, 마지막 짧은 오류). 인수, 경로, 프로젝트 이름은 포함되지 않으므로 아일랜드가 드러나지 않습니다. 관리자가 많은 사람의 개수를 병합하고, `--apply --write`를 사용해 다음 릴리스에서 레시피를 입증됨으로 표시합니다. 다음 배터리 테스트는 이미 입증된 레시피를 건너뛰며, 자체 인수로 다시 실행해 성공한 레시피도 입증됨이 됩니다.
+- **조용한 업데이트도 감지됩니다.** 43.00 서버는 버전을 전혀 알려 주지 않으므로, 킷은 전체 카탈로그의 지문을 비교해 이름 변경(같은 설명, 또는 대소문자나 밑줄만 다른 같은 이름), 처음 확인된 날짜가 있는 새 도구, 설명이 바뀐 도구, 삭제된 도구를 찾아냅니다. 두 UEFN 릴리스 사이에서도 마찬가지입니다. 도구 목록에 대한 가벼운 확인은 최소 10분마다 실행되며, 전체 맵과 테스트는 지문이 바뀐 경우에만 실행합니다.
+- **에디터를 멈추게 하는 도구.** 연결을 끊거나 에디터를 크래시시킨 도구는 회피 목록(`mcp-avoid.json`, 그리고 맵이 사용자 컴퓨터에서 학습한 목록)에 올라갑니다. 가드는 이 도구를 거부하고, 안전 테스트는 건너뜁니다. 일회용 프로젝트에서 시험해 본 뒤에만 사용자가 목록에서 제거할 수 있습니다. 뷰포트에서 사용자의 동작을 기다리는 도구(예: PCG 스플라인 그리기)도 목록에 포함됩니다. `tests/test_guard_names.py`은 저장된 맵을 기준으로 오프라인에서, 회피 목록, 거부 힌트, 레시피의 모든 도구 이름이 아직 존재하는지 확인합니다. 사라진 이름은 가드 파일에서 삭제되거나, `guard-names-allowlist.json`에 이유와 함께 기록됩니다. `kit_doctor`은 결과를 한 줄로 보여 줍니다.
+- - **"Overwrite Existing Object":** 이미 있는 이름으로 에셋을 만들면 클릭을 기다리는 창이 열리고 MCP가 차단됩니다. 새 이름을 고르거나, 먼저 그 이름이 없는지 확인하세요.
 
 ### `docs/manual/mcp-tool-reference.md`
 
-- (English) | Delete | see mcp_map.py --find | ? | no recipe |
-- (English) | DeleteExpression | see mcp_map.py --find | ? | no recipe |
-- (English) | DeleteFolder | see mcp_map.py --find | ? | no recipe |
-- (English) | DeleteParameterGroup | see mcp_map.py --find | ? | no recipe |
-- (English) | DeleteUnusedExpressions | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveActorsFromDataLayer | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveAssetsFromCollection | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveCollisions | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveComponent | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveFromScene | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveGradient | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveLods | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveRow | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveRows | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveSocket | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveTag | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveUserAssetTags | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveViewCondition | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveWidgetViewBinding | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveEmitter | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveModule | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveRenderer | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveSetParameterEntry | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveUserVariables | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveCommentBox | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveGraphParams | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveNode | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveBody | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveConstraint | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveShape | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveUIComponent | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveWidget | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveEventBinding | see mcp_map.py --find | ? | no recipe |
-- (English) | DeleteEntity | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveComponent | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveVerseField | see mcp_map.py --find | ? | no recipe |
-- (English) | Delete | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveWidgetAnimation | see mcp_map.py --find | ? | no recipe |
-- (English) | RemoveWidgetBinding | see mcp_map.py --find | ? | no recipe |
-- (English) | delete_all_marked_frames | see mcp_map.py --find | ? | no recipe |
-- (English) | delete_anim_layer | see mcp_map.py --find | ? | no recipe |
-- (English) | delete_marked_frame | see mcp_map.py --find | ? | no recipe |
-- (English) | delete_space | see mcp_map.py --find | ? | no recipe |
-- (English) | remove_actors_from_binding | see mcp_map.py --find | ? | no recipe |
-- (English) | remove_all_bindings | see mcp_map.py --find | ? | no recipe |
-- (English) | remove_binding | see mcp_map.py --find | ? | no recipe |
-- (English) | remove_binding_tag | see mcp_map.py --find | ? | no recipe |
-- (English) | remove_invalid_bindings | see mcp_map.py --find | ? | no recipe |
-- (English) | remove_key_at_frame | see mcp_map.py --find | ? | no recipe |
-- (English) | remove_root_folder | see mcp_map.py --find | ? | no recipe |
-- (English) | remove_section | see mcp_map.py --find | ? | no recipe |
-- (English) | remove_track | see mcp_map.py --find | ? | no recipe |
-- (English) | remove_track_from_sequence | see mcp_map.py --find | ? | no recipe |
+- | Delete | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | DeleteExpression | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | DeleteFolder | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | DeleteParameterGroup | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | DeleteUnusedExpressions | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveActorsFromDataLayer | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveAssetsFromCollection | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveCollisions | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveComponent | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveFromScene | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveGradient | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveLods | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveRow | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveRows | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveSocket | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveTag | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveUserAssetTags | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveViewCondition | mcp_map.py --find 참고 | ? | 레시피 없음 |
+- | RemoveWidgetViewBinding | mcp_map.py --find 참고 | ? | 레시피 없음 |
+- | RemoveEmitter | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveModule | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveRenderer | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveSetParameterEntry | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveUserVariables | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveCommentBox | mcp_map.py --find 참고 | ? | 레시피 없음 |
+- | RemoveGraphParams | mcp_map.py --find 참고 | ? | 레시피 없음 |
+- | RemoveNode | mcp_map.py --find 참고 | ? | 레시피 없음 |
+- | RemoveBody | mcp_map.py --find 참고 | ? | 레시피 없음 |
+- | RemoveConstraint | mcp_map.py --find 참고 | ? | 레시피 없음 |
+- | RemoveShape | mcp_map.py --find 참고 | ? | 레시피 없음 |
+- | RemoveUIComponent | mcp_map.py --find 참고 | ? | 레시피 없음 |
+- | RemoveWidget | mcp_map.py --find 참고 | ? | 레시피 없음 |
+- | RemoveEventBinding | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | DeleteEntity | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveComponent | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveVerseField | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | Delete | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveWidgetAnimation | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | RemoveWidgetBinding | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | delete_all_marked_frames | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | delete_anim_layer | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | delete_marked_frame | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | delete_space | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | remove_actors_from_binding | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | remove_all_bindings | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | remove_binding | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | remove_binding_tag | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | remove_invalid_bindings | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | remove_key_at_frame | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | remove_root_folder | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | remove_section | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | remove_track | mcp_map.py --find 참조 | ? | 레시피 없음 |
+- | remove_track_from_sequence | mcp_map.py --find 참조 | ? | 레시피 없음 |
 
 ### `docs/manual/mcp-toolsets.md`
 
@@ -200,15 +198,15 @@ Lines could not be paired in `README.md`, `docs/manual/daily-work.md`, `docs/man
 
 ### `docs/manual/skill-catalog.md`
 
-- (English) | `uefn-create-use-remove-one-script` | Create, use and remove a test object in ONE script call, so a failure never leaves clutter in the level. |
-- (English) | `uefn-assets-data` | Create, find, copy, move and delete assets and data tables through the MCP. |
-- (English) | `uefn-private-publish` | Upload a private island build, keep the access code, and verify it on a client before calling it publishable. |
-- (English) User-level skills are installed in `~/.claude/skills/<name>/`. The kit does not delete skills you added yourself. A project can override any agent by putting an agent with the same name in its own `.claude/agents/` folder; the project's version wins, only there.
+- | `uefn-create-use-remove-one-script` | 테스트 객체를 하나의 스크립트 호출에서 만들고, 사용하고, 제거합니다. 실패하더라도 레벨에 잡동사니가 남지 않습니다. |
+- | `uefn-assets-data` | MCP로 에셋과 데이터 테이블을 생성, 검색, 복사, 이동, 삭제합니다. |
+- | `uefn-private-publish` | 비공개 섬 빌드를 업로드하고 접근 코드를 보관합니다. 게시 가능하다고 말하기 전에 클라이언트에서 검증합니다. |
+- 사용자 수준 스킬은 `~/.claude/skills/<name>/`에 설치됩니다. 키트는 사용자가 직접 추가한 스킬을 삭제하지 않습니다. 프로젝트는 같은 이름의 에이전트를 자체 `.claude/agents/` 폴더에 넣어 모든 에이전트를 재정의할 수 있습니다. 프로젝트의 버전이 우선하며, 해당 프로젝트 안에서만 적용됩니다.
 
 ### `docs/manual/skills-and-lessons.md`
 
-- (English) Your map names, task ids, notes and evidence stay in a private layer called `local/` and never leave. Only generalized patterns can be shared, after a privacy check, and only if you choose. See [Community](ch:community).
-- (English) Then the tabs, in groups. **Queues**: *To approve* (lessons from your work, lesson packs and recipes that came back from the community, Fab lessons; one list, five per page, with *Approve all*, which includes the lesson packs without a conflict and asks once; a pack with a conflict is reviewed by hand) and *To share* (every lesson, recipe and the UEFN MCP proof, with its state). **Knowledge**: *Lessons*, *Recipes* and *Skills*. Every list has the same *State* column and the same buttons: an item is *Collected* (learned, waiting for something, the reason is shown), *Ready*, *Shared* (sent to the community, or released with the kit) or *Private*. **Keep private** takes an item out and **Make shareable** brings it back; **Promote all** and **Keep all private** act on the list on screen, and the filters are the states. Nobody chooses a section or decides recipe by recipe: a recipe goes out unless you keep it private. **Sources**: *Maps & products* (every project the kit learns from, with a bar) and *This map* or *This product*. **Engine**: *UEFN MCP*. **Settings**: *Community*. An item that you approve or send leaves its queue, and the numbers on the tabs always match the lists.
+- 맵 이름, 작업 ID, 메모, 근거 자료는 `local/`라는 비공개 계층에 남으며 외부로 나가지 않습니다. 일반화된 패턴만 개인정보 검사를 거친 뒤 공유할 수 있으며, 그것도 사용자가 선택한 경우에만 가능합니다. [커뮤니티](ch:community)를 참고하세요.
+- **대기열**: *승인 대기*(작업에서 얻은 교훈, 커뮤니티에서 돌아온 교훈 팩과 레시피, Fab 교훈이 하나의 목록에 페이지당 5개씩 표시됩니다. *모두 승인*은 충돌이 없는 교훈 팩을 포함하며 한 번만 확인을 요청합니다. 충돌이 있는 팩은 직접 검토해야 합니다)과 *공유 예정*(모든 교훈, 레시피, UEFN MCP 증명과 각 상태)입니다. **지식**: *교훈*, *레시피*, *스킬*. 모든 목록에는 같은 *상태* 열과 같은 버튼이 있습니다. 항목은 *수집됨*(학습했지만 무언가를 기다리는 중이며, 이유가 표시됩니다), *준비됨*, *공유됨*(커뮤니티로 보내졌거나 키트와 함께 공개됨) 또는 *비공개*입니다. **비공개 유지**는 항목을 목록에서 빼고, **공유 가능으로 변경**은 다시 돌려놓습니다. **모두 공개**와 **모두 비공개 유지**는 화면에 보이는 목록에 적용되며, 필터는 상태입니다. 아무도 섹션을 고르거나 레시피를 하나씩 결정하지 않습니다. 비공개로 유지하지 않는 한 레시피는 공유됩니다. **출처**: *맵 및 제품*(키트가 배우는 모든 프로젝트와 막대 표시)과 *이 맵* 또는 *이 제품*. **엔진**: *UEFN MCP*. **설정**: *커뮤니티*. 승인하거나 보낸 항목은 해당 대기열에서 빠지며, 탭의 숫자는 항상 목록과 일치합니다.
 
 ### `docs/manual/spending-fewer-tokens-with-mcp.md`
 
@@ -216,17 +214,17 @@ Lines could not be paired in `README.md`, `docs/manual/daily-work.md`, `docs/man
 
 ### `docs/manual/the-console.md`
 
-- (English) - **Files parked for cleaning** (What's new and Models pages): the kit never deletes your files; replaced or old ones wait in the `_to_delete` folder of the project. **Open the folder to inspect** shows it in the file manager; **Delete everything** or **Delete this one** (one parked folder at a time, with a second click to confirm) cleans it when you decide. Old projects are migrated automatically on `/kit-update`: the old demo copy folder is moved there.
-- (English) - **To share**: everything that can leave your computer (lessons, recipes, the UEFN MCP proof) in one list, with its state (collected, ready, shared, private) and a **Keep private** button. On the maintainer's computer ready items go out with the next release; the Community tab has a *View* switch (Maintainer / Contributor) to see what a user sees.
-- (English) - **Editor tools** (before 43.00: UEFN MCP): the whole toolset in the same five states, for tools and for recipes: **proven on this UEFN** (the exact call worked while doing real work, on the UEFN build that is open now), **proven on an earlier UEFN, replay here** (it worked before, on 43.00 or earlier, or the build was not recorded (rows before 1.124.76): not proven here until a call of the same form works on this build), **answered** (the tool replied once), **not tried** and **to replay** (a call that failed, or a tool Epic changed, renamed its arguments or removed). The *By area* line is closed by default (it says how many areas there are, how many have a proven tool and the three largest); open it for a bar with the same four colours per area, in two columns. The page remembers if you left it open, and a long area name is shortened with a tooltip that shows the full name. Beside it, *Autodiscovery* shows what was found by itself (new, renamed, reworded, removed tools; first-seen dates; Epic's skills) and a compact *Not in the kit yet* list. Under the recipe line, *Checked against the editor tools* says how many recipes are unchanged, renamed (new name), have arguments changed, have their tool gone or are ambiguous, and how many use a tool the server marks write or execute. The *Validation* line counts every tool as **ok** (it answered), **failed** (a call that gave an error, in red, only when there is one) or **not tried** (nobody has called it yet, in grey): a tool that was never called is never counted as failed. The numbers follow the lab: every answered call in its ledger moves a tool to *answered*. It fills by itself, see [The MCP engine](ch:mcp-engine).
-- (English) Free routing on or off, how Cod works (Free, Paid (plan), Mixed (plan then free), Safe), your provider keys with **Test keys**, the Keeper, the models used in the last 72 hours and the last errors. It needs the free router running: see [Free models and 24/7](ch:free-models).
-- (English) **♪ Music** in the header plays the audio files of `Claude/music` in your project one after the other, in a loop (mp3, m4a, mp4, ogg, wav; alphabetical order, so start names with `01 `, `02 `... to choose it). The slider next to it sets the volume. The switch, the volume, the track and the position are kept by your browser, so another console page continues the music; after a page change a browser may want one click: the button then says **Resume**. The kit ships one track, `Nocturnal Focus.mp3`, once: delete it or add your own, a kit update never touches that folder again. Instructions are also in `Claude/music/README.md`.
-- (English) The **Lock** switch next to it holds the pipeline's lock on purpose, so that no new one starts (a running one keeps running). Turning it off removes a lock set by hand or left by a process that is gone. For a process that has not finished a cycle for over 30 minutes it asks first, and it never kills the process. The line below shows who holds the lock, its age and the project folder the console is reading.
-- (English) - a lock whose owner is gone is removed (a lock you set by hand never is);
-- (English) Nothing of yours is deleted. Moved files stay in `Claude/relay/archive/self-clean/` for 30 days (setting `pipeline.archive_retention_days`, 0 keeps them forever), then only the files the tidy-up put there are deleted. The Problems page shows what the last tidy-up did. `Claude/logs/self-clean.log` says what happened. Your own `STOP` files are never touched. To see what it would do without changing anything: `python tools/cleanup.py --self-clean --lab <lab>`.
-- (English) Logs are rotated once a day, and at kit start when a day was missed. The lines of past days move from each log into `logs/archive/` as compressed `.gz` files, one per log and day. Archives of the text logs (`*.log`) older than 7 days are deleted (setting `logs.keep_days`). Archives of the `.jsonl` records are never deleted: the console reads them together with the live file, so its numbers do not change. This covers the project's `Claude/logs`, the kit's own logs and the router's. Data files (token ledger, model health, recipes, MCP map) are never touched. A log another program holds open is retried and left for the next run.
-- (English) The Settings page also has the switch "Sub-agents" (on by default) and the number "Max sub-agents" (1 to 5): paid workers may start helpers on a package; free models never do.
-- (English) Nothing has to be ticked off. At every cycle of the pipeline a problem that is solved is removed: the package is finished, the blocked branch is merged, the missing file is back, the worker is up again. A parked package stays until you split it, fix it or drop it. Messages the kit cannot check are removed after 7 days (`console.problems_retention_days` in the settings).
+- - **정리를 위해 보관된 파일** (새로운 기능 및 모델 페이지): 키트는 파일을 절대 삭제하지 않습니다. 교체되거나 오래된 파일은 프로젝트의 `_to_delete` 폴더에서 기다립니다. **폴더 열어 검사**는 파일 관리자에 폴더를 보여주고, **모두 삭제** 또는 **이것만 삭제**(한 번에 보관 폴더 하나, 확인을 위해 두 번 클릭)는 당신이 결정할 때 정리합니다. 오래된 프로젝트는 `/kit-update`에서 자동으로 이전되며, 오래된 데모 사본 폴더는 그곳으로 옮겨집니다.
+- - **공유할 항목**: 내 컴퓨터를 떠날 수 있는 모든 항목(레슨, 레시피, UEFN MCP 증명)이 하나의 목록에 있으며, 각 항목의 상태(수집됨, 준비됨, 공유됨, 비공개)와 **비공개 유지** 버튼이 함께 표시됩니다. 관리자의 컴퓨터에서는 준비됨 항목이 다음 릴리스와 함께 배포됩니다. 커뮤니티 탭에는 사용자가 보는 화면을 확인할 수 있도록 *보기* 전환 스위치(관리자 / 기여자)가 있습니다.
+- - **에디터 도구**(43.00 이전: UEFN MCP): 도구와 레시피에 대해 같은 다섯 가지 상태로 전체 도구 세트를 보여 줍니다. **이 UEFN에서 검증됨**(실제 작업 중에 정확히 같은 호출이 작동했으며, 지금 열려 있는 UEFN 빌드에서 작동한 경우), **이전 UEFN에서 검증됨, 여기서 다시 실행**(43.00 이하에서 작동했거나 빌드가 기록되지 않은 경우(1.124.76 이전 행), 같은 형태의 호출이 이 빌드에서 작동할 때까지 여기서는 검증되지 않은 것으로 봅니다), **응답함**(도구가 한 번 응답함), **시도하지 않음**, **다시 실행 필요**(호출이 실패했거나, Epic이 도구를 변경하여 인수 이름을 바꾸었거나 제거한 도구). *영역별* 줄은 기본적으로 접혀 있습니다(영역이 몇 개인지, 검증된 도구가 있는 영역이 몇 개인지, 가장 큰 세 개를 알려 줌). 펼치면 영역별로 같은 네 가지 색의 막대가 두 열로 표시됩니다. 페이지는 펼쳐 둔 상태를 기억하며, 긴 영역 이름은 줄여서 표시되고 툴팁에 전체 이름이 나타납니다. 그 옆의 *자동 탐지*는 자동으로 찾은 항목(새 도구, 이름 변경, 표현 변경, 제거된 도구, 처음 확인된 날짜, Epic의 스킬)과 간략한 *키트에 아직 없음* 목록을 보여 줍니다. 레시피 줄 아래의 *에디터 도구와 대조 확인*은 변경되지 않은 레시피, 이름이 바뀐(새 이름) 레시피, 인수가 바뀐 레시피, 도구가 없어진 레시피, 모호한 레시피가 각각 몇 개인지, 그리고 서버가 쓰기 또는 실행으로 표시한 도구를 사용하는 레시피가 몇 개인지 알려 줍니다. *검증* 줄은 모든 도구를 **정상**(응답함), **실패**(오류가 난 호출, 오류가 있을 때만 빨간색으로 표시), **시도하지 않음**(아직 아무도 호출하지 않음, 회색으로 표시)으로 집계합니다. 한 번도 호출되지 않은 도구는 실패로 집계되지 않습니다. 숫자는 실험실 장부를 따릅니다. 장부에서 응답받은 모든 호출은 해당 도구를 *응답함* 상태로 옮깁니다. 자동으로 채워지며, [MCP 엔진](ch:mcp-engine)을 참고하세요.
+- 무료 라우팅 켜기/끄기, Cod 작동 방식(무료, 유료(요금제), 혼합(요금제 후 무료), 안전), **키 테스트**가 있는 제공자 키, 키퍼, 최근 72시간 동안 사용된 모델, 그리고 최근 오류를 보여 줍니다. 무료 라우터가 실행 중이어야 합니다: [무료 모델과 24/7](ch:free-models)을 참고하세요.
+- 헤더의 **♪ 음악**은 프로젝트의 `Claude/music` 폴더에 있는 오디오 파일을 순서대로 반복 재생합니다(mp3, m4a, mp4, ogg, wav; 알파벳 순서이므로 재생할 곡을 고르려면 이름을 `01 `, `02 `... 으로 시작하세요). 옆의 슬라이더로 볼륨을 조절합니다. 스위치, 볼륨, 트랙, 재생 위치는 브라우저가 기억하므로 다른 콘솔 페이지로 이동해도 음악이 이어서 재생됩니다. 페이지를 바꾼 뒤에는 브라우저가 클릭을 한 번 요구할 수 있으며, 이때 버튼에는 **재개**라고 표시됩니다. 키트에는 `Nocturnal Focus.mp3` 트랙이 하나 들어 있으며 한 번만 제공됩니다. 이 파일을 삭제하거나 직접 추가할 수 있습니다. 키트 업데이트는 그 폴더를 다시는 건드리지 않습니다. 안내는 `Claude/music/README.md`에도 있습니다.
+- 그 옆의 **잠금** 스위치는 새 파이프라인이 시작되지 않도록 의도적으로 잠금을 유지합니다(실행 중인 것은 계속 실행됩니다). 끄면 수동으로 설정했거나 이미 사라진 프로세스가 남긴 잠금을 제거합니다. 30분 넘게 사이클을 끝내지 못한 프로세스라면 먼저 확인을 요청하며, 프로세스를 강제로 종료하지는 않습니다. 아래 줄에는 잠금을 가진 주체, 잠금 경과 시간, 콘솔이 읽고 있는 프로젝트 폴더가 표시됩니다.
+- - 소유자가 없어진 잠금은 제거됩니다(직접 설정한 잠금은 절대 제거되지 않습니다);
+- 사용자의 파일은 아무것도 삭제되지 않습니다. 옮겨진 파일은 30일 동안 `Claude/relay/archive/self-clean/`에 보관됩니다(설정 `pipeline.archive_retention_days`, 0이면 영구 보관). 그 후에는 정리 작업이 그곳에 넣은 파일만 삭제됩니다. 문제 페이지에는 마지막 정리 작업의 결과가 표시됩니다. `Claude/logs/self-clean.log`에는 무슨 일이 있었는지 나옵니다. 직접 만든 `STOP` 파일은 절대 건드리지 않습니다. 아무것도 바꾸지 않고 어떤 작업을 할지 보려면 `python tools/cleanup.py --self-clean --lab <lab>`을 사용하세요.
+- 로그는 하루에 한 번 교체되며, 키트 시작 시 하루를 놓쳤다면 그때도 교체됩니다. 지난 날의 줄은 각 로그에서 `logs/archive/` 폴더로 옮겨져, 로그당 날짜당 하나씩 압축된 `.gz` 파일이 됩니다. 텍스트 로그(`*.log`)의 보관본은 7일이 지나면 삭제됩니다(설정 `logs.keep_days`). `.jsonl` 기록의 보관본은 절대 삭제되지 않습니다. 콘솔이 보관본과 현재 파일을 함께 읽기 때문에 숫자가 바뀌지 않습니다. 여기에는 프로젝트의 `Claude/logs`, 키트 자체 로그, 라우터 로그가 포함됩니다. 데이터 파일(토큰 장부, 모델 상태, 레시피, MCP 맵)은 절대 건드리지 않습니다. 다른 프로그램이 열고 있는 로그는 다시 시도되며, 다음 실행까지 그대로 둡니다.
+- 설정 페이지에는 "하위 에이전트" 스위치(기본값: 켜짐)와 "최대 하위 에이전트" 숫자(1~5)도 있습니다. 유료 작업자는 패키지마다 도우미를 시작할 수 있지만, 무료 모델은 절대 시작하지 않습니다.
+- 체크 표시로 완료 처리할 필요는 없습니다. 파이프라인의 매 사이클마다 해결된 문제는 제거됩니다. 패키지가 완료되거나, 막혔던 브랜치가 병합되거나, 누락된 파일이 돌아오거나, 작업자가 다시 실행되면 해결된 것으로 봅니다. 보류된 패키지는 나누거나, 고치거나, 삭제할 때까지 남아 있습니다. 키트가 확인할 수 없는 메시지는 7일 후 제거됩니다(설정의 `console.problems_retention_days`).
 
 ### `docs/manual/the-second-brain.md`
 
@@ -237,11 +235,11 @@ Lines could not be paired in `README.md`, `docs/manual/daily-work.md`, `docs/man
 
 ### `docs/manual/troubleshooting.md`
 
-- (English) The official check is `python tests/run_all.py`, run from the kit repository root. It runs every test file in its own process, then the privacy, skill and token checks, and ends with a line such as `247/247 steps passed`. Use that number to say whether a change is safe. A step that passes leaves no temp files and a green run keeps only its summary; after a failure the log in `_private/test-runs/` says which temp folder was kept.
-- (English) `/restore-point` makes a snapshot of your Verse code and documents, shows what changed since, or undoes a change. Run it without arguments to see what changed. A restore always shows what would change before it does anything, and never deletes files.
-- (English) `/editor-changes` lists what the agents wrote to the open editor, session by session (created, set, moved, deleted; reading calls are left out). `/editor-changes undo-plan` prints the steps that would undo the newest session. It never touches the editor: a creation can be undone by deleting what it created, but a changed value, a move or a rename cannot, because the old value was not recorded. For those it says "manual": use the editor's own Undo, or a restore point for the Verse code. Deleting in a real project always waits for your yes.
-- (English) Only one session at a time may write to the editor. If a second Claude session tries, its write is refused with a message that names the first session; reading is never blocked. The lock goes stale after ten minutes without a write. `python Claude/hooks/editor_lock.py status` shows who holds it, `release` removes it, and `UEFN_KIT_LOCK=0` switches it off for a session.
-- (English) `update-my-profile.cmd` offers an optional block for auto mode. It tells Claude Code's safety check which folder and scripts are yours, and that pushing and publishing stay blocked there. It shows the difference first and writes only if you type GO; your own entries are not changed. To also trust a test project, set `DREAM_KIT_LAB` to its `Content` folder before you run it. See the difference at any time with `python tools\auto_mode_block.py show`, and take the block out with `python tools\auto_mode_block.py remove`. The block trusts scripts that helpers can edit, so read it before you type GO. `/kit-doctor` also points out allow rules that are too broad, stale, or that let a push through.
+- 공식 점검은 `python tests/run_all.py`이며, 키트 저장소의 루트에서 실행합니다. 모든 테스트 파일을 각자의 프로세스에서 실행한 뒤, 개인정보, 스킬, 토큰 점검을 수행하고, `247/247 steps passed` 같은 줄로 끝납니다. 이 숫자를 보고 변경이 안전한지 판단하세요. 통과한 단계는 임시 파일을 남기지 않으며, 성공한 실행은 요약만 남깁니다. 실패한 후에는 `_private/test-runs/`의 로그에서 보존된 임시 폴더를 확인할 수 있습니다.
+- `/restore-point`은 여러분의 Verse 코드와 문서를 스냅샷으로 저장하고, 그 이후 무엇이 바뀌었는지 보여 주거나 변경을 되돌립니다. 인수 없이 실행하면 무엇이 바뀌었는지 보입니다. 복원은 무엇이든 하기 전에 항상 바뀔 내용을 먼저 보여 주며, 파일을 절대 삭제하지 않습니다.
+- `/editor-changes`은 에이전트가 열린 에디터에 쓴 내용을 세션별로 나열합니다(생성, 설정, 이동, 삭제. 읽기 호출은 제외합니다). `/editor-changes undo-plan`은 가장 최근 세션을 되돌리는 단계를 출력합니다. 에디터는 절대 건드리지 않습니다. 생성한 항목은 그것을 삭제하여 되돌릴 수 있지만, 변경된 값, 이동, 이름 변경은 이전 값이 기록되지 않았기 때문에 되돌릴 수 없습니다. 이런 경우에는 "수동"이라고 표시됩니다. 에디터의 실행 취소를 사용하거나, Verse 코드라면 복원 지점을 사용하세요. 실제 프로젝트에서 삭제는 항상 여러분의 승인을 기다립니다.
+- 한 번에 한 세션만 편집기에 쓸 수 있습니다. 두 번째 Claude 세션이 쓰기를 시도하면, 첫 번째 세션의 이름이 적힌 메시지와 함께 쓰기가 거부됩니다. 읽기는 절대 막히지 않습니다. 잠금은 10분 동안 쓰기가 없으면 오래된 상태가 됩니다. `python Claude/hooks/editor_lock.py status`는 잠금을 가진 세션을 보여 주고, `release`는 잠금을 제거하며, `UEFN_KIT_LOCK=0`는 세션에 대해 잠금을 끕니다.
+- `update-my-profile.cmd`은 자동 모드용 선택 사항 블록을 제공합니다. 이 블록은 어떤 폴더와 스크립트가 사용자의 것인지 Claude Code의 안전 검사에 알려 주며, 그 위치에서는 푸시와 게시가 계속 차단된다고 알려 줍니다. 먼저 차이를 보여 주고, GO라고 입력할 때만 기록합니다. 사용자가 직접 추가한 항목은 변경되지 않습니다. 테스트 프로젝트도 신뢰하려면, 실행하기 전에 `DREAM_KIT_LAB`를 해당 `Content` 폴더로 설정하세요. 언제든 `python tools\auto_mode_block.py show`로 차이를 확인하고, `python tools\auto_mode_block.py remove`로 블록을 제거할 수 있습니다. 이 블록은 도우미가 편집할 수 있는 스크립트를 신뢰하므로, GO를 입력하기 전에 내용을 읽어 보세요. `/kit-doctor`은 또한 지나치게 넓거나, 오래되었거나, 푸시를 통과시키는 허용 규칙도 알려 줍니다.
 
 ### `docs/manual/uefn-map-project.md`
 

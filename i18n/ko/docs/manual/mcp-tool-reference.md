@@ -7,27 +7,25 @@
 
 # 도구 참조
 
-UEFN 43.00에서 알려진 도구 807개 중 이 UEFN에서 레시피가 검증된 도구는 0개입니다. (UEFN 6.0.0 서버는 툴셋 109개와 도구 1676개를 제공합니다. 이 페이지는 43.00 목록과 그 이름을 바탕으로 작성되었으며, 지금까지 검증된 레시피는 이전 UEFN에서 검증되었습니다.)
+UEFN 43.00에서 알려진 도구 807개 중, 이 UEFN에서 검증된 레시피가 있는 도구는 0개입니다. (UEFN 6.0.0 서버는 도구 세트 109개와 도구 1676개를 제공합니다. 이 페이지는 43.00 목록과 그 이름을 바탕으로 작성되었으며, 지금까지 검증된 레시피는 이전 UEFN에서 검증되었습니다.)
 
-키트가 접한 UEFN MCP의 모든 도구를 툴셋별로 묶어, 테스트된 레시피가 사용하는 매개변수와 함께 나열합니다. 마지막 열은 키트가 레시피를 얼마나 신뢰하는지 나타냅니다: 검증됨(실제 작업에 사용되었거나 재실행됨), 도구 정상(테스트에서 응답함), 미검증, 사용 금지(알려진 함정, 호출하지 말 것).
-
-이 페이지는 자동 생성됩니다. 각 도구의 전체 실시간 설명은 사용자의 컴퓨터에 있습니다: `mcp_map.py --find <word>` 을 실행해 확인하세요.
+킷이 확인한 UEFN MCP의 모든 도구를 도구 세트별로 묶었으며, 각 도구는 테스트된 레시피가 사용하는 매개변수와 함께 표시합니다. 마지막 열은 킷이 레시피를 얼마나 신뢰하는지를 나타냅니다: proven(실제 작업에 사용되었거나 재실행됨), tool-ok(테스트에서 응답함), unverified(미검증), avoid(알려진 함정, 호출하지 말 것). 이 페이지는 자동 생성되며, 각 도구의 전체 최신 설명은 컴퓨터에 있습니다: `mcp_map.py --find <word>` 를 실행하여 확인하십시오.
 
 ## AIAssistantEditor
 
 | 도구 | 매개변수 | 쓰기 | 상태 |
 |---|---|---|---|
-| GetDockedContext | `mcp_map.py --find` 참조 | ? | 레시피 없음 |
-| GetProjectContext | `mcp_map.py --find` 참조 | ? | 레시피 없음 |
+| GetDockedContext | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetProjectContext | mcp_map.py --find 참조 | ? | 레시피 없음 |
 
 ## ConsoleToolset
 
 | 도구 | 매개변수 | 쓰기 | 상태 |
 |---|---|---|---|
-| GetLogCategories | `mcp_map.py --find` 참조 | ? | 레시피 없음 |
-| GetLogEntries | `mcp_map.py --find` 참조 | ? | 레시피 없음 |
-| GetVerbosity | `mcp_map.py --find` 참조 | ? | 레시피 없음 |
-| SetVerbosity | `mcp_map.py --find` 참조 | ? | 레시피 없음 |
+| GetLogCategories | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetLogEntries | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetVerbosity | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| SetVerbosity | mcp_map.py --find 참조 | ? | 레시피 없음 |
 
 ## EditorToolset
 
@@ -336,121 +334,121 @@ UEFN 43.00에서 알려진 도구 807개 중 이 UEFN에서 레시피가 검증�
 
 ## NiagaraToolsets
 
+| Tool | 매개변수 | 쓰기 | 상태 |
+|---|---|---|---|
+| AddEmitter | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| AddModule | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| AddRenderer | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| AddSetParameterEntry | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| AddSetParametersModule | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| AddUserVariables | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| ApplyStackIssueFix | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| CreateNiagaraSystem | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| FindNiagaraScripts | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetAssetDiscoveryInfo | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetAvailableDynamicInputs | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetDataInterfaceSchema | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetDynamicInputChain | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetDynamicInputSchema | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetDynamicInputSchemaFromAsset | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetEmitterData | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetEmitterInputValues | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetEmitterSchema | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetEmitterSummary | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetEmitterTopology | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetModuleInputValues | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetModuleSchema | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetModuleSchemaFromAsset | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetModuleTopology | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetNiagaraScriptDigest | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetRendererData | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetRendererSchema | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetScriptStackInputValues | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetScriptStackTopology | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetStackInputData | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetStackInputSchema | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetStackInputTopology | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetStackIssues | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetSystemCompileState | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetSystemData | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetSystemDependencies | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetSystemSchema | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetSystemSummary | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetUserVariables | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| GetVariable | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| RemoveEmitter | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| RemoveModule | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| RemoveRenderer | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| RemoveSetParameterEntry | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| RemoveUserVariables | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| SetEmitterData | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| SetModuleEnabled | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| SetRendererData | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| SetStackInputData | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| SetSystem | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| SetSystemData | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| SetVariable | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| UEnum_Info | mcp_map.py --find 참조 | ? | 레시피 없음 |
+
 ## PCGToolset
 
 | 도구 | 매개변수 | 쓰기 | 상태 |
 |---|---|---|---|
-| AddEmitter | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| AddModule | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| AddRenderer | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| AddSetParameterEntry | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| AddSetParametersModule | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| AddUserVariables | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| ApplyStackIssueFix | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| CreateNiagaraSystem | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| FindNiagaraScripts | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetAssetDiscoveryInfo | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetAvailableDynamicInputs | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetDataInterfaceSchema | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetDynamicInputChain | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetDynamicInputSchema | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetDynamicInputSchemaFromAsset | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetEmitterData | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetEmitterInputValues | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetEmitterSchema | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetEmitterSummary | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetEmitterTopology | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetModuleInputValues | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetModuleSchema | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetModuleSchemaFromAsset | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetModuleTopology | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetNiagaraScriptDigest | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetRendererData | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetRendererSchema | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetScriptStackInputValues | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetScriptStackTopology | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetStackInputData | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetStackInputSchema | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetStackInputTopology | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetStackIssues | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetSystemCompileState | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetSystemData | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetSystemDependencies | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetSystemSchema | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetSystemSummary | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetUserVariables | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| GetVariable | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| RemoveEmitter | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| RemoveModule | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| RemoveRenderer | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| RemoveSetParameterEntry | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| RemoveUserVariables | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| SetEmitterData | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| SetModuleEnabled | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| SetRendererData | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| SetStackInputData | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| SetSystem | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| SetSystemData | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| SetVariable | mcp_map.py --find 참고 | ? | 레시피 없음 |
-| UEnum_Info | mcp_map.py --find 참고 | ? | 레시피 없음 |
-
-| 도구 | 매개변수 | 쓰기 | 상태 |
-|---|---|---|---|
-| AddCommentBox | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| AddNode | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| AddSubgraphNode | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| ConnectNodePins | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| CreateGraph | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| DisconnectNodePins | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| DrawSpline | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| ExecuteGraphInstance | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetGraphDescription | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetGraphInstanceParams | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetGraphSchema | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetGraphStructure | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetNativeNodeSchema | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetNodeDataView | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetNodeInfo | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| ListAvailableSubgraphs | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| ListGraphInstances | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| ListNativeNodes | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| RemoveCommentBox | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| RemoveGraphParams | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| RemoveNode | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| RepositionNode | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| ResetGraphInstanceParams | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| RunPCGInstantGraph | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| SetGraphDescription | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| SetGraphInstanceParams | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| SetGraphParams | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| SetNodeComment | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| SpawnGraphInstance | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| UpdateCommentBox | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| UpdateNode | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| AddCommentBox | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| AddNode | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| AddSubgraphNode | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| ConnectNodePins | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| CreateGraph | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| DisconnectNodePins | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| DrawSpline | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| ExecuteGraphInstance | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetGraphDescription | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetGraphInstanceParams | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetGraphSchema | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetGraphStructure | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetNativeNodeSchema | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetNodeDataView | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetNodeInfo | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| ListAvailableSubgraphs | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| ListGraphInstances | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| ListNativeNodes | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| RemoveCommentBox | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| RemoveGraphParams | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| RemoveNode | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| RepositionNode | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| ResetGraphInstanceParams | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| RunPCGInstantGraph | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| SetGraphDescription | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| SetGraphInstanceParams | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| SetGraphParams | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| SetNodeComment | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| SpawnGraphInstance | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| UpdateCommentBox | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| UpdateNode | mcp_map.py --find 참고 | ? | 레시피 없음 |
 
 ## PhysicsToolsets
 
 | 도구 | 매개변수 | 쓰기 | 상태 |
 |---|---|---|---|
-| AddBody | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| AddConstraint | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| CreateFromMesh | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetBodyMassScale | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetBodyNames | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetBodyPhysicsMode | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetBodyShapes | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetConstraints | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| RemoveBody | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| RemoveConstraint | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| RemoveShape | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| SetBodyMassScale | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| SetBodyPhysicsMode | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| SetBox | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| SetCapsule | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| SetConstraintLimits | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| SetSphere | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| AddBody | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| AddConstraint | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| CreateFromMesh | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetBodyMassScale | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetBodyNames | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetBodyPhysicsMode | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetBodyShapes | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetConstraints | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| RemoveBody | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| RemoveConstraint | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| RemoveShape | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| SetBodyMassScale | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| SetBodyPhysicsMode | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| SetBox | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| SetCapsule | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| SetConstraintLimits | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| SetSphere | mcp_map.py --find 참고 | ? | 레시피 없음 |
 
-## SceneCaptureToolset
+## 씬 캡처 툴셋
 
 | 도구 | 매개변수 | 쓰기 | 상태 |
 |---|---|---|---|
@@ -496,32 +494,32 @@ UEFN 43.00에서 알려진 도구 807개 중 이 UEFN에서 레시피가 검증�
 
 | 도구 | 매개변수 | 쓰기 | 상태 |
 |---|---|---|---|
-| AddUIComponent | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| AddWidget | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| ClearWidgetLifetimeLog | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| CompileWidgetBlueprint | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| CreateWidgetBlueprint | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetContainerWidgetNavigationDoc | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetNamedSlots | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetWidgetClassInfo | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetWidgetLifetimeEvents | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetWidgetLifetimeLogStatus | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| GetWidgets | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| ListWidgetBlueprints | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| ListWidgetClasses | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| MoveUIComponent | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| MoveWidget | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| RemoveUIComponent | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| RemoveWidget | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| RenameWidget | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| ReplaceWidgetWithChild | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| ReplaceWidgetWithNamedSlot | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| ReplaceWidgetWithTemplate | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| SetNamedSlotContent | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| ShowWidgetLifetimeLogWindow | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| StartWidgetLifetimeLogging | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| StopWidgetLifetimeLogging | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| WrapWidgets | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| AddUIComponent | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| AddWidget | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| ClearWidgetLifetimeLog | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| CompileWidgetBlueprint | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| CreateWidgetBlueprint | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetContainerWidgetNavigationDoc | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetNamedSlots | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetWidgetClassInfo | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetWidgetLifetimeEvents | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetWidgetLifetimeLogStatus | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| GetWidgets | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| ListWidgetBlueprints | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| ListWidgetClasses | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| MoveUIComponent | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| MoveWidget | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| RemoveUIComponent | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| RemoveWidget | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| RenameWidget | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| ReplaceWidgetWithChild | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| ReplaceWidgetWithNamedSlot | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| ReplaceWidgetWithTemplate | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| SetNamedSlotContent | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| ShowWidgetLifetimeLogWindow | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| StartWidgetLifetimeLogging | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| StopWidgetLifetimeLogging | mcp_map.py --find 참고 | ? | 레시피 없음 |
+| WrapWidgets | mcp_map.py --find 참고 | ? | 레시피 없음 |
 
 ## ValkyrieFortniteToolset
 
@@ -550,7 +548,7 @@ UEFN 43.00에서 알려진 도구 807개 중 이 UEFN에서 레시피가 검증�
 | StopGame | mcp_map.py --find 참조 | ? | 레시피 없음 |
 | StopSession | mcp_map.py --find 참조 | ? | 레시피 없음 |
 
-## ValkyrieToolset
+## ValkyrieToolset 도구 세트
 
 | 도구 | 매개변수 | 쓰기 | 상태 |
 |---|---|---|---|
@@ -921,21 +919,21 @@ UEFN 43.00에서 알려진 도구 807개 중 이 UEFN에서 레시피가 검증�
 
 | 도구 | 매개변수 | 쓰기 | 상태 |
 |---|---|---|---|
-| 파이썬_실행 | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| 도구_스크립트_실행 | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| 실행_환경_가져오기 | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| 심볼_가져오기 | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| 스텁_검색 | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| 읽기_안내 | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| 심볼_검색 | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| execute_python | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| execute_tool_script | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| get_execution_environment | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| get_symbol | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| grep_stubs | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| read_me | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| search_symbols | mcp_map.py --find 참조 | ? | 레시피 없음 |
 
 ## 지오메트리 도구 세트
 
 | 도구 | 매개변수 | 쓰기 | 상태 |
 |---|---|---|---|
-| 상자_추가 | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| 원뿔_추가 | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| 원기둥_추가 | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| 원판_추가 | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| 구_추가 | mcp_map.py --find 참조 | ? | 레시피 없음 |
-| 도넛_추가 | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| append_box | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| append_cone | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| append_cylinder | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| append_disc | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| append_sphere | mcp_map.py --find 참조 | ? | 레시피 없음 |
+| append_torus | mcp_map.py --find 참조 | ? | 레시피 없음 |
