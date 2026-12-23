@@ -56,7 +56,7 @@ def checked_post(port, path, headers, send=post):
             return got
         stalls.append(path)
         if send is post:
-            print("STALL %s: %s after %.0f s, sent again (%d of %d)" % (path, got, waited, len(stalls), STALLS_ALLOWED))
+            print("STALL-RETRY %s: %s after %.0f s, sent again (%d of %d)" % (path, got, waited, len(stalls), STALLS_ALLOWED))
 
 
 def run(handler, cases):

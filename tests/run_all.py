@@ -174,7 +174,7 @@ def report_step(name, rc, out, err, timed_out, step_tmp):
         return
     if rc == 0:
         for line in (out or "").splitlines():
-            if line.startswith("STALL "):
+            if line.startswith("STALL-RETRY "):
                 say("  " + line)   # a retried request stays visible on a green run (T-866)
         say("ok    " + name)
         remove_tree(step_tmp)
