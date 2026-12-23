@@ -1,6 +1,6 @@
-<!-- i18n: lang=ru source=README.md reviewed=no -->
+<!-- i18n: lang=ru source=README.md reviewed=no srcsha=1303a7fd6d8f -->
 <!-- langs -->
-**Languages:** [English](../../README.md) &#183; [Italiano](../it/README.md) &#183; [Espa&#241;ol](../es-419/README.md) &#183; Portugu&#234;s (BR) &#183; [Fran&#231;ais](../fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../zh-Hans/README.md)
+**Languages:** [English](../../README.md) &#183; [Italiano](../it/README.md) &#183; [Espa&#241;ol](../es-419/README.md) &#183; [Portugu&#234;s (BR)](../pt-BR/README.md) &#183; [Fran&#231;ais](../fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../zh-Hans/README.md)
 <!-- /langs -->
 
 <p><em>Машинный перевод (machine translated, corrections welcome): исправления приветствуются. Эталонный текст на английском: <a href="../../README.md">README.md</a>.</em></p>
