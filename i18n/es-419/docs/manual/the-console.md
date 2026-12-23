@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/the-console.md version=1.124.130 reviewed=no srcsha=5d746fdad412 -->
+<!-- i18n: lang=es-419 source=docs/manual/the-console.md version=1.124.130 reviewed=no srcsha=19466a6231bd -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md)
 <!-- /langs -->
@@ -141,6 +141,8 @@ La última versión en palabras sencillas, las skills que mejoraron, los mayores
 
 El enrutamiento gratuito activado o desactivado, cómo trabaja Cod (Free, Paid (plan), Mixed (plan then free), Safe), las claves de tus proveedores con **Test keys**, el Keeper, los modelos usados en las últimas 72 horas y los últimos errores. Necesita el router gratuito en ejecución: ver [Modelos gratuitos y 24/7](ch:free-models).
 
+![La página Models (datos de ejemplo)](images/shot-models.png)
+
 ## Puntuación
 
 Qué tan lejos está el proyecto de su propio plan, versión tras versión. Un gráfico muestra el plan, lo construido y lo probado, con una previsión al ritmo actual. Debajo, cada criterio tiene un semáforo (rojo actuar ya, amarillo vigilar, verde bien) y un número que indica por dónde empezar a trabajar. Los criterios principales son los criterios de calidad del concurso o del género (70 puntos); los adicionales son nuestros (viabilidad, alcance, retención, preparación para publicar, documentación; 30 puntos); una pista de bonificación se muestra pero no se cuenta.
@@ -224,6 +226,8 @@ La página solo lista lo que todavía está mal. Los mensajes iguales son una so
 No hay que marcar nada. En cada ciclo del proceso, un problema que se resuelve desaparece: el paquete está terminado, la rama bloqueada se fusiona, el archivo que faltaba vuelve, el trabajador vuelve a funcionar. Un paquete aparcado se queda hasta que lo dividas, lo arregles o lo descartes. Los mensajes que el kit no puede comprobar se eliminan tras 7 días (`console.problems_retention_days` en los ajustes).
 
 Un paquete que solo espera su turno no se informa como problema.
+
+![La página Problems (datos de ejemplo)](images/shot-problems.png)
 
 ## Qué trabajador arranca el proceso automático
 

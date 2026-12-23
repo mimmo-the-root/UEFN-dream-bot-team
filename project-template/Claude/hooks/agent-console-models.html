@@ -626,7 +626,7 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
       r.acc={paid:Math.max(0,cur.paid-r.s.paid)+r.acc.paid,free:Math.max(0,cur.free-r.s.free)+r.acc.free};r.s=null;}});
   }
   function paint(S,off){
-    var m=document.getElementById("khMode"),pd=document.getElementById("khPaid"),fr=document.getElementById("khFree");
+    var m=document.getElementById("khMode"),pd=document.getElementById("khPaid"),fr=document.getElementById("khFree");if(!m||!pd||!fr)return;
     if(off||!S){var o0=load();if(o0.acc&&o0.base){document.getElementById("khPaidN").textContent=n(Math.max(0,o0.acc.paid-o0.base.paid));document.getElementById("khFreeN").textContent=n(Math.max(0,o0.acc.free-o0.base.free));}try{var L0=o0.last||{paid:0,free:0};Array.prototype.forEach.call(document.querySelectorAll(".tk[data-tk]"),function(e){var r=(o0.tasks||{})[e.getAttribute("data-tk")];if(!r)return;var a0=r.acc||{paid:0,free:0},s0=r.s;e.textContent="tokens · paid "+n(a0.paid+(s0?Math.max(0,L0.paid-s0.paid):0))+" · free "+n(a0.free+(s0?Math.max(0,L0.free-s0.free):0));});}catch(x){}m.className="khm";m.textContent="router off: last numbers kept";pd.className="khp";fr.className="khp";return;}
     var o=load(),cur=accum(S,o);
     if(!o.base){o.base={t:Date.now(),paid:0,free:0};}
@@ -644,7 +644,7 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
   }
   function pollRoute(){if(document.hidden)return;fetch(R+"/router/current-route",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(D){if(!D)return;var e=document.getElementById("khCurrent");if(!e)return;var who=[D.provider,D.model].filter(function(x){return !!x;}).join("/")||"none";e.textContent="route: "+who+" · "+(D.mode||"?")+(D.stale?" · stale":"")+(D.reason?" · "+String(D.reason).slice(0,60):"");e.className="khm "+(D.mode==="free"?"free":(D.mode==="paid"?"paid":"mixed"));}).catch(function(){});}
   function poll(){if(document.hidden)return;fetch(R+"/router/state",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(S){paint(S,!S);}).catch(function(){paint(null,true);});pollRoute();}
-  document.getElementById("khReset").onclick=function(){var o=load();if(CUR){o.base={t:Date.now(),paid:CUR.paid,free:CUR.free};save(o);poll();}};
+  var rb=box.querySelector("#khReset");if(rb)rb.onclick=function(){var o=load();if(CUR){o.base={t:Date.now(),paid:CUR.paid,free:CUR.free};save(o);poll();}};
   poll();setInterval(poll,3000);
 })();
 </script>

@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/the-console.md reviewed=no srcsha=5d746fdad412 -->
+<!-- i18n: lang=it source=docs/manual/the-console.md reviewed=no srcsha=19466a6231bd -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md)
 <!-- /langs -->
@@ -143,6 +143,8 @@ Routing libero attivo o disattivato, come funziona Cod (Free, Paid (plan), Mixed
 
 **Perché è lì.** Così puoi scegliere quanto costa una sessione e vedere quali modelli gratuiti rispondono davvero.
 
+![La pagina Models (dati di esempio)](images/shot-models.png)
+
 ## Score
 
 Quanto è avanzato il progetto rispetto al suo piano, rilascio dopo rilascio. Un grafico mostra il piano, ciò che è costruito e ciò che è provato, con una previsione basata sul ritmo attuale. Sotto di esso, ogni criterio ha un semaforo (rosso agisci ora, giallo attenzione, verde tutto bene) e un numero che indica dove lavorare per primo. I criteri primari sono i criteri di qualità del concorso o del genere (70 punti); quelli aggiuntivi sono i nostri (fattibilità, portata, fidelizzazione, prontezza alla pubblicazione, documentazione; 30 punti); una traccia bonus è mostrata ma non conteggiata.
@@ -227,6 +229,8 @@ La pagina elenca solo ciò che non va ancora. I messaggi uguali formano una riga
 Nulla deve essere spuntato. Ad ogni ciclo della pipeline un problema risolto viene rimosso: il pacchetto è finito, il ramo bloccato è unito, il file mancante è tornato, il worker è di nuovo attivo. Un pacchetto parcheggiato rimane finché non lo dividi, lo correggi o lo scarti. I messaggi che il kit non può verificare vengono rimossi dopo 7 giorni (`console.problems_retention_days` nelle impostazioni).
 
 Un pacchetto che attende solo il suo turno non viene segnalato come un problema.
+
+![La pagina Problems (dati di esempio)](images/shot-problems.png)
 ## Quale worker avvia la pipeline automatica
 
 La pipeline automatica avvia un programma worker per ogni pacchetto in attesa. Ce ne sono due e nessuno dei due è obbligatorio: **Cod** (Claude Code eseguito in modalità headless, `claude -p`, tramite lo stesso router e i modelli gratuiti del Cod con cui parli) e **OpenCode**. L'impostazione è `pipeline.worker` in `Claude/config/kit-settings.json`:

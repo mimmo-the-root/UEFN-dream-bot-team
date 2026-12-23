@@ -1,4 +1,4 @@
-<!-- i18n: lang=pt-BR source=docs/manual/the-console.md reviewed=no srcsha=5d746fdad412 -->
+<!-- i18n: lang=pt-BR source=docs/manual/the-console.md reviewed=no srcsha=19466a6231bd -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md)
 <!-- /langs -->
@@ -145,6 +145,8 @@ Roteamento grátis ligado ou desligado, como o Cod trabalha (Free, Paid (plan), 
 
 **Por que existe.** Para você escolher quanto uma sessão custa e ver quais modelos grátis realmente respondem.
 
+![A página Models (dados de exemplo)](images/shot-models.png)
+
 ## Score
 
 Quão longe o projeto está em relação ao próprio plano, release por release. Um gráfico mostra o plano, o que foi construído e o que foi comprovado, com uma previsão no ritmo atual. Abaixo, cada critério tem um semáforo (vermelho agir já, amarelo observar, verde bom) e um número dizendo onde trabalhar primeiro. Os critérios principais são os critérios de qualidade do concurso ou do gênero (70 pontos); os adicionais são os nossos (viabilidade, escopo, retenção, prontidão para publicar, documentação; 30 pontos); uma faixa de bônus é mostrada, mas não contada.
@@ -230,6 +232,8 @@ A página lista somente o que ainda está errado. Mensagens iguais são uma linh
 Nada precisa ser marcado como resolvido. A cada ciclo do pipeline, um problema resolvido é removido: o pacote terminou, o branch bloqueado foi mesclado, o arquivo que faltava voltou, o worker está de pé de novo. Um pacote estacionado fica até você dividi-lo, consertá-lo ou descartá-lo. Mensagens que o kit não consegue verificar são removidas depois de 7 dias (`console.problems_retention_days` nas configurações).
 
 Um pacote que só espera a sua vez não é relatado como problema.
+
+![A página Problems (dados de exemplo)](images/shot-problems.png)
 
 ## Qual worker o pipeline automático inicia
 

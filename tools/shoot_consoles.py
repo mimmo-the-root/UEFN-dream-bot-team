@@ -19,7 +19,8 @@ import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 HOOKS = os.path.join(ROOT, "project-template", "Claude", "hooks")
-PAGES = {"console": "/", "stats": "/stats", "docs": "/docs", "flow": "/flow", "skills": "/skills", "news": "/news", "score": "/score"}
+PAGES = {"console": "/", "stats": "/stats", "docs": "/docs", "flow": "/flow", "skills": "/skills", "news": "/news", "score": "/score",
+         "models": "/models", "fab": "/agent-console-fab.html", "settings": "/docs#configurazione", "problems": "/#problemi"}
 
 
 def demo_project(d):
@@ -53,7 +54,7 @@ def demo_project(d):
     led = [{"d": time.strftime("%Y-%m-%d"), "sid": "demo", "t": "10:%02d:00" % i, "toolset": "Demo.Level", "tool": t, "args": "{}", "r": "ok", "src": "work"}
            for i, t in enumerate(["GetActors", "SpawnActor", "SetProperty", "GetActors"])]
     open(os.path.join(logs, "explore-ledger.jsonl"), "w").write("\n".join(json.dumps(x) for x in led) + "\n")
-    ev = [{"ts": now - 300 + i * 20, "event": e, "agent": a} for i, (e, a) in enumerate([("start", "coder"), ("stop", "coder"), ("start", "qa-regression"), ("stop", "qa-regression")])]
+    ev = [{"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 300 + i * 20)), "event": e, "agent": a} for i, (e, a) in enumerate([("start", "coder"), ("stop", "coder"), ("start", "qa-regression"), ("stop", "qa-regression")])]
     open(os.path.join(logs, "agent-console.jsonl"), "w").write("\n".join(json.dumps(x) for x in ev) + "\n")
 
 
@@ -81,6 +82,9 @@ def main(argv):
         demo_project(d)
         shutil.copytree(HOOKS, os.path.join(d, "Claude", "hooks"), ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(os.path.join(ROOT, "project-template", "Claude", "reference"), os.path.join(d, "Claude", "reference"))
+        tools = os.path.join(ROOT, "project-template", "Claude", "tools")
+        if os.path.isdir(tools):
+            shutil.copytree(tools, os.path.join(d, "Claude", "tools"), ignore=shutil.ignore_patterns("__pycache__"))
         port = free_port()
         env = dict(os.environ, CLAUDE_PROJECT_DIR=d, UEFN_KIT_TEMPLATE=os.path.join(d, "no-template"))
         proc = subprocess.Popen([sys.executable, os.path.join(d, "Claude", "hooks", "agent-console-server.py"), str(port)], cwd=d, env=env,
@@ -113,7 +117,8 @@ def main(argv):
                 if name == "docs" and not check_only:
                     for tab in ("idea", "spec", "plan", "road", "docs"):
                         page.click('.stp-b[data-t="%s"], #pageTabs .tab[data-t="%s"]' % (tab, tab))
-                        page.wait_for_timeout(300)
+                        page.eval_on_selector("#pageTabs", "e => e.scrollIntoView({block: 'start'})")
+                        page.wait_for_timeout(500)
                         page.screenshot(path=os.path.join(out, "shot-docs-%s.png" % tab), full_page=False)
                     if not page.is_visible('#demoBox'):
                         bad.append("docs: the demo box is not visible on the Docs page")

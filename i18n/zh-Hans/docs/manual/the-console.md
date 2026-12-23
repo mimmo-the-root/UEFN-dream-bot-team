@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/the-console.md reviewed=no srcsha=5d746fdad412 -->
+<!-- i18n: lang=zh-Hans source=docs/manual/the-console.md reviewed=no srcsha=19466a6231bd -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md)
 <!-- /langs -->
@@ -143,6 +143,8 @@ Free 路由开启或关闭、Cod 如何工作（Free、Paid (plan)、Mixed (plan
 
 **它为什么存在。** 这样你就可以选择一个会话的成本，并看到哪些免费模型真正回答了。
 
+![Models 页面（演示数据）](images/shot-models.png)
+
 ## Score
 
 项目与其自身计划相比的进度，按发布逐次发布。一个图表显示计划、已构建的内容和已证明的内容，并包含按当前速度预测的预报。下面，每条标准都有一个交通信号灯（红色立即行动、黄色观察、绿色正常）和一个说明从哪里先工作的数字。主要标准是竞赛或类型（70 分）的质量标准；附加标准是我们自己的（可行性、范围、留存、发布准备、文档；30 分）；奖励轨道会显示但不计分。
@@ -227,6 +229,8 @@ Logo、标题和版本、菜单，然后是标题下的一行：**Aura**（六�
 不需要勾选任何事项。在管道的每个周期中，一个已解决的问题会被移除：包已完成，被阻塞的分支已合并，缺失的文件已返回，工作者已重新运行。一个被暂停的包会保留，直到你拆分它、修复它或丢弃它。工具包无法检查的消息会在 7 天后被移除（设置中的 `console.problems_retention_days`）。
 
 只等待轮到的包不会被报告为问题。
+
+![Problems 页面（演示数据）](images/shot-problems.png)
 ## 自动 pipeline 启动哪个 worker
 
 自动 pipeline 会为每个等待中的包启动一个 worker 程序。有两种，且两者都不是必需的：**Cod**（以 headless 方式运行 Claude Code，`claude -p`，通过与你所用的 Cod 相同的路由器和免费模型）和 **OpenCode**。设置位于 `Claude/config/kit-settings.json` 的 `pipeline.worker` 中：

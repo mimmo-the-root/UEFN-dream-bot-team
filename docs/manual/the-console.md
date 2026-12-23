@@ -142,6 +142,8 @@ Free routing on or off, how Cod works (Free, Paid (plan), Mixed (plan then free)
 
 **Why it is there.** So you can choose what a session costs and see which free models really answer.
 
+![The Models page (demo data)](images/shot-models.png)
+
 ## Score
 
 How far the project is against its own plan, release by release. A chart shows the plan, what is built and what is proven, with a forecast at the current pace. Under it, every criterion has a traffic light (red act now, yellow watch, green fine) and a number saying where to work first. The primary criteria are the quality criteria of the contest or genre (70 points); the additional ones are ours (feasibility, scope, retention, publishing readiness, documentation; 30 points); a bonus track is shown but not counted.
@@ -227,6 +229,8 @@ The page lists only what is still wrong. Equal messages are one row; the rows wi
 Nothing has to be ticked off. At every cycle of the pipeline a problem that is solved is removed: the package is finished, the blocked branch is merged, the missing file is back, the worker is up again. A parked package stays until you split it, fix it or drop it. Messages the kit cannot check are removed after 7 days (`console.problems_retention_days` in the settings).
 
 A package that only waits for its turn is not reported as a problem.
+
+![The Problems page (demo data)](images/shot-problems.png)
 
 ## Which worker the automatic pipeline starts
 

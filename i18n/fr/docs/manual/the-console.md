@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/the-console.md reviewed=no srcsha=5d746fdad412 -->
+<!-- i18n: lang=fr source=docs/manual/the-console.md reviewed=no srcsha=19466a6231bd -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; Deutsch &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md)
 <!-- /langs -->
@@ -141,6 +141,8 @@ La dernière version expliquée simplement, les skills qui se sont améliorés, 
 
 Le routage gratuit activé ou non, la façon dont Cod travaille (Free, Paid (plan), Mixed (plan then free), Safe), les clés de vos fournisseurs avec **Test keys**, le Keeper, les modèles utilisés ces 72 dernières heures et les dernières erreurs. Le routeur gratuit doit être lancé : voir [Modèles gratuits et 24/7](ch:free-models).
 
+![La page Models (données de démonstration)](images/shot-models.png)
+
 ## Score
 
 Où en est le projet par rapport à son propre plan, version par version. Un graphique montre le plan, ce qui est construit et ce qui est prouvé, avec une prévision au rythme actuel. En dessous, chaque critère a un feu tricolore (rouge agir maintenant, jaune surveiller, vert bien) et un chiffre indiquant où travailler en premier. Les critères principaux sont les critères de qualité de la jam ou du genre (70 points) ; les critères supplémentaires sont les nôtres (faisabilité, portée, rétention, préparation à la publication, documentation ; 30 points) ; une piste bonus est affichée mais non comptée.
@@ -224,6 +226,8 @@ La page ne liste que ce qui n'est pas encore réglé. Les messages identiques fo
 Rien n'a besoin d'être coché. À chaque cycle du pipeline, un problème résolu est retiré : le paquet est terminé, la branche bloquée est fusionnée, le fichier manquant est revenu, le worker est reparti. Un paquet mis en attente reste jusqu'à ce que vous le découpiez, le corrigiez ou l'abandonniez. Les messages que le kit ne peut pas vérifier sont retirés après 7 jours (`console.problems_retention_days` dans les réglages).
 
 Un paquet qui attend simplement son tour n'est pas signalé comme un problème.
+
+![La page Problems (données de démonstration)](images/shot-problems.png)
 
 ## Quel worker le pipeline automatique lance
 

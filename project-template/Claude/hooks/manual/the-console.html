@@ -105,6 +105,7 @@
 <h2 id="models">Models</h2>
 <p>Free routing on or off, how Cod works (Free, Paid (plan), Mixed (plan then free), Safe), your provider keys with <strong>Test keys</strong>, the Keeper, the models used in the last 72 hours and the last errors. It needs the free router running: see <a href="free-models.html">Free models and 24/7</a>.</p>
 <p><strong>Why it is there.</strong> So you can choose what a session costs and see which free models really answer.</p>
+<p><img src="shot-models.png" alt="The Models page (demo data)" loading="lazy"></p>
 <h2 id="score">Score</h2>
 <p>How far the project is against its own plan, release by release. A chart shows the plan, what is built and what is proven, with a forecast at the current pace. Under it, every criterion has a traffic light (red act now, yellow watch, green fine) and a number saying where to work first. The primary criteria are the quality criteria of the contest or genre (70 points); the additional ones are ours (feasibility, scope, retention, publishing readiness, documentation; 30 points); a bonus track is shown but not counted.</p>
 <p>Nothing is typed by hand. The page reads ROADMAP, BUGS and the release-readiness verdict of the project, so closing a task or a bug in the docs moves the score by itself. Tasks the page cannot link to a criterion are listed, and the team classifies them. New criteria are proposed on the Knowledge page and need your approval.</p>
@@ -140,6 +141,7 @@
 <p>The page lists only what is still wrong. Equal messages are one row; the rows with the most events come first, one page at a time, with <strong>Previous</strong> and <strong>Next</strong>.</p>
 <p>Nothing has to be ticked off. At every cycle of the pipeline a problem that is solved is removed: the package is finished, the blocked branch is merged, the missing file is back, the worker is up again. A parked package stays until you split it, fix it or drop it. Messages the kit cannot check are removed after 7 days (<code>console.problems_retention_days</code> in the settings).</p>
 <p>A package that only waits for its turn is not reported as a problem.</p>
+<p><img src="shot-problems.png" alt="The Problems page (demo data)" loading="lazy"></p>
 <h2 id="which-worker-the-automatic-pipeline-starts">Which worker the automatic pipeline starts</h2>
 <p>The automatic pipeline starts a worker program for each waiting package. There are two, and neither is required: <strong>Cod</strong> (Claude Code run headless, <code>claude -p</code>, through the same router and free models as the Cod you talk to) and <strong>OpenCode</strong>. The setting is <code>pipeline.worker</code> in <code>Claude/config/kit-settings.json</code>:</p>
 <ul><li><code>auto</code> (the default) uses what is installed. A package goes to the worker named in its <code>worker:</code> header line (no line means Cod). With only Claude Code installed, OpenCode packages simply wait.</li><li><code>cod</code> or <code>opencode</code> forces one worker.</li></ul>
