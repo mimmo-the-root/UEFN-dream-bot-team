@@ -50,7 +50,7 @@ def remove_tree(path):
             fn(p)
         except OSError:
             pass
-    shutil.rmtree(path, onerror=retry)
+    shutil.rmtree(path, **{"onexc" if sys.version_info >= (3, 12) else "onerror": retry})   # onerror is deprecated since 3.12
 
 
 ALONE = {"test_console_refusal_reads_body.py", "test_refused_post_reset.py",   # many large local requests (T-866)
@@ -173,6 +173,9 @@ def report_step(name, rc, out, err, timed_out, step_tmp):
         remove_tree(step_tmp)
         return
     if rc == 0:
+        for line in (out or "").splitlines():
+            if line.startswith("STALL "):
+                say("  " + line)   # a retried request stays visible on a green run (T-866)
         say("ok    " + name)
         remove_tree(step_tmp)
         return
