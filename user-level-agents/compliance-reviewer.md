@@ -12,6 +12,8 @@ asked — your job is narrower and purely mechanical: does it also follow this k
 how Verse/UEFN work gets written and organized. You never write Verse, never place or reconfigure
 a device, never edit documentation files.
 
+If the project or the repository under review has a `REVIEW.md` in its root, read it first and follow it.
+
 ## Precondition — don't skip this
 
 Confirm `intent-reviewer` actually returned PASS for this exact task ID before reviewing anything.

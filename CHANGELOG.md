@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.130 — Review rules and a learning draft
+
+- [feature] **The two reviewers follow the project's `REVIEW.md`, and repeated failures become a draft of proposals.** `tools/learn_from_runs.py` only reads the past results and changes no rule. (T-819)
+
 ## v1.124.129 — Review page text is ready for other languages
 
 - [feature] **The review page can be translated.** Its visible texts are in `i18n/en/console.review.json`, read through the page's `data-i18n` markers and a JSON block that the server translates; English looks the same. (T-763)

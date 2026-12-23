@@ -36,7 +36,7 @@ The check is the strongest idea in the Loop step. Rank every proof by how hard i
 ### Where Dream Bot Team stands, honestly
 
 - **1. Prompt:** where every map starts, never where it stops. `/spec` turns a plain wish into a spec, and nothing after that depends on you typing again.
-- **2. Loop:** strong on checks (build, read-back from the editor, scans, two reviewers). Growing on feedback: a failure should say what was expected, what was seen and what was already tried, and the same failure twice means stop and ask you.
+- **2. Loop:** strong on checks (build, read-back from the editor, scans, two reviewers). Growing on feedback: a failure should say what was expected, what was seen and what was already tried, and the same failure twice means stop and ask you. Both reviewers read `REVIEW.md` when the project has one, and `tools/learn_from_runs.py` (in the kit's own repository) drafts proposals from failures that repeat, without changing any rule.
 - **3. Harness:** strong. Every editor tool is mapped; the plan, notes and decisions are files; nothing is ever deleted; a mailbox separates the planner from the worker; the path from idea to delivery is already a graph with one human gate. Next: more work side by side, and gates sized by the price of undo (see below).
 - **4. It learns:** lessons are proposed, approved by you and kept. Next: each lesson says which step it fixes.
 

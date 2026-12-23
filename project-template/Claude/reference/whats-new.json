@@ -1,13 +1,22 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.130": {
+   "title": "Review rules and a learning draft",
+   "features": 1,
+   "fixes": 0,
+   "other": 0,
+   "headlines": [
+    "The two reviewers follow the project's `REVIEW.md`, and repeated failures become a draft of proposals"
+   ]
+  },
   "1.124.129": {
    "title": "Review page text is ready for other languages",
-   "features": 0,
+   "features": 1,
    "fixes": 0,
-   "other": 1,
+   "other": 0,
    "headlines": [
-    "Notes to write"
+    "The review page can be translated"
    ]
   },
   "1.124.128": {

@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.129
-updated: kit-1.124.129
+created: kit-1.124.130
+updated: kit-1.124.130
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
@@ -169,7 +169,7 @@ When your computer holds a newer kit version than the project you are in, the co
 
 ## Page text in your language
 
-Page text that is marked for translation follows the console language of the Settings page. English pages are served as they are, and a text with no translation stays in English. How a text is marked is in `i18n/README.md` of the kit.
+Page text that is marked for translation follows the console language of the Settings page. English pages are served as they are, and a text with no translation stays in English. How a text is marked is in `i18n/README.md` of the kit. The review screen is the first page whose whole text, including the texts its script shows, comes from the language files.
 
 ## The on/off switch of the automatic pipeline
 
@@ -223,4 +223,4 @@ The kit touches only UEFN projects and only its own console. A folder with the s
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.129. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.130. Rebuilt on every kit release: do not edit this page, edit the manual.

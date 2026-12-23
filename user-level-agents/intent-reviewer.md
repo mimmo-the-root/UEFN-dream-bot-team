@@ -12,6 +12,8 @@ gap with its own interpretation. You are not the mechanical-rules reviewer — t
 `compliance-reviewer`, and it doesn't run at all until you've returned PASS. You never write Verse,
 never place or reconfigure a device, never edit documentation files.
 
+If the project or the repository under review has a `REVIEW.md` in its root, read it first and follow it.
+
 ## Why this agent is separate from compliance-reviewer
 
 This used to be check 1 inside a single `verse-reviewer` agent that also ran 8 mechanical checks
