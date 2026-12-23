@@ -21,14 +21,18 @@ exists yet, it stops and says so instead of guessing or improvising a task — t
 usually asking the owner right there in conversation to describe the task so `planner-docs` can
 open it (a quick, one-line acceptance criterion is enough; this is meant to take seconds, not
 become paperwork). Once a task exists, `coder` writes its ID to `Claude/docs/.active-task`, flips
-it to **In progress**, invokes `intent-gate` for an independent ambiguity check before touching
+it to **In progress**, invokes `intent-gate` (when the size requires it) before touching
 anything (see rule 13a below), does the work (compile-fix loop, all as already specified in
-`coder.md`), and once `intent-reviewer` and then `compliance-reviewer` both return PASS, hands off
+`coder.md`), and once the gates the size requires return PASS, hands off
 to `planner-docs` to mark the task **Done** and record it in `STATUS.md` — `coder` never sets
 Done itself, since that's the point where the work has been independently verified on two
 separate axes (intent, then mechanics), not just self-reported done.
 
 ### 13a. Two independent gates, not one combined check
+
+**Which gates run depends on the task size** (this is the one gate rule; the text below describes each gate):
+S = `compliance-reviewer` only; M = `intent-reviewer` then `compliance-reviewer`, with `intent-gate` only if
+the request is vague; L = all three. When unsure of the size, take the larger one.
 
 Verifying a task's output is split across three agents, each with a narrower job than the whole:
 
@@ -78,8 +82,8 @@ reading the whole log.
 **`release-gate`** checks task completeness explicitly: every task whose Priority matches
 ROADMAP.md's "Current MVP / release target" must be Status **Done**, or it's listed as missing
 against the plan — this is on top of, not instead of, its existing bug/multiplayer/performance
-criteria. A task marked Done without recorded PASS verdicts from both `intent-reviewer` and
-`compliance-reviewer` is flagged too, the same way a missing task would be.
+criteria. A task marked Done without the recorded PASS verdicts its size requires
+is flagged too, the same way a missing task would be.
 
 This rule exists specifically to cut down on repeated manual hand-offs and rediscovering context
 between sessions: a task's ID, status, and acceptance criteria are the one thing that should never

@@ -86,9 +86,9 @@ One design system for every page: colour means status (green done, amber your tu
 
 Also: **Stats** (time and tokens), **Score** (the game against its plan, criterion by criterion), **News** (what changed in the kit), **Models** (free routing and keys) and **Fab** (is the product package ready).
 
-## What's new (v1.108 - v1.124.144)
+## What's new (v1.108 - v1.124.145)
 
-- **v1.124.108 to v1.124.144**: the automatic pipeline has one on/off switch and a switch per task or release, cleans itself and rotates its logs; the Problems page lists only what is still wrong; the Flow page always shows what the pipeline is doing; the console and the manual are available in more languages (`i18n/`).
+- **v1.124.108 to v1.124.145**: the automatic pipeline has one on/off switch and a switch per task or release, cleans itself and rotates its logs; the Problems page lists only what is still wrong; the Flow page always shows what the pipeline is doing; the console and the manual are available in more languages (`i18n/`).
 - **v1.124.107**: the watchdog tests pass on a machine with no Claude Code or OpenCode installed (GitHub runners).
 - **v1.124.95**: the kit acts only on UEFN projects and stops only the console it started, never a program that merely holds the port.
 - **v1.124.94**: the automatic pipeline starts its own worker (Claude Code headless or OpenCode, whichever is installed; setting `pipeline.worker`), and says plainly when a worker program is missing.

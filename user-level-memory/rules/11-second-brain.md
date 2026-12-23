@@ -17,7 +17,8 @@ A dedicated agent, `second-brain-librarian`, owns all reads/writes to this vault
 agent in this kit whose job is outside the current project's folder. Neither `coder` nor
 `project-bootstrap` write to the vault directly; they hand off to it instead.
 
-How a session reads it, and the hooks that check it, are in rule 15.
+How a session reads it: `wiki/hot.md`, `wiki/index.md`, the thematic index, then the page. Broken links and quotes get
+fixed; ingest goes through `vault_check.py`.
 
 If `<SECOND_BRAIN_PATH>` is still the unfilled placeholder, skip this rule entirely — don't
 invoke `second-brain-librarian`, don't mention it every session, it's simply off. If it's set:

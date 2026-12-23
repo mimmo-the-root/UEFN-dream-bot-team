@@ -1,12 +1,12 @@
-"""Installs (or refreshes) the KIT block 'second-brain-session' (rule 15) in the user's ~/.claude/CLAUDE.md. Never touches anything outside the block.
-usage: install-rule15.py <section file> <CLAUDE.md>"""
+"""Removes the old KIT block 'second-brain-session' from the user's CLAUDE.md: its text is now part of rule 11
+(base-rules block). Never touches anything outside the block.
+usage: install-rule15.py <CLAUDE.md>"""
 import os, re, sys
-src, dst = sys.argv[1], sys.argv[2]
-new = open(src, encoding="utf-8").read().replace("\r\n", "\n").strip("\n")
+dst = sys.argv[-1]
 if not os.path.isfile(dst):
-    open(dst, "w", encoding="utf-8", newline="").write(new + "\n"); print("  created CLAUDE.md with rule 15"); sys.exit(0)
-t = open(dst, encoding="utf-8", newline="").read(); nl = "\r\n" if "\r\n" in t else "\n"; t = t.replace("\r\n", "\n")
-blk = re.compile(r"<!-- KIT:BEGIN second-brain-session -->.*?<!-- KIT:END second-brain-session -->", re.S)
-if blk.search(t): t = blk.sub(lambda m: new, t, 1); msg = "rule 15 refreshed"
-else: t = t.rstrip("\n") + "\n\n" + new + "\n"; msg = "rule 15 added"
-open(dst, "w", encoding="utf-8", newline="").write(t.replace("\n", nl)); print("  " + msg)
+    sys.exit(0)
+raw = open(dst, encoding="utf-8", newline="").read()
+new, n = re.subn(r"(\r?\n)*<!-- KIT:BEGIN second-brain-session -->.*?<!-- KIT:END second-brain-session -->", "", raw, flags=re.S)
+if n:
+    open(dst, "w", encoding="utf-8", newline="").write(new)
+print("  old second-brain block removed" if n else "  no old second-brain block")

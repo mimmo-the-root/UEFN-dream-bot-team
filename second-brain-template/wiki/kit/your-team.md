@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.144
-updated: kit-1.124.144
+created: kit-1.124.145
+updated: kit-1.124.145
 sources: [docs/manual/your-team.md]
 type: kit
 status: current
@@ -67,7 +67,7 @@ Haiku is the lighter, cheaper model; Sonnet is the stronger one. No agent uses O
 
 ## The five MCP sub-agents
 
-Five of the thirty-five are sub-agents that do the hands-on work through UEFN's MCP. You do not call them yourself: the `coder` calls them, one narrow task each (about 15 MCP calls, a reply of 10 lines at most), and assembles the result. Only one of them writes at a time, because the editor is a single shared instance.
+Five of the thirty-five are sub-agents (the three marked "Exploration lab" are not installed in your profile) that do the hands-on work through UEFN's MCP. You do not call them yourself: the `coder` calls them, one narrow task each (about 15 MCP calls, a reply of 10 lines at most), and assembles the result. Only one of them writes at a time, because the editor is a single shared instance.
 
 | Sub-agent | Model | Job |
 |---|---|---|
@@ -123,4 +123,4 @@ What to test afterwards, one change at a time, against those lines:
 A coordinator that starts writer agents is adopted only if it costs the same or less per finished task than the single writer, with the same final check.
 
 ## Sources
-- The kit manual, chapter "Your team" (docs/manual/your-team.md), kit v1.124.144. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Your team" (docs/manual/your-team.md), kit v1.124.145. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -23,6 +23,8 @@ PUBLIC = "https://github.com/mimmo-the-root/UEFN-dream-bot-team.git"
 failed = []
 
 
+LAB_AGENTS = ("mcp-build.md", "mcp-level.md", "mcp-material-vfx.md")  # exploration lab only: not installed
+
 def report(ok, name, detail=""):
     print("%s %s%s" % ("PASS" if ok else "FAIL", name, (" - " + detail) if detail else ""), flush=True)
     if not ok:
@@ -73,11 +75,12 @@ def install(repo, home, env):
     else:  # the manual's steps for macOS / Linux
         for src, sub in (("project-template", "kit-template"), ("user-level-agents", "agents"),
                          ("user-level-commands", "commands"), ("user-level-skills", "skills")):
-            shutil.copytree(os.path.join(repo, src), os.path.join(dst, sub), dirs_exist_ok=True)
+            shutil.copytree(os.path.join(repo, src), os.path.join(dst, sub), dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns(*LAB_AGENTS))
     version = read(os.path.join(repo, "project-template", "Claude", "KIT-VERSION")).strip()
     got = read(os.path.join(dst, "kit-template", "Claude", "KIT-VERSION")).strip()
     missing = [a for a in os.listdir(os.path.join(repo, "user-level-agents"))
-               if a.endswith(".md") and not os.path.isfile(os.path.join(dst, "agents", a))]
+               if a.endswith(".md") and a not in LAB_AGENTS and not os.path.isfile(os.path.join(dst, "agents", a))]
     missing += [os.path.basename(os.path.dirname(s)) for s in glob.glob(os.path.join(repo, "user-level-skills", "*", "SKILL.md"))
                 if not os.path.isfile(os.path.join(dst, "skills", os.path.basename(os.path.dirname(s)), "SKILL.md"))]
     return report(got == version and not missing, "install",
@@ -169,6 +172,8 @@ def console(repo, work, env):
         report(not broken, "pages", "%d loaded" % len(wanted) if not broken else "broken: " + ", ".join(broken))
 
         shipped = json.loads(read(os.path.join(repo, "docs", "kit-stats.json")) or "{}")
+        if shipped.get("agents"):  # the kit ships them all, a profile gets all but the lab ones
+            shipped["agents"] -= len(LAB_AGENTS)
         code, body = fetch(base + "/kit-numbers")
         shown = json.loads(body) if code == 200 else {}
         print("  shown: " + json.dumps({k: shown.get(k) for k in ("agents", "skills", "lessons", "recipes", "mcp_tools", "version")}))

@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.144
-updated: kit-1.124.144
+created: kit-1.124.145
+updated: kit-1.124.145
 sources: [docs/manual/the-second-brain.md]
 type: kit
 status: current
@@ -36,7 +36,7 @@ Five steps, once. They are also in [[install|Install]].
 1. Create a folder anywhere outside your UEFN projects, for example `C:\UEFN_Progetti\second-brain`, with `raw`, `wiki` and `output` inside.
 2. Copy `second-brain-template/CLAUDE.md` of the kit to the root of that folder. Check the real file name in a terminal (`dir CLAUDE*`): it must be exactly `CLAUDE.md`.
 3. Copy `second-brain-template/wiki/kit/` into the vault's `wiki/` folder, and create `wiki/index.md` with a line for it.
-4. Run `update-my-profile.cmd` of the kit, then put the vault's full path in rule 11 ("Second brain path") of `~/.claude/CLAUDE.md`. The update also adds rule 15, the short rule that tells every session how to use it.
+4. Run `update-my-profile.cmd` of the kit, then put the vault's full path in rule 11 ("Second brain path") of `~/.claude/CLAUDE.md`. Rule 11 also tells every session how to use it.
 5. Restart your Claude session, then run `/kit-doctor`. It says whether the vault is found and what is still missing (usually only `wiki/hot.md`, which the librarian writes after its first compile).
 
 > **Tip** You can ask Cod to do all of it: the relay command "turn the second brain on" does the five steps and proves each one with real output.
@@ -89,4 +89,4 @@ The checks prove that a page copies its source, not that the source is right. A 
 - [[install|Full installation]]
 
 ## Sources
-- The kit manual, chapter "The second brain" (docs/manual/the-second-brain.md), kit v1.124.144. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The second brain" (docs/manual/the-second-brain.md), kit v1.124.145. Rebuilt on every kit release: do not edit this page, edit the manual.

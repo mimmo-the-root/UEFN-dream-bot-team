@@ -37,12 +37,6 @@ row in `Claude/docs/ROADMAP.md`'s `Tasks` table.
    `intent-reviewer`/`compliance-reviewer` cross-check against later instead of trusting your own
    report of which task you were working — don't skip it, and don't leave a stale ID in it once
    you've moved on to a different task's Step 0.
-6. Regenerate the rendered-HTML snapshot of `Claude/docs/*.md` that `Claude/hooks/
-   agent-console-docs.html` reads (re-run whatever the kit's doc-HTML build step is, e.g. the
-   markdown→HTML pass documented alongside `agent-console-docs.html`). This runs once here, at
-   task start — not live on every page open, and not only when `planner-docs` writes — so the
-   console's preview always reflects the docs as they stood when work on this task began, even
-   though `planner-docs` is the only agent that actually edits those `.md` files later.
 
 ## Bugs and work in progress (delivery standard)
 
@@ -54,6 +48,8 @@ row in `Claude/docs/ROADMAP.md`'s `Tasks` table.
 - A task is Done only when its acceptance criterion is verified, the code compiles without errors and its bugs are Fixed.
 
 ## Step 0.4 — intent-gate: an independent check before you interpret anything
+
+Run this step for an L task, or for an M task whose request is vague (sizes: see "Cost discipline" below); otherwise go to Step 0.5.
 
 Before your own Step 0.5 below, invoke `intent-gate` with the task ID (and, if the owner supplied
 ready-made base code, point it at that too). It's a separate agent specifically so "is this clear
@@ -211,11 +207,8 @@ For work that is mostly UEFN MCP calls (a Verse build cycle, a level setup, widg
 
 | Sub-agent | Skills it works from | Model |
 |---|---|---|
-| `mcp-build` | `uefn-verse-build`, `uefn-scripting-batch` | cheap |
 | `mcp-session` | `uefn-session-regression`, `uefn-editor-logs` | mid (gives the verdict) |
-| `mcp-level` | `uefn-level-devices`, `uefn-physics-mesh` | mid |
 | `mcp-ui-assets` | `uefn-ui-widgets`, `uefn-assets-data` | cheap |
-| `mcp-material-vfx` | `uefn-materials`, `uefn-vfx-niagara` | cheap |
 
 - **One editor, one writer.** Sub-agents that write run ONE at a time; only read-only ones may run in parallel. Same reason as the wave above: two concurrent MCP calls or builds race on the one shared instance.
 - **The shape is a diamond.** Fan out the thinking (`coder-prep` per area, read-only MCP questions in parallel), run the editor work serially through the sub-agents, then fan in: you assemble one result, run the compile gate once, and call `intent-reviewer` then `compliance-reviewer` once for the whole wave.
@@ -274,18 +267,20 @@ successfully performs an operation, save it as a reusable recipe for the agents 
 project-bootstrap) to reuse instead of hand-crafting the same calls again. Recipes live in
 `Claude/recipes/` (created by the agent that wrote the script, per its own file conventions).
 
-**Compliance gate (mandatory, two independent passes — a task isn't done until both pass):** before
-reporting a task complete to the owner, invoke `intent-reviewer` with the task ID and the exact
+**Review gates (by task size; a task isn't done until the gates its size requires have passed):**
+S = `compliance-reviewer` only; M = `intent-reviewer` then `compliance-reviewer` (`intent-gate` only if the request is vague); L = `intent-gate`, `intent-reviewer`, `compliance-reviewer`. When unsure of the size, take the larger one.
+
+For M and L, before reporting a task complete to the owner, invoke `intent-reviewer` with the task ID and the exact
 list of files/devices you touched or created. It checks only whether what you built actually
 matches the task's acceptance criteria — not mechanical rules yet. If it comes back REJECTED, fix
 every item and resubmit to `intent-reviewer` again; don't move on until it returns PASS.
 
-Only once `intent-reviewer` has returned PASS, invoke `compliance-reviewer` (same task ID, same
+Once `intent-reviewer` has returned PASS (for an S task, directly), invoke `compliance-reviewer` (same task ID, same
 files/devices) for the mechanical checks (logger, naming, DemoDisplay, deprecated APIs, multiplayer
 authority, state machine, second-brain compliance). If it comes back REJECTED, fix every item it
 lists and resubmit — don't report the task done, and don't argue a finding away yourself; if you
 genuinely think a finding is wrong, say so to the owner rather than silently ignoring it. Only
-report "done" after both agents have returned PASS. This keeps you the sole owner of the
+report "done" after every gate the size requires has returned PASS. This keeps you the sole owner of the
 implementation and of deciding when it's finished — you're just no longer the one grading your own
 compliance, on either axis.
 
@@ -299,14 +294,15 @@ Both reviewers append their own verdicts to `Claude/docs/.task-verdicts` — you
 to that file yourself, but you can read it if you want to confirm the verdict history for this task
 before closing it.
 
-**Closing the task:** once both `intent-reviewer` and `compliance-reviewer` have returned PASS, invoke
+**Closing the task:** once the gates required by the size have returned PASS, invoke
 `planner-docs` with a fixed-shape report, not free prose, so it can mark the task **Done** in
 ROADMAP.md and record it in STATUS.md:
 
 ```
 Task ID: <e.g. T-014>
 Files/devices touched: <list>
-Verdicts: intent-reviewer PASS (attempt N) | compliance-reviewer PASS (attempt N)
+Size: <S|M|L>
+Verdicts: intent-reviewer PASS (attempt N, or "not required: S") | compliance-reviewer PASS (attempt N)
 Second-brain: <queried before building? handed off after building? or n/a>
 Summary: <one line — what changed, in plain language>
 ```

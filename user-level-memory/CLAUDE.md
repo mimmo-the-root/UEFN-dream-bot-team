@@ -9,13 +9,12 @@ Loaded every session. Each rule says what to do; full text is in `~/.claude/kit-
 4. **Performance/deprecated APIs** — no tight polling or loop allocations when an event exists; report FPS drops; verify APIs in Epic docs. Full: `~/.claude/kit-rules/04-performance-deprecated.md` (audits).
 5. **State machine** — new multi-phase logic is a state machine; propose one for old projects only when flags cause bugs. Full: `~/.claude/kit-rules/05-state-machine.md`.
 6. **Verse header** — every Verse file starts with file/summary/last-modified header; log changes with `verse_changes.py add`. Full: `~/.claude/kit-rules/06-verse-header.md`.
-7. **DemoDisplay** — one stand per Verse device, outside play, listing what it does and every device it uses; never move gameplay-position devices. Full: `~/.claude/kit-rules/07-demodisplay.md`.
-8. **Support devices** — logic devices on their stand outside play; gameplay-position devices stay where players need them. Full: `~/.claude/kit-rules/08-support-devices.md`.
+7-8. **DemoDisplay and support devices** — one stand per Verse device, outside play, listing what it does and every device it uses; logic/support devices go on that stand; never move gameplay-position devices (they stay where players need them). Full: `~/.claude/kit-rules/07-demodisplay.md`.
 9. **Concise style** — results first, no preamble, diff not whole files, task ids; subagent reports max 15 lines. Full: `~/.claude/kit-rules/09-concise-style.md`.
 10. **Compiles = done** — compile, read exact error, fix, recompile; 5 tries then BUGS.md and ask; save reusable lessons and MCP contracts. Full: `~/.claude/kit-rules/10-compile-and-learning.md`.
-11. **Second brain (optional)** — **Second brain path**: `<SECOND_BRAIN_PATH>` (placeholder means off); only `second-brain-librarian` writes `wiki/`; query vault before asking, never block. Full: `~/.claude/kit-rules/11-second-brain.md`.
+11. **Second brain (optional)** — **Second brain path**: `<SECOND_BRAIN_PATH>` (placeholder means off); when set, read `wiki/hot.md`, `wiki/index.md`, the thematic index, then the page; query the vault before asking, never block; fix broken links/quotes; only `second-brain-librarian` writes `wiki/`; ingest via `vault_check.py`. Full: `~/.claude/kit-rules/11-second-brain.md`.
 12. **Brand collections** — brand-looking projects check the brand skill; unknown brands are a SPEC.md note, never an error. Full: `~/.claude/kit-rules/12-brand-collections.md`.
-13. **Plan-first** — no code without a ROADMAP row; planner-docs owns Done, coder flips To do/In progress/Blocked and writes `.active-task`; gates intent-gate → coder → reviewers → planner-docs, max 5 rejections; STATUS says in progress/next/done/next step. Full: `~/.claude/kit-rules/13-plan-first-gates.md`.
+13. **Plan-first** — no code without a ROADMAP row; planner-docs owns Done, coder flips To do/In progress/Blocked and writes `.active-task`; gates by size (S: compliance only; M: intent + compliance, intent-gate only if vague; L: all) then planner-docs, max 5 rejections; STATUS says in progress/next/done/next step. Full: `~/.claude/kit-rules/13-plan-first-gates.md`.
 <!-- KIT:END base-rules -->
 
 <!-- KIT:BEGIN kit-self-update -->
@@ -25,7 +24,3 @@ Loaded every session. Each rule says what to do; full text is in `~/.claude/kit-
 <!-- KIT:BEGIN no-delete -->
 15. **No-delete** — delete only what the task needs; if deletion is refused, park it in `_to_delete/<timestamp>/` and tell the owner; never `git clean` or bulk delete owner files.
 <!-- KIT:END no-delete -->
-
-<!-- KIT:BEGIN second-brain-session -->
-15. **Second brain in session (rule 15)** — off while path is `<SECOND_BRAIN_PATH>`; when set, read `wiki/hot.md`, `wiki/index.md`, thematic index, then page; query the vault before asking; fix broken links/quotes; only `second-brain-librarian` writes; ingest via `vault_check.py`.
-<!-- KIT:END second-brain-session -->

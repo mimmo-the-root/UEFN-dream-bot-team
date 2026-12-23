@@ -36,7 +36,7 @@ Each line is a pointer; the full text of every rule is in `Claude/reference/rule
 - **Privacy (GDPR).** Never write a personal identifier (user name, email, home path) in any text: write `***anonymized***`. Never touch assets created by Epic.
 - **Genre check, first action of every session**: `Claude/docs/.genre` must exist and be non-empty; if not, follow `~/.claude/agents/project-bootstrap.md` Step 0.5 (Epic template: write `epic-template`, no question). Full: hard-rules.md.
 <!-- KIT:BEGIN team-roles -->
-- **Plan-first and the team** (rule 13 in `~/.claude/CLAUDE.md`): no code without a ROADMAP.md task row. Order: **intent-gate** -> **coder** -> **intent-reviewer** PASS -> **compliance-reviewer** PASS -> **planner-docs** marks Done. Reviewers never write code; no agent touches files outside `Content/` (except **growth-manager**). Full: `Claude/reference/rules/team-roles.md`.
+- **Plan-first and the team** (rule 13 in `~/.claude/CLAUDE.md`): no code without a ROADMAP.md task row. Gates by task size (S: compliance only; M: intent + compliance, intent-gate only if vague; L: all), then **planner-docs** marks Done. Reviewers never write code; no agent touches files outside `Content/` (except **growth-manager**). Full: `Claude/reference/rules/team-roles.md`.
 <!-- KIT:END team-roles -->
 <!-- KIT:BEGIN skill-harness -->
 - **Skill Harness**: read the genre skill (`~/.claude/skills/genre/<slug>/SKILL.md`) once before core gameplay work; after a playtest or gate invoke `skill-reflector`; never edit the skills yourself. Full: `Claude/reference/rules/skill-harness.md`.

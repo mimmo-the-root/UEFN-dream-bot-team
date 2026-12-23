@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.145 — Fewer repeated instructions
+
+- [other] **Small tasks need fewer reviews.** One rule now says which review gates run by task size: small = compliance only, medium = intent and compliance, large = all three. (T-869)
+- [other] **Shorter instructions.** The two "rule 15" texts and the two DemoDisplay rules are merged, an obsolete step of the coder is removed, and the three exploration-lab agents are no longer installed in your profile (copies you already have stay). (T-869)
+
 ## v1.124.144 — Korean translation
 
 - [feature] **The kit now speaks Korean.** The console texts, the README, the quick start and the manual are in `i18n/ko/`, you can choose `ko` as the console language, and the language line links to it (machine translated, corrections welcome). (T-874)

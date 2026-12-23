@@ -1,4 +1,4 @@
-<!-- Full text of base rule 7. The short version is in ~/.claude/CLAUDE.md; this file is installed to ~/.claude/kit-rules/ by update-my-profile.cmd. -->
+<!-- Full text of base rules 7-8. The short version is in ~/.claude/CLAUDE.md; this file is installed to ~/.claude/kit-rules/ by update-my-profile.cmd. -->
 
 ## 7. DemoDisplay for every Verse device (since 2026-08-26, refined 2026-08-26)
 
@@ -38,3 +38,17 @@ Verse devices already have a `DemoDisplay` and whether it's current (including w
 by function and the gameplay-position exception are respected); where it's missing or stale, it
 flags it as a non-blocking follow-up in BUGS.md (same treatment as missing logging or header
 documentation) rather than creating them itself.
+
+### Support devices stay outside the play area (rule 8)
+
+All support/logic devices that are not gameplay-critical in position — Item Granter, Timer,
+Elimination Manager, `DemoDisplay`, and similar — go outside the playable area, grouped on their
+function's `DemoDisplay` stand (see above), not scattered in the middle of the map, so
+they're never visible to or reachable by players. This does NOT apply to devices players are
+meant to encounter during gameplay, like a Player Spawner or a central display case, or to any
+device whose position is gameplay-functional (see the exception above) — those stay wherever
+the design/gameplay calls for them. `coder` places new support devices outside the play area,
+grouped by function, from the start; `project-bootstrap` flags any existing support device found
+inside the play area, or ungrouped, as a non-blocking follow-up in BUGS.md, for the owner to
+review before moving it (relocating a device can affect existing triggers/volumes tied to its
+position).

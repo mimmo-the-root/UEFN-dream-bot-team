@@ -21,6 +21,7 @@ CAP = 60 * 1024 * 1024
 TIMEOUT = 30
 PARTS = {"project-template": "kit-template", "user-level-agents": "agents", "user-level-skills": "skills", "user-level-hooks": "hooks"}  # hooks: the global SessionStart hook updates itself too
 SKIP_DIRS = {"local", "pack", "__pycache__"}  # skills' private/learned data and caches are never replaced
+LAB_AGENTS = {"mcp-build.md", "mcp-level.md", "mcp-material-vfx.md"}  # exploration lab only: not installed for users
 
 
 def _get(url, accept="application/vnd.github+json"):
@@ -94,6 +95,8 @@ def apply(extracted, home):
         for base, dirs, files in os.walk(src):
             dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
             for f in files:
+                if src_name == "user-level-agents" and f in LAB_AGENTS:
+                    continue
                 s = os.path.join(base, f)
                 rel = os.path.relpath(s, src)
                 d = os.path.join(home, dst_name, rel)

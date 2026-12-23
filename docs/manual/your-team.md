@@ -59,7 +59,7 @@ Haiku is the lighter, cheaper model; Sonnet is the stronger one. No agent uses O
 
 ## The five MCP sub-agents
 
-Five of the thirty-five are sub-agents that do the hands-on work through UEFN's MCP. You do not call them yourself: the `coder` calls them, one narrow task each (about 15 MCP calls, a reply of 10 lines at most), and assembles the result. Only one of them writes at a time, because the editor is a single shared instance.
+Five of the thirty-five are sub-agents (the three marked "Exploration lab" are not installed in your profile) that do the hands-on work through UEFN's MCP. You do not call them yourself: the `coder` calls them, one narrow task each (about 15 MCP calls, a reply of 10 lines at most), and assembles the result. Only one of them writes at a time, because the editor is a single shared instance.
 
 | Sub-agent | Model | Job |
 |---|---|---|

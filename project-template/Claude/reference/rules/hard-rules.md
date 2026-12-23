@@ -4,8 +4,8 @@ The project CLAUDE.md is a short map. Each rule below is the complete text of th
 
 - **Privacy (GDPR, Regulation (EU) 2016/679, data minimisation).** In every text you write (reports, docs, listings, logs, commits) a personal identifier such as a Windows user name, an email or a home folder path is written `***anonymized***`. In the owner's own binary assets the name is overwritten with asterisks of the same length. Never touch assets created by Epic (libraries, templates, Fortnite and Engine content): only the owner's files.
 - **Plan-first and the team** (rule 13 in `~/.claude/CLAUDE.md`): no code without a task row in ROADMAP.md; no row → describe it in
-  one line so **planner-docs** opens it. First time on the project (SPEC.md empty): **project-bootstrap**. Order per task:
-  **intent-gate** → **coder** → **intent-reviewer** PASS → **compliance-reviewer** PASS → **planner-docs** marks Done. Reviewers,
+  one line so **planner-docs** opens it. First time on the project (SPEC.md empty): **project-bootstrap**. Gates by task size
+  (S: compliance only; M: intent + compliance, intent-gate only if vague; L: all), then **planner-docs** marks Done. Reviewers,
   **qa-regression**, **release-gate** and **codebase-auditor** never write code. No agent touches files outside `Content/`
   (only exception: **growth-manager** for `Resources/` and `keyArt`). Who owns what, in full: `Claude/reference/rules/team-roles.md`.
 - **Genre check (automatic, every session, independent of `project-bootstrap`)**: as your very
