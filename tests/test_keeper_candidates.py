@@ -124,7 +124,7 @@ while stack:
     stack += re.findall(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", open(f, encoding="utf-8").read(), re.M)
 check("the profile script ships every module the keeper imports", {n + ".py" for n in need} <= set(shipped), str({n + ".py" for n in need} - set(shipped)))
 check("the profile script ships the catalog the keeper reads", "provider-catalog.json" in shipped_data, str(shipped_data))
-sim = os.path.join(ROOT, "data", "sim-profile")   # inside the kit project, not in Temp
+sim = os.path.join(ROOT, "data", "sim-profile-candidates")   # inside the kit project, not in Temp
 shutil.rmtree(sim, ignore_errors=True)
 prof = os.path.join(sim, ".claude")   # a stand-in for ~/.claude
 os.makedirs(os.path.join(prof, "kit-template", "tools"))

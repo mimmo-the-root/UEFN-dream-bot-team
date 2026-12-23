@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.147 — Faster kit checks
+
+- [other] **The full check of the kit is about three times faster.** Test files now run several at once; the few that measure time or load the local network run alone at the end. UEFN_TEST_JOBS=1 runs them one after another as before. (T-866)
+- [fix] **Fewer false failures.** A refused request that Windows holds up for many seconds is sent again, at most three times per run, while an immediate connection reset still fails the check; the two model keeper tests no longer share a folder. (T-866)
+
 ## v1.124.146 — Clearer session start and honest reports
 
 - [other] **One order at the start of a session.** The kit update check comes first, then the genre check. (T-869)

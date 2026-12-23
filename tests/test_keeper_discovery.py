@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """KEEPER-5: the keeper loop reads provider model lists (never a model call), registers new free text models as never tested,
-and the Models page shows one status line. Fake lists only; a clean profile is simulated inside the kit (data/sim-profile), then removed."""
+and the Models page shows one status line. Fake lists only; a clean profile is simulated inside the kit (data/sim-profile-discovery, its own: steps run in parallel), then removed."""
 import json
 import os
 import re
@@ -70,7 +70,7 @@ check("conflicting signals are not registered; agreeing ones, :free and free_pat
       names == ["c/not-free-flag:free", "c/zero-and-isfree", "c/zero-no-flag", "known/rule-model"], str(names))
 
 # 2. the loop in a clean profile: no keys, no health data. Run from the shipped module folder, as another user would
-sim = os.path.join(ROOT, "data", "sim-profile")
+sim = os.path.join(ROOT, "data", "sim-profile-discovery")
 shutil.rmtree(sim, ignore_errors=True)
 prof = os.path.join(sim, ".claude", "kit-template")
 os.makedirs(os.path.join(prof, "tools"))
