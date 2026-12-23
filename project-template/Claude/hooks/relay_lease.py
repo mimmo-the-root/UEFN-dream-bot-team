@@ -516,7 +516,7 @@ def result_file(lab, name):
     key = pkg_key(name)
     try:
         for n in sorted(os.listdir(outbox)):
-            if n.startswith(key) and (n.endswith(".result.md") or n == key + "-results.md"):
+            if n.startswith(key) and n[len(key):len(key) + 1] in ("-", ".") and (n.endswith(".result.md") or n == key + "-results.md"):
                 with open(os.path.join(outbox, n), encoding="utf-8", errors="replace") as f:
                     if f.read().strip():
                         return os.path.join(outbox, n)
@@ -532,7 +532,8 @@ FIELD_RE = re.compile(r"^\s*(?:SUBAGENTS|DECISION|Check|Command|Files|Report):",
 
 
 def has_check_block(path):
-    """T-818: a result shows its check: a 'Check: <command>' line, then real output of that command within 10 lines."""
+    """T-818: a result shows its check: a 'Check: <command>' line, then within 10 lines a line that looks like output
+    (a digit, or a word such as ok, pass, fail, error). A heuristic: it cannot prove the command was really run."""
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             lines = f.read().splitlines()

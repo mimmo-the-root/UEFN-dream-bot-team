@@ -76,6 +76,9 @@ check("step updates HEARTBEAT", "60%" in hb(lab), hb(lab))
 old = time.time() + 3600
 check("an idle claim stops counting as running", cs.relay_counts(claude, now=old)["running"] == 0)
 
+with open(os.path.join(lab, "relay", "outbox", "6860-other.result.md"), "w", encoding="utf-8") as f:
+    f.write("Check: python tests/x.py\nok\n")   # another package: 686 is only its prefix
+check("the result of package 6860 is not the result of 686", rl.result_file(lab, "686-t-715-fake.md") == "")
 name, msg = rc.finish(lab, "686", "done", "verified")
 check("finish done without a result is refused", name is None and "Check:" in msg, msg)
 result = os.path.join(lab, "relay", "outbox", "686-t-715-fake.result.md")
