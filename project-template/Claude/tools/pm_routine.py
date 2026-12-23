@@ -12,6 +12,8 @@ with --apply it only MOVES files from relay/later to relay/inbox (never deletes,
     the report has idle seconds, gap count and the mean idle per gap per worker, and the mean over workers.
 """
 import argparse
+import glob
+import gzip
 import json
 import os
 import re
@@ -43,16 +45,19 @@ def read_json(path, default):
 
 def start_counts(ids, log_path, history_path):
     counts = dict((i, 0) for i in ids)
-    try:
-        with open(log_path, "r", encoding="utf-8", errors="replace") as f:
-            for ln in f:
-                if "start" not in ln.lower():
-                    continue
-                for i in ids:
-                    if has_id(ln, i):
-                        counts[i] += 1
-    except OSError:
-        pass
+    # T-844: the daily rotation moves past days to archive/<log>-<day>.gz; they still count
+    old = sorted(glob.glob(os.path.join(glob.escape(os.path.dirname(log_path)), "archive", os.path.basename(log_path) + "-*.gz")))
+    for path in old + [log_path]:
+        try:
+            with (gzip.open if path.endswith(".gz") else open)(path, "rt", encoding="utf-8", errors="replace") as f:
+                for ln in f:
+                    if "start" not in ln.lower():
+                        continue
+                    for i in ids:
+                        if has_id(ln, i):
+                            counts[i] += 1
+        except OSError:
+            pass
     h = read_json(history_path, None) if history_path else None
     if isinstance(h, dict):
         h = h.get("history", h.get("runs", h))
