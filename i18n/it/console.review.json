@@ -1,0 +1,25 @@
+{
+  "_i18n": {
+    "lang": "it",
+    "source": "i18n/en/console.review.json",
+    "reviewed": "no"
+  },
+  "console.review.title": "DREAM BOT TEAM AGENT CONSOLE FOR UEFN - Revisione",
+  "console.review.nav.console": "Console",
+  "console.review.nav.docs": "Docs",
+  "console.review.nav.news": "Novità",
+  "console.review.heading": "REVISIONE",
+  "console.review.note": "Pacchetti finiti, raggruppati per tipo. Un tocco approva o rifiuta (per rifiutare serve un motivo). Tu approvi solo l'unione e la pubblicazione.",
+  "console.review.loading": "Caricamento...",
+  "console.review.hero.reviewed": "Revisionati",
+  "console.review.hero.seconds": "secondi per revisione",
+  "console.review.hero.reject_reason": "Rifiuti con motivo",
+  "console.review.load_error": "Impossibile leggere la coda di revisione.",
+  "console.review.reviewed_as": "Revisionato come: ",
+  "console.review.approve": "Approva",
+  "console.review.reason_select": "motivo...",
+  "console.review.edit_placeholder": "la tua modifica (facoltativa)",
+  "console.review.reject": "Rifiuta",
+  "console.review.pick_reason": "Scegli prima un motivo.",
+  "console.review.empty": "Nessun pacchetto finito da revisionare."
+}
