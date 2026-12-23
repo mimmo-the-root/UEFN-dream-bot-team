@@ -16,8 +16,13 @@ def test_server_compiles_without_duplicate_defs():
     with open(SERVER, encoding="utf-8") as f:
         source = f.read()
     compile(source, SERVER, "exec")
-    names = [n.name for n in ast.walk(ast.parse(source)) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
-    duplicates = sorted({name for name in names if names.count(name) > 1})
+    # per scope: the same method name in two classes is not a duplicate, a second def in one body hides the first
+    duplicates = []
+    for scope in ast.walk(ast.parse(source)):
+        body = getattr(scope, "body", None)
+        if isinstance(body, list):
+            names = [n.name for n in body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+            duplicates += sorted({name for name in names if names.count(name) > 1})
     assert not duplicates, duplicates
 
 

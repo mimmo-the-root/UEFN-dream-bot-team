@@ -4,13 +4,13 @@
   "1.124.138": {
    "title": "Translations: language line, freshness warnings and release checks",
    "features": 3,
-   "fixes": 1,
+   "fixes": 2,
    "other": 1,
    "headlines": [
+    "A refused request no longer breaks the connection on Windows",
     "The kit is translated into five languages so far",
     "A language line at the top of the README and of the manual",
-    "Translations warn when the English text changed",
-    "The language line stays out of the checks and the HTML manual"
+    "Translations warn when the English text changed"
    ]
   },
   "1.124.137": {
