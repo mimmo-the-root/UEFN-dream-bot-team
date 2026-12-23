@@ -1,14 +1,15 @@
 # Changelog
 
-## v1.124.142 — German translation
+## v1.124.143 — Four security scan alerts fixed
 
-- [feature] **The kit now speaks German.** The console texts, the README, the quick start and the manual are in `i18n/de/`, you can choose `de` as the console language, and the language line links to it (machine translated, corrections welcome). (T-769)
-
-## Unreleased
-
+- [fix] **Four security scan (CodeQL) alerts are fixed.** The stop hook uses SHA-256 for its file names, and the Review page escapes every text it puts on screen. (T-873)
 - [fix] **The manual now shows the Settings page and the Checklist of a Fab product,** in English and in the translations. (T-854)
 - [fix] **New console screenshots in the docs, and no more error on the Score page.** The manual shows the Models and Problems pages too; the token strip no longer stops when a page builds its header late. (T-854)
 - [fix] **The console numbers stay the same after the daily log rotation.** The console, the ledger readers and the reports now read the archived days together with the live file; five more logs and the two totals files are rotated too; archives of `.jsonl` records are never deleted. (T-844)
+
+## v1.124.142 — German translation
+
+- [feature] **The kit now speaks German.** The console texts, the README, the quick start and the manual are in `i18n/de/`, you can choose `de` as the console language, and the language line links to it (machine translated, corrections welcome). (T-769)
 
 ## v1.124.141 — Russian translation
 

@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.143": {
+   "title": "Four security scan alerts fixed",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Notes to write"
+   ]
+  },
   "1.124.142": {
    "title": "German translation",
    "features": 1,

@@ -179,7 +179,7 @@ def main():
         return 0
     kit = kit_dir(root, kind)
     state = os.path.join(kit or root, "local-evidence", "on-stop")  # git-ignored, never the system Temp folder
-    key = hashlib.sha1(("%s|%s" % (root, payload.get("session_id") or "default")).encode("utf-8")).hexdigest()[:16]
+    key = hashlib.sha256(("%s|%s" % (root, payload.get("session_id") or "default")).encode("utf-8")).hexdigest()[:16]
     counter = os.path.join(state, key + ".json")
     os.makedirs(state, exist_ok=True)
 

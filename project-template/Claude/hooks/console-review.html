@@ -34,17 +34,18 @@ select,input{font:inherit;font-size:12px;background:var(--panel2);color:var(--te
 <script>
 var CODES={};
 var T=JSON.parse(document.getElementById('i18n-js').textContent);
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function tx(k){return esc(T[k])}
 function load(){
-  fetch('/review-queue').then(function(r){return r.json()}).then(render).catch(function(e){document.getElementById('groups').innerHTML='<div class="empty">'+T['console.review.load_error']+'</div>'});
+  fetch('/review-queue').then(function(r){return r.json()}).then(render).catch(function(e){document.getElementById('groups').innerHTML='<div class="empty">'+tx('console.review.load_error')+'</div>'});
 }
 function render(d){
   CODES=d.reason_codes||{};
   var s=d.stats||{};
   document.getElementById('hero').innerHTML=
-    '<div class="hc"><div class="k">'+T['console.review.hero.reviewed']+'</div><div class="n">'+(s.reviewed||0)+'</div></div>'+
-    '<div class="hc"><div class="k">'+T['console.review.hero.seconds']+'</div><div class="n">'+(s.avg_seconds||0)+'</div></div>'+
-    '<div class="hc"><div class="k">'+T['console.review.hero.reject_reason']+'</div><div class="n">'+Math.round((s.reject_with_reason_share||0)*100)+'%</div></div>';
+    '<div class="hc"><div class="k">'+tx('console.review.hero.reviewed')+'</div><div class="n">'+esc(s.reviewed||0)+'</div></div>'+
+    '<div class="hc"><div class="k">'+tx('console.review.hero.seconds')+'</div><div class="n">'+esc(s.avg_seconds||0)+'</div></div>'+
+    '<div class="hc"><div class="k">'+tx('console.review.hero.reject_reason')+'</div><div class="n">'+Math.round((s.reject_with_reason_share||0)*100)+'%</div></div>';
   var kinds=d.groups||{},out='',k;
   for(k in kinds){
     out+='<h2 data-kind="'+esc(k)+'">'+esc(k)+' ('+kinds[k].length+')</h2>';
@@ -52,16 +53,16 @@ function render(d){
       var rv=p.review;
       out+='<div class="card'+(rv?' done':'')+'" data-id="'+esc(p.id)+'" data-t0="'+Date.now()+'"><h3>'+esc(p.title)+'</h3><div>'+esc(p.status)+'</div>'+
         '<pre>'+esc(p.diff||p.result)+'</pre>';
-      if(rv){out+='<div>'+T['console.review.reviewed_as']+esc(rv.decision)+(rv.reason_code?' ('+esc(rv.reason_code)+')':'')+'</div>';}
+      if(rv){out+='<div>'+tx('console.review.reviewed_as')+esc(rv.decision)+(rv.reason_code?' ('+esc(rv.reason_code)+')':'')+'</div>';}
       else{
-        out+='<button class="btn ok" data-act="approve">'+T['console.review.approve']+'</button> <select class="reason"><option value="">'+T['console.review.reason_select']+'</option>';
+        out+='<button class="btn ok" data-act="approve">'+tx('console.review.approve')+'</button> <select class="reason"><option value="">'+tx('console.review.reason_select')+'</option>';
         for(var c in CODES){out+='<option value="'+esc(c)+'">'+esc(CODES[c])+'</option>';}
-        out+='</select> <input class="edit" placeholder="'+T['console.review.edit_placeholder']+'"> <button class="btn no" data-act="reject">'+T['console.review.reject']+'</button>';
+        out+='</select> <input class="edit" placeholder="'+tx('console.review.edit_placeholder')+'"> <button class="btn no" data-act="reject">'+tx('console.review.reject')+'</button>';
       }
       out+='</div>';
     });
   }
-  document.getElementById('groups').innerHTML=out||'<div class="empty">'+T['console.review.empty']+'</div>';
+  document.getElementById('groups').innerHTML=out||'<div class="empty">'+tx('console.review.empty')+'</div>';
 }
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-act]');if(!b)return;
