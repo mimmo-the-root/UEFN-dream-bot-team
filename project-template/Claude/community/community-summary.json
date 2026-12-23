@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.124.108"
+   "tag": "v1.124.142"
   },
   "state": {
    "genres": [],
@@ -24,21 +24,13 @@
  "release": {
   "date": "2026-12-23",
   "items": [
-   "[feature] The kit now speaks German. The console texts, the README, the quick start and the manual are in `i18n/de/`, you can choose `de` as the console language, and the language line links to it (machine translated, corrections welcome). (T-769)",
-   "[feature] The kit now speaks Russian. The console texts, the README, the quick start and the manual are in `i18n/ru/`, you can choose `ru` as the console language, and the language line links to it (machine translated, corrections welcome). (T-771)",
-   "[feature] The kit now speaks Brazilian Portuguese. The console texts, the README, the quick start and the manual are in `i18n/pt-BR/`, you can choose `pt-BR` as the console language, and the language line links to it (machine translated, corrections welcome). (T-767)",
-   "[other] Flagged translations redone with free models. 26 pages were translated again (French 5, Italian 5, Simplified Chinese 16) and kept only when the checker passed and a second model's back-translation showed no change of numbers, negations or warnings; every other flagged page keeps its earlier text. (T-784)",
-   "[other] Translation model hint. The translations README now says which free model was best for each language on 2026-12-23. (T-784)",
-   "[fix] A refused request no longer breaks the connection on Windows. The console and the router read the request body before closing, so the caller gets the 403 or 404 instead of a connection reset. (T-850)",
-   "[feature] The kit is translated into five languages so far. Italiano, Espa\u00f1ol, Fran\u00e7ais, \u65e5\u672c\u8a9e and \u7b80\u4f53\u4e2d\u6587 have the console texts, the README, the quick start and the manual (`i18n/<language>/`, machine translated, corrections welcome). Portugu\u00eas (BR), Deutsch and \u0420\u0443\u0441\u0441\u043a\u0438\u0439 are not in this release yet. (T-765, T-766, T-768, T-770, T-772, T-773)",
-   "[feature] A language line at the top of the README and of the manual. Each language name is written in its own script and links to that language's README. A language with no translation yet is shown as plain text, never as a dead link. (T-773)",
-   "[feature] Translations warn when the English text changed. Every translated file records the version of the English text it was made from. The release checks warn for each translation older than its English source. Warnings only: nothing is stopped. (T-773)",
-   "[fix] The language line stays out of the checks and the HTML manual. The translation checker, the freshness check and the HTML manual build skip it, so it never shows up as a text difference. (T-773)",
-   "[other] 45 translations are older than the English text (the README and eight manual pages in each of the five languages, which the English text has changed since). They still show the earlier text until they are updated. (T-773)",
-   "[fix] The manual matches the current console. The pages are named Roadmap and Knowledge, Models and Settings are described, the Flow page is described as it is today, and the four router modes use the names on the Models page. (T-854)"
+   "[fix] Four security scan (CodeQL) alerts are fixed. The stop hook uses SHA-256 for its file names, and the Review page escapes every text it puts on screen. (T-873)",
+   "[fix] The manual now shows the Settings page and the Checklist of a Fab product, in English and in the translations. (T-854)",
+   "[fix] New console screenshots in the docs, and no more error on the Score page. The manual shows the Models and Problems pages too; the token strip no longer stops when a page builds its header late. (T-854)",
+   "[fix] The console numbers stay the same after the daily log rotation. The console, the ledger readers and the reports now read the archived days together with the live file; five more logs and the two totals files are rotated too; archives of `.jsonl` records are never deleted. (T-844)"
   ],
-  "tag": "v1.124.142",
-  "title": "v1.124.142 \u2014 German translation"
+  "tag": "v1.124.143",
+  "title": "v1.124.143 \u2014 Four security scan alerts fixed"
  },
  "schema": 1,
  "skills": [],
