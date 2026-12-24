@@ -186,7 +186,7 @@ def create_tasks(project, bugs, release):
         if bid in by_bug and OPEN_BUG.match(_cell(head, cells, "status")):
             state = "In progress" if re.match(r"(in progress|in corso)", _cell(head, cells, "status"), re.I) else "Open"
             bcr = "\r" if blines[n].endswith("\r") else ""
-            blines[n] = _set_status(blines[n].rstrip("\r"), head, "%s - task %s" % (state, by_bug[bid])) + bcr
+            blines[n] = _set_status(blines[n].rstrip("\r"), head, "%s - task %s%s" % (state, by_bug[bid], "" if _cell(head, cells, "status").lower() in ("open", "in progress", "aperto", "in corso") else "; was: %s" % _cell(head, cells, "status"))) + bcr
     keep = _path(project, "backup")
     os.makedirs(keep, exist_ok=True)
     stamp = "%s-%d" % (time.strftime("%Y%m%d-%H%M%S"), os.getpid())
