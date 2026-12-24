@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/troubleshooting.md reviewed=no srcsha=321e9070612e -->
+<!-- i18n: lang=fr source=docs/manual/troubleshooting.md reviewed=no srcsha=f2946edc0e91 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -89,7 +89,7 @@ Rien ne s'affiche tant qu'un agent ne tourne pas réellement. Si les agents tour
 
 ## La manche commence avec 0 participant après que j'ai modifié des références
 
-Une référence (d'un appareil à un autre, un widget, un asset) ou une liste de références a été réglée par le MCP et le gestionnaire de jeu a perdu le lien : ses réglages semblent corrects mais personne ne participe. L'éditeur ne signale aucune erreur. Ouvrez l'appareil et regardez les champs de référence ; restaurez-les à la main ou depuis un point de restauration (`/restore`). Désormais, les agents lisent une référence avant et après l'avoir modifiée, et s'arrêtent si elle diffère (skill `mcp-tool-contracts`). Si vous n'avez pas demandé la modification, demandez à l'agent de lister chaque référence qu'il a écrite (`/editor-changes`).
+Une référence (d'un appareil à un autre, un widget, un asset) ou une liste de références a été réglée par le MCP et le gestionnaire de jeu a perdu le lien : ses réglages semblent corrects mais personne ne participe. L'éditeur ne signale aucune erreur. Ouvrez l'appareil et regardez les champs de référence ; restaurez-les à la main ou depuis un point de restauration (`/restore-point`). Désormais, les agents lisent une référence avant et après l'avoir modifiée, et s'arrêtent si elle diffère (skill `mcp-tool-contracts`). Si vous n'avez pas demandé la modification, demandez à l'agent de lister chaque référence qu'il a écrite (`/editor-changes`).
 
 ## Claude perd UEFN
 
@@ -118,7 +118,7 @@ La console que vous voyez a été lancée avant la dernière mise à jour. Lance
 
 ## La console s'arrête toute seule
 
-Le hook SessionEnd (`Claude/hooks/agent-console-shutdown.ps1`) n'arrête le serveur de la console et le gardien du pipeline que lorsque la session qui se termine est la dernière session interactive. Un worker sans interface (`claude -p`, ou une session lancée par un paquet) n'arrête rien, et une session interactive non plus tant qu'une autre session reste ouverte. Pour voir ce qu'il a décidé, créez un fichier vide `Claude/logs/shutdown-debug.on`, fermez une session, puis lisez `Claude/logs/shutdown.log` : les lignes disent `worker session: nothing stopped`, `left running: N other sessions` ou quel processus a été arrêté. Si le pipeline est éteint après un redémarrage, `Claude/plan/NIGHT-LOG-<date>.md` contient une ligne indiquant qu'aucun gardien n'était actif et que `Claude/STOP` a été écrit : appuyez sur Start sur la console.
+Le hook SessionEnd (`Claude/hooks/agent-console-shutdown.ps1`) n'arrête le serveur de la console et le gardien du pipeline que lorsque la session qui se termine est la dernière session interactive. Un worker sans interface (`claude -p`, ou une session lancée par un paquet) n'arrête rien, et une session interactive non plus tant qu'une autre session reste ouverte. Pour voir ce qu'il a décidé, créez un fichier vide `Claude/logs/shutdown-debug.on`, fermez une session, puis lisez `Claude/logs/shutdown.log` : les lignes disent `worker session: nothing stopped`, `left running: N other sessions` ou quel processus a été arrêté. Si le pipeline est éteint après un redémarrage, `Claude/plan/NIGHT-LOG-<date>.md` contient une ligne indiquant qu'aucun gardien n'était actif et que `Claude/STOP` a été écrit : activez l'interrupteur du pipeline sur la page Roadmap.
 
 ## Une page de la console ne charge pas, ou se termine sur une page d'erreur
 

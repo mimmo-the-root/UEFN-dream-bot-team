@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/install.md reviewed=no srcsha=24467c8b2b86 -->
+<!-- i18n: lang=fr source=docs/manual/install.md reviewed=no srcsha=4990c5d70826 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -29,7 +29,7 @@ Le port par défaut est 8000. Sous Windows, lancez `netstat -ano | findstr :8000
 
 ### Mise à niveau depuis un ancien kit : supprimer les agents retirés
 
-Copier `user-level-agents/` dans `~/.claude/agents/` ne fait qu'ajouter ou remplacer des fichiers. Un agent que le kit a depuis renommé ou retiré reste sur le disque et peut encore être appelé par habitude. Dans la console, il apparaît comme un agent absent de l'effectif. Avant de copier une nouvelle version, comparez la liste des fichiers avec ce qui se trouve dans `~/.claude/agents/`, et supprimez tout ce qui ne fait pas partie des 17 agents listés dans [Votre équipe](ch:your-team).
+Copier `user-level-agents/` dans `~/.claude/agents/` ne fait qu'ajouter ou remplacer des fichiers. Laissez de côté `mcp-build.md`, `mcp-level.md` et `mcp-material-vfx.md` : ils sont réservés au laboratoire d'exploration. Un agent que le kit a depuis renommé ou retiré reste sur le disque et peut encore être appelé par habitude. Dans la console, il apparaît comme un agent absent de l'effectif. Avant de copier une nouvelle version, comparez la liste des fichiers avec ce qui se trouve dans `~/.claude/agents/`, et supprimez tout ce qui ne fait pas partie des 35 agents listés dans [Votre équipe](ch:your-team).
 
 ### Installer le plugin de skills Unreal Engine d'Anthropic
 

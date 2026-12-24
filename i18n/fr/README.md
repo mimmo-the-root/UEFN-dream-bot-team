@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=README.md reviewed=no srcsha=335900aac385 -->
+<!-- i18n: lang=fr source=README.md reviewed=no srcsha=29957bda1ecc -->
 <!-- langs -->
 **Languages:** [English](../../README.md) &#183; [Italiano](../it/README.md) &#183; [Espa&#241;ol](../es-419/README.md) &#183; [Portugu&#234;s (BR)](../pt-BR/README.md) &#183; [Fran&#231;ais](README.md) &#183; [Deutsch](../de/README.md) &#183; [&#26085;&#26412;&#35486;](../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../ko/README.md)
 <!-- /langs -->
@@ -22,7 +22,7 @@ La v1.114 est la **première étape**, pas la fin : toute la boucle, de l'idée 
 
 ## Ce que vous obtenez
 
-- **Trente-deux agents, chacun avec une seule mission** (dix-sept agents d'équipe, cinq sous-agents UEFN MCP pour le laboratoire et dix agents de domaine, chacun responsable d'une partie des outils de l'éditeur). Celui qui écrit le code ne le relit jamais.
+- **Trente-cinq agents, chacun avec une seule mission** (vingt agents d'équipe, cinq sous-agents UEFN MCP pour le laboratoire et dix agents de domaine, chacun responsable d'une partie des outils de l'éditeur). Celui qui écrit le code ne le relit jamais.
 - **Une boucle qui planifie avant d'agir.** Idée, spécification, plan, tâches, environnement, build, audit, livraison. Une tâche n'est terminée que lorsque deux relecteurs indépendants sont d'accord, et une étape qui vous revient s'affiche comme « à vous », jamais comme vert.
 - **Tout l'UEFN MCP cartographié et suivi.** 109 toolsets et 1676 outils sur UEFN 6.0.0 (668 en lecture, 905 en écriture, 103 en exécution, tels que le serveur les déclare ; 807 sur 43.00, 388 sur 42.40), trouvés et comparés par eux-mêmes, de sorte qu'une mise à jour silencieuse ou un outil renommé soit remarqué ; chaque outil est dans l'un de cinq états (éprouvé sur cet UEFN, éprouvé sur un UEFN antérieur et à rejouer ici, répondu, non essayé, à rejouer) et les plantages connus de l'éditeur sont refusés.
 - **Un gardien des modèles gratuits, activé par défaut.** Un petit assistant en arrière-plan ne contrôle que les modèles gratuits (un tour toutes les 10 minutes, au plus 100 appels par jour, jamais un modèle payant, dans tous les modes du routeur). Pour l'éteindre, utilisez l'interrupteur Gardien sur la page Modèles de la console ou créez le fichier `Claude/KEEPER-STOP` ; cela ne coûte rien.
@@ -40,7 +40,7 @@ Nous séparons ce qui a été exécuté sur un éditeur réel de ce qui a seulem
 |---|---|
 | Recettes UEFN MCP (599 sur 614) | Chacune a été exécutée et relue sur un éditeur réel d'un UEFN antérieur (43.00 et avant). Aucune n'est encore éprouvée sur la version actuelle d'UEFN (6.0.0) : la preuve n'est comptée que lorsque la version d'UEFN est enregistrée avec elle, elles sont donc présentées comme éprouvées sur un UEFN antérieur, à rejouer ici |
 | Carte pilote Chicken Roundup (construite via le MCP, Verse compile, références relues) | Construite et relue sur un éditeur réel ; une manche complète avec des joueurs est en cours de validation et cette ligne change lorsqu'elle a été jouée |
-| Pages de la console, règles de design, tests du kit (80 étapes) | Vérifiés hors ligne par les tests et par `ui_lint.py` ; `tool/shoot_consoles.py` ouvre chaque page dans un vrai navigateur |
+| Pages de la console, règles de design, tests du kit | Vérifiés hors ligne par les tests et par `ui_lint.py` ; `tools/shoot_consoles.py` ouvre chaque page dans un vrai navigateur |
 | Contrôles Fab, simulateur d'économie, contrôles de jam, contrôle statique de Verse | Vérifiés hors ligne sur des projets d'exemple |
 
 ## Quand vous N'avez PAS besoin de ce kit
@@ -87,10 +87,11 @@ Un seul système de design pour chaque page : la couleur indique l'état (vert t
 
 ![Flow page](docs/images/agent-console-flow-of-flows.png)
 
-Aussi : **Stats** (temps et jetons), **Score** (le jeu face à son plan, critère par critère), **News** (ce qui a changé dans le kit) et **Fab** (le paquet du produit est-il prêt ?).
+Aussi : **Stats** (temps et jetons), **Score** (le jeu face à son plan, critère par critère), **News** (ce qui a changé dans le kit), **Models** (routage gratuit et clés) et **Fab** (le paquet du produit est-il prêt ?).
 
-## Nouveautés (v1.108 - v1.124.131)
+## Nouveautés (v1.108 - v1.124.149)
 
+- **v1.124.108 à v1.124.149** : le pipeline automatique a un interrupteur marche/arrêt unique et un interrupteur par tâche ou par version, se nettoie tout seul et fait tourner ses journaux ; la page Problems ne liste que ce qui ne va toujours pas ; la page Flow montre toujours ce que fait le pipeline ; la console et le manuel sont disponibles dans d'autres langues (`i18n/`).
 - **v1.124.107** : les tests du watchdog passent sur une machine sans Claude Code ni OpenCode installés (runners GitHub).
 - **v1.124.95** : le kit n'agit que sur les projets UEFN et n'arrête que la console qu'il a lancée, jamais un programme qui occupe simplement le port.
 - **v1.124.94** : le pipeline automatique lance son propre worker (Claude Code en mode headless ou OpenCode, selon ce qui est installé ; réglage `pipeline.worker`), et indique clairement quand un programme worker manque.

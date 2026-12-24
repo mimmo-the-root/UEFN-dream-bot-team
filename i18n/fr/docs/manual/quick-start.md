@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/quick-start.md reviewed=no srcsha=82b66ac950d3 -->
+<!-- i18n: lang=fr source=docs/manual/quick-start.md reviewed=no srcsha=42e987f83796 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -25,7 +25,7 @@ Cette page est le chemin court. [L'installation complète](ch:install) contient 
 ```
 
 3. **Activez le serveur** dans UEFN : Edit, Editor Preferences, Model Context Protocol, puis activez *Auto Start Server*.
-4. **Installez les agents et les skills.** Copiez tout le contenu du dossier `user-level-agents/` du kit dans `~/.claude/agents/` (sous Windows `%USERPROFILE%\.claude\agents\`). Copiez chaque dossier du dossier `user-level-skills/` dans `~/.claude/skills/`. Copiez `user-level-memory/CLAUDE.md` dans `~/.claude/CLAUDE.md`, ou collez-le à la fin du vôtre si vous en avez déjà un.
+4. **Installez les agents, les commandes, les skills et les hooks.** Double-cliquez sur `update-my-profile.cmd` dans le dossier du kit.
 5. **Gardez une copie pour les mises à jour automatiques.** Copiez tout le dossier `project-template/` dans `~/.claude/kit-template/`. Désormais, chaque nouvelle session met à jour les fichiers du kit du projet dans lequel vous êtes.
 6. **Enregistrez le serveur UEFN une seule fois** en lançant cette commande dans un terminal :
 

@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/your-team.md reviewed=no srcsha=7f2b312d6417 -->
+<!-- i18n: lang=fr source=docs/manual/your-team.md reviewed=no srcsha=68ea7e0f12a8 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -7,7 +7,7 @@
 
 # Votre équipe
 
-Vingt-deux agents, chacun avec une mission étroite, pour que celui qui écrit ne soit jamais celui qui approuve.
+Trente-cinq agents, chacun avec une mission étroite, pour que celui qui écrit ne soit jamais celui qui approuve.
 
 Vous n'avez pas besoin de tous les retenir. Au quotidien, vous parlez à Claude, et il appelle le bon agent. Vous pouvez aussi en demander un par son nom.
 
@@ -62,7 +62,7 @@ Haiku est le modèle léger et bon marché ; Sonnet est le plus puissant. Aucun 
 
 ## Les cinq sous-agents MCP
 
-Cinq des trente-deux sont des sous-agents qui font le travail pratique via le MCP d'UEFN. Vous ne les appelez pas vous-même : le `coder` les appelle, une mission étroite chacun (environ 15 appels MCP, une réponse de 10 lignes au maximum), et assemble le résultat. Un seul d'entre eux écrit à la fois, car l'éditeur est une instance unique partagée.
+Cinq des trente-cinq sont des sous-agents (les trois marqués « Laboratoire d'exploration » ne sont pas installés dans votre profil) qui font le travail pratique via le MCP d'UEFN. Vous ne les appelez pas vous-même : le `coder` les appelle, une mission étroite chacun (environ 15 appels MCP, une réponse de 10 lignes au maximum), et assemble le résultat. Un seul d'entre eux écrit à la fois, car l'éditeur est une instance unique partagée.
 
 | Sous-agent | Modèle | Mission |
 |---|---|---|

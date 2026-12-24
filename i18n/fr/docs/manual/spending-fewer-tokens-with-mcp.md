@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/spending-fewer-tokens-with-mcp.md reviewed=no srcsha=d099717e9036 -->
+<!-- i18n: lang=fr source=docs/manual/spending-fewer-tokens-with-mcp.md reviewed=no srcsha=ae4d4c98d2bc -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -15,7 +15,7 @@ Les réponses du MCP d'UEFN peuvent être énormes. Une seule liste de tags non 
 |---|---|
 | **Safe set** | 30 appels en lecture seule, prouvés en direct sur UEFN 43.00, sont figés dans `data/mcp-golden.json` ; `tools/mcp_golden.py` les rejoue, pour qu'une modification puisse toujours être comparée avec la même référence. |
 | **Recipe search** | `tools/mcp_recipe.py find`, `show` et `schema` donnent d'abord les noms (10 lignes au maximum), pour qu'un agent ne charge jamais tout le fichier de recettes. |
-| **Script library** | `Claude/mcp-scripts/` contient 5 scripts (résumé des acteurs, liste des fichiers Verse, inventaire des appareils, infos sur la classe d'un widget, présence des assets). Un seul appel remplace plusieurs et renvoie un JSON compact. `tools/mcp_script.py NAME --arg ...` affiche un script prêt pour `execute_tool_script`. |
+| **Script library** | `Claude/mcp-scripts/` contient 5 scripts (résumé des acteurs, liste des fichiers Verse, inventaire des appareils, infos sur la classe d'un widget, présence des assets). Un seul appel remplace plusieurs et renvoie un JSON compact. `tools/mcp_script.py NAME --arg ...` affiche un script prêt pour `execute_tool_script`. Ces fichiers se trouvent dans le dépôt du kit. |
 | **Filter rule** | Les agents n'impriment jamais une liste de plus de 20 lignes : ils filtrent dans le script, ou demandent avec un filtre comme un tag parent, et renvoient des comptes. Trois appels identiques d'affilée deviennent un seul script. |
 | **Pre-flight and retry brake** | Avant un appel MCP, le hook vérifie les arguments obligatoires et refuse en local avec une courte ligne de correction, et bloque le même appel après un rejet. |
 

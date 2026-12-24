@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/the-second-brain.md reviewed=no srcsha=c57e00169212 -->
+<!-- i18n: lang=fr source=docs/manual/the-second-brain.md reviewed=no srcsha=81dc8aa869d2 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -33,7 +33,7 @@ Cinq étapes, une seule fois. Elles figurent aussi dans [Installation](ch:instal
 1. Créez un dossier n'importe où en dehors de vos projets UEFN, par exemple `C:\UEFN_Progetti\second-brain`, avec `raw`, `wiki` et `output` à l'intérieur.
 2. Copiez `second-brain-template/CLAUDE.md` du kit à la racine de ce dossier. Vérifiez le vrai nom du fichier dans un terminal (`dir CLAUDE*`) : il doit s'appeler exactement `CLAUDE.md`.
 3. Copiez `second-brain-template/wiki/kit/` dans le dossier `wiki/` du coffre, et créez `wiki/index.md` avec une ligne pour lui.
-4. Lancez `update-my-profile.cmd` du kit, puis indiquez le chemin complet du coffre dans la règle 11 (« Second brain path ») de `~/.claude/CLAUDE.md`. La mise à jour ajoute aussi la règle 15, la courte règle qui indique à chaque session comment l'utiliser.
+4. Lancez `update-my-profile.cmd` du kit, puis indiquez le chemin complet du coffre dans la règle 11 (« Second brain path ») de `~/.claude/CLAUDE.md`. La règle 11 indique aussi à chaque session comment l'utiliser.
 5. Redémarrez votre session Claude, puis lancez `/kit-doctor`. Il indique si le coffre est trouvé et ce qui manque encore (en général seulement `wiki/hot.md`, que le bibliothécaire écrit après sa première compilation).
 
 > **Tip** Vous pouvez demander à Cod de tout faire : la commande de relais « turn the second brain on » exécute les cinq étapes et prouve chacune avec une sortie réelle.

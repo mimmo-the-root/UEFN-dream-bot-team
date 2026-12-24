@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/fab-product-project.md reviewed=no srcsha=8c9e81fab36f -->
+<!-- i18n: lang=fr source=docs/manual/fab-product-project.md reviewed=no srcsha=a26631848833 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -67,7 +67,7 @@ Dans la console d'un produit Fab, un onglet **Checklist** apparaît (les autres 
 
 Les lignes que vous seul pouvez juger ont une case : cochez-la quand vous avez effectué la vérification. Pour la validation UEFN, exécutez-la dans UEFN avec **Skip Fix-up**, copiez le résultat et collez-le dans la case de la station 3 ; le kit compte les erreurs et les avertissements et conserve l'enregistrement. Démarrez la page avec `fab_lab.py console <project>`, comme pour les leçons. Rien n'est écrit dans le projet.
 
-![Checklist](images/shot-fab.png)
+![La page Checklist d'un produit Fab (données de démonstration)](images/shot-fab.png)
 
 ## Le helper Fab (version 1.109)
 

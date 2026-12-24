@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/the-console.md reviewed=no srcsha=19466a6231bd -->
+<!-- i18n: lang=fr source=docs/manual/the-console.md reviewed=no srcsha=24c4365efb60 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -191,11 +191,15 @@ Le texte de page marqué pour traduction suit la langue de la console de la page
 
 ## L'interrupteur marche/arrêt du pipeline automatique
 
+Les interrupteurs se trouvent sur la page Roadmap, à côté des flèches du déroulement.
+
 Un seul interrupteur active et désactive le pipeline automatique. Sa position indique ce qui tourne réellement : **on**, **off**, ou **stopping** pendant que le cycle en cours se termine (cliquez à nouveau pour annuler l'arrêt). L'éteindre vous demande une confirmation.
 
 L'interrupteur **Lock** à côté maintient volontairement le verrou du pipeline, pour qu'aucun nouveau ne démarre (un pipeline en cours continue de tourner). L'éteindre retire un verrou posé à la main ou laissé par un processus disparu. Pour un processus qui n'a pas terminé de cycle depuis plus de 30 minutes, il demande d'abord, et il ne tue jamais le processus. La ligne en dessous indique qui détient le verrou, son âge et le dossier du projet que la console lit.
 
 Allumer l'interrupteur construit lui-même la commande du gardien (`python tools/pipeline_guardian.py supervise --lab <lab>`) à partir du Python utilisé et du vrai dossier du laboratoire. Un fichier `plan/START-KIT-GUARDIAN-LOOP.cmd` écrit à la main est ignoré. Si aucun gardien n'apparaît dans les 8 secondes, le bouton affiche la raison (la dernière ligne du journal du gardien) au lieu de rester rouge. `/kit-doctor` liste un ancien fichier de lancement qui pointe vers un dossier absent.
+
+Pour lancer le pipeline sans ouvrir la console, double-cliquez sur `Claude/start-pipeline.cmd` (Windows). Il démarre le pipeline et le routeur de modèles gratuits en arrière-plan : aucune page de console, aucun navigateur, aucun UEFN. Le lancer deux fois garde un seul pipeline par projet. Avec l'interrupteur **Lock** activé, il ne démarre aucun pipeline et indique comment le déverrouiller.
 
 ## Le kit se nettoie lui-même
 

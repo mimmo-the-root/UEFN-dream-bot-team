@@ -7,6 +7,21 @@ has not been done, so no file is confirmed to keep its meaning. Every file here 
 Checked so far (PROVEN, `python tools/i18n_check.py` on each fr file): 0 errors, 0 warnings.
 Table cells of the manual pages were compared by script against English (numbers and names: equal).
 
+## Update of pkg-929 (2026-12-24): what was really compared
+
+For each of these 10 files, the English source it was translated from (found by its `srcsha`) was
+compared with the current English source. Only the lines that differ were translated or corrected:
+`README.md` and, under `docs/manual/`, `fab-product-project.md`, `install.md`, `quick-start.md`,
+`spending-fewer-tokens-with-mcp.md`, `the-console.md`, `the-second-brain.md`, `troubleshooting.md`,
+`welcome.md`, `your-team.md`.
+
+Also fixed while there: in `the-console.md` one sentence that was already in the older English and
+missing in French (where the pipeline switches are). In `fab-product-project.md` the picture was already
+there; only its description changed.
+
+The rest of these files was **not** re-read against English, so other omissions of that kind may remain.
+The source version in each header was written by hand (no `--stamp`).
+
 ## Sentences about keys, privacy, deleting or paying
 
 Keys
