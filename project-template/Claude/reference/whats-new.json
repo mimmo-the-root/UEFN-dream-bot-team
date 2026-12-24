@@ -4,13 +4,13 @@
   "1.124.152": {
    "title": "Right numbers, named limit window",
    "features": 0,
-   "fixes": 3,
+   "fixes": 4,
    "other": 1,
    "headlines": [
-    "The numbers shown are the real ones",
+    "The tool count is the current one",
+    "The Console header counts your agents",
     "The docs check catches a cut row",
-    "The usage limit says which window is full",
-    "A stop check is included"
+    "The usage limit says which window is full"
    ]
   },
   "1.124.151": {

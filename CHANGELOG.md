@@ -2,7 +2,8 @@
 
 ## v1.124.152 — Right numbers, named limit window
 
-- [fix] **The numbers shown are the real ones.** The kit now counts 1676 UEFN MCP tools, the same as the README, and the Console header reads the number of agents instead of saying thirty-two. (T-876)
+- [fix] **The tool count is the current one.** The kit now counts 1676 UEFN MCP tools, the same as the README. (T-876)
+- [fix] **The Console header counts your agents.** It shows the number installed on your computer instead of a fixed number. (T-876)
 - [fix] **The docs check catches a cut row.** A table row in the roadmap with missing cells, or without its closing bar, now fails with its line number. (T-876)
 - [fix] **The usage limit says which window is full.** The router log and the Console name the 5-hour or the 7-day window when the plan's answer says which, and no longer call it weekly. (T-876)
 - [other] **A stop check is included.** `on-stop.py` runs the fast checks before a session in the kit or the Lab may stop. It is not switched on in new projects yet: the owner has to add its entry to the settings. (T-812)
