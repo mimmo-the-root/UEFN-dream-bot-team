@@ -71,7 +71,7 @@ assert waitfor(mf) and open(mf).read() == "FREE", "pct 98 must start the free ru
 time.sleep(0.3)
 assert not os.path.exists(mp), "paid run must not start at 98%"
 lg = log(lab)
-assert "block_pct" in lg and "free" in lg and "weekly_used_pct=98" in lg, lg
+assert "block_pct" in lg and "free" in lg and "used_pct=98" in lg and "weekly" not in lg, lg
 
 # 3. no free route configured at 98% -> held, package stays in inbox
 lab = mklab(); mp = os.path.join(lab, "paid.txt")

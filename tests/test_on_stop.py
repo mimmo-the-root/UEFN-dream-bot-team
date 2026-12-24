@@ -92,7 +92,7 @@ try:
     hooks = [h for e in s["hooks"]["Stop"] for h in e["hooks"] if "on-stop.py" in h.get("command", "")]
     if hooks:
         ok(len(hooks) == 1 and hooks[0].get("timeout", 0) >= 130, "the hook is registered once on Stop with time for the fast tier")
-    else:  # T-812 blocked: writing settings.json needs the owner's permission
+    else:  # T-876: writing settings.json was refused again, the owner adds the entry
         print("SKIP BLOCKED: on-stop.py is not registered in project-template/.claude/settings.json yet")
     sys.path.insert(0, os.path.dirname(HOOK))
     import kit_sync

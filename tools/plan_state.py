@@ -14,7 +14,8 @@ import time
 FILE = "plan-state.json"
 MAX_AGE_S = 24 * 3600
 BLOCK_PCT = 95.0
-WINDOWS = ("5h-", "7d-", "")  # anthropic-ratelimit-unified-<window>utilization / <window>reset
+# anthropic-ratelimit-unified-<prefix>utilization / <prefix>reset, and the name of each window ("" = not said)
+WINDOWS = (("5h-", "5 hours"), ("7d-", "7 days"), ("", ""))
 
 
 def home():
@@ -30,13 +31,19 @@ def _num(value):
 
 
 def usage_from_headers(headers):
-    """Usage windows carried by a plan answer: [{"pct": 0-100, "resets_at": epoch or None}]. No header = []."""
+    """Usage windows carried by a plan answer: [{"pct": 0-100, "resets_at": epoch or None, "window": name}]. No header = []."""
     out = []
-    for window in WINDOWS:
+    for window, name in WINDOWS:
         used = _num(headers.get("anthropic-ratelimit-unified-%sutilization" % window))
         if used is not None:   # the header is a fraction of the window (1.0 = all used)
-            out.append({"pct": round(min(used, 1.0) * 100, 1), "resets_at": _num(headers.get("anthropic-ratelimit-unified-%sreset" % window))})
+            out.append({"pct": round(min(used, 1.0) * 100, 1), "resets_at": _num(headers.get("anthropic-ratelimit-unified-%sreset" % window)), "window": name})
     return out
+
+
+def full_window(windows):
+    """Name of the window that is used up (the latest reset when both are), "" when the answer does not say."""
+    full = [w for w in windows or [] if w.get("window") and (w.get("pct") or 0) >= 100]
+    return max(full, key=lambda w: w.get("resets_at") or 0)["window"] if full else ""
 
 
 def write(record, directory=None, now=None):
@@ -57,7 +64,7 @@ def read(directory=None, now=None):
     """What is known now: state "available", "stopped" or "unknown", with its source, age and usage (None = not known)."""
     now = time.time() if now is None else now
     out = {"state": "unknown", "until": None, "why": "", "limit_reached": False, "source": "", "updated_at": None,
-           "age_s": None, "utilization": None, "resets_at": None}
+           "age_s": None, "utilization": None, "resets_at": None, "window": ""}
     try:
         with open(os.path.join(directory or home(), FILE), encoding="utf-8") as f:
             data = json.load(f)
@@ -77,7 +84,7 @@ def read(directory=None, now=None):
             and (_num(w.get("resets_at")) is None or _num(w.get("resets_at")) > now)]
     if fresh and live:
         top = max(live, key=lambda w: _num(w["pct"]))
-        out.update(utilization=_num(top["pct"]), resets_at=_num(top.get("resets_at")))
+        out.update(utilization=_num(top["pct"]), resets_at=_num(top.get("resets_at")), window=str(top.get("window") or ""))
     if out["state"] != "unknown" or out["utilization"] is not None:
         out.update(source=str(data.get("source") or ""), updated_at=stamp, age_s=age)
     return out

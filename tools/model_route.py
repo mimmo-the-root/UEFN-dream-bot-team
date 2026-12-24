@@ -77,7 +77,7 @@ def governor(view, project, now, func=None):
         limit = state["limit"]
     d = (func or budget_governor.decision)(state, project, now)
     reset = limit.get("resets_at") if str(limit.get("state") or "").lower() == "hit" else None
-    detail = "weekly_used_pct=%s block_pct=%s action=%s" % (d.get("weekly_used_pct"), d.get("block_pct"), d.get("action"))
+    detail = "used_pct=%s window=%s block_pct=%s action=%s" % (d.get("weekly_used_pct"), d.get("window") or "unknown", d.get("block_pct"), d.get("action"))
     return str(d.get("mode") or "plan").lower(), str(d.get("reason") or ""), reset, detail
 
 

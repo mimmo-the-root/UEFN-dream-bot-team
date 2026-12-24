@@ -129,7 +129,7 @@ pkg(lab, "inbox", "550-e.md")
 # T-696: pkg-438 made model_route the route picker; budget_gate is only the fallback when model_route cannot be imported.
 # The limit now comes from model_route.governor(), so that is what this case simulates (same answer: free mode, usage limit reached).
 original = W.model_route.governor
-W.model_route.governor = lambda _view, _project, _now, _func=None: ("free", "the usage limit was reached", NOW + 3600, "weekly_used_pct=99")
+W.model_route.governor = lambda _view, _project, _now, _func=None: ("free", "the usage limit was reached", NOW + 3600, "used_pct=99")
 try:
     cycle(lab, marker_cmd(lab), free_cmd="")
 finally:

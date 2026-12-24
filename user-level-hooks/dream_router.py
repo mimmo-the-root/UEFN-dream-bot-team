@@ -2516,9 +2516,10 @@ def _plan_429(e, body, model):
     except ValueError:
         wait = 900.0 if limit_reached else 60.0
     wait = max(60.0, wait)
-    why = ("usage limit reached" if limit_reached else "rate limit") + (": " + (etype + " " + msg).strip() if (etype or msg) else "")
+    window = getattr(plan_state, "full_window", lambda w: "")(plan_state.usage_from_headers(e.headers)) if limit_reached else ""
+    why = ("usage limit reached" if limit_reached else "rate limit") + (" (%s window)" % window if window else "") + (": " + (etype + " " + msg).strip() if (etype or msg) else "")
     _append_error({"at": time.strftime("%Y-%m-%d %H:%M:%S"), "provider": "claude-plan", "model": str(model or "")[:60], "kind": etype or "rate_limit",
-                   "status": 429, "detail": redact(msg)[:200], "retry_after": ra, "unified_reset": reset, "unified_status": status,
+                   "status": 429, "detail": redact(msg)[:200], "window": window, "retry_after": ra, "unified_reset": reset, "unified_status": status,
                    "paused_s": int(wait), "request_chars": 0, "tools": 0})
     return wait, why[:200]
 
@@ -2725,7 +2726,7 @@ def state_view():
         race = {}
     plan = {"login_seen": STATE.get("plan_login_seen"), "claude_env": STATE.get("claude_env", ""), "restart_needed": STATE.get("restart_needed"), "login_on_computer": claude_login_exists(), "available": plan_available(), "resume_in": max(0, int(STATE.get("plan_until", 0) - now)), "why": STATE.get("plan_why", ""), "until": time.strftime("%H:%M", time.localtime(STATE["plan_until"])) if STATE.get("plan_until", 0) > now else ""}
     rec = plan_record()
-    plan.update({k: rec[k] for k in ("state", "source", "age_s", "utilization")})
+    plan.update({k: rec[k] for k in ("state", "source", "age_s", "utilization")}, window=rec.get("window", ""))
     return {"version": VERSION, "running": True, "settings": s, "providers": pv, "models": recent_models(), "models_month": len(rows), "active": sorted(STATE.get("active", {})), "shadow": shadow, "race": race,
             "learned": {"tried": len(STATE.get("perf", {})), "answering": sum(1 for v in STATE.get("perf", {}).values() if v.get("ok")), "explored": STATE.get("explored", 0)}, "safety": STATE.get("safety"), "recent_hours": RECENT_HOURS, "plan": plan, "errors": errs, "sizes": size_summary(), "shape": STATE.get("shape"),
             "trim": {"requests": TRIM_STATE["requests"], "chars_before": TRIM_STATE["chars_before"], "chars_after": TRIM_STATE["chars_after"]},

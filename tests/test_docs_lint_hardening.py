@@ -51,6 +51,18 @@ def test_non_contiguous_rows_fail():
     assert any("not contiguous" in p for p in problems), problems
 
 
+def test_row_with_missing_cells_fails():
+    short = "| T-003 | third | To do | x | P1 | P0-R1 |\n"          # no Kind, no Source
+    unclosed = "| T-003 | third | To do | x | P1 | P0-R1 | feature | test\n"
+    for extra in (short, unclosed):
+        with tempfile.TemporaryDirectory() as tmp:
+            problems = lint_text(tmp, BASE + extra)
+        assert any("line 9" in p and "missing cells" in p for p in problems), problems
+    with tempfile.TemporaryDirectory() as tmp:   # an empty cell is not a missing cell
+        problems = lint_text(tmp, BASE + "| T-003 | third | To do | x | P1 | P0-R1 | feature | |\n")
+    assert not problems, problems
+
+
 def test_reorder_rows_tolerates_a_gap():
     lines = ["| T-002 | b | Done | x | P1 | P0-R1 | feature | test |", "",
              "| T-001 | a | To do | x | P1 | P0-R1 | feature | test |"]
@@ -61,7 +73,7 @@ def test_reorder_rows_tolerates_a_gap():
 if __name__ == "__main__":
     tests = [test_bad_status_fails, test_row_outside_tasks_table_fails,
              test_paragraph_inside_table_fails, test_non_contiguous_rows_fail,
-             test_reorder_rows_tolerates_a_gap]
+             test_reorder_rows_tolerates_a_gap, test_row_with_missing_cells_fails]
     bad = 0
     for test in tests:
         try:

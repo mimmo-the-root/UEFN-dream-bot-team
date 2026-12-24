@@ -24,6 +24,11 @@ headers = {"anthropic-ratelimit-unified-5h-utilization": "0.97", "anthropic-rate
 plan_state.write({"state": "available", "windows": plan_state.usage_from_headers(headers)}, now=NOW)
 high = plan_state.read(now=NOW + 10)
 assert high["utilization"] == 97.0, high
+assert high["window"] == "5 hours", high
+assert plan_state.read(now=NOW + 3601)["window"] == "7 days", "the window that is left is named"
+seven = dict(headers, **{"anthropic-ratelimit-unified-7d-utilization": "1.0"})
+assert plan_state.full_window(plan_state.usage_from_headers(seven)) == "7 days"
+assert plan_state.full_window(plan_state.usage_from_headers(headers)) == "", "nothing full: no window is guessed"
 assert plan_state.read(now=NOW + 3601)["utilization"] == 40.0, "a window ends at its own reset"
 assert plan_state.read(now=NOW + 25 * 3600)["utilization"] is None, "too old = unknown"
 assert plan_state.usage_from_headers({}) == []

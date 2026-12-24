@@ -59,6 +59,27 @@ def structural_problems(text):
     return out
 
 
+def cell_problems(text):
+    """A table row with fewer cells than its header (or cut before the closing pipe) shifts or loses data."""
+    out, width = [], 0
+    lines = text.replace("\r\n", "\n").split("\n")
+    for i, line in enumerate(lines):
+        s = line.strip()
+        if not s.startswith("|"):
+            width = 0
+            continue
+        cells = re.split(r"(?<!\\)\|", s)[1:]
+        closed = bool(cells) and not cells[-1]
+        if closed:
+            cells = cells[:-1]
+        if not width:
+            if i + 1 < len(lines) and re.match(r"^\|[\s:|-]+\|\s*$", lines[i + 1]):
+                width = len(cells)
+        elif len(cells) < width or not closed:
+            out.append("ROADMAP.md line %d: row has missing cells (%d of %d, ends with '|': %s)" % (i + 1, len(cells), width, "yes" if closed else "no"))
+    return out
+
+
 GOAL_PARTS = ["Outcome", "Metric", "Counter-metric", "Review unit", "Feedback sink", "Horizon", "Budget and escalation"]
 
 
@@ -96,6 +117,7 @@ def lint(project):
     if os.path.isfile(rp):
         t = open(rp, encoding="utf-8", errors="replace").read()
         out += structural_problems(t)
+        out += cell_problems(t)
         found, seen = 0, set()
         for line, head, rows in tables(t):
             if not any(re.match(r"^T-\d+", r.get("id", "")) for r in rows):

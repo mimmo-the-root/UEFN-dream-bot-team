@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.124.152 — Right numbers, named limit window
+
+- [fix] **The numbers shown are the real ones.** The kit now counts 1676 UEFN MCP tools, the same as the README, and the Console header reads the number of agents instead of saying thirty-two. (T-876)
+- [fix] **The docs check catches a cut row.** A table row in the roadmap with missing cells, or without its closing bar, now fails with its line number. (T-876)
+- [fix] **The usage limit says which window is full.** The router log and the Console name the 5-hour or the 7-day window when the plan's answer says which, and no longer call it weekly. (T-876)
+- [other] **A stop check is included.** `on-stop.py` runs the fast checks before a session in the kit or the Lab may stop. It is not switched on in new projects yet: the owner has to add its entry to the settings. (T-812)
+
 ## v1.124.151 — Release 32 measured: faster checks, nothing reverted
 
 - [other] **Release 32 compared with where it started.** The full check of the kit took about 20 minutes before and between 3 and 7 minutes now. The instruction texts are about the same size, so no saving in tokens is claimed for them. No change was undone. (T-865, T-866, T-872)

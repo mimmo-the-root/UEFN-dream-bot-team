@@ -66,14 +66,14 @@
   "console.settings.routing.safety_check.help": "Modo da verificação: off, short ou mixed-safe (arriscado).",
   "console.settings.routing.chain.label": "Cadeia de provedores",
   "console.settings.routing.chain.help": "Nomes de provedores em ordem; vazio usa o padrão do roteador.",
-  "console.settings.budget.weekly_used_pct.label": "Percentual semanal usado",
+  "console.settings.budget.weekly_used_pct.label": "Percentual usado (configuração antiga)",
   "console.settings.budget.weekly_used_pct.help": "Não é mais lido: o uso vem das respostas do próprio plano.",
   "console.settings.budget.warn_pct.label": "Avisar no percentual",
-  "console.settings.budget.warn_pct.help": "Uso semanal em que o governador avisa.",
+  "console.settings.budget.warn_pct.help": "Uso do plano (janela de 5 horas ou de 7 dias, a mais cheia) em que o governador avisa.",
   "console.settings.budget.throttle_pct.label": "Restringir no percentual",
-  "console.settings.budget.throttle_pct.help": "Uso semanal em que um aviso diz que o bloqueio está perto.",
+  "console.settings.budget.throttle_pct.help": "Uso do plano (janela de 5 horas ou de 7 dias, a mais cheia) em que um aviso diz que o bloqueio está perto.",
   "console.settings.budget.block_pct.label": "Bloquear no percentual",
-  "console.settings.budget.block_pct.help": "Uso semanal em que o trabalho pago é bloqueado.",
+  "console.settings.budget.block_pct.help": "Uso do plano (janela de 5 horas ou de 7 dias, a mais cheia) em que o trabalho pago é bloqueado.",
   "console.settings.budget.release_token_budget.label": "Orçamento de tokens por release",
   "console.settings.budget.release_token_budget.help": "Tokens que uma release pode gastar (0 = sem limite).",
   "console.settings.agents.max_parallel.label": "Agentes em paralelo",
@@ -164,6 +164,6 @@
     "lang": "pt-BR",
     "source": "i18n/en/console.json",
     "reviewed": "no",
-    "srcsha": "6fc1f171ca9c"
+    "srcsha": "e34a7675a770"
   }
 }

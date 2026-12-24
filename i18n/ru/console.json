@@ -66,14 +66,14 @@
   "console.settings.routing.safety_check.help": "Режим проверки безопасности: off, short или mixed-safe (рискованно).",
   "console.settings.routing.chain.label": "Цепочка провайдеров",
   "console.settings.routing.chain.help": "Имена провайдеров по порядку; пусто — по умолчанию роутера.",
-  "console.settings.budget.weekly_used_pct.label": "Израсходовано за неделю, %",
+  "console.settings.budget.weekly_used_pct.label": "Израсходовано, % (старая настройка)",
   "console.settings.budget.weekly_used_pct.help": "Больше не читается: расход берётся из ответов самого тарифа.",
   "console.settings.budget.warn_pct.label": "Предупреждать при, %",
-  "console.settings.budget.warn_pct.help": "Недельный расход, при котором регулятор предупреждает.",
+  "console.settings.budget.warn_pct.help": "Расход тарифа (окно 5 часов или 7 дней, что заполнено больше), при котором регулятор предупреждает.",
   "console.settings.budget.throttle_pct.label": "Притормаживать при, %",
-  "console.settings.budget.throttle_pct.help": "Недельный расход, при котором пишется, что блокировка близко.",
+  "console.settings.budget.throttle_pct.help": "Расход тарифа (окно 5 часов или 7 дней, что заполнено больше), при котором пишется, что блокировка близко.",
   "console.settings.budget.block_pct.label": "Блокировать при, %",
-  "console.settings.budget.block_pct.help": "Недельный расход, при котором платная работа блокируется.",
+  "console.settings.budget.block_pct.help": "Расход тарифа (окно 5 часов или 7 дней, что заполнено больше), при котором платная работа блокируется.",
   "console.settings.budget.release_token_budget.label": "Бюджет токенов релиза",
   "console.settings.budget.release_token_budget.help": "Сколько токенов может потратить релиз (0 = без лимита).",
   "console.settings.agents.max_parallel.label": "Агентов параллельно",
@@ -164,6 +164,6 @@
     "lang": "ru",
     "source": "i18n/en/console.json",
     "reviewed": "no",
-    "srcsha": "6fc1f171ca9c"
+    "srcsha": "e34a7675a770"
   }
 }

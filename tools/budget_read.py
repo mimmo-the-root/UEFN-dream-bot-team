@@ -39,13 +39,13 @@ def read_limit(project_dir: str) -> dict:
 def read_budget(project_dir: str, now=None) -> dict:
     """Plan usage as the router measured it (plan-state.json). No file, expired or too old = {} (unknown).
 
-    Returns weekly_used_pct (None when the plan's answers carried no usage), plan_state, source, age_s, resets_at.
+    Returns weekly_used_pct (None when the plan's answers carried no usage), plan_state, source, age_s, resets_at, window ("5 hours", "7 days" or "").
     """
     rec = plan_state.read(now=now)
     if rec["state"] == "unknown" and rec["utilization"] is None:
         return {}
     return {"weekly_used_pct": rec["utilization"], "plan_state": rec["state"], "source": rec["source"],
-            "age_s": rec["age_s"], "resets_at": rec["resets_at"]}
+            "age_s": rec["age_s"], "resets_at": rec["resets_at"], "window": rec["window"]}
 
 
 def read_budget_and_limit(project_dir: str, now=None) -> dict:

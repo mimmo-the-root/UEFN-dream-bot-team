@@ -120,7 +120,8 @@ def decision(state=None, project=None, now=None):
     passed = _reset_passed(state, now)
     pct = _number(budget.get("weekly_used_pct"), None)
     cfg["pct_source"] = "state" if pct is not None else None   # T-857: a typed settings number is never read
-    cfg["weekly_used_pct"] = pct
+    cfg["weekly_used_pct"] = pct   # the key keeps its old name; the number is the fuller of the two windows
+    cfg["window"] = budget.get("window") or ""
     used = _number(budget.get("release_tokens_used"), None)
     cfg["release_tokens_used"] = used
 
@@ -210,8 +211,8 @@ def flip(project_dir, routing_path, log_path=None, state=None, now=None):
         stamp = datetime.fromtimestamp(_now_ts() if now is None else now, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
         what = "mode %s -> %s" % (old, new) if flipped else "mode %s action %s -> %s" % (old, seen[0], verdict["action"])
         with open(log_path, "a", encoding="utf-8") as f:
-            f.write("%s %s reason=%s (limit=%s weekly_used_pct=%s action=%s)\n" % (
-                stamp, what, verdict["reason"], (state.get("limit") or {}).get("state"), verdict["weekly_used_pct"], verdict["action"]))
+            f.write("%s %s reason=%s (limit=%s used_pct=%s window=%s action=%s)\n" % (
+                stamp, what, verdict["reason"], (state.get("limit") or {}).get("state"), verdict["weekly_used_pct"], verdict["window"] or "unknown", verdict["action"]))
     return old, new, flipped
 
 

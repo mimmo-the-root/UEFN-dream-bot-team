@@ -73,6 +73,15 @@ def test_usage_limit_pauses_until_reset():
     assert "usage limit reached" in dr.STATE["plan_why"], dr.STATE["plan_why"]
 
 
+def test_the_full_window_is_named():
+    reset = str(int(time.time()) + 3600)
+    for short, name in (("5h", "5 hours"), ("7d", "7 days")):
+        run({"anthropic-ratelimit-unified-status": "rejected", "anthropic-ratelimit-unified-reset": reset,
+             "anthropic-ratelimit-unified-%s-utilization" % short: "1.0", "anthropic-ratelimit-unified-%s-reset" % short: reset})
+        assert dr.STATE["plan_why"].startswith("usage limit reached (%s window)" % name), dr.STATE["plan_why"]
+        assert last_error()["window"] == name and dr.plan_record()["window"] == name, last_error()
+
+
 def test_short_rate_limit_pauses_for_retry_after():
     reset = str(int(time.time()) + 3 * 3600)
     w = run({"retry-after": "120", "anthropic-ratelimit-unified-status": "allowed", "anthropic-ratelimit-unified-reset": reset})

@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.151
-updated: kit-1.124.151
+created: kit-1.124.152
+updated: kit-1.124.152
 sources: [docs/manual/how-the-kit-thinks.md]
 type: kit
 status: current
@@ -200,4 +200,4 @@ The goal was never a system that does not need you. It is a system that needs yo
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "How the kit thinks" (docs/manual/how-the-kit-thinks.md), kit v1.124.151. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "How the kit thinks" (docs/manual/how-the-kit-thinks.md), kit v1.124.152. Rebuilt on every kit release: do not edit this page, edit the manual.
