@@ -1,4 +1,4 @@
-<!-- i18n: lang=ru source=docs/manual/the-second-brain.md reviewed=no srcsha=ec96bb12e89f -->
+<!-- i18n: lang=ru source=docs/manual/the-second-brain.md reviewed=no srcsha=81dc8aa869d2 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -33,7 +33,7 @@
 1. Создайте где угодно вне ваших проектов UEFN папку, например `C:\UEFN_Progetti\second-brain`, с `raw`, `wiki` и `output` внутри.
 2. Скопируйте `second-brain-template/CLAUDE.md` из kit в корень этой папки. Проверьте настоящее имя файла в терминале (`dir CLAUDE*`): оно должно быть ровно `CLAUDE.md`.
 3. Скопируйте `second-brain-template/wiki/kit/` в папку `wiki/` хранилища и создайте `wiki/index.md` со строкой о нём.
-4. Запустите `update-my-profile.cmd` из kit, затем впишите полный путь хранилища в правило 11 («Second brain path») файла `~/.claude/CLAUDE.md`. Обновление также добавляет правило 15 — короткое правило, говорящее каждой сессии, как им пользоваться.
+4. Запустите `update-my-profile.cmd` из kit, затем впишите полный путь хранилища в правило 11 («Second brain path») файла `~/.claude/CLAUDE.md`. Правило 11 также говорит каждой сессии, как им пользоваться.
 5. Перезапустите сессию Claude, затем выполните `/kit-doctor`. Он сообщает, найдено ли хранилище и чего ещё не хватает (обычно только `wiki/hot.md`, который библиотекарь пишет после первой компиляции).
 
 > **Совет** Можно попросить Cod сделать всё это: команда relay "turn the second brain on" выполняет пять шагов и подтверждает каждый настоящим выводом.

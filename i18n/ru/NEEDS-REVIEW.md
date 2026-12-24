@@ -21,6 +21,22 @@ Machine translation by the session model; back-translated to English by differen
 
 - `docs/manual/the-second-brain.md`: NOFIT back-translation: short output
 
+## Update of pkg-934 (2026-12-24): what was really compared
+
+- `README.md` and 24 pages under `docs/manual/` (all 25 pages there except `commands.md`): the English text
+  matching the old `srcsha` was found in git and compared by script with the current English text, leaving
+  out the language line. Only lines that differ were acted on. Text changes were made in `README.md` (version
+  range), `install.md`, `the-console.md` (start-pipeline paragraph), `the-second-brain.md` and `your-team.md`.
+  Some differing lines (screenshots, log rotation) were already in the Russian text.
+- `docs/manual/commands.md`: no English text in git matches its old `srcsha`, so the whole Russian page was
+  read against the current English page. No text change was needed.
+- Apart from `commands.md`, Russian text whose English lines did not change was **not** re-read against
+  English. No new back-translation was run. The lists above and below are from the earlier run.
+- `console.json`, `console.review.json` and `messages.json` were not listed as stale (they have no `srcsha`)
+  and were not touched or compared.
+- The source version in each header was replaced one file at a time from the list compared above, without
+  `--stamp` or `--restamp`.
+
 ## Sentences about keys, privacy, deleting or paying
 
 ### `console.json`
