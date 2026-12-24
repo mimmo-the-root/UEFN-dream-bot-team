@@ -1,0 +1,6 @@
+{
+  "_comment": "T-878 protection rules the kit update adds to every project (.claude/settings.json permissions.deny). Only the strings in deny are read: this list can never allow anything. A rule the user removes is not added again.",
+  "deny": [
+    "Edit(tests/acceptance/**)"
+  ]
+}

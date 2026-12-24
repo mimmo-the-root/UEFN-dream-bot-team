@@ -84,6 +84,15 @@ The easy way is described in [Troubleshooting](ch:troubleshooting): with `~/.cla
 
 After an update, hard-refresh the console tab. The old page may still be in the browser.
 
+### The update adds protection rules
+
+Since v1.124.157 the kit update also adds protection rules to the project's `.claude/settings.json`, in `permissions.deny`. A deny rule is something Claude is not allowed to do. The list is in the kit file `Claude/config/protection-rules.json` of the template, and today it holds one rule: `Edit(tests/acceptance/**)`, so Claude cannot edit the files in `tests/acceptance/` (the checks that say whether work is done). A new installation gets the same rule.
+
+- Only deny rules are added. The update never adds an allow or ask rule, and never removes or reorders yours.
+- The previous file is saved under `Claude/logs/kit-backup/` first.
+- The session start message names each rule that was added.
+- If you remove a rule, it is not added again. The project remembers this in `Claude/config/kit-protection-state.json`; keep that file.
+
 ## A project on a second computer
 
 Registration of the MCP server is stored per computer, so a project you set up on computer A shows no MCP tools the first time you open it on computer B. That does not mean it needs a new setup. Do Phase 1 on computer B once; the agents register the server themselves when they notice it is missing.

@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.157": {
+   "title": "The update adds the protection rules",
+   "features": 1,
+   "fixes": 0,
+   "other": 0,
+   "headlines": [
+    "The kit update now adds deny rules to your project"
+   ]
+  },
   "1.124.156": {
    "title": "Old copies cleared",
    "features": 0,

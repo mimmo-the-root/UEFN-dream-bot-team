@@ -13,7 +13,7 @@ added to the customer's project later, so project-template is NEVER put in it. T
 ("map" or "fab") is kept in ~/.claude/kit-projects.json, outside the project, so the question is
 asked once. Existing files are never overwritten; Claude/docs is never touched. Nothing is deleted.
 """
-import re, json, os, shutil, sys
+import importlib.util, re, json, os, shutil, sys
 
 HOME = os.path.join(os.path.expanduser("~"), ".claude")
 REGISTRY = os.path.join(HOME, "kit-projects.json")
@@ -107,7 +107,21 @@ def apply(content, tpl=None):
         with open(marker, "w", encoding="utf-8") as f:
             f.write("UEFN kit project\nthis folder was registered by the kit installer (kit_install.py)\n")
         done.append("Claude/KIT-UEFN-PROJECT")
+    done += ["protection rule " + r for r in _protect(content, tpl)]
     return done
+
+
+def _protect(content, tpl):
+    """T-878: the same protection deny rules an update adds (kit_sync.add_protection_rules); never fails the install."""
+    try:
+        path = os.path.join(tpl, "Claude", "hooks", "kit_sync.py")
+        sys.path.append(os.path.dirname(path))
+        spec = importlib.util.spec_from_file_location("kit_sync_install", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.add_protection_rules(content, tpl)
+    except Exception:  # noqa: BLE001 - the first session start adds them anyway
+        return []
 
 
 def _start_fab_console(root):

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.157 — The update adds the protection rules
+
+- [feature] **The kit update now adds deny rules to your project.** At the next session start it adds to `.claude/settings.json`, in `permissions.deny`, the rules of the kit list `Claude/config/protection-rules.json`. Today that is one rule: `Edit(tests/acceptance/**)`, so Claude can no longer edit the files in `tests/acceptance/`. New installations get the same rule. Only deny rules: nothing is allowed, nothing of yours is removed or reordered, the previous file is saved in `Claude/logs/kit-backup/`, you are told, and a rule you remove is not added again. (T-878)
+
 ## v1.124.156 — Old copies cleared
 
 - [other] **Old copies, merged branches and temporary files of the maker were cleared.** About 4 GB, listed with size and reason first. Nothing changes in your projects. (T-846)

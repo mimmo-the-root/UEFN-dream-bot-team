@@ -7,8 +7,10 @@ all silent and safe when there is nothing to do:
 1. KIT UPDATE  - compares this project's kit files with the reference copy kept in your user
    profile (~/.claude/kit-template, copied there once at install). Files that are missing or
    older are replaced automatically; the previous version of a replaced file is saved under
-   Claude/logs/kit-backup/<timestamp>/. settings.json is only ever ADDED to (new hooks), never
-   rewritten, and CLAUDE.md only changes inside <!-- KIT:BEGIN x --> ... <!-- KIT:END x --> blocks.
+   Claude/logs/kit-backup/<timestamp>/. settings.json is only ever ADDED to (new hooks, the kit folder, and since T-878 the
+   protection rules of Claude/config/protection-rules.json in permissions.deny: deny only, never allow or ask, the user's
+   entries are never removed or reordered, backup first, a rule the user removed is not added again, the user is told),
+   and CLAUDE.md only changes inside <!-- KIT:BEGIN x --> ... <!-- KIT:END x --> blocks.
 2. GENRE INIT  - creates the genre skill folders for the genre in Claude/docs/.genre (no manual init).
 3. COMMUNITY INBOX - packs dropped into ~/.claude/skills/genre/<slug>/local/incoming/*.json are
    validated and turned into ONE proposal each (approve on the Knowledge page); files are then moved
@@ -20,7 +22,7 @@ CLEAN git tree on an exact tag. The source is --kit-repo / UEFN_KIT_REPO, or the
 the tag is printed. A dirty or untagged source exits 2 before any copy. The ordinary session hook keeps working with an
 installed profile copy (no git checkout), so existing projects are not blocked.
 
-Files that cannot be deleted are parked in _to_delete/. Never touches: Claude/docs, Claude/logs (except backups), your settings.json permissions, your CLAUDE.md
+Files that cannot be deleted are parked in _to_delete/. Never touches: Claude/docs, Claude/logs (except backups), your allow and ask permissions, your CLAUDE.md
 outside KIT blocks. Best effort: any failure is swallowed so a session can always start.
 """
 import hashlib, contextlib, io
@@ -229,6 +231,83 @@ def merge_settings(project, tpl):
             json.dump(pset, f, indent=2, ensure_ascii=False)
             f.write("\n")
     return added
+
+
+PROTECTION_LIST = os.path.join("Claude", "config", "protection-rules.json")          # in the kit template
+PROTECTION_STATE = os.path.join("Claude", "config", "kit-protection-state.json")     # in the project: rules already handled
+
+
+def _protection_state(project):
+    """{"seen": [...], "unreported": [...]}; None when the file exists but cannot be understood."""
+    p = os.path.join(project, PROTECTION_STATE)
+    if not os.path.isfile(p):
+        return {"seen": [], "unreported": []}
+    try:
+        with open(p, encoding="utf-8-sig") as f:
+            d = json.load(f)
+        return {"seen": list(d["seen"]), "unreported": list(d.get("unreported", []))}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def _save_protection_state(project, state):
+    p = os.path.join(project, PROTECTION_STATE)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(state, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+def add_protection_rules(project, tpl):
+    """T-878: add the kit's protection rules (PROTECTION_LIST of the template) that are missing from permissions.deny of the
+    project's settings.json. Deny only, appended at the end; the file is backed up first. A rule handled once (added, or
+    already there) is remembered in PROTECTION_STATE and never added again, so removing it sticks. Returns the added rules."""
+    pp = os.path.join(project, ".claude", "settings.json")
+    try:
+        with open(os.path.join(tpl, PROTECTION_LIST), encoding="utf-8-sig") as f:
+            wanted = [r for r in json.load(f)["deny"] if isinstance(r, str) and r]
+        with open(pp, "rb") as f:
+            raw = f.read()
+        pset = json.loads(raw.decode("utf-8-sig"))
+        deny = pset.setdefault("permissions", {}).setdefault("deny", [])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return []  # no list, no settings.json, or a shape we do not understand: leave it alone
+    state = _protection_state(project)
+    if state is None or not isinstance(deny, list):
+        return []
+    new = [r for r in dict.fromkeys(wanted) if r not in state["seen"]]
+    if not new:
+        return []
+    added = [r for r in new if r not in deny]
+    if added:
+        backup = os.path.join(project, "Claude", "logs", "kit-backup", time.strftime("%Y%m%d-%H%M%S"), ".claude", "settings.json")
+        os.makedirs(os.path.dirname(backup), exist_ok=True)
+        if not os.path.exists(backup):  # an earlier backup of the same second is the older, better one
+            shutil.copy2(pp, backup)
+        deny.extend(added)
+        text = json.dumps(pset, indent=2, ensure_ascii=False) + "\n"
+        if b"\r\n" in raw:
+            text = text.replace("\n", "\r\n")
+        bom = b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b""
+        with open(pp, "wb") as f:
+            f.write(bom + text.encode("utf-8"))
+    state["seen"] += new
+    state["unreported"] += added
+    _save_protection_state(project, state)
+    return added
+
+
+def take_unreported_protection(project):
+    """Rules added but not yet told to the user (a one-shot run shows no message); they are marked as told."""
+    state = _protection_state(project)
+    if not state or not state["unreported"]:
+        return []
+    rules, state["unreported"] = state["unreported"], []
+    try:
+        _save_protection_state(project, state)
+    except OSError:
+        pass
+    return rules
 
 
 REMINDER_NEW = 'echo "Reminder: only if tasks were closed this session and not yet recorded, make ONE batched planner-docs call - never one per reply."'
@@ -764,6 +843,7 @@ def _run(project, out):
                 out["updated"], out["added"], _ = sync_files(project, tpl)
                 out["settings"] = repair_settings(project) + merge_settings(project, tpl) + ensure_additional_directories(project)
                 out["claude_md"] = merge_claude_md(project, tpl)
+                add_protection_rules(project, tpl)  # told to the user by main() from the project's memory file
         except Exception as e:
             out["notes"].append("kit update skipped: %s" % e)
     if FAILED:
@@ -989,7 +1069,8 @@ def main(argv=None):
         auto_update_check()
     except Exception:  # noqa: BLE001
         pass
-    changed = r["updated"] or r["added"] or r["settings"] or r["claude_md"]
+    protection = take_unreported_protection(project)
+    changed = r["updated"] or r["added"] or r["settings"] or r["claude_md"] or protection
     msgs = []
     if changed:
         parts = []
@@ -1000,6 +1081,8 @@ def main(argv=None):
             parts.append("%d hook setting%s" % (len(r["settings"]), "" if len(r["settings"]) == 1 else "s"))
         if r["claude_md"]:
             parts.append("CLAUDE.md block%s: %s" % ("" if len(r["claude_md"]) == 1 else "s", ", ".join(r["claude_md"])))
+        if protection:
+            parts.append("%d protection rule%s" % (len(protection), "" if len(protection) == 1 else "s"))
         project = os.environ.get("CLAUDE_PROJECT_DIR") or (sys.argv[1] if len(sys.argv) > 1 else os.getcwd())
         marker = os.path.join(project, "Claude", "logs", ".kit-sync-reported")
         recent = False
@@ -1018,6 +1101,9 @@ def main(argv=None):
             news = whats_new(project, r.get("from"), r.get("version"))
             msgs.append("✅ KIT UPDATED %sto v%s. %s(%s.) Restart Claude Code (close and reopen) so the new files are read. "
                         "Old versions are saved in Claude/logs/kit-backup/." % (frm, r["version"] or "?", (news + " ") if news else "", "; ".join(parts)))
+    if protection:
+        msgs.append("PROTECTION: the kit added to .claude/settings.json (permissions.deny) the rule(s) %s, so Claude cannot do this in this project. "
+                    "The previous file is in Claude/logs/kit-backup/. If you remove a rule there, the kit does not add it again." % ", ".join(protection))
     msgs += r["notes"]
     announce = bool(changed) or any("post-update check done" in n for n in r["notes"])
     _log_run(project, r, bool(msgs), announce)
