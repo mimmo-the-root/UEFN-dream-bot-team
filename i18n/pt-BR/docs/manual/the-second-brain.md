@@ -1,4 +1,4 @@
-<!-- i18n: lang=pt-BR source=docs/manual/the-second-brain.md reviewed=no srcsha=c57e00169212 -->
+<!-- i18n: lang=pt-BR source=docs/manual/the-second-brain.md reviewed=no srcsha=81dc8aa869d2 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -33,7 +33,7 @@ Cinco passos, uma vez. Eles também estão em [Instalação](ch:install).
 1. Crie uma pasta em qualquer lugar fora dos seus projetos UEFN, por exemplo `C:\UEFN_Progetti\second-brain`, com `raw`, `wiki` e `output` dentro.
 2. Copie `second-brain-template/CLAUDE.md` do kit para a raiz dessa pasta. Confira o nome real do arquivo em um terminal (`dir CLAUDE*`): ele precisa ser exatamente `CLAUDE.md`.
 3. Copie `second-brain-template/wiki/kit/` para a pasta `wiki/` do cofre e crie `wiki/index.md` com uma linha para ela.
-4. Rode `update-my-profile.cmd` do kit e depois coloque o caminho completo do cofre na regra 11 ("Second brain path") do `~/.claude/CLAUDE.md`. A atualização também adiciona a regra 15, a regra curta que diz a cada sessão como usá-lo.
+4. Rode `update-my-profile.cmd` do kit e depois coloque o caminho completo do cofre na regra 11 ("Second brain path") do `~/.claude/CLAUDE.md`. A regra 11 também diz a cada sessão como usá-lo.
 5. Reinicie a sua sessão do Claude e rode `/kit-doctor`. Ele diz se o cofre foi encontrado e o que ainda falta (geralmente só o `wiki/hot.md`, que o bibliotecário escreve depois da primeira compilação).
 
 > **Dica** Você pode pedir ao Cod para fazer tudo: o comando do relay "turn the second brain on" faz os cinco passos e prova cada um com saída real.

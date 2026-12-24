@@ -199,6 +199,16 @@ Machine translation by the session model; back-translated to English by a differ
 - Arquivos com mais de 7 dias são apagados (configuração `logs.keep_days`).
 - A página Settings também tem o botão "Sub-agents" (ligado por padrão) e o número "Max sub-agents" (1 a 5): workers pagos podem iniciar ajudantes em um pacote; modelos grátis nunca fazem isso.
 
+## Update redone on 2026-12-24 (pkg-928, not a human review, no new back-translation)
+
+Compared: for each of these five files, the diff between the English text the Portuguese file was stamped from and the current English text, then only those changed lines were applied. The rest of each file was not re-read sentence by sentence. The lists above are from the earlier back-translation and do not cover the new lines.
+
+- `docs/manual/fab-product-project.md`: only the picture line changed in English and it was already here; only the source version in the header was updated.
+- `docs/manual/install.md`: the sentence leaving out the three exploration lab agent files.
+- `docs/manual/the-console.md`: the `start-pipeline.cmd` paragraph added; the Settings picture was already here.
+- `docs/manual/the-second-brain.md`: the rule 15 sentence now says rule 11.
+- `docs/manual/your-team.md`: the note on the three "Exploration lab" sub-agents.
+
 ## Read after the check (2026-12-23, by the translator, not a human review)
 
 - `console.json`: the number 39 is the apostrophe code `&#39;` of the English text, not a fact.

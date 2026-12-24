@@ -1,4 +1,4 @@
-<!-- i18n: lang=pt-BR source=docs/manual/install.md reviewed=no srcsha=1729cfbc38cd -->
+<!-- i18n: lang=pt-BR source=docs/manual/install.md reviewed=no srcsha=4990c5d70826 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -29,7 +29,7 @@ A porta padrão é 8000. No Windows rode `netstat -ano | findstr :8000`; no macO
 
 ### Atualizando de um kit antigo: apague os agentes aposentados
 
-Copiar `user-level-agents/` para `~/.claude/agents/` só adiciona ou substitui arquivos. Um agente que o kit renomeou ou aposentou continua no disco e ainda pode ser chamado por hábito. No console ele aparece como um agente que não está na lista. Antes de copiar uma versão nova, compare a lista de arquivos com o que há em `~/.claude/agents/` e apague tudo o que não for um dos 35 agentes listados em [Sua equipe](ch:your-team).
+Copiar `user-level-agents/` para `~/.claude/agents/` só adiciona ou substitui arquivos. Deixe de fora `mcp-build.md`, `mcp-level.md` e `mcp-material-vfx.md`: eles são só para o laboratório de exploração. Um agente que o kit renomeou ou aposentou continua no disco e ainda pode ser chamado por hábito. No console ele aparece como um agente que não está na lista. Antes de copiar uma versão nova, compare a lista de arquivos com o que há em `~/.claude/agents/` e apague tudo o que não for um dos 35 agentes listados em [Sua equipe](ch:your-team).
 
 ### Instale o plugin de skills do Unreal Engine da Anthropic
 

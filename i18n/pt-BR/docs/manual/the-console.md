@@ -1,4 +1,4 @@
-<!-- i18n: lang=pt-BR source=docs/manual/the-console.md reviewed=no srcsha=19466a6231bd -->
+<!-- i18n: lang=pt-BR source=docs/manual/the-console.md reviewed=no srcsha=24c4365efb60 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -202,6 +202,8 @@ Um botão liga e desliga o pipeline automático. A posição dele mostra o que e
 O botão **Lock** ao lado segura a trava do pipeline de propósito, para que nenhum novo inicie (um que está rodando continua). Desligá-lo remove uma trava definida à mão ou deixada por um processo que sumiu. Para um processo que não termina um ciclo há mais de 30 minutos, ele pergunta antes, e nunca mata o processo. A linha abaixo mostra quem segura a trava, a idade dela e a pasta do projeto que o console está lendo.
 
 Ligá-lo monta sozinho o comando do guardião (`python tools/pipeline_guardian.py supervise --lab <lab>`) a partir do Python em uso e da pasta real do laboratório. Um `plan/START-KIT-GUARDIAN-LOOP.cmd` escrito à mão é ignorado. Se nenhum guardião aparecer em 8 segundos, o botão mostra o motivo (a última linha do log do guardião) em vez de ficar vermelho. O `/kit-doctor` lista um arquivo de inicialização antigo que aponte para uma pasta inexistente.
+
+Para rodar o pipeline sem abrir o console, dê um duplo clique em `Claude/start-pipeline.cmd` (Windows). Ele inicia o pipeline e o roteador de modelos grátis em segundo plano: sem página do console, sem navegador, sem UEFN. Iniciá-lo duas vezes mantém um só pipeline por projeto. Com o botão **Lock** ligado, ele não inicia nenhum pipeline e diz como destravar.
 
 ## O kit se limpa sozinho
 
