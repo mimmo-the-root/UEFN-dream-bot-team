@@ -71,12 +71,8 @@
   function load(){return fetch("/problems?view=groups&page="+view.page,{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){view.page=j.page||1;draw(j,null);})
     .catch(function(e){draw(null,String(e&&e.message||e));});}
   function open(on){css();var link=document.querySelector("[data-problems-tab]");if(!link)return;
-    var wrap=link.closest(".wrap")||document.body,top=link;while(top.parentNode&&top.parentNode!==wrap)top=top.parentNode;
-    if(!panel){panel=document.createElement("div");panel.id="prbPanel";top.parentNode.insertBefore(panel,top.nextSibling);}
-    panel.style.display=on?"block":"none";
-    Array.prototype.forEach.call(wrap.children,function(c){if(c===top||c===panel||c.tagName==="SCRIPT"||c.tagName==="STYLE")return;c.style.display=on?"none":"";});
-    var app=document.getElementById("app");if(app&&app.parentNode!==wrap)app.style.display=on?"none":"";
-    link.classList.toggle("on",on);if(on)load();}
+    if(!panel){panel=document.createElement("div");panel.id="prbPanel";}
+    window.kitTab(link,panel,on);if(on)load();} /* T-879: shared with Settings (tools/console-settings-panel.html) */
   function init(){if(document.querySelector("[data-problems-tab]"))return true;
     var cfg=document.querySelector("[data-config-tab]");if(!cfg)return false;
     var a=document.createElement("a");a.href="#problemi";a.setAttribute("data-problems-tab","1");a.textContent=tr("console.problems.title");

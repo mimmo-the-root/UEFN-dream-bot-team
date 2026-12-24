@@ -558,7 +558,7 @@ function showSetupNeeded(){
 loadData();
 setInterval(loadData, 5 * 60 * 1000); // API data is daily-granularity; a 5-min poll just picks up cache refreshes
 </script>
-<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.157";})();</script>
+<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.158";})();</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */
@@ -1274,13 +1274,25 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
     return fetch("/config",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){
       if(!j||!j.ok)throw new Error((j&&j.error)||"bad answer");data=j;return loadHistory().then(function(){render();if(cb)cb();});})
       .catch(function(e){render(String(e&&e.message||e));});}
+  /* T-879: the ONE way a header tab panel replaces the page (Settings here, Problems in console_problems_panel.js). The header stays.
+     A CSS rule hides everything else, so content added or shown again later stays hidden, the page's own styles are never
+     touched, and only one panel is open at a time. */
+  var openTab=null;
+  window.kitTab=function(link,tab,on){
+    var d=document,head=link.closest(".termlines,.hdrbar,.h,header,.top")||link.parentNode;
+    if(!d.getElementById("kitTabCss")){var s=d.createElement("style");s.id="kitTabCss";
+      s.textContent="[data-kt-chain]>:not([data-kt-chain]):not([data-kt-keep]):not(.kitfoot){display:none!important}";d.head.appendChild(s);}
+    if(!tab.parentNode)head.parentNode.insertBefore(tab,head.nextSibling);
+    if(openTab&&openTab.tab!==tab){openTab.tab.style.display="none";openTab.link.classList.remove("on");}
+    Array.prototype.forEach.call(d.querySelectorAll("[data-kt-chain],[data-kt-keep]"),function(e){e.removeAttribute("data-kt-chain");e.removeAttribute("data-kt-keep");});
+    tab.style.display=on?"block":"none";link.classList.toggle("on",on);openTab=on?{link:link,tab:tab}:null;
+    if(!on)return;
+    head.setAttribute("data-kt-keep","");tab.setAttribute("data-kt-keep","");
+    for(var e=head.parentNode;e&&e!==d.documentElement;e=e.parentNode)e.setAttribute("data-kt-chain","");
+  };
   function open(on){css();var link=document.querySelector("[data-config-tab]");if(!link)return;
-    var wrap=link.closest(".wrap")||document.body,top=link;while(top.parentNode&&top.parentNode!==wrap)top=top.parentNode;
-    if(!panel){panel=document.createElement("div");panel.id="cfgPanel";top.parentNode.insertBefore(panel,top.nextSibling);}
-    panel.style.display=on?"block":"none";
-    Array.prototype.forEach.call(wrap.children,function(c){if(c===top||c===panel||c.tagName==="SCRIPT"||c.tagName==="STYLE")return;c.style.display=on?"none":"";});
-    var app=document.getElementById("app");if(app&&app.parentNode!==wrap)app.style.display=on?"none":"";
-    link.classList.toggle("on",on);if(on)load();}
+    if(!panel){panel=document.createElement("div");panel.id="cfgPanel";}
+    window.kitTab(link,panel,on);if(on)load();}
   function init(){var m=document.querySelector('a[href="agent-console-models.html"]');if(!m){if((init.t=(init.t||0)+1)<40)setTimeout(init,250);return;}if(document.querySelector("[data-config-tab]"))return;
     var a=document.createElement("a");a.href="#configurazione";a.setAttribute("data-config-tab","1");a.textContent="Settings";if(m.className&&m.className!=="on")a.className=m.className;
     a.onclick=function(e){e.preventDefault();open(!(panel&&panel.style.display==="block"));};m.parentNode.appendChild(a);if(location.hash==="#configurazione")open(true);}

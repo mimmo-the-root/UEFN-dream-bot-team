@@ -139,6 +139,7 @@ test_kit_config_history.py
 test_kit_doctor_supervisors.py
 test_kit_install.py
 test_kit_stats.py
+test_console_tab_panels.py: console_problems_panel.js console-settings-panel.html
 test_kit_sync_protection.py: kit_sync.py kit_install.py protection-rules.json
 test_kit_sync_additional_dirs.py
 test_kit_sync_rev.py

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.158 — Settings and Problems replace the page
+
+- [fix] **Settings and Problems now replace the page.** On the Roadmap and Score pages the panel opened below the page, and on every page closing one panel could leave the other one showing under it. Both panels now open in place of the page, only one at a time, also when the page adds content later. The header and the page footer stay. (T-879)
+
 ## v1.124.157 — The update adds the protection rules
 
 - [feature] **The kit update now adds deny rules to your project.** At the next session start it adds to `.claude/settings.json`, in `permissions.deny`, the rules of the kit list `Claude/config/protection-rules.json`. Today that is one rule: `Edit(tests/acceptance/**)`, so Claude can no longer edit the files in `tests/acceptance/`. New installations get the same rule. Only deny rules: nothing is allowed, nothing of yours is removed or reordered, the previous file is saved in `Claude/logs/kit-backup/`, you are told, and a rule you remove is not added again. (T-878)
