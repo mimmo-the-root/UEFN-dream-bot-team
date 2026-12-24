@@ -18,6 +18,9 @@ a recipe is a template ({lab_mount}, {widget_bp}). Only rows with src "work" (re
 The evidence stays in Claude/logs/recipes-evidence.json; the shipped recipes.json is never edited by a normal run.
 """
 import argparse, json, os, re, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -677,13 +680,13 @@ def main(argv=None):
         if a.retested:
             os.makedirs(os.path.dirname(stamp), exist_ok=True)
             json.dump({"date": time.strftime("%Y-%m-%d")}, open(stamp, "w", encoding="utf-8"))
-            print("stamped: only changes after today are listed from now on")
+            print(_msg("recipes_status.stamped_only_changes_after_today"))
             return 0
         rows = stale(recipes, map_changes(), since)
         if not rows:
-            print("no recipe uses a tool that changed%s since the last retest%s" % ("" if map_changes() else " (no MCP map history yet: it is saved at session start)", (" (" + since + ")") if since else ""))
+            print(_msg("recipes_status.no_recipe_uses_a_tool") % ("" if map_changes() else " (no MCP map history yet: it is saved at session start)", (" (" + since + ")") if since else ""))
             return 0
-        print("recipes to replay again (%d): the tool changed in a newer UEFN. Replay with the lab guard, then run --retested." % len(rows))
+        print(_msg("recipes_status.recipes_to_replay_again_the") % len(rows))
         for key, why, date, uefn in rows:
             print("%s | %s | %s %s" % (key, why, date, ("UEFN " + uefn) if uefn else ""))
         return 1
@@ -694,14 +697,14 @@ def main(argv=None):
         except (OSError, ValueError):
             kt = {}
         rows = gap(merged, kt, a.ledger, a.area)
-        print("tools that answered but have no recipe: %d" % len(rows))
+        print(_msg("recipes_status.tools_that_answered_but_have") % len(rows))
         for ar, name, args in rows:
             print("%s | %s | %s" % (ar, name, args))
         return 0
     if a.todo:
         rows = todo(merged, a.area)
         skipped = sum(1 for v in merged.values() if v["status"] == "proven")
-        print("to replay: %d (skipping %d proven)" % (len(rows), skipped))
+        print(_msg("recipes_status.to_replay_skipping_proven") % (len(rows), skipped))
         for ar, key, st in rows:
             print("%s | %s | %s" % (ar, key, st))
         return 0

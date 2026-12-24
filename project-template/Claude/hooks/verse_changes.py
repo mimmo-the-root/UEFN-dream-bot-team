@@ -13,6 +13,9 @@ system reads both logs.
 Logging never raises into the caller: a log problem must not break a build.
 """
 import json, os, re, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 # History markers. The Italian words (storia, modifiche, NUOVO...) are kept on purpose: they match
 # old headers that existing user projects already contain; everything the code prints is English.
@@ -118,15 +121,15 @@ def _main(argv):
             pos.append(rest[i]); i += 1
     if cmd == "add":
         if not pos or not opt.get("summary"):
-            print("usage: add <file.verse> --summary ... [--reason ...] [--result ok|errors|reverted]"); return 2
+            print(_msg("verse_changes.usage_add_file_verse_summary")); return 2
         print("logged" if record(pos[0], opt["summary"], opt.get("reason", ""), opt.get("result", "ok")) else "could not write the log")
         return 0
     if cmd == "recurring":
         rr = recurring(read())
         for f, n, s in rr:
-            print("%s: %d failed or reverted changes, last: %s" % (f, n, s))
+            print(_msg("verse_changes.failed_or_reverted_changes_last") % (f, n, s))
         if not rr:
-            print("nothing recurring")
+            print(_msg("verse_changes.nothing_recurring"))
         return 0
     if cmd == "list":
         rows = [r for r in read() if not opt.get("file") or r.get("file") == opt["file"]]
@@ -139,7 +142,7 @@ def _main(argv):
         for x in pr:
             print("%s: %s" % (f, x)); bad = 1
     if not bad:
-        print("headers ok")
+        print(_msg("verse_changes.headers_ok"))
     return bad
 
 

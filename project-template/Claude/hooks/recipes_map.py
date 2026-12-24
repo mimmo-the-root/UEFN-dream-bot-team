@@ -18,6 +18,9 @@ More than one candidate that fits = "ambiguous" (listed, not renamed). No candid
 The registry of what is proven (explore ledger, evidence store, each recipe's status) is never changed, and nothing is marked proven here.
 """
 import argparse, collections, datetime, json, os, re, shutil, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -245,7 +248,7 @@ def main(argv=None):
             client.start()
             first = classify(recipes, map_tools, None, table)   # who could be the tool: only those get a schema
             need = {c for r in first for c in candidates(r["key"], map_tools, table, indexes(map_tools))[0]}
-            schemas, no_schema = fetch_schemas(client, need, lambda m: sys.stderr.write("[recipes_map] %s\n" % m))
+            schemas, no_schema = fetch_schemas(client, need, lambda m: sys.stderr.write(_msg("recipes_map.recipes_map") % m))
         except (mcp_map.Unreachable, mcp_map.Odd, mcp_map.ToolError) as ex:
             print(json.dumps({"state": "not_reachable", "message": str(ex)[:160]}))
             return 2

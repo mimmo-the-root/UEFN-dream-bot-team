@@ -8,6 +8,9 @@
 Tokens come from the sub-agent counts of agent_cost.py when you pass them with --tokens (counts only: the kit never invents a price).
 A phase that was started and never stopped is shown as open."""
 import json, os, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -66,12 +69,12 @@ def main(argv):
         print(report())
         return 0
     if len(argv) < 2:
-        print("Say the phase name.")
+        print(_msg("run_log.say_the_phase_name"))
         return 2
     note = argv[argv.index("--note") + 1] if "--note" in argv else ""
     tokens = argv[argv.index("--tokens") + 1] if "--tokens" in argv else 0
     if argv[0] == "stop" and not any(r["phase"] == argv[1] and r["start"] and not r["stop"] for r in rows()):
-        print("Refused: the phase '%s' is not open (open phases: %s)" % (argv[1], ", ".join(r["phase"] for r in rows() if r["start"] and not r["stop"]) or "none"))
+        print(_msg("run_log.refused_the_phase_is_not") % (argv[1], ", ".join(r["phase"] for r in rows() if r["start"] and not r["stop"]) or "none"))
         return 1
     add(argv[0], argv[1], note, tokens)
     print("%s: %s" % (argv[0], argv[1]))

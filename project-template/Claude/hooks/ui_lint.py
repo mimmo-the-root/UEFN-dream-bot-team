@@ -7,6 +7,9 @@ Checks: shared neon/plain-case/aligned-number blocks, plain header, token drift 
 anything but transform/opacity (WARN), animations without a reduced-motion rule (ERROR).
 """
 import glob, os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHEAP = {"transform", "opacity", "offset-distance", "visibility"}
@@ -116,7 +119,7 @@ def main(argv):
     for lvl, n, msg in allp:
         print(f"{lvl} {n}: {msg}")
     if not allp:
-        print("ui_lint: ok")
+        print(_msg("ui_lint.ui_lint_ok"))
     return 1 if any(l == "ERROR" for l, _, _ in allp) else 0
 
 

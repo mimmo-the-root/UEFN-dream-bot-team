@@ -20,6 +20,9 @@ Usage: verse_check.py [--port 1962] [--host 127.0.0.1] [--timeout 120] [--no-log
        verse_check.py --recurring
 """
 import argparse, hashlib, json, os, re, socket, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HINTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "reference", "verse-error-hints.json")
 
@@ -178,7 +181,7 @@ def main(argv=None):
     if res["state"] == "errors":
         errs = res.get("errors", 0)
         hinted = res.get("hinted", 0)
-        sys.stderr.write("%d errors, %d with a hint\n" % (errs, hinted))
+        sys.stderr.write(_msg("verse_check.errors_with_a_hint") % (errs, hinted))
     return {"clean": 0, "errors": 1}.get(res["state"], 2)
 
 if __name__ == "__main__":

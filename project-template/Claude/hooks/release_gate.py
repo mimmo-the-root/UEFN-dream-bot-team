@@ -8,6 +8,9 @@ DELIVERY-GATE.md has three lists, each line `- [ ]` that ONLY the owner turns in
 the plan, the Island settings, Beta Access, Python scripting), (2) the private release (publish as private, test with the code), (3) memory:
 `- Memory used: NNN MB` (or `NN%` on an older UEFN) written by the owner from UEFN (Project Size in the toolbar and Memory Usage in Publishing Validation). Claude never ticks a box. 100% or more blocks; 85% or more warns."""
 import os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -220,15 +223,15 @@ def main(argv):
             return 0
         t = build(d)
         if t is None:
-            print("No PLAN.md: run /game-plan first.")
+            print(_msg("release_gate.no_plan_md_run_game"))
             return 1
         open(p, "w", encoding="utf-8").write(t)
-        print("Written DELIVERY-GATE.md: give it to the owner, who ticks it.")
+        print(_msg("release_gate.written_delivery_gate_md_give"))
         return 0
     try:
         t = open(p, encoding="utf-8").read()
     except OSError:
-        print("No DELIVERY-GATE.md: run init.")
+        print(_msg("release_gate.no_delivery_gate_md_run"))
         return 1
     b, w = check(t)
     for x in b:
@@ -239,12 +242,12 @@ def main(argv):
     for x in na:
         print("NOT ASSESSED " + x)
     if b:
-        print("%d to confirm before delivery" % len(b))
+        print(_msg("release_gate.to_confirm_before_delivery") % len(b))
         return 1
     if na:
-        print("Not assessed: %d part(s) of the gate could not be looked at, so it is NOT ready to deliver" % len(na))
+        print(_msg("release_gate.not_assessed_part_s_of") % len(na))
         return 2
-    print("Ready to deliver")
+    print(_msg("release_gate.ready_to_deliver"))
     return 0
 
 

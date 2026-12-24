@@ -15,6 +15,9 @@ import shutil
 import sys
 from pathlib import Path
 from typing import Optional
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 
 def find_template_path() -> Path:
@@ -104,13 +107,13 @@ def cmd_scaffold(folder: str) -> int:
     target_dir = Path(folder)
 
     if not target_dir.exists():
-        print(f"Error: Target folder does not exist: {folder}", file=sys.stderr)
+        print(_msg("verse_tests.error_target_folder_does_not").format(folder), file=sys.stderr)
         return 1
 
     target_file = target_dir / "verse_test_device.verse"
 
     if target_file.exists():
-        print(f"Error: Target file already exists, refusing to overwrite: {target_file}", file=sys.stderr)
+        print(_msg("verse_tests.error_target_file_already_exists").format(target_file), file=sys.stderr)
         return 1
 
     # Copy and rename from .verse.txt to .verse
@@ -125,15 +128,15 @@ def cmd_read(log_file: Optional[str] = None) -> int:
     if log_file:
         log_path = Path(log_file)
         if not log_path.exists():
-            print(f"Error: Log file not found: {log_file}", file=sys.stderr)
+            print(_msg("verse_tests.error_log_file_not_found").format(log_file), file=sys.stderr)
             return 1
     else:
         logs = find_uefn_logs()
         if not logs:
-            print("Error: No UEFN log files found", file=sys.stderr)
+            print(_msg("verse_tests.error_no_uefn_log_files"), file=sys.stderr)
             return 1
         log_path = logs[0]
-        print(f"Using log: {log_path}", file=sys.stderr)
+        print(_msg("verse_tests.using_log").format(log_path), file=sys.stderr)
 
     # Read and parse
     log_content = log_path.read_text(encoding="utf-8", errors="ignore")
@@ -157,7 +160,7 @@ def main():
 
     if cmd == "scaffold":
         if len(sys.argv) < 3:
-            print("Usage: verse_tests.py scaffold <folder>", file=sys.stderr)
+            print(_msg("verse_tests.usage_verse_tests_py_scaffold"), file=sys.stderr)
             return 1
         return cmd_scaffold(sys.argv[2])
 
@@ -166,7 +169,7 @@ def main():
         return cmd_read(log_file)
 
     else:
-        print(f"Unknown command: {cmd}", file=sys.stderr)
+        print(_msg("verse_tests.unknown_command").format(cmd), file=sys.stderr)
         print(__doc__)
         return 1
 

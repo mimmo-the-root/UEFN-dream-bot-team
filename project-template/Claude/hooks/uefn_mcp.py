@@ -14,6 +14,9 @@ server directly, a new connection every time, so it never stays disconnected.
 TOOL is the name the session knows (mcp__unreal-mcp__VerseToolset_VerseToolset_BuildAll), the short form without the
 prefix, or the server's own dotted name. It never starts, closes or restarts the editor."""
 import json, os, re, socket, subprocess, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -198,7 +201,7 @@ def main(argv):
         try:
             args = json.loads(a[2]) if len(a) > 2 else {}
         except ValueError as e:
-            print("The arguments are not JSON: %s" % e)
+            print(_msg("uefn_mcp.the_arguments_are_not_json") % e)
             return 6
         code, text = call(a[1], args if isinstance(args, dict) else {})
         print(text)

@@ -10,6 +10,9 @@ measurable success criteria, assumptions, a risk table, no open [NEEDS CLARIFICA
 announced (2026-11-11) and blocks after it.
 Exit 1 when something blocks. The spec says WHAT and WHY; nothing here judges how the game is built."""
 import datetime, os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 THEME_DAY = datetime.date(2026, 11, 11)
 THRESHOLD = 60
@@ -149,7 +152,7 @@ def main(argv):
         i += 1
     path = find_spec(args[0] if args else None)
     if not path:
-        print("No GAME-SPEC.md found: run /spec")
+        print(_msg("spec_check.no_game_spec_md_found"))
         return 1
     with open(path, encoding="utf-8") as f:
         text = f.read()

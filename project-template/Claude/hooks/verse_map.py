@@ -18,6 +18,9 @@ tell (level-placed device config and wiring) is NOT guessed here; it stays [I]/u
 Output: INDEX.md (read first, small), WIRING.md, symbols.tsv, cards/<file>.md, meta.json.
 """
 import hashlib, json, os, re, shutil, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 VERSION = 3
 SKIP = {"Claude", ".git", "node_modules", "__pycache__"}
@@ -172,7 +175,7 @@ def cmd_role(outdir, rel, text):
     roles[rel] = text.strip()[:160]
     os.makedirs(outdir, exist_ok=True)
     open(os.path.join(outdir, "roles.tsv"), "w", encoding="utf-8").write("".join("%s\t%s\n" % kv for kv in sorted(roles.items())))
-    print("role saved for %s (rebuild to refresh its card and the index)" % rel)
+    print(_msg("verse_map.role_saved_for_rebuild_to") % rel)
 
 
 def cmd_build(project, outdir):
@@ -225,20 +228,20 @@ def cmd_build(project, outdir):
     open(os.path.join(outdir, "WIRING.md"), "w", encoding="utf-8").write("\n".join(w) + "\n")
     json.dump({"tool": VERSION, "built": time.strftime("%Y-%m-%d %H:%M"), "files": {f: {"sha": i["sha"], "lines": i["lines"], "role": roles.get(f)} for f, i in infos.items()}},
               open(meta_p, "w", encoding="utf-8"), indent=1)
-    print("map built: %d files, %d lines, %d symbols; %d card(s) regenerated; index ~%d tokens" % (
+    print(_msg("verse_map.map_built_files_lines_symbols") % (
         len(infos), tot, len(sym), changed, os.path.getsize(os.path.join(outdir, "INDEX.md")) // 4))
 
 
 def cmd_check(project, outdir):
     mp = os.path.join(outdir, "meta.json")
     if not os.path.isfile(mp):
-        print("no map yet: run build"); return
+        print(_msg("verse_map.no_map_yet_run_build")); return
     old = json.load(open(mp))["files"]
     cur = {f: sha(open(os.path.join(project, f), encoding="utf-8", errors="replace").read()) for f in verse_files(project)}
     stale = [f for f, h in cur.items() if f in old and old[f]["sha"] != h]
     new = [f for f in cur if f not in old]
     gone = [f for f in old if f not in cur]
-    print("map is %s: %d changed, %d new, %d removed" % ("current" if not (stale or new or gone) else "STALE", len(stale), len(new), len(gone)))
+    print(_msg("verse_map.map_is_changed_new_removed") % ("current" if not (stale or new or gone) else "STALE", len(stale), len(new), len(gone)))
     for tag, lst in (("changed", stale), ("new", new), ("removed", gone)):
         for f in lst[:15]:
             print("  %s %s" % (tag, f))
@@ -296,9 +299,9 @@ def cmd_learn(project, outdir, cap=LEARN_CAP, full=False, cards_only=False):
     depth = "cards" if cards_only else DEPTH
     r = learn_pending(outdir, depth)
     if r is None:
-        print("no map yet: run build"); return
+        print(_msg("verse_map.no_map_yet_run_build")); return
     first, todo, total = r
-    print("learning (%s): %s, %d of %d files to read" % ("full source" if depth == "source" else "cards only", "FIRST PASS (whole project)" if first else "incremental", len(todo), total))
+    print(_msg("verse_map.learning_of_files_to_read") % ("full source" if depth == "source" else "cards only", "FIRST PASS (whole project)" if first else "incremental", len(todo), total))
     out, part, used = [], [], 0
     for f in todo:
         cp = _card_path(outdir, f)
@@ -314,19 +317,19 @@ def cmd_learn(project, outdir, cap=LEARN_CAP, full=False, cards_only=False):
         part.append(f); out.append(body); used += len(body)
     text = "\n".join(out)
     tok = _receipt(text)
-    print("this batch: %d file(s), %d characters\n" % (len(part), len(text)))
+    print(_msg("verse_map.this_batch_file_s_characters") % (len(part), len(text)))
     print(text)
     json.dump({"files": part, "token": tok, "depth": depth}, open(os.path.join(outdir, "learn-batch.json"), "w"))
     print("[END OF BATCH. Receipt token: %s. After queueing the proposals run `learned %s`; it refuses any other token, so a cut-off read cannot be marked.]" % (tok, tok))
     if len(todo) > len(part):
-        print("[%d more file(s) after this batch: `learned`, then `learn` again]" % (len(todo) - len(part)))
+        print(_msg("verse_map.more_file_s_after_this") % (len(todo) - len(part)))
 
 
 def cmd_learned(project, outdir, token="", all_cards=False):
     """Mark the files of the last printed batch as learned; needs the batch's receipt token (or --all)."""
     mp = os.path.join(outdir, "meta.json")
     if not os.path.isfile(mp):
-        print("no map yet: run build"); return 1
+        print(_msg("verse_map.no_map_yet_run_build")); return 1
     cur = json.load(open(mp))["files"]
     lp, bp = os.path.join(outdir, "learned.json"), os.path.join(outdir, "learn-batch.json")
     st = _read_state(lp)
@@ -345,7 +348,7 @@ def cmd_learned(project, outdir, token="", all_cards=False):
         os.remove(bp)
     if batch:
         log_event(outdir, "CODE", "%d Verse file(s) read" % len(batch))
-    print("learned.json updated: %d file(s) marked, %d of %d learned in total (%s)" % (len(batch), len([f for f in cur if seen.get(f) == cur[f]["sha"]]), len(cur), depth))
+    print(_msg("verse_map.learned_json_updated_file_s") % (len(batch), len([f for f in cur if seen.get(f) == cur[f]["sha"]]), len(cur), depth))
     write_progress(project, outdir)
     return 0
 
@@ -408,7 +411,7 @@ def _drift(text, known):
 def cmd_docs(project, outdir, cap=DOC_CAP):
     """Next batch of project documents not read yet (complete, never truncated) + names they mention that the code map does not know."""
     first, todo = docs_pending(project, outdir)
-    print("docs: %s, %d to read" % ("FIRST PASS (all documentation)" if first else "incremental", len(todo)))
+    print(_msg("verse_map.docs_to_read") % ("FIRST PASS (all documentation)" if first else "incremental", len(todo)))
     known, used, part, out = _known_names(outdir), 0, [], []
     for rel in todo:
         text = open(os.path.join(project, rel), encoding="utf-8", errors="replace").read()
@@ -426,7 +429,7 @@ def cmd_docs(project, outdir, cap=DOC_CAP):
     if part:
         print("[END OF BATCH. Receipt token: %s. After processing run `docsdone %s`; it refuses any other token.]" % (tok, tok))
     if len(todo) > len(part):
-        print("[%d more document(s): `docsdone`, then `docs` again]" % (len(todo) - len(part)))
+        print(_msg("verse_map.more_document_s_docsdone_then") % (len(todo) - len(part)))
 
 
 def cmd_docsdone(project, outdir, token="", all_docs=False):
@@ -459,7 +462,7 @@ def cmd_docsdone(project, outdir, token="", all_docs=False):
         os.remove(bp)
     if batch:
         log_event(outdir, "DOC", "%d document(s) read: %s" % (len(batch), ", ".join(os.path.basename(x) for x in list(batch)[:4])))
-    print("docs-learned.json updated: %d document(s) marked, %d of %d read in total" % (len(batch), sum(1 for r in project_docs(project) if r in seen), len(project_docs(project))))
+    print(_msg("verse_map.docs_learned_json_updated_document") % (len(batch), sum(1 for r in project_docs(project) if r in seen), len(project_docs(project))))
     write_progress(project, outdir)
     return 0
 
@@ -495,8 +498,8 @@ def cmd_docpatch(project, outdir, args):
         for p in ps:
             state = _patch_state(project, p)
             pend += state == "pending"
-            print("[%s] %s  %s  (%s)\n    reason: %s\n    source: %s" % (state, p.get("id"), p.get("file"), (p.get("find", "")[:60] + "...").replace("\n", " "), p.get("reason", ""), p.get("source", "")))
-        print("%d patch(es), %d ready to apply" % (len(ps), pend)); return 0
+            print(_msg("verse_map.reason_source") % (state, p.get("id"), p.get("file"), (p.get("find", "")[:60] + "...").replace("\n", " "), p.get("reason", ""), p.get("source", "")))
+        print(_msg("verse_map.patch_es_ready_to_apply") % (len(ps), pend)); return 0
     if sub == "apply":
         want = [a for a in args[1:] if not a.startswith("--")]
         done = 0
@@ -517,17 +520,17 @@ def cmd_docpatch(project, outdir, args):
                 f.write(text.replace(p["find"], p.get("replace", ""), 1))
             p["status"] = "applied"; p["applied"] = stamp; done += 1
             log_event(outdir, "DOC", "%s corrected: %s" % (rel, (p.get("reason") or "")[:100]))
-            print("applied %s -> %s (backup in Claude/logs/doc-backup/%s)" % (p["id"], rel, stamp))
+            print(_msg("verse_map.applied_backup_in_claude_logs") % (p["id"], rel, stamp))
         st["patches"] = ps
         json.dump(st, open(pp, "w"), indent=1)
-        print("%d patch(es) applied" % done)
+        print(_msg("verse_map.patch_es_applied") % done)
         write_progress(project, outdir)
         return 0
     if sub == "revert":
         r = cmd_docrevert(project, outdir, args[1] if len(args) > 1 else "")
         write_progress(project, outdir)
         return r
-    print("usage: docpatch list | apply ID... | apply --all | revert STAMP"); return 1
+    print(_msg("verse_map.usage_docpatch_list_apply_id")); return 1
 
 
 LOG_FILE = "learn-log.json"
@@ -774,7 +777,7 @@ def write_progress(project, outdir):
 def cmd_docrevert(project, outdir, stamp):
     bk = os.path.join(project, "Claude", "logs", "doc-backup", stamp)
     if not os.path.isdir(bk):
-        print("no backup %s (see Claude/logs/doc-backup/)" % stamp); return 1
+        print(_msg("verse_map.no_backup_see_claude_logs") % stamp); return 1
     n = 0
     for base, _, files in os.walk(bk):
         for f in files:
@@ -788,7 +791,7 @@ def cmd_docrevert(project, outdir, stamp):
         if p.get("applied") == stamp:
             p["status"] = "reverted"
     json.dump(st, open(pp, "w"), indent=1)
-    print("%d document(s) restored from backup %s" % (n, stamp)); return 0
+    print(_msg("verse_map.document_s_restored_from_backup") % (n, stamp)); return 0
 
 
 def _utf8_out():
@@ -834,7 +837,7 @@ def main():
     elif a[0] == "learned":
         return cmd_learned(project, outdir, tok, "--all" in a)
     elif a[0] == "role":
-        cmd_role(outdir, a[1], a[2]) if len(a) > 2 else print('usage: role FILE "TEXT"')
+        cmd_role(outdir, a[1], a[2]) if len(a) > 2 else print(_msg("verse_map.usage_role_file_text"))
     else:
         q = a[1].lower() if len(a) > 1 else ""
         sp = os.path.join(outdir, "symbols.tsv")

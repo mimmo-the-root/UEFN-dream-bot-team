@@ -17,6 +17,9 @@ import os
 import re
 import sys
 import time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from status_words import is_out_of_scope  # noqa: E402
@@ -320,6 +323,6 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     proj = args[0] if args else (os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
     if "--snapshot" in sys.argv:
-        print("snapshots added: %d" % snapshot(proj))
+        print(_msg("score.snapshots_added") % snapshot(proj))
     else:
         print(json.dumps(compute(proj), indent=1 if "--json" not in sys.argv else None))

@@ -11,6 +11,9 @@ must never end in .verse). The newest KEEP points are kept; older ones are moved
 A restore overwrites modified/deleted files from the point; files ADDED after the point are left in place and listed.
 """
 import hashlib, json, os, shutil, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 KEEP, CAP_BYTES = 5, 300 * 1024 * 1024
 RP = os.path.join("Claude", "logs", "restore-points")
@@ -107,27 +110,27 @@ def main():
         pts = points(project)
         pid = opt("--since") or (pts[0] if pts else None)
         if not pid:
-            print("No restore point yet; run snapshot first."); return 0
+            print(_msg("safety_net.no_restore_point_yet_run")); return 0
         ad, mo, de = diff(project, pid)
         if "--brief" in a:
-            print("Since restore point %s: %d modified, %d added, %d deleted." % (pid, len(mo), len(ad), len(de)))
+            print(_msg("safety_net.since_restore_point_modified_added") % (pid, len(mo), len(ad), len(de)))
         else:
-            print("Since restore point %s:" % pid)
+            print(_msg("safety_net.since_restore_point") % pid)
             for tag, lst in (("modified", mo), ("added", ad), ("deleted", de)):
                 for r in lst:
                     print("  %-8s %s" % (tag, r))
             if not (ad or mo or de):
-                print("  no changes")
+                print(_msg("safety_net.no_changes"))
     elif cmd == "restore":
         if len(a) < 2:
-            print("usage: restore ID [--apply]"); return 1
+            print(_msg("safety_net.usage_restore_id_apply")); return 1
         todo, added = restore(project, a[1], "--apply" in a)
         verb = "Restored" if "--apply" in a else "Would restore"
         print("%s %d file(s) from %s%s" % (verb, len(todo), a[1], "" if "--apply" in a else " (add --apply to do it)"))
         for r in todo[:30]:
             print("  " + r)
         if added:
-            print("%d file(s) added since then were left in place (e.g. %s)." % (len(added), added[0]))
+            print(_msg("safety_net.file_s_added_since_then") % (len(added), added[0]))
     else:
         print(__doc__)
     return 0
@@ -137,4 +140,4 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception as e:  # noqa: BLE001
-        print("safety-net failed: %s" % e); sys.exit(1)
+        print(_msg("safety_net.safety_net_failed") % e); sys.exit(1)

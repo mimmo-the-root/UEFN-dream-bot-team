@@ -26,6 +26,9 @@ import json
 import os
 import re
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 SKIP_DIRS = {"Claude", ".claude", "__ExternalActors__", "__ExternalObjects__", "Saved", "Intermediate", ".git", "VerseUIKit"}
 
@@ -340,7 +343,7 @@ def main(argv):
     else:
         for p in probs:
             print("%s %s:%d %s" % (p["severity"].upper(), p["file"], p["line"], p["message"]))
-        print("static check: %d error(s), %d warning(s) in %d file(s). Not a build: run verse_check.py for the real answer." % (errs, len(probs) - errs, len(verse_files(target))))
+        print(_msg("verse_static.static_check_error_s_warning") % (errs, len(probs) - errs, len(verse_files(target))))
     return 1 if errs else 0
 
 
