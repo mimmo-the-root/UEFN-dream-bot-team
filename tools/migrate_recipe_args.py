@@ -8,6 +8,9 @@
 The map must hold argument names ("pn"): made by mcp_map.py of this kit (a map from before it is made again by itself at the next session start).
 A recipe that sends a name the tool does not have and that is not a writing-style rename is listed, never guessed; replay it."""
 import json, os, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "project-template", "Claude", "hooks"))
@@ -36,14 +39,14 @@ def main():
         rec = json.load(open(RECIPES, encoding="utf-8"))
         n = merge_fixed(rec, json.load(open(f, encoding="utf-8")))
         json.dump(rec, open(RECIPES, "w", encoding="utf-8", newline="\n"), indent=2, ensure_ascii=False)
-        print("recipes.json: %d recipe(s) updated from %s" % (n, f))
+        print(_msg("migrate_recipe_args.recipes_json_recipe_s_updated") % (n, f))
         return 0
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
     tools = json.load(open(sys.argv[1], encoding="utf-8")).get("tools", {})
     if not any("pn" in e for e in tools.values()):
-        print("This map has no argument names yet: map again with the current kit (mcp_map.py --now).")
+        print(_msg("migrate_recipe_args.this_map_has_no_argument"))
         return 1
     rec = json.load(open(RECIPES, encoding="utf-8"))
     res = R.arg_check(rec, tools)
@@ -51,7 +54,7 @@ def main():
     left = {k: v for k, v in res.items() if v["unknown"]}
     for k, v in sorted(res.items()):
         print("%s: %s%s" % (k, ", ".join("%s -> %s" % kv for kv in v["fix"].items()), ("  NEEDS A PERSON: " + ", ".join(v["unknown"])) if v["unknown"] else ""))
-    print("%d recipes with renamed arguments, %d with names that need a person" % (fixed, len(left)))
+    print(_msg("migrate_recipe_args.recipes_with_renamed_arguments_with") % (fixed, len(left)))
     if "--write" in sys.argv:
         for k, v in res.items():
             if v["fix"]:   # `args` stays for UEFN before 43.00; `args43` and `tool43` are what 43.00 and later use
@@ -59,7 +62,7 @@ def main():
                 rec[k]["args43"] = {v["fix"].get(n, n): x for n, x in a.items()}
                 rec[k]["tool43"] = v["tool"]
         json.dump(rec, open(RECIPES, "w", encoding="utf-8", newline="\n"), indent=2, ensure_ascii=False)
-        print("recipes.json: args43 written for %d recipes" % sum(1 for v in res.values() if v["fix"]))
+        print(_msg("migrate_recipe_args.recipes_json_args43_written_for") % sum(1 for v in res.values() if v["fix"]))
     return 0
 
 

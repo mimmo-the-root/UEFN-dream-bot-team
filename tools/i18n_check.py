@@ -7,6 +7,9 @@
 Errors (exit 1): different placeholders, code blocks, links, heading count; JSON keys missing or extra; keep-as-is terms missing.
 Warnings: length over 1.6 times the source (2.2 for ja, zh-Hans, ko); missing header. With no language folder present --all passes."""
 import json, os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 GLOSSARY = os.path.join(ROOT, "i18n", "glossary.json")
@@ -134,7 +137,7 @@ def run_all(folder):
                 for x in e: print("ERROR %s: %s" % (p, x))
                 for x in w: print("WARN  %s: %s" % (p, x))
                 bad += bool(e)
-    print("i18n_check: %d file(s), %d with errors" % (n, bad))
+    print(_msg("i18n_check.i18n_check_file_s_with") % (n, bad))
     return 1 if bad else 0
 
 
@@ -146,7 +149,7 @@ def main(argv):
     e, w = check_pair(argv[0], argv[1])
     for x in e: print("ERROR " + x)
     for x in w: print("WARN  " + x)
-    print("i18n_check: %d error(s), %d warning(s)" % (len(e), len(w)))
+    print(_msg("i18n_check.i18n_check_error_s_warning") % (len(e), len(w)))
     return 1 if e else 0
 
 

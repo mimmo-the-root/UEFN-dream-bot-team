@@ -7,6 +7,9 @@ The printed script defines ARGS and run(); execute_tool_script runs run() and re
 import json
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 DIR = Path(__file__).resolve().parent.parent / "Claude" / "mcp-scripts"
 
@@ -49,7 +52,7 @@ def main(argv):
             items.append(rest[i + 1])
             i += 2
         else:
-            print("bad argument " + rest[i], file=sys.stderr)
+            print(_msg("mcp_script.bad_argument") + rest[i], file=sys.stderr)
             return 2
     try:
         print(render(argv[1], parse_args(items)))

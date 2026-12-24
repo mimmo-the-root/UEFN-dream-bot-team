@@ -8,6 +8,9 @@ States: new (just arrived, not yet looked at; never written here) -> screened (p
 update_intake(contrib_root, intake_path, owner_decisions=None, revoked=None, now=None) -> intake dict (also written to intake_path)
 `contrib_root` is the folder holding <genre>/<pattern_id>/<handle>.json (the repo's contributions/)."""
 import datetime, json, os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -115,4 +118,4 @@ if __name__ == "__main__":
     decisions = _read(os.path.join(contrib, "decisions.json"), {})
     r = update_intake(contrib, os.path.join(contrib, "INTAKE.json"), decisions, revoked)
     from collections import Counter
-    print(dict(Counter(e["state"] for e in r["lessons"].values())), "rejected files:", len(r["rejected_files"]))
+    print(dict(Counter(e["state"] for e in r["lessons"].values())), _msg("intake.rejected_files"), len(r["rejected_files"]))

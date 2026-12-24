@@ -14,6 +14,9 @@ import json
 import os
 import shutil
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -26,7 +29,7 @@ DEFAULT_CONSOLE = r"C:\progetti-creativa\root_ai_lab\Content\data\model-health.j
 
 def _dbg(msg):
     if os.environ.get("DREAM_DEBUG") == "1":
-        print("[migrate_model_health] " + str(msg), file=sys.stderr)
+        print(_msg("migrate_model_health.migrate_model_health") + str(msg), file=sys.stderr)
 
 
 def _load_store(path):
@@ -291,12 +294,12 @@ def main(argv=None):
     print(render(p))
     if args.apply:
         backups = apply(p, date_str=args.date)
-        print("applied: yes")
+        print(_msg("migrate_model_health.applied_yes"))
         for b in backups:
             print("backup:", b)
-        print("target written:", args.target)
+        print(_msg("migrate_model_health.target_written"), args.target)
     else:
-        print("applied: no (dry-run)")
+        print(_msg("migrate_model_health.applied_no_dry_run"))
     return 0
 
 

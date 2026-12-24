@@ -9,6 +9,9 @@ Exit 0 = all good, 1 = failures (named)."""
 import json
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "data" / "mcp-golden.json"
@@ -94,7 +97,7 @@ def main(argv):
     for e in errs:
         print("FAIL " + e)
     if not errs:
-        print("ok %s: %d recipes" % (mode, len(data["recipes"])))
+        print(_msg("mcp_golden.ok_recipes") % (mode, len(data["recipes"])))
     return 1 if errs else 0
 
 

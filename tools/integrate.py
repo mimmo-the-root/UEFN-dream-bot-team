@@ -20,6 +20,9 @@ import subprocess
 import sys
 import tempfile
 import time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 PREFIXES = ("r1/", "r2/")
 TRIAL_BRANCH = "release/auto-trial"
@@ -486,10 +489,10 @@ def main(argv=None):
         return code
 
     if args.timeout <= 0 or args.batch < 1 or not os.path.isdir(repo) or git(repo, "rev-parse", "--git-dir").returncode != 0:
-        print("integrate: --repo must be a git repository, --timeout and --batch positive", file=sys.stderr)
+        print(_msg("integrate.integrate_repo_must_be_a"), file=sys.stderr)
         return 2
     if git(repo, "rev-parse", "--verify", "--quiet", "refs/heads/" + args.target).returncode != 0:
-        print("integrate: target branch %s not found" % args.target, file=sys.stderr)
+        print(_msg("integrate.integrate_target_branch_not_found") % args.target, file=sys.stderr)
         return 2
     if args.trial:
         err = setup_trial(repo, args, log)
@@ -505,7 +508,7 @@ def main(argv=None):
         lock = acquire_lock(repo, args.lock_path)
         _LOCK_PATH[0] = lock
         if lock is None:
-            print("integrate: another run is active")
+            print(_msg("integrate.integrate_another_run_is_active"))
             return 0
         _LOCK_PATH[0] = lock
     old_handlers = {}

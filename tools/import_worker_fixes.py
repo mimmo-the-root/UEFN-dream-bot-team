@@ -11,6 +11,9 @@ every file it changed in  <project>/Claude/relay/fixes/files/<path inside the pr
 Mapping: Claude/<x> -> project-template/Claude/<x>; .claude/commands/<x> -> project-template/.claude/commands/<x>. Anything else is listed, not copied.
 After --apply run the tests and read the note of each fix before you publish."""
 import difflib, os, shutil, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
@@ -48,7 +51,7 @@ def main():
         return 2
     items = scan(a[0])
     if not items:
-        print("No worker fixes in %s" % os.path.join(a[0], "Claude", "relay", "fixes", "files"))
+        print(_msg("import_worker_fixes.no_worker_fixes_in") % os.path.join(a[0], "Claude", "relay", "fixes", "files"))
         return 0
     for it in items:
         print("%-12s %s" % (it["state"].split(":")[0], it["rel"]) + ("  (%s)" % it["state"].split(": ", 1)[1] if it["state"].startswith("skip") else ""))
@@ -62,7 +65,7 @@ def main():
                 os.makedirs(os.path.dirname(it["dst"]), exist_ok=True)
                 shutil.copyfile(it["src"], it["dst"])
                 n += 1
-        print("copied %d file(s) into project-template/. Run the tests and read the notes in %s" % (n, os.path.join(a[0], "Claude", "relay", "fixes")))
+        print(_msg("import_worker_fixes.copied_file_s_into_project") % (n, os.path.join(a[0], "Claude", "relay", "fixes")))
     return 0
 
 

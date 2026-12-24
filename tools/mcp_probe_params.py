@@ -6,6 +6,9 @@ import os
 import re
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 HOOKS = ROOT / "project-template" / "Claude" / "hooks"
@@ -500,7 +503,7 @@ def main(argv=None):
         write_json(Path(args.report).expanduser(), {"report": report, "tools": result["tools"], "renames": result["renames"]})
     renames = ",".join(report["wanted_renames"])
     renames += " found" if not report["missing_renames"] else " missing:" + ",".join(report["missing_renames"])
-    print("golden: %d/%d right argument names (%.0f%%); renames: %s; read-only calls: %d/%d; recipes: %s"
+    print(_msg("mcp_probe_params.golden_right_argument_names_renames")
           % (report["matched"], report["total"], report["ratio"] * 100, renames,
              report["calls"], report["readonly"], args.recipes))
     if report["ratio"] < args.min_score or report["missing_renames"] or report["calls"] != report["readonly"]:

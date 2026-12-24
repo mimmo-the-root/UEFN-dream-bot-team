@@ -12,6 +12,9 @@ added are remembered in .claude/lab_permissions.json so --remove takes out exact
 Stdlib only; touches nothing outside the project dir.
 """
 import json, os, re, sys, tempfile
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 MARKER = "lab-permissions: prudent"
 VAULT_PATH = re.compile(r"\*\*Second brain path\*\*:\s*`([^`]*)`", re.I)
@@ -200,7 +203,7 @@ def main(argv):
     try:
         _c, msg = remove(args[0]) if "--remove" in argv else apply(args[0])
     except (OSError, ValueError) as e:
-        print("lab_permissions: " + str(e))
+        print(_msg("lab_permissions.lab_permissions") + str(e))
         return 1
     print(msg)
     return 0

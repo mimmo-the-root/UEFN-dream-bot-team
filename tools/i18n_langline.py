@@ -10,6 +10,9 @@ The line is the same everywhere, wrapped in markers that the checkers skip:
 Each language name is written in its own script. A language with no folder yet is shown as plain text, never as a dead link.
 Files: README.md, i18n/<code>/README.md, docs/manual/*.md, i18n/<code>/docs/manual/*.md. The HTML manual is built without the line (tools/build_manual.py)."""
 import os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 I18N = os.path.join(ROOT, "i18n")
@@ -83,7 +86,7 @@ def main(argv):
     files = targets()
     for p in files:
         changed += write_one(p)
-    print("i18n_langline: %d file(s), %d changed" % (len(files), changed))
+    print(_msg("i18n_langline.i18n_langline_file_s_changed") % (len(files), changed))
     return 0
 
 

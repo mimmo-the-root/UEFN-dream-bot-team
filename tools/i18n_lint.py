@@ -10,6 +10,9 @@ import glob
 import os
 import sys
 from html.parser import HTMLParser
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -67,7 +70,7 @@ def main(argv):
             msg = "WARN %s:%d <%s> hard-coded text: %s" % (os.path.basename(page), line, tag, text[:70])
             enc = sys.stdout.encoding or "utf-8"
             print(msg.encode(enc, "replace").decode(enc))  # a cp1252 console cannot print emoji
-    print("i18n_lint: %d hard-coded text(s) in %d page(s) (warning level, exit 0)" % (total, len(pages)))
+    print(_msg("i18n_lint.i18n_lint_hard_coded_text") % (total, len(pages)))
     return 0
 
 

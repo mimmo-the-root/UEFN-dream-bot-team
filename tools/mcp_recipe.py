@@ -5,6 +5,9 @@ import os
 import re
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RECIPES = ROOT / "user-level-skills" / "mcp-tool-contracts" / "references" / "areas" / "recipes.json"
@@ -113,7 +116,7 @@ def main(argv=None):
     try:
         recipes = load(path)
     except (OSError, ValueError) as exc:
-        sys.stderr.write("cannot read recipes: %s\n" % exc)
+        sys.stderr.write(_msg("mcp_recipe.cannot_read_recipes") % exc)
         return 2
 
     if args.command == "find":
@@ -123,7 +126,7 @@ def main(argv=None):
 
     key = args.name
     if key not in recipes:
-        sys.stderr.write("unknown recipe: %s\n" % key)
+        sys.stderr.write(_msg("mcp_recipe.unknown_recipe") % key)
         return 1
     recipe = recipes[key]
     if args.command == "show":

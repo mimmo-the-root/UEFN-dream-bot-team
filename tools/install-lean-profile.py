@@ -7,6 +7,9 @@ Safe: a backup CLAUDE.md.before-lean-<timestamp> is written first; the owner's s
 sections the owner added (headings that are not base rules 1-13) and every KIT block are kept untouched.
 Running it again only refreshes the block."""
 import os, re, shutil, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 src, dst = sys.argv[1], sys.argv[2]
 core_src = open(os.path.join(src, "CLAUDE.md"), encoding="utf-8").read().replace("\r\n", "\n")
@@ -21,7 +24,7 @@ for n in sorted(os.listdir(os.path.join(src, "rules"))):
 
 path = os.path.join(dst, "CLAUDE.md")
 if not os.path.isfile(path):
-    open(path, "w", encoding="utf-8").write(core_src); print("  created CLAUDE.md (short base rules)"); sys.exit(0)
+    open(path, "w", encoding="utf-8").write(core_src); print(_msg("install-lean-profile.created_claude_md_short_base")); sys.exit(0)
 raw = open(path, encoding="utf-8", newline="").read()
 nl = "\r\n" if "\r\n" in raw else "\n"
 t = raw.replace("\r\n", "\n")
@@ -33,7 +36,7 @@ blk = block.replace("`<SECOND_BRAIN_PATH>`", "`%s`" % brain) if brain != "<SECON
 cur = re.search(r"<!-- KIT:BEGIN base-rules -->.*?<!-- KIT:END base-rules -->", t, re.S)
 if cur:
     if cur.group(0) == blk:
-        print("  short base rules already current"); sys.exit(0)
+        print(_msg("install-lean-profile.short_base_rules_already_current")); sys.exit(0)
     out, msg = t[:cur.start()] + blk + t[cur.end():], "short base rules refreshed"
 else:
     first_kit = t.find("<!-- KIT:BEGIN")

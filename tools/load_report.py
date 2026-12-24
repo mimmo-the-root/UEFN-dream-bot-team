@@ -8,6 +8,9 @@ import argparse
 import json
 import os
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 
 def _read(path, default):
@@ -124,7 +127,7 @@ def main(argv=None):
     t = report["top3"]
     print("LOAD REPORT data=%s source=%s window=%s" % (report["data"], source, window))
     print("top3=%s" % (", ".join(t["providers"]) if t["providers"] else "none"))
-    print("top3_share requests=%s tokens=%s" % (_pct(t["request_share_percent"]), _pct(t["token_share_percent"])))
+    print(_msg("load_report.top3_share_requests_tokens") % (_pct(t["request_share_percent"]), _pct(t["token_share_percent"])))
     print("%-18s %7s %9s %7s %11s %12s %9s %9s" %
           ("provider", "models", "requests", "errors", "error_rate", "tokens", "load_share", "token_share"))
     for r in report["providers"]:
@@ -132,7 +135,7 @@ def main(argv=None):
               (r["provider"], r["models"], r["requests"], r["errors"], _pct(r["error_rate_percent"]),
                r["tokens"], _pct(r["request_share_percent"]), _pct(r["token_share_percent"])))
     w = report["totals"]
-    print("total providers=%d models=%d requests=%d errors=%d error_rate=%s tokens=%d" %
+    print(_msg("load_report.total_providers_models_requests_errors") %
           (w["providers"], w["models"], w["requests"], w["errors"], _pct(w["error_rate_percent"]), w["tokens"]))
     print(report["note"])
     print(report["probe"])

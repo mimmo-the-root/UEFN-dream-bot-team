@@ -19,6 +19,9 @@ import subprocess
 import sys
 import time
 import urllib.request
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import golden_set  # noqa: E402
@@ -168,7 +171,7 @@ def main(argv=None):
         json.dump(res, f, indent=1)
         f.write("\n")
     if route_meta:
-        print("route.source=%s route.reason=%s" % (route_meta.get("source"), route_meta.get("reason")))
+        print(_msg("golden_nightly.route_source_route_reason") % (route_meta.get("source"), route_meta.get("reason")))
     for name, r in res["models"].items():
         print("%s: %d/%d" % (name, r["passed"], r["total"]))
     for alert in res["comparison"]["degradation"]:

@@ -16,6 +16,9 @@ import argparse
 import json
 import os
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
@@ -185,11 +188,11 @@ def main(argv=None):
     label = "simulated" if a.simulated else "provided"
 
     print("GATE STATS %s data=%s" % (os.path.basename(a.input), label))
-    print("first_pass_approval_rate=%s (%d/%d)" % (rate, first, total))
-    print("mean_reworks=%.2f" % mean)
-    print("max_reworks=%d" % maximum)
-    print("verdicts PASS=%d FAIL=%d BLOCKED=%d" % (counts["PASS"], counts["FAIL"], counts["BLOCKED"]))
-    print("gate_check_model=%s (%s)" % (model, model_source))
+    print(_msg("gate_stats.first_pass_approval_rate") % (rate, first, total))
+    print(_msg("gate_stats.mean_reworks") % mean)
+    print(_msg("gate_stats.max_reworks") % maximum)
+    print(_msg("gate_stats.verdicts_pass_fail_blocked") % (counts["PASS"], counts["FAIL"], counts["BLOCKED"]))
+    print(_msg("gate_stats.gate_check_model") % (model, model_source))
 
     if not a.roadmap and not a.queue:
         print("PARITY NOT ASSESSED: pass --roadmap and/or --queue")

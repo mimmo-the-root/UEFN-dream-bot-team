@@ -4,6 +4,9 @@ import json
 import os
 from datetime import datetime, timedelta, timezone
 from collections import defaultdict
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 LEDGER_POLL_SECONDS = 5
 ROUTER_STATE_URL = "http://127.0.0.1:8765/models"
@@ -157,7 +160,7 @@ def cli():
     usage72_path = os.path.join(user_hooks_dir, "usage-72h.json")
 
     if not os.path.exists(usage_path):
-        print(f"usage.json not found at {usage_path}")
+        print(_msg("mode_cost.usage_json_not_found_at").format(usage_path))
         return 1
 
     usage, usage_72h = load(usage_path, usage72_path)
@@ -174,9 +177,9 @@ def cli():
         print("-" * 44)
         w = result["week"]
         print(f"{'Week total':<12} {w['paid']:>10} {w['free']:>10} {w['total']:>10}")
-        print(f"Plan share: {w['share_percent']}%")
+        print(_msg("mode_cost.plan_share").format(w['share_percent']))
         print()
-        print("Per model:")
+        print(_msg("mode_cost.per_model"))
         for m in result["models"]:
             print(f"  {m['provider_model']:<30} paid={m['paid']:>8} free={m['free']:>8} total={m['total']:>8}")
 

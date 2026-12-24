@@ -14,6 +14,9 @@ import os
 import sys
 import tempfile
 import time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORMAT = 1
@@ -250,7 +253,7 @@ def _retire_stale_lock(path):
             os.rename(path, stale)
         except OSError:
             return False
-        print("executor lock could not be removed; renamed to %s" % os.path.basename(stale), flush=True)
+        print(_msg("mcp_queue.executor_lock_could_not_be") % os.path.basename(stale), flush=True)
         return True
 
 
@@ -388,7 +391,7 @@ def cli(argv=None):
     parser.add_argument("--slots", action="store_true")
     args = parser.parse_args(argv)
     if B is None:
-        print("mcp_battery is unavailable")
+        print(_msg("mcp_queue.mcp_battery_is_unavailable"))
         return 1
     try:
         call = B.load_call(args.runner, args.hooks)

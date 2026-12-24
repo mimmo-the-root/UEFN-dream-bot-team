@@ -10,6 +10,9 @@ Usage: python tools/mcp_tool_class.py build   -> writes data/mcp-tool-class.json
 Library: classify("Toolset/ToolName") -> class (CamelCase or snake_case names).
 """
 import json, os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KNOWN = os.path.join(ROOT, "project-template", "Claude", "hooks", "mcp-known-tools.json")
@@ -150,14 +153,14 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
     if cmd == "live":
         d = build_live()
-        print("live %d tools %s, %d shared keys" % (d["count"], d["classes"], len(d["collisions"])))
+        print(_msg("mcp_tool_class.live_tools_shared_keys") % (d["count"], d["classes"], len(d["collisions"])))
         return 0
     if cmd == "build":
         d = build()
-        print("built %d tools %s golden %d" % (d["count"], d["classes"], len(d["golden"])))
+        print(_msg("mcp_tool_class.built_tools_golden") % (d["count"], d["classes"], len(d["golden"])))
         return 0
     errs, d = check()
-    print("tools %d classes %s golden %d read-or-scratch-only %s" % (d["count"], d["classes"], len(d["golden"]), not any("golden" in e for e in errs)))
+    print(_msg("mcp_tool_class.tools_classes_golden_read_or") % (d["count"], d["classes"], len(d["golden"]), not any("golden" in e for e in errs)))
     for e in errs:
         print("FAIL", e)
     return 1 if errs else 0

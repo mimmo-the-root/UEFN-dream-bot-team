@@ -13,13 +13,16 @@ import json
 import os
 import sys
 import tempfile
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 _SKIP = {"windows", "program files", "program files (x86)", "$recycle.bin", "node_modules", ".git", "appdata", "programdata"}
 
 
 def _dbg(msg):
     if os.environ.get("DREAM_DEBUG") == "1":
-        print("[machine_paths] " + msg, file=sys.stderr)
+        print(_msg("machine_paths.machine_paths") + msg, file=sys.stderr)
 
 
 def _script_dir():

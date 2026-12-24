@@ -10,6 +10,9 @@ import argparse
 import os
 import re
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 LIMIT = 50
 MIN_FILES = 2
@@ -112,14 +115,14 @@ def main(argv=None):
     ap.add_argument("--lab", required=True, help="the project's Claude/ folder")
     lab = os.path.abspath(ap.parse_args(argv).lab)
     if not os.path.isdir(os.path.join(lab, "relay")):
-        print("no relay folder in %s" % anonymize(lab))
+        print(_msg("learn_from_runs.no_relay_folder_in") % anonymize(lab))
         return 1
     results, problems = inputs(lab)
     groups = group(lab, results + problems)
     os.makedirs(os.path.join(lab, "plan"), exist_ok=True)
     with open(os.path.join(lab, "plan", "LEARNING-DRAFT.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write(draft(groups, len(results), len(problems)))
-    print("results read: %d, problem files: %d, groups: %d" % (len(results), len(problems), len(groups)))
+    print(_msg("learn_from_runs.results_read_problem_files_groups") % (len(results), len(problems), len(groups)))
     for title, files in sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0])):
         print("  %d  %s" % (len(files), title))
     return 0

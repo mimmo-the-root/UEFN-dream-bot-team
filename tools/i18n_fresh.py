@@ -16,6 +16,9 @@ made from an older English text is flagged at once. A file that is not in git us
 
 The check never stops a release: publish.ps1 and tests/run_all.py print the WARN lines and go on."""
 import hashlib, json, os, re, subprocess, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 I18N = os.path.join(ROOT, "i18n")
@@ -142,7 +145,7 @@ def main(argv):
             print("WARN  %s: %s" % (os.path.relpath(p, ROOT).replace("\\", "/"), w))
             stale += "English source changed" in w
             missing += "no source version" in w
-    print("i18n_fresh: %d translated file(s), %d stale, %d without source version (warnings only, nothing stopped)" % (n, stale, missing))
+    print(_msg("i18n_fresh.i18n_fresh_translated_file_s") % (n, stale, missing))
     return 0
 
 
