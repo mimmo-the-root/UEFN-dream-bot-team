@@ -56,9 +56,9 @@ Le tableau `Tasks` dans `ROADMAP.md` est la source unique de vérité.
 
 | ID | Feature | Status | Acceptance criteria | Priority |
 |---|---|---|---|---|
-| T-014 | Double-jump | Done | Player can jump a second time mid-air, once per fall | MVP |
-| T-015 | Storm shrink phase 2 | In progress | Storm radius is 50% at the 3-minute mark | MVP |
-| T-016 | Leaderboard UI | To do | Top 5 players shown at round end | Later |
+| T-014 | Double saut | Done | Le joueur peut sauter une seconde fois en l'air, une fois par chute | MVP |
+| T-015 | Rétrécissement de la tempête, phase 2 | In progress | Le rayon de la tempête est à 50 % à la 3e minute | MVP |
+| T-016 | Interface du classement | To do | Les 5 meilleurs joueurs sont affichés à la fin de la manche | Later |
 
 Seul **planner-docs** ajoute une ligne, l'édite ou la marque **Done**, et seulement après que le coder a obtenu deux verdicts PASS. Le coder peut déplacer une ligne entre To do, In progress et Blocked, rien de plus.
 

@@ -5,7 +5,7 @@
 
 <p><em>Traducción automática: correcciones bienvenidas. Texto de referencia en inglés: <a href="../../README.md">README.md</a>.</em></p>
 
-<p align="center"><img src="docs/images/logo.jpg" alt="Dream Bot Team for UEFN: AI agents for Fortnite maps" width="640"></p>
+<p align="center"><img src="../../docs/images/logo.jpg" alt="Dream Bot Team for UEFN: AI agents for Fortnite maps" width="640"></p>
 
 # UEFN Dream Bot Team: agentes de IA y herramientas MCP para mapas de Fortnite
 

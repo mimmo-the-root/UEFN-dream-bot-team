@@ -7,7 +7,7 @@
 
 # Troubleshooting
 
-Updates, the doctor und die Probleme, denen Leute am häufigsten begegnen.
+Updates, der Doctor und die Probleme, denen Leute am häufigsten begegnen.
 
 ## Das Kit auf dem neuesten Stand halten
 

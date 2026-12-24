@@ -5,7 +5,7 @@
 
 <p><em>机器翻译：欢迎指正。英文原文（源版本 1.124.135）：<a href="../../README.md">README.md</a>。</em></p>
 
-<p align="center"><img src="docs/images/logo.jpg" alt="Dream Bot Team for UEFN: AI agents for Fortnite maps" width="640"></p>
+<p align="center"><img src="../../docs/images/logo.jpg" alt="Dream Bot Team for UEFN: AI agents for Fortnite maps" width="640"></p>
 
 # UEFN Dream Bot Team：用于 Fortnite 地图的 AI 代理与 MCP 工具
 

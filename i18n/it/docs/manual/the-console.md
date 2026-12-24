@@ -157,11 +157,11 @@ Nulla viene digitato a mano. La pagina legge ROADMAP, BUGS e il verdetto di pron
 
 ![La pagina Score (dati demo)](images/shot-score.png)
 
-## The header, on every page
+## L'intestazione, in ogni pagina
 
 Logo, titolo e versione, il menu, poi una riga sotto il titolo: **Aura** (sei piccoli cubi che cambiano il colore d'accento), **Drift** (il colore sfuma da solo da uno all'altro) e **Motion** (mostra sempre il movimento, anche quando il tuo sistema ha gli effetti di animazione disattivati). Poi **♪ Music** e un piccolo cursore del volume: musica di sottofondo mentre lavori (vedi sotto). Sotto il menu, la striscia dell'isola: il progetto, il codice dell'isola (`0000-0000-0000` finché la mappa non viene pubblicata, così la striscia non si muove) e il chip del genere.
 
-## Background music
+## Musica di sottofondo
 
 **♪ Music** nell'intestazione riproduce i file audio di `Claude/music` nel tuo progetto uno dopo l'altro, in loop (mp3, m4a, mp4, ogg, wav; ordine alfabetico, quindi inizia i nomi con `01 `, `02 `... per sceglierlo). Il cursore accanto imposta il volume. L'interruttore, il volume, la traccia e la posizione vengono mantenuti dal tuo browser, quindi un'altra pagina della console continua la musica; dopo un cambio pagina il browser potrebbe richiedere un clic: il pulsante dice quindi **Resume**. Il kit include una traccia, `Nocturnal Focus.mp3`, una volta: eliminala o aggiungi la tua, un aggiornamento del kit non toccherà mai più quella cartella. Le istruzioni sono anche in `Claude/music/README.md`.
 ## Aspetto e movimento delle pagine (1.114)

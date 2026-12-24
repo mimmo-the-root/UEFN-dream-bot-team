@@ -7,7 +7,7 @@
 
 # 你的团队
 
-三十-five 个 agent，每个只做一项狭窄的任务，这样写代码的人从来不会是批准的人。
+三十五个 agent，每个只做一项狭窄的任务，这样写代码的人从来不会是批准的人。
 
 你不需要记住它们所有。在日常工作中，你会与 Claude 交谈，由它调用正确的 agent。你也可以按名字来请求某个 agent。
 
@@ -64,30 +64,30 @@ Haiku 更轻、更便宜；Sonnet 更强。没有 agent 使用 Opus。
 
 三十五个中的五个是通过 UEFN 的 MCP 动手做工作的子 agent（标记为 “Exploration lab” 的三个不会安装到您的用户配置中）。你不会自己调用它们：`coder` 会调用它们，每个只做一项狭窄的任务（大约 15 次 MCP 调用，回复最多 10 行），然后组装结果。一次只有其中一个写入，因为编辑器是单个共享实例。
 
-| Sub-agent | Model | Job |
+| 子 agent | 模型 | 任务 |
 |---|---|---|
-| mcp-build | Haiku | Exploration lab: Verse writes, `BuildAll`, scripting batches, in a disposable lab project. Not used to build your game. |
-| mcp-session | Sonnet | Play-in-editor smoke test and the log verdict. |
-| mcp-level | Sonnet | Exploration lab: actors, devices, event bindings, entities, meshes, physics assets, in a disposable lab project. Not used to build your game. |
-| mcp-ui-assets | Haiku | Widget Blueprints, assets and data tables. |
-| mcp-material-vfx | Haiku | Exploration lab: materials, material instances and Niagara, in a disposable lab project. Not used to build your game. |
+| mcp-build | Haiku | 探索实验室：在一次性实验项目中写 Verse、运行 `BuildAll`、批量脚本。不用于构建你的游戏。 |
+| mcp-session | Sonnet | 编辑器内试玩的冒烟测试和日志结论。 |
+| mcp-level | Sonnet | 探索实验室：在一次性实验项目中处理 actor、装置、事件绑定、实体、网格、物理资产。不用于构建你的游戏。 |
+| mcp-ui-assets | Haiku | Widget Blueprint、资产和数据表。 |
+| mcp-material-vfx | Haiku | 探索实验室：在一次性实验项目中处理材质、材质实例和 Niagara。不用于构建你的游戏。 |
 
 ## 十个领域 agent
 
 为了你的游戏，还有十个 agent，每个负责 UEFN 工具的一个领域。主会话（或作为协调者的 Cod）将一步交给正确的 agent；每个 agent 都会读回它更改的内容，并用十行来回答。该工具包的守卫会拒绝属于其他 agent 的工具，并说明是谁负责的，因此两个 agent 永远不会就编辑器争夺。对编辑器核心的读取对所有人开放。
 
-| Agent | Model | Owns |
+| Agent | 模型 | 负责 |
 |---|---|---|
-| scene-scout | Haiku | Reads of the scene and assets; scene capture. Never changes anything. |
-| env-builder | Sonnet | Actors, components, folders, data layers, camera, PCG, geometry, physics assets. |
-| asset-builder | Sonnet | Materials, textures, data tables, collections, meshes, imports. |
-| device-builder | Sonnet | Place devices, properties, event bindings, gameplay tags. |
-| entity-builder | Sonnet | Scene Graph entities, components, prefabs. |
-| verse-dev | Sonnet | Verse build, push, sessions, logs. |
-| ui-builder | Sonnet | Widgets, view models, widget animations. |
-| fx-audio | Sonnet | Niagara and MetaSound. |
-| perf-profiler | Sonnet | Spatial Profiler and Insights measurements. |
-| cinematics | Sonnet | Sequencer sequences, tracks, keys. |
+| scene-scout | Haiku | 读取场景和资产；场景截图。从不改动任何东西。 |
+| env-builder | Sonnet | Actor、组件、文件夹、数据层、摄像机、PCG、几何体、物理资产。 |
+| asset-builder | Sonnet | 材质、纹理、数据表、集合、网格、导入。 |
+| device-builder | Sonnet | 放置装置、属性、事件绑定、Gameplay 标签。 |
+| entity-builder | Sonnet | Scene Graph 实体、组件、预制体。 |
+| verse-dev | Sonnet | Verse 构建、推送、会话、日志。 |
+| ui-builder | Sonnet | 控件、视图模型、控件动画。 |
+| fx-audio | Sonnet | Niagara 和 MetaSound。 |
+| perf-profiler | Sonnet | Spatial Profiler 和 Insights 测量。 |
+| cinematics | Sonnet | Sequencer 序列、轨道、关键帧。 |
 
 ## 报告告诉你什么
 

@@ -15,115 +15,115 @@ Il server UEFN MCP raggruppa i suoi strumenti in toolset. Questo capitolo elenca
 
 | Toolset | Purpose | Tools | Read | Write | Execute | Recipes proven earlier |
 |---|---|---|---|---|---|---|
-| AIAssistantEditor.AIAssistantToolset | Project context for the editor assistant | 2 | 2 | 0 | 0 | 0 |
-| BYOKGenericProvider.BYOKAuthoringLibrary | Bring-your-own-key provider authoring | 12 | 7 | 2 | 3 | 3 |
-| CanvasToolset.CanvasCardToolset | Canvas cards and artifacts | 18 | 7 | 0 | 11 | 7 |
-| CanvasToolset.CanvasToolset | Canvas cards and artifacts | 13 | 1 | 0 | 12 | 8 |
-| CaptureManagerDeviceBlueprint.CaptureManagerDeviceBlueprintLibrary | Footage capture ingest and inspection (MetaHuman) | 3 | 2 | 1 | 0 | 1 |
-| CaptureManagerIngestBlueprint.CaptureManagerIngestBlueprintLibrary | Footage capture ingest and inspection (MetaHuman) | 6 | 1 | 5 | 0 | 0 |
-| CaptureManagerToolset.CaptureManagerInspectionTools | Footage capture ingest and inspection (MetaHuman) | 3 | 3 | 0 | 0 | 0 |
-| ControlRigEditor.ControlRigSequencerEditorLibrary | Control Rig poses and animation in Sequencer | 228 | 66 | 162 | 0 | 5 |
-| CrashDiagnosticsToolset.CrashDiagnosticsToolset | Recent editor crashes and their details | 2 | 0 | 0 | 2 | 2 |
-| CreativeDeviceTools.CreativeDeviceSubsystem | Classic Creative devices: options, event bindings, placement | 8 | 5 | 3 | 0 | 7 |
-| DataflowEditor.DataflowScriptingSubsystem | Dataflow graph scripting | 47 | 9 | 38 | 0 | 1 |
-| DoodleEditor.DoodleScriptSubsystem | Doodle scripting and debug canvas | 19 | 7 | 12 | 0 | 2 |
-| EditorToolset.ActorToolset | Actors and components in the level: label, transform, parent | 21 | 12 | 9 | 0 | 18 |
-| EditorToolset.AssetToolset | Assets: find, create, copy, move, delete, tag, save | 24 | 13 | 11 | 0 | 16 |
-| EditorToolset.CurveAtlasToolset | Curve atlases: gradients and channels | 13 | 5 | 8 | 0 | 0 |
-| EditorToolset.CurveTableToolset | Curve tables: keys | 10 | 3 | 7 | 0 | 8 |
-| EditorToolset.DataTableToolset | Data tables: rows | 11 | 5 | 6 | 0 | 10 |
-| EditorToolset.EditorAppToolset | The editor itself: notifications, viewport, selection, console | 40 | 20 | 19 | 1 | 33 |
-| EditorToolset.LevelToolset | The level: trace, visibility, folders, selection | 27 | 11 | 16 | 0 | 23 |
-| EditorToolset.MaterialInstanceToolset | Material instances: parameters | 14 | 6 | 8 | 0 | 14 |
-| EditorToolset.MaterialToolset | Materials: graph, expressions, parameters | 25 | 11 | 14 | 0 | 25 |
-| EditorToolset.ObjectToolset | Read and set properties of any object | 7 | 5 | 2 | 0 | 7 |
-| EditorToolset.PrimitiveToolset | Add simple shapes (cube, sphere, cylinder, cone) | 4 | 0 | 4 | 0 | 4 |
-| EditorToolset.SkeletalMeshToolset | Skeletal meshes: sockets, materials, LODs | 22 | 15 | 7 | 0 | 15 |
-| EditorToolset.SoundWaveToolset | Sound wave import | 1 | 0 | 1 | 0 | 0 |
-| EditorToolset.StaticMeshToolset | Static meshes: LODs, Nanite, collision | 22 | 11 | 11 | 0 | 8 |
-| EditorToolset.TextureToolset | Textures: read, import, size | 4 | 2 | 2 | 0 | 3 |
-| EmporiumToolset.FabLibraryToolset | Fab library search | 5 | 4 | 1 | 0 | 2 |
-| Engine.LogSubsystem | Editor log: entries, categories, verbosity | 4 | 3 | 1 | 0 | 2 |
-| Engine.WorldPartitionBlueprintLibrary | World Partition pin and unpin of actors | 2 | 0 | 2 | 0 | 0 |
-| EntityEditor.SceneGraphEditorSubsystem | Scene Graph entities, components and prefabs | 34 | 18 | 16 | 0 | 21 |
-| EntitySequencerEditor.MovieSceneVerseEventSectionExtensions | Sequencer event sections | 5 | 2 | 3 | 0 | 0 |
-| Forge.ForgeToolset | Editor panels | 2 | 1 | 0 | 1 | 1 |
-| FortGameplayToolset.FortPlayerToolset | Local player state | 1 | 1 | 0 | 0 | 0 |
-| FortMcpBackendToolset.FortMcpBackendToolset | MCP backend selection | 2 | 0 | 2 | 0 | 0 |
-| GameplayCamerasEditor.GameplayCamerasEditorSubsystem | Gameplay camera parameters | 2 | 1 | 1 | 0 | 0 |
-| GameplayTagsToolset.GameplayTagsToolset | Gameplay tags: list and read | 4 | 4 | 0 | 0 | 4 |
-| InputToolset.InputToolset | Apply input to the running game | 2 | 1 | 1 | 0 | 0 |
-| InsightsToolset.InsightsTargetToolset | Unreal Insights captures and memory snapshots | 3 | 2 | 0 | 1 | 1 |
-| InsightsToolset.MemorySnapshotToolset | Unreal Insights captures and memory snapshots | 2 | 1 | 0 | 1 | 0 |
-| InsightsToolset.TimingProfilerToolset | Unreal Insights captures and memory snapshots | 5 | 3 | 0 | 2 | 0 |
-| LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary | Level sequences: tracks, sections, keys, playback | 36 | 21 | 15 | 0 | 19 |
-| LevelSequenceEditor.LevelSequenceEditorSubsystem | Level sequences: tracks, sections, keys, playback | 130 | 50 | 80 | 0 | 1 |
-| MVVMToolset.MVVMToolset | View models and view bindings for widgets | 35 | 14 | 18 | 3 | 14 |
-| MaterialCostTools.MaterialCostToolset | Material cost graph and instruction counts | 2 | 2 | 0 | 0 | 0 |
-| MeshPartitionEditor.MeshPartitionToolsetSubsystem | Mesh partitions and modifiers | 3 | 2 | 1 | 0 | 0 |
-| MetaHumanAnimatorScripting.MetaHumanAnimatorScriptingSubsystem | MetaHuman Animator, calibration and depth | 25 | 8 | 17 | 0 | 0 |
-| MetaHumanCalibrationGenerator.MetaHumanCalibrationAutoFrameSelector | MetaHuman Animator, calibration and depth | 1 | 1 | 0 | 0 | 0 |
-| MetaHumanCalibrationGenerator.MetaHumanCalibrationGenerator | MetaHuman Animator, calibration and depth | 4 | 1 | 3 | 0 | 0 |
-| MetaHumanDepthGenerator.MetaHumanDepthGenerator | MetaHuman Animator, calibration and depth | 1 | 0 | 1 | 0 | 0 |
-| MetaSoundToolset.MetaSoundAuthoringToolset | MetaSound audio sources and patches | 8 | 1 | 7 | 0 | 0 |
-| NiagaraToolsets.NiagaraToolset_Assets | Niagara effects: systems, emitters, modules, renderers, variables | 3 | 3 | 0 | 0 | 3 |
-| NiagaraToolsets.NiagaraToolset_Component | Niagara effects: systems, emitters, modules, renderers, variables | 4 | 2 | 2 | 0 | 4 |
-| NiagaraToolsets.NiagaraToolset_Info | Niagara effects: systems, emitters, modules, renderers, variables | 1 | 1 | 0 | 0 | 1 |
-| NiagaraToolsets.NiagaraToolset_System | Niagara effects: systems, emitters, modules, renderers, variables | 46 | 28 | 18 | 0 | 45 |
-| OptimusScripting.DeformerGraphScriptingSubsystem | Deformer graphs | 62 | 8 | 54 | 0 | 11 |
-| PCGEditor.PCGEditorSubsystem | Procedural content generation: graphs and scatter | 43 | 14 | 26 | 3 | 12 |
-| PCGToolset.PCGSpatialToolset | Procedural content generation: graphs and scatter | 1 | 0 | 0 | 1 | 0 |
-| PCGToolset.PCGToolset | Procedural content generation: graphs and scatter | 32 | 11 | 20 | 1 | 2 |
-| PerfToolset.MemoryToolset | Process memory | 1 | 1 | 0 | 0 | 0 |
-| PhysicsToolsets.PhysicsAssetToolset | Assets: find, create, copy, move, delete, tag, save | 17 | 5 | 12 | 0 | 17 |
-| RigMapperEditor.RigMapperAssetService | Rig Mapper: definitions, channels, graphs | 10 | 1 | 7 | 2 | 1 |
-| RigMapperEditor.RigMapperAuthoringSubsystem | Rig Mapper: definitions, channels, graphs | 34 | 7 | 25 | 2 | 1 |
-| RigMapperEditor.RigMapperDefinitionService | Rig Mapper: definitions, channels, graphs | 8 | 8 | 0 | 0 | 1 |
-| RigMapperEditor.RigMapperGraphService | Rig Mapper: definitions, channels, graphs | 27 | 4 | 23 | 0 | 0 |
-| SceneCaptureToolset.SceneCaptureToolset | Viewport and scene screenshots and recordings | 14 | 11 | 0 | 3 | 2 |
-| SemanticSearchToolset.RenderToolset | Semantic search and renders of the level | 3 | 0 | 0 | 3 | 0 |
-| SemanticSearchToolset.SemanticSearchToolset | Semantic search and renders of the level | 4 | 0 | 0 | 4 | 0 |
-| SequenceValidator.SequenceValidatorSubsystem | Sequence validation rules | 2 | 2 | 0 | 0 | 0 |
-| SequencerAnimTools.SequencerAnimToolsEditorLibrary | Sequencer animation tools: motion trails, pivots | 29 | 8 | 21 | 0 | 0 |
-| SequencerScripting.MovieSceneBindingExtensions | Sequencer scripting: bindings, tracks, sections, folders, conditions | 9 | 5 | 4 | 0 | 5 |
-| SequencerScripting.MovieSceneBindingTagExtensions | Sequencer scripting: bindings, tracks, sections, folders, conditions | 5 | 2 | 3 | 0 | 2 |
-| SequencerScripting.MovieSceneConditionExtensions | Sequencer scripting: bindings, tracks, sections, folders, conditions | 9 | 3 | 6 | 0 | 3 |
-| SequencerScripting.MovieSceneDoubleVectorTrackExtensions | Sequencer scripting: bindings, tracks, sections, folders, conditions | 2 | 1 | 1 | 0 | 0 |
-| SequencerScripting.MovieSceneEventTrackExtensions | Sequencer scripting: bindings, tracks, sections, folders, conditions | 2 | 0 | 2 | 0 | 0 |
-| SequencerScripting.MovieSceneFloatVectorTrackExtensions | Sequencer scripting: bindings, tracks, sections, folders, conditions | 2 | 1 | 1 | 0 | 0 |
-| SequencerScripting.MovieSceneFolderExtensions | Sequencer scripting: bindings, tracks, sections, folders, conditions | 15 | 6 | 9 | 0 | 6 |
-| SequencerScripting.MovieScenePropertyTrackExtensions | Sequencer scripting: bindings, tracks, sections, folders, conditions | 4 | 1 | 3 | 0 | 0 |
-| SequencerScripting.MovieSceneSectionEasingExtensions | Sequencer scripting: bindings, tracks, sections, folders, conditions | 4 | 2 | 2 | 0 | 2 |
-| SequencerScripting.MovieSceneSectionExtensions | Sequencer scripting: bindings, tracks, sections, folders, conditions | 63 | 31 | 32 | 0 | 23 |
-| SequencerScripting.MovieSceneSequenceExtensions | Sequencer scripting: bindings, tracks, sections, folders, conditions | 50 | 26 | 24 | 0 | 24 |
-| SequencerScripting.MovieSceneTimeWarpExtensions | Sequencer scripting: bindings, tracks, sections, folders, conditions | 6 | 4 | 2 | 0 | 0 |
-| SequencerScripting.MovieSceneTrackExtensions | Sequencer scripting: bindings, tracks, sections, folders, conditions | 16 | 9 | 7 | 0 | 5 |
-| SequencerScriptingEditor.SequencerToolsFunctionLibrary | Sequencer scripting: bindings, tracks, sections, folders, conditions | 7 | 2 | 5 | 0 | 1 |
-| SolarisEditor.VerseSourceEditorSubsystem | Verse source files: read, write, search, replace | 14 | 7 | 6 | 1 | 12 |
-| SpatialProfilerToolset.ProfilerToolset | Spatial Profiler: sampling, metrics, hotspots | 15 | 6 | 1 | 8 | 0 |
-| TemplateSequenceEditor.TemplateSequenceEditorSubsystem | Template sequences | 1 | 1 | 0 | 0 | 0 |
-| ToolsetRegistry.AgentSkillToolset | Agent skills inside the editor | 4 | 2 | 2 | 0 | 0 |
-| UMGEditor.UMGDebuggerSubsystem | Widget lifetime logging | 6 | 2 | 4 | 0 | 2 |
-| UMGEditor.WidgetBlueprintEditorSubsystem | Widget Blueprints: widget tree, text, animations | 45 | 15 | 30 | 0 | 26 |
-| UnrealEd.EditorActorSubsystem | Editor actor descriptors | 1 | 1 | 0 | 0 | 0 |
-| ValkyrieEditor.ValkyrieLocalizationToolset | Project management: references, size, teams, revision control, localization | 6 | 2 | 2 | 2 | 0 |
-| ValkyrieEditor.ValkyrieProject | Project management: references, size, teams, revision control, localization | 7 | 4 | 0 | 3 | 2 |
-| ValkyrieEditor.ValkyrieProjectManager | Project management: references, size, teams, revision control, localization | 14 | 10 | 0 | 4 | 9 |
-| ValkyrieEditor.ValkyrieProjectSize | Project management: references, size, teams, revision control, localization | 4 | 3 | 1 | 0 | 2 |
-| ValkyrieEditor.ValkyrieRevisionControl | Project management: references, size, teams, revision control, localization | 6 | 1 | 0 | 5 | 0 |
-| ValkyrieEditor.ValkyrieTeamToolset | Project management: references, size, teams, revision control, localization | 3 | 1 | 2 | 0 | 0 |
-| ValkyrieFortniteToolset.MemoryCalculationToolset | Fortnite project tools: memory calculation, playsets | 7 | 7 | 0 | 0 | 7 |
-| ValkyrieFortniteToolset.PlaysetEditorSubsystem | Fortnite project tools: memory calculation, playsets | 4 | 3 | 1 | 0 | 3 |
-| ValkyrieFortniteToolset.SessionToolset | Sessions: start, stop, push changes, read client logs | 10 | 5 | 0 | 5 | 7 |
-| ValkyrieToolset.ValkyriePythonToolset | Python scripting enablement for the project | 2 | 0 | 0 | 2 | 0 |
-| VerseFieldsToolset.VerseFieldsToolset | Verse fields exposed to widgets and devices | 13 | 3 | 10 | 0 | 7 |
-| VerseTagsEditor.VerseTagsEditorSubsystem | Verse tags on actors | 5 | 3 | 2 | 0 | 3 |
-| WidgetExecutor.WidgetExecutorSubsystem | Drive widgets with simulated input (touch, type) | 24 | 3 | 5 | 16 | 0 |
-| WidgetFinder.WidgetFinderSubsystem | Find widgets by query | 8 | 4 | 4 | 0 | 2 |
-| WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset | Static checks of a widget tree | 5 | 5 | 0 | 0 | 1 |
-| editor_toolset.toolsets.blueprint_diff.BlueprintDiffTools | Blueprint diffs | 3 | 0 | 3 | 0 | 0 |
-| editor_toolset.toolsets.python_scripting.PythonScriptingTools | Python symbols and execution | 4 | 3 | 0 | 1 | 0 |
-| geometry_toolset.geometry_ops.GeometryTools | Geometry primitives | 6 | 0 | 6 | 0 | 0 |
+| AIAssistantEditor.AIAssistantToolset | Contesto del progetto per l'assistente dell'editor | 2 | 2 | 0 | 0 | 0 |
+| BYOKGenericProvider.BYOKAuthoringLibrary | Creazione di provider con chiave propria | 12 | 7 | 2 | 3 | 3 |
+| CanvasToolset.CanvasCardToolset | Schede e artefatti del canvas | 18 | 7 | 0 | 11 | 7 |
+| CanvasToolset.CanvasToolset | Schede e artefatti del canvas | 13 | 1 | 0 | 12 | 8 |
+| CaptureManagerDeviceBlueprint.CaptureManagerDeviceBlueprintLibrary | Importazione e controllo delle riprese (MetaHuman) | 3 | 2 | 1 | 0 | 1 |
+| CaptureManagerIngestBlueprint.CaptureManagerIngestBlueprintLibrary | Importazione e controllo delle riprese (MetaHuman) | 6 | 1 | 5 | 0 | 0 |
+| CaptureManagerToolset.CaptureManagerInspectionTools | Importazione e controllo delle riprese (MetaHuman) | 3 | 3 | 0 | 0 | 0 |
+| ControlRigEditor.ControlRigSequencerEditorLibrary | Pose e animazione del Control Rig in Sequencer | 228 | 66 | 162 | 0 | 5 |
+| CrashDiagnosticsToolset.CrashDiagnosticsToolset | Crash recenti dell'editor e relativi dettagli | 2 | 0 | 0 | 2 | 2 |
+| CreativeDeviceTools.CreativeDeviceSubsystem | Dispositivi Creative classici: opzioni, collegamenti di eventi, posizionamento | 8 | 5 | 3 | 0 | 7 |
+| DataflowEditor.DataflowScriptingSubsystem | Scripting dei grafi Dataflow | 47 | 9 | 38 | 0 | 1 |
+| DoodleEditor.DoodleScriptSubsystem | Scripting Doodle e canvas di debug | 19 | 7 | 12 | 0 | 2 |
+| EditorToolset.ActorToolset | Attori e componenti nel livello: etichetta, trasformazione, genitore | 21 | 12 | 9 | 0 | 18 |
+| EditorToolset.AssetToolset | Asset: cercare, creare, copiare, spostare, eliminare, taggare, salvare | 24 | 13 | 11 | 0 | 16 |
+| EditorToolset.CurveAtlasToolset | Atlanti di curve: gradienti e canali | 13 | 5 | 8 | 0 | 0 |
+| EditorToolset.CurveTableToolset | Tabelle di curve: chiavi | 10 | 3 | 7 | 0 | 8 |
+| EditorToolset.DataTableToolset | Tabelle dati: righe | 11 | 5 | 6 | 0 | 10 |
+| EditorToolset.EditorAppToolset | L'editor stesso: notifiche, viewport, selezione, console | 40 | 20 | 19 | 1 | 33 |
+| EditorToolset.LevelToolset | Il livello: trace, visibilità, cartelle, selezione | 27 | 11 | 16 | 0 | 23 |
+| EditorToolset.MaterialInstanceToolset | Istanze di materiale: parametri | 14 | 6 | 8 | 0 | 14 |
+| EditorToolset.MaterialToolset | Materiali: grafo, espressioni, parametri | 25 | 11 | 14 | 0 | 25 |
+| EditorToolset.ObjectToolset | Leggere e impostare le proprietà di qualsiasi oggetto | 7 | 5 | 2 | 0 | 7 |
+| EditorToolset.PrimitiveToolset | Aggiungere forme semplici (cubo, sfera, cilindro, cono) | 4 | 0 | 4 | 0 | 4 |
+| EditorToolset.SkeletalMeshToolset | Mesh scheletriche: socket, materiali, LOD | 22 | 15 | 7 | 0 | 15 |
+| EditorToolset.SoundWaveToolset | Importazione di sound wave | 1 | 0 | 1 | 0 | 0 |
+| EditorToolset.StaticMeshToolset | Mesh statiche: LOD, Nanite, collisioni | 22 | 11 | 11 | 0 | 8 |
+| EditorToolset.TextureToolset | Texture: lettura, importazione, dimensioni | 4 | 2 | 2 | 0 | 3 |
+| EmporiumToolset.FabLibraryToolset | Ricerca nella libreria Fab | 5 | 4 | 1 | 0 | 2 |
+| Engine.LogSubsystem | Log dell'editor: voci, categorie, livello di dettaglio | 4 | 3 | 1 | 0 | 2 |
+| Engine.WorldPartitionBlueprintLibrary | World Partition: fissare e sbloccare gli attori | 2 | 0 | 2 | 0 | 0 |
+| EntityEditor.SceneGraphEditorSubsystem | Entità, componenti e prefab di Scene Graph | 34 | 18 | 16 | 0 | 21 |
+| EntitySequencerEditor.MovieSceneVerseEventSectionExtensions | Sezioni evento di Sequencer | 5 | 2 | 3 | 0 | 0 |
+| Forge.ForgeToolset | Pannelli dell'editor | 2 | 1 | 0 | 1 | 1 |
+| FortGameplayToolset.FortPlayerToolset | Stato del giocatore locale | 1 | 1 | 0 | 0 | 0 |
+| FortMcpBackendToolset.FortMcpBackendToolset | Selezione del backend MCP | 2 | 0 | 2 | 0 | 0 |
+| GameplayCamerasEditor.GameplayCamerasEditorSubsystem | Parametri della telecamera di gioco | 2 | 1 | 1 | 0 | 0 |
+| GameplayTagsToolset.GameplayTagsToolset | Gameplay tag: elencare e leggere | 4 | 4 | 0 | 0 | 4 |
+| InputToolset.InputToolset | Inviare input al gioco in esecuzione | 2 | 1 | 1 | 0 | 0 |
+| InsightsToolset.InsightsTargetToolset | Catture di Unreal Insights e istantanee di memoria | 3 | 2 | 0 | 1 | 1 |
+| InsightsToolset.MemorySnapshotToolset | Catture di Unreal Insights e istantanee di memoria | 2 | 1 | 0 | 1 | 0 |
+| InsightsToolset.TimingProfilerToolset | Catture di Unreal Insights e istantanee di memoria | 5 | 3 | 0 | 2 | 0 |
+| LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary | Level sequence: tracce, sezioni, chiavi, riproduzione | 36 | 21 | 15 | 0 | 19 |
+| LevelSequenceEditor.LevelSequenceEditorSubsystem | Level sequence: tracce, sezioni, chiavi, riproduzione | 130 | 50 | 80 | 0 | 1 |
+| MVVMToolset.MVVMToolset | View model e view binding per i widget | 35 | 14 | 18 | 3 | 14 |
+| MaterialCostTools.MaterialCostToolset | Grafico dei costi dei materiali e numero di istruzioni | 2 | 2 | 0 | 0 | 0 |
+| MeshPartitionEditor.MeshPartitionToolsetSubsystem | Partizioni e modificatori di mesh | 3 | 2 | 1 | 0 | 0 |
+| MetaHumanAnimatorScripting.MetaHumanAnimatorScriptingSubsystem | MetaHuman Animator, calibrazione e profondità | 25 | 8 | 17 | 0 | 0 |
+| MetaHumanCalibrationGenerator.MetaHumanCalibrationAutoFrameSelector | MetaHuman Animator, calibrazione e profondità | 1 | 1 | 0 | 0 | 0 |
+| MetaHumanCalibrationGenerator.MetaHumanCalibrationGenerator | MetaHuman Animator, calibrazione e profondità | 4 | 1 | 3 | 0 | 0 |
+| MetaHumanDepthGenerator.MetaHumanDepthGenerator | MetaHuman Animator, calibrazione e profondità | 1 | 0 | 1 | 0 | 0 |
+| MetaSoundToolset.MetaSoundAuthoringToolset | Sorgenti audio e patch MetaSound | 8 | 1 | 7 | 0 | 0 |
+| NiagaraToolsets.NiagaraToolset_Assets | Effetti Niagara: sistemi, emitter, moduli, renderer, variabili | 3 | 3 | 0 | 0 | 3 |
+| NiagaraToolsets.NiagaraToolset_Component | Effetti Niagara: sistemi, emitter, moduli, renderer, variabili | 4 | 2 | 2 | 0 | 4 |
+| NiagaraToolsets.NiagaraToolset_Info | Effetti Niagara: sistemi, emitter, moduli, renderer, variabili | 1 | 1 | 0 | 0 | 1 |
+| NiagaraToolsets.NiagaraToolset_System | Effetti Niagara: sistemi, emitter, moduli, renderer, variabili | 46 | 28 | 18 | 0 | 45 |
+| OptimusScripting.DeformerGraphScriptingSubsystem | Grafi deformer | 62 | 8 | 54 | 0 | 11 |
+| PCGEditor.PCGEditorSubsystem | Generazione procedurale di contenuti: grafi e distribuzione | 43 | 14 | 26 | 3 | 12 |
+| PCGToolset.PCGSpatialToolset | Generazione procedurale di contenuti: grafi e distribuzione | 1 | 0 | 0 | 1 | 0 |
+| PCGToolset.PCGToolset | Generazione procedurale di contenuti: grafi e distribuzione | 32 | 11 | 20 | 1 | 2 |
+| PerfToolset.MemoryToolset | Memoria del processo | 1 | 1 | 0 | 0 | 0 |
+| PhysicsToolsets.PhysicsAssetToolset | Asset: cercare, creare, copiare, spostare, eliminare, taggare, salvare | 17 | 5 | 12 | 0 | 17 |
+| RigMapperEditor.RigMapperAssetService | Rig Mapper: definizioni, canali, grafi | 10 | 1 | 7 | 2 | 1 |
+| RigMapperEditor.RigMapperAuthoringSubsystem | Rig Mapper: definizioni, canali, grafi | 34 | 7 | 25 | 2 | 1 |
+| RigMapperEditor.RigMapperDefinitionService | Rig Mapper: definizioni, canali, grafi | 8 | 8 | 0 | 0 | 1 |
+| RigMapperEditor.RigMapperGraphService | Rig Mapper: definizioni, canali, grafi | 27 | 4 | 23 | 0 | 0 |
+| SceneCaptureToolset.SceneCaptureToolset | Screenshot e registrazioni di viewport e scena | 14 | 11 | 0 | 3 | 2 |
+| SemanticSearchToolset.RenderToolset | Ricerca semantica e render del livello | 3 | 0 | 0 | 3 | 0 |
+| SemanticSearchToolset.SemanticSearchToolset | Ricerca semantica e render del livello | 4 | 0 | 0 | 4 | 0 |
+| SequenceValidator.SequenceValidatorSubsystem | Regole di validazione delle sequenze | 2 | 2 | 0 | 0 | 0 |
+| SequencerAnimTools.SequencerAnimToolsEditorLibrary | Strumenti di animazione di Sequencer: scie di movimento, pivot | 29 | 8 | 21 | 0 | 0 |
+| SequencerScripting.MovieSceneBindingExtensions | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 9 | 5 | 4 | 0 | 5 |
+| SequencerScripting.MovieSceneBindingTagExtensions | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 5 | 2 | 3 | 0 | 2 |
+| SequencerScripting.MovieSceneConditionExtensions | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 9 | 3 | 6 | 0 | 3 |
+| SequencerScripting.MovieSceneDoubleVectorTrackExtensions | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 2 | 1 | 1 | 0 | 0 |
+| SequencerScripting.MovieSceneEventTrackExtensions | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 2 | 0 | 2 | 0 | 0 |
+| SequencerScripting.MovieSceneFloatVectorTrackExtensions | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 2 | 1 | 1 | 0 | 0 |
+| SequencerScripting.MovieSceneFolderExtensions | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 15 | 6 | 9 | 0 | 6 |
+| SequencerScripting.MovieScenePropertyTrackExtensions | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 4 | 1 | 3 | 0 | 0 |
+| SequencerScripting.MovieSceneSectionEasingExtensions | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 4 | 2 | 2 | 0 | 2 |
+| SequencerScripting.MovieSceneSectionExtensions | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 63 | 31 | 32 | 0 | 23 |
+| SequencerScripting.MovieSceneSequenceExtensions | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 50 | 26 | 24 | 0 | 24 |
+| SequencerScripting.MovieSceneTimeWarpExtensions | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 6 | 4 | 2 | 0 | 0 |
+| SequencerScripting.MovieSceneTrackExtensions | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 16 | 9 | 7 | 0 | 5 |
+| SequencerScriptingEditor.SequencerToolsFunctionLibrary | Scripting di Sequencer: binding, tracce, sezioni, cartelle, condizioni | 7 | 2 | 5 | 0 | 1 |
+| SolarisEditor.VerseSourceEditorSubsystem | File sorgente Verse: leggere, scrivere, cercare, sostituire | 14 | 7 | 6 | 1 | 12 |
+| SpatialProfilerToolset.ProfilerToolset | Spatial Profiler: campionamento, metriche, punti critici | 15 | 6 | 1 | 8 | 0 |
+| TemplateSequenceEditor.TemplateSequenceEditorSubsystem | Sequenze modello | 1 | 1 | 0 | 0 | 0 |
+| ToolsetRegistry.AgentSkillToolset | Skill per agenti dentro l'editor | 4 | 2 | 2 | 0 | 0 |
+| UMGEditor.UMGDebuggerSubsystem | Log del ciclo di vita dei widget | 6 | 2 | 4 | 0 | 2 |
+| UMGEditor.WidgetBlueprintEditorSubsystem | Widget Blueprint: albero dei widget, testo, animazioni | 45 | 15 | 30 | 0 | 26 |
+| UnrealEd.EditorActorSubsystem | Descrittori degli attori dell'editor | 1 | 1 | 0 | 0 | 0 |
+| ValkyrieEditor.ValkyrieLocalizationToolset | Gestione del progetto: riferimenti, dimensioni, team, controllo di versione, localizzazione | 6 | 2 | 2 | 2 | 0 |
+| ValkyrieEditor.ValkyrieProject | Gestione del progetto: riferimenti, dimensioni, team, controllo di versione, localizzazione | 7 | 4 | 0 | 3 | 2 |
+| ValkyrieEditor.ValkyrieProjectManager | Gestione del progetto: riferimenti, dimensioni, team, controllo di versione, localizzazione | 14 | 10 | 0 | 4 | 9 |
+| ValkyrieEditor.ValkyrieProjectSize | Gestione del progetto: riferimenti, dimensioni, team, controllo di versione, localizzazione | 4 | 3 | 1 | 0 | 2 |
+| ValkyrieEditor.ValkyrieRevisionControl | Gestione del progetto: riferimenti, dimensioni, team, controllo di versione, localizzazione | 6 | 1 | 0 | 5 | 0 |
+| ValkyrieEditor.ValkyrieTeamToolset | Gestione del progetto: riferimenti, dimensioni, team, controllo di versione, localizzazione | 3 | 1 | 2 | 0 | 0 |
+| ValkyrieFortniteToolset.MemoryCalculationToolset | Strumenti di progetto Fortnite: calcolo della memoria, playset | 7 | 7 | 0 | 0 | 7 |
+| ValkyrieFortniteToolset.PlaysetEditorSubsystem | Strumenti di progetto Fortnite: calcolo della memoria, playset | 4 | 3 | 1 | 0 | 3 |
+| ValkyrieFortniteToolset.SessionToolset | Sessioni: avvio, arresto, invio delle modifiche, lettura dei log del client | 10 | 5 | 0 | 5 | 7 |
+| ValkyrieToolset.ValkyriePythonToolset | Abilitazione dello scripting Python per il progetto | 2 | 0 | 0 | 2 | 0 |
+| VerseFieldsToolset.VerseFieldsToolset | Campi Verse esposti a widget e dispositivi | 13 | 3 | 10 | 0 | 7 |
+| VerseTagsEditor.VerseTagsEditorSubsystem | Tag Verse sugli attori | 5 | 3 | 2 | 0 | 3 |
+| WidgetExecutor.WidgetExecutorSubsystem | Pilotare i widget con input simulato (tocco, digitazione) | 24 | 3 | 5 | 16 | 0 |
+| WidgetFinder.WidgetFinderSubsystem | Trovare widget tramite query | 8 | 4 | 4 | 0 | 2 |
+| WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset | Controlli statici di un albero di widget | 5 | 5 | 0 | 0 | 1 |
+| editor_toolset.toolsets.blueprint_diff.BlueprintDiffTools | Differenze tra blueprint | 3 | 0 | 3 | 0 | 0 |
+| editor_toolset.toolsets.python_scripting.PythonScriptingTools | Simboli ed esecuzione Python | 4 | 3 | 0 | 1 | 0 |
+| geometry_toolset.geometry_ops.GeometryTools | Primitive geometriche | 6 | 0 | 6 | 0 | 0 |
 
 Totale: 109 toolset, 1676 strumenti. Vedi [The MCP engine](ch:mcp-engine) per come viene creata la mappa e [Tool reference](ch:mcp-tool-reference) per i nomi degli strumenti di UEFN 43.00.
 ## Baseline di questa release
@@ -131,9 +131,9 @@ Totale: 109 toolset, 1676 strumenti. Vedi [The MCP engine](ch:mcp-engine) per co
 | Elemento | Valore | Fonte |
 |---|---|---|
 | Versione del kit | 1.124.105 | KIT-VERSION |
-| Versione UEFN della mappa | 6.0.0-61568780 | saved map, 2026-12-20 (live editor) |
-| Toolsets | 109 | saved map |
-| Tools | 1676 | saved map |
-| File di test nel kit | 381 | tests/test_*.py, counted by this script |
-| Risultato completo della suite di test | not measured | the suite is run only by publish.cmd, not by this chapter |
-| Ricette verificate su questa versione UEFN | 0 recorded | recipe ledger |
+| Versione UEFN della mappa | 6.0.0-61568780 | mappa salvata, 2026-12-20 (editor in uso) |
+| Toolsets | 109 | mappa salvata |
+| Tools | 1676 | mappa salvata |
+| File di test nel kit | 381 | tests/test_*.py, contati da questo script |
+| Risultato completo della suite di test | non misurato | la suite viene eseguita solo da publish.cmd, non da questo capitolo |
+| Ricette verificate su questa versione UEFN | 0 registrate | registro delle ricette |

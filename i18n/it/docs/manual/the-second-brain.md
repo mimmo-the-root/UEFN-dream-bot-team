@@ -79,5 +79,5 @@ I controlli dimostrano che una pagina copia la sua fonte, non che la fonte sia g
 | `/kit-doctor`: "second brain: off (placeholder)" | La regola 11 ha ancora `<SECOND_BRAIN_PATH>`. Imposta il percorso (passaggio 4) |
 | "not a valid vault" | La cartella deve avere `CLAUDE.md` e `wiki/` nella radice |
 | "the kit's own knowledge is not in the vault yet" | Copia `wiki/kit/` (passaggio 3) |
-| Nothing is printed at the start of a session | Il progetto non ha ancora l'hook `brain_brief.py`: esegui `/kit-update` e riavvia la sessione |
-| A page keeps failing `quotes` | La citazione non è nel file grezzo parola per parola: copiala esattamente, oppure rimuovi la riga della citazione |
+| Non viene stampato nulla all'avvio di una sessione | Il progetto non ha ancora l'hook `brain_brief.py`: esegui `/kit-update` e riavvia la sessione |
+| Una pagina continua a fallire `quotes` | La citazione non è nel file grezzo parola per parola: copiala esattamente, oppure rimuovi la riga della citazione |

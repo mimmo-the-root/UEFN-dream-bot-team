@@ -56,9 +56,9 @@
 
 | ID | Feature | Status | Acceptance criteria | Priority |
 |---|---|---|---|---|
-| T-014 | Double-jump | Done | Player can jump a second time mid-air, once per fall | MVP |
-| T-015 | Storm shrink phase 2 | In progress | Storm radius is 50% at the 3-minute mark | MVP |
-| T-016 | Leaderboard UI | To do | Top 5 players shown at round end | Later |
+| T-014 | 二段跳 | Done | 玩家在空中可以再跳一次，每次下落限一次 | MVP |
+| T-015 | 风暴收缩第二阶段 | In progress | 第 3 分钟时风暴半径为 50% | MVP |
+| T-016 | 排行榜界面 | To do | 回合结束时显示前 5 名玩家 | Later |
 
 只有 **planner-docs** 添加行、编辑行或标记为 **Done**，并且仅在 coder 得到两个 PASS 结论之后。coder 可以在 To do、In progress 和 Blocked 之间移动一行，别的不做。
 

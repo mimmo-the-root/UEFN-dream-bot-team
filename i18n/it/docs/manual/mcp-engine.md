@@ -97,7 +97,7 @@ Altre tre suite ripetono le operazioni per scoprire ciò che una singola chiamat
 
 `Claude/hooks/mcp_queue.py` le esegue una dopo l'altra. Avvialo in un secondo terminale e rimarrà in attesa, senza consumare token, finché l'esplorazione non sarà terminata, quindi eseguirà le quattro suite e scriverà `QUEUE-REPORT.md`.
 
-## How sure is a recipe?
+## Quanto è sicura una ricetta?
 
 Ogni ricetta in `recipes.json` ha uno dei tre stati nel file (la console aggiunge la build di UEFN sopra, sotto). **Not verified** significa che nessuno l'ha chiamata. **Tool answered** (`tool-ok`) significa che il tool ha risposto una volta, ma quella precisa chiamata non è stata ripetuta durante il lavoro. **Proven** significa che quel preciso tipo di chiamata (stesso tool, stessi nomi di argomento, stessi interruttori on/off; il testo e i numeri non contano) ha funzionato mentre qualcuno stava lavorando realmente. Solo le chiamate effettuate durante il lavoro reale contano (l'hook le contrassegna come `work`). Le chiamate effettuate esplorando nel laboratorio o dalle long batteries non contano mai come prova.
 
@@ -113,7 +113,7 @@ Per condividere ciò che hai provato, apri la scheda Knowledge (Contribute to th
 
 Puoi anche saltare completamente le long batteries: se abbastanza persone condividono ciò che hanno provato, le ricette diventano provate (sull'UEFN su cui è stata fatta la prova) release dopo release. Le batterie lo rendono solo più veloce. A ogni release solo un'esecuzione di validazione fatta tramite il wrapper protetto (`mcp_lab.py`) sulla build di UEFN che il kit mappa in quel momento può rendere una ricetta provata per tutti; una chiamata fatta durante il lavoro ordinario non lo fa mai, quindi *proven on this UEFN* rimane 0 finché non esegui i test con il GO del planner.
 
-## When UEFN closes or crashes
+## Quando UEFN si chiude o va in crash
 
 `Claude/hooks/uefn_session.py` dice cosa sta facendo UEFN e, solo dopo un crash, può avviarlo di nuovo. Segue un'idea di bridge per editor open-source; il credito della licenza è nelle avvertenze di terze parti del kit.
 
@@ -183,6 +183,6 @@ Alcune build di UEFN mostrano solo quattro strumenti (`call_tool`, `describe_too
 
 Lettura, scrittura ed esecuzione provengono dall'`accessMode` del server; il nome dello strumento viene utilizzato solo quando il server non ne fornisce alcuno. Se il nome e il server non concordano, lo strumento viene conteggiato come scrittura e il kit non lo chiama mai. `python Claude/hooks/mcp_map.py --contrasts` elenca quegli strumenti (toolset, strumento, cosa dice il nome, cosa dice il server) in `Claude/logs/mcp-access-contrasts.md`. La scheda degli strumenti dell'Editor mostra lettura, scrittura ed esecuzione separatamente.
 
-## Recipes and the gateway (MCP-1B)
+## Ricette e gateway (MCP-1B)
 
 `python Claude/hooks/recipes_map.py --report` controlla ogni recipe rispetto alla mappa salvata senza eseguire nulla: il suo strumento è presente (nome del toolset più nome dello strumento), quale `accessMode` dichiara il server per esso, e i nomi degli argomenti inviati dalla recipe sono ancora quelli dello strumento (gli schemi provengono da `describe_tools`, solo per gli strumenti utilizzati dalle recipe). Una recipe il cui strumento ha cambiato solo il nome del toolset viene *rinominata*; una i cui argomenti sono cambiati, il cui strumento non esiste più o la cui corrispondenza non è univoca viene elencata in `Claude/logs/recipes-to-replay.md` e conteggiata come da rieseguire nella pagina degli strumenti dell'Editor. `--apply` prima copia le recipe e il registro delle chiamate verificate in `Claude/logs/recipes-backup-<time>/`, quindi assegna alle recipe rinominate il loro nuovo nome. Non modifica mai il registro e non contrassegna mai una recipe come verificata: solo una chiamata riuscita durante il lavoro reale lo fa. Se uno schema non può essere letto, non viene scritto nulla.
