@@ -11,6 +11,9 @@ Safety: HTTPS to api.github.com only, zip paths checked (no ../), size cap 60 MB
 Env: UEFN_KIT_REPO (default mimmo-the-root/UEFN-dream-bot-team), UEFN_HOME (profile dir), UEFN_KIT_TEMPLATE.
 """
 import io, json, os, re, shutil, sys, time, urllib.request, zipfile
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -197,7 +200,7 @@ def main():
     else:
         tag = latest_tag()
         if "--check" in argv:
-            print("installed %s, latest release %s" % (cur or "none", tag))
+            print(_msg("kit_fetch.installed_latest_release") % (cur or "none", tag))
             return 0
         zbytes = release_zip(tag)
     import tempfile
@@ -205,17 +208,17 @@ def main():
     try:
         new = extract(zbytes, tmp)
         if "--check" in argv:
-            print("installed %s, zip has %s" % (cur or "none", new))
+            print(_msg("kit_fetch.installed_zip_has") % (cur or "none", new))
             return 0
         if cur and not kit_sync._newer(new, cur) and "--force" not in argv:
-            print("Kit in your profile (%s) is already up to date with %s." % (cur, tag))
+            print(_msg("kit_fetch.kit_in_your_profile_is") % (cur, tag))
         else:
             n, backup = apply(tmp, home)
-            print("Kit %s -> %s from %s: %d profile file(s) updated%s." % (cur or "none", new, tag, n, ("; old copies in " + backup) if n else ""))
+            print(_msg("kit_fetch.kit_from_profile_file_s") % (cur or "none", new, tag, n, ("; old copies in " + backup) if n else ""))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     r = kit_sync.run(project)
-    print("Project sync: %d updated, %d added." % (len(r.get("updated", [])), len(r.get("added", []))))
+    print(_msg("kit_fetch.project_sync_updated_added") % (len(r.get("updated", [])), len(r.get("added", []))))
     return 0
 
 
@@ -223,5 +226,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception as e:  # noqa: BLE001
-        print("kit-fetch failed: %s" % e)
+        print(_msg("kit_fetch.kit_fetch_failed") % e)
         sys.exit(1)

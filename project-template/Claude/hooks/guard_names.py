@@ -10,6 +10,9 @@ Usage: python guard_names.py [--map latest.json] [--recipes recipes.json]   (exi
 Without a saved map the check cannot run: prints NOT ASSESSED, exit 0 (never a pass, never a failure).
 """
 import json, os, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -88,7 +91,7 @@ def main(argv=None):
         return 0
     bad, counts, allowed = r
     for label in counts:
-        print("%s: %d names, %d stale, %d allowed" % (label, counts[label], len(bad[label]), allowed[label]))
+        print(_msg("guard_names.names_stale_allowed") % (label, counts[label], len(bad[label]), allowed[label]))
         for k in bad[label]:
             print("  STALE %s" % k)
     return 1 if any(bad.values()) else 0

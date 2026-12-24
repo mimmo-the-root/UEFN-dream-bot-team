@@ -11,6 +11,9 @@ Runs only in the kit repo or the Lab project. Fast tier, under 2 minutes:
   3. privacy_scan of the kit, counting only files git could publish
 The full suite stays in publish.ps1. Switch off with UEFN_KIT_GUARDS=0."""
 import hashlib, json, os, re, subprocess, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 MAX_FAILS = 3
 BUDGET = 110  # seconds for all checks together; the hook timeout in settings.json is 150
@@ -19,7 +22,7 @@ EDIT_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 
 
 def say(text):
-    print("on-stop: " + text, flush=True)
+    print(_msg("on-stop.on_stop") + text, flush=True)
 
 
 def project_kind(root):
@@ -203,7 +206,7 @@ def main():
         return 0
     with open(counter, "w", encoding="utf-8") as f:  # if this cannot be written, main raises: exit 1, never a locked session
         json.dump({"fails": fails + 1}, f)
-    sys.stderr.write("The work is not done: fast checks failed (try %d of %d). Fix this, then stop again.\n%s\n"
+    sys.stderr.write(_msg("on-stop.the_work_is_not_done")
                      % (fails + 1, MAX_FAILS, "\n".join(failures)))
     say("%d check(s) failed, try %d of %d" % (len(failures), fails + 1, MAX_FAILS))
     return 2

@@ -17,6 +17,9 @@ Opt out: create the file Claude/docs/.no-history-trim.
   python Claude/hooks/history_trim.py [project dir] --apply
 """
 import hashlib, os, re, shutil, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 KEEP_STATUS = 5
@@ -233,4 +236,4 @@ if __name__ == "__main__":
     for l in r:
         print(l)
     if not r:
-        print("nothing to trim")
+        print(_msg("history_trim.nothing_to_trim"))

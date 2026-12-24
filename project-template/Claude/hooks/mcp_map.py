@@ -24,6 +24,9 @@ Never a guess: no answer or an odd reply means the saved map stays as it was.
 import argparse, json, os, re, socket, subprocess, sys, time
 import urllib.error, urllib.parse, urllib.request
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -287,7 +290,7 @@ def _debug(text):
     try:
         import kit_config
         if kit_config.level("exchange_log") == "full":
-            sys.stderr.write("[mcp_map] %s\n" % text)
+            sys.stderr.write(_msg("mcp_map.mcp_map") % text)
     except Exception:  # noqa
         pass
 
@@ -1010,17 +1013,17 @@ def find(words, dirpath=None, limit=25):
     except (OSError, ValueError, KeyError):
         lab = lab_known()
         if not lab:
-            print("No MCP map yet. With UEFN open run: mcp_map.py --now")
+            print(_msg("mcp_map.no_mcp_map_yet_with"))
             return 2
         # no live map on this computer yet: search the names the kit already knows (388 tools, name + area + lab status)
         ws = [w.lower() for w in words]
         hits = sorted(((-sum(1 for w in ws if w in (k + " " + str(e.get("a", ""))).lower()), k) for k, e in lab.items()))
         hits = [h for h in hits if h[0]]
-        print("(no live map yet: names known to the kit; run mcp_map.py --now with UEFN open for descriptions)")
+        print(_msg("mcp_map.no_live_map_yet_names"))
         for _, k in hits[:limit]:
             print("%s | %s%s" % (k, lab[k].get("a", "?"), lab_text(lab[k])))
         if not hits:
-            print("No known tool matches %s." % " ".join(words))
+            print(_msg("mcp_map.no_known_tool_matches") % " ".join(words))
         return 0
     try:
         tested = json.load(open(os.path.join(d, "tests.json"), encoding="utf-8")).get("results", {})
@@ -1041,7 +1044,7 @@ def find(words, dirpath=None, limit=25):
         t = tested.get(k)
         print("%s | %s | %s%s%s | %s" % (k, e.get("a", "?"), "tested ok" if t == "ok" else ("test failed" if t else "not tested"), " | kit uses it" if td.is_known(k, known) else "", lab_text(lab.get(k)), e.get("d", "")))
     if not scored:
-        print("No tool matches %s in the map (%d tools)." % (" ".join(words), len(tools)))
+        print(_msg("mcp_map.no_tool_matches_in_the") % (" ".join(words), len(tools)))
     return 0
 
 
@@ -1097,7 +1100,7 @@ def main():
         except (Unreachable, Odd, ToolError) as e:
             c.raw.append({"error": str(e)})
         json.dump(c.raw, open(a.probe, "w", encoding="utf-8"), indent=1)
-        print("raw replies written to %s" % a.probe)
+        print(_msg("mcp_map.raw_replies_written_to") % a.probe)
         return 0
     if a.auto:
         m = session_check(a.project, a.dir, a.url)

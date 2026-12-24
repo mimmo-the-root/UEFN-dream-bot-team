@@ -19,6 +19,9 @@ next pieces, which are told what was skipped. The run never stops on a failure: 
 
 Pieces live in Claude/docs/pieces/<task>.json; every try is recorded in the piece (model, result). Standard library only."""
 import json, os, re, subprocess, sys, time, urllib.request
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DIR = os.path.join(ROOT, "Claude", "docs", "pieces")
@@ -239,7 +242,7 @@ def main(a):
         print(__doc__); return 0
     cmd = a[0]
     if cmd == "split":
-        ps = split(a[1], a[2:]); print("%s split in %d pieces. Run: python Claude/hooks/pieces.py run %s" % (a[1], len(ps), a[1])); return 0
+        ps = split(a[1], a[2:]); print(_msg("pieces.split_in_pieces_run_python") % (a[1], len(ps), a[1])); return 0
     if cmd == "status":
         if len(a) > 1:
             print(status_text(load(a[1])))

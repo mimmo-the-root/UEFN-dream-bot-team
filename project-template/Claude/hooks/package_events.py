@@ -9,6 +9,9 @@ import json
 import os
 import sys
 import time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 EVENTS = ("assigned", "gate", "integration", "release")
 
@@ -50,6 +53,6 @@ def emit(claude_dir, event, pkg, worker="", sha="", once=True):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if len(a) < 3:
-        print("usage: package_events.py <claude_dir> <event> <pkg> [worker] [sha]")
+        print(_msg("package_events.usage_package_events_py_claude"))
         sys.exit(2)
     print("written" if emit(a[0], a[1], a[2], a[3] if len(a) > 3 else "", a[4] if len(a) > 4 else "", once=a[1] == "assigned") else "skipped")

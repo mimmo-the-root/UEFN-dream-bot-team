@@ -8,6 +8,9 @@ Reads Claude/docs/GAME-SPEC.md, CONSTITUTION.md, PLAN.md and the Tasks table of 
 Task rows keep the ROADMAP columns (ID | Feature | Status | Acceptance criteria | Priority | Release); the story, the order and
 the risk live in the Feature cell: [S1] the story, [P] can run in parallel, (after T-001, T-002) dependencies, [R1] reduces risk 1."""
 import datetime, json, os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -236,7 +239,7 @@ def post_edit_check():
     if os.path.basename(path).lower() != "roadmap.md":
         return 0
     if not tasks(read(path)):
-        print("plan_check: ROADMAP.md has no T-NNN task row; open one before code")
+        print(_msg("plan_check.plan_check_roadmap_md_has"))
         return 2
     return 0
 

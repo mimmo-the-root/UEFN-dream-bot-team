@@ -31,6 +31,9 @@ import shutil
 import subprocess
 import sys
 import time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANAGED = ("Claude/hooks/", "Claude/reference/", "Claude/SETUP-INSTRUCTIONS.md", "Claude/start-pipeline.cmd", "Claude/start-pipeline.ps1", "Claude/KIT-VERSION", "Claude/community/", "Claude/community-revoked.json", "Claude/relay/RELAY-README.md", ".claude/commands/kit-update.md", ".claude/commands/kit-doctor.md", ".claude/commands/riavvia-server.md", ".claude/commands/restore-point.md", ".claude/commands/verse-map.md", ".claude/commands/learn-map.md", ".claude/commands/learn-slice.md", ".claude/commands/verse-check.md", ".claude/commands/verse-test.md", ".claude/commands/text-scan.md", ".claude/commands/handoff.md", ".claude/commands/ui-kit-check.md", ".claude/commands/mcp-snapshot.md", ".claude/commands/devlog.md", ".claude/commands/jam-check.md", ".claude/commands/concept-card.md", ".claude/commands/editor-changes.md", ".claude/commands/pieces.md", ".claude/commands/release-run.md")
@@ -234,7 +237,7 @@ REMINDER_OLD_PREFIX = "echo Reminder:"
 
 def _dbg(msg):
     if os.environ.get("DREAM_DEBUG") == "1":
-        print("[kit-sync] " + str(msg))
+        print(_msg("kit_sync.kit_sync") + str(msg))
 
 
 def _is_kit_dir(p):
@@ -951,7 +954,7 @@ def main(argv=None):
     # or the explicit marker written by the kit installer. A foreign folder that merely has Claude/hooks
     # and CLAUDE.md is left byte for byte alone.
     if not eligible_for_sync(project):
-        print("kit-sync: refusing to sync a folder that is not a UEFN project and has no kit marker: %s" % project, file=sys.stderr)
+        print(_msg("kit_sync.kit_sync_refusing_to_sync") % project, file=sys.stderr)
         return 1
     if require_stable:
         repo = repo or os.environ.get("UEFN_KIT_REPO") or ""
@@ -960,9 +963,9 @@ def main(argv=None):
             repo = candidate if os.path.isdir(candidate) else ""
         tag, error = stable_tag(repo)
         if error:
-            print("kit-sync: refusing to copy from an untagged or dirty kit tree: %s" % error, file=sys.stderr)
+            print(_msg("kit_sync.kit_sync_refusing_to_copy") % error, file=sys.stderr)
             return 2
-        print("kit-sync: copying from stable tag %s" % tag)
+        print(_msg("kit_sync.kit_sync_copying_from_stable") % tag)
         src = os.path.join(repo, "project-template")
         if os.path.isdir(src):
             os.environ["UEFN_KIT_TEMPLATE"] = src

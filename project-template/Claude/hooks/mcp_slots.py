@@ -29,6 +29,9 @@ import json
 import os
 import threading
 import time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 SLOTS_FILE = os.path.join(os.path.dirname(__file__), "..", "logs", "mcp-slots.lock")
 LOG_FILE = os.path.join(os.path.dirname(__file__), "..", "logs", "mcp-slots.jsonl")
@@ -150,18 +153,18 @@ if __name__ == "__main__":
     def worker(thread_id):
         try:
             waited_ms = acquire_slot(f"test_tool_{thread_id}", timeout=10)
-            print(f"Thread {thread_id}: acquired after {waited_ms}ms")
+            print(_msg("mcp_slots.thread_acquired_after_ms").format(thread_id, waited_ms))
             time.sleep(2)  # Hold slot
             release_slot(ok=True, took_ms=2000, tool=f"test_tool_{thread_id}")
-            print(f"Thread {thread_id}: released")
+            print(_msg("mcp_slots.thread_released").format(thread_id))
         except TimeoutError as e:
             print(f"Thread {thread_id}: {e}")
 
-    print(f"Testing with {DEFAULT_SLOTS} slot(s)...")
+    print(_msg("mcp_slots.testing_with_slot_s").format(DEFAULT_SLOTS))
     threads = [threading.Thread(target=worker, args=(i,)) for i in range(6)]
     for t in threads:
         t.start()
     for t in threads:
         t.join()
-    print("Test done.")
-    print(f"Slots in use: {get_slots_in_use()}")
+    print(_msg("mcp_slots.test_done"))
+    print(_msg("mcp_slots.slots_in_use").format(get_slots_in_use()))

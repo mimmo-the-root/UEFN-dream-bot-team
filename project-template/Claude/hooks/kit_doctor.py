@@ -6,6 +6,9 @@ Prints one line per check: OK / FIXED / PROBLEM / NOT ASSESSED (a check that cou
 Env UEFN_KIT_TEMPLATE and UEFN_HOME (profile dir, default ~/.claude) exist for tests.
 """
 import json, os, re, subprocess, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -469,7 +472,7 @@ def main():
     n = sum(1 for s, _ in res if s == "PROBLEM")
     f = sum(1 for s, _ in res if s == "FIXED")
     na = sum(1 for s, _ in res if s == "NOT ASSESSED")
-    print("kit-doctor: %d problem(s), %d fixed%s." % (n, f, (", %d not assessed" % na) if na else ""))
+    print(_msg("kit_doctor.kit_doctor_problem_s_fixed") % (n, f, (", %d not assessed" % na) if na else ""))
     return 0
 
 

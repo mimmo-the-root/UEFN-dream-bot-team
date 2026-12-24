@@ -14,6 +14,9 @@ Done button on the console's "Your turn" step. An agent never ticks a box.
   python owner_steps.py wait setup [--timeout 540] [project]   (exit 0 all ticked, 2 timeout)
 """
 import os, re, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 SECTIONS = {"setup": "Setup", "gameplay": "Gameplay"}
 HEAD = ("# Owner steps\n\n<!-- Written by the agents with owner_steps.py, ticked ONLY by the owner on the console (Your turn).\n"
@@ -121,7 +124,7 @@ def main(argv):
         del rest[i:i + 2]
     if cmd == "add":
         if len(rest) < 2:
-            print("usage: add setup|gameplay <title> [how] [project]")
+            print(_msg("owner_steps.usage_add_setup_gameplay_title"))
             return 1
         base = rest[3] if len(rest) > 3 else os.getcwd()
         print("Written: " + add(base, rest[0], rest[1], rest[2] if len(rest) > 2 else ""))
@@ -130,26 +133,26 @@ def main(argv):
         base = rest[0] if rest else os.getcwd()
         its = loop_items(base)
         if not its:
-            print("No Loop (MVP) in GAME-SPEC.md: write the spec first.")
+            print(_msg("owner_steps.no_loop_mvp_in_game"))
             return 1
         for title, how in its:
             add(base, "gameplay", title, how or "Play it in the editor (Play) and watch it happen; press Done only if it works")
-        print("Gameplay checks written: %d (one per player action)" % len(its))
+        print(_msg("owner_steps.gameplay_checks_written_one_per") % len(its))
         return 0
     if cmd == "status":
         base = rest[0] if rest else os.getcwd()
         its = items(read(path_for(base)))
         for sec in SECTIONS:
             o = [i for i in its if i["section"] == sec]
-            print("%s: %d of %d done" % (SECTIONS[sec], len([i for i in o if i["done"]]), len(o)))
+            print(_msg("owner_steps.of_done") % (SECTIONS[sec], len([i for i in o if i["done"]]), len(o)))
         return 0
     if cmd == "wait":
         sec = (rest[0] if rest else "setup").lower()
         base = rest[1] if len(rest) > 1 else os.getcwd()
         if wait(base, sec, tout):
-            print("All %s steps are ticked by the owner: go on." % sec)
+            print(_msg("owner_steps.all_steps_are_ticked_by") % sec)
             return 0
-        print("Still waiting for the owner (%d open). Run wait again; do not tick anything yourself." % open_count(base, sec))
+        print(_msg("owner_steps.still_waiting_for_the_owner") % open_count(base, sec))
         return 2
     print(__doc__)
     return 1

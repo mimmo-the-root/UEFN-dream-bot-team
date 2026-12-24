@@ -3,6 +3,9 @@ import os
 import runpy
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = Path(__file__).resolve()
 TOOL_NAME = Path("tools") / "mcp_recipe.py"
@@ -21,7 +24,7 @@ def tool_path():
 def main():
     tool = tool_path()
     if not tool.is_file():
-        sys.stderr.write("recipe search is available in the kit checkout: %s\n" % TOOL_NAME.as_posix())
+        sys.stderr.write(_msg("mcp_recipe.recipe_search_is_available_in") % TOOL_NAME.as_posix())
         return 2
     sys.argv[0] = str(tool)
     runpy.run_path(str(tool), run_name="__main__")

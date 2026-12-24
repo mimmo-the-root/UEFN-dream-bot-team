@@ -8,6 +8,9 @@
 The "UEFN" line comes from reference/mechanics-uefn.json: what the kit has verified in the editor (a recipe, a device, a Verse way) or "not checked yet".
 The catalog is advice for planning, not design truth: cost scores are not production estimates."""
 import json, os, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REF = [os.path.join(HERE, "..", "reference"), os.path.join(HERE, "..", "..", "Claude", "reference")]
@@ -119,7 +122,7 @@ def main(argv):
     if "--cat" in rest:
         c_ = rest[rest.index("--cat") + 1]; rest = [x for x in rest if x not in ("--cat", c_)]
     if not cat():
-        print("No catalog: reference/mechanics-catalog.json is missing (run /kit-update).")
+        print(_msg("mechanic_catalog.no_catalog_reference_mechanics_catalog"))
         return 1
     if cmd == "find":
         for i in find(rest, g, c_):

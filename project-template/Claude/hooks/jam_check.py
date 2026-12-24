@@ -8,6 +8,9 @@ Automatic: every Verse file header (Summary + real date/version, no change histo
 concept card. Exit 1 when something blocks. Then it prints what only YOU can confirm.
 """
 import os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -63,8 +66,8 @@ if __name__ == "__main__":
     for x in w:
         print("warning: " + x)
     if not b and not w:
-        print("automatic checks: all clear")
-    print("\nOnly you can confirm:")
+        print(_msg("jam_check.automatic_checks_all_clear"))
+    print(_msg("jam_check.only_you_can_confirm"))
     for m in MANUAL:
         print("  [ ] " + m)
     sys.exit(1 if b else 0)

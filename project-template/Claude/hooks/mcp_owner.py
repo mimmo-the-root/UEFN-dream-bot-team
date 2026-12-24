@@ -19,6 +19,9 @@ Owners: the chief (the main session: scripts, the registry, anything new and unk
 The guard (mcp_heavy_guard.py) uses this when a hook payload names a sub-agent: a tool that belongs to another agent is refused, with the
 name of the owner. The main session is never limited. Switch off with UEFN_KIT_OWNERS=0. Nothing here calls the editor."""
 import json, os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 AGENTS = ("scene-scout", "env-builder", "asset-builder", "device-builder", "entity-builder", "verse-dev", "ui-builder", "fx-audio", "perf-profiler", "cinematics")
@@ -97,7 +100,7 @@ def main(argv):
     if argv and argv[0] == "--list":
         sm = split_map(argv[1] if len(argv) > 1 else None)
         if not sm:
-            print("no saved tool map on this computer")
+            print(_msg("mcp_owner.no_saved_tool_map_on"))
             return 0
         for who in sorted(sm, key=lambda x: -len(sm[x])):
             print("%-14s %4d" % (who, len(sm[who])))
