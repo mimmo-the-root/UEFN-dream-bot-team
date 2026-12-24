@@ -129,6 +129,10 @@
     if(openTab&&openTab.tab!==tab){openTab.tab.style.display="none";openTab.link.classList.remove("on");}
     Array.prototype.forEach.call(d.querySelectorAll("[data-kt-chain],[data-kt-keep]"),function(e){e.removeAttribute("data-kt-chain");e.removeAttribute("data-kt-keep");});
     tab.style.display=on?"block":"none";link.classList.toggle("on",on);openTab=on?{link:link,tab:tab}:null;
+    /* T-881: only one top tab is lit: the page tab goes dark while a panel is open and comes back when it closes. */
+    Array.prototype.forEach.call(head.querySelectorAll(on?"a.on":"a[data-kt-was-on]"),function(a){
+      if(a===link)return;
+      if(on){a.setAttribute("data-kt-was-on","");a.classList.remove("on");}else{a.removeAttribute("data-kt-was-on");a.classList.add("on");}});
     if(!on)return;
     head.setAttribute("data-kt-keep","");tab.setAttribute("data-kt-keep","");
     for(var e=head.parentNode;e&&e!==d.documentElement;e=e.parentNode)e.setAttribute("data-kt-chain","");

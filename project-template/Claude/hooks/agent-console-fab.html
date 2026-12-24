@@ -213,7 +213,7 @@ function recVal(){var t=$("vtext").value;if(!t.trim()){$("err").textContent="Pas
 $("bScan").onclick=function(){$("bScan").disabled=true;post({action:"scan"}).then(load).then(function(){$("bScan").disabled=false})};
 $("bZip").onclick=function(){post({action:"zip"}).then(function(j){if(j.ok){$("err").style.color="var(--green)";$("err").textContent="Zip made: "+j.zip}return load()})};
 $("bRe").onclick=function(){post({action:"reread"}).then(load)};
-$("kitVersion").textContent="v1.124.159";  /* shown at once; the server version replaces it */
+$("kitVersion").textContent="v1.124.160";  /* shown at once; the server version replaces it */
 fetch("/whoami").then(function(r){return r.json()}).then(function(w){$("kitVersion").textContent=w.kit_version?"v"+w.kit_version:""}).catch(function(){});
 load();setInterval(load,20000);
 </script>
@@ -826,6 +826,10 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
     if(openTab&&openTab.tab!==tab){openTab.tab.style.display="none";openTab.link.classList.remove("on");}
     Array.prototype.forEach.call(d.querySelectorAll("[data-kt-chain],[data-kt-keep]"),function(e){e.removeAttribute("data-kt-chain");e.removeAttribute("data-kt-keep");});
     tab.style.display=on?"block":"none";link.classList.toggle("on",on);openTab=on?{link:link,tab:tab}:null;
+    /* T-881: only one top tab is lit: the page tab goes dark while a panel is open and comes back when it closes. */
+    Array.prototype.forEach.call(head.querySelectorAll(on?"a.on":"a[data-kt-was-on]"),function(a){
+      if(a===link)return;
+      if(on){a.setAttribute("data-kt-was-on","");a.classList.remove("on");}else{a.removeAttribute("data-kt-was-on");a.classList.add("on");}});
     if(!on)return;
     head.setAttribute("data-kt-keep","");tab.setAttribute("data-kt-keep","");
     for(var e=head.parentNode;e&&e!==d.documentElement;e=e.parentNode)e.setAttribute("data-kt-chain","");

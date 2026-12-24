@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.160 — Only one tab highlighted
+
+- [fix] **Only one top tab is highlighted.** With Settings or Problems open, the tab of the page under it no longer stays lit too; closing the panel lights the page tab again. (T-881)
+
 ## v1.124.159 — A simpler Settings page
 
 - [fix] **No more grey dots over the Settings buttons.** On the Models and What's new pages a style of the page was drawn over the '?' help, the buttons and the choices. The help now looks like a '?'. (T-880)

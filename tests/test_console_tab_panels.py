@@ -1,5 +1,6 @@
 """T-879 / B-021: on every console page Settings and Problems REPLACE the page under the header: nothing else stays visible,
 also content added or re-shown after the click, the two panels close each other, and closing brings the page back as it was.
+T-881: only one top tab is highlighted: the open panel's tab, and the page tab again after closing.
 Runs the real pages in a headless Edge or Chrome (file://, no network, temp profile); skipped when no browser is installed."""
 import glob, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 
@@ -19,7 +20,9 @@ PROBE = r"""<script>
     }).slice(0,4).map(function(e){return e.tagName+"#"+e.id+"."+String(e.className).slice(0,30);});
   }
   function late(id,where){var d=document.createElement("div");d.id=id;d.textContent="late content";where.appendChild(d);return d;}
-  function state(){return {cfg:shown(q("#cfgPanel")),prb:shown(q("#prbPanel")),cfgOn:q("[data-config-tab]").classList.contains("on"),
+  function lit(){return Array.prototype.map.call(q("[data-config-tab]").closest(HEAD).querySelectorAll("a.on"),function(a){
+    return a.hasAttribute("data-config-tab")?"cfg":a.hasAttribute("data-problems-tab")?"prb":"page";});}
+  function state(){return {lit:lit(),cfg:shown(q("#cfgPanel")),prb:shown(q("#prbPanel")),cfgOn:q("[data-config-tab]").classList.contains("on"),
     prbOn:q("[data-problems-tab]").classList.contains("on")};}
   function click(s){q(s).click();}
   function done(){var p=document.createElement("pre");p.id="kitProbe";p.textContent=JSON.stringify(out);document.body.appendChild(p);}
@@ -28,7 +31,7 @@ PROBE = r"""<script>
       if(!q("[data-config-tab]")||!q("[data-problems-tab]")){if(n<100)return setTimeout(function(){run(n+1);},100);throw new Error("tabs not built");}
       var head=q("[data-config-tab]").closest(HEAD);if(!head)throw new Error("no header around the tabs");
       var hidden=late("probeHidden",head.parentNode);hidden.style.display="none";
-      out.before=leaks(null).length;
+      out.before=leaks(null).length;out.litBefore=lit();
       click("[data-config-tab]");
       var a=late("probeLateNear",head.parentNode),b=late("probeLateBody",document.body);
       out.cfg=leaks(q("#cfgPanel"));out.cfgState=state();
@@ -86,10 +89,10 @@ def main():
         print("SKIP test_console_tab_panels: no Edge or Chrome on this computer")
         return 0
     pages = sorted(glob.glob(os.path.join(HOOKS, "agent-console*.html")))
-    only_cfg = {"cfg": True, "prb": False, "cfgOn": True, "prbOn": False}
-    only_prb = {"cfg": False, "prb": True, "cfgOn": False, "prbOn": True}
-    none = {"cfg": False, "prb": False, "cfgOn": False, "prbOn": False}
-    want = {"cfg": [], "cfgState": only_cfg, "reshown": [], "prb": [], "prbState": only_prb, "back": [], "backState": only_cfg,
+    only_cfg = {"lit": ["cfg"], "cfg": True, "prb": False, "cfgOn": True, "prbOn": False}
+    only_prb = {"lit": ["prb"], "cfg": False, "prb": True, "cfgOn": False, "prbOn": True}
+    none = {"lit": ["page"], "cfg": False, "prb": False, "cfgOn": False, "prbOn": False}
+    want = {"litBefore": ["page"], "cfg": [], "cfgState": only_cfg, "reshown": [], "prb": [], "prbState": only_prb, "back": [], "backState": only_cfg,
             "closedState": none, "restored": True, "closed2State": none}
     bad = 0
     tmp = tempfile.mkdtemp()

@@ -130,12 +130,12 @@ function why(S){var h='<div class="gh" style="margin-top:0">Evidence</div>';S.ro
 var _d=draw;draw=function(){_d();var wy=why(calc(SEL)),we=wy.indexOf("tip")<0;document.getElementById("why").style.display=we&&!UNM.length?"none":"";document.getElementById("why").innerHTML=wy+(UNM.length?'<div class="gh">Tasks not linked to a criterion yet</div><div class="tip">'+UNM.map(function(u){return esc(u.id+" "+u.title);}).join("; ")+'. Ask planner-docs to classify them (score-map.json).</div>':'');};
 var UNM=[];
 fetch("/score-data",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
- document.getElementById("app").innerHTML=head("Project score");document.getElementById("kitVersion").textContent = "v1.124.159";
+ document.getElementById("app").innerHTML=head("Project score");document.getElementById("kitVersion").textContent = "v1.124.160";
  if(!d.available){document.getElementById("empty").style.display="";document.getElementById("empty").innerHTML='<div class="tip">'+esc(d.reason||"No score yet.")+'</div>';return;}
  RD=d.readiness||null;REL=d.releases;SH=d.releases;N=REL.length;LAST=d.last;SEL=LAST;C=d.criteria;UNM=d.unmapped||[];
  document.getElementById("gen").textContent="updated "+d.generated;
  document.getElementById("main").style.display="";draw();
-}).catch(function(){document.getElementById("app").innerHTML=head("Project score");document.getElementById("kitVersion").textContent = "v1.124.159";document.getElementById("empty").style.display="";document.getElementById("empty").innerHTML='<div class="tip">The console server is not running, so there is no score to read.</div>';});
+}).catch(function(){document.getElementById("app").innerHTML=head("Project score");document.getElementById("kitVersion").textContent = "v1.124.160";document.getElementById("empty").style.display="";document.getElementById("empty").innerHTML='<div class="tip">The console server is not running, so there is no score to read.</div>';});
 </script><!-- fab-tab:begin -->
 <script>
 /* Fab products only: the console server tells who it serves; a Fab product gets the Checklist tab. */
@@ -746,6 +746,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     if(openTab&&openTab.tab!==tab){openTab.tab.style.display="none";openTab.link.classList.remove("on");}
     Array.prototype.forEach.call(d.querySelectorAll("[data-kt-chain],[data-kt-keep]"),function(e){e.removeAttribute("data-kt-chain");e.removeAttribute("data-kt-keep");});
     tab.style.display=on?"block":"none";link.classList.toggle("on",on);openTab=on?{link:link,tab:tab}:null;
+    /* T-881: only one top tab is lit: the page tab goes dark while a panel is open and comes back when it closes. */
+    Array.prototype.forEach.call(head.querySelectorAll(on?"a.on":"a[data-kt-was-on]"),function(a){
+      if(a===link)return;
+      if(on){a.setAttribute("data-kt-was-on","");a.classList.remove("on");}else{a.removeAttribute("data-kt-was-on");a.classList.add("on");}});
     if(!on)return;
     head.setAttribute("data-kt-keep","");tab.setAttribute("data-kt-keep","");
     for(var e=head.parentNode;e&&e!==d.documentElement;e=e.parentNode)e.setAttribute("data-kt-chain","");
