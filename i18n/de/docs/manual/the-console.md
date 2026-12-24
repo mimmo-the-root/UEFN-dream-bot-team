@@ -1,4 +1,4 @@
-<!-- i18n: lang=de source=docs/manual/the-console.md reviewed=no srcsha=f98d8fd8e8c8 -->
+<!-- i18n: lang=de source=docs/manual/the-console.md reviewed=no srcsha=24c4365efb60 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -202,6 +202,8 @@ Ein Schalter schaltet die automatische Pipeline ein und aus. Seine Position zeig
 Der **Lock**-Schalter daneben hält die Sperre der Pipeline absichtlich aufrecht, sodass keine neue startet (eine laufende läuft weiter). Das Ausschalten entfernt eine Sperre, die von Hand gesetzt wurde oder von einem Prozess übrig geblieben ist, der nicht mehr existiert. Bei einem Prozess, der seit über 30 Minuten keinen Zyklus beendet hat, fragt es zuerst nach, und es beendet niemals den Prozess. Die Zeile darunter zeigt, wer die Sperre hält, ihr Alter und den Projektordner, den die Konsole liest.
 
 Das Einschalten erstellt den guardian Befehl selbst (`python tools/pipeline_guardian.py supervise --lab <lab>`) aus dem verwendeten Python und dem tatsächlichen Lab-Ordner. Ein handgeschriebenes `plan/START-KIT-GUARDIAN-LOOP.cmd` wird ignoriert. Wenn innerhalb von 8 Sekunden kein guardian auftaucht, zeigt der Button den Grund an (die letzte guardian Log-Zeile), anstatt rot zu bleiben. `/kit-doctor` listet eine alte Launcher-Datei auf, die auf einen fehlenden Ordner verweist.
+
+Um die Pipeline laufen zu lassen, ohne die Konsole zu öffnen, doppelklicke auf `Claude/start-pipeline.cmd` (Windows). Die Datei startet die Pipeline und den Router für die freien Modelle im Hintergrund: keine Konsolenseite, kein Browser, kein UEFN. Auch wenn du sie zweimal startest, bleibt es bei einer Pipeline pro Projekt. Ist der **Lock**-Schalter eingeschaltet, startet sie keine Pipeline und sagt, wie man die Sperre aufhebt.
 
 ## Das Kit reinigt sich selbst
 

@@ -1,4 +1,4 @@
-<!-- i18n: lang=de source=docs/manual/your-team.md reviewed=no srcsha=7b5423f43e47 -->
+<!-- i18n: lang=de source=docs/manual/your-team.md reviewed=no srcsha=68ea7e0f12a8 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -62,7 +62,7 @@ Haiku ist das leichtere, günstigere Modell; Sonnet ist das stärkere. Kein Agen
 
 ## Die fünf MCP-Unteragenten
 
-Fünf der fünfunddreißig sind Unteragenten, die die praktische Arbeit über das MCP von UEFN erledigen. Du rufst sie nicht selbst auf: der `coder` ruft sie für jeweils eine eng begrenzte Aufgabe auf (etwa 15 MCP-Aufrufe, eine Antwort von höchstens 10 Zeilen) und fügt das Ergebnis zusammen. Immer nur einer von ihnen schreibt gleichzeitig, da der Editor eine einzelne gemeinsam genutzte Instanz ist.
+Fünf der fünfunddreißig sind Unteragenten (die drei mit „Experimentierlabor“ markierten werden nicht in deinem Profil installiert), die die praktische Arbeit über das MCP von UEFN erledigen. Du rufst sie nicht selbst auf: der `coder` ruft sie für jeweils eine eng begrenzte Aufgabe auf (etwa 15 MCP-Aufrufe, eine Antwort von höchstens 10 Zeilen) und fügt das Ergebnis zusammen. Immer nur einer von ihnen schreibt gleichzeitig, da der Editor eine einzelne gemeinsam genutzte Instanz ist.
 
 | Unteragent | Modell | Aufgabe |
 |---|---|---|

@@ -1,4 +1,4 @@
-<!-- i18n: lang=de source=docs/manual/install.md reviewed=no srcsha=1729cfbc38cd -->
+<!-- i18n: lang=de source=docs/manual/install.md reviewed=no srcsha=4990c5d70826 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -29,7 +29,7 @@ Der Standard-Port ist 8000. Führe unter Windows `netstat -ano | findstr :8000` 
 
 ### Upgrade von einem älteren Kit: Lösche die ausgemusterten Agenten
 
-Das Kopieren von `user-level-agents/` nach `~/.claude/agents/` fügt nur Dateien hinzu oder ersetzt sie. Ein Agent, den das Kit inzwischen umbenannt oder ausgemustert hat, bleibt auf der Festplatte und kann weiterhin aus Gewohnheit aufgerufen werden. In der Konsole erscheint er als ein Agent, der nicht in der Liste steht. Bevor du eine neue Version kopierst, vergleiche die Dateiliste mit dem, was sich in `~/.claude/agents/` befindet, und lösche alles, was nicht einer der 35 Agenten ist, die unter [Dein Team](ch:your-team) aufgelistet sind.
+Das Kopieren von `user-level-agents/` nach `~/.claude/agents/` fügt nur Dateien hinzu oder ersetzt sie. Lass `mcp-build.md`, `mcp-level.md` und `mcp-material-vfx.md` weg: sie sind nur für das Experimentierlabor. Ein Agent, den das Kit inzwischen umbenannt oder ausgemustert hat, bleibt auf der Festplatte und kann weiterhin aus Gewohnheit aufgerufen werden. In der Konsole erscheint er als ein Agent, der nicht in der Liste steht. Bevor du eine neue Version kopierst, vergleiche die Dateiliste mit dem, was sich in `~/.claude/agents/` befindet, und lösche alles, was nicht einer der 35 Agenten ist, die unter [Dein Team](ch:your-team) aufgelistet sind.
 
 ### Installiere das Unreal Engine Skills Plugin von Anthropic
 

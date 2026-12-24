@@ -1,4 +1,4 @@
-<!-- i18n: lang=de source=docs/manual/the-second-brain.md reviewed=no srcsha=c57e00169212 -->
+<!-- i18n: lang=de source=docs/manual/the-second-brain.md reviewed=no srcsha=81dc8aa869d2 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -33,7 +33,7 @@ Fünf Schritte, einmalig. Sie stehen auch unter [Install](ch:install).
 1. Erstelle einen Ordner irgendwo außerhalb deiner UEFN-Projekte, zum Beispiel `C:\UEFN_Progetti\second-brain`, mit `raw`, `wiki` und `output` darin.
 2. Kopiere die `second-brain-template/CLAUDE.md` des Kits in das Stammverzeichnis dieses Ordners. Überprüfe den echten Dateinamen in einem Terminal (`dir CLAUDE*`): er muss exakt `CLAUDE.md` lauten.
 3. Kopiere `second-brain-template/wiki/kit/` in den `wiki/`-Ordner des Archivs und erstelle `wiki/index.md` mit einer Zeile dafür.
-4. Führe `update-my-profile.cmd` des Kits aus und trage dann den vollständigen Pfad des Archivs in Regel 11 („Second brain path“) von `~/.claude/CLAUDE.md` ein. Das Update fügt auch Regel 15 hinzu, die kurze Regel, die jeder Sitzung sagt, wie sie es benutzen soll.
+4. Führe `update-my-profile.cmd` des Kits aus und trage dann den vollständigen Pfad des Archivs in Regel 11 („Second brain path“) von `~/.claude/CLAUDE.md` ein. Regel 11 sagt auch jeder Sitzung, wie sie es benutzen soll.
 5. Starte deine Claude-Sitzung neu und führe dann `/kit-doctor` aus. Es sagt dir, ob das Archiv gefunden wurde und was noch fehlt (normalerweise nur `wiki/hot.md`, das der Bibliothekar nach seinem ersten Kompilieren schreibt).
 
 > **Tipp** Du kannst Cod bitten, all dies zu erledigen: Der Relay-Befehl „turn the second brain on“ führt die fünf Schritte aus und bestätigt jeden mit einer echten Ausgabe.

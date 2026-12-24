@@ -13,6 +13,16 @@ Machine translation by free models through the local router; back-translated to 
 
 - none
 
+## Update of pkg-930 (2026-12-24): what was really compared
+
+For each of these 4 files under `docs/manual/`, the English source it was translated from (found by its
+`srcsha`, commit 22375bb2) was compared with the current English source: `install.md`, `the-console.md`,
+`the-second-brain.md`, `your-team.md`. Only the lines that differ were translated or corrected.
+
+The rest of these files was **not** re-read against English, and no new back-translation was run. The list
+above and the sentence list below are from the earlier run. The source version in each header was written
+by hand (no `--stamp`).
+
 ## Sentences about keys, privacy, deleting or paying
 
 ### `console.json`
