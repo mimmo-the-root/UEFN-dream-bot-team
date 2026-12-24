@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Links the bugs of BUGS.md to the tasks of ROADMAP.md (T-883).
-A bug is linked to a task when the task's Source cell names the bug (B-012), or the bug's Status says so ("Open - task T-012",
-"queued as T-012"). A task id in Where or Probable cause is where the bug was seen, not the task that fixes it.
+A bug is linked to a task when the task's Source cell names the bug (B-012), the bug's Status says so ("Open - task T-012",
+"queued as T-012"), or the Where cell holds only the related task and release, as the BUGS.md template asks ("T-012, P0-R1").
+A task id inside other text ("seen in the T-012 gate") is where the bug was seen, not the task that fixes it. A withdrawn or
+out of scope task is no link.
 When every linked task is Done the bug becomes "Fixed - <date>, <task ids>". Claude/logs/bug-link.json remembers it, so a bug the
 owner reopens is not closed again by the same tasks. New tasks for bugs with no task are written here too ("Fix all")."""
 import json, os, re, time
@@ -10,6 +12,10 @@ SPLIT = re.compile(r"(?<!\\)\|")   # "\|" is text, not a new column
 OPEN_BUG = re.compile(r"^(open|in progress|aperto|in corso)\b", re.I)
 DONE = re.compile(r"^(done|fatto|chiuso|closed|risolto|resolved|complet\w*)\b", re.I)
 IN_STATUS = re.compile(r"(?:\b(?:task|queued as|fix(?:ed)? (?:by|in)|tracked (?:as|by))\s+|^(?:open|in progress)\s*[-:(,\u2013\u2014]\s*)(T-\d{3})\b", re.I)
+
+
+RELATED = re.compile(r"^(?:T-\d{3}|P\d-R\d+|Later)(?:\s*[,;+]\s*(?:T-\d{3}|P\d-R\d+|Later))*$")   # the whole Where cell
+DROPPED = re.compile(r"^(withdrawn|out of scope|dropped|cancel+ed|ritirat\w*|annullat\w*|fuori scope)\b", re.I)
 
 
 def _path(project, *parts):
@@ -77,7 +83,10 @@ def _linked(bid, head, cells, known):
     found = {t for t, row in known.items() if re.search(r"\b%s\b" % bid, row["source"])}
     found.update(t.upper() for t in IN_STATUS.findall(_cell(head, cells, "status")))
     found.update(re.findall(r"T-\d{3}", _cell(head, cells, "task")))
-    return sorted(found)
+    where = _cell(head, cells, "where")
+    if RELATED.match(where):
+        found.update(re.findall(r"T-\d{3}", where))
+    return sorted(t for t in found if not DROPPED.match(known.get(t, {}).get("status", "")))
 
 
 def links(project):
@@ -117,7 +126,8 @@ def sweep(project):
         if not ids or not all(DONE.match(known.get(t, {}).get("status", "")) for t in ids) or seen.get(bid) == ids:
             continue
         cr = "\r" if lines[n].endswith("\r") else ""
-        lines[n] = _set_status(lines[n].rstrip("\r"), head, "Fixed - %s, %s" % (time.strftime("%Y-%m-%d"), ", ".join(ids))) + cr
+        note = "" if status.lower() in ("open", "in progress", "aperto", "in corso") else "; was: %s" % status   # nothing written there is lost
+        lines[n] = _set_status(lines[n].rstrip("\r"), head, "Fixed - %s, %s%s" % (time.strftime("%Y-%m-%d"), ", ".join(ids), note)) + cr
         seen[bid] = ids
         changed.append(bid)
     if changed:

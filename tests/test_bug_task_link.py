@@ -20,6 +20,7 @@ ROAD = """## Tasks
 | T-003 | fix two b | To do | a | major | P0-R1 | bug | B-002 |
 | T-004 | already fixed | Done - 100% | a | major | P0-R1 | bug | BUGS.md B-004 |
 | T-005 | only the place it was seen | Done - 100% | a | major | P0-R1 | feature | playtest |
+| T-000 | dropped idea | Withdrawn | a | minor | P0-R1 | bug | BUGS B-010 |
 """
 
 BUGS = """## Backlog
@@ -33,6 +34,8 @@ BUGS = """## Backlog
 | B-005: five | seen in T-005 gate | minor | found during T-005 | Open |
 | B-006: six | map | blocking | x | Open |
 | B-007: seven | map | minor | x | Closed - by hand |
+| B-009: nine | T-004, P0-R1 | minor | x | Open - seen twice |
+| B-010: ten | map | minor | x | Open |
 """
 
 
@@ -86,9 +89,11 @@ def main():
         rc, out = run(tmp, "task_status.py", "T-001", "Done", "ok", "--gate-pass")
         check(rc == 0, "task_status Done exits 0: " + out)
         check(status_of(tmp, "B-001") == "Fixed - %s, T-001" % TODAY, "Done with gate marks the linked bug: " + status_of(tmp, "B-001"))
-        check(status_of(tmp, "B-003") == "Fixed - %s, T-004" % TODAY, "old bug linked in Status, task already Done, is closed")
+        check(status_of(tmp, "B-003") == "Fixed - %s, T-004; was: Open - queued as T-004" % TODAY, "old bug linked in Status, task already Done, is closed")
         check(status_of(tmp, "B-004") == "Fixed - %s, T-004" % TODAY, "old bug linked by Source, task already Done, is closed")
-        check(status_of(tmp, "B-005") == "Open", "a task id in Where or Cause is not a link")
+        check(status_of(tmp, "B-005") == "Open", "a task id inside a text in Where or Cause is not a link")
+        check(status_of(tmp, "B-009") == "Fixed - %s, T-004; was: Open - seen twice" % TODAY, "Where holding only task and release is the link, the note stays: " + status_of(tmp, "B-009"))
+        check(status_of(tmp, "B-010") == "Open", "a withdrawn task closes nothing")
         check(status_of(tmp, "B-007") == "Closed - by hand", "a closed bug is left alone")
         check("x and y" in row(tmp, "BUGS.md", "B-002"), "other cells are untouched")
 
@@ -110,13 +115,13 @@ def main():
         sys.path.insert(0, os.path.join(tmp, "Claude", "hooks"))
         import fix_request
         st = fix_request.state(tmp)
-        check(status_of(tmp, "B-008") == "Fixed - %s, T-005" % TODAY, "the console state closes a bug whose task is Done")
-        check(st["bugs"].get("B-001") == ["T-001"] and st["bugs"].get("B-006") == [], "state gives the task of each bug: %s" % st.get("bugs"))
+        check(status_of(tmp, "B-008") == "Fixed - %s, T-005; was: Open - task T-005" % TODAY, "the console state closes a bug whose task is Done")
+        check(st["bugs"].get("B-001") == ["T-001"] and st["bugs"].get("B-006") == [] and st["bugs"].get("B-010") == [], "state gives the task of each bug: %s" % st.get("bugs"))
 
         # Fix all: a bug with no task gets one, with the link written on both sides
         before = read(tmp, "ROADMAP.md"), read(tmp, "BUGS.md")
         dry = fix_request.bulk(tmp, [], True, move=True, dry=True, bugs=True)
-        check(dry["ok"] and [c["bug"] for c in dry["created"]] == ["B-005", "B-006"], "dry run lists the bugs with no task: %s" % dry)
+        check(dry["ok"] and [c["bug"] for c in dry["created"]] == ["B-005", "B-006", "B-010"], "dry run lists the bugs with no task: %s" % dry)
         check((read(tmp, "ROADMAP.md"), read(tmp, "BUGS.md")) == before, "dry run writes nothing")
         r = fix_request.bulk(tmp, [], True, move=True, bugs=True)
         ids = {c["bug"]: c["id"] for c in r.get("created", [])}
