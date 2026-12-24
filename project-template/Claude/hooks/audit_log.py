@@ -9,6 +9,9 @@ Rules (the Self-healing block of CONSTITUTION.md): a MINOR finding may be fixed 
 automatic fixes in the audit; after that it becomes MEDIUM. MEDIUM (breaks an acceptance criterion) and MAJOR (an error in the requirement,
 any change to GAME-SPEC.md) are never fixed alone: they are listed for the owner. `fix` refuses when the limits are used up."""
 import json, os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAX_TRY, MAX_FIX = 3, 10
@@ -88,7 +91,7 @@ def main(argv):
         print("Refused: %s" % e)
         return 1
     c, fixed = status(items)
-    print("Audit: %d fixed by the kit; open: %d minor, %d medium and %d major for the owner" % (fixed, c["minor"], c["medium"], c["major"]))
+    print(_msg("audit_log.audit_fixed_by_the_kit") % (fixed, c["minor"], c["medium"], c["major"]))
     return 1 if (c["medium"] or c["major"]) else 0
 
 

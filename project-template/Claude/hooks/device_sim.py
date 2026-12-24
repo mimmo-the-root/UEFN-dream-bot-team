@@ -19,6 +19,9 @@ import re
 import sys
 from collections import defaultdict
 from typing import Any, Dict, List, Optional, Set, Tuple
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 
 def load_signals(signals_file: str) -> Dict[str, Any]:
@@ -285,37 +288,37 @@ def print_check_results(issues: Dict[str, List[str]]):
     """Print check results."""
     total = sum(len(v) for v in issues.values())
     if total == 0:
-        print("✓ No wiring issues found")
+        print(_msg("device_sim.no_wiring_issues_found"))
         return
 
-    print(f"Found {total} wiring issue(s):\n")
+    print(_msg("device_sim.found_wiring_issue_s").format(total))
 
     if issues['events_wired_to_nothing']:
-        print("Events wired to nothing (source device doesn't emit them):")
+        print(_msg("device_sim.events_wired_to_nothing_source"))
         for e in issues['events_wired_to_nothing']:
             print(f"  - {e}")
         print()
 
     if issues['functions_nobody_calls']:
-        print("Functions nobody calls:")
+        print(_msg("device_sim.functions_nobody_calls"))
         for f in issues['functions_nobody_calls']:
             print(f"  - {f}")
         print()
 
     if issues['wires_to_missing_function']:
-        print("Wires to functions the target device does not have:")
+        print(_msg("device_sim.wires_to_functions_the_target"))
         for w in issues['wires_to_missing_function']:
             print(f"  - {w}")
         print()
 
     if issues['unknown_source_devices']:
-        print("Unknown source devices (not in device-signals.json):")
+        print(_msg("device_sim.unknown_source_devices_not_in"))
         for d in issues['unknown_source_devices']:
             print(f"  - {d}")
         print()
 
     if issues['unknown_target_devices']:
-        print("Unknown target devices (not in device-signals.json):")
+        print(_msg("device_sim.unknown_target_devices_not_in"))
         for d in issues['unknown_target_devices']:
             print(f"  - {d}")
         print()
@@ -354,7 +357,7 @@ def main():
         print_simulation(steps)
 
     elif args.command == 'check':
-        print("Checking wiring...")
+        print(_msg("device_sim.checking_wiring"))
         print("=" * 60)
 
         issues = check_wiring(wiring, signals)

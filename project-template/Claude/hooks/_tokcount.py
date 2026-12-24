@@ -5,6 +5,9 @@ import json
 import os
 import sys
 from collections import Counter
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 
 def scan(pattern):
@@ -47,9 +50,9 @@ def main(argv=None):
     pattern = argv[0] if argv else os.environ.get("CLAUDE_TRANSCRIPTS_GLOB") or os.path.join(
         os.path.expanduser("~"), ".claude", "projects", "*", "*.jsonl")
     files, with_read, with_create, totals = scan(pattern)
-    print("files scanned", files)
-    print("files with cache_read>0", with_read)
-    print("files with cache_creation>0", with_create)
+    print(_msg("_tokcount.files_scanned"), files)
+    print(_msg("_tokcount.files_with_cache_read_0"), with_read)
+    print(_msg("_tokcount.files_with_cache_creation_0"), with_create)
     print("totals", totals)
     return 0
 

@@ -60,6 +60,9 @@ import urllib.request
 from urllib.parse import quote, unquote, urlparse, parse_qs
 import urllib.error
 from datetime import datetime, timezone, timedelta
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import log_archive  # noqa: E402  (T-844: archived days + live file)
 
@@ -2533,7 +2536,7 @@ if __name__ == "__main__":
     import threading
     threading.Thread(target=_ledger_loop, daemon=True).start()
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"Agent Console running at http://127.0.0.1:{PORT}/  (Ctrl+C to stop)")
+    print(_msg("agent-console-server.agent_console_running_at_http").format(PORT))
     try:
         server.serve_forever()
     except KeyboardInterrupt:

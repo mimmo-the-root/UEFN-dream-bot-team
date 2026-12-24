@@ -7,6 +7,9 @@
   python demo_timer.py status | report
 Exit 1 on a misuse (stop without start, start while running)."""
 import json, os, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(os.path.dirname(HERE), "docs")
 P = os.path.join(DOCS, "DEMO-TIMER.md")
@@ -38,12 +41,12 @@ def main(a):
     cmd = a[0] if a else "status"; d = load()
     if cmd == "start":
         if d and not d.get("end"):
-            print("Refused: the demo timer is already running (stop it first)"); return 1
+            print(_msg("demo_timer.refused_the_demo_timer_is")); return 1
         mode = a[a.index("--mode") + 1] if "--mode" in a and a.index("--mode") + 1 < len(a) else "interactive"
-        save({"mode": mode, "start": time.time(), "end": None, "marks": [], "phase": None}); print("demo timer started (%s)" % mode); return 0
+        save({"mode": mode, "start": time.time(), "end": None, "marks": [], "phase": None}); print(_msg("demo_timer.demo_timer_started") % mode); return 0
     if cmd == "phase":
         if not d or d.get("end"):
-            print("Refused: the demo timer is not running"); return 1
+            print(_msg("demo_timer.refused_the_demo_timer_is_2")); return 1
         now = time.time()
         if d.get("phase"):
             d["marks"].append({"label": d["phase"]["label"], "ts": now})
@@ -51,7 +54,7 @@ def main(a):
         save(d); print("phase: %s" % d["phase"]["label"]); return 0
     if cmd in ("mark", "stop"):
         if not d or d.get("end"):
-            print("Refused: the demo timer is not running"); return 1
+            print(_msg("demo_timer.refused_the_demo_timer_is_2")); return 1
         now = time.time()
         if cmd == "mark":
             d["marks"].append({"label": " ".join(a[1:]) or (d.get("phase") or {}).get("label", "step"), "ts": now}); d["phase"] = None
@@ -61,7 +64,7 @@ def main(a):
             d["end"] = now
         save(d); print("%s: %s" % (cmd, fmt(now - d["start"]))); return 0
     if not d:
-        print("no demo timer yet"); return 0
+        print(_msg("demo_timer.no_demo_timer_yet")); return 0
     end = d.get("end") or time.time()
     print("%s %s (%s), %d steps" % ("stopped" if d.get("end") else "running", fmt(end - d["start"]), d["mode"], len(d["marks"])))
     if cmd == "report": print(open(P, encoding="utf-8").read())

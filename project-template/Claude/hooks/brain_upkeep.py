@@ -34,6 +34,9 @@ import sys
 import subprocess
 import datetime
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 
 def _project_vault():
@@ -324,7 +327,7 @@ def main():
 
     elif args.mode == "check-due":
         due, reason = is_real_pass_due(vault)
-        print(f"due={due} reason={reason}")
+        print(_msg("brain_upkeep.due_reason").format(due, reason))
         return 0
 
     elif args.mode == "maybe-start":
@@ -334,13 +337,13 @@ def main():
         if started:
             print(f"started: {reason}")
         else:
-            print(f"not started: {reason}")
+            print(_msg("brain_upkeep.not_started").format(reason))
         return 0
 
     elif args.mode == "real":
         # This is the actual real pass - run via /pieces
         # The piece orchestrator will call this with specific pieces
-        print("Real pass should be run via /pieces with --mode free")
+        print(_msg("brain_upkeep.real_pass_should_be_run"))
         return 0
 
     return 0

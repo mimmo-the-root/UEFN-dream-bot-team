@@ -7,6 +7,9 @@
 
 Never overwrites: a file that already exists is skipped and reported. `load` refuses when GAME-SPEC.md, PLAN.md or ROADMAP tasks exist."""
 import os, shutil, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "reference", "demo-chicken-roundup")
@@ -67,10 +70,10 @@ def main(argv):
     base = next((a for a in argv[1:] if not a.startswith("--")), os.getcwd())
     names = files()
     if not names:
-        print("The demo files are missing: update the kit (/kit-update).")
+        print(_msg("demo_pilot.the_demo_files_are_missing"))
         return 1
     if cmd == "list":
-        print("Pilot demo: Chicken Roundup\n" + "\n".join("  " + n for n in names))
+        print(_msg("demo_pilot.pilot_demo_chicken_roundup") + "\n".join("  " + n for n in names))
         return 0
     d = docs(base)
     if cmd == "copy":
@@ -79,10 +82,10 @@ def main(argv):
         s = started(d)
         if s and is_demo(d):
             moved = park_previous(base, d)
-            print("A previous demo was here: %d file(s) moved to _to_delete (you decide when to clean it)." % len(moved))
+            print(_msg("demo_pilot.a_previous_demo_was_here") % len(moved))
             s = ""
         if s:
-            print("This project already has %s: the demo runs only in a NEW empty test project (create one in UEFN, open Claude Code in it, run /kit-update, then /demo)." % s)
+            print(_msg("demo_pilot.this_project_already_has_the") % s)
             return 1
         done, skipped = put(d, [n for n in names if n != "README.md"])
     else:
@@ -90,7 +93,7 @@ def main(argv):
         return 2
     print("Copied: %s" % (", ".join(done) or "nothing"))
     if skipped:
-        print("Skipped (already there): %s" % ", ".join(skipped))
+        print(_msg("demo_pilot.skipped_already_there") % ", ".join(skipped))
     return 0
 
 

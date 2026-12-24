@@ -13,6 +13,9 @@ The vault is $SECOND_BRAIN, else the "Second brain path" in ~/.claude/CLAUDE.md 
 Everything is best effort: a failure here never blocks a session.
 """
 import json, os, re, subprocess, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HOME = os.environ.get("UEFN_HOME") or os.path.join(os.path.expanduser("~"), ".claude")
 CHECK = os.path.join(HOME, "skills", "second-brain-query", "scripts", "vault_check.py")
@@ -88,7 +91,7 @@ def hot_turn():
     except OSError:
         return 0
     if lines:
-        sys.stdout.write("--- plan/HOT.md (every turn) ---\n" + "\n".join(lines) + "\n")
+        sys.stdout.write(_msg("brain_brief.plan_hot_md_every_turn") + "\n".join(lines) + "\n")
     return 0
 
 
@@ -109,7 +112,7 @@ def after_edit():
     rc, o = run("links")
     problems += [l for l in o.splitlines() if "->" in l]
     if problems:
-        sys.stderr.write("Second brain checks failed after writing %s:\n%s\nFix the page now (the checks cost no tokens).\n" % (os.path.relpath(path, V), "\n".join(problems[:15])))
+        sys.stderr.write(_msg("brain_brief.second_brain_checks_failed_after") % (os.path.relpath(path, V), "\n".join(problems[:15])))
         return 2
     return 0
 

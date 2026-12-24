@@ -12,6 +12,9 @@ import subprocess
 import sys
 import time
 import urllib.request
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(os.path.dirname(HERE))
@@ -60,19 +63,19 @@ def main():
     before = whoami()
     _pid, note = stop_old()
     if _pid is None and before is not None:   # something answers on the port and it is not ours: starting a second server would fail
-        print("console NOT restarted: %s" % note)
+        print(_msg("console_restart.console_not_restarted") % note)
         return 1
     kind = start_new()
     if not kind:
-        print("console NOT restarted: no server file found in %s" % HERE)
+        print(_msg("console_restart.console_not_restarted_no_server") % HERE)
         return 1
     for _ in range(30):
         time.sleep(0.5)
         w = whoami()
         if w and (not before or w.get("started_at") != before.get("started_at")):
-            print("console restarted (%s server), started_at=%s, kit=%s. Press Ctrl+F5 on the console page." % (kind, w.get("started_at"), w.get("kit_version")))
+            print(_msg("console_restart.console_restarted_server_started_at") % (kind, w.get("started_at"), w.get("kit_version")))
             return 0
-    print("console started (%s server) but /whoami does not answer yet: wait 5 seconds and run this again once." % kind)
+    print(_msg("console_restart.console_started_server_but_whoami") % kind)
     return 1
 
 

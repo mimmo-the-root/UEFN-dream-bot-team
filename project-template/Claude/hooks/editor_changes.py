@@ -16,6 +16,9 @@ import json
 import os
 import re
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import log_archive  # noqa: E402  (T-844: archived days + live file)
 
@@ -117,29 +120,29 @@ def main(argv):
     if argv[0] == "list":
         ss = sessions(rows)
         if not ss:
-            print("no editor writes recorded yet (the ledger is empty or only has reading calls)")
+            print(_msg("editor_changes.no_editor_writes_recorded_yet"))
             return 0
         n = int(opt("--last", 5))
         for k, v in ss[-n:]:
-            print("session %-12s %3d write(s)  %s" % (k[:12], len(v), (v[0].get("d", "") + " " + v[0].get("t", "")).strip()))
+            print(_msg("editor_changes.session_write_s") % (k[:12], len(v), (v[0].get("d", "") + " " + v[0].get("t", "")).strip()))
         k, v = pick(rows, sid)
         if not k:
-            print("session %s not found" % sid)
+            print(_msg("editor_changes.session_not_found") % sid)
             return 1
-        print("\nwrites of session %s:" % k[:12])
+        print(_msg("editor_changes.writes_of_session") % k[:12])
         for r in v:
             print("  %s %s.%s %s" % (r.get("t", ""), r.get("toolset", ""), r.get("tool", ""), " ".join(paths_of(r)[:2])))
         return 0
     k, v = pick(rows, sid)
     if not k:
-        print("nothing to undo: no recorded writes" + (" for session %s" % sid if sid else ""))
+        print(_msg("editor_changes.nothing_to_undo_no_recorded") + (" for session %s" % sid if sid else ""))
         return 0
     steps = plan(v)
     print("UNDO PLAN for session %s (%d writes, newest first). Nothing was changed." % (k[:12], len(steps)))
     for i, s in enumerate(steps, 1):
         print("  %d. [%s] %s %s  (%s)" % (i, s["action"], s["of"], " ".join(s["paths"]), s["note"]))
     d = sum(1 for s in steps if s["action"] == "delete")
-    print("%d step(s) can be undone by deleting what was created; %d need the editor's Undo or a restore point." % (d, len(steps) - d))
+    print(_msg("editor_changes.step_s_can_be_undone") % (d, len(steps) - d))
     return 0
 
 

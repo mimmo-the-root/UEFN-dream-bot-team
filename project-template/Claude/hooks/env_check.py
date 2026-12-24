@@ -8,6 +8,9 @@ Environment: lists what the plan needs (assets to import or create, manual steps
 owner can do (Beta Access, Python scripting, MCP toolset). Playtest: one block per story (expected, observed) and one per success
 criterion, taken from GAME-SPEC.md. Exit 1 when the plan or the spec is missing. Nothing is closed, opened or imported here."""
 import os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from hook_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -93,27 +96,27 @@ def main(argv):
     if "--playtest" in argv:
         out = playtest(d)
         if out is None:
-            print("No GAME-SPEC.md: run /spec first.")
+            print(_msg("env_check.no_game_spec_md_run"))
             return 1
         print(out)
         return 0
     e = environment(d)
     if e is None:
-        print("No PLAN.md: run /game-plan first.")
+        print(_msg("env_check.no_plan_md_run_game"))
         return 1
-    print("Environment readout (nothing was changed)")
-    print("Assets: %d in the plan, %d to import or create" % (len(e["assets"]), len(e["to_get"])))
+    print(_msg("env_check.environment_readout_nothing_was_changed"))
+    print(_msg("env_check.assets_in_the_plan_to") % (len(e["assets"]), len(e["to_get"])))
     for n, name, st, src in e["to_get"]:
         print("  S%d %s: %s (%s)" % (n, name, st, src))
-    print("Manual steps (only you can do them): %d" % len(e["manual"]))
+    print(_msg("env_check.manual_steps_only_you_can") % len(e["manual"]))
     for n, s in e["manual"]:
         print("  S%d %s" % (n, s))
-    print("Only the owner:")
+    print(_msg("env_check.only_the_owner"))
     for s in e["owner"]:
         print("  - " + s)
     print(e["lore"])
     if not e["approved"]:
-        print("The plan is not approved yet: /game-plan first.")
+        print(_msg("env_check.the_plan_is_not_approved"))
     return 0
 
 
