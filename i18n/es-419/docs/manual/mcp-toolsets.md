@@ -11,7 +11,7 @@ El servidor MCP de UEFN agrupa sus herramientas en toolsets. Este capítulo list
 
 **De dónde salen los números.** El editor en vivo lo mapeó `/mcp-snapshot` el 2026-12-20 (UEFN 6.0.0-61568780): **109 toolsets y 1676 herramientas** (668 de lectura, 905 de escritura, 103 de ejecución, según el accessMode propio del servidor). El mapa es privado del ordenador que lo hizo, y este capítulo se genera a partir de él con `tools/build_toolset_manual.py`; nada de aquí se volvió a medir sin el editor. La columna de finalidad es la descripción en palabras sencillas que hace el kit de cada familia, no el texto de Epic.
 
-**Qué está probado y qué no.** 599 recetas están marcadas como probadas en el archivo de recetas que se distribuye, pero se probaron en UEFN 43.00 o anterior: probadas en UEFN 6.0.0-61568780: **0 registradas** (el registro de pruebas del 2026-12-20 está vacío). La columna *Recipes proven earlier* las cuenta por toolset; un toolset con 0 ahí no tiene ninguna receta probada, lo que no significa que no funcione, solo que el kit no lo ha demostrado.
+**Qué está probado y qué no.** 599 recetas están marcadas como probadas en el archivo de recetas que se distribuye, pero se probaron en UEFN 43.00 o anterior: probadas en UEFN 6.0.0-61568780: **0 registradas** (el registro de pruebas del 2026-12-20 está vacío). La columna *Recetas probadas antes* las cuenta por toolset; un toolset con 0 ahí no tiene ninguna receta probada, lo que no significa que no funcione, solo que el kit no lo ha demostrado.
 
 | Toolset | Finalidad | Herramientas | Lectura | Escritura | Ejecución | Recetas probadas antes |
 |---|---|---|---|---|---|---|

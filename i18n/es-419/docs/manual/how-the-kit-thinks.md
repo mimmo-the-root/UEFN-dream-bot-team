@@ -9,9 +9,9 @@
 
 **No mejores la pregunta. Mejora el entorno que la rodea.**
 
-![Cuéntaselo a tu sueño](images/01-tell-it-your-dream.png)
+![Cuéntale tu sueño](images/01-tell-it-your-dream.png)
 
-*Hackear*, en su primer y mejor sentido, es mejorar un sistema, una y otra vez, hasta que queda en silencio perfecto. Encuentras el pequeño cambio ingenioso que hace desaparecer toda una familia de problemas. Dream Bot Team es eso, apuntado a una sola pregunta:
+*Hackear*, en su primer y mejor sentido, es mejorar un sistema, una y otra vez, hasta que, sin hacer ruido, queda perfecto. Encuentras el pequeño cambio ingenioso que hace desaparecer toda una familia de problemas. Dream Bot Team es eso, apuntado a una sola pregunta:
 
 **¿Cómo puede una IA construir un mapa real de Fortnite, y que se pueda confiar en ella?**
 

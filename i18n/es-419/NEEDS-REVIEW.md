@@ -55,3 +55,17 @@ Rewritten after the review: the router modes and provider table in free-models, 
 Every other page was NOT read. It was only checked by script: i18n_check (placeholders, code blocks, links, headings, keys), i18n_fresh and a search for code spans and numbers lost against the English.
 
 Not checked: the console layout at three widths (postponed by the owner), the fonts on screen, a native speaker. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.
+
+## Second pass (pkg-951, T-887, 2026-12-24)
+
+Four read-only Claude Sonnet sub-agents (a different model from the translator) back-translated README.md, the 26 manual pages, console.json, console.review.json and messages.json and compared them with the current English. This replaces the "was NOT read" note above. `mcp-tool-reference.md` (generated table) was compared by eye, the rows were not recounted.
+
+Fixed (wrong or missing meaning): README "What's new" (v1.125.0 bullet and range); install.md (new subsection on protection rules, which the sub-agent missed and `i18n_check` caught); console.review.json one counter label; daily-work (digest files); free-models (mode names); from-idea-to-game (install step); fab-product-project; how-the-kit-thinks (two sentences); glossary (two entries); mcp-engine (page name, one verb); mcp-toolsets (column name); skill-catalog (three rows); skills-and-lessons; mcp-tool-reference (count sentence left in English); the-console (two picture descriptions, one missing label).
+
+Checked after the fixes: `python tools/i18n_check.py --all` reports no error for es-419.
+
+Still open:
+- messages.json: apart from the two `parse_nofit` lines the values are the English text (tool messages that tests or tools may parse, i18n/README.md rule 4; the Italian catalog does the same).
+- `i18n_fresh` still calls README.md, messages.json and install.md stale: the source stamp in their headers was not rewritten (the package forbids --stamp and --restamp).
+- A native speaker, the console layout at three widths, the fonts on screen, the unresolved README links noted above.
+- The Cohere limit figure against the provider's page.

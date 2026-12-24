@@ -83,7 +83,7 @@ Hay dos formas de ejecutarla y el trabajo es exactamente el mismo: **`/demo`** t
 **No la ejecutes en tu mapa real.** La demo necesita un proyecto de prueba:
 
 1. En UEFN crea un **proyecto nuevo y vacío** solo para pruebas (Fortnite > Create).
-2. Abre Claude Code en su carpeta `Content` e instala el kit (`/kit-update`).
+2. Abre Claude Code en su carpeta `Content` y responde **map** cuando el kit pregunte si debe instalarse.
 3. En la página Docs, pestaña **Documents**, pulsa **Copy /demo** o **Copy /demo --auto** y pégalo en el chat. Eso es todo.
 
 La demo se niega cuando el proyecto ya tiene tu propia especificación, un plan o tareas, y nunca sobrescribe un archivo. Para ejecutarla otra vez en el mismo proyecto de prueba, basta con volver a ejecutarla: los archivos de la demo anterior se mueven a `_to_delete`. Nunca lanza UEFN y nunca borra nada.

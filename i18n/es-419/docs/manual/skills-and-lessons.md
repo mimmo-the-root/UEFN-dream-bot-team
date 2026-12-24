@@ -77,7 +77,7 @@ Los nombres de tus mapas, los ids de tareas, las notas y las evidencias se queda
 
 ## Dónde encontrarlo
 
-En la página **Skills** de la [consola](ch:the-console). La pestaña Knowledge de cada página de la consola muestra un contador cuando hay lecciones o paquetes de actualización esperando tu sí, o una confirmación de género esperando por ti.
+En la página **Skills** de la [consola](ch:the-console). La pestaña Knowledge de cada página de la consola muestra un contador cuando hay lecciones o actualizaciones de paquetes esperando tu sí, o una confirmación de género esperando por ti.
 
 ![La página Knowledge (datos de demostración)](images/shot-skills.png)
 

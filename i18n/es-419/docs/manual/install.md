@@ -29,7 +29,7 @@ El puerto por defecto es el 8000. En Windows ejecuta `netstat -ano | findstr :80
 
 ### Actualizar desde un kit antiguo: borra los agentes retirados
 
-Copiar `user-level-agents/` en `~/.claude/agents/` solo añade o reemplaza archivos. Deja fuera `mcp-build.md`, `mcp-level.md` y `mcp-material-vfx.md`: son solo para el laboratorio de exploración. Un agente que el kit ha renombrado o retirado sigue en el disco y puede seguir llamándose por costumbre. En la consola aparece como un agente que no está en la plantilla. Antes de copiar una versión nueva, compara la lista de archivos con lo que hay en `~/.claude/agents/` y borra todo lo que no sea uno de los 35 agentes listados en [Tu equipo](ch:your-team).
+Copiar `user-level-agents/` en `~/.claude/agents/` solo añade o reemplaza archivos. Deja fuera `mcp-build.md`, `mcp-level.md` y `mcp-material-vfx.md`: son solo para el laboratorio de exploración. Un agente que el kit ha renombrado o retirado sigue en el disco y puede seguir llamándose por costumbre. En la consola aparece como un agente que no está en la lista del equipo. Antes de copiar una versión nueva, compara la lista de archivos con lo que hay en `~/.claude/agents/` y borra todo lo que no sea uno de los 35 agentes listados en [Tu equipo](ch:your-team).
 
 ### Instala el plugin de skills de Unreal Engine de Anthropic
 
@@ -86,6 +86,15 @@ La forma fácil se describe en [Solución de problemas](ch:troubleshooting): con
 **No copies nunca encima:** `Claude/docs/` (SPEC, STATUS, ROADMAP, BUGS: toda la historia del proyecto), tu `CLAUDE.md` y `Claude/logs/`. Son los datos propios del proyecto. La memoria por proyecto de los agentes vive fuera de la carpeta por completo y tampoco se toca de ninguna forma.
 
 Después de una actualización, recarga la pestaña de la consola sin caché. La página antigua puede seguir en el navegador.
+
+### La actualización añade reglas de protección
+
+Desde la v1.124.157, la actualización del kit también añade reglas de protección al `.claude/settings.json` del proyecto, en `permissions.deny`. Una regla deny es algo que Claude no tiene permitido hacer. La lista está en el archivo del kit `Claude/config/protection-rules.json` de la plantilla, y hoy contiene una sola regla: `Edit(tests/acceptance/**)`, así que Claude no puede editar los archivos de `tests/acceptance/` (las comprobaciones que dicen si el trabajo está terminado). Una instalación nueva recibe la misma regla.
+
+- Solo se añaden reglas deny. La actualización nunca añade una regla allow o ask, y nunca quita ni reordena las tuyas.
+- El archivo anterior se guarda primero en `Claude/logs/kit-backup/`.
+- El mensaje de inicio de sesión nombra cada regla que se añadió.
+- Si quitas una regla, no se vuelve a añadir. El proyecto lo recuerda en `Claude/config/kit-protection-state.json`; conserva ese archivo.
 
 ## Un proyecto en un segundo ordenador
 

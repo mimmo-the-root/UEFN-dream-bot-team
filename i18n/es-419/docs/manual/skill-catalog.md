@@ -87,7 +87,7 @@ Catorce skills construidas a partir de las 388 herramientas del MCP de Epic, pro
 | `uefn-editor-logs` | Leer solo las líneas NUEVAS del registro del editor tras una acción; filtros de registro y límites del registro del cliente. |
 | `uefn-level-devices` | Colocar y editar actores y dispositivos, etiquetas, carpetas, enlaces de eventos, entidades y propiedades de dispositivos. |
 | `uefn-editor-dispatch` | Una puerta comprobada para las escrituras en el editor: comprobar la isla, nombrar el recurso tocado, serializar choques y releer. |
-| `uefn-plan-verify` | Hojas de tarea pequeñas con una comprobación Done.when escrita, y luego Diagnose, Fix, Verify con evidencia independiente. |
+| `uefn-plan-verify` | Tareas hoja pequeñas con una comprobación Done.when escrita, y luego Diagnose, Fix, Verify con evidencia independiente. |
 | `uefn-private-publish` | Subir una compilación privada de la isla, guardar el código de acceso y verificarla en un cliente antes de declararla publicable. |
 | `uefn-safe-verification` | Verificar una compilación o script en un estado desechable; releer el resultado y no dejar rastro en el proyecto del dueño. |
 | `uefn-agent-discipline` | Reglas de eficiencia y evidencia: agrupar lecturas, buscar una vez, mantenerse en su carril, usar primero las herramientas mapeadas, demostrar el resultado. |
@@ -109,8 +109,8 @@ Catorce skills construidas a partir de las 388 herramientas del MCP de Epic, pro
 | `islandsettings` | Configuración del núcleo de sesión: MaxPlayers, clase inicial, equipos y reglas de aparición, con un Player Spawn Pad por cada plaza y una comprobación de lobby lleno. |
 | `metahuman` | Flujo de MetaHuman para UEFN: Creator, Mesh to MetaHuman, UEFN Export, conexión de NPC Spawner, animación de rostro y cuerpo, y presupuesto de peinado. |
 | `tester` | Pruebas repetibles de UEFN: simulación del grafo de dispositivos, aserciones del arnés de Verse y sondas de sesión con limpieza y veredictos registrados. |
-| `game-design-review` | Triaje de diseño multidisciplinar: convierte comentarios planos, lentos o injustos en tres correcciones priorizadas con skills del dueño y evidencia. |
-| `balance-check` | Encuentra opciones demasiado fuertes, progresiones rotas y estrategias dominantes, y luego devuelve correcciones de un solo mando con comprobaciones repetibles. |
+| `game-design-review` | Triaje de diseño multidisciplinar: convierte comentarios planos, lentos o injustos en tres correcciones priorizadas, con la skill responsable de cada una y evidencia. |
+| `balance-check` | Encuentra opciones demasiado fuertes, progresiones rotas y estrategias dominantes, y luego devuelve correcciones de un solo parámetro con comprobaciones repetibles. |
 | `art-bible` | Contrato visual de una página para una isla: lectura de jugabilidad, lenguaje de formas, paleta, superficies, tono de la interfaz y criterios de aceptación. |
 | `asset-audit` | Inventario de assets de todo el proyecto: desviaciones de nombres, duplicados, huérfanos, referencias que faltan y un plan de limpieza ordenado y revisable. |
 | `content-audit` | Tabla de brechas entre diseño y isla: funciones prometidas frente a entregadas, parciales, provisionales o sin documentar, ordenadas por impacto en el jugador. |

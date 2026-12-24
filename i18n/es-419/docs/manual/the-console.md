@@ -90,9 +90,9 @@ La página sigue a los archivos: cuando un agente guarda un documento, la págin
 
 **Por qué está ahí.** Para ver en qué punto está el proyecto sin abrir archivos, y comprobar lo que escribieron los agentes. `planner-docs` es el único que edita la hoja de ruta y el estado; tú lees, y apruebas lo que pide tu decisión.
 
-![La página Docs, pestaña Hoja de ruta (datos de demostración)](images/shot-docs-road.png)
+![La página Hoja de ruta, pestaña Hoja de ruta (datos de demostración)](images/shot-docs-road.png)
 
-![La página Docs, pestaña Idea](images/shot-docs-idea.png)
+![La página Hoja de ruta, pestaña Idea](images/shot-docs-idea.png)
 
 ## Flujo
 
@@ -187,7 +187,7 @@ Cada página está hecha con las mismas piezas, así que aprendes una página y 
 
 Las reglas y los motivos están en [el diseño de la consola](https://github.com/mimmo-the-root/UEFN-dream-bot-team/blob/main/docs/console/DESIGN.md) y para qué sirve cada página en [las notas de producto de la consola](https://github.com/mimmo-the-root/UEFN-dream-bot-team/blob/main/docs/console/PRODUCT.md). Si añades o cambias una página, ejecuta `python Claude/hooks/ui_lint.py`: debe imprimir `ui_lint: ok`.
 
-Cuando tu ordenador tiene una versión del kit más nueva que el proyecto en el que estás, la consola lo dice. Ejecuta `/kit-update`, abre una sesión nueva y recarga la página.
+**Aviso de actualización.** Cuando tu ordenador tiene una versión del kit más nueva que el proyecto en el que estás, la consola lo dice. Ejecuta `/kit-update`, abre una sesión nueva y recarga la página.
 
 ## Texto de la página en tu idioma
 

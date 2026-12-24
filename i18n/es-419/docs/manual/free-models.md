@@ -165,4 +165,4 @@ Un pequeño enlace **"history"** junto a la ficha **learned** de la página Mode
 | Un proveedor está en rojo | Lee el motivo junto a él: una clave incorrecta, un cortafuegos, un modelo que no es gratuito. Pega una clave nueva o déjalo |
 | LLM7 muestra "no key" | LLM7 ahora necesita un token gratuito de dash.llm7.io: pégalo, o deja LLM7 fuera |
 | Todos los proveedores en pausa | Las cuotas gratuitas se han agotado; vuelven solas (la página indica cuándo) |
-| En Plan, then free, una línea roja dice que tu inicio de sesión del plan no llega al router | Tu plan no puede pasar por el router en este PC: elige Plan only o Free only |
+| En Mixed (plan then free), una línea roja dice que tu inicio de sesión del plan no llega al router | Tu plan no puede pasar por el router en este PC: elige Paid (plan) o Free |

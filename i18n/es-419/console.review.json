@@ -15,7 +15,7 @@
   "console.review.loading": "Cargando...",
   "console.review.hero.reviewed": "Revisados",
   "console.review.hero.seconds": "segundos por revisión",
-  "console.review.hero.reject_reason": "Rechaza con un motivo",
+  "console.review.hero.reject_reason": "Rechazos con motivo",
   "console.review.load_error": "No se pudo leer la cola de revisión.",
   "console.review.reviewed_as": "Revisado: ",
   "console.review.approve": "Aprobar",

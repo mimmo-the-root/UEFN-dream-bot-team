@@ -82,7 +82,7 @@ La regla de que no se escribe código antes de que haya una tarea con criterios 
 Un mapa que tiene un código de isla en el lado de Epic. Solo las lecciones de un mapa publicado pueden compartirse con la comunidad.
 
 ## Preparación
-Un número honesto de 100 en la página Score: solo cuenta el trabajo probado.
+Un número honesto sobre 100 en la página Score: solo cuenta el trabajo probado.
 
 ## Receta
 Cómo reconstruir algo (un dispositivo, una mecánica, una plantilla de mapa, un material), paso a paso, con su código Verse. No es lo mismo que una lección: una lección es una regla corta. Consulta [Comunidad](ch:community).
@@ -103,7 +103,7 @@ El kit corrige por sí solo pequeños errores, pero solo los de la lista cerrada
 Una carpeta de conocimiento que Claude lee solo cuando una tarea la necesita. Consulta [Catálogo de skills](ch:skill-catalog).
 
 ## Fuentes consultadas
-La sección de la especificación y del plan que enumera lo que usó el paso de estudio (segundo cerebro, lecciones del género, skills, recetas). `"None found"`, escrito así por el kit, es una respuesta honesta.
+La sección de la especificación y del plan que enumera lo que usó el paso de estudio (segundo cerebro, lecciones del género, skills, recetas). `"None found"` es una respuesta honesta.
 
 ## UEFN
 Unreal Editor for Fortnite.

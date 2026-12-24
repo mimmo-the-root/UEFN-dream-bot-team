@@ -126,7 +126,7 @@ Antes de que el coder escriba una mecánica, `/mechanic find WORDS` y `/mechanic
 
 ## Cuando Epic lanza un UEFN nuevo
 
-Aproximadamente cada 15 días. La skill `uefn-version-upgrade` es la rutina: guarda los resúmenes de Verse antes de actualizar, compáralos después (`digest_diff.py`), lee lo que las herramientas aprendieron por sí solas (Knowledge, *Editor tools*: herramientas nuevas, renombradas, reformuladas y eliminadas, también las de actualizaciones silenciosas), conserva de las notas de la release solo lo que afecta al kit, y escribe un archivo corto por release. Un proyecto hecho con una versión anterior se construye primero, y se lee el primer error, no el último.
+Aproximadamente cada 15 días. La skill `uefn-version-upgrade` es la rutina: guarda los archivos digest de Verse antes de actualizar, compáralos después (`digest_diff.py`), lee lo que las herramientas aprendieron por sí solas (Knowledge, *Editor tools*: herramientas nuevas, renombradas, reformuladas y eliminadas, también las de actualizaciones silenciosas), conserva de las notas de la release solo lo que afecta al kit, y escribe un archivo corto por release. Un proyecto hecho con una versión anterior se construye primero, y se lee el primer error, no el último.
 
 ## Comandos que se ejecutan sin preguntar
 

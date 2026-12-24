@@ -53,7 +53,7 @@ El MCP pertenece a UEFN, no a un proyecto, así que hay **un solo mapa para todo
 
 El kit también prueba el MCP, de forma segura. Solo llama a herramientas de solo lectura (lo dice el servidor, o el nombre empieza por get, list, find, describe, query, search, count, is o has) y que no necesitan argumentos. Las herramientas de escritura nunca se llaman. Cada resultado queda registrado, y una herramienta que funcionaba la última vez y ahora falla se informa como **dejó de funcionar**: así te enteras de una actualización de UEFN que rompió algo antes de que rompa tu sesión.
 
-Puedes ver los números en la página **Skills** de la consola, en la sección UEFN MCP: cuántas herramientas tienen una receta sobre el total, y cuántas de ellas están probadas (recalculado en cada mapa, así que las ves crecer a medida que se añaden recetas), qué encontraron las pruebas y las últimas novedades.
+Puedes ver los números en la página **Knowledge** de la consola, en la sección UEFN MCP: cuántas herramientas tienen una receta sobre el total, y cuántas de ellas están probadas (recalculado en cada mapa, así que las ves crecer a medida que se añaden recetas), qué encontraron las pruebas y las últimas novedades.
 
 ## Cómo lo usan los agentes
 
@@ -177,7 +177,7 @@ El kit no solo mapea las herramientas; también las prueba. El primer mapa compl
 
 - **Batería de solo lectura.** Las 358 herramientas de solo lectura se llamaron una vez con argumentos vacíos: 69 respondieron, 253 pidieron argumentos, 10 fallaron sin una secuencia abierta ni una sesión, 20 se saltaron a propósito y 6 no estaban en la lista en vivo. La comprobación que ejecuta las 30 llamadas estándar del kit dio el mismo resultado antes y después (21 de 30 pasan).
 - **Los scripts ahorran lectura.** El mismo trabajo hecho en 5 scripts en lugar de 52 llamadas directas devolvió 9,658 caracteres en lugar de 185,086 (-94.8 %).
-- **Las recetas se reparan solas.** Cuando una herramienta cambia un nombre de argumento, la herramienta de reparación asigna la receta antigua al nuevo nombre, pone en cola una nueva comprobación en vivo y marca como no funcionando una receta que no se puede guardar, para que nunca vuelva a enviarse. Con recetas reales esto todavía no se ha ejecutado: no medido.
+- **Las recetas se reparan solas.** Cuando una herramienta cambia un nombre de argumento, la herramienta de reparación asigna la receta antigua al nuevo nombre, pone en cola una nueva comprobación en vivo y marca como no funcionando una receta que no se puede recuperar, para que nunca vuelva a enviarse. Con recetas reales esto todavía no se ha ejecutado: no medido.
 - **Aún sin probar.** Las 411 herramientas de escritura (necesitan un nivel de pruebas y assets de prueba) y las 253 herramientas que necesitan argumentos reales. Las 38 herramientas peligrosas se quedan sin tocar. La lista con el motivo de cada una está en `docs/R17-REPORT.md` y `docs/MCP-OPEN-TESTS.md`.
 
 ## La forma gateway (MCP-1A)
