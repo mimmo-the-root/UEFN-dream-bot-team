@@ -2,7 +2,7 @@
 
 ## v1.124.150 — The manual in nine more languages
 
-- [feature] **Read the kit in your language.** The README and the manual are now also in Italian, Spanish (Latin America), Portuguese (Brazil), French, German, Japanese, Russian, Chinese (Simplified) and Korean. The text is machine translated and only partly checked: corrections are welcome, and English stays the reference. (T-765, T-766, T-767, T-768, T-769, T-770, T-771, T-772, T-784, T-874)
+- [feature] **Read the kit in your language.** The README and the manual are now also in Italian, Spanish (Latin America), Portuguese (Brazil), French, German, Japanese, Russian, Chinese (Simplified) and Korean. The text is machine translated and only partly checked: corrections are welcome, and English stays the reference. (T-765, T-766, T-767, T-768, T-769, T-770, T-771, T-772, T-874)
 - [feature] **The Review page of the console speaks your language.** Most other console pages are still in English. (T-763)
 - [fix] **Translated pages caught up with the English.** The pages about free models and the console no longer describe the older modes and tabs in Italian, Spanish, French and Japanese, and the English passages left in Chinese are translated. A check warns when the English changes after a translation. (T-773)
 
