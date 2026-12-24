@@ -110,6 +110,13 @@ def _memory(project):
         return {}
 
 
+def _backup(project, name, text):
+    """The file as it was, in Claude/backup, before it is rewritten."""
+    keep = _path(project, "backup")
+    os.makedirs(keep, exist_ok=True)
+    _write(os.path.join(keep, "%s-%s-%d.md" % (name, time.strftime("%Y%m%d-%H%M%S"), os.getpid())), text)
+
+
 def sweep(project):
     """Mark Fixed every open bug whose linked tasks are all Done. Returns the bug ids changed."""
     path = _path(project, "docs", "BUGS.md")
@@ -131,6 +138,7 @@ def sweep(project):
         seen[bid] = ids
         changed.append(bid)
     if changed:
+        _backup(project, "BUGS-before-sweep", text)
         _write(path, "\n".join(lines))
         os.makedirs(_path(project, "logs"), exist_ok=True)
         _write(_path(project, "logs", "bug-link.json"), json.dumps(seen, indent=1, sort_keys=True))
@@ -187,11 +195,8 @@ def create_tasks(project, bugs, release):
             state = "In progress" if re.match(r"(in progress|in corso)", _cell(head, cells, "status"), re.I) else "Open"
             bcr = "\r" if blines[n].endswith("\r") else ""
             blines[n] = _set_status(blines[n].rstrip("\r"), head, "%s - task %s%s" % (state, by_bug[bid], "" if _cell(head, cells, "status").lower() in ("open", "in progress", "aperto", "in corso") else "; was: %s" % _cell(head, cells, "status"))) + bcr
-    keep = _path(project, "backup")
-    os.makedirs(keep, exist_ok=True)
-    stamp = "%s-%d" % (time.strftime("%Y%m%d-%H%M%S"), os.getpid())
-    _write(os.path.join(keep, "ROADMAP-before-bug-tasks-%s.md" % stamp), road)
-    _write(os.path.join(keep, "BUGS-before-bug-tasks-%s.md" % stamp), btext)
+    _backup(project, "ROADMAP-before-bug-tasks", road)
+    _backup(project, "BUGS-before-bug-tasks", btext)
     _write(rp, "\n".join(lines))
     _write(bp, "\n".join(blines))
     return [{"bug": m["bug"], "id": m["id"], "title": m["title"]} for m in made]

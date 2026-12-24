@@ -95,6 +95,8 @@ def main():
         check(status_of(tmp, "B-009") == "Fixed - %s, T-004; was: Open - seen twice" % TODAY, "Where holding only task and release is the link, the note stays: " + status_of(tmp, "B-009"))
         check(status_of(tmp, "B-010") == "Open", "a withdrawn task closes nothing")
         check(status_of(tmp, "B-007") == "Closed - by hand", "a closed bug is left alone")
+        kept = os.listdir(os.path.join(tmp, "Claude", "backup"))
+        check(any(f.startswith("BUGS-before-sweep-") for f in kept), "BUGS.md is copied to Claude/backup before it is rewritten: %s" % kept)
         check("x and y" in row(tmp, "BUGS.md", "B-002"), "other cells are untouched")
 
         run(tmp, "task_status.py", "T-002", "Done", "ok", "--gate-pass")
