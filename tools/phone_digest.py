@@ -13,6 +13,9 @@ import json
 import os
 import re
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ANON = "***anonymized***"
 SECTIONS = {"setup": "Setup", "gameplay": "Gameplay"}
@@ -140,7 +143,7 @@ def main(argv=None):
             with open(a.out, "w", encoding="utf-8", newline="") as f:
                 f.write(text)
         except OSError:
-            print("Could not write the digest locally.", file=sys.stderr)
+            print(_msg("phone_digest.could_not_write_the_digest"), file=sys.stderr)
             return 1
         return 0
     sys.stdout.write(text)

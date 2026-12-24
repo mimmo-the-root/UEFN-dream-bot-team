@@ -5,6 +5,9 @@ Usage: python tools/validate_package.py <file>
 Prints "MISSING FIELD: <name>" for each absent or empty required field; exits 1 if any.
 """
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 REQUIRED = ["id", "title", "risk", "needs_owner", "needs_mcp", "do", "report"]
 
@@ -29,7 +32,7 @@ def missing_fields(text):
 
 def main(argv):
     if len(argv) != 2:
-        print("usage: python tools/validate_package.py <file>")
+        print(_msg("validate_package.usage_python_tools_validate_package"))
         return 2
     try:
         with open(argv[1], encoding="utf-8") as fh:

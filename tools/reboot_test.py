@@ -7,6 +7,9 @@ import re
 import subprocess
 import sys
 import time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -212,7 +215,7 @@ def plan(lab, kit=None):
                     print("- " + part.strip().rstrip("}").strip())
                     found = True
     if not found:
-        print("- none found")
+        print(_msg("reboot_test.none_found"))
     print("RESULT PLAN 2 sections")
 
 

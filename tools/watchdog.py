@@ -27,6 +27,9 @@ import subprocess
 import sys
 import time
 import uuid
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 try:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
@@ -1368,13 +1371,13 @@ def main(argv=None):
         except Exception:
             pass
     if relay_lease and not a.dry_run and not relay_lease.enter_cycle(a.lab):
-        print("watchdog: another guardian cycle holds the lab lock")
+        print(_msg("watchdog.watchdog_another_guardian_cycle_holds"))
         return 0
     lock = os.path.join(a.lab, "logs", "watchdog.lock")
     try:
         os.makedirs(os.path.dirname(lock), exist_ok=True)
         if os.path.exists(lock) and time.time() - mtime(lock) < 120:
-            print("watchdog: another run is in progress")
+            print(_msg("watchdog.watchdog_another_run_is_in"))
             return 0
         with open(lock, "w") as f:
             f.write(str(time.time()))
@@ -1386,7 +1389,7 @@ def main(argv=None):
         print("%s | cod=%s" % (action, cod))
         return 0
     except Exception as e:
-        print("watchdog error: %s" % str(e)[:200])
+        print(_msg("watchdog.watchdog_error") % str(e)[:200])
         return 1
     finally:
         try:

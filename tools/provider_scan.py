@@ -8,6 +8,9 @@ Outputs: plan/PROVIDER-SCAN-<name>.md and plan/PROVIDER-SCAN-<name>.json
 
 import json, os, sys, time
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 PROVIDERS = {
     "airforce": {
@@ -111,18 +114,18 @@ def write_outputs(provider_name, working, not_working, details):
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: python provider_scan.py <provider_name> [max_pings]")
-        print("Providers: airforce, orcarouter")
+        print(_msg("provider_scan.usage_python_provider_scan_py"))
+        print(_msg("provider_scan.providers_airforce_orcarouter"))
         sys.exit(1)
     provider_name = sys.argv[1]
     max_pings = int(sys.argv[2]) if len(sys.argv) > 2 else 40
     if provider_name not in PROVIDERS:
-        print(f"Unknown provider: {provider_name}")
+        print(_msg("provider_scan.unknown_provider").format(provider_name))
         sys.exit(1)
-    print(f"Scanning {provider_name} (max {max_pings} pings)...")
+    print(_msg("provider_scan.scanning_max_pings").format(provider_name, max_pings))
     working, not_working, details = scan_provider(provider_name, max_pings)
     md_path, json_path = write_outputs(provider_name, working, not_working, details)
-    print(f"Done: {working} working, {not_working} not working")
+    print(_msg("provider_scan.done_working_not_working").format(working, not_working))
     print(f"Markdown: {md_path}")
     print(f"JSON: {json_path}")
 

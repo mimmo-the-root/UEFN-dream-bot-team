@@ -9,6 +9,9 @@ import io
 import os
 import re
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -63,7 +66,7 @@ def validate(path):
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if not argv:
-        print("usage: python tools/pkg_validate.py <file> [<file> ...]")
+        print(_msg("pkg_validate.usage_python_tools_pkg_validate"))
         return 2
     return 0 if all(validate(p) for p in argv) else 1
 

@@ -16,6 +16,9 @@ import subprocess
 import sys
 import tempfile
 import time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 HOOKS = os.path.join(ROOT, "project-template", "Claude", "hooks")
@@ -70,7 +73,7 @@ def main(argv):
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        print("Playwright is not installed (pip install playwright && playwright install chromium)")
+        print(_msg("shoot_consoles.playwright_is_not_installed_pip"))
         return 2
     out = argv[argv.index("--out") + 1] if "--out" in argv else os.path.join(ROOT, "docs", "manual", "images")
     only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else list(PAGES)
@@ -130,7 +133,7 @@ def main(argv):
         shutil.rmtree(d, ignore_errors=True)
     for b in bad:
         print("FAIL " + b)
-    print("console proof: %d page(s) checked, %d problem(s)" % (len(only), len(bad)))
+    print(_msg("shoot_consoles.console_proof_page_s_checked") % (len(only), len(bad)))
     return 1 if bad else 0
 
 

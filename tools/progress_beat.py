@@ -9,6 +9,9 @@ refreshes last_poll in LAB/relay/outbox/HEARTBEAT-<worker>.md (state / current /
 --wrap runs the command, beats every --every seconds (default 300) until it ends, kills nothing, returns its exit code.
 """
 import argparse, json, os, subprocess, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 
 def beat(lab, worker, pkg="", note=""):
@@ -49,7 +52,7 @@ def main(argv=None):
         return 0
     cmd = [c for c in a.cmd if c != "--"] if a.cmd[:1] == ["--"] else a.cmd
     if not cmd:
-        print("--wrap needs a command after --", file=sys.stderr)
+        print(_msg("progress_beat.wrap_needs_a_command_after"), file=sys.stderr)
         return 2
     note = a.note or "running " + " ".join(cmd)[:80]
     beat(a.lab, a.worker, a.pkg, note)

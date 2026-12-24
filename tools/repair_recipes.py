@@ -14,6 +14,9 @@ import json
 import os
 import re
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -160,11 +163,11 @@ def cli(argv=None):
     if a.write:
         with open(a.recipes, "w", encoding="utf-8", newline="\n") as f:
             json.dump(recipes, f, indent=2, ensure_ascii=False)
-    print("%d repaired and queued, %d marked not working%s" % (len(res["repaired"]), len(res["not_working"]), "" if a.write else " (dry run, nothing written)"))
+    print(_msg("repair_recipes.repaired_and_queued_marked_not") % (len(res["repaired"]), len(res["not_working"]), "" if a.write else " (dry run, nothing written)"))
     for k in res["repaired"]:
         print("  repaired: " + k)
     for k in res["not_working"]:
-        print("  not working: " + k)
+        print(_msg("repair_recipes.not_working") + k)
     return 0
 
 

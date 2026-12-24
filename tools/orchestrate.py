@@ -5,6 +5,9 @@ check the release, write the ORCHESTRATOR section in plan/STATUS.md and one line
 Usage: python tools/orchestrate.py --lab LAB [--repo REPO] [--target release/ibrido-0] [--integrate-cmd CMD] [--dry-run]
 Exit 0 normally, 1 if the roadmap is locked or does not parse. Never pushes, tags or bumps a version."""
 import argparse, datetime, json, os, re, shlex, shutil, subprocess, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 HOOKS = os.path.abspath(os.path.join(TOOLS, "..", "project-template", "Claude", "hooks"))
@@ -970,11 +973,11 @@ def main(argv=None):
             append_log(log, "dead roadmap lock retired (%s)" % lk, now, False)
         if os.path.exists(path):
             append_log(log, "roadmap locked (%s): nothing done" % lk, now, args.dry_run)
-            print("roadmap locked: nothing done")
+            print(_msg("orchestrate.roadmap_locked_nothing_done"))
             return 1
     if not args.dry_run and relay_lease and not relay_lease.enter_cycle(lab):
         append_log(log, "locked: another guardian cycle holds the lab lock, nothing done", now, False)
-        print("locked: another cycle is running")
+        print(_msg("orchestrate.locked_another_cycle_is_running"))
         return 0
     try:
         return _main_locked(args, lab, kit, repo, now, log, events, logline)
@@ -989,22 +992,22 @@ def _main_locked(args, lab, kit, repo, now, log, events, logline):
         p = plan_run(lab, repo=repo, now_ts=now_ts, logline=logline, dry_run=args.dry_run)
     except (ValueError, OSError) as e:
         append_log(log, "roadmap unreadable (%s): nothing done" % e, now, args.dry_run)
-        print("roadmap unreadable: %s" % e)
+        print(_msg("orchestrate.roadmap_unreadable") % e)
         return 1
     relay = os.path.join(lab, "relay")
     if args.dry_run:
         for s, d, f in p["moves"]:
-            print("would move %s: %s -> %s" % (f, s, d))
+            print(_msg("orchestrate.would_move") % (f, s, d))
         for c in p["created"]:
-            print("would create: %s worker=%s task=T-%03d" % (c["path"], c["worker"], c["task_id"]))
+            print(_msg("orchestrate.would_create_worker_task_t") % (c["path"], c["worker"], c["task_id"]))
         for s in p["skipped"]:
             print("skip: %s" % s)
         print("would run integrate" if (args.integrate_cmd or (args.integrate_cmd is None and os.path.isfile(os.path.join(kit, "integrate.py")))) else "integrate: not installed")
         if p["ready"]:
-            print("would create one docs package for release %s" % p["ready"])
-            print("would rebuild kit wiki, append a forced consumption snapshot and protect the vault raw folder")
+            print(_msg("orchestrate.would_create_one_docs_package") % p["ready"])
+            print(_msg("orchestrate.would_rebuild_kit_wiki_append"))
         else:
-            print("would append a consumption snapshot if the last one is older than 1 hour")
+            print(_msg("orchestrate.would_append_a_consumption_snapshot"))
         print(section_body(p, now, "integrate: (dry run)"))
         return 0
     for s, d, f in p["moves"]:

@@ -18,6 +18,9 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 PAGES = ("/", "/stats", "/docs", "/flow", "/skills", "/news", "/score", "/models", "/architecture")
 ARCH_KEYS = {"map", "nodes", "registry", "tracks"}
@@ -198,7 +201,7 @@ def main(argv=None):
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(render(project, who, codes, arch, doc, reasons))
-    print("pages %d/%d at 200; /architecture %s; kit-doctor %s; stable %s -> %s" % (
+    print(_msg("release_smoke.pages_at_200_architecture_kit") % (
         sum(1 for p in PAGES if codes.get(p) == 200), len(PAGES),
         "answers" if arch["ok"] else "does not answer",
         "clean" if doc["ok"] else "not clean",

@@ -14,6 +14,9 @@ import os
 import re
 import sys
 import tempfile
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_PATH = os.path.join(ROOT, "plan", "safety-samples-copy.jsonl")
@@ -144,7 +147,7 @@ def action_text(entry):
 def check(path, verdict_fn):
     """Print agreement per line and every disagreement; return (agree, total, errors)."""
     samples, errors = read_samples(path)
-    print("safety samples: %s" % path)
+    print(_msg("safety_samples_check.safety_samples") % path)
     for error in errors:
         print("FAIL %s" % error)
     if errors:
@@ -160,10 +163,10 @@ def check(path, verdict_fn):
         local = "block" if block else "allow"
         if local == expected:
             agree += 1
-            print("line %d: OK local=%s paid=%s" % (number, local, expected))
+            print(_msg("safety_samples_check.line_ok_local_paid") % (number, local, expected))
         else:
             disagreements.append((number, local, expected))
-            print("line %d: DISAGREE local=%s paid=%s" % (number, local, expected))
+            print(_msg("safety_samples_check.line_disagree_local_paid") % (number, local, expected))
     total = agree + len(disagreements)
     for number, local, expected in disagreements:
         print("DISAGREEMENT line %d: local %s vs paid %s" % (number, local, expected))

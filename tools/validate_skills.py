@@ -14,6 +14,9 @@ Warnings (exit 0, exit 1 with --strict):
 Usage: python tools/validate_skills.py [--strict] [skills_dir]
 """
 import os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 SOFT_SKILL, HARD_SKILL, HARD_REF = 3000, 12000, 50000
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -111,7 +114,7 @@ def main():
         print("WARN  " + w)
     for e in errors:
         print("ERROR " + e)
-    print("validate_skills: %d skills, %d error(s), %d warning(s)" % (len(names), len(errors), len(warns)))
+    print(_msg("validate_skills.validate_skills_skills_error_s") % (len(names), len(errors), len(warns)))
     return 1 if errors or (STRICT and warns) else 0
 
 

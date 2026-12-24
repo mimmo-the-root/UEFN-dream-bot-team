@@ -17,6 +17,9 @@ import os
 import re
 import subprocess
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 PROTECTED_HEADER = "Protected files"
@@ -140,8 +143,8 @@ def main(argv=None):
     if after_error:
         failures.append("FAIL after suite: %s" % after_error)
     if before_error is None and after_error is None:
-        print("suite before: %d/%d steps passed" % (before_passed, before_total))
-        print("suite after: %d/%d steps passed" % (after_passed, after_total))
+        print(_msg("release_gate.suite_before_steps_passed") % (before_passed, before_total))
+        print(_msg("release_gate.suite_after_steps_passed") % (after_passed, after_total))
         for name in sorted(set(before_steps) - set(after_steps)):
             failures.append("FAIL removed test: %s" % name)
         for name, passed in sorted(before_steps.items()):

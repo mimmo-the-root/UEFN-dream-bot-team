@@ -8,6 +8,9 @@ Usage: python tools/swap_task.py <task_enters> <task_leaves> <new_release> [--fr
 import re
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROADMAP_PATH = Path("docs") / "ROADMAP.md"
 
@@ -84,7 +87,7 @@ def main():
         swap_tasks(args.task_enters, task_leaves=args.task_leaves, new_release=args.new_release,
                    from_release=args.from_release)
     except (FileNotFoundError, ValueError) as e:
-        print(f"swap_task: {e}")
+        print(_msg("swap_task.swap_task").format(e))
         return 1
 
     return 0

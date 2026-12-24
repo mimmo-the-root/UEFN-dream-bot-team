@@ -8,6 +8,9 @@ import argparse
 import json
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 DEFAULT_TIER_DEFINITIONS = {
     "T1": "small free — documentation, summaries, probes, classification, read-only, style guides, checklists, indexes, how-to references",
@@ -180,9 +183,9 @@ def main(argv=None) -> int:
     write_json(root / "data" / "tiers.json", tiers)
 
     coverage = tiers["coverage"]
-    print("Skills found: %d" % len(inventory["skills"]))
-    print("Agents found: %d" % len(inventory["agents"]))
-    print("Tiers written to: data/tiers.json")
+    print(_msg("tier_inventory.skills_found") % len(inventory["skills"]))
+    print(_msg("tier_inventory.agents_found") % len(inventory["agents"]))
+    print(_msg("tier_inventory.tiers_written_to_data_tiers"))
     print("Coverage: %d/%d = %s%%" % (coverage["total_covered"], coverage["total_items"], coverage["percentage"]))
     return 0
 

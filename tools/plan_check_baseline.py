@@ -14,6 +14,9 @@ import os
 import re
 import shlex
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ID_RE = re.compile(r"^T-\d+$")
 ALLOWED = ("python", "python3", "node", "pytest", "bash", "sh")
@@ -148,12 +151,12 @@ def main(argv=None):
             data = json.load(f)
     except (OSError, ValueError) as e:
         print("FAIL cannot read plan: %s" % e)
-        print("0 open items, 1 problems")
+        print(_msg("plan_check_baseline.0_open_items_1_problems"))
         return 1
     errs, count = check(data, a.task or None)
     for e in errs:
         print("FAIL " + e)
-    print("%d open items, %d problems" % (count, len(errs)))
+    print(_msg("plan_check_baseline.open_items_problems") % (count, len(errs)))
     return 1 if errs else 0
 
 

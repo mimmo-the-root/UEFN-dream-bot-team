@@ -12,6 +12,9 @@ import argparse
 import json
 import os
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plan_json
@@ -77,7 +80,7 @@ def main(argv=None):
         print("PARITY ERROR %s" % e)
         return 1
     errs, p_ids = compare(plan, source, q_ids)
-    print("plan=%d console=%d queue=%d" % (len(p_ids), len(source), len(q_ids)))
+    print(_msg("plan_parity.plan_console_queue") % (len(p_ids), len(source), len(q_ids)))
     if errs:
         for e in errs:
             print("FAIL " + e)

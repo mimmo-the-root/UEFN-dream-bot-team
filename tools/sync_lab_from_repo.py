@@ -8,6 +8,9 @@ Every replaced file is first saved under <Content>/Claude/logs/kit-backup/<stamp
     python tools/sync_lab_from_repo.py <project>/Content [--dry]
 """
 import os, shutil, sys, time
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "project-template", "Claude")
 SKIP = {"local", "pack", "__pycache__"}
@@ -29,7 +32,7 @@ def main(argv):
     sys.path.insert(0, os.path.join(ROOT, "hooks"))
     import uefn_guard   # T-725: the kit acts only on UEFN projects
     if not uefn_guard.eligible(argv[0]):
-        print("not a UEFN project (no .uefnproject next to or above %s, no KIT-UEFN-PROJECT marker): nothing was changed." % argv[0])
+        print(_msg("sync_lab_from_repo.not_a_uefn_project_no") % argv[0])
         return 3
     dry = "--dry" in argv
     stamp = time.strftime("%Y%m%d-%H%M%S")

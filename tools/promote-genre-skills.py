@@ -16,6 +16,9 @@ Nothing is committed: you review `git status` and commit yourself.
   py -3 tools\\promote-genre-skills.py --apply --all --community-only   # only your approved lessons (publish.ps1 runs this by itself)
 """
 import argparse, hashlib, json, os, re, sys, tempfile
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 REPO = os.environ.get("UEFN_KIT_REPO") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ap = argparse.ArgumentParser()
@@ -75,7 +78,7 @@ def candidates(slug):
         o.pop("exported_at", None)
         out.append(("community/%s.json" % slug, (json.dumps(o, indent=2, ensure_ascii=False) + "\n").encode("utf-8")))
     elif not r.get("ok"):
-        print("  [%s] community pack NOT exported: %s" % (slug, r.get("error")))
+        print(_msg("promote-genre-skills.community_pack_not_exported") % (slug, r.get("error")))
     if new_skill and not any(rel.startswith(("community/", "official/")) for rel, _ in out):
         out = []   # a new skill with no lessons of yours and no official pack has nothing to ship yet (the starter note every skill gets is not enough)
     return src, dst, out
@@ -127,24 +130,24 @@ def write_kit_skills():
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
-        print("kit-skills.json: %d skill(s) ship with the kit" % len(names))
+        print(_msg("promote-genre-skills.kit_skills_json_skill_s") % len(names))
 
 
 if not todo:
-    print("Repo is up to date with your profile genre/technique skills.")
+    print(_msg("promote-genre-skills.repo_is_up_to_date"))
     if a.apply:
         write_kit_skills()
     sys.exit(0)
-print("%d file(s) differ from the repo:" % len(todo))
+print(_msg("promote-genre-skills.file_s_differ_from_the") % len(todo))
 for slug, rel, cur, data, kind, lk in todo:
     print("  %-8s %s/%s%s" % (kind, slug, rel, "   BLOCKED: " + ", ".join(map(str, lk[:3])) if lk else ""))
 if not a.apply:
-    print("\nReport only. Run again with --apply to promote (asks per file; --all to skip the questions).")
+    print(_msg("promote-genre-skills.report_only_run_again_with"))
     sys.exit(0)
 n = 0
 for slug, rel, cur, data, kind, lk in todo:
     if lk:
-        print("skip (privacy findings): %s/%s" % (slug, rel))
+        print(_msg("promote-genre-skills.skip_privacy_findings") % (slug, rel))
         continue
     if not a.all and input("Promote %s/%s [%s]? (y/N) " % (slug, rel, kind)).strip().lower() != "y":
         continue
@@ -152,5 +155,5 @@ for slug, rel, cur, data, kind, lk in todo:
     with open(cur, "wb") as f:
         f.write(data)
     n += 1
-print("Promoted %d file(s). Review with git status / git diff, then commit." % n)
+print(_msg("promote-genre-skills.promoted_file_s_review_with") % n)
 write_kit_skills()

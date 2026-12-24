@@ -13,6 +13,9 @@ import json
 import os
 import sys
 from datetime import datetime
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 KEYS = ["blocked_windows_per_day", "owner_interventions_per_day", "context_losses_per_package",
@@ -71,7 +74,7 @@ def main(argv=None):
     try:
         datetime.strptime(args.date, "%Y-%m-%d")
     except ValueError:
-        print("bad --date, expected YYYY-MM-DD", file=sys.stderr)
+        print(_msg("realuse_log.bad_date_expected_yyyy_mm"), file=sys.stderr)
         return 2
     added = append_row(args.log, args.date, read_numbers(args.robustness), args.notes)
     print(("appended row for %s" if added else "row for %s already present, nothing changed") % args.date)

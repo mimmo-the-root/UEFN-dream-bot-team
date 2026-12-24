@@ -24,6 +24,9 @@ import tempfile
 import time
 
 import machine_paths
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DEFAULT_MAX_ATTEMPTS = 3
@@ -51,7 +54,7 @@ GROUND_RULES = (
 
 def _debug(msg):
     if os.environ.get("DREAM_DEBUG") == "1":
-        print("[release_run] " + str(msg), file=sys.stderr)
+        print(_msg("release_run.release_run") + str(msg), file=sys.stderr)
 
 
 def kit_dir():

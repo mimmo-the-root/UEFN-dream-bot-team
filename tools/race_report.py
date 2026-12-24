@@ -2,6 +2,9 @@
 """Report measured race-oracle gain from local telemetry or simulated data (T-037)."""
 import argparse, json, os, sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from tools.race_oracle import gain_from_simulated, load, report
@@ -22,10 +25,10 @@ def main():
         print(json.dumps(rep, indent=2, sort_keys=True))
         return
     if not rep:
-        print("no race telemetry")
+        print(_msg("race_report.no_race_telemetry"))
         return
     for k, v in rep.items():
-        print("%s n=%s single=%s%% race=%s%% gain=%spp single_lat=%ss race_lat=%ss lat_gain=%ss" % (
+        print(_msg("race_report.n_single_race_gain_pp") % (
             k, v["n"], v["single_accept_pct"], v["race_accept_pct"], v["accept_gain_pct"],
             v["single_latency_s"], v["race_latency_s"], v["latency_gain_s"]))
 

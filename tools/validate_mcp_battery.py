@@ -3,6 +3,9 @@
 import json
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT / "tools") not in sys.path:
@@ -142,11 +145,11 @@ def validate(root=ROOT):
 def main():
     problems = validate()
     if problems:
-        print("mcp battery manifests INVALID (%d problems)" % len(problems))
+        print(_msg("validate_mcp_battery.mcp_battery_manifests_invalid_problems") % len(problems))
         for problem in problems:
             print("  " + problem)
         return 1
-    print("mcp battery manifests OK (every tool in exactly one wave, one row per live tool; golden set unchanged)")
+    print(_msg("validate_mcp_battery.mcp_battery_manifests_ok_every"))
     return 0
 
 
