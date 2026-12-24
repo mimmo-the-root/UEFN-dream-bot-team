@@ -1,10 +1,6 @@
 {
- "_note": "Maps every kit_config leaf key to a Settings page group (T-792). Texts live in i18n/<lang>/console.json as console.settings.<key>.label|help and console.settings.group.<id>.",
+ "_note": "Maps every kit_config leaf key to a Settings page group (T-792). Texts live in i18n/<lang>/console.json as console.settings.<key>.label|help and console.settings.group.<id>. group \"hidden\" (T-880) = not on the Settings page (set elsewhere or in the file); the key and its value stay.",
  "groups": [
-  {
-   "id": "models",
-   "open": true
-  },
   {
    "id": "look",
    "open": true
@@ -16,28 +12,24 @@
   {
    "id": "skills",
    "open": true
-  },
-  {
-   "id": "advanced",
-   "open": false
   }
  ],
  "keys": {
   "routing.mode": {
-   "group": "models",
+   "group": "hidden",
    "main": false
   },
   "model_keeper.enabled": {
-   "group": "models",
-   "main": true
+   "group": "hidden",
+   "main": false
   },
   "routing.free_accept_edits": {
-   "group": "models",
-   "main": true
+   "group": "hidden",
+   "main": false
   },
   "routing.spread": {
-   "group": "models",
-   "main": true
+   "group": "hidden",
+   "main": false
   },
   "console.language": {
    "group": "look",
@@ -52,8 +44,8 @@
    "main": false
   },
   "pipeline.enabled": {
-   "group": "pipeline",
-   "main": true
+   "group": "hidden",
+   "main": false
   },
   "pipeline.subagents": {
    "group": "pipeline",
@@ -72,7 +64,7 @@
    "main": false
   },
   "pipeline.components": {
-   "group": "pipeline",
+   "group": "hidden",
    "main": false
   },
   "skills.second_brain": {
@@ -84,143 +76,143 @@
    "main": false
   },
   "skills.enabled": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "logs.keep_days": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "skills.disabled": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "debug.all_off": {
-   "group": "advanced",
-   "main": true
+   "group": "hidden",
+   "main": false
   },
   "debug.exchange_log": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "debug.problems_log": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "debug.pending_tests": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "debug.task_status_log": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "debug.router_error_log": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "debug.safety_samples": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "debug.max_lines": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "routing.safety_check": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "routing.chain": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "budget.weekly_used_pct": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "budget.warn_pct": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "budget.throttle_pct": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "budget.block_pct": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "budget.release_token_budget": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "agents.max_parallel": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "agents.inuse_window": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "agents.tier_by_task_kind.default": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "agents.tier_by_task_kind.plan": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "agents.tier_by_task_kind.code": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "agents.tier_by_task_kind.test": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "agents.tier_by_task_kind.docs": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "agents.tier_by_task_kind.review": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "agents.tier_by_task_kind.research": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "agents.lab_permission_block": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "model_keeper.interval_min": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "model_keeper.script": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "pipeline.worker": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "pipeline.worker_description": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "pipeline.component_examples.model_keeper.enabled": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "pipeline.component_examples.model_keeper.interval_min": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   },
   "pipeline.component_examples.model_keeper.cmd": {
-   "group": "advanced",
+   "group": "hidden",
    "main": false
   }
  }

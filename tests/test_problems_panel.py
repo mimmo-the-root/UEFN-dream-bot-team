@@ -1,4 +1,4 @@
-"""T-093: the nine console pages carry a Problemi panel (put there by the server from console_problems_panel.js) and a Configurazione debug-bundle export (POST /debug-bundle), and every script parses."""
+"""T-093: the nine console pages carry a Problemi panel (put there by the server from console_problems_panel.js) and the Settings block has no debug bundle card (T-880; POST /debug-bundle stays on the server), and every script parses."""
 import glob, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,8 +21,7 @@ for p in pages:
     ok("fetch(" not in b, "%s: no second copy of the panel in the page file" % name)
     cfg = re.search(r"<!-- config-tab:begin -->(.*?)<!-- config-tab:end -->", t, re.S)
     c = cfg.group(1) if cfg else ""
-    for marker in ('"/debug-bundle"', '"X-Router-Action"', "Export debug bundle", "j.zip", "j.error"):
-        ok(marker in c, "%s: debug bundle button has %s" % (name, marker))
+    ok("/debug-bundle" not in c and "Export debug bundle" not in c, "%s: no debug bundle card on the Settings page (T-880)" % name)
     if node:
         for i, js in enumerate(re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script[^>]*>", t, re.S | re.I)):
             with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as fh:

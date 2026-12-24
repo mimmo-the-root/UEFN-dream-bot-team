@@ -222,7 +222,7 @@ The pipeline also no longer ends by itself: an error in one cycle is reported an
 
 ## Settings
 
-Settings, last in the menu, opens the kit settings by topic, with a search box, **reset** and **undo** for changes, and **Export debug bundle**. A risky setting asks you to confirm.
+Settings, last in the menu, opens the kit settings by topic in two columns, with a search box, a **language** list and one **Reset all** button that asks you to confirm. Model settings are on the Models page; pipeline on and off is on the Roadmap page.
 
 ![The Settings page](images/shot-settings.png)
 

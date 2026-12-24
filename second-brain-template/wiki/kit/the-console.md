@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.158
-updated: kit-1.124.158
+created: kit-1.124.159
+updated: kit-1.124.159
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
@@ -212,7 +212,7 @@ The pipeline also no longer ends by itself: an error in one cycle is reported an
 
 ## Settings
 
-Settings, last in the menu, opens the kit settings by topic, with a search box, **reset** and **undo** for changes, and **Export debug bundle**. A risky setting asks you to confirm.
+Settings, last in the menu, opens the kit settings by topic in two columns, with a search box, a **language** list and one **Reset all** button that asks you to confirm. Model settings are on the Models page; pipeline on and off is on the Roadmap page.
 
 ## The Problems page
 
@@ -243,4 +243,4 @@ The kit touches only UEFN projects and only its own console. A folder with the s
 - [[free-models|Free models and 24/7]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.158. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.159. Rebuilt on every kit release: do not edit this page, edit the manual.

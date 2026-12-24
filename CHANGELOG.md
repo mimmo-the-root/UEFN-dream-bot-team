@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.159 — A simpler Settings page
+
+- [fix] **No more grey dots over the Settings buttons.** On the Models and What's new pages a style of the page was drawn over the '?' help, the buttons and the choices. The help now looks like a '?'. (T-880)
+- [other] **A simpler Settings page.** Two columns (one on a narrow window), one **Reset all** button with a confirm, a list with every language. Gone from the page: the Models group (use the Models page), the pipeline on/off and steps list, the Advanced and debug settings, the debug bundle card and the last changes. Your settings and their values stay. (T-880)
+
 ## v1.124.158 — Settings and Problems replace the page
 
 - [fix] **Settings and Problems now replace the page.** On the Roadmap and Score pages the panel opened below the page, and on every page closing one panel could leave the other one showing under it. Both panels now open in place of the page, only one at a time, also when the page adds content later. The header and the page footer stay. (T-879)

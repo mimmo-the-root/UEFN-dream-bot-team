@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""T-090/T-098: every agent-console page has the Configurazione tab, lists every kit_config key, has editable cards, and its scripts pass node --check."""
-import glob, os, re, shutil, subprocess, sys, tempfile
+"""T-090/T-098: every agent-console page has the Configurazione tab, lists every kit_config key the page shows, has editable controls, and its scripts pass node --check."""
+import glob, json, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -28,9 +28,9 @@ def leaves(node, prefix=""):
 
 
 KEYS = leaves(kit_config.defaults())
-MARKERS = ['type="number"', "data-list=", "routing.chain", "skills.enabled",
-           "/config/undo", "/config/reset", "/config/history?n=10", "window.confirm",
-           "off", "errors", "full"]
+MARKERS = ['type="number"', "/config/reset", "window.confirm"]
+# T-880: the page shows only the keys that are not "hidden" in the groups file.
+GROUPS = json.load(open(os.path.join(ROOT, "project-template", "Claude", "config", "console-settings-groups.json"), encoding="utf-8"))["keys"]
 bad = []
 if len(pages) != 9:
     bad.append("expected 9 agent-console pages, found %d" % len(pages))
@@ -45,11 +45,8 @@ for p in pages:
     blk = m.group(1)
     if "Configurazione" not in blk or "/config" not in blk or "X-Router-Action" not in blk:
         bad.append(name + ": tab block incomplete")
-    for f in kit_config.DEBUG_FLAGS:
-        if '"%s"' % f not in blk:
-            bad.append("%s: debug switch %s missing" % (name, f))
     for key in KEYS:
-        if '"%s"' % key not in blk:
+        if GROUPS.get(key, {}).get("group") != "hidden" and '"%s"' % key not in blk:
             bad.append("%s: kit_config key %s missing" % (name, key))
     for marker in MARKERS:
         if marker not in blk:

@@ -1,4 +1,4 @@
-<!-- i18n: lang=pt-BR source=docs/manual/the-console.md reviewed=no srcsha=24c4365efb60 -->
+<!-- i18n: lang=pt-BR source=docs/manual/the-console.md reviewed=no srcsha=c14787c90493 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -225,7 +225,7 @@ O pipeline também não termina mais sozinho: um erro em um ciclo é relatado e 
 
 ## Settings
 
-Settings, por último no menu, abre as configurações do kit por tema, com uma caixa de busca, **reset** e **undo** para mudanças, e **Export debug bundle**. Uma configuração arriscada pede que você confirme.
+Settings, por último no menu, abre as configurações do kit por tema em duas colunas, com uma caixa de busca, uma lista de **idiomas** e um único botão **Redefinir tudo** que pede confirmação. As configurações de modelos ficam na página Models; ligar e desligar o pipeline fica na página Roadmap.
 
 ![Settings](images/shot-settings.png)
 

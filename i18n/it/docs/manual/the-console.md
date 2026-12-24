@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/the-console.md reviewed=no srcsha=24c4365efb60 -->
+<!-- i18n: lang=it source=docs/manual/the-console.md reviewed=no srcsha=c14787c90493 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -222,7 +222,7 @@ La pipeline inoltre non termina più da sola: un errore in un ciclo viene segnal
 
 ## Impostazioni
 
-Impostazioni, l'ultima nel menu, apre le impostazioni del kit per argomento, con una casella di ricerca, **reset** e **undo** per le modifiche, e **Export debug bundle**. Un'impostazione rischiosa ti chiede di confermare.
+Impostazioni, l'ultima nel menu, apre le impostazioni del kit per argomento su due colonne, con una casella di ricerca, un elenco delle **lingue** e un solo pulsante **Ripristina tutto** che ti chiede di confermare. Le impostazioni dei modelli sono nella pagina Models; l'accensione e lo spegnimento della pipeline sono nella pagina Roadmap.
 
 ![Settings](images/shot-settings.png)
 

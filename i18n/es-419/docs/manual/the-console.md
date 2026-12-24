@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/the-console.md version=1.124.130 reviewed=no srcsha=24c4365efb60 -->
+<!-- i18n: lang=es-419 source=docs/manual/the-console.md version=1.124.130 reviewed=no srcsha=c14787c90493 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -225,7 +225,7 @@ El proceso tampoco termina ya por sí solo: un error en un ciclo se informa y el
 
 ## Ajustes
 
-Settings, el último del menú, abre los ajustes del kit por tema, con un cuadro de búsqueda, **reset** y **undo** para los cambios y **Export debug bundle**. Un ajuste riesgoso pide confirmación.
+Settings, el último del menú, abre los ajustes del kit por tema en dos columnas, con un cuadro de búsqueda, una lista de **idiomas** y un solo botón **Restablecer todo** que pide confirmación. Los ajustes de modelos están en la página Models; el pipeline se enciende y apaga en la página Roadmap.
 
 ![La página Ajustes](images/shot-settings.png)
 

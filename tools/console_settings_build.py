@@ -16,12 +16,14 @@ import sys
 import os as _os, sys as _sys
 _sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
 from kit_messages import t as _msg  # noqa: E402
+import kit_config  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 HOOKS = os.path.join(ROOT, "project-template", "Claude", "hooks")
 SRC = os.path.join(ROOT, "tools", "console-settings-panel.html")
 GROUPS = os.path.join(ROOT, "project-template", "Claude", "config", "console-settings-groups.json")
 LANGS = ("en", "it")
+TEXTS = ("reset_all", "reset_all_confirm", "reset_all_done", "reset_all_failed")
 PAT = re.compile(r"(<!-- config-tab:begin -->\n)<script>.*?</script>\n(?=<!-- problems-panel:begin -->)", re.S)
 
 
@@ -36,7 +38,12 @@ def payload():
     out = {"groups": g["groups"], "titles": {}, "keys": {}}
     for grp in g["groups"]:
         out["titles"][grp["id"]] = {lang: cat[lang].get("console.settings.group." + grp["id"], "") for lang in LANGS}
+    out["languages"] = list(kit_config.LANGUAGES)
+    out["names"] = {code: cat["en"]["console.settings.language_name." + code] for code in kit_config.LANGUAGES}
+    out["text"] = {name: {lang: cat[lang]["console.settings." + name] for lang in LANGS} for name in TEXTS}
     for k, v in g["keys"].items():
+        if v["group"] == "hidden":
+            continue
         out["keys"][k] = {"group": v["group"], "main": bool(v["main"]),
                           "label": {lang: cat[lang].get("console.settings.%s.label" % k, "") for lang in LANGS},
                           "help": {lang: cat[lang].get("console.settings.%s.help" % k, "") for lang in LANGS}}

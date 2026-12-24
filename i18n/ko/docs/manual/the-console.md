@@ -1,4 +1,4 @@
-<!-- i18n: lang=ko source=docs/manual/the-console.md reviewed=no srcsha=24c4365efb60 -->
+<!-- i18n: lang=ko source=docs/manual/the-console.md reviewed=no srcsha=c14787c90493 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../README.md)
 <!-- /langs -->
@@ -225,7 +225,7 @@ Fab 제품에서는 콘솔에 **체크리스트** 탭도 있습니다([Fab 제�
 
 ## 설정
 
-설정은 메뉴의 맨 마지막에 있으며, 주제별 키트 설정을 엽니다. 검색 상자, 변경 사항용 **초기화**와 **실행 취소**, 그리고 **디버그 번들 내보내기**가 있습니다. 위험한 설정은 확인을 요청합니다.
+메뉴 마지막의 Settings는 kit 설정을 주제별로 두 열로 엽니다. 검색 상자, **언어** 목록, 확인을 묻는 **모두 초기화** 버튼 하나가 있습니다. 모델 설정은 Models 페이지에, pipeline 켜기와 끄기는 Roadmap 페이지에 있습니다.
 
 ![설정 페이지](images/shot-settings.png)
 

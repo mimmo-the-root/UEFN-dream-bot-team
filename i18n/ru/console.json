@@ -110,6 +110,20 @@
   "console.settings.pipeline.component_examples.model_keeper.interval_min.help": "Интервал выключенного шага-примера.",
   "console.settings.pipeline.component_examples.model_keeper.cmd.label": "Пример: команда смотрителя",
   "console.settings.pipeline.component_examples.model_keeper.cmd.help": "Команда выключенного шага-примера.",
+  "console.settings.reset_all": "Сбросить всё",
+  "console.settings.reset_all_confirm": "Сбросить все настройки на этой странице к значениям по умолчанию?",
+  "console.settings.reset_all_done": "Настройки сброшены.",
+  "console.settings.reset_all_failed": "Не сброшены:",
+  "console.settings.language_name.it": "Italiano",
+  "console.settings.language_name.en": "English",
+  "console.settings.language_name.es-419": "Español (Latinoamérica)",
+  "console.settings.language_name.pt-BR": "Português (Brasil)",
+  "console.settings.language_name.fr": "Français",
+  "console.settings.language_name.de": "Deutsch",
+  "console.settings.language_name.ja": "日本語",
+  "console.settings.language_name.ru": "Русский",
+  "console.settings.language_name.zh-Hans": "简体中文",
+  "console.settings.language_name.ko": "한국어",
   "console.settings.group.models": "Модели",
   "console.settings.group.look": "Язык и вид",
   "console.settings.group.pipeline": "Конвейер",
@@ -164,6 +178,6 @@
     "lang": "ru",
     "source": "i18n/en/console.json",
     "reviewed": "no",
-    "srcsha": "e34a7675a770"
+    "srcsha": "18897e217cb0"
   }
 }

@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/the-console.md reviewed=no srcsha=24c4365efb60 -->
+<!-- i18n: lang=ja source=docs/manual/the-console.md reviewed=no srcsha=c14787c90493 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -223,7 +223,7 @@ Fab 製品では、コンソールに **Checklist**（チェックリスト）�
 
 ## 設定
 
-メニューの最後の Settings は、キットの設定をトピック別に開きます。検索欄、変更の **reset** と **undo**、**Export debug bundle** があります。リスクのある設定は確認を求めます。
+メニューの最後の Settings は、キットの設定をトピック別に2列で開きます。検索欄、**言語** の一覧、確認を求める **すべてリセット** ボタンが1つあります。モデルの設定は Models ページ、pipeline のオンとオフは Roadmap ページにあります。
 
 ![Settings](images/shot-settings.png)
 
