@@ -109,6 +109,8 @@ Une carte en direct du fonctionnement du kit, en six colonnes : Actors, Control,
 
 ![The Flow page (demo data)](images/shot-flow.png)
 
+**Ce qui tourne maintenant.** Chaque paquet détenu par un worker a sa propre ligne : qui l'a, la tâche, le sous-agent (dès qu'il démarre), le modèle, et s'il travaille, attend le modèle, est en pause parce que les modèles gratuits sont occupés, est bloqué ou arrêté, avec la raison. Un triangle rouge sur une case montre ce qui a échoué à cet endroit : un gardien de pipeline à l'arrêt, une étape en échec, une feuille de route verrouillée ou une réservation expirée. Un worker qui ne fait qu'attendre n'allume pas la carte.
+
 ## Knowledge
 
 **Knowledge** montre ce que le kit a appris, et ce qui attend votre décision. En haut, quatre cartes (ce qui attend votre décision, les leçons, les recettes, les projets dont le kit apprend), chacune avec un anneau, et un bloc **LEARN** avec un seul bouton : *Learn from this map* ou *Learn from this product*. Sous elles, les onglets :

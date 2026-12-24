@@ -109,6 +109,8 @@ Un mapa en vivo de cómo funciona el kit, en seis columnas: Actors, Control, Hoo
 
 ![La página Flujo (datos de demostración)](images/shot-flow.png)
 
+**Qué se está ejecutando ahora.** Cada paquete que tiene un trabajador ocupa su propia línea: quién lo tiene, la tarea, el subagente (desde el momento en que arranca), el modelo, y si está trabajando, esperando al modelo, en pausa porque los modelos gratuitos están ocupados, bloqueado o detenido, con el motivo. Un triángulo rojo en una caja muestra qué falló ahí: un guardián de la pipeline parado, un paso fallido, una hoja de ruta bloqueada o una reserva caducada. Un trabajador que solo está esperando no ilumina el mapa.
+
 ## Conocimiento
 
 **Knowledge** muestra lo que ha aprendido el kit, y lo que espera por ti. Arriba, cuatro tarjetas (lo que espera por ti, lecciones, recetas, los proyectos de los que aprende el kit), cada una con un anillo, y un bloque **LEARN** con un botón: *Learn from this map* o *Learn from this product*. Debajo, las pestañas:
