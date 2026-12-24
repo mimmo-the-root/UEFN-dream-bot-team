@@ -117,6 +117,17 @@ def _run_lint():
     r = subprocess.run([sys.executable, os.path.join(HERE, "docs_lint.py")], capture_output=True, text=True)
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 
+def _close_bugs():
+    """T-883: a task set Done with the gate passed closes its bugs (and any older bug whose tasks are all Done). Never stops the status update."""
+    try:
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        import bug_link
+        for bid in bug_link.sweep(os.path.dirname(os.path.dirname(HERE))):
+            print("%s -> Fixed (its task is Done)" % bid)
+    except Exception as e:
+        print("bugs not updated: %s" % e)
+
 def _main_batch(batch_file):
     """Process batch file with multiple updates."""
     if not os.path.exists(batch_file):
@@ -174,6 +185,7 @@ def _main_batch(batch_file):
 
         # Write roadmap once
         open(ROAD, "w", encoding="utf8").write("\n".join(L))
+        _close_bugs()
 
         # Run lint once
         lint_ok, lint_out = _run_lint()
@@ -219,6 +231,7 @@ def _main(a):
     _log_update(tid, st, note, pct)
     _reorder_rows(L)
     open(ROAD, "w", encoding="utf8").write("\n".join(L))
+    _close_bugs()
     lint_ok, lint_out = _run_lint()
     if lint_out:
         print(lint_out)

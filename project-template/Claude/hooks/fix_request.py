@@ -3,10 +3,11 @@
 Only validated ids go in: each must be T-<3 digits>, exist in Claude/docs/ROADMAP.md and still be open. The command text is a fixed
 template; no task text, path or free text from the page is ever copied into it.
 Usage: python fix_request.py <project dir> [--dry] T-002 T-003      (prints one JSON line {"ok", "id", "file", "ids", "prompt"} or {"ok": false, "error"})"""
-import json, os, re, sys, time
+import contextlib, json, os, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import relay_lease as rl  # noqa: E402
+import bug_link  # noqa: E402
 OPEN = re.compile(r"^(to do|todo|planned|in progress|blocked|da fare|in corso|bloccat\w*|wip)\b", re.I)
 OWNER_WAIT = re.compile(r"owner|\byou\b|your|manual|by hand|tuo|a mano", re.I)   # same words the console uses for "waiting for you"
 TEMPLATE = """id: {id}
@@ -108,6 +109,17 @@ def status(project):
                 busy[i] = c["state"]
     last = next((c for c in cmds if c["state"] == "done"), None)
     return {"active": act, "queue": queue, "busy": busy, "last": last, "relay": relay_state(project), "switch": switch_state(project)}
+
+
+def state(project):
+    """What the console asks every few seconds: status() plus the task of each bug. A bug whose tasks are all Done is closed here too (T-883)."""
+    if os.path.isdir(os.path.join(project, "Claude", "docs")):
+        try:
+            with _roadmap_lock(project, tries=3):
+                bug_link.sweep(project)
+        except OSError:
+            pass   # someone else is writing: the next poll does it
+    return dict(status(project), bugs=bug_link.links(project), loose=[b["bug"] for b in bug_link.without_task(project)])
 
 
 MARK = "source: console-switch"   # header line of a command the switch created: turning it off parks it in relay/withdrawn
@@ -248,11 +260,11 @@ def active_release(tasks):
     return ""
 
 
-def set_release(project, ids, release):
-    """Rewrite only the Release cell of these ROADMAP rows. The file as it was is copied to Claude/backup first; line ends stay as they are."""
-    path = os.path.join(project, "Claude", "docs", "ROADMAP.md")
-    lock = path + ".lock"   # the same lock task_status.py takes
-    for _ in range(100):
+@contextlib.contextmanager
+def _roadmap_lock(project, tries=100):
+    """The same lock task_status.py takes."""
+    lock = os.path.join(project, "Claude", "docs", "ROADMAP.md.lock")
+    for _ in range(tries):
         try:
             os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
             break
@@ -262,6 +274,15 @@ def set_release(project, ids, release):
     else:
         raise OSError("ROADMAP.md is being written by someone else: try again")
     try:
+        yield
+    finally:
+        os.remove(lock)
+
+
+def set_release(project, ids, release):
+    """Rewrite only the Release cell of these ROADMAP rows. The file as it was is copied to Claude/backup first; line ends stay as they are."""
+    path = os.path.join(project, "Claude", "docs", "ROADMAP.md")
+    with _roadmap_lock(project):
         with open(path, "rb") as fh:
             raw = fh.read()
         lines = raw.decode("utf-8").split("\n")
@@ -284,20 +305,31 @@ def set_release(project, ids, release):
         with open(path + ".tmp", "wb") as fh:
             fh.write("\n".join(lines).encode("utf-8"))
         os.replace(path + ".tmp", path)
-    finally:
-        os.remove(lock)
 
 
-def bulk(project, ids, on, move=False, dry=False):
+def bulk(project, ids, on, move=False, dry=False, bugs=False):
     """A whole release or section: the per task switch, once for each id, so one package per task and nothing twice.
-    move=True ("Fix all"): the tasks that are (or go) in the pipeline also get the active release. Every task left out is listed with the reason."""
-    if not isinstance(ids, (list, tuple)) or not ids:
+    move=True ("Fix all"): the tasks that are (or go) in the pipeline also get the active release. Every task left out is listed with the reason.
+    bugs=True ("Fix all" on bugs): each open bug with no task first gets one, linked both ways, and goes in the pipeline with the others."""
+    loose = bug_link.without_task(project) if bugs and on and os.path.isdir(os.path.join(project, "Claude", "relay", "inbox")) else []
+    if not isinstance(ids, (list, tuple)) or not (ids or loose):
         return {"ok": False, "error": "no task ids given"}
     if any(not isinstance(i, str) or not re.fullmatch(r"T-\d{3}", i) for i in ids):
         return {"ok": False, "error": "only task ids like T-012 are accepted"}
     tasks = _tasks(project)
     release = active_release(tasks) if move else ""
-    done, skipped, moved = [], [], []
+    done, skipped, moved, created = [], [], [], []
+    if loose:
+        if dry:
+            created = [{"bug": b["bug"], "id": i, "title": b["title"]} for b, i in zip(loose, bug_link.next_ids(project, len(loose)))]
+        else:
+            try:
+                with _roadmap_lock(project):
+                    created = bug_link.create_tasks(project, bug_link.without_task(project), release)
+            except OSError as e:
+                return {"ok": False, "error": "no task was created: %s" % e}
+            tasks = _tasks(project)
+            ids = list(ids) + [c["id"] for c in created]
     for tid in sorted(set(ids)):
         task = tasks.get(tid)
         status_text = (task or {}).get("status", "")
@@ -332,7 +364,7 @@ def bulk(project, ids, on, move=False, dry=False):
         except (OSError, UnicodeDecodeError) as e:
             return {"ok": False, "error": "%d task(s) queued, but the release was not changed: %s" % (len(done), e)}
     titles = {i: tasks[i].get("feature", "")[:110] for i in ids if i in tasks}   # for the confirmation list
-    return {"ok": True, "on": bool(on), "release": release, "done": done, "moved": moved, "skipped": skipped, "titles": titles}
+    return {"ok": True, "on": bool(on), "release": release, "done": done, "moved": moved, "skipped": skipped, "titles": titles, "created": created}
 
 
 def _owner_package(project, pkg):
@@ -386,6 +418,6 @@ if __name__ == "__main__":
     dry = "--dry" in a
     a = [x for x in a if x != "--dry"]
     if len(a) == 2 and a[1] == "--status":
-        print(json.dumps(status(a[0])))
+        print(json.dumps(state(a[0])))
     else:
         print(json.dumps(enqueue(a[0], a[1:], dry=dry) if a else {"ok": False, "error": "usage"}))

@@ -1470,7 +1470,8 @@ relOrder(groupByRelease(rows)).forEach(g => {
   const cur = (relOrder(groupByRelease(allRows))[0] || {rows: []}).rows;
   const doing = (KS === "all" ? allRows : cur).filter(r => statusBucket(r.status) === "active");
   const openIds = (KS === "all" ? allRows : cur).filter(r => (KF === "all" || taskKind(r) === KF) && (statusBucket(r.status) === "todo" || statusBucket(r.status) === "active" || statusBucket(r.status) === "blocked")).map(r => (r.id || "").trim()).filter(Boolean);
-  const fixAll = openIds.length ? ' ' + pipeBtns(openIds, "these " + openIds.length, "Fix all " + openIds.length + " open" + (KF === "all" ? "" : " " + KF) + (KS === "all" ? " (all releases)" : " in this release")) : '';
+  const fixBugs = KF === "all" || KF === "bug", fixBtns = pipeBtns(openIds, "these " + openIds.length, "Fix all " + openIds.length + " open" + (KF === "all" ? "" : " " + KF) + (KS === "all" ? " (all releases)" : " in this release"), fixBugs);
+  const fixAll = fixBtns ? ' ' + fixBtns : '';
   const waiting = allRows.filter(r => statusBucket(r.status) === "blocked" && /owner|\byou\b|your|manual|by hand|tuo|a mano/i.test(r.status || ""));
   const waitTxt = waiting.length ? ' <span style="color:var(--red,#ff4d5e);">⏸ Waiting for you: ' + waiting.map(r => '<b>' + escH(r.id) + '</b>').join(", ") + '</span>' : '';
   const strip = '<div class="nowstrip">' + (doing.length ? '▶ In progress now: ' + doing.map(r => '<b>' + escH(r.id) + '</b> ' + escH((r.feature || "").replace(/~~/g, "").slice(0, 60)) + (notRunning(r.id) ? ' <i>(started, not running)</i>' : '')).join(" · ") : 'Nothing in progress right now.') + waitTxt + fixAll + '</div>';
@@ -1489,17 +1490,19 @@ relOrder(groupByRelease(rows)).forEach(g => {
 }
 // T-847: a whole release or section. Two steps: a dry run lists what happens and what is skipped, then confirm. One package per task, same logic as the switch.
 function jsArr(ids){ return '[' + ids.map(i => "'" + String(i).replace(/[^A-Za-z0-9-]/g, "") + "'").join(",") + ']'; }
-function bulkPost(mode, ids, dry){
-  return fetch("/fix-request", {method: "POST", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({bulk: mode, ids: ids, dry: !!dry})}).then(r => r.json());
+function bulkPost(mode, ids, dry, bugs){
+  return fetch("/fix-request", {method: "POST", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({bulk: mode, ids: ids, dry: !!dry, bugs: !!bugs})}).then(r => r.json());
 }
 // Fixes queue up: each press makes its own relay command (Scheduled, waiting in the inbox -> In progress, Claude Code took it -> Done). Only a task already in a waiting or running fix is locked.
-let FIX = {active: null, queue: [], busy: {}, last: null, relay: null, sw: {}}, fixSeen = "", fixDismissed = "", fixSending = false;
-function pipeBtns(ids, what, fixLabel){
-  ids = ids.map(i => String(i || "").trim()).filter(i => /^T-\d{3}$/.test(i)); if (!ids.length) return "";
+let FIX = {active: null, queue: [], busy: {}, last: null, relay: null, sw: {}, bugs: null, loose: []}, fixSeen = "", fixDismissed = "", fixSending = false;
+function pipeBtns(ids, what, fixLabel, withBugs){
+  ids = ids.map(i => String(i || "").trim()).filter(i => /^T-\d{3}$/.test(i));
+  const loose = withBugs && fixLabel ? (FIX.loose || []).length : 0; if (!ids.length && !loose) return "";   // T-883: Fix all also gives a task to each bug that has none
+  if (loose) fixLabel = (ids.length ? fixLabel + " + " : "Fix all ") + loose + " bug" + (loose > 1 ? "s" : "") + " with no task";
   const sw = FIX.sw || {}, inside = ids.filter(i => sw[i]), canOut = inside.filter(i => !sw[i].locked), all = inside.length === ids.length;
-  const b = (mode, label, on, off, why) => '<button type="button" class="kchip' + (on ? " on" : "") + '"' + (off ? ' disabled title="' + why + '"' : '') + ' onclick="bulkAsk(\'' + mode + '\',' + jsArr(ids) + ')">' + escH(label) + '</button>';
-  return '<span class="pipe-all">' + b("on", "Put " + what + " in pipeline", false, all, "Every open task here is already in the pipeline") +
-    b("off", "Take " + what + " out", false, !canOut.length, "Nothing here can be taken out") + (fixLabel ? b("fix", fixLabel, true, false, "") : "") + '</span>';
+  const b = (mode, label, on, off, why) => '<button type="button" class="kchip' + (on ? " on" : "") + '"' + (off ? ' disabled title="' + why + '"' : '') + ' onclick="bulkAsk(\'' + mode + '\',' + jsArr(ids) + (mode === "fix" && loose ? ",true" : "") + ')">' + escH(label) + '</button>';
+  return '<span class="pipe-all">' + (ids.length ? b("on", "Put " + what + " in pipeline", false, all, "Every open task here is already in the pipeline") +
+    b("off", "Take " + what + " out", false, !canOut.length, "Nothing here can be taken out") : "") + (fixLabel ? b("fix", fixLabel, true, false, "") : "") + '</span>';
 }
 // T-843: per task switch, in the pipeline or out. The state comes from the relay folders, so it survives a reload; only the task id is sent.
 function pipeSw(id){
@@ -1541,17 +1544,18 @@ function fixDismiss(id){ fixDismissed = id; fixBanner(); }
 function fixPoll(){
   return fetch("/fix-request", {method: "POST", headers: {"Content-Type": "application/json", "X-Skills-Action": "1"}, body: JSON.stringify({state: true})}).then(r => r.json()).then(j => {
     if (!j || j.ok === false) return;
-    const key = JSON.stringify([j.queue, j.last && j.last.id, j.relay && j.relay.alive, j.switch]);
-    FIX = {active: j.active || null, queue: j.queue || [], busy: j.busy || {}, last: j.last || null, relay: j.relay || null, sw: j.switch || {}};
+    const key = JSON.stringify([j.queue, j.last && j.last.id, j.relay && j.relay.alive, j.switch, j.bugs, j.loose]);
+    FIX = {active: j.active || null, queue: j.queue || [], busy: j.busy || {}, last: j.last || null, relay: j.relay || null, sw: j.switch || {}, bugs: j.bugs || {}, loose: j.loose || []};
     fixBanner();
-    if (key !== fixSeen){ fixSeen = key; delete docCache.roadmap; try{ renderStatusTasks(); renderRoadmapTaskList(); renderJourney(); }catch(e){} }
+    if (key !== fixSeen){ fixSeen = key; delete docCache.roadmap; delete docCache.bugs; try{ renderStatusTasks(); renderRoadmapTaskList(); renderJourney(); renderBugBacklog(); }catch(e){} }
   }).catch(() => {});
 }
 setInterval(fixPoll, 3000); setTimeout(fixPoll, 600);
 function bulkCard(mode, j){
   const name = i => '<b>' + escH(i) + '</b> ' + escH(plainTxt(((j.titles || {})[i] || "").replace(/~~/g, "")));
   const list = (title, items) => items.length ? '<div style="margin-top:6px;"><div class="sub">' + escH(title) + ' (' + items.length + ')</div><ul class="pipe-list">' + items.map(x => '<li>' + x + '</li>').join("") + '</ul></div>' : "";
-  return list(mode === "off" ? "Taken out of the pipeline" : "Queued, one package each", j.done.map(name)) +
+  return list("New tasks for bugs with no task", (j.created || []).map(c => '<b>' + escH(c.id) + '</b> for <b>' + escH(c.bug) + '</b> ' + escH(plainTxt(c.title || "")))) +
+    list(mode === "off" ? "Taken out of the pipeline" : "Queued, one package each", j.done.map(name)) +
     list("Moved to the active release " + j.release, j.moved.map(m => name(m.id) + ' <small>from ' + escH(m.from || "no release") + '</small>')) +
     list("Skipped", j.skipped.map(x => name(x.id) + ' <small>' + escH(x.why) + '</small>'));
 }
@@ -1559,21 +1563,21 @@ function bulkShow(html){
   const box = document.getElementById("fixBox"); if (!box) return;
   box.innerHTML = html; box.scrollIntoView({block: "nearest"});
 }
-function bulkAsk(mode, ids){
+function bulkAsk(mode, ids, bugs){
   if (fixSending) return;
   const close = ' <button type="button" class="kchip" onclick="fixClose()">Close</button>';
   const fail = t => bulkShow('<div class="nowstrip" role="alert" style="color:var(--red);">' + escH(t) + close + '</div>');
   const title = mode === "fix" ? "Fix all" : mode === "on" ? "Put in pipeline" : "Take out of the pipeline";
   bulkShow('<div class="nowstrip">Preparing…</div>');
-  bulkPost(mode, ids, true).then(j => {
+  bulkPost(mode, ids, true, bugs).then(j => {
     if (!j.ok) return fail(j.error || "could not prepare");
-    const work = j.done.length + j.moved.length;
+    const work = j.done.length + j.moved.length + (j.created || []).length;
     bulkShow('<div class="card" style="margin-bottom:10px;border-color:var(--amber);"><div class="label">' + title + (work ? ": please confirm" : ": nothing to do") + '</div>' + bulkCard(mode, j) +
       (work ? '<button type="button" class="kchip on" id="fixGo">Confirm</button> <button type="button" class="kchip" onclick="fixClose()">Cancel</button>' : close) + '</div>');
     const go = document.getElementById("fixGo"); if (!go) return;
     go.onclick = function(){
       this.disabled = true; this.textContent = "Working…"; fixSending = true;
-      bulkPost(mode, ids, false).then(r => {
+      bulkPost(mode, ids, false, bugs).then(r => {
         if (!r.ok) return fail(r.error || "not changed");
         bulkShow('<div class="card" style="margin-bottom:10px;"><div class="label">' + title + ': done</div>' + bulkCard(mode, r) + close + '</div>');
       }).catch(() => fail("Could not reach the local server.")).then(() => { fixSending = false; freshDocs(); return fixPoll(); });
@@ -1606,7 +1610,7 @@ function bugGo(d){ BUGP.pg = Math.max(0, BUGP.pg + d); drawBugPage(); }
 function drawBugPage(){
   const el = document.getElementById('bugBacklogList'), open = BUGP.rows, pages = Math.max(1, Math.ceil(open.length / BUGP.per)), from = BUGP.pg * BUGP.per, shown = open.slice(from, from + BUGP.per);
   const btn = (label, d, off) => '<button type="button"' + (off ? ' disabled' : '') + ' onclick="bugGo(' + d + ')">' + label + '</button>';
-  el.innerHTML = '<table class="datatable" data-kind="bug"><tr><th style="width:62px;">ID</th><th style="width:78px;">Priority</th><th style="width:96px;">Status</th><th>Description</th></tr>' +
+  el.innerHTML = '<table class="datatable" data-kind="bug"><tr><th style="width:62px;">ID</th><th style="width:78px;">Priority</th><th style="width:96px;">Status</th><th style="width:70px;">Task</th><th>Description</th></tr>' +
     shown.map(r => {
       const sev = bugSeverityInfo(r.severity), badge = bugStatusBadge(r.status);
       // Real BUGS.md rows are "B-032: short title" in a "title" column, or ID/title in separate cells.
@@ -1614,9 +1618,11 @@ function drawBugPage(){
       const m = /^([A-Za-z]{1,4}-\d+)\s*[:\-—]?\s*(.*)$/.exec(t);
       const id = m ? m[1] : (r.id || "?"), desc = m ? (m[2] || r.description || r.symptom || "") : t;
       const dk = /^in progress|^in corso|^wip/i.test((r.status || "").trim()) ? "active" : /blocking/i.test(r.severity || "") && !/non-blocking/i.test(r.severity || "") ? "blocked" : "todo";
+      const tids = (FIX.bugs || {})[id], task = !FIX.bugs ? "" : tids && tids.length ? escH(tids.join(", ")) : '<span style="color:var(--amber);">no task</span>';   // T-883
       return '<tr data-id="' + escH(id) + '"><td style="white-space:nowrap;"><span class="sdot ' + dk + '"></span><b>' + escH(id) + '</b></td>' +
         '<td><span class="pill ' + sev.cls + '" title="' + escH(r.severity || "") + '">' + escH(sev.label) + '</span></td>' +
         '<td><span class="badge ' + badge.cls + '" title="' + escH(r.status || "") + '"><span class="dot"></span>' + escH(badge.label.split(/\s+/)[0].replace(/:$/, "")) + '</span><span class="lbslot"></span></td>' +
+        '<td style="white-space:nowrap;">' + task + '</td>' +
         '<td><div class="clamp" title="' + escH(desc) + '">' + escH(desc || "(untitled)") + '</div></td></tr>';
     }).join("") + '</table>' + (pages > 1 ? '<div class="rmpg">' + btn('&larr; Previous', -1, BUGP.pg <= 0) + '<span>Page ' + (BUGP.pg + 1) + ' of ' + pages + ' &middot; ' + (from + 1) + '-' + (from + shown.length) + ' of ' + open.length + '</span>' + btn('Next &rarr;', 1, BUGP.pg >= pages - 1) + '</div>' : '');
   applyLiveBadges();
@@ -2323,13 +2329,13 @@ function ktBody(k){
 function ktGo(k, d){ KTP[k] = Math.max(0, (KTP[k] || 0) + d); const el = document.querySelector('[data-ktb="' + k + '"]'); if (el) el.innerHTML = ktBody(k); }
 function kindTable(st, k){
   const rows = (st.tasks || []).filter(t => taskKind(t) === k && statusBucket(t.status) !== "outOfScope");   // v1.124.60: every release, so the number on the tab is the number of rows below
-  if (!rows.length) return '<div class="card" style="margin-bottom:12px;"><div class="label" style="margin-bottom:6px;">' + KINDS[k] + ' tasks · none yet</div><table class="datatable"><tr><th style="width:62px;">ID</th><th>Task</th><th style="width:96px;">Priority</th><th style="width:130px;">Status</th></tr><tr><td colspan="4" style="color:var(--dim);font-style:italic;padding:12px 8px;">No ' + escH(k) + ' tasks in the roadmap. They appear here with status dot, priority and progress as soon as one is added.</td></tr></table></div>';
+  if (!rows.length) return '<div class="card" style="margin-bottom:12px;"><div class="label" style="margin-bottom:6px;">' + KINDS[k] + ' tasks · none yet' + (k === "bug" ? ' ' + pipeBtns([], "section", "Fix all", true) : '') + '</div><table class="datatable"><tr><th style="width:62px;">ID</th><th>Task</th><th style="width:96px;">Priority</th><th style="width:130px;">Status</th></tr><tr><td colspan="4" style="color:var(--dim);font-style:italic;padding:12px 8px;">No ' + escH(k) + ' tasks in the roadmap. They appear here with status dot, priority and progress as soon as one is added.</td></tr></table></div>';
   const open = rows.filter(t => statusBucket(t.status) !== "done").length, rn = st.rel0 ? st.rel0.cur.name : "";
   const isCur = t => (t.release || "").trim() === rn;
   rows.sort((a, b) => ((statusBucket(b.status) !== "done") - (statusBucket(a.status) !== "done")) || (rmRank(a) - rmRank(b)) || (isCur(b) - isCur(a)) || idNum(a.id) - idNum(b.id));
   KT_ROWS[k] = rows;
   const ids = rows.filter(t => statusBucket(t.status) !== "done").map(t => (t.id || "").trim()).filter(Boolean);
-  return '<div class="card" style="margin-bottom:12px;"><div class="label" style="margin-bottom:6px;">' + KINDS[k] + ' tasks · ' + open + ' open of ' + rows.length + (ids.length ? ' ' + pipeBtns(ids, "section", "Fix all " + ids.length) : '') + '</div><div data-ktb="' + k + '">' + ktBody(k) + '</div></div>';
+  return '<div class="card" style="margin-bottom:12px;"><div class="label" style="margin-bottom:6px;">' + KINDS[k] + ' tasks · ' + open + ' open of ' + rows.length + ' ' + pipeBtns(ids, "section", "Fix all " + ids.length, k === "bug") + '</div><div data-ktb="' + k + '">' + ktBody(k) + '</div></div>';
 }
 // Roadmap tab (owner request 2026-11-19): every baseline (release) is always visible in a sideways slider, the release in progress first,
 // then queued ones, then Later (backlog), then finished ones dimmed. Tasks never disappear: each shows its status dot (grey to do, green done,
@@ -2557,7 +2563,7 @@ setInterval(refreshDocs, 5000);
   none(); load(); setInterval(load, 15000);
 })();
 </script>
-<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.161";})();</script>
+<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.124.162";})();</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */

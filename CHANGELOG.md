@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.162 — A bug closes with its task
+
+- [fix] **A bug is closed when its task is done.** The open bugs table shows the task of each bug, or "no task". When that task is marked Done, the bug becomes Fixed with the date and the task, also for bugs whose task was already done. A task is linked to a bug when its Source names the bug, or the bug says "task T-012". "Fix all" now creates a task for each bug that has none. (T-883)
+
 ## v1.124.161 — An empty answer goes to the next model
 
 - [fix] **An empty answer from a provider no longer stops the free router.** A reply that is empty or cannot be read now counts as that provider failing, and the next one is tried. The running router restarts by itself on the new version. (T-882)

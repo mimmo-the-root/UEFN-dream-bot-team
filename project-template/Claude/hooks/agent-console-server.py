@@ -2357,11 +2357,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length") or 0)
             data = json.loads(self.rfile.read(min(n, 65536)).decode("utf-8") or "{}")   # a whole release is a long list of ids
             if data.get("state"):   # the console asks every few seconds: scheduled / in progress / done
-                return self._send_json_status(200, fix_request.status(PROJECT_DIR))
+                return self._send_json_status(200, fix_request.state(PROJECT_DIR))
             if data.get("switch") in ("on", "off"):   # the per task switch: one validated id, nothing else from the page
                 return self._send_json_status(200, fix_request.switch(PROJECT_DIR, data.get("id"), data["switch"] == "on", dry=bool(data.get("dry"))))
             if data.get("bulk") in ("on", "off", "fix"):   # a release or a section: the same switch, once per validated id
-                return self._send_json_status(200, fix_request.bulk(PROJECT_DIR, data.get("ids"), data["bulk"] != "off", move=data["bulk"] == "fix", dry=bool(data.get("dry"))))
+                return self._send_json_status(200, fix_request.bulk(PROJECT_DIR, data.get("ids"), data["bulk"] != "off", move=data["bulk"] == "fix", dry=bool(data.get("dry")), bugs=data["bulk"] == "fix" and bool(data.get("bugs"))))
             self._send_json_status(200, fix_request.enqueue(PROJECT_DIR, data.get("ids"), dry=bool(data.get("dry"))))
         except (ValueError, OSError, ImportError) as e:
             self._send_json_status(400, {"ok": False, "error": str(e)})
