@@ -76,7 +76,8 @@ OC_PROMPT = ("You are the relay worker for opencode. Read Claude/relay/OPENCODE-
 FREE_MODE_RULE = ("\n\nCLOSE RULE (every package): (A) at the START write 3 lines at the top of the night log: package, goal, steps left. "
                   "(B) Steps in this order, each ticked in the night log: commit, result file in relay/outbox, move the package file to relay/done, roadmap row Done. "
                   "A package is NOT finished until its file is in relay/done. (C) Before stopping, or when the context gets long, write STOPPED AT <step> in the night log. "
-                  "(D) At the start of a session read the last 20 night-log lines and relay/running first, and finish what is there before anything new.")
+                  "(D) At the start of a session read the last 20 night-log lines and relay/running first, and finish what is there before anything new. "
+                  "A kit version is never typed: in the kit folder run python tools/bump_version.py --task T-NNN (1.RELEASE.TASK).")
 OC_PROMPT += FREE_MODE_RULE
 # A headless run is ONE turn: without the loop suffix it did one package and ended, leaving the rest of the queue waiting (analysis T-228, 2026-11-25).
 LOOP_SUFFIX = ("\n\nWhen this package is finished and its result is written, run `python Claude/hooks/relay_plan.py --worker cod`; "

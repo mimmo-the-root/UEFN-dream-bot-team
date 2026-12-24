@@ -1,6 +1,18 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.125.0": {
+   "title": "Faster checks, lighter reviews, a simpler console",
+   "features": 6,
+   "fixes": 2,
+   "other": 3,
+   "headlines": [
+    "The kit speaks Korean, and the manual comes in nine more languages",
+    "A simpler console",
+    "Bugs close with their task",
+    "The kit update adds protection rules to your project"
+   ]
+  },
   "1.124.162": {
    "title": "A bug closes with its task",
    "features": 0,

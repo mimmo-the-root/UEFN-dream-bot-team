@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.125.0 — Faster checks, lighter reviews, a simpler console
+
+Everything new since v1.124.143.
+
+- [feature] **The kit speaks Korean, and the manual comes in nine more languages.** Korean: console texts, README, quick start and manual. README and manual also in Italian, Spanish (Latin America), Portuguese (Brazil), French, German, Japanese, Russian, Chinese (Simplified) and Korean. The Review page of the console follows your language too. The text is machine translated and only partly checked; English stays the reference.
+- [feature] **A simpler console.** Settings has two columns, one Reset all button and a list with every language; the Models group, the pipeline switch, the advanced and debug settings and the last changes are gone from that page, your values stay. Settings and Problems now open in place of the page, only one tab is highlighted, and no more grey dots cover the Settings buttons.
+- [feature] **Bugs close with their task.** The open bugs table shows the task of each bug; marking the task Done marks the bug Fixed, and Fix all creates a task for each bug that has none.
+- [feature] **The kit update adds protection rules to your project.** Deny rules only, today one: Claude can no longer edit `tests/acceptance/`. You are told, the old file is saved, nothing of yours is removed, and a rule you delete does not come back.
+- [feature] **Start the pipeline without the console.** Double-click `Claude/start-pipeline.cmd`.
+- [feature] **No package is closed without its check.** The result must show the command that was run and its output; the relay plan also warns when one package waits for another without a reason.
+- [other] **Fewer repeated instructions.** Small tasks get only the compliance review, medium ones intent and compliance, large ones all three; the session starts in one clear order and reports say what failed, was assumed or was not verified.
+- [other] **Faster checks.** The full check of the kit went from about 20 minutes to between 3 and 7, with fewer false failures. Pull requests also run the fast tests on Windows.
+- [fix] **Right numbers and names.** The tool count and the agent count are the real ones, the docs check catches a cut roadmap row, and the usage limit says which window (5-hour or 7-day) is full.
+- [fix] **The free router passes on an empty answer** to the next provider, and the Architecture and tasks pages count tasks the same way.
+- [other] **Kit version numbers follow the release.** They are now 1.RELEASE.TASK: this is 1.125.0, and a kit tool computes the next one.
+
 ## v1.124.162 — A bug closes with its task
 
 - [fix] **A bug is closed when its task is done.** The open bugs table shows the task of each bug, or "no task". When that task is marked Done, the bug becomes Fixed with the date and the task, also for bugs whose task was already done. A task is linked to a bug when its Source names the bug, or the bug says "task T-012". "Fix all" now creates a task for each bug that has none. (T-883)
