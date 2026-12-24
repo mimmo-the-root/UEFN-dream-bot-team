@@ -233,3 +233,12 @@ Ogni frase che parla di chiavi o token, dati personali o privacy, cancellazione 
 - Q: Manual pages link to images and other pages by relative path; the copies in i18n/it/docs/manual/ keep the same links (checker rule), so images do not show there until the owner decides on paths. DEFAULT: links kept identical.
 - Q: Glossary Italian terms are empty; DEFAULT: English word kept where a term is empty (no guessing).
 
+## What was really compared (pkg-982, 2026-12-24)
+
+A second model (Claude Sonnet, read only) compared with the English, by sample: README.md and the manual pages quick-start, faq, community, free-models, troubleshooting, the-second-brain; all of console.json and messages.json (console.review.json not read).
+
+Rewritten after the review: the router modes and provider table in free-models (they described an older English page).
+
+Every other page was NOT read. It was only checked by script: i18n_check (placeholders, code blocks, links, headings, keys), i18n_fresh and a search for code spans and numbers lost against the English.
+
+Not checked: the console layout at three widths (postponed by the owner), the fonts on screen, a native speaker. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.

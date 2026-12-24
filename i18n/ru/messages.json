@@ -2,7 +2,8 @@
   "_i18n": {
     "lang": "ru",
     "source": "i18n/en/messages.json",
-    "reviewed": "no"
+    "reviewed": "no",
+    "srcsha": "abea3536751f"
   },
   "parse_nofit.usage": "использование: python tools/parse_nofit.py <result-file>",
   "parse_nofit.cannot_read": "FAIL не удаётся прочитать {path}: {error}"

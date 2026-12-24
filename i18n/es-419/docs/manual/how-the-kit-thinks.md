@@ -93,7 +93,7 @@ Los pasos 1 a 4 son el camino hasta el MVP. Los pasos 5 y 6 son el bucle dando o
 
 1. **Tú** aportas el sueño, las decisiones y lo que solo una persona puede hacer.
 2. **El plan** dice qué significa "terminado", escrito primero.
-3. **El equipo** de 32 ayudantes hace el trabajo, cada uno con un solo trabajo.
+3. **El equipo** de 35 ayudantes hace el trabajo, cada uno con un solo trabajo.
 4. **El editor** es el lugar donde se conoce cada herramienta y cada truco se probó de verdad.
 5. **La prueba** viene del editor: construido, releído, comprobado, jugado.
 6. **Tu sí**: solo tú marcas la casilla.

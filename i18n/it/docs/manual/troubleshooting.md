@@ -3,7 +3,7 @@
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
 
-<p><em>Traduzione automatica: correzioni benvenute. Testo di riferimento in inglese: <a href="../../../docs/manual/troubleshooting.md">docs/manual/troubleshooting.md</a>.</em></p>
+<p><em>Traduzione automatica: correzioni benvenute. Testo di riferimento in inglese: <a href="../../../../docs/manual/troubleshooting.md">docs/manual/troubleshooting.md</a>.</em></p>
 
 # Risoluzione dei problemi
 
@@ -13,7 +13,7 @@ Aggiornamenti, il doctor e i problemi che la gente incontra più spesso.
 
 Ogni volta che avvii `claude` in un progetto, il kit confronta i file di quel progetto con la copia in `~/.claude/kit-template/` e aggiorna ciò che è vecchio o manca. La versione precedente di un file sostituito viene salvata in `Claude/logs/kit-backup/`. I tuoi dati non vengono mai toccati: `Claude/docs/`, `Claude/logs/` e il tuo `CLAUDE.md` fuori dai blocchi del kit.
 
-> **Note** I kit più vecchi della v1.108.3 non si aggiornano da soli: esegui `/kit-update --fetch` una volta (vedi [Installazione](ch:install)).
+> **Nota** I kit più vecchi della v1.108.3 non si aggiornano da soli: esegui `/kit-update --fetch` una volta (vedi [Installazione](ch:install)).
 
 Anche la copia in `~/.claude/` si aggiorna da sola: al massimo una volta ogni 6 ore, all'avvio della sessione il controllo interroga GitHub in background e, se esiste una release più recente, la scarica senza rallentare la sessione. Il progetto si aggiorna poi al suo prossimo avvio di sessione. L'aggiornamento scarica il file di release `kit.zip`; GitHub conta questi download, ed è così che l'autore sa più o meno quante macchine usano ogni versione (dal tuo computer non viene inviato nulla). Il controllo scrive una riga in `~/.claude/kit-auto-update.log`. Per disattivarlo, crea un file vuoto `~/.claude/kit-auto-update.off`. Sia l'hook del progetto sia quello globale avviano il controllo. La primissima volta, esegui `/kit-update --fetch` (oppure `update-my-profile.cmd`) una volta, così i file nuovi sono al loro posto.
 

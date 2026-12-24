@@ -65,7 +65,7 @@
 将 `project-template/` 的 **内容** 复制到项目的 `Content/` 文件夹中，在该文件夹打开终端，启动 `claude` 并说：*Read Claude/SETUP-INSTRUCTIONS.md and set up this project.* 代理随后：
 
 1. 从 `Content/` 上层文件夹读取真实项目名称并写入 `CLAUDE.md`；  
-2. 检查 MCP 连接是否真的来自该文件夹；  
+2. 检查 从该文件夹发起的 MCP 连接是否真的有响应；  
 3. 询问项目是什么、其类型以及任何约定；  
 4. 列出可用的 MCP 工具并设置 post‑playtest 钩子；  
 5. 检查 UEFN 中打开的项目是否为正确的项目；  

@@ -1,4 +1,4 @@
-<!-- i18n: lang=ko source=docs/manual/install.md reviewed=no srcsha=1729cfbc38cd -->
+<!-- i18n: lang=ko source=docs/manual/install.md reviewed=no srcsha=4990c5d70826 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../README.md)
 <!-- /langs -->
@@ -29,7 +29,7 @@
 
 ### 이전 키트에서 업그레이드하기: 폐기된 에이전트 삭제
 
-`user-level-agents/`을 `~/.claude/agents/`에 복사하면 파일이 추가되거나 교체될 뿐입니다. 키트에서 이름이 바뀌었거나 폐기된 에이전트 파일은 디스크에 그대로 남아 습관적으로 여전히 호출될 수 있습니다. 콘솔에서는 명단에 없는 에이전트로 표시됩니다. 새 버전을 복사하기 전에 파일 목록을 `~/.claude/agents/`에 있는 항목과 비교하고, [팀 구성](ch:your-team)에 나열된 35개 에이전트에 해당하지 않는 파일은 모두 삭제하세요.
+`user-level-agents/`을 `~/.claude/agents/`에 복사하면 파일이 추가되거나 교체될 뿐입니다. `mcp-build.md`, `mcp-level.md`, `mcp-material-vfx.md`는 제외하세요. 이 파일들은 탐색 실험실 전용입니다. 키트에서 이름이 바뀌었거나 폐기된 에이전트 파일은 디스크에 그대로 남아 습관적으로 여전히 호출될 수 있습니다. 콘솔에서는 명단에 없는 에이전트로 표시됩니다. 새 버전을 복사하기 전에 파일 목록을 `~/.claude/agents/`에 있는 항목과 비교하고, [팀 구성](ch:your-team)에 나열된 35개 에이전트에 해당하지 않는 파일은 모두 삭제하세요.
 
 ### Anthropic의 언리얼 엔진 스킬 플러그인 설치하기
 

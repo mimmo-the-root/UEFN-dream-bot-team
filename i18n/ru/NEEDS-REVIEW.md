@@ -322,3 +322,11 @@ Machine translation by the session model; back-translated to English by differen
 - На странице Settings есть также переключатель «Sub-agents» (включён по умолчанию) и число «Max sub-agents» (от 1 до 5): платные работники могут запускать помощников на пакет; бесплатные модели — никогда.
 - Сообщения, которые kit не может проверить, удаляются через 7 дней (`console.problems_retention_days` в настройках).
 - Их две, и ни одна не обязательна: **Cod** (Claude Code, запущенный headless, `claude -p`, через тот же роутер и бесплатные модели, что и Cod, с которым вы разговариваете) и **OpenCode**.
+
+## What was really compared (pkg-982, 2026-12-24)
+
+A second model (Claude Sonnet, read only) compared with the English, by sample: README.md and the manual pages quick-start, faq, community, free-models, how-the-kit-thinks; all of the three JSON catalogs.
+
+Every other page was NOT read. It was only checked by script: i18n_check (placeholders, code blocks, links, headings, keys), i18n_fresh and a search for code spans and numbers lost against the English.
+
+Not checked: the console layout at three widths (postponed by the owner), the fonts on screen, a native speaker. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.

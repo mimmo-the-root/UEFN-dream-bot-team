@@ -18,7 +18,7 @@
 实时视图，像一个小型太阳系一样绘制。首席幕僚，也就是你的主要 Claude 会话，是太阳。六颗**行星**围绕它运行，每个组一颗：BUILD（coder）、CONTROL（intent-reviewer）、RELEASE（release-gate）、MEMORY（the Obsidian Vault）、UEFN MCP（the MCP server）和 UEFN AREAS（每个拥有编辑器工具一个区域的十个代理，参见 [Your team](ch:your-team)）。其他代理是各自行星的**月亮**：它们沿相反方向、更慢地围绕行星运行。代理在工作时会亮起，交接时有脉冲在它们之间传播。你是太阳附近那张小红卡片。每次编辑器调用都会让 MCP 服务器脉冲起来，无论调用来自会话还是经过实验包装器的脚本；这个脉冲带有调用者名称：首席幕僚、`cod` 或某个区域代理，工作中的代理、它的行星和太阳之间的连线也会在其工作时移动。等待你的代理有一个黄色徽章。
 
 - **Session running for** 和 **tokens this session** 放在顶部一行紧凑的行中，这样整个系统无需滚动即可保持可见。token 数量是近似值，来自会话记录的汇总；其详情（in、out、cache）显示在总数旁边。当模型提供商不发送缓存计数时，缓存详情会显示 "not reported by this provider"，而不是显示一个误导性的零。
-- **Summary line**（1.114）：菜单下方一行说明工作进展（已完成的任务、Claude 正在构建什么、已构建但等待你的游玩测试的内容、未关闭的 bug），并且当只有你能继续推进时，显示琥珀色的句子 "Your turn: play one round and tell Claude what you saw"。它从项路线图和 bug 列表读取，绝不会手动输入。
+- **Summary line**（1.114）：菜单下方一行说明工作进展（已完成的任务、Claude 正在构建什么、已构建但等待你的游玩测试的内容、未关闭的 bug），并且当只有你能继续推进时，显示琥珀色的句子 "Your turn: play one round and tell Claude what you saw"。它从项目的路线图和 bug 列表读取，绝不会手动输入。
 - **Look and screen size.** 默认外观是深靛蓝配紫色强调色；Aura 立方体仍提供另外五种颜色。每个页面都能适配手机（390px）和平板（820px）：页头会换行，标签栏在其内部滚动，表格在各自的框内滚动。
 - **The kit's numbers**（1.114）：在 token 旁边的卡片中，有 **AI agents**、**skills**、**genre lessons** 和 **recipes proven on an earlier UEFN** 的徽章，并在它们下方显示代理的状态（idle、working、broken、waiting）。卡片下方是一条徽章条，显示 **UEFN MCP tools mapped** 以及套件的公共徽章（licence、release、downloads、stars、UEFN、Verse、Claude Code、Fortnite maps）。这些数字从套件读取，而不是由手动输入：如果条目缺失，请在重启主控台服务器后重新加载页面。带大脑图标的徽章会显示 [second brain](ch:the-second-brain)：`off` 时为灰色，或显示其 wiki 页面数量，琥珀色并显示仍有多少原始来源等待被摄入。
 - **The five-stage rail** 遵循当前任务，从 intent-gate 到 planner-docs。
@@ -50,11 +50,11 @@
 
 ## Stats
 
-来自 Epic 关于你的岛屿的公共数据的真实数字：游玩次数、唯一玩家、玩分钟、每人玩分钟、收藏、推荐、峰值玩家，以及第 1 天和第 7 页的留存率，统计最近 7 天。每个图块都有一个小徽章，显示与前一天相比的变化（`+26.3%`，向上为绿色，向下为红色）。点击一个图块查看其图表：每天一根粗的渐变条，最好的天颜色更浅。没有 Epic 数据的一天是一个圆点，绝不会是虚构的条。
+来自 Epic 关于你的岛屿的公共数据的真实数字：游玩次数、唯一玩家、游玩分钟数、人均游玩分钟数、收藏、推荐、峰值玩家，以及第 1 天和第 7 天的留存率，统计最近 7 天。每个图块都有一个小徽章，显示与前一天相比的变化（`+26.3%`，向上为绿色，向下为红色）。点击一个图块查看其图表：每天一根粗的渐变条，最好的天颜色更浅。没有 Epic 数据的一天是一个圆点，绝不会是虚构的条。
 
 Epic 通常在地图发布并有访客后才显示数字，因此新地图会显示一条消息，而不是空的图块。该页面需要项目中已保存岛屿代码。
 
-**Why it is there.** Epic 的数字告诉你人们是否来、是否停留以及是否回来。第 1 天和第 7 页的留存率是要关注的：它们显示最初的几分钟是否有效，以及这张地图是否值得回来。分析教练在提出更改时也使用这些数字。
+**Why it is there.** Epic 的数字告诉你人们是否来、是否停留以及是否回来。第 1 天和第 7 天的留存率是要关注的：它们显示最初的几分钟是否有效，以及这张地图是否值得回来。分析教练在提出更改时也使用这些数字。
 
 ![Stats 页面（演示数据）](images/shot-stats.png)
 ## 路线图
@@ -64,15 +64,15 @@ Epic 通常在地图发布并有访客后才显示数字，因此新地图会显
 **你会看到什么**
 
 - 顶部三个进度条：**Roadmap progress**、**Bug fixing progress** 和 **Release status**。
-- **Next action**（1.114）：卡片有固定顺序：**Found**（我们目前的位置）、**Advice**（Claude 做什么）、**Then**，以及最后在一个琥珀色框中是 **Question for you**。它有一个 **Copy text** 按钮：什么都会自行运行，你把文本粘贴到 Claude Code 中，每个更改仍等待你的批准。一个已经构建好、只等你玩测验的任务显示为 "Your turn"，永远不会显示为 "Claude is building"。项目名称会显示在它旁边，以及在连接行中（对于 UEFN 项目，是 `Content` 上方文件夹的名称）。
-- **The loop bar**（1.117）：在 Release to Play 和确认等步骤下方，一个条会显示正在进行的发布中的任务（例如 `P1-R1: 6/11 tasks`）。这些步骤会为每一次发布重复，因此它们有自己的颜色。当你在 *Play and confirm* 中确认发布时，该条会移动到 `ROADMAP.md` 的 Release 列的下一个发布；*Later* 是待办清单，不计入。同じ步骤还显示已完成任务的计数。
+- **Next action**（1.114）：卡片有固定顺序：**Found**（我们目前的位置）、**Advice**（Claude 做什么）、**Then**，以及最后在一个琥珀色框中是 **Question for you**。它有一个 **Copy text** 按钮：什么都不会自动运行，你把文本粘贴到 Claude Code 中，每个更改仍等待你的批准。一个已经构建好、只等你玩测验的任务显示为 "Your turn"，永远不会显示为 "Claude is building"。项目名称会显示在它旁边，以及在连接行中（对于 UEFN 项目，是 `Content` 上方文件夹的名称）。
+- **The loop bar**（1.117）：在 Release to Play 和确认等步骤下方，一个条会显示正在进行的发布中的任务（例如 `P1-R1: 6/11 tasks`）。这些步骤会为每一次发布重复，因此它们有自己的颜色。当你在 *Play and confirm* 中确认发布时，该条会移动到 `ROADMAP.md` 的 Release 列的下一个发布；*Later* 是待办清单，不计入。同一步骤还显示已完成任务的计数。
 - **Running means In progress**（1.124.117）：一旦 worker 接管一个包，它所覆盖的每个任务都会显示 **In progress**；如果包被归还，每个任务会恢复其之前的状态。
 - **A switch per task, a whole release or section, and Fix all**（1.124.116）：每个发布，以及 Tasks、Bugs、Audit 和 Performance 部分，都有 **Put in pipeline** 和 **Take out**。它们像开关一样工作，每项任务一次，列出将要排队和跳过的内容（已完成、等待你、已经排队、运行中）。**Fix all** 还会将它激活的任务移动到 `ROADMAP.md` 中的活动发布（进行中任务的最低发布），并在 `Claude/backup` 保留文件副本。每个未关闭的任务行都有一个开关，*in the pipeline* 或 *off*。On asks first，然后只排队该任务：它的等待包会被移回队列，或者根据固定文本生成一条命令。Off 只在任务尚未开始时将该任务移出：包回到等待，planner 例行程序保留它，或者由开关生成的命令被停放在 `Claude/relay/withdrawn`。运行中的任务，或与其他任务共享的命令中排队的任务，其开关会锁定并显示原因。banner 和状态列显示 **Scheduled**、**In progress**，然后是 **Done**。Audit 标签会为每个发现显示承载它的任务和发布（`ROADMAP.md` 的 Source 列：`AUDIT #4`）。如果没有 Claude Code session 正在轮询 mailbox，banner 会显示 **Nobody is listening**；自 1.121.6 起，新 session 会自行启动 `/relay`（用空文件 `Claude/relay/NO-AUTOSTART` 关闭它）。
 - **The Pipeline column**（1.124.119）：在任务表中，开关位于紧接 ID 之后的独立列中。它旁边的词是真实状态：**running**（worker 现在正在处理该任务）、**blocked**、**no worker**（其包已被占用，但没有 active worker 在它上面）、**shared command**、**in pipeline**（已排队）或 **off**。
 - **The Roadmap tab**（1.122）：进行中或已排队的发布放置在每行最多四个的网格中，已完成的每个发布在其下方是一条细线：没有水平滚动条。每项工作都是一个带有 *Kind*（feature、bug、audit、perf）和 *Source*（`B-033`、`AUDIT #7`、`PERF #2`）的任务。
 - **Audit and Performance tabs**（1.117）：在第二行标签中（Roadmap、Tasks、Bugs、Audit、Performance、Documents），*Audit* 显示最近的一次审计（按严重程度分类的缺陷、已验证和未验证的内容），*Performance* 显示 `PERFORMANCE.md`（与预算比较的指标、以 MB 为单位的内存、最差的区域）。第二行与顶部菜单外观相同。
 - **The workflow as arrows**（1.114）：Idea、Spec、Genre、Plan、Release、Environment、Build、Your turn、Learn、Audit、Delivery、Play and confirm。进行中步骤的箭头会亮起并脉冲；已完成的步骤会完全变绿；未开始的步骤是灰色的。当一个步骤完成时，页面会自动打开下一个，所以当 Claude Code 工作时你无需点击：Build 会显示每一行任务在变化时亮起来，Environment 会显示每个风景行。一个只依赖你才能完成的阻塞任务会让 Build 箭头变红，并且流程在那里停止，直到你操作。Roadmap、Tasks、Bugs、Audit、Performance 和 Documents 是下方的小标签。每个步骤即使在还没有任何数据时也会显示其页面（灰掉，并带有填充它的命令），所以你可以看到接下来会发生什么。
-- **Your turn and Play and confirm**（1.115）：两个只有你操作的步骤。"Your turn" 步骤列出构建等待的内容（工具无法填写的设备字段、一个选择），每个都有一个 **Done** 按钮；当所有都完成时，agent 会等待并自行继续。最后一步列出玩家做的主要事情（来自游戏循环）；你进行游戏，只有在你看到它工作时才按 **Gameplay works: confirm**。构建期间 agent 自己检查的内容显示在 Build 面板中，不会再向你询问。
+- **Your turn and Play and confirm**（1.115）：两个只有你操作的步骤。"Your turn" 步骤列出构建等待的内容（工具无法填写的设备字段、一个选择），每个都有一个 **Done** 按钮；agent 会等待，全部完成后自行继续。最后一步列出玩家做的主要事情（来自游戏循环）；你进行游戏，只有在你看到它工作时才按 **Gameplay works: confirm**。构建期间 agent 自己检查的内容显示在 Build 面板中，不会再向你询问。
 - **Ideas**（Idea 步骤）：每个想法一个标签，最多 5 个，每个都有其分数、结论、弱点和分数历史，以及一个 **Compare** 标签。通过 `/spec --improve N` 你可以重新改进一个想法以提高分数；`/spec --new-idea` 会添加另一个。如果你有自己的材料（笔记、写了一半的规格），把它交给 `/spec`：它是起点；没有任何材料时，Claude Code 会提出三个想法并与你合作。
 - **A new map** 故意显示其他内容：三个顶部卡片变成旅程（0 步/8 步）、bugs 为 0、发布尚未开始，下一步行动卡只提供两种进入方式：你自己的游戏（`/spec`）或示例（`/demo`、`/demo --auto`），每个都带有一个复制按钮。
 - **The demo clock** 是一个紧接在下一步行动旁边的框，除非你按下 **Hide next action and demo**，否则可见：以瓷块显示小时、分钟和秒，在 00:00:00 直到演示开始。运行期间它显示运行阶段；完成后它会说 "Last demo finished in ..." 并带有日期，因此旧的运行不会被误认为当前的运行。
@@ -117,7 +117,7 @@ Epic 通常在地图发布并有访客后才显示数字，因此新地图会显
 - **To share**：所有可以离开你电脑的内容（教训、recipes、UEFN MCP proof）在一个列表中，带有其状态（collected、ready、shared、private）和一个 **Keep private** 按钮。在维护者的电脑上，ready 的项目会随下一次发布发出；Community 标签页有一个 *View* 开关（Maintainer / Contributor），用于查看用户看到的内容。
 - **Lessons**、**Recipes**、**Skills**：工具包所知道的一切，带有筛选器和搜索。
 - **Maps & products**：工具包从中学习的每个项目，带有一个表示学习了多少的条。
-- **This map**（或 Fab 产品中的 **This product**）：类型和类型、学习的步骤、项目你所在项目的蓝图和 recipes。
+- **This map**（或 Fab 产品中的 **This product**）：题材和类型、学习的步骤、项目你所在项目的蓝图和 recipes。
 - **Editor tools**（43.00 之前：UEFN MCP）：同一五种状态下的整个工具集，适用于 tools 和 recipes：**proven on this UEFN**（在真实工作中确切的调用成功了，在当前打开的 UEFN 构建上）、**proven on an earlier UEFN, replay here**（它之前成功过，在 43.00 或更早上，或者构建未被记录（行早于 1.124.76）：在此构建上相同形式的调用成功之前，不算已在此证明）、**answered**（工具回复过一次）、**not tried** 和 **to replay**（一次失败的调用，或 Epic 更改了工具、重命名了参数或移除了某物）。*By area* 行默认关闭（它显示有多少个区域、多少个区域有已证明的工具以及三个最大的）；打开它，会显示一个条，每区域四种颜色，两列。该页面会记住你是否留下它打开，长区域名会用显示完整名称的工具提示缩短。旁边，*Autodiscovery* 显示由自己发现的内容（新的、重命名的、改写的、移除的工具；首次出现日期；Epic 的 skills）和一个紧凑的 *Not in the kit yet* 列表。在 recipes 行下，*Checked against the editor tools* 说明有多少 recipes 未变更、已重命名（新名称）、参数已更改、其工具已消失或有歧义，以及有多少使用服务器标记为 write 或 execute 的工具。*Validation* 行将每个工具计为 **ok**（它回复了）、**failed**（一次给出错误的调用，红色，仅在有错误时显示）或 **not tried**（还没有人调用过，灰色）：从未调用的工具不会被计为失败。数字遵循实验室：其分类账中的每个已回答调用都会将一个工具移至 *answered*。它会自动填充，参见 [The MCP engine](ch:mcp-engine)。
 - **Community**：用于分享的开关，在 [Community](ch:community) 中介绍。
 
@@ -196,7 +196,7 @@ Logo、标题和版本、菜单，然后是标题下的一行：**Aura**（六�
 
 一个开关打开或关闭自动管道。其位置显示实际正在运行的内容：**on**、**off**，或当前周期完成期间的 **stopping**（再次点击它可以取消停止）。关闭它时会要求你确认。
 
-它旁边的 **Lock** 开关有意保留管道的锁，因此不会开始新的锁（正在运行的锁会继续运行）。关闭它会移除手动设置或已消失的进程留下的锁。对于超过 30 分钟仍未完成一个周期的进程，它会先询问，并且不会杀死该进程。下方的行显示谁持有锁、锁的年龄以及控制台正在读取的项目文件夹。
+它旁边的 **Lock** 开关有意保留管道的锁，因此不会启动新的流水线（正在运行的流水线继续运行）。关闭它会移除手动设置或已消失的进程留下的锁。对于超过 30 分钟仍未完成一个周期的进程，它会先询问，并且不会杀死该进程。下方的行显示谁持有锁、锁的年龄以及控制台正在读取的项目文件夹。
 
 打开它时，会根据所用的 Python 和真实的实验室文件夹本身构建守护程序命令（`python tools/pipeline_guardian.py supervise --lab <lab>`）。手写的 `plan/START-KIT-GUARDIAN-LOOP.cmd` 会被忽略。如果 8 秒内没有出现守护程序，按钮会显示原因（最后一条守护程序日志行）而不是保持红色。`/kit-doctor` 会列出指向缺失文件夹的旧启动文件。
 
@@ -209,7 +209,7 @@ Logo、标题和版本、菜单，然后是标题下的一行：**Aura**（六�
 - 过期的租约，以及任务已经是 Done 或 Out of scope 的包，会被移开；
 - 所有者已消失的锁会被移除（你手动设置的锁不会）；
 - 一个等待你已经发布的版本的单个工作者刹车（`relay/STOP-cod`）会被移开；
-- 左侧 **In progress** 且没有人正在处理的任务会回到 **To do**；
+- 停留在 **In progress** 且没有人正在处理的任务会回到 **To do**；
 - 指向已完成任务的 `after:` 视为已满足。
 
 你的任何内容都不会被删除。移动的文件会在 `Claude/relay/archive/self-clean/` 中保留 30 天（设置 `pipeline.archive_retention_days`，0 意味着永远保留），之后只删除整理程序放入那里的文件。Problems 页面会显示上次整理程序做了什么。`Claude/logs/self-clean.log` 会记录发生了什么。你的 `STOP` 文件永远不会被触碰。要查看它会做什么而不改变任何内容：`python tools/cleanup.py --self-clean --lab <lab>`。
@@ -244,4 +244,4 @@ Logo、标题和版本、菜单，然后是标题下的一行：**Aura**（六�
 
 kit 会根据它找到的程序构建命令，因此没有需要手写的路径。未安装的 worker 永远不会造成整个 pipeline 的错误：它只在 `logs/watchdog.log` 和 pipeline 框中说明一次（"opencode: not installed, 0 packages affected"、"cod: ready"），并且只有它自己的包会等待。当找不到任何程序时，框中会显示 "No worker program found: install Claude Code or set pipeline.worker"。`pipeline.max_parallel`（默认 5）限制同时运行多少个 Cod 包。watchdog 将你的交互会话、pipeline 和 OpenCode 视为三个独立的通道（T-838）：交互会话的最近活动不再阻止 pipeline 启动下一个包；但当每个通道中都装有 `relay/running` 中的包，或在最近出现用量限制或阻止时，它仍然会等待。
 
-kit 只触碰 UEFN 项目，并且只触碰自己的控制台。具有相同 `Claude/` 布局但但没有 `.uefnproject` 文件（在它旁边或上方）且没有安装程序标记的文件夹，会被同步忽略。重启控制台只会停止该项目启动的服务器，依据项目的 kit id、进程编号和命令行进行检查；仅仅占据控制台端口的程序，或另一个项目的控制台，都不会被停止。
+kit 只触碰 UEFN 项目，并且只触碰自己的控制台。具有相同 `Claude/` 布局但没有 `.uefnproject` 文件（在它旁边或上方）且没有安装程序标记的文件夹，会被同步忽略。重启控制台只会停止该项目启动的服务器，依据项目的 kit id、进程编号和命令行进行检查；仅仅占据控制台端口的程序，或另一个项目的控制台，都不会被停止。

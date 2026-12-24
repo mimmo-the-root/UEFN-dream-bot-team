@@ -21,7 +21,7 @@ Eine Lektion kann nur geteilt werden, wenn sie auf einer **veröffentlichten** M
 
 ## So trägst du bei
 
-1. Auf der Knowledge Seite, Tab **Community**, prüfe, ob *Contribute to the community* aktiviert ist und speichere einmalig deinen GitHub Namen (er kommt in den Dateinamen, also benenne niemals etwas um).
+1. Auf der Knowledge Seite, Tab **Community**, prüfe, ob *Contribute to the community* aktiviert ist und speichere einmalig deinen GitHub Namen (er kommt in den Dateinamen, du musst also nie etwas umbenennen).
 2. Öffne den Tab **To share** und drücke **Contribute** neben einer Lektion oder einem Rezept, das *Ready* ist. Du siehst das exakte JSON, das deinen Computer verlassen würde, und GitHub öffnet sich mit dem bereits ausgefüllten Dateinamen, Titel und der Beschreibung: du klickst nur noch. Jedes Element durchläuft die gleichen Zustände: *Collected* (wartet, der Grund wird angezeigt) → *Ready* → *Shared*; **Keep private** nimmt es jederzeit heraus, bevor es geteilt wird (**Make shareable** bringt es zurück).
 3. Drücke **Open GitHub**. Die Seite für neue Dateien öffnet sich mit der ausgefüllten Lektion. Drücke auf GitHub *Propose new file*. GitHub öffnet einen Pull Request von deinem eigenen Account.
 

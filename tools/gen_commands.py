@@ -3,6 +3,7 @@
 (user-level-commands/ and project-template/.claude/commands/). The description of each command is the 'description' line of its file,
 so the list can never drift from the commands. build_manual.py runs it first; run it alone with: python tools/gen_commands.py"""
 import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DIRS = [os.path.join(ROOT, "user-level-commands"), os.path.join(ROOT, "project-template", ".claude", "commands")]
 OUT = os.path.join(ROOT, "docs", "manual", "commands.md")
@@ -43,7 +44,8 @@ def collect():
 
 def build():
     c = collect()
-    L = ["# All the commands", "",
+    import i18n_langline   # T-773: every manual page carries the language line
+    L = [i18n_langline.line_for(OUT, None), "# All the commands", "",
          "Type a command in Claude Code's chat. A command never runs by itself: you type it, and every change still waits for your approval. "
          "This list is written from the command files, so it is always the real one.", ""]
     seen = set()

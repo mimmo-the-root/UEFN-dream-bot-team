@@ -33,15 +33,15 @@ Die Befehle in diesem Handbuch sind zuerst für Windows angegeben, da UEFN dort 
 
 ## Claude sagt, es kann mein Projekt in UEFN nicht sehen.
 
-Der MCP Server bedient das Projekt, das in UEFN geöffnet ist. Öffne zuerst das richtige Projekt, dann prüfe [Claude loses UEFN](ch:troubleshooting#claude-loses-uefn).
+Der MCP Server bedient das Projekt, das in UEFN geöffnet ist. Öffne zuerst das richtige Projekt, dann prüfe [Claude verliert UEFN](ch:troubleshooting#claude-loses-uefn).
 
 ## Die Konsole ist leer.
 
-Öffne sie als `http://127.0.0.1:8765/`, nicht als Datei. Wenn der Punkt oben rot ist, siehe [The console shows a red status](ch:troubleshooting#the-console-shows-a-red-status).
+Öffne sie als `http://127.0.0.1:8765/`, nicht als Datei. Wenn der Punkt oben rot ist, siehe [Die Konsole zeigt einen roten Status](ch:troubleshooting#the-console-shows-a-red-status).
 
 ## „What's new“ ist leer.
 
-Siehe [The What's new page is empty](ch:troubleshooting#the-what-s-new-page-is-empty).
+Siehe [Die What's new-Seite ist leer](ch:troubleshooting#the-what-s-new-page-is-empty).
 
 ## Wie aktualisiere ich?
 

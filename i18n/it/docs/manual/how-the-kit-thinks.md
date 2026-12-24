@@ -3,7 +3,7 @@
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
 
-<p><em>Traduzione automatica: correzioni benvenute. Testo di riferimento in inglese: <a href="../../../docs/manual/how-the-kit-thinks.md">docs/manual/how-the-kit-thinks.md</a>.</em></p>
+<p><em>Traduzione automatica: correzioni benvenute. Testo di riferimento in inglese: <a href="../../../../docs/manual/how-the-kit-thinks.md">docs/manual/how-the-kit-thinks.md</a>.</em></p>
 
 # Come ragiona il kit
 
@@ -43,7 +43,7 @@ Il controllo è l'idea più forte del passo Loop. Ordina ogni prova per quanto �
 ### Dove si trova Dream Bot Team, onestamente
 
 - **1. Prompt:** è dove inizia ogni mappa, mai dove finisce. `/spec` trasforma un desiderio semplice in una specifica, e nulla di ciò che viene dopo dipende dal fatto che tu digiti di nuovo.
-- **2. Loop:** forte sui controlli (build, rilettura dall'editor, scansioni, due revisori). In crescita sul feedback: un fallimento dovrebbe dire cosa era atteso, cosa si è visto e cosa è già stato provato, e lo stesso fallimento due volte significa fermarsi e chiederti.
+- **2. Loop:** forte sui controlli (build, rilettura dall'editor, scansioni, due revisori). In crescita sul feedback: un fallimento dovrebbe dire cosa era atteso, cosa si è visto e cosa è già stato provato, e lo stesso fallimento due volte significa fermarsi e chiederti. Entrambi i revisori leggono `REVIEW.md` quando il progetto ne ha uno, e `tools/learn_from_runs.py` (nel repository del kit) prepara proposte dai fallimenti che si ripetono, senza cambiare nessuna regola.
 - **3. Harness:** forte. Ogni strumento dell'editor è mappato; piano, appunti e decisioni sono file; nulla viene mai cancellato; una casella postale separa il pianificatore dal worker; il percorso dall'idea alla consegna è già un grafo con un unico gate umano. Prossimo passo: più lavoro affiancato, e gate dimensionati dal prezzo dell'annullamento (vedi sotto).
 - **4. Impara:** le lezioni vengono proposte, approvate da te e conservate. Prossimo passo: ogni lezione dice quale passo corregge.
 
@@ -93,7 +93,7 @@ I passi da 1 a 4 sono la strada verso l'MVP. I passi 5 e 6 sono il loop che gira
 
 1. **Tu** porti il sogno, le scelte e ciò che solo una persona può fare.
 2. **Il piano** dice cosa significa "fatto", scritto per primo.
-3. **Il team** di 32 aiutanti fa il lavoro, un compito ciascuno.
+3. **Il team** di 35 aiutanti fa il lavoro, un compito ciascuno.
 4. **L'editor** è il posto dove ogni strumento è noto e ogni trucco è stato provato davvero.
 5. **La prova** viene dall'editor: costruito, riletto, controllato, giocato.
 6. **Il tuo sì**: solo tu spunti la casella.

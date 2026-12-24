@@ -83,7 +83,7 @@ Was er niemals tun wird: einen kostenpflichtigen Anbieter oder ein Modell, das n
 
 ## Wie der Router Token spart und Cod am Laufen hält
 
-- **Wenn jedes kostenlose Modell gleichzeitig ausgelastet ist** (alle Kontingente für eine Weile aufgebraucht), gibt der Router nicht auf: Er behält die Anfrage bei und versucht es alle 3 Minuten erneut bei jedem Anbieter (früher, wenn eine Pause endet). Wenn Claude Code nach seinen eigenen Wiederholungsversuchen trotzdem aufgibt, tippt ein Hook alle 3 Minuten ein kurzes „continue“ in die Sitzung, bis ein Modell antwortet: Cod hört niemals auf, auf dich zu warten.
+- **Wenn jedes kostenlose Modell gleichzeitig ausgelastet ist** (alle Kontingente für eine Weile aufgebraucht), gibt der Router nicht auf: Er behält die Anfrage bei und versucht es alle 3 Minuten erneut bei jedem Anbieter (früher, wenn eine Pause endet). Wenn Claude Code nach seinen eigenen Wiederholungsversuchen trotzdem aufgibt, tippt ein Hook alle 3 Minuten ein kurzes „continue“ in die Sitzung, bis ein Modell antwortet: Cod bleibt nie stehen, um auf dich zu warten.
 - **Ein festes Modell ist nur die erste Wahl.** Ein Job, der an ein Modell gebunden ist (`--model dream:provider/model`), wechselt zum nächsten freien Modell, wenn das aktuelle pausiert oder fehlschlägt, und niemals zu einem kostenpflichtigen. Um ausschließlich das feste Modell zu verwenden, setze `"pin_strict": true` in `routing.json`.
 - **Ein durch ausgelastete Modelle gestoppter Job wird wiederholt.** Die Pipeline wartet 2, 4, 8 ... bis zu 30 Minuten und startet denselben Job erneut; diese Versuche werden nicht angerechnet.
 - Wenn ein Anbieter an seinem Limit ist, langsam reagiert oder eine Anfrage ablehnt, wechselt der Router von selbst zum nächsten. Ein Modell, das für dein Konto nicht frei ist, wird für 6 Stunden beiseitegelegt, auch über Neustarts hinweg.
@@ -165,4 +165,4 @@ Ein kleiner Link **"history"** neben dem **learned**-Chip auf der Models-Seite �
 | Ein Provider ist rot | Lies den Grund daneben: ein falscher Schlüssel, eine Firewall, ein Modell, das nicht kostenlos ist. Füge einen neuen Schlüssel ein oder lass es |
 | LLM7 zeigt "no key" | LLM7 benötigt jetzt einen kostenlosen Token von dash.llm7.io: füge ihn ein oder lass LLM7 weg |
 | Jeder Provider pausiert | Die kostenlosen Kontingente sind aufgebraucht; sie kommen von alleine zurück (die Seite sagt, wann) |
-| Bei Mixed (Plan dann frei) besagt eine rote Zeile, dass dein Plan-Login den Router nicht erreicht | Dein Plan kann den Router auf diesem PC nicht passieren: wähle Paid (Plan) oder Free |
+| Bei Mixed (plan then free) besagt eine rote Zeile, dass dein Plan-Login den Router nicht erreicht | Dein Plan kann den Router auf diesem PC nicht passieren: wähle Paid (plan) oder Free |

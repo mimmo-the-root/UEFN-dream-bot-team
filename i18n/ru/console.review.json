@@ -2,7 +2,8 @@
   "_i18n": {
     "lang": "ru",
     "source": "project-template/Claude/hooks/console-review.html",
-    "reviewed": "no"
+    "reviewed": "no",
+    "srcsha": "b7aa7d22d337"
   },
   "console.review.title": "DREAM BOT TEAM AGENT CONSOLE FOR UEFN - Проверка",
   "console.review.nav.console": "Консоль",

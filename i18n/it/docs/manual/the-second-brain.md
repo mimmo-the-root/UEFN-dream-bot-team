@@ -3,7 +3,7 @@
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
 
-<p><em>Traduzione automatica: correzioni benvenute. Testo di riferimento in inglese: <a href="../../../docs/manual/the-second-brain.md">docs/manual/the-second-brain.md</a>.</em></p>
+<p><em>Traduzione automatica: correzioni benvenute. Testo di riferimento in inglese: <a href="../../../../docs/manual/the-second-brain.md">docs/manual/the-second-brain.md</a>.</em></p>
 
 # Il second brain
 
@@ -24,7 +24,7 @@ Ogni nuova chat parte vuota. Piani, decisioni e ciò che ha funzionato la settim
 | `output/` | Risposte e bozze che si possono buttare via | Qualsiasi aiutante |
 | `CLAUDE.md` | Le regole del vault: formato delle pagine, la regola di aggiornamento sul posto, i flussi di lavoro | Tu, una volta (il kit ti dà il model) |
 
-Le prime cose che contiene sono **meccaniche** che hanno funzionato (un pickup, un timer di round, un pannello punteggio in Verse), ciò che **non** ha funzionato (conservato come prova contraria), le **lezioni** di ogni mappa, e la **knowledge propria del kit**. Una meccanica ha una sola pagina, non una pagina per progetto: quando si costruisce qualcosa di meglio, la vecchia versione passa in uno storico datato, e un approccio diverso ma valido resta come variante.
+Le prime cose che contiene sono **meccaniche** che hanno funzionato (un pickup, un timer di round, un pannello punteggio in Verse), ciò che **non** ha funzionato (conservato come prova contraria), le **lezioni** di ogni mappa, e la **conoscenza propria del kit**. Una meccanica ha una sola pagina, non una pagina per progetto: quando si costruisce qualcosa di meglio, la vecchia versione passa in uno storico datato, e un approccio diverso ma valido resta come variante.
 
 ## Attivarlo
 

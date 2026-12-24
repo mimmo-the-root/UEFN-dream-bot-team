@@ -3,7 +3,7 @@
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
 
-<p><em>Traduction automatique : les corrections sont les bienvenues. Texte de référence en anglais : <a href="../../../docs/manual/how-the-kit-thinks.md">docs/manual/how-the-kit-thinks.md</a>.</em></p>
+<p><em>Traduction automatique : les corrections sont les bienvenues. Texte de référence en anglais : <a href="../../../../docs/manual/how-the-kit-thinks.md">docs/manual/how-the-kit-thinks.md</a>.</em></p>
 
 # Comment le kit raisonne
 
@@ -93,7 +93,7 @@ Les étapes 1 à 4 mènent au MVP. Les étapes 5 et 6 sont la boucle qui repart,
 
 1. **Vous** apportez le rêve, les choix et ce que seule une personne peut faire.
 2. **Le plan** dit ce que « terminé » signifie, écrit en premier.
-3. **L'équipe** de 32 assistants fait le travail, chacun avec une seule mission.
+3. **L'équipe** de 35 assistants fait le travail, chacun avec une seule mission.
 4. **L'éditeur** est l'endroit où chaque outil est connu et où chaque astuce a été essayée pour de vrai.
 5. **La preuve** vient de l'éditeur : construit, relu, contrôlé, joué.
 6. **Votre oui** : vous seul cochez la case.

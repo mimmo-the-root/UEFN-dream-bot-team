@@ -11,7 +11,7 @@
 
 ## 保持工具包最新
 
-每次在项目中启动 `claude` 时，工具包都会将该项目的文件与 `~/.claude/kit-template/` 中的副本进行比较，并更新过期或缺失的内容。被替换文件的旧版本会保存在 `Claude/logs/kit-backup/` 中。你的自己数据不会受到触及：`Claude/docs/`、`Claude/logs/` 以及工具包之外的 `CLAUDE.md` 都会被排除在外。
+每次在项目中启动 `claude` 时，工具包都会将该项目的文件与 `~/.claude/kit-template/` 中的副本进行比较，并更新过期或缺失的内容。被替换文件的旧版本会保存在 `Claude/logs/kit-backup/` 中。你的自己数据不会受到触及：`Claude/docs/`、`Claude/logs/` `CLAUDE.md` 中工具包区块以外的内容，都绝不会被改动。
 
 > **注意** 早于 v1.108.3 的工具包不会自行更新：运行 `/kit-update --fetch` 一次（参见[安装](ch:install)）。
 
@@ -54,7 +54,7 @@ Windows 有一个设置：动画效果（设置、辅助功能、视觉效果）
 
 Windows 没有 Claude Code 的沙箱，因此一个钩子（`Claude/hooks/path_guard.py`）会让代理停留在工具包和项目内部。它会拒绝，并以退出码 2 以及一条命名了该路径的消息来拒绝目标不在允许文件夹中的 Write、Edit 或 MultiEdit：本项目以及 `Content` 周围的 UEFN 项目文件夹、工具包仓库、第二个大脑知识库，以及 `~/.claude` 中由工具包管理的文件。它也拒绝 UEFN 项目文件夹内的新文件夹或项目副本，以及 Temp 或 Downloads 中的任何文件。允许的文件夹都存在于一个文件中，`Claude/config/path-roots.json`（只包含 token，没有机器路径）；要再允许一个文件夹，请将它添加到 `.claude/settings.json` 的 `permissions.additionalDirectories` 中。用 `UEFN_KIT_PATH_GUARD=0` 为一个会话关闭它。
 
-**这是 Bash 的最佳努力。** Bash 规则只能看到命令的文本。钩子会检查重定向（`>`、`>>`、`2>`）、`cp`、`mv`、`copy`、`xcopy`、`robocopy`、`tee`、`touch`、`mkdir`、`sed -i`、`curl -o`、`wget -O`、`unzip -d`、`tar -C`、`git clone` 以及 PowerShell 命令 `Copy-Item`、`Move-Item`、`Out-File`、`Set-Content`。它看不到由变量构建的路径、由脚本（`python -c`、`.py` 文件）写入的文件，也看不到程序决定要写入的任何内容；从文本无法推断出目标时会放行。对诚实的错误来说这是可靠的防网，并不是针对有意图的防壁。如果钩子出问题，调用照样通过（它不会因失败而阻止工作）。工具包诊断工具会显示一行“Path guard is on”。检查本身所需时间不到 1 ms；调用在钩子中花费的大约 60 ms 大多是 Python 启动时间。
+**这是 Bash 的最佳努力。** Bash 规则只能看到命令的文本。钩子会检查重定向（`>`、`>>`、`2>`）、`cp`、`mv`、`copy`、`xcopy`、`robocopy`、`tee`、`touch`、`mkdir`、`sed -i`、`curl -o`、`wget -O`、`unzip -d`、`tar -C`、`git clone` 以及 PowerShell 命令 `Copy-Item`、`Move-Item`、`Out-File`、`Set-Content`。它看不到由变量构建的路径、由脚本（`python -c`、`.py` 文件）写入的文件，也看不到程序决定要写入的任何内容；从文本无法推断出目标时会放行。对诚实的错误来说这是可靠的防网，但挡不住刻意绕过。如果钩子出问题，调用照样通过（它不会因失败而阻止工作）。工具包诊断工具会显示一行“Path guard is on”。检查本身所需时间不到 1 ms；调用在钩子中花费的大约 60 ms 大多是 Python 启动时间。
 
 ## 门控显示“not assessed”
 
@@ -108,7 +108,7 @@ UEFN 服务器默认监听 `http://127.0.0.1:8000/mcp`。
 它们不同，绝不得手动合并。`~/.claude/settings.json` 是你的：Claude Code 自己的偏好。`<project>/.claude/settings.json` 属于该项目：工具包的钩子和权限。Claude Code 读取两者并将它们合并。完整表格请参阅 [Full installation](ch:install#two-files-called-settings-json)。
 
 ## 自动模式仍阻挡工具包自身的脚本
-`update-my-profile.cmd` 为自动模式提供了一个可选块。它告诉 Claude Code 的安全检查哪些文件夹和脚本属于你的，以及推送和发布在那里保持阻断。它会先显示差异，只有在你输入 GO 时才写入；你的条目不会更改。为了也信任一个测试项目，在运行前将 `DREAM_KIT_LAB` 设置为其 `Content` 目录。随时可以用 `python tools\auto_mode_block.py show` 查看差异，并用 `python tools\auto_mode_block.py remove` 移除该块。该块信任辅助脚本可以编辑的脚本，因此在输入 GO 之前请先阅读它。`/kit-doctor` 也会指出过于宽泛、过期或允许推送通过的允许规则。
+`update-my-profile.cmd` 为自动模式提供了一个可选块。它告诉 Claude Code 的安全检查哪些文件夹和脚本属于你的，以及推送和发布在那里保持阻断。它会先显示差异，只有在你输入 GO 时才写入；你的条目不会更改。为了也信任一个测试项目，在运行前将 `DREAM_KIT_LAB` 设置为其 `Content` 目录。随时可以用 `python tools\auto_mode_block.py show` 查看差异，并用 `python tools\auto_mode_block.py remove` 移除该块。该块信任代理助手可以编辑的脚本，因此在输入 GO 之前请先阅读它。`/kit-doctor` 也会指出过于宽泛、过期或允许推送通过的允许规则。
 
 ## Fab 产品的知识页面看起来过旧，或者没有 Checklist 标签
 你看到的控制台是在最后一次更新之前启动的。运行 `update-my-profile.cmd`，然后再次以 `fab_lab.py console <project> --foreground` 启动控制台：它现在会自行替换同一产品的较旧控制台。在浏览器中按 Ctrl+F5。
@@ -119,7 +119,7 @@ SessionEnd 钩子（`Claude/hooks/agent-console-shutdown.ps1`）仅当正在结�
 ## 控制台页面无法加载，或以错误页面结束
 自 v1.124.122 起，控制台会以小块发送每个页面，因为在某些 Windows PC 上，发送到 `127.0.0.1` 的一大块数据被截断，浏览器约等待 20 秒后放弃。它还拒绝在已有服务器的端口上启动第二个服务器，并且页面始终显示 `Claude/KIT-VERSION` 中的版本。更新前启动的服务器仍运行旧代码：请用 `python Claude/hooks/console_restart.py` 重新启动它，然后按 Ctrl+F5。
 
-## 什么是新的页面是空的
+## “What's new”页面是空的
 
 它显示随工具包发布的最后一次发布的摘要。发布后，运行 `/kit-update --fetch` 并打开一个新会话。只有当其他创作者的教程到达时，关于贡献者的章节才会填充。
 

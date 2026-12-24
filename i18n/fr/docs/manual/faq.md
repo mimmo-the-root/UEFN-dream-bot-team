@@ -39,7 +39,7 @@ Le serveur MCP sert le projet qui est ouvert dans UEFN. Ouvrez d'abord le bon pr
 
 Ouvrez-la en tant que `http://127.0.0.1:8765/`, pas en tant que fichier. Si le point en haut est rouge, consultez [The console shows a red status](ch:troubleshooting#the-console-shows-a-red-status).
 
-## Ce qui est nouveau est vide.
+## La page What's new est vide.
 
 Consultez [The What's new page is empty](ch:troubleshooting#the-what-s-new-page-is-empty).
 

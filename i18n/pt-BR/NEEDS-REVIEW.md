@@ -213,3 +213,11 @@ Compared: for each of these five files, the diff between the English text the Po
 
 - `console.json`: the number 39 is the apostrophe code `&#39;` of the English text, not a fact.
 - `docs/manual/daily-work.md`: the source warnings were compared with the Portuguese lines; the gap is wording in the back-translation.
+
+## What was really compared (pkg-982, 2026-12-24)
+
+A second model (Claude Sonnet, read only) compared with the English, by sample: README.md and the manual pages quick-start, faq, community, free-models, install; all of console.review.json and part of console.json (more than 60 strings; messages.json not read).
+
+Every other page was NOT read. It was only checked by script: i18n_check (placeholders, code blocks, links, headings, keys), i18n_fresh and a search for code spans and numbers lost against the English.
+
+Not checked: the console layout at three widths (postponed by the owner), the fonts on screen, a native speaker. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.

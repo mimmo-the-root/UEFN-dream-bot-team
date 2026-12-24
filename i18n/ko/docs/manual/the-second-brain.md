@@ -1,4 +1,4 @@
-<!-- i18n: lang=ko source=docs/manual/the-second-brain.md reviewed=no srcsha=c57e00169212 -->
+<!-- i18n: lang=ko source=docs/manual/the-second-brain.md reviewed=no srcsha=81dc8aa869d2 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../README.md)
 <!-- /langs -->
@@ -33,7 +33,7 @@
 1. UEFN 프로젝트 바깥 어디든 폴더를 만드세요. 예: `C:\UEFN_Progetti\second-brain`, 안에 `raw`, `wiki`, `output`를 만듭니다.
 2. 키트의 `second-brain-template/CLAUDE.md` 항목을 그 폴더의 루트에 복사하세요. 터미널(`dir CLAUDE*`)에서 실제 파일 이름을 확인하세요. 정확히 `CLAUDE.md`이어야 합니다.
 3. `second-brain-template/wiki/kit/` 항목을 볼트의 `wiki/` 폴더에 복사하세요. 그리고 `wiki/index.md` 파일을 만들고 그 항목에 대한 한 줄을 적으세요.
-4. 키트의 `update-my-profile.cmd`를 실행한 다음, `~/.claude/CLAUDE.md`의 규칙 11("두 번째 뇌 경로")에 볼트의 전체 경로를 입력하세요. 업데이트는 규칙 15도 추가합니다. 이 짧은 규칙은 모든 세션에 두 번째 뇌를 사용하는 방법을 알려 줍니다.
+4. 키트의 `update-my-profile.cmd`를 실행한 다음, `~/.claude/CLAUDE.md`의 규칙 11("두 번째 뇌 경로")에 볼트의 전체 경로를 입력하세요. 규칙 11은 모든 세션에 두 번째 뇌를 사용하는 방법도 알려 줍니다.
 5. Claude 세션을 다시 시작한 다음 `/kit-doctor`을 실행하세요. 볼트를 찾았는지, 무엇이 아직 빠졌는지 알려 줍니다. 보통은 `wiki/hot.md`뿐이며, 이것은 사서가 첫 컴파일 후에 작성합니다.
 
 > **Tip** "Cod"에게 이 모든 작업을 맡길 수 있습니다. 릴레이 명령 "두 번째 뇌를 켜 줘"는 다섯 단계를 모두 수행하고, 각 단계를 실제 출력으로 확인합니다.

@@ -9,21 +9,22 @@
 
 El Dream Router es un pequeño programa de tu PC que permite a Cod trabajar con modelos de IA gratuitos: todo el tiempo, o solo cuando tu plan de Claude llega a su límite. Se inicia y se detiene con Cod por sí solo, y un guardián lo vuelve a iniciar si alguna vez se para.
 
-## Los tres modos
+## Los cuatro modos
 
 Elige uno en la página **Models** de la consola. Se aplica a la siguiente sesión de Cod, sea como sea que la inicies.
 
 | Modo | Qué pasa | Tu plan de Claude |
 |---|---|---|
-| **Plan, then free (PAID)** (por defecto) | Cod trabaja con tu plan; cuando se alcanza el umbral de porcentaje de bloqueo, cambia a modelos gratuitos para esa sesión. Las tareas de nivel 3 esperan (aparcadas) | Se usa primero; el router pasa la petición y el inicio de sesión propios de Claude Code a Claude sin tocarlos |
-| **Mixed (MIXED)** | Trabajo en modelos gratuitos; el plan de pago se usa solo para las comprobaciones de seguridad, si no, un veredicto local | El plan de pago solo para la comprobación de seguridad |
-| **Free only (FREE)** | Solo se usan modelos gratuitos | Nunca se usa |
+| **Mixed (plan then free)** (por defecto) | Cod trabaja con tu plan; al llegar al límite cambia a modelos gratuitos en la misma sesión. Las tareas de nivel 3 esperan (aparcadas) | Se usa primero; el router pasa la petición y el inicio de sesión propios de Claude Code a Claude sin tocarlos |
+| **Paid (plan)** | Solo tu plan de Claude; ningún modelo gratuito | Se usa siempre |
+| **Safe** | Trabajo en modelos gratuitos; solo la comprobación de seguridad usa tu plan, si no, un veredicto local | Solo para la comprobación de seguridad |
+| **Free** | Solo modelos gratuitos | Nunca se usa |
 
 **El modo elegido se mantiene (1.124.97).** El router guarda el último modo válido en `last-mode.json`, junto a `routing.json`. Si `routing.json` falta, está vacío, a medio escribir o ocupado un momento, o el router se reinicia, el modo que elegiste se mantiene; solo una instalación completamente nueva empieza con el valor por defecto. Cada cambio de modo y cada vuelta atrás se escribe, una línea por cada uno, en `mode-changes.jsonl` en la carpeta del router (hora, anterior, nuevo, motivo, quién lo pidió; nunca una clave ni un prompt).
 
 El router escribe el modo elegido en el `env` de tus ajustes de Claude Code (`%USERPROFILE%\.claude\settings.json`): solo los valores que necesita, se guarda una copia como `settings.json.dream-router.bak`, y lo que tú hayas configurado se deja como está.
 
-Plan, then free (PAID) envía el inicio de sesión de tu plan a través de un programa en tu PC. Las condiciones del plan de Claude limitan el uso de sus credenciales fuera de las apps de Anthropic: la decisión es tuya.
+**Mixed (plan then free)** envía el inicio de sesión de tu plan a través de un programa en tu PC. Las condiciones del plan de Claude limitan el uso de sus credenciales fuera de las apps de Anthropic: la decisión es tuya.
 
 ## Lo que necesitas
 
@@ -37,12 +38,14 @@ Plan, then free (PAID) envía el inicio de sesión de tu plan a través de un pr
 | OpenRouter | https://openrouter.ai/keys | modelos `:free`, 50 peticiones al día |
 | Kilo Gateway | no hace falta clave | modelos gratuitos; los prompts pueden registrarse |
 | LLM7.io | https://dash.llm7.io (token gratuito, necesario desde 2026) | |
-| DeepSeek (de pago, barato) | https://platform.deepseek.com/api_keys | no es gratuito: unos 0.30 USD por millón de tokens de entrada; el último en el orden, solo se usa cuando fallan todos los proveedores gratuitos |
+| DeepSeek (de pago, barato) | https://platform.deepseek.com/api_keys | no es gratuito: unos 0.30 USD por millón de tokens de entrada; no está en la cadena gratuita, así que los modos gratuitos nunca lo usan |
 | Groq | https://console.groq.com/keys | solo las peticiones pequeñas caben en su límite gratuito |
 | Ollama Cloud | https://ollama.com/settings/keys | el último en el orden: su plan gratuito respondió "add credits" para cada modelo en nuestra prueba |
 | Cohere | https://dashboard.cohere.com/api-keys | clave de prueba: unas 20 peticiones por minuto y 1,000 al mes; solo modelos Command |
 | Cloudflare Workers AI | https://dash.cloudflare.com/profile/api-tokens | el token basta (la cuenta se encuentra sola); `ACCOUNT_ID:TOKEN` también funciona |
-| ZenMux (de pago) | https://zenmux.ai | pago por uso: por token, después de los gratuitos, como DeepSeek |
+| api.airforce | https://api.airforce/ | solo sus modelos `:free` |
+| OrcaRouter | https://www.orcarouter.ai/ | solo `orcarouter/free` |
+| ZenMux (de pago) | https://zenmux.ai | pago por token; no está en la cadena gratuita, como DeepSeek |
 
 2. Ejecuta `update-my-profile.cmd` una vez (y después de cada actualización del kit), para que el router esté en tu perfil.
 
@@ -54,7 +57,7 @@ Abre la consola, página **Models**, pega cada clave en su casilla y pulsa **Sav
 
 ## La página Models
 
-- **Free models**: activa o desactiva el router. **How Cod works**: los tres modos de arriba.
+- **Free models**: activa o desactiva el router. **How Cod works**: los cuatro modos de arriba.
 - **Providers and keys**: qué proveedores están listos, en pausa (y cuándo vuelven) o no funcionan, el modelo que usa cada uno, y las casillas de las claves. **Kilo Gateway siempre es la primera tarjeta** (los recuentos de modelos de cada tarjeta se calculan sobre los modelos que el proveedor lista ahora: funcionando, sin funcionar y sin probar suman el total listado; un modelo que salió de la lista no se cuenta), con borde cian y la etiqueta "No key needed - start here": funciona sin clave y sus modelos gratuitos se encuentran solos; mientras ningún otro proveedor tenga clave, la tarjeta también dice "Add a provider key to unlock more models."
 - **Models used in the last 72 hours** (8 por página): cada modelo aparece mientras funciona, con una barra de sus tokens, los más usados primero. Tu plan aparece como `claude-plan`. Si la lista sigue vacía aunque Cod se ejecutó, el archivo `usage-72h.json` del router puede estar dañado (tras un corte de luz): desde la 1.124.85 el router lo aparta como `usage-72h.json.bad-<time>` y empieza uno nuevo por sí solo (reinicia el router una vez para cargarlo).
 - **Where the tokens go**: para cada petición de Claude Code, cuánto son instrucciones, herramientas y conversación, y para la última petición cuántas herramientas de UEFN se enviaron y cuáles cargó la búsqueda de herramientas.
@@ -84,13 +87,13 @@ Lo que nunca hará: llamar a un proveedor de pago o a un modelo que no es gratui
 - **Un modelo fijado es solo la primera opción.** Un trabajo fijado a un modelo (`--model dream:provider/model`) pasa al siguiente modelo gratuito cuando ese está en pausa o falla, y nunca a uno de pago. Para usar el modelo fijado y nada más, define `"pin_strict": true` en `routing.json`.
 - **Un trabajo detenido por modelos ocupados se reintenta.** La pipeline espera 2, 4, 8 ... hasta 30 minutos y vuelve a iniciar el mismo trabajo; esos intentos no cuentan en su contra.
 - Cuando un proveedor está en su límite, lento o rechaza una petición, el router pasa al siguiente por sí solo. Un modelo que no es gratuito para tu cuenta se aparta durante 6 horas, incluso entre reinicios.
-- **Plan, then free (PAID)** envía el inicio de sesión de tu plan a través de un programa en tu PC. Las condiciones del plan de Claude limitan el uso de sus credenciales fuera de las apps de Anthropic: la decisión es tuya.
+- **Mixed (plan then free)** envía el inicio de sesión de tu plan a través de un programa en tu PC. Las condiciones del plan de Claude limitan el uso de sus credenciales fuera de las apps de Anthropic: la decisión es tuya.
 - Las salidas de herramientas que van a un modelo gratuito se reducen siempre de la misma forma: se quitan los colores y las líneas repetidas, y las salidas muy largas se conservan por su principio y su final con una nota. Las peticiones de tu plan se pasan sin tocar, así que la caché de prompts de Claude sigue funcionando.
 - **Borrar resultados antiguos de herramientas** (activado por defecto): en una conversación larga, el router sustituye los resultados de herramientas más antiguos que los últimos 5 por una nota de una línea (el nombre de la herramienta y cuánto se recortó), y conserva solo la última copia de un texto largo que aparece dos veces. Lo que escribiste nunca se toca, y el trabajo reciente queda completo. La página Models muestra cuánto se ahorró.
-- Las herramientas de UEFN llegan a los modelos gratuitos: el router las carga como lo hace Claude, solo cuando la búsqueda de herramientas las pide, y acorta los nombres de herramientas más largos de 64 caracteres que aceptan los proveedores gratuitos, y después devuelve el nombre real.
+- Las herramientas de UEFN llegan a los modelos gratuitos: el router las carga como lo hace Claude, solo cuando la búsqueda de herramientas las pide, y acorta los nombres de herramientas más largos de lo que aceptan los proveedores gratuitos (64 caracteres), y después devuelve el nombre real.
 - **Repartir la carga** (activado por defecto): los proveedores que respondieron en los últimos 30 minutos se turnan, para que ninguna cuota gratuita se agote primero. Con esto desactivado, se prueba primero el proveedor que respondió por última vez. Un proveedor que se cuelga o ha agotado su cuota diaria se deja en paz durante 10 minutos (recordado entre reinicios); un modelo que se cuelga dos veces seguidas se aparta durante 30 minutos.
 - El modo de permisos automático funciona con modelos gratuitos: su comprobación de seguridad se envía como una petición normal a través del router. Esa comprobación reenvía toda la sesión en cada acción (unos 45k tokens): con **Safety check on free models: Short** (el valor por defecto) el router envía solo tus mensajes y la parte reciente de la sesión, una fracción de los tokens. Full envía todo, como lo haría Claude.
-- **Aceptar ediciones en modelos gratuitos** (desactivado por defecto): con Free only (FREE), Cod arranca en el modo de permisos accept-edits, así que esa comprobación de seguridad nunca se ejecuta, pero Cod pregunta antes de cada comando que no esté ya permitido. Desactivado, Cod se queda en modo automático y la comprobación de seguridad se envía corta. Tu propio modo de permisos vuelve cuando sales de Free only (FREE).
+- **Aceptar ediciones en modelos gratuitos** (desactivado por defecto): con el modo Free, Cod arranca en el modo de permisos accept-edits, así que esa comprobación de seguridad nunca se ejecuta, pero Cod pregunta antes de cada comando que no esté ya permitido. Desactivado, Cod se queda en modo automático y la comprobación de seguridad se envía corta. Tu propio modo de permisos vuelve cuando sales de el modo Free.
 
 ## Cuándo se usa tu plan de Claude
 
@@ -98,10 +101,10 @@ Nunca escribes cuánto del plan has usado. El router registra lo que dicen las p
 
 | Modo | Cuándo se usa el plan |
 |---|---|
-| Free only | Nunca |
+| Free | Nunca |
 | Safe | Solo para la comprobación de seguridad |
-| Plan, then free | Mientras el plan no esté detenido y su uso notificado esté por debajo del porcentaje de bloqueo de los ajustes (95% salvo que lo cambies) |
-| Plan only | Siempre; el rechazo propio del plan es la parada |
+| Mixed (plan then free) | Mientras el plan no esté detenido y su uso informado esté por debajo del porcentaje de bloqueo de los ajustes (95% si no se cambió) |
+| Paid (plan) | Siempre; el rechazo del propio plan es el alto |
 
 La página Models muestra el modo, el estado y el uso del plan, de dónde vienen, lo antiguos que son y quién sirvió la última petición. Un ajuste antiguo `weekly_used_pct` o un `budget.json` escrito a mano se ignoran.
 

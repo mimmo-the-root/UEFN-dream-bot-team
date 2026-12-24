@@ -41,3 +41,13 @@
 - `mcp-tool-reference.md`（ja）: 英語版の表の見出し（ツールセット名）は、識別子なので英語のままです。説明の段落は訳しました。
 - `the-console.md`（ja）: **Tokens per agent (last 30 days)** などの画面の表示名は、英語のまま残しています。画面に出る英語の名前と一致させるためです。
 - 英語版のガイドは **UEFN 6.0.0** と **43.00** の数字を含みます。ja 版でも同じ数字を使い、変えていません。
+
+## What was really compared (pkg-982, 2026-12-24)
+
+A second model (Claude Sonnet, read only) compared with the English, by sample: README.md and the manual pages quick-start, faq, community, daily-work, install, troubleshooting, part of the-console; console.review.json and about 160 keys of console.json (messages.json not read).
+
+Rewritten after the review: the router modes and provider table in free-models, and the Roadmap, Flow and Knowledge parts of the-console.
+
+Every other page was NOT read. It was only checked by script: i18n_check (placeholders, code blocks, links, headings, keys), i18n_fresh and a search for code spans and numbers lost against the English.
+
+Not checked: the console layout at three widths (postponed by the owner), the fonts on screen, a native speaker. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.

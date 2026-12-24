@@ -186,9 +186,7 @@ Eine Demo ist der kleinste ehrliche Nachweis: ein sauberer Durchlauf durch jede 
 
 Jedes Tor, jede Punktzahl und jede Überprüfung des Kits hat eine dritte Antwort neben „bestehen“ und „nicht bestehen“: **nicht bewertet**. Das bedeutet, der Check konnte nicht laufen (kein Scan, keine Eingabe, nichts misst es), und es zählt mehr als ein Bestehen, weil ein Teil, den niemand angesehen hat, nicht als gut erwiesen wurde. Ein übersprungener Schritt sagt dies in der Ausgabe, ein fehlender Wert wird niemals zu dem bequemen, und ein Anspruch, den das Kit nicht belegen kann, wird als Lücke notiert und nicht aus dem Gedächtnis gefüllt. Die gleiche Idee steckt hinter „Done is not proof“ und „built, not played“.
 
----END---
 
----BEGIN---
 ## 7. Was wir sind und was wir nicht sind
 
 Andere haben sich einen Teil dieser Idee genommen und sind tief eingestiegen: eine Ebene, die ihre eigenen Skills aus echten Sitzungen schreibt, eine Methode, die misst, bevor sie ein Team von Agents vereinfacht, eine Bibliothek für Design-Geschmack, der in Skills umgewandelt wurde. Gute Arbeit. Wir haben von all dem gelernt.
@@ -214,4 +212,3 @@ Das Ziel war nie ein System, das dich nicht braucht. Es ist ein System, das dich
 
 *Das Modell liefert die Intelligenz. Der Workshop liefert die Struktur. Zusammen bauen sie Maps, denen du vertrauen kannst.*
 
----END---

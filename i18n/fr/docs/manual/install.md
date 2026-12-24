@@ -3,7 +3,7 @@
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
 
-<p><em>Traduction automatique : les corrections sont les bienvenues. Texte de référence en anglais : <a href="../../../docs/manual/install.md">docs/manual/install.md</a>.</em></p>
+<p><em>Traduction automatique : les corrections sont les bienvenues. Texte de référence en anglais : <a href="../../../../docs/manual/install.md">docs/manual/install.md</a>.</em></p>
 
 # Installation complète
 
@@ -35,7 +35,7 @@ Copier `user-level-agents/` dans `~/.claude/agents/` ne fait qu'ajouter ou rempl
 
 C'est un plugin distinct, maintenu par Anthropic, qui complète ce kit. Il demande Git sur votre ordinateur ([Git for Windows](https://gitforwindows.org/) sous Windows).
 
-> **Warning** Si Claude Code tournait déjà dans PowerShell quand vous avez installé Git, cette fenêtre ne voit pas la nouvelle commande `git`. Fermez la fenêtre et ouvrez-en une nouvelle avant de continuer, sinon l'installation du plugin échoue avec « Git is missing ».
+> **Avertissement** Si Claude Code tournait déjà dans PowerShell quand vous avez installé Git, cette fenêtre ne voit pas la nouvelle commande `git`. Fermez la fenêtre et ouvrez-en une nouvelle avant de continuer, sinon l'installation du plugin échoue avec « Git is missing ».
 
 Lancez ensuite cette commande dans Claude Code :
 
@@ -52,7 +52,7 @@ Un wiki distinct, en dehors de tout projet, tenu par l'agent `second-brain-libra
 3. Copiez `second-brain-template/wiki/kit/` dans le dossier `wiki/` du coffre et ajoutez une ligne pour lui dans `wiki/index.md`. Il contient le manuel du kit sous forme de pages wiki, pour que les assistants puissent répondre à « comment le kit fait-il ceci ? » depuis le second cerveau.
 4. Ouvrez `~/.claude/CLAUDE.md` et indiquez le chemin complet du coffre comme « Second brain path » dans la règle 11. À partir de la session suivante, un hook affiche `wiki/hot.md` et le nombre de sources brutes encore à ingérer, et un autre lance les contrôles gratuits (liens cassés, citations introuvables dans `raw/`) après chaque page que le bibliothécaire écrit.
 
-> **Warning** L'Explorateur de fichiers masque les extensions connues, donc un fichier peut être enregistré sous `CLAUDE.MD.md` et ressembler exactement au bon nom. Seul le terminal dit la vérité.
+> **Avertissement** L'Explorateur de fichiers masque les extensions connues, donc un fichier peut être enregistré sous `CLAUDE.MD.md` et ressembler exactement au bon nom. Seul le terminal dit la vérité.
 
 ### Facultatif : des réponses plus courtes
 

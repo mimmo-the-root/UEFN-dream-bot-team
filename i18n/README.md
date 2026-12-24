@@ -4,7 +4,7 @@ English is the source of truth. A translation is a copy that says the same thing
 
 ## Layout
 - `i18n/glossary.json`: `keep` (names that are never translated: commands, files, tools, product names) and `terms` (the wording per language; an empty value means the official term is not known yet, so do not guess).
-- `i18n/<code>/<path>`: one folder per language, codes `it`, `es-419`, `pt-BR`, `fr`, `de`, `ja`, `ru`, `zh-Hans`. The path inside is the path of the English source, for example `i18n/it/docs/manual/faq.md` translates `docs/manual/faq.md`. UI texts are JSON with the same keys as `i18n/en/*.json`.
+- `i18n/<code>/<path>`: one folder per language, codes `it`, `es-419`, `pt-BR`, `fr`, `de`, `ja`, `ru`, `zh-Hans`, `ko`. The path inside is the path of the English source, for example `i18n/it/docs/manual/faq.md` translates `docs/manual/faq.md`. UI texts are JSON with the same keys as `i18n/en/*.json`.
 - Check: `python tools/i18n_check.py --all` (all languages) or `python tools/i18n_check.py <translated> <source>`.
 
 ## File header
@@ -19,12 +19,12 @@ A console page keeps its English text in the HTML. To make a text translatable, 
 
 Keep the English `title` or `placeholder` next to the marker: without it there is nothing to replace.
 
-The language is `console.language` in the settings (today `en` or `it`; the project file wins over the global one). When it is not `en`, both console servers replace the marked text while serving the page, with the value of the key in `i18n/<lang>/console.<page>.json`. `<page>` is the file name without `.html` and without the `agent-console-` or `console-` prefix: `agent-console-stats.html` reads `console.stats.json`, `console-review.html` reads `console.review.json`, `agent-console.html` reads `console.agent-console.json`. In a project the catalogs are read from `Claude/i18n/`; in the kit folder also from `i18n/`.
+The language is `console.language` in the settings (`en`, `it`, `es-419`, `pt-BR`, `fr`, `de`, `ja`, `ru`, `zh-Hans` or `ko`; the project file wins over the global one). When it is not `en`, both console servers replace the marked text while serving the page, with the value of the key in `i18n/<lang>/console.<page>.json`. `<page>` is the file name without `.html` and without the `agent-console-` or `console-` prefix: `agent-console-stats.html` reads `console.stats.json`, `console-review.html` reads `console.review.json`, `agent-console.html` reads `console.agent-console.json`. In a project the catalogs are read from `Claude/i18n/`; in the kit folder also from `i18n/`.
 
 - The catalog is flat: `{"key": "text"}`. Values are escaped, so a catalog cannot add markup.
 - English, a missing catalog or a missing key: the page stays as written.
 - `data-i18n` works only on an element that holds plain text. One with child elements or comments inside stays English: put the marker on the inner elements (wrap loose text in a `<span>`).
-- Comments, `<script>` and `<style>` blocks are never touched. Text that a script writes into the page is not covered.
+- Comments, `<script>` and `<style>` blocks are never touched. Text that a script writes into the page is covered only when the script reads it from a `<script type="application/json" data-i18n-json>` block of `{"key": "English"}`: the server replaces each value the catalog has.
 
 ## Rules
 1. Same placeholders (`{name}`, `%s`), same code blocks, same links, same number of headings, same JSON keys.

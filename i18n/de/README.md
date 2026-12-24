@@ -89,9 +89,9 @@ Ein Design-System für jede Seite: Farbe bedeutet Status (Grün erledigt, Gelb d
 
 Außerdem: **Stats** (Zeit und Token), **Score** (das Spiel gegen seinen Plan, Kriterium für Kriterium), **News** (was sich im Kit geändert hat), **Models** (freies Routing und Keys) und **Fab** (ist das Produktpaket bereit).
 
-## Was gibt es Neues (v1.108 - v1.124.141)
+## Was gibt es Neues (v1.108 - v1.124.150)
 
-- **v1.124.108 bis v1.124.141**: Die automatische Pipeline hat einen Ein/Aus-Schalter und einen Schalter pro Aufgabe oder Release, bereinigt sich selbst und rotiert ihre Protokolle; die Problems-Seite listet nur das auf, was noch nicht in Ordnung ist; die Flow-Seite zeigt immer, was die Pipeline gerade tut; die Konsole und das Handbuch sind in mehr Sprachen verfügbar (`i18n/`).
+- **v1.124.108 bis v1.124.150**: Die automatische Pipeline hat einen Ein/Aus-Schalter und einen Schalter pro Aufgabe oder Release, bereinigt sich selbst und rotiert ihre Protokolle; die Problems-Seite listet nur das auf, was noch nicht in Ordnung ist; die Flow-Seite zeigt immer, was die Pipeline gerade tut; die Konsole und das Handbuch sind in mehr Sprachen verfügbar (`i18n/`).
 - **v1.124.107**: Die Watchdog-Tests bestehen auf einem Rechner ohne installiertes Claude Code oder OpenCode (GitHub runners).
 - **v1.124.95**: Das Kit agiert nur in UEFN-Projekten und stoppt nur die Konsole, die es selbst gestartet hat, niemals ein Programm, das lediglich den Port belegt.
 - **v1.124.94**: Die automatische Pipeline startet ihren eigenen Worker (Claude Code headless oder OpenCode, je nachdem, was installiert ist; Einstellung `pipeline.worker`) und meldet klar, wenn ein Worker-Programm fehlt.

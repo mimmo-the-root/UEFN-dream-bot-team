@@ -29,7 +29,7 @@
   "console.settings.pipeline.interval_min.label": "Минуты цикла",
   "console.settings.pipeline.interval_min.help": "Минуты между циклами конвейера (1-60).",
   "console.settings.pipeline.subagents.label": "Субагенты",
-  "console.settings.pipeline.subagents.help": "Платные работники могут запускать помощников. Бесплатные модели — никогда.",
+  "console.settings.pipeline.subagents.help": "Платные работники могут запускать помощников, чтобы закончить быстрее. Бесплатные модели — никогда.",
   "console.settings.pipeline.max_subagents.label": "Макс. субагентов",
   "console.settings.pipeline.max_subagents.help": "Максимум помощников сразу на один пакет (1-5).",
   "console.settings.logs.keep_days.label": "Хранить логи (дни)",
@@ -163,6 +163,7 @@
   "_i18n": {
     "lang": "ru",
     "source": "i18n/en/console.json",
-    "reviewed": "no"
+    "reviewed": "no",
+    "srcsha": "6fc1f171ca9c"
   }
 }

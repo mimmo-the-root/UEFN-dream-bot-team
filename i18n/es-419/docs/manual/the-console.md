@@ -9,7 +9,7 @@
 
 Una página web local que muestra qué está haciendo tu equipo, qué ha aprendido el kit y qué ha cambiado.
 
-La consola se ejecuta en tu propio ordenador. Arranca sola cuando abres una sesión en un proyecto, en `http://127.0.0.1:8765/`. No se envía nada de lo que contiene a ningún sitio. Siete páginas comparten un menú arriba.
+La consola se ejecuta en tu propio ordenador. Arranca sola cuando abres una sesión en un proyecto, en `http://127.0.0.1:8765/`. No se envía nada de lo que contiene a ningún sitio. El menú de arriba tiene Console, Stats, Roadmap, Flow, Knowledge, What's new, Score y Models, y después Problems y Settings. Un producto de Fab tiene además Checklist.
 
 > **Consejo** Ábrela con esa dirección web, no como un archivo de tu disco, y recarga la página después de una actualización del kit.
 
@@ -42,6 +42,9 @@ La explicación larga de cada animación está plegada bajo **Cómo leer esta p�
 **Por qué está ahí.** Para responder a una pregunta sin leer un registro: ¿está trabajando mi equipo, en qué, y hay algo atascado? El anillo muestra quién está ocupado, el riel muestra hasta dónde ha llegado la tarea, y la luz roja avisa de un agente que lleva funcionando un tiempo sospechosamente largo.
 
 ![La página Consola mientras una tarea se ejecuta (datos de demostración)](images/shot-console.png)
+
+La caja **Your turn** lista los pasos que solo tú puedes hacer.
+
 - **Profundidad de la cola** (1.124.60): las tarjetas de Cod y de OpenCode muestran cada una cuántos comandos esperan, cuántos se ejecutan, cuántos están listos para empezar y cuántos terminaron hoy. Cuando hay comandos esperando y nada se ejecuta, la tarjeta también dice desde cuándo, así que una cola atascada se ve de un vistazo.
 - **Pendientes en la línea de resumen** (1.124.60): cuando el resumen cuenta todo el plan, las tareas ya terminadas que están en el Backlog se cuentan como `+N in Backlog` en lugar de perderse del total.
 
@@ -55,7 +58,7 @@ Epic suele mostrar los números solo después de que el mapa se publica y tiene 
 
 ![La página Estadísticas (datos de demostración)](images/shot-stats.png)
 
-## Docs
+## Hoja de ruta
 
 Los documentos propios del proyecto, leídos de `Claude/docs/`: la idea del juego, la especificación y el plan, la hoja de ruta, los errores, el estado y la preparación para publicar. Es una vista de solo lectura de lo que los agentes mantienen al día. El camino completo de un juego está en el capítulo *De una idea a un juego jugable*.
 
@@ -63,20 +66,20 @@ Los documentos propios del proyecto, leídos de `Claude/docs/`: la idea del jueg
 
 - Tres barras de progreso arriba: **Progreso de la hoja de ruta**, **Progreso de corrección de errores** y **Estado de la publicación**.
 - **Próxima acción** (1.114): la tarjeta tiene un orden fijo: **Encontrado** (dónde estamos), **Consejo** (qué hace Claude), **Después**, y al final, en una caja ámbar, la **Pregunta para ti**. Tiene un botón **Copiar texto**: nada se ejecuta por sí solo, pegas el texto en Claude Code y cada cambio sigue esperando tu aprobación. Una tarea que está construida y solo espera tu prueba de juego se muestra como "Tu turno", nunca como "Claude está construyendo". El nombre del proyecto aparece junto a ella y en la línea de conexión (en un proyecto de UEFN, el nombre de la carpeta que está encima de `Content`).
-- **La barra del bucle** (1.117): bajo los pasos Tareas a Probar y confirmar, una barra muestra las tareas de la publicación en curso (por ejemplo `P1-R1: 6/11 tareas`). Esos pasos se repiten en cada publicación, así que tienen su propio color. Cuando confirmas la publicación en *Probar y confirmar*, la barra pasa a la siguiente publicación de la columna Release de `ROADMAP.md`; *Later* es el backlog y no se cuenta. El mismo paso muestra un contador de tareas hechas.
+- **La barra del bucle** (1.117): bajo los pasos Release a Play and confirm, una barra muestra las tareas de la publicación en curso (por ejemplo `P1-R1: 6/11 tasks`). Esos pasos se repiten en cada publicación, así que tienen su propio color. Cuando confirmas la publicación en *Play and confirm*, la barra pasa a la siguiente publicación de la columna Release de `ROADMAP.md`; *Later* es el backlog y no se cuenta. El mismo paso muestra un contador de tareas hechas.
 - **Ejecutándose significa En curso** (1.124.117): en cuanto un trabajador toma un paquete, cada tarea que cubre muestra **En curso**; si el paquete se devuelve, cada tarea recupera su estado anterior.
 - **Un interruptor por tarea, una publicación o sección completa, y Arreglar todo** (1.124.116): cada publicación, y las secciones Tareas, Errores, Auditoría y Rendimiento, tienen **Poner en la cola** y **Quitar**. Funcionan como el interruptor, una vez por tarea, después de una lista de lo que se pondrá en cola y de lo que se omite (hecho, esperando a ti, ya en cola, en ejecución). **Arreglar todo** además mueve las tareas que activa a la publicación activa de `ROADMAP.md` (la publicación más baja con una tarea en curso), guardando una copia del archivo en `Claude/backup`. Cada fila de tarea abierta tiene un interruptor, *en la cola* o *apagado*. Pregunta primero, y luego pone en cola solo esa tarea: su paquete en espera vuelve a la cola, o se crea un comando a partir de un texto fijo. Apagado saca una tarea de la cola solo mientras no ha empezado: el paquete vuelve a esperar y las rutinas del planificador lo dejan ahí, o un comando creado por el interruptor se aparca en `Claude/relay/withdrawn`. Una tarea en ejecución, o una puesta en cola dentro de un comando compartido con otras tareas, tiene el interruptor bloqueado encendido con el motivo. El banner y la columna de estado muestran **Programada**, luego **En curso**, y luego **Hecha**. La pestaña Auditoría muestra, para cada hallazgo, la tarea y la publicación que lo llevan (la columna Source de `ROADMAP.md`: `AUDIT #4`). Si ninguna sesión de Claude Code consulta el buzón, el banner dice **Nadie escucha**; desde la 1.121.6 una sesión nueva arranca `/relay` por sí sola (apágalo con un archivo vacío `Claude/relay/NO-AUTOSTART`).
 - **La columna Pipeline** (1.124.119): en las tablas de tareas el interruptor está en su propia columna justo después del ID. La palabra a su lado es el estado real: **en ejecución** (un trabajador está trabajando en la tarea ahora), **bloqueada**, **sin trabajador** (su paquete está reclamado pero ningún trabajador está activo en él), **comando compartido**, **en la cola** (en espera) o **apagado**.
 - **La pestaña Hoja de ruta** (1.122): las publicaciones en curso o en cola se colocan en una cuadrícula de como máximo cuatro por fila, y las terminadas son una línea fina cada una debajo: sin barra de desplazamiento horizontal. Cada trabajo es una tarea con un *Kind* (funcionalidad, error, auditoría, rendimiento) y un *Source* (`B-033`, `AUDIT #7`, `PERF #2`).
-- **Pestañas Auditoría y Rendimiento** (1.117): en la segunda fila de pestañas, junto a Errores, Estado y Documentos, *Auditoría* muestra la última auditoría (errores por gravedad, qué se verificó y qué no) y *Rendimiento* muestra `PERFORMANCE.md` (métricas frente al presupuesto, memoria en MB, las zonas peores). La segunda fila tiene el mismo aspecto que el menú superior.
-- **El flujo como flechas** (1.114): Idea, Spec, Plan, Tareas, Entorno, Construcción, Auditoría, Entrega. La flecha del paso en curso está iluminada y pulsa; un paso terminado se vuelve verde del todo; los que no han empezado están en gris. Cuando un paso termina, la página abre el siguiente por sí sola, así que mientras Claude Code trabaja no tienes que hacer clic: Construcción muestra cada fila de tarea iluminarse al cambiar, Entorno cada fila de escenario. Después de Entrega viene un noveno paso, **Tu turno**: todo lo que queda para ti (tareas bloqueadas por ti, hallazgos de auditoría, lo que Claude no puede hacer). Una tarea bloqueada por algo que solo tú puedes hacer pone la flecha de Construcción en rojo y el flujo se detiene ahí hasta que actúes. Errores, Estado y Documentos son las pestañas pequeñas de abajo. Cada paso muestra su página incluso antes de que haya datos (en gris, con el comando que la llena), así que ves lo que viene.
-- **Tu turno y Probar y confirmar** (1.115): dos pasos en los que solo actúas tú. El paso 8 "Tu turno" lista lo que espera la construcción (un campo de dispositivo que las herramientas no pueden rellenar, una elección), cada uno con un botón **Hecho**; el agente espera y continúa por sí solo cuando todo está hecho. El último paso lista las principales cosas que hace el jugador (del bucle de juego); tú juegas, y pulsas **El juego funciona: confirmar** solo si lo viste funcionar. Lo que el agente comprobó por sí solo durante la construcción se muestra en el panel de Construcción, y no se te vuelve a preguntar.
+- **Pestañas Auditoría y Rendimiento** (1.117): en la segunda fila de pestañas (Roadmap, Tasks, Bugs, Audit, Performance, Documents), *Audit* muestra la última auditoría (errores por gravedad, qué se verificó y qué no) y *Performance* muestra `PERFORMANCE.md` (métricas frente al presupuesto, memoria en MB, las zonas peores). La segunda fila tiene el mismo aspecto que el menú superior.
+- **El flujo como flechas** (1.114): Idea, Spec, Genre, Plan, Release, Environment, Build, Your turn, Learn, Audit, Delivery, Play and confirm. La flecha del paso en curso está iluminada y pulsa; un paso terminado se vuelve verde del todo; los que no han empezado están en gris. Cuando un paso termina, la página abre el siguiente por sí sola, así que mientras Claude Code trabaja no tienes que hacer clic: Build muestra cada fila de tarea iluminarse al cambiar, Environment cada fila de escenario. Una tarea bloqueada por algo que solo tú puedes hacer pone la flecha de Build en rojo y el flujo se detiene ahí hasta que actúes. Roadmap, Tasks, Bugs, Audit, Performance y Documents son las pestañas pequeñas de abajo. Cada paso muestra su página incluso antes de que haya datos (en gris, con el comando que la llena), así que ves lo que viene.
+- **Tu turno y Probar y confirmar** (1.115): dos pasos en los que solo actúas tú. El paso "Your turn" lista lo que espera la construcción (un campo de dispositivo que las herramientas no pueden rellenar, una elección), cada uno con un botón **Done**; el agente espera y continúa por sí solo cuando todo está hecho. El último paso lista las principales cosas que hace el jugador (del bucle de juego); tú juegas, y pulsas **Gameplay works: confirm** solo si lo viste funcionar. Lo que el agente comprobó por sí solo durante la construcción se muestra en el panel Build, y no se te vuelve a preguntar.
 - **Ideas** (paso Idea): una pestaña por idea, hasta 5, cada una con su puntuación, veredicto, puntos débiles e historial de puntuaciones, y una pestaña **Comparar**. Con `/spec --improve N` retrabajas una idea para subir su puntuación; `/spec --new-idea` añade otra. Si tienes material propio (notas, una especificación a medio escribir) dáselo a `/spec`: es el punto de partida; sin nada, Claude Code propone tres ideas y trabaja contigo.
-- **Un mapa nuevo** muestra otra cosa a propósito: las tres tarjetas superiores pasan a ser el recorrido (0 de 8 pasos), errores 0 y la publicación sin empezar, y la pestaña Estado ofrece solo dos caminos: tu propio juego (`/spec`) o la demo (`/demo`, `/demo --auto`), cada uno con un botón de copiar.
-- **El reloj de la demo** es un cuadro siempre visible junto a la próxima acción: horas, minutos y segundos en casillas, en 00:00:00 hasta que empieza una demo. Mientras se ejecuta muestra la fase en curso; cuando ha terminado dice "La última demo terminó en ..." con la fecha, así que una ejecución antigua nunca se confunde con una actual.
+- **Un mapa nuevo** muestra otra cosa a propósito: las tres tarjetas superiores pasan a ser el recorrido (0 de 8 pasos), errores 0 y la publicación sin empezar, y la tarjeta de próxima acción ofrece solo dos caminos: tu propio juego (`/spec`) o la demo (`/demo`, `/demo --auto`), cada uno con un botón de copiar.
+- **El reloj de la demo** es un cuadro junto a la próxima acción, visible salvo que pulses **Hide next action and demo**: horas, minutos y segundos en casillas, en 00:00:00 hasta que empieza una demo. Mientras se ejecuta muestra la fase en curso; cuando ha terminado dice "Last demo finished in ..." con la fecha, así que una ejecución antigua nunca se confunde con una actual.
 - **El mismo encabezado en cada página**: la franja de la isla (con una nota mientras el mapa no esté publicado), y luego el detalle de la página. Las tarjetas de sesión, tokens y proyecto se quedan solo en la página Consola, así que las demás páginas conservan su espacio para datos. Bajo la franja una línea muestra los comandos útiles en esa página, y el pie de cada página enlaza a **Todos los comandos**, la lista de cada comando del kit (capítulo `/commands`, escrito a partir de los archivos de comandos, así que siempre es el real).
-- **Demo piloto** (pestaña Documentos): los dos botones **Copiar /demo** (interactivo) y **Copiar /demo --auto** (sin preguntas) ejecutan el ejemplo completo Chicken Roundup en un proyecto de prueba; el **Temporizador de la demo** muestra el tiempo total arriba y, más pequeña debajo, la fase en curso con su propio tiempo; se detiene cuando todo está listo.
-- **Archivos aparcados para limpiar** (página Novedades): el kit nunca borra tus archivos; los reemplazados o viejos esperan en la carpeta `_to_delete` del proyecto. **Abrir la carpeta para revisar** la muestra en el gestor de archivos; **Borrar todo** o **Borrar esta** (una carpeta aparcada cada vez, con un segundo clic para confirmar) la limpia cuando decides. Los proyectos antiguos se migran automáticamente con `/kit-update`: la antigua carpeta de copia de la demo se mueve allí.
+- **Demo piloto** (el cuadro de demo encima de los pasos): **Copy text** junto a `/demo` (contigo) y `/demo --auto` (por su cuenta). Ejecutan el ejemplo completo Chicken Roundup en un proyecto de prueba; el **Demo timer** muestra el tiempo total arriba y, más pequeña debajo, la fase en curso con su propio tiempo; se detiene cuando todo está listo.
+- **Archivos aparcados para limpiar** (páginas What's new y Models): el kit nunca borra tus archivos; los reemplazados o viejos esperan en la carpeta `_to_delete` del proyecto. **Open the folder to inspect** la muestra en el gestor de archivos; **Delete everything** o **Delete this one** (una carpeta aparcada cada vez, con un segundo clic para confirmar) la limpia cuando decides. Los proyectos antiguos se migran automáticamente con `/kit-update`: la antigua carpeta de copia de la demo se mueve allí.
 - **Hoja de ruta, tareas abiertas por publicación**: lo que aún falta por hacer, agrupado por la publicación a la que pertenece.
 - **Errores abiertos, ordenados por gravedad**: los peores primero, con su estado.
 - **Estado reciente**: las prioridades y las acciones que esperan por ti, tomadas de `STATUS.md`.
@@ -93,25 +96,22 @@ La página sigue a los archivos: cuando un agente guarda un documento, la págin
 
 ## Flujo
 
-El proceso como un tablero en forma de U: cada estación por la que pasa una tarea, en orden. La admisión baja por el lado izquierdo, construcción y control van por abajo, la entrega sube por el lado derecho.
+Un mapa en vivo de cómo funciona el kit, en seis columnas: Actors, Control, Hooks and guards, Orchestration, Router and skills, y MCP, UEFN and kit.
 
 **Lo que ves**
 
-- **Doce estaciones**, cada una con una tarjeta: su número, su nombre, su estado (hecho, trabajando, esperando o inactivo), el agente que la ejecuta, dos cifras y dos barras. El icono propio del agente está sobre la pista en su estación, así que ves quién está dónde. La estación que trabaja lleva una etiqueta con el ID de la tarea.
-- **Las dos cifras** son los tokens del agente y, mientras trabaja, cuánto tiempo lleva en ello; cuando no trabaja, su último veredicto. Las barras muestran la parte del agente en todos los tokens de subagentes (**tok**) y la parte de sus veredictos que pasaron (**pass**).
-- **Cuatro barras arriba**, una por zona (admisión, construcción, control, entrega), se llenan a medida que se completan las estaciones.
-- **En el centro**, la **Torre de control** (el jefe de gabinete y el medidor de tokens, el mismo recuento que la página Consola) con los **resultados de los controles** (pasa, rechaza, detenido y te preguntó), y debajo el **Pulso del proceso**: seis anillos para la tasa de aprobación de controles, tokens de la sesión, veces que el equipo te preguntó, el nivel de modelo más usado, ejecuciones de agentes y decisiones.
-- **Bajo el tablero**: el registro de decisiones, los niveles de modelo, el coste de preguntarte, la lista de agentes y la actividad reciente.
+- Números arriba: pistas activas, relay, hoja de ruta, agentes y tareas hechas.
+- Una línea de tiempo (15 min, 1 h, 6 h, 24 h, **Live**) para volver a ver el pasado.
+- A la derecha, Parallel tracks, Flows (elige uno y su camino se ilumina) y Steps.
+- Las pestañas de abajo listan agentes, skills, hooks, MCP, proveedores, comandos y el segundo cerebro.
 
-Algunos pasos (admisión de tareas, lectura de contexto, coincidencia de skills, comprobación previa, colocación MCP, sellado) no son agentes y no escriben eventos. Muestran "hecho" solo cuando una estación posterior está trabajando, y no llevan cifras. Una cifra que el kit no puede leer se muestra como un guion, nunca inventada.
-
-**Por qué está ahí.** Para ver dónde está una tarea, cuánto cuesta y por qué espera. Si los tokens se acumulan en una estación, ahí está el coste. Un rechazo en un control explica por qué una tarea vuelve al coder. El anillo "te preguntó" cuenta cuántas veces el equipo tuvo que parar y esperarte, que es el número que hay que bajar.
+**Por qué está ahí.** Para ver dónde está una tarea, qué está haciendo y por qué espera.
 
 ![La página Flujo (datos de demostración)](images/shot-flow.png)
 
-## Skills
+## Conocimiento
 
-Lo que ha aprendido el kit, y lo que espera por ti. Arriba, cuatro tarjetas (lo que espera por ti, lecciones, recetas, los proyectos de los que aprende el kit), cada una con un anillo, y un bloque **APRENDER** con un botón: *Aprender de este mapa* o *Aprender de este producto*. Debajo, las pestañas:
+**Knowledge** muestra lo que ha aprendido el kit, y lo que espera por ti. Arriba, cuatro tarjetas (lo que espera por ti, lecciones, recetas, los proyectos de los que aprende el kit), cada una con un anillo, y un bloque **LEARN** con un botón: *Learn from this map* o *Learn from this product*. Debajo, las pestañas:
 
 - **Por aprobar**: lecciones de tu trabajo, paquetes de lecciones y recetas que volvieron de la comunidad, y las lecciones de un producto de Fab. Una sola lista, cinco por página, con *Aprobar todo*. Lo que apruebas sale de la lista.
 - **Para compartir**: todo lo que puede salir de tu ordenador (lecciones, recetas, la prueba del MCP de UEFN) en una sola lista, con su estado (recogido, listo, compartido, privado) y un botón **Mantener privado**. En el ordenador del mantenedor, los elementos listos salen con la siguiente versión; la pestaña Comunidad tiene un interruptor *Ver* (Mantenedor / Colaborador) para ver lo que ve un usuario.
@@ -123,7 +123,7 @@ Lo que ha aprendido el kit, y lo que espera por ti. Arriba, cuatro tarjetas (lo 
 
 En un producto de Fab la consola también tiene una pestaña **Lista de verificación** (ver [Un proyecto de producto de Fab](ch:fab-product-project)).
 
-Las pestañas llevan pequeños contadores con números reales, ocultos en cero: **Skills** muestra las lecciones o actualizaciones de paquetes que esperan tu sí (más un género por confirmar), **Docs** muestra las tareas que esperan por ti (tu prueba de juego o tu decisión). La pestaña actual es una píldora rellena con un degradado suave. Más en [Skills y lecciones](ch:skills-and-lessons).
+Las pestañas llevan pequeños contadores con números reales, ocultos en cero: **Knowledge** muestra las lecciones o actualizaciones de paquetes que esperan tu sí (más un género por confirmar), **Roadmap** muestra las tareas que esperan por ti (tu prueba de juego o tu decisión). La pestaña actual es una píldora rellena con un degradado suave. Más en [Skills y lecciones](ch:skills-and-lessons).
 
 **Por qué está ahí.** El kit aprende de tus mapas, y tú decides qué conserva. Esta página es donde apruebas o rechazas una lección, ves cuánto del toolset de UEFN usa realmente el kit, y eliges si compartes algo con la comunidad.
 
@@ -140,6 +140,8 @@ La última versión en palabras sencillas, las skills que mejoraron, los mayores
 ## Modelos
 
 El enrutamiento gratuito activado o desactivado, cómo trabaja Cod (Free, Paid (plan), Mixed (plan then free), Safe), las claves de tus proveedores con **Test keys**, el Keeper, los modelos usados en las últimas 72 horas y los últimos errores. Necesita el router gratuito en ejecución: ver [Modelos gratuitos y 24/7](ch:free-models).
+
+**Por qué está ahí.** Para que puedas elegir cuánto cuesta una sesión y ver qué modelos gratuitos responden de verdad.
 
 ![La página Models (datos de ejemplo)](images/shot-models.png)
 

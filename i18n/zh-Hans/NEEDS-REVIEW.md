@@ -31,7 +31,7 @@
 - `docs/manual/the-console.md`：文件不会被删除，被替换的文件会放进 `_to_delete`；“Delete everything”和“Delete this one”需要第二次点击确认；归档保留 30 天；`logs.keep_days` 为 7 天。
 - `docs/manual/daily-work.md`：无法删除的文件会被暂存，而不是强行删除；只读的 Git 命令预先批准，所有写入、删除或发布的操作仍需询问。
 - `docs/manual/how-the-kit-thinks.md`：“绝不删除任何东西”；撤销代价表（无法撤销的操作，如发布、删除、发送、金钱，只能由所有者决定）。
-- `docs/manual/install.md`：删除已退役代理的步骤，和“17 个代理”的数字。
+- `docs/manual/install.md`：删除已退役代理的步骤，和“35 个代理”的数字。
 - `docs/manual/skill-catalog.md`：套件不会删除你自己添加的技能。
 - `docs/manual/skills-and-lessons.md`：私人层 `local/`，以及只有经过泛化的模式才可以在隐私检查后分享。
 - `docs/manual/community.md`：隐私检查；“不会删除任何内容”；公开前的审核。
@@ -45,7 +45,6 @@
 
 ## 需要确认的决定（DECISION）
 
-- **英文标题锚点保持不变。** 下列标题被其他页面以锚点链接引用，因此译文中保留英文标题，以免链接失效：`install.md` 的 "Two files called settings.json"；`troubleshooting.md` 的 "Claude loses UEFN"、"The console shows a red status"、"The What's new page is empty"。`troubleshooting.md` 的 "There are two files called settings.json" 没有被链接，所以已译成中文。
 - **术语表没有中文列。** `i18n/glossary.json` 的 zh-Hans 列是空的，因此常用词按通用的中文译法处理。Verse、UEFN、MCP、Claude Code、工具名、技能名、命令名和文件名保持英文。
 - **`mcp-tool-reference.md`（807 行）由脚本生成。** 脚本只替换固定的标签（标题行、两段引言、列名，以及 "no recipe" 和 "see mcp_map.py --find"）。工具名和参数名全部保持原样。它不是逐行人工翻译的。
 
@@ -53,3 +52,13 @@
 
 - `i18n/ja/docs/manual/*.md` 的页眉链接写的是 `../../../docs/manual/...`，从 `i18n/ja/docs/manual/` 出发解析后指向 `i18n/docs/`，很可能是一个失效链接。本次没有修改 ja 版，请单独确认。
 - 控制台布局检查未运行（见上文）。
+
+## What was really compared (pkg-982, 2026-12-24)
+
+A second model (Claude Sonnet, read only) compared with the English, by sample: README.md and the manual pages quick-start, faq, community, daily-work, install, troubleshooting, the-console; console.review.json and about 160 keys of console.json (messages.json not read).
+
+Translated in pkg-982, written by the reviewer and read by nobody else: the English passages left in free-models, fab-product-project, how-the-kit-thinks and the your-team table.
+
+Every other page was NOT read. It was only checked by script: i18n_check (placeholders, code blocks, links, headings, keys), i18n_fresh and a search for code spans and numbers lost against the English.
+
+Not checked: the console layout at three widths (postponed by the owner), the fonts on screen, a native speaker. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.

@@ -33,28 +33,28 @@
 
 成本很重要。该工具包在大多是检查或记账的工作上使用更便宜的模型，在需要判断和代码的地方使用更强的模型。
 
-| Agent | Model | What it does |
+| Agent | 模型 | 它做什么 |
 |---|---|---|
-| project-bootstrap | Sonnet | Use once, at the start of a project: maps existing code or asks the questions for a new one. |
-| planner-docs | Haiku | Owns the roadmap and the status. Opens and closes tasks. |
-| intent-gate | Haiku | Checks the task is clear before any code is written. |
-| coder | Sonnet | Writes and fixes code, in a compile and fix loop. |
-| coder-prep | Sonnet | Internal helper: writes one independent area of code in parallel. |
-| intent-reviewer | Sonnet | First review gate: does it do what the task asked? |
-| compliance-reviewer | Haiku | Second review gate: does it follow the kit's rules? |
-| qa-regression | Sonnet | Finds regressions and unseen bugs after changes and playtests. |
-| release-gate | Sonnet | Go or no-go before a release, from the project's own documents. |
-| codebase-auditor | Sonnet | Independent audit of the whole codebase, on demand. |
-| skill-reflector | Haiku | Proposes lessons for your genre after a real playtest. |
-| piece-orchestrator | Sonnet | Cuts a big task into small pieces and runs each in a fresh short session (`/pieces`); a failed piece is cut again (up to 3 levels), then tried on at least 10 other free models, then skipped: the run never stops on a failure. |
-| learn-slicer | Sonnet | Internal: runs ONE slice of the map learning (a batch of code, a batch of documents, the devices, the blueprint) with a fresh context; started only by `/learn-map`. |
-| growth-manager | Sonnet | Everything about getting the map found and played: titles, thumbnails, trailers, launch plans. |
-| materials-expert | Sonnet | Audits and reuses materials in the project. |
-| template-reader | Sonnet | Reads an Epic template, read only. |
-| second-brain-librarian | Sonnet | Optional: keeps a shared Obsidian vault of reusable mechanics. |
-| second-brain-trainer | Sonnet | Optional: a deliberate sweep of the project to fill that vault. |
-| Explore | Haiku | Read-only search and reading: finds files, reads logs, lists what a folder holds, summarizes long documents. Use it instead of a general-purpose agent (which runs on the session's model and costs about ten times more for the same reading). It never edits or decides. |
-| second-brain-scout | Haiku | Internal helper of the trainer: analyses one area, read only. |
+| project-bootstrap | Sonnet | 项目开始时使用一次：梳理现有代码，或为新项目提问。 |
+| planner-docs | Haiku | 负责路线图和状态。开启和关闭任务。 |
+| intent-gate | Haiku | 在写任何代码之前检查任务是否清楚。 |
+| coder | Sonnet | 编写并修复代码，处于编译与修复的循环中。 |
+| coder-prep | Sonnet | 内部助手：并行编写一个独立的代码区域。 |
+| intent-reviewer | Sonnet | 第一道审查门：它是否做到了任务要求的事？ |
+| compliance-reviewer | Haiku | 第二道审查门：它是否遵守工具包的规则？ |
+| qa-regression | Sonnet | 在改动和试玩之后发现回归问题和未见过的缺陷。 |
+| release-gate | Sonnet | 发布前根据项目自身的文档决定通过或不通过。 |
+| codebase-auditor | Sonnet | 按需对整个代码库做独立审计。 |
+| skill-reflector | Haiku | 在真实试玩之后为你的类型提出经验教训。 |
+| piece-orchestrator | Sonnet | 把大任务切成小块，每块在全新的短会话中运行（`/pieces`）；失败的块会再次切分（最多 3 层），然后在至少 10 个其他免费模型上尝试，之后跳过：运行永远不会因一次失败而停止。 |
+| learn-slicer | Sonnet | 内部：用全新上下文运行地图学习的一个切片（一批代码、一批文档、装置、蓝图）；仅由 `/learn-map` 启动。 |
+| growth-manager | Sonnet | 一切与让地图被发现和游玩有关的事：标题、缩略图、预告片、发布计划。 |
+| materials-expert | Sonnet | 审计并复用项目中的材质。 |
+| template-reader | Sonnet | 以只读方式阅读 Epic 模板。 |
+| second-brain-librarian | Sonnet | 可选：维护一个存放可复用机制的共享 Obsidian 知识库。 |
+| second-brain-trainer | Sonnet | 可选：有意识地扫描项目以填充该知识库。 |
+| Explore | Haiku | 只读搜索与阅读：查找文件、读取日志、列出文件夹内容、总结长文档。用它代替 general-purpose agent（后者使用会话的模型，同样的阅读成本约高十倍）。它从不编辑，也不做决定。 |
+| second-brain-scout | Haiku | trainer 的内部助手：只读分析一个区域。 |
 
 Haiku 更轻、更便宜；Sonnet 更强。没有 agent 使用 Opus。
 

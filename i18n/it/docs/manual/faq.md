@@ -3,7 +3,7 @@
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
 
-<p><em>Traduzione automatica: correzioni benvenute. Testo di riferimento in inglese: <a href="../../../docs/manual/faq.md">docs/manual/faq.md</a>.</em></p>
+<p><em>Traduzione automatica: correzioni benvenute. Testo di riferimento in inglese: <a href="../../../../docs/manual/faq.md">docs/manual/faq.md</a>.</em></p>
 
 # Domande e risposte
 
@@ -17,7 +17,7 @@ Il kit è gratuito (licenza MIT). Paghi Claude stesso, come faresti normalmente.
 
 ## Mi servono Obsidian, una chiave API o un account Discord?
 
-No, per tutti e tre. Il second brain è facoltativo, il classificatore del curatore della community richiede una chiave API facoltativa e il kit funziona anche senza, e Discord è solo il posto dove si rispondono le domande.
+No, per tutti e tre. Il second brain è facoltativo, il classificatore del curatore della community richiede una chiave API facoltativa e il kit funziona anche senza, e Discord è solo il posto dove si risponde alle domande.
 
 ## Posso usarlo su più mappe?
 

@@ -13,7 +13,7 @@
 
 ## 它需要付费吗？
 
-这个工具包是免费的（MIT 许可证）。你正常支付 Claude 本身的费用。这个工具包会努力把费用保持在较低水平：为检查和辅助任务使用更便宜的模型、任务大小，以及历史记录裁剪。[团队章节](ch:your-team)列出了每个代理运行哪些模型。
+这个工具包是免费的（MIT 许可证）。你正常支付 Claude 本身的费用。这个工具包会努力把费用保持在较低水平：为检查和辅助任务使用更便宜的模型、按任务大小分级，以及历史记录裁剪。[团队章节](ch:your-team)列出了每个代理运行哪些模型。
 
 ## 我需要 Obsidian、API 密钥或 Discord 账号吗？
 
@@ -39,9 +39,9 @@ MCP 服务器服务于 UEFN 中打开的项目。先打开正确的项目，然�
 
 以 `http://127.0.0.1:8765/` 打开它，而不是作为文件。如果顶部的点是红色的，请参见 [控制台显示红色状态](ch:troubleshooting#the-console-shows-a-red-status)。
 
-## 什么是新的是空的。
+## “What's new”是空的。
 
-参见 [什么是新的页面是空的](ch:troubleshooting#the-what-s-new-page-is-empty)。
+参见 [“What's new”页面是空的](ch:troubleshooting#the-what-s-new-page-is-empty)。
 
 ## 我该如何更新？
 

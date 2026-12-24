@@ -245,3 +245,9 @@ Machine translation by Claude Haiku (paid plan), checked by script: same keys, p
 
 - 프로젝트의 `Content` 폴더에서 세션을 여세요. 프로젝트에 아직 키트가 없으면 키트가 맵인지 Fab 제품인지 묻습니다. **맵**이라고 답하면 키트가 복사할 파일 수를 보여주고 승인을 요청합니다. 승인하면 `project-template/`의 내용을 `Content/`에 복사합니다(이미 있는 파일은 절대 덮어쓰지 않아요). 그다음 설정 단계를 실행합니다. 훅은 다음 세션부터 동작해요. 수동으로 하는 방법은 *빠른 시작*에 있습니다.
 - | `Claude/docs/` | 아래에 나열된 프로젝트 고유의 문서. 이것은 여러분의 데이터입니다. 키트는 절대 덮어쓰지 않아요. |
+
+## What was really compared (pkg-982, 2026-12-24)
+
+Korean was reviewed in T-874. In pkg-982 only the changed passages of install, the-console, the-second-brain and your-team were translated (from the English diff); no other page was read again.
+
+Not checked: the console layout at three widths (postponed by the owner), the fonts on screen, a native speaker. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.

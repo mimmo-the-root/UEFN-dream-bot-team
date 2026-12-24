@@ -3,13 +3,13 @@
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
 
-<p><em>Traduction automatique : les corrections sont les bienvenues. Texte de référence en anglais : <a href="../../../docs/manual/the-console.md">docs/manual/the-console.md</a>.</em></p>
+<p><em>Traduction automatique : les corrections sont les bienvenues. Texte de référence en anglais : <a href="../../../../docs/manual/the-console.md">docs/manual/the-console.md</a>.</em></p>
 
 # La console
 
 Une page web locale qui montre ce que fait votre équipe, ce que le kit a appris et ce qui a changé.
 
-La console tourne sur votre propre ordinateur. Elle démarre toute seule quand vous ouvrez une session dans un projet, à l'adresse `http://127.0.0.1:8765/`. Rien de ce qu'elle affiche n'est envoyé ailleurs. Sept pages partagent un même menu en haut.
+La console tourne sur votre propre ordinateur. Elle démarre toute seule quand vous ouvrez une session dans un projet, à l'adresse `http://127.0.0.1:8765/`. Rien de ce qu'elle affiche n'est envoyé ailleurs. Le menu du haut contient Console, Stats, Roadmap, Flow, Knowledge, What's new, Score et Models, puis Problems et Settings. Un produit Fab a aussi Checklist.
 
 > **Tip** Ouvrez-la à cette adresse web, et non comme un fichier de votre disque, et rechargez la page après une mise à jour du kit.
 
@@ -42,6 +42,9 @@ L'explication détaillée de chaque animation est repliée sous **How to read th
 **Pourquoi elle existe.** Pour répondre à une seule question sans lire un journal : mon équipe travaille-t-elle, sur quoi, et quelque chose est-il bloqué ? L'anneau montre qui est occupé, la barre montre où en est la tâche, et la lumière rouge signale un agent qui tourne depuis un temps suspect.
 
 ![The Console page while a task runs (demo data)](images/shot-console.png)
+
+La case **Your turn** liste les étapes que vous seul pouvez faire.
+
 - **Profondeur de file** (1.124.60) : les cartes Cod et OpenCode affichent chacune combien de commandes attendent, combien tournent, combien sont prêtes à démarrer et combien sont terminées aujourd'hui. Quand des commandes attendent et que rien ne tourne, la carte indique aussi depuis quand, pour qu'une file bloquée se voie d'un coup d'œil.
 - **Arriéré dans la ligne de résumé** (1.124.60) : quand le résumé compte tout le plan, les tâches déjà terminées qui restent dans l'Arriéré sont comptées comme `+N in Backlog` au lieu de disparaître du total.
 
@@ -55,7 +58,7 @@ Epic n'affiche en général les chiffres qu'une fois la carte publiée et visit�
 
 ![The Stats page (demo data)](images/shot-stats.png)
 
-## Docs
+## Roadmap
 
 Les documents propres au projet, lus dans `Claude/docs/` : l'idée de jeu, la spécification et le plan, la feuille de route, les bugs, l'état et la préparation à la version. C'est une vue en lecture seule de ce que les agents tiennent à jour. Le parcours complet d'un jeu est dans le chapitre *D'une idée à un jeu jouable*.
 
@@ -63,20 +66,20 @@ Les documents propres au projet, lus dans `Claude/docs/` : l'idée de jeu, la sp
 
 - Trois barres de progression en haut : **Roadmap progress**, **Bug fixing progress** et **Release status**.
 - **Next action** (1.114) : la carte suit un ordre fixe : **Found** (où nous en sommes), **Advice** (ce que fait Claude), **Then**, et enfin, dans une case ambre, la **Question for you**. Elle a un bouton **Copy text** : rien ne s'exécute tout seul, vous collez le texte dans Claude Code et chaque modification attend toujours votre approbation. Une tâche construite qui n'attend que votre playtest s'affiche « Your turn », jamais « Claude is building ». Le nom du projet s'affiche à côté et dans la ligne de connexion (pour un projet UEFN, le nom du dossier situé au-dessus de `Content`).
-- **La barre de boucle** (1.117) : sous les étapes Tasks à Play and confirm, une barre indique les tâches de la version en cours (par exemple `P1-R1: 6/11 tasks`). Ces étapes se répètent pour chaque version, elles ont donc leur propre couleur. Quand vous confirmez la version dans *Play and confirm*, la barre passe à la version suivante de la colonne Release de `ROADMAP.md` ; *Later* est l'arriéré et n'est pas compté. La même étape affiche un compteur de tâches terminées.
+- **La barre de boucle** (1.117) : sous les étapes Release à Play and confirm, une barre indique les tâches de la version en cours (par exemple `P1-R1: 6/11 tasks`). Ces étapes se répètent pour chaque version, elles ont donc leur propre couleur. Quand vous confirmez la version dans *Play and confirm*, la barre passe à la version suivante de la colonne Release de `ROADMAP.md` ; *Later* est l'arriéré et n'est pas compté. La même étape affiche un compteur de tâches terminées.
 - **En cours signifie In progress** (1.124.117) : dès qu'un worker prend un paquet, chaque tâche qu'il couvre affiche **In progress** ; si le paquet est rendu, chaque tâche reprend son statut précédent.
 - **Un interrupteur par tâche, par version complète ou par section, et Fix all** (1.124.116) : chaque version, ainsi que les sections Tasks, Bugs, Audit et Performance, ont **Put in pipeline** et **Take out**. Ils fonctionnent comme l'interrupteur, une fois par tâche, après une liste de ce qui sera mis en file et de ce qui sera ignoré (terminé, en attente de vous, déjà en file, en cours). **Fix all** déplace aussi dans la version active de `ROADMAP.md` les tâches qu'il active (la version la plus basse qui a une tâche en cours), en gardant une copie du fichier dans `Claude/backup`. Chaque ligne de tâche ouverte a un interrupteur, *in the pipeline* ou *off*. On demande d'abord, puis on met en file uniquement cette tâche : son paquet en attente est remis dans la file, ou une commande est créée à partir d'un texte fixe. Off ne retire une tâche que tant qu'elle n'a pas démarré : le paquet retourne en attente et les routines du planificateur l'y laissent, ou une commande créée par l'interrupteur est mise de côté dans `Claude/relay/withdrawn`. Une tâche en cours, ou mise en file dans une commande partagée avec d'autres tâches, a l'interrupteur verrouillé sur marche, avec la raison. La bannière et la colonne de statut affichent **Scheduled**, **In progress**, puis **Done**. L'onglet Audit montre, pour chaque constat, la tâche et la version qui le portent (la colonne Source de `ROADMAP.md` : `AUDIT #4`). Si aucune session Claude Code n'interroge la boîte aux lettres, la bannière affiche **Nobody is listening** ; depuis la 1.121.6, une nouvelle session lance `/relay` toute seule (désactivez-le avec un fichier vide `Claude/relay/NO-AUTOSTART`).
 - **La colonne Pipeline** (1.124.119) : dans les tableaux de tâches, l'interrupteur a sa propre colonne juste après l'identifiant. Le mot à côté est l'état réel : **running** (un worker travaille sur la tâche maintenant), **blocked**, **no worker** (son paquet est réservé mais aucun worker n'est actif dessus), **shared command**, **in pipeline** (en file) ou **off**.
 - **L'onglet Roadmap** (1.122) : les versions en cours ou en file sont dans une grille d'au plus quatre par ligne, les versions terminées sont une fine ligne chacune en dessous : pas de barre de défilement horizontale. Chaque travail est une tâche avec un *Kind* (feature, bug, audit, perf) et une *Source* (`B-033`, `AUDIT #7`, `PERF #2`).
-- **Onglets Audit et Performance** (1.117) : dans la deuxième rangée d'onglets, à côté de Bugs, Status et Documents, *Audit* montre le dernier audit (bugs par gravité, ce qui a été vérifié et ce qui ne l'a pas été) et *Performance* montre `PERFORMANCE.md` (mesures par rapport au budget, mémoire en Mo, les pires zones). La deuxième rangée a le même aspect que le menu du haut.
-- **Le circuit sous forme de flèches** (1.114) : Idea, Spec, Plan, Tasks, Environment, Build, Audit, Delivery. La flèche de l'étape en cours s'allume et pulse ; une étape terminée devient entièrement verte ; celles qui n'ont pas commencé sont grises. Quand une étape se termine, la page ouvre toute seule la suivante, donc pendant que Claude Code travaille vous n'avez pas à cliquer : Build fait s'allumer chaque ligne de tâche à mesure qu'elle change, Environment chaque ligne de décor. Après Delivery vient une neuvième étape, **Your turn** : tout ce qui reste pour vous (tâches bloquées sur vous, constats d'audit, ce que Claude ne peut pas faire). Une tâche bloquée sur quelque chose que seul vous pouvez faire fait passer la flèche Build au rouge, et le circuit s'arrête là jusqu'à ce que vous agissiez. Bugs, Status et Documents sont les petits onglets en dessous. Chaque étape affiche sa page même avant qu'il y ait des données (grisée, avec la commande qui la remplira), pour que vous voyiez ce qui vient.
-- **Your turn et Play and confirm** (1.115) : deux étapes où seul vous agissez. L'étape 8 « Your turn » liste ce que la construction attend (un champ d'appareil que les outils ne peuvent pas remplir, un choix), chacun avec un bouton **Done** ; l'agent attend et continue tout seul quand tout est fait. La dernière étape liste les principales actions du joueur (issues de la boucle de jeu) ; vous jouez, et n'appuyez sur **Gameplay works: confirm** que si vous l'avez vu fonctionner. Ce que l'agent a vérifié tout seul pendant la construction s'affiche dans le panneau Build, on ne vous le redemande pas.
+- **Onglets Audit et Performance** (1.117) : dans la deuxième rangée d'onglets (Roadmap, Tasks, Bugs, Audit, Performance, Documents), *Audit* montre le dernier audit (bugs par gravité, ce qui a été vérifié et ce qui ne l'a pas été) et *Performance* montre `PERFORMANCE.md` (mesures par rapport au budget, mémoire en Mo, les pires zones). La deuxième rangée a le même aspect que le menu du haut.
+- **Le circuit sous forme de flèches** (1.114) : Idea, Spec, Genre, Plan, Release, Environment, Build, Your turn, Learn, Audit, Delivery, Play and confirm. La flèche de l'étape en cours s'allume et pulse ; une étape terminée devient entièrement verte ; celles qui n'ont pas commencé sont grises. Quand une étape se termine, la page ouvre toute seule la suivante, donc pendant que Claude Code travaille vous n'avez pas à cliquer : Build fait s'allumer chaque ligne de tâche à mesure qu'elle change, Environment chaque ligne de décor. Une tâche bloquée sur quelque chose que seul vous pouvez faire fait passer la flèche Build au rouge, et le circuit s'arrête là jusqu'à ce que vous agissiez. Roadmap, Tasks, Bugs, Audit, Performance et Documents sont les petits onglets en dessous. Chaque étape affiche sa page même avant qu'il y ait des données (grisée, avec la commande qui la remplira), pour que vous voyiez ce qui vient.
+- **Your turn et Play and confirm** (1.115) : deux étapes où seul vous agissez. L'étape « Your turn » liste ce que la construction attend (un champ d'appareil que les outils ne peuvent pas remplir, un choix), chacun avec un bouton **Done** ; l'agent attend et continue tout seul quand tout est fait. La dernière étape liste les principales actions du joueur (issues de la boucle de jeu) ; vous jouez, et n'appuyez sur **Gameplay works: confirm** que si vous l'avez vu fonctionner. Ce que l'agent a vérifié tout seul pendant la construction s'affiche dans le panneau Build, on ne vous le redemande pas.
 - **Idées** (étape Idea) : un onglet par idée, jusqu'à 5, chacun avec sa note, son verdict, ses points faibles et son historique de notes, et un onglet **Compare**. Avec `/spec --improve N` vous retravaillez une idée pour en augmenter la note ; `/spec --new-idea` en ajoute une autre. Si vous avez votre propre matière (notes, une spécification à moitié écrite), donnez-la à `/spec` : c'est le point de départ ; sans rien, Claude Code propose trois idées et travaille avec vous.
-- **Une nouvelle carte** affiche volontairement autre chose : les trois cartes du haut deviennent le parcours (0 sur 8 étapes), les bugs à 0 et la version non commencée, et l'onglet Status n'offre que deux façons de commencer : votre propre jeu (`/spec`) ou la démo (`/demo`, `/demo --auto`), chacune avec un bouton de copie.
-- **L'horloge de démo** est une case toujours visible à côté de la prochaine action : heures, minutes et secondes dans des tuiles, à 00:00:00 tant qu'aucune démo n'a démarré. Pendant qu'elle tourne, elle affiche la phase en cours ; une fois terminée, elle indique « Last demo finished in ... » avec la date, pour qu'une ancienne exécution ne soit jamais prise pour une exécution en cours.
+- **Une nouvelle carte** affiche volontairement autre chose : les trois cartes du haut deviennent le parcours (0 sur 8 étapes), les bugs à 0 et la version non commencée, et la carte de la prochaine action n'offre que deux façons de commencer : votre propre jeu (`/spec`) ou la démo (`/demo`, `/demo --auto`), chacune avec un bouton de copie.
+- **L'horloge de démo** est une case à côté de la prochaine action, visible sauf si vous appuyez sur **Hide next action and demo** : heures, minutes et secondes dans des tuiles, à 00:00:00 tant qu'aucune démo n'a démarré. Pendant qu'elle tourne, elle affiche la phase en cours ; une fois terminée, elle indique « Last demo finished in ... » avec la date, pour qu'une ancienne exécution ne soit jamais prise pour une exécution en cours.
 - **Le même en-tête sur chaque page** : la bande de l'île (avec une note tant que la carte n'est pas publiée), puis le détail de la page. Les cartes session, jetons et projet restent sur la seule page Console, pour que les autres pages gardent leur place pour les données. Sous la bande, une ligne affiche les commandes utiles sur cette page, et le pied de page de chaque page renvoie à **All commands**, la liste de chaque commande du kit (chapitre `/commands`, écrit à partir des fichiers de commandes, il est donc toujours le vrai).
-- **Démo pilote** (onglet Documents) : les deux boutons **Copy /demo** (interactif) et **Copy /demo --auto** (sans questions) lancent l'exemple complet Chicken Roundup dans un projet de test ; le **Demo timer** affiche le temps total en haut et, plus petit en dessous, la phase en cours avec son propre temps ; il s'arrête quand tout est prêt.
-- **Fichiers mis de côté pour le nettoyage** (page What's new) : le kit ne supprime jamais vos fichiers ; ceux qui ont été remplacés ou sont anciens attendent dans le dossier `_to_delete` du projet. **Open the folder to inspect** l'affiche dans le gestionnaire de fichiers ; **Delete everything** ou **Delete this one** (un dossier mis de côté à la fois, avec un second clic de confirmation) le nettoient quand vous décidez. Les anciens projets sont migrés automatiquement à `/kit-update` : l'ancien dossier de copie de la démo y est déplacé.
+- **Démo pilote** (la case de démo au-dessus des étapes) : **Copy text** à côté de `/demo` (avec vous) et de `/demo --auto` (tout seul). Ils lancent l'exemple complet Chicken Roundup dans un projet de test ; le **Demo timer** affiche le temps total en haut et, plus petit en dessous, la phase en cours avec son propre temps ; il s'arrête quand tout est prêt.
+- **Fichiers mis de côté pour le nettoyage** (pages What's new et Models) : le kit ne supprime jamais vos fichiers ; ceux qui ont été remplacés ou sont anciens attendent dans le dossier `_to_delete` du projet. **Open the folder to inspect** l'affiche dans le gestionnaire de fichiers ; **Delete everything** ou **Delete this one** (un dossier mis de côté à la fois, avec un second clic de confirmation) le nettoient quand vous décidez. Les anciens projets sont migrés automatiquement à `/kit-update` : l'ancien dossier de copie de la démo y est déplacé.
 - **Roadmap, tâches ouvertes par version** : ce qui reste à faire, regroupé par la version à laquelle cela appartient.
 - **Bugs ouverts, triés par gravité** : les pires en premier, avec leur statut.
 - **État récent** : les priorités et les actions qui attendent votre décision, tirées de `STATUS.md`.
@@ -93,25 +96,22 @@ La page suit les fichiers : quand un agent enregistre un document, la page se re
 
 ## Flow
 
-Le pipeline sous forme de tableau en U : chaque station par laquelle passe une tâche, dans l'ordre. L'admission descend le côté gauche, la construction et la porte suivent le bas, la livraison remonte le côté droit.
+Une carte en direct du fonctionnement du kit, en six colonnes : Actors, Control, Hooks and guards, Orchestration, Router and skills, et MCP, UEFN and kit.
 
 **Ce que vous voyez**
 
-- **Douze stations**, chacune avec une carte : son numéro, son nom, son état (terminé, en travail, en attente ou inactif), l'agent qui la fait tourner, deux chiffres et deux barres. L'icône de l'agent se trouve sur la piste à sa station, vous voyez donc qui est où. La station en travail porte une étiquette avec l'identifiant de la tâche.
-- **Les deux chiffres** sont les jetons de l'agent et, pendant qu'il travaille, le temps qu'il y passe ; quand il ne travaille pas, son dernier verdict. Les barres montrent la part de l'agent dans l'ensemble des jetons des sous-agents (**tok**) et la part de ses verdicts réussis (**pass**).
-- **Quatre barres en haut**, une par zone (admission, construction, porte, livraison), se remplissent à mesure que les stations sont terminées.
-- **Au milieu**, la **Control Tower** (le chef d'état-major et la jauge de jetons, le même compte que sur la page Console) avec les **issues de porte** (pass, reject, halted et « asked you »), et dessous le **Pipeline pulse** : six anneaux pour le taux de réussite des portes, les jetons de session, le nombre de fois où l'équipe vous a sollicité, le niveau de modèle le plus utilisé, les exécutions d'agents et les décisions.
-- **Sous le tableau** : le journal des décisions, les niveaux de modèles, le coût des sollicitations, la liste des agents et l'activité récente.
+- Des chiffres en haut : pistes actives, relay, feuille de route, agents et tâches terminées.
+- Une frise chronologique (15 min, 1 h, 6 h, 24 h, **Live**) pour rejouer le passé.
+- À droite, Parallel tracks, Flows (choisissez-en un et son chemin s'allume) et Steps.
+- Les onglets du bas listent les agents, les skills, les hooks, MCP, les fournisseurs, les commandes et le second cerveau.
 
-Certaines étapes (admission de la tâche, lecture du contexte, correspondance de skill, pré-contrôle, placement MCP, scellé) ne sont pas des agents et n'écrivent aucun événement. Elles n'affichent « done » que lorsqu'une station ultérieure travaille, et elles ne portent aucun chiffre. Un chiffre que le kit ne peut pas lire s'affiche comme un tiret, jamais inventé.
-
-**Pourquoi elle existe.** Pour voir où en est une tâche, ce qu'elle coûte et pourquoi elle attend. Si les jetons s'accumulent à une station, c'est là que se trouve le coût. Un rejet à une porte explique pourquoi une tâche retourne au coder. L'anneau « asked you » compte combien de fois l'équipe a dû s'arrêter et attendre votre décision, c'est le chiffre à faire baisser.
+**Pourquoi elle existe.** Pour voir où en est une tâche, ce qu'elle fait et pourquoi elle attend.
 
 ![The Flow page (demo data)](images/shot-flow.png)
 
-## Skills
+## Knowledge
 
-Ce que le kit a appris, et ce qui attend votre décision. En haut, quatre cartes (ce qui attend votre décision, les leçons, les recettes, les projets dont le kit apprend), chacune avec un anneau, et un bloc **LEARN** avec un seul bouton : *Learn from this map* ou *Learn from this product*. Sous elles, les onglets :
+**Knowledge** montre ce que le kit a appris, et ce qui attend votre décision. En haut, quatre cartes (ce qui attend votre décision, les leçons, les recettes, les projets dont le kit apprend), chacune avec un anneau, et un bloc **LEARN** avec un seul bouton : *Learn from this map* ou *Learn from this product*. Sous elles, les onglets :
 
 - **To approve** : les leçons de votre travail, les lots de leçons et les recettes revenus de la communauté, et les leçons d'un produit Fab. Une seule liste, cinq par page, avec *Approve all*. Ce que vous approuvez quitte la liste.
 - **To share** : tout ce qui peut quitter votre ordinateur (leçons, recettes, la preuve MCP d'UEFN) dans une seule liste, avec son état (collected, ready, shared, private) et un bouton **Keep private**. Sur l'ordinateur du mainteneur, les éléments prêts partent avec la prochaine version ; l'onglet Community a un interrupteur *View* (Maintainer / Contributor) pour voir ce que voit un utilisateur.
@@ -123,7 +123,7 @@ Ce que le kit a appris, et ce qui attend votre décision. En haut, quatre cartes
 
 Dans un produit Fab, la console a aussi un onglet **Checklist** (voir [Un projet de produit Fab](ch:fab-product-project)).
 
-Les onglets portent de petits compteurs avec de vrais chiffres, masqués à zéro : **Skills** affiche les leçons ou les mises à jour de lots qui attendent votre oui (plus un genre à confirmer), **Docs** affiche les tâches qui attendent votre décision (votre playtest ou votre choix). L'onglet courant est une pastille pleine avec un léger dégradé. Plus de détails dans [Skills et leçons](ch:skills-and-lessons).
+Les onglets portent de petits compteurs avec de vrais chiffres, masqués à zéro : **Knowledge** affiche les leçons ou les mises à jour de lots qui attendent votre oui (plus un genre à confirmer), **Roadmap** affiche les tâches qui attendent votre décision (votre playtest ou votre choix). L'onglet courant est une pastille pleine avec un léger dégradé. Plus de détails dans [Skills et leçons](ch:skills-and-lessons).
 
 **Pourquoi elle existe.** Le kit apprend de vos cartes, et vous décidez de ce qu'il garde. Cette page sert à approuver ou rejeter une leçon, à voir quelle part de l'ensemble d'outils d'UEFN le kit utilise réellement, et à choisir si vous partagez quelque chose avec la communauté.
 
@@ -140,6 +140,8 @@ La dernière version expliquée simplement, les skills qui se sont améliorés, 
 ## Modèles
 
 Le routage gratuit activé ou non, la façon dont Cod travaille (Free, Paid (plan), Mixed (plan then free), Safe), les clés de vos fournisseurs avec **Test keys**, le Keeper, les modèles utilisés ces 72 dernières heures et les dernières erreurs. Le routeur gratuit doit être lancé : voir [Modèles gratuits et 24/7](ch:free-models).
+
+**Pourquoi elle existe.** Pour choisir ce que coûte une session et voir quels modèles gratuits répondent vraiment.
 
 ![La page Models (données de démonstration)](images/shot-models.png)
 

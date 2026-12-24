@@ -11,7 +11,7 @@ Una carpeta de archivos de texto plano que todos los proyectos leen y que los ay
 
 ![El segundo cerebro](images/13-the-second-brain.png)
 
-Cada chat nuevo empieza en blanco. Los planes, las decisiones y lo que funcionó la semana pasada se pierden, salvo que estén en un lugar que los ayudantes puedan leer. El segundo cerebro es ese lugar. Está **fuera de cualquier proyecto**, así que lo que enseña un mapa, el siguiente mapa lo parte de ahí. Está desactivado hasta que le das una carpeta, y el kit funciona sin él. Con él, cada mapa empieza desde lo que el kit ya sabe.
+Cada chat nuevo empieza en blanco. Los planes, las decisiones y lo que funcionó la semana pasada se pierden, salvo que estén en un lugar que los ayudantes puedan leer. El segundo cerebro es ese lugar. Está **fuera de cualquier proyecto**, así que el siguiente mapa parte de lo que enseñó el anterior. Está desactivado hasta que le das una carpeta, y el kit funciona sin él. Con él, cada mapa empieza desde lo que el kit ya sabe.
 
 ## Qué contiene
 
@@ -30,13 +30,13 @@ Lo primero que contiene son **mecánicas** que funcionaron (un objeto recogible,
 
 Cinco pasos, una vez. También están en [Instalar](ch:install).
 
-1. Crea una carpeta en cualquier lugar fuera de tus proyectos de UEFN, por ejemplo `C:\MiCarpeta\second-brain`, con `raw`, `wiki` y `output` dentro.
+1. Crea una carpeta en cualquier lugar fuera de tus proyectos de UEFN, por ejemplo `C:\UEFN_Progetti\second-brain`, con `raw`, `wiki` y `output` dentro.
 2. Copia `second-brain-template/CLAUDE.md` del kit en la raíz de esa carpeta. Comprueba el nombre real del archivo en una terminal (`dir CLAUDE*`): debe ser exactamente `CLAUDE.md`.
 3. Copia `second-brain-template/wiki/kit/` en la carpeta `wiki/` de la bóveda, y crea `wiki/index.md` con una línea para ella.
 4. Ejecuta `update-my-profile.cmd` del kit y luego pon la ruta completa de la bóveda en la regla 11 ("Second brain path") de `~/.claude/CLAUDE.md`. La regla 11 también indica a cada sesión cómo usarlo.
 5. Reinicia tu sesión de Claude y después ejecuta `/kit-doctor`. Te dice si la bóveda se encuentra y qué falta (normalmente solo `wiki/hot.md`, que el bibliotecario escribe tras su primera compilación).
 
-> **Consejo** Puedes pedirle a Cod que haga todo esto: el comando de relay "activa el segundo cerebro" realiza los cinco pasos y demuestra cada uno con salida real.
+> **Consejo** Puedes pedirle a Cod que haga todo esto: el comando de relay "turn the second brain on" realiza los cinco pasos y demuestra cada uno con salida real.
 
 ## Qué pasa en una sesión
 

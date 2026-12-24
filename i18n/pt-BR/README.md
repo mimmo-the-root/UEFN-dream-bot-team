@@ -89,9 +89,9 @@ Um único sistema de design para todas as páginas: a cor significa status (verd
 
 Também há: **Stats** (tempo e tokens), **Score** (o jogo contra o plano, critério por critério), **News** (o que mudou no kit), **Models** (roteamento grátis e chaves) e **Fab** (o pacote do produto está pronto?).
 
-## Novidades (v1.108 - v1.124.139)
+## Novidades (v1.108 - v1.124.150)
 
-- **v1.124.108 a v1.124.139**: o pipeline automático tem um botão liga/desliga e um botão por tarefa ou release, limpa a si mesmo e rotaciona os logs; a página Problems lista apenas o que ainda está errado; a página Flow sempre mostra o que o pipeline está fazendo; o console e o manual estão disponíveis em mais idiomas (`i18n/`).
+- **v1.124.108 a v1.124.150**: o pipeline automático tem um botão liga/desliga e um botão por tarefa ou release, limpa a si mesmo e rotaciona os logs; a página Problems lista apenas o que ainda está errado; a página Flow sempre mostra o que o pipeline está fazendo; o console e o manual estão disponíveis em mais idiomas (`i18n/`).
 - **v1.124.107**: os testes do watchdog passam em uma máquina sem Claude Code nem OpenCode instalados (runners do GitHub).
 - **v1.124.95**: o kit age somente em projetos UEFN e para apenas o console que ele iniciou, nunca um programa que só está ocupando a porta.
 - **v1.124.94**: o pipeline automático inicia o próprio worker (Claude Code headless ou OpenCode, o que estiver instalado; configuração `pipeline.worker`) e avisa claramente quando falta um programa de worker.

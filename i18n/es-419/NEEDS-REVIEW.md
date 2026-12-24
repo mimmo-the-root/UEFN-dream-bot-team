@@ -45,3 +45,13 @@ Frases sobre claves de API, privacidad, borrado y pagos, en estos archivos:
 ## Qué no cambia
 
 Los nombres de herramientas, archivos, comandos y URLs se dejan en inglés en todo el texto. Los prefijos de claves (`AIza`, `nvapi-`) aparecen como en el original; no se escribió ningún valor de clave.
+
+## What was really compared (pkg-982, 2026-12-24)
+
+A second model (Claude Sonnet, read only) compared with the English, by sample: README.md and the manual pages quick-start, faq, community, free-models, troubleshooting, the-second-brain; all of console.json and messages.json (console.review.json not read).
+
+Rewritten after the review: the router modes and provider table in free-models, and the Roadmap, Flow and Knowledge parts of the-console (older English page).
+
+Every other page was NOT read. It was only checked by script: i18n_check (placeholders, code blocks, links, headings, keys), i18n_fresh and a search for code spans and numbers lost against the English.
+
+Not checked: the console layout at three widths (postponed by the owner), the fonts on screen, a native speaker. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.

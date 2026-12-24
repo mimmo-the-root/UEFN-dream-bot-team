@@ -21,7 +21,7 @@
   "console.settings.routing.mode.label": "Modell-Modus",
   "console.settings.routing.mode.help": "Welche Modelle laufen: auto, plan, free, safe oder paid.",
   "console.settings.model_keeper.enabled.label": "Model keeper",
-  "console.settings.model_keeper.enabled.help": "Hält die freien Modelle im Hintergrund aktiv.",
+  "console.settings.model_keeper.enabled.help": "Prüft die kostenlosen Modelle im Hintergrund.",
   "console.settings.routing.free_accept_edits.label": "Kostenlose Modelle bearbeiten Dateien",
   "console.settings.routing.free_accept_edits.help": "Erlaubt kostenlosen Modellen Dateiänderungen vorzunehmen.",
   "console.settings.routing.spread.label": "Auf kostenlose Modelle verteilen",
