@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.154 — Old test files cleared
+
+- [other] **Old test and debug files of the maker were cleared.** About 306 MB of copies made for single test runs, fake test profiles, a browser profile and debug logs, listed with size and reason before removal. Nothing changes in your projects. (T-845)
+
 ## v1.124.153 — Fast tests on Windows for pull requests
 
 - [other] **Pull requests are also tested on Windows.** A second job runs the fast tests on a Windows runner (`python tests/run_all.py --fast`), and the files that decide what may ship have their own owner lines in CODEOWNERS. The job has not run on GitHub yet. (T-820)
