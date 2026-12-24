@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/welcome.md reviewed=no srcsha=1dab45037533 -->
+<!-- i18n: lang=ja source=docs/manual/welcome.md reviewed=no srcsha=ef272dc5da78 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -23,7 +23,7 @@ Dream Bot Team は、UEFN（Unreal Editor for Fortnite）のために作られ�
 ## それがしないこと
 
 - UEFN や Claude Code の代わりにはなりません。Claude Code の中で動きます。プロジェクトの `Content/` フォルダーで開いたターミナルの中です。
-- 自分で誰かに何かを送ることはありません。教訓のコミュニティへの共有は既定でオンですが、ボタンを押すまで何も出ていきません。教訓だけで、しかもボタンを押したあとにだけです。[Community](ch:community) を参照してください。
+- 自分で誰かに何かを送ることはありません。教訓のコミュニティへの共有は既定でオンですが、ボタンを押すまで何も出ていきません。出ていくのは教訓だけです。[Community](ch:community) を参照してください。
 - 実際の変更はすべて、あなたを通ります。コンソールは、はっきりとこう示します: *every real change still waits on you*（実際の変更はすべて、まだあなたを待っています）。
 
 > **Note** キットは無料で、MIT ライセンスのもとで公開されているオープンソースです。Epic Games とは提携していません。

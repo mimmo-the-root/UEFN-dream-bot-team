@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/spending-fewer-tokens-with-mcp.md reviewed=no srcsha=d099717e9036 -->
+<!-- i18n: lang=ja source=docs/manual/spending-fewer-tokens-with-mcp.md reviewed=no srcsha=ae4d4c98d2bc -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -15,7 +15,7 @@ UEFN の MCP の応答は、非常に大きくなることがあります。絞�
 |---|---|
 | **Safe set**（安全な一式） | 生きている UEFN 43.00 で証明された、30 の読み取り専用の呼び出しが `data/mcp-golden.json` に固定されています。`tools/mcp_golden.py` がそれらを再生するので、変更は常に同じ物差しで比べられます。 |
 | **Recipe search**（レシピの検索） | `tools/mcp_recipe.py find`、`show`、`schema` は、まず名前を（最大10行）示すので、エージェントがレシピのファイル全体を読み込むことは決してありません。 |
-| **Script library**（スクリプトのライブラリ） | `Claude/mcp-scripts/` には5つのスクリプト（アクターの要約、Verse ファイルの一覧、デバイスの一覧、ウィジェットのクラス情報、アセットの存在確認）があります。1回の呼び出しが多くの呼び出しに代わり、小さな JSON を返します。`tools/mcp_script.py NAME --arg ...` は、`execute_tool_script` にそのまま渡せるものを表示します。 |
+| **Script library**（スクリプトのライブラリ） | `Claude/mcp-scripts/` には5つのスクリプト（アクターの要約、Verse ファイルの一覧、デバイスの一覧、ウィジェットのクラス情報、アセットの存在確認）があります。1回の呼び出しが多くの呼び出しに代わり、小さな JSON を返します。`tools/mcp_script.py NAME --arg ...` は、`execute_tool_script` にそのまま渡せるものを表示します。これらのファイルは、キットのリポジトリにあります。 |
 | **Filter rule**（絞り込みの規則） | エージェントは、20行より長い一覧は決して表示しません。スクリプトの中で絞り込むか、親のタグなどのフィルターで尋ね、件数を返します。同じ呼び出しが3回以上続くと、1つのスクリプトになります。 |
 | **Pre-flight and retry brake**（事前確認と再試行の制動） | MCP の呼び出しの前に、フックが必須の引数を確認し、短い修正の1行とともにローカルで拒否します。拒否された後の同じ呼び出しはブロックします。 |
 

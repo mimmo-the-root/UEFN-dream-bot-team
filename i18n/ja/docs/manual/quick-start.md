@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/quick-start.md reviewed=no srcsha=82b66ac950d3 -->
+<!-- i18n: lang=ja source=docs/manual/quick-start.md reviewed=no srcsha=42e987f83796 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -25,7 +25,7 @@
 ```
 
 3. **UEFN でサーバーをオンにします。** Edit、Editor Preferences、Model Context Protocol の順に進み、*Auto Start Server* をオンにします。
-4. **エージェントとスキルをインストールします。** キットの `user-level-agents/` フォルダの中身をすべて `~/.claude/agents/` にコピーします（Windows では `%USERPROFILE%\.claude\agents\`）。`user-level-skills/` の中の各フォルダを `~/.claude/skills/` にコピーします。`user-level-memory/CLAUDE.md` を `~/.claude/CLAUDE.md` にコピーするか、すでに持っている場合はその末尾に貼り付けます。
+4. **エージェント、コマンド、スキル、フックをインストールします。** キットのフォルダーにある `update-my-profile.cmd` をダブルクリックします。
 5. **自動更新用にコピーを残します。** `project-template/` フォルダ全体を `~/.claude/kit-template/` にコピーします。それ以降は、新しいセッションを開くたびに、いま作業しているプロジェクトのキットのファイルが更新されます。
 6. **UEFN のサーバーを一度だけ登録します。** ターミナルで次を実行します。
 

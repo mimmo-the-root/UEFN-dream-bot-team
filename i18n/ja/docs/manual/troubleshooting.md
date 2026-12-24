@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/troubleshooting.md reviewed=no srcsha=321e9070612e -->
+<!-- i18n: lang=ja source=docs/manual/troubleshooting.md reviewed=no srcsha=f2946edc0e91 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -89,7 +89,7 @@ python3 Claude/hooks/agent-console-server.py
 
 ## 参照を変えたあと、ラウンドの参加者が0人で始まる
 
-参照（デバイスからデバイス、ウィジェット、アセット）または参照のリストが MCP で設定され、ゲームマネージャーがリンクを失いました。その設定は正しく見えますが、誰も参加しません。エディターはエラーを報告しません。デバイスを開いて参照の欄を見てください。手で、または復元地点（`/restore`）から戻してください。今後は、エージェントが参照を変える前と後に読み、違っていれば止まります（スキル `mcp-tool-contracts`）。変更を頼んでいない場合は、エージェントに、書き込んだすべての参照を一覧にするよう頼んでください（`/editor-changes`）。
+参照（デバイスからデバイス、ウィジェット、アセット）または参照のリストが MCP で設定され、ゲームマネージャーがリンクを失いました。その設定は正しく見えますが、誰も参加しません。エディターはエラーを報告しません。デバイスを開いて参照の欄を見てください。手で、または復元地点（`/restore-point`）から戻してください。今後は、エージェントが参照を変える前と後に読み、違っていれば止まります（スキル `mcp-tool-contracts`）。変更を頼んでいない場合は、エージェントに、書き込んだすべての参照を一覧にするよう頼んでください（`/editor-changes`）。
 
 ## Claude が UEFN を見失う
 
@@ -118,7 +118,7 @@ UEFN のサーバーは、既定で `http://127.0.0.1:8000/mcp` で待ち受け�
 
 ## コンソールが自分で止まる
 
-SessionEnd フック（`Claude/hooks/agent-console-shutdown.ps1`）は、終わるセッションが最後の対話型のセッションである場合にだけ、コンソールのサーバーとパイプラインのガーディアンを止めます。ヘッドレスの作業者（`claude -p`、またはパッケージによって始まったセッション）は何も止めず、ほかの対話型のセッションがまだ開いている間も、対話型のセッションは何も止めません。何を判断したかを見るには、空のファイル `Claude/logs/shutdown-debug.on` を作成し、セッションを閉じて、`Claude/logs/shutdown.log` を読んでください。行には `worker session: nothing stopped`、`left running: N other sessions`、または止められたプロセスが書かれています。再起動のあとパイプラインがオフなら、`Claude/plan/NIGHT-LOG-<date>.md` に、ガーディアンが動いていなかったことと `Claude/STOP` が書かれたという行があります。コンソールで Start を押してください。
+SessionEnd フック（`Claude/hooks/agent-console-shutdown.ps1`）は、終わるセッションが最後の対話型のセッションである場合にだけ、コンソールのサーバーとパイプラインのガーディアンを止めます。ヘッドレスの作業者（`claude -p`、またはパッケージによって始まったセッション）は何も止めず、ほかの対話型のセッションがまだ開いている間も、対話型のセッションは何も止めません。何を判断したかを見るには、空のファイル `Claude/logs/shutdown-debug.on` を作成し、セッションを閉じて、`Claude/logs/shutdown.log` を読んでください。行には `worker session: nothing stopped`、`left running: N other sessions`、または止められたプロセスが書かれています。再起動のあとパイプラインがオフなら、`Claude/plan/NIGHT-LOG-<date>.md` に、ガーディアンが動いていなかったことと `Claude/STOP` が書かれたという行があります。Roadmap ページでパイプラインのスイッチをオンにしてください。
 
 ## コンソールのページが読み込まれない、またはエラーページで終わる
 

@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/install.md reviewed=no srcsha=24467c8b2b86 -->
+<!-- i18n: lang=ja source=docs/manual/install.md reviewed=no srcsha=4990c5d70826 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -29,7 +29,7 @@
 
 ### 古いキットからのアップグレード: 引退したエージェントを削除する
 
-`user-level-agents/` を `~/.claude/agents/` にコピーすると、ファイルが追加されるか置き換えられるだけです。キットが後で名前を変えたり引退させたりしたエージェントは、ディスク上に残り、習慣でまだ呼び出されることがあります。コンソールでは、名簿にないエージェントとして表示されます。新しいバージョンをコピーする前に、ファイルの一覧を `~/.claude/agents/` の中身と比べ、[Your team](ch:your-team) に載っている17のエージェントのどれでもないものをすべて削除してください。
+`user-level-agents/` を `~/.claude/agents/` にコピーすると、ファイルが追加されるか置き換えられるだけです。`mcp-build.md`、`mcp-level.md`、`mcp-material-vfx.md` は除いてください。これらは探索のラボ専用です。キットが後で名前を変えたり引退させたりしたエージェントは、ディスク上に残り、習慣でまだ呼び出されることがあります。コンソールでは、名簿にないエージェントとして表示されます。新しいバージョンをコピーする前に、ファイルの一覧を `~/.claude/agents/` の中身と比べ、[Your team](ch:your-team) に載っている35のエージェントのどれでもないものをすべて削除してください。
 
 ### Anthropic の Unreal Engine スキルのプラグインをインストールする
 

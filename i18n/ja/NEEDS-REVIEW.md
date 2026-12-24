@@ -9,6 +9,12 @@
 - コンソールのレイアウト確認（3 つの幅、Playwright）: **未実行**。Playwright がこの環境にインストールされていないためです。
 - テスト: `tests.test_console_i18n`、`tests.test_i18n_lint`、`tests.test_kit_config`、`tests.test_kit_config_history`、`tests.test_console_language_palette_paging`、`tests.test_changelog_notes` はすべて成功。
 
+## pkg-933 の更新（2026-12-24）: 実際に比べたもの
+
+次の 11 ファイルについて、翻訳の元になった英語の原文（`srcsha` が一致するコミット）と現在の英語の原文を比べ、違っている行だけを訳し直しました: `README.md`、`docs/manual/` の `community.md`、`fab-product-project.md`、`install.md`、`quick-start.md`、`spending-fewer-tokens-with-mcp.md`、`the-console.md`、`the-second-brain.md`、`troubleshooting.md`、`welcome.md`、`your-team.md`。
+
+これらのファイルの残りの部分は英語と読み比べていません。新しい逆翻訳とレイアウト確認も行っていません。下の一覧と、上の「ソース版」の番号は、以前の実行のものです。各ファイルのヘッダーの原文バージョンは手で書き換えました（`--stamp` は使っていません）。
+
 ## 既定の判断（DEFAULT）
 
 - 用語集（`i18n/glossary.json`）の日本語欄はまだ空です。そのため、用語は次の既定で訳しました。Verse、UEFN、MCP、Claude Code、ツール名、スキル名、コマンド名、ファイル名は英語のまま。それ以外（Roadmap、Release、Pipeline など）は、意味が通る日本語にしました。

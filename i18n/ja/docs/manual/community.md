@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/community.md reviewed=no srcsha=a2f11a2335e8 -->
+<!-- i18n: lang=ja source=docs/manual/community.md reviewed=no srcsha=a2bb78d33ebe -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -23,7 +23,7 @@
 
 1. Knowledge ページのタブ **Community** で、*Contribute to the community* がオンになっていることを確認し、GitHub の名前を一度保存します。名前はファイル名に使われるので、後から何かを名前変更する必要はありません。
 2. タブ **To share** を開き、*Ready* になっている教訓またはレシピの横にある **Contribute** を押します。あなたのコンピューターから出ていく正確な JSON が表示され、GitHub が、ファイル名、タイトル、説明が入力済みの状態で開きます。あなたはクリックするだけです。どの項目も同じ状態を順に通ります: *Collected*（待機中。理由を表示）→ *Ready* → *Shared*。**Keep private** を押すと、共有される前ならいつでも外せます（**Make shareable** で戻せます）。
-3. **Open GitHub** を押します。新しいファイルのページが、教訓が入った状態で開きます。ファイル名を GitHub のハンドル（例: `ada.json`）に変えて、*Propose new file* を押します。GitHub が、あなたのアカウントからプルリクエストを開きます。
+3. **Open GitHub** を押します。新しいファイルのページが、教訓が入った状態で開きます。GitHub で *Propose new file* を押します。GitHub が、あなたのアカウントからプルリクエストを開きます。
 
 > **Note** ファイルを提案することで、匿名化された教訓がリポジトリのライセンスのもとでキットの一部になることに同意したことになり、あなたのハンドルがクレジットに載ることにも同意したことになります。
 

@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/the-second-brain.md reviewed=no srcsha=c57e00169212 -->
+<!-- i18n: lang=ja source=docs/manual/the-second-brain.md reviewed=no srcsha=81dc8aa869d2 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -33,7 +33,7 @@
 1. UEFN のプロジェクトの外の好きな場所に、フォルダーを作ります（例: `C:\UEFN_Progetti\second-brain`）。中に `raw`、`wiki`、`output` を作ります。
 2. キットの `second-brain-template/CLAUDE.md` を、そのフォルダーのルートにコピーします。ターミナルで実際のファイル名を確認してください（`dir CLAUDE*`）。名前は正確に `CLAUDE.md` でなければなりません。
 3. キットの `second-brain-template/wiki/kit/` を保管庫の `wiki/` フォルダーにコピーし、それ用の1行を入れた `wiki/index.md` を作ります。
-4. キットの `update-my-profile.cmd` を実行し、そのあと、保管庫のフルパスを `~/.claude/CLAUDE.md` の規則11（「Second brain path」）に書きます。更新は、すべてのセッションにその使い方を伝える短い規則である規則15も加えます。
+4. キットの `update-my-profile.cmd` を実行し、そのあと、保管庫のフルパスを `~/.claude/CLAUDE.md` の規則11（「Second brain path」）に書きます。規則11は、すべてのセッションにその使い方も伝えます。
 5. Claude のセッションを再起動し、`/kit-doctor` を実行します。保管庫が見つかったか、まだ何が足りないかを伝えます（通常は `wiki/hot.md` だけです。librarian が最初のコンパイルのあとに書きます）。
 
 > **Tip** Cod にこの全部を頼むこともできます。リレーのコマンド「turn the second brain on」（セカンドブレインをオンにして）が5つの手順を行い、それぞれを実際の出力で証明します。
