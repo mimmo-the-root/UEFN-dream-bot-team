@@ -1773,6 +1773,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self._send_json_bytes(json.dumps(_qd, ensure_ascii=False).encode("utf-8"))
             except Exception as e:
                 self._send_json_bytes(json.dumps({"ok": False, "error": "queue depth failed: %s" % e}, ensure_ascii=False).encode("utf-8"))
+        elif self.path.split("?")[0] == "/task-counts":
+            # T-877: the numbers the tasks page shows; same function as the Architecture page.
+            try:
+                import console_state
+                _tc = dict(console_state.task_counts(_DATA), ok=True)
+            except Exception as e:
+                _tc = {"ok": False, "error": "task counts failed: %s" % e}
+            self._send_json_bytes(json.dumps(_tc, ensure_ascii=False).encode("utf-8"))
         elif self.path.split("?")[0] == "/console-state":
             # T-603: baseline version, relay counts (running = valid lease only), progress per task, who touched what, MCP numbers; reads files only.
             try:

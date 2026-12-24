@@ -769,13 +769,13 @@ def node_badges(claude_dir, reg, ev, now):
     # T-603: "running" = a package in relay/running with a valid lease. ROADMAP "In progress" text is NOT a running task
     # (104 stale rows made the console say 114 running while relay/running held 2 packages).
     import console_state
-    rc = console_state.relay_counts(claude_dir, now)
-    inprog = len(re.findall(r"^\|\s*T-\d+\s*\|[^|]*\|\s*In progress", rm, re.M))   # open-work signal for the silence alert only, never shown as "running"
+    tc = console_state.task_counts(claude_dir, now)   # T-877: same numbers as the tasks page
+    inprog = tc["in_progress"]   # also the open-work signal for the silence alert
     todo = len(re.findall(r"^\|\s*T-\d+\s*\|[^|]*\|\s*To do", rm, re.M))
     b = {
         "console": "9 pages",
-        "relay": "%d queued · %d running" % (rc["inbox"], rc["running"]) + (" · %d stale" % rc["stale_running"] if rc["stale_running"] else ""),
-        "plan": "%d in progress · %d to do" % (rc["running"], todo),
+        "relay": "%d queued · %d running" % (tc["queued"], tc["running"]) + (" · %d stale" % tc["stale"] if tc["stale"] else ""),
+        "plan": "%d in progress" % inprog + (" (%d started, not running)" % tc["started_not_running"] if tc["started_not_running"] else "") + " · %d to do" % todo,
         "commands": "%d commands" % len(reg["commands"]),
         "hook_session": "%d hook" % hook_ev.get("SessionStart", 0),
         "hook_pre": "%d guards" % hook_ev.get("PreToolUse", 0),

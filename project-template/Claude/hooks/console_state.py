@@ -3,6 +3,7 @@
 
   baseline_version(claude)       release tip + build from plan/RELEASE-BUILD.json (falls back to KIT-VERSION, says so)
   relay_counts(claude, now)      inbox / running / done; "running" = a package in relay/running WITH a valid (not expired) lease
+  task_counts(claude, now)       running / queued / stale / in progress / started but not running: the one source of the Architecture and tasks pages
   task_progress(claude)          % per task from ROADMAP + relay state, plus overall done/total
   touch_log(claude) / log_touch  who (planner / Cod / OpenCode / owner) touched what and when
   mcp_numbers(claude, kit_data)  total (live tools, full dotted names) and proven (live call ok with real args), last live call date
@@ -98,7 +99,7 @@ def relay_counts(claude, now=None):
     except Exception:
         rl = None
     blank = {"inbox": 0, "running": 0, "done": 0}
-    out = {"inbox": 0, "running": 0, "done": 0, "stale_running": 0, "stale_running_ids": [], "leases_total": 0, "leases_expired": 0,
+    out = {"inbox": 0, "running": 0, "done": 0, "stale_running": 0, "stale_running_ids": [], "running_ids": [], "leases_total": 0, "leases_expired": 0,
            "by_worker": {"cod": dict(blank), "opencode": dict(blank)}}
 
     def key(path):
@@ -121,6 +122,7 @@ def relay_counts(claude, now=None):
         if isinstance(lease, dict) and alive(dict(lease, worker=lease.get("worker") or w)):
             out["running"] += 1
             slot["running"] += 1
+            out["running_ids"].append(os.path.splitext(os.path.basename(p))[0])
         else:
             out["stale_running"] += 1
             out["stale_running_ids"].append(os.path.splitext(os.path.basename(p))[0])
@@ -146,10 +148,30 @@ def _roadmap_rows(claude):
 
 def _state_of(status):
     word = re.sub(r"[^a-z ]", "", (status or "").lower()).strip()
-    for key, name in (("done", "done"), ("in progress", "in_progress"), ("blocked", "blocked"), ("later", "later"), ("to do", "todo")):
+    for key, name in (("done", "done"), ("in progress", "in_progress"), ("in corso", "in_progress"), ("wip", "in_progress"), ("blocked", "blocked"), ("later", "later"), ("to do", "todo")):
         if word.startswith(key):
             return name
     return "todo"
+
+
+def task_counts(claude, now=None):
+    """The ONE definition behind the Architecture page and the tasks page (T-877).
+    running / queued / stale count relay packages (relay_counts). in_progress counts ROADMAP rows marked In progress, Later/Backlog left out.
+    started_not_running = those rows with no live package (file NNN-t-<task>-... or "title: T-<task> ..." in relay/running)."""
+    rc = relay_counts(claude, now)
+    live = set()
+    for p in _packages(claude, "running"):
+        stem = os.path.splitext(os.path.basename(p))[0]
+        if stem not in rc["running_ids"]:
+            continue
+        m = re.match(r"^\d+[a-z]?-t-(\d+)", stem, re.I) or re.search(r"^title:.*?\bT-(\d+)", _read(p), re.M)
+        if m:
+            live.add(int(m.group(1)))
+    marked = [r["id"] for r in _roadmap_rows(claude)
+              if _state_of(r.get("status")) == "in_progress" and r.get("release", "").strip().lower() not in ("later", "backlog")]
+    idle = [i for i in marked if int(re.sub(r"\D", "", i)) not in live]
+    return {"running": rc["running"], "queued": rc["inbox"], "stale": rc["stale_running"], "in_progress": len(marked),
+            "in_progress_ids": marked, "started_not_running": len(idle), "started_not_running_ids": idle}
 
 
 def task_progress(claude, now=None):

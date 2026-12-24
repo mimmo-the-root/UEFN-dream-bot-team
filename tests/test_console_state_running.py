@@ -93,7 +93,7 @@ with open(os.path.join(c, "docs", "ROADMAP.md"), "w", newline="\n") as f:
     f.write(roadmap)
 badges = ad.node_badges(c, {"hooks": [], "commands": [], "agents": [], "skills": [], "providers": [], "toolsets": [], "brain": {"agents": [], "skills": [], "status": ""}}, [], NOW)
 check("relay badge counts only valid-lease running", "· 1 running" in badges["relay"]["badge"], badges["relay"])
-check("plan badge never shows 104 stale rows as in progress", "104" not in badges["plan"]["badge"] and badges["plan"]["badge"].startswith("1 in progress"), badges["plan"])
+check("plan badge never shows 104 stale rows as running (T-877: they are started, not running)", badges["plan"]["badge"].startswith("104 in progress (104 started, not running)"), badges["plan"])
 import queue_depth as qd
 q = qd.payload(c, now=NOW)["workers"]
 check("Cod/OpenCode cards: running counts valid leases only (cod 663 yes; 664, 665 expired/none)", q["cod"]["running"] == 1 and q["cod"]["stale_running"] == 2, q["cod"])

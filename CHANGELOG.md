@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.155 — Both pages count tasks the same way
+
+- [fix] **The Architecture page and the tasks page agree.** Both now take running, queued, stale and in-progress numbers from the same function. A task marked In progress with nothing running on it is shown as started, not running. (T-877)
+
 ## v1.124.154 — Old test files cleared
 
 - [other] **Old test and debug files of the maker were cleared.** About 306 MB of copies made for single test runs, fake test profiles, a browser profile and debug logs, listed with size and reason before removal. Nothing changes in your projects. (T-845)

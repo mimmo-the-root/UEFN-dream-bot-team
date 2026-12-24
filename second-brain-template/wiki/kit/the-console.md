@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.124.154
-updated: kit-1.124.154
+created: kit-1.124.155
+updated: kit-1.124.155
 sources: [docs/manual/the-console.md]
 type: kit
 status: current
@@ -243,4 +243,4 @@ The kit touches only UEFN projects and only its own console. A folder with the s
 - [[free-models|Free models and 24/7]]
 
 ## Sources
-- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.154. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The console" (docs/manual/the-console.md), kit v1.124.155. Rebuilt on every kit release: do not edit this page, edit the manual.
