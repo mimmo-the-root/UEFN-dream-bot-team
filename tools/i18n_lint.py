@@ -13,7 +13,8 @@ from html.parser import HTMLParser
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT = sorted(glob.glob(os.path.join(ROOT, "project-template", "Claude", "hooks", "agent-console*.html")))
+HOOKS = os.path.join(ROOT, "project-template", "Claude", "hooks")
+DEFAULT = sorted(glob.glob(os.path.join(HOOKS, "agent-console*.html")) + glob.glob(os.path.join(HOOKS, "console-*.html")))
 
 
 class _Scan(HTMLParser):
@@ -63,7 +64,9 @@ def main(argv):
         hard = lint(page)
         total += len(hard)
         for line, tag, text in hard:
-            print("WARN %s:%d <%s> hard-coded text: %s" % (os.path.basename(page), line, tag, text[:70]))
+            msg = "WARN %s:%d <%s> hard-coded text: %s" % (os.path.basename(page), line, tag, text[:70])
+            enc = sys.stdout.encoding or "utf-8"
+            print(msg.encode(enc, "replace").decode(enc))  # a cp1252 console cannot print emoji
     print("i18n_lint: %d hard-coded text(s) in %d page(s) (warning level, exit 0)" % (total, len(pages)))
     return 0
 

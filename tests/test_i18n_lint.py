@@ -38,6 +38,24 @@ class I18nLintTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("warning level, exit 0", out.getvalue())
 
+    def test_default_pages_include_the_review_page(self):
+        self.assertIn(os.path.join(HOOKS, "console-review.html"), i18n_lint.DEFAULT)
+
+    def test_emoji_on_a_cp1252_console_does_not_crash(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as f:
+            f.write("<p>\U0001F680 Launch</p>")
+            path = f.name
+        raw = io.BytesIO()
+        out = io.TextIOWrapper(raw, encoding="cp1252")
+        try:
+            with redirect_stdout(out):
+                code = i18n_lint.main([path])
+            out.flush()
+        finally:
+            os.unlink(path)
+        self.assertEqual(code, 0)
+        self.assertIn(b"? Launch", raw.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
