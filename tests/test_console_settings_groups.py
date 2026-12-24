@@ -46,15 +46,15 @@ if sorted(k for k, v in groups["keys"].items() if v["main"]) != sorted(MAIN):
     bad.append("main switch set differs from the agreed default")
 for lang in ("en", "it") + tuple(x for x in kit_config.LANGUAGES if x not in ("en", "it")):
     cat = json.load(open(os.path.join(ROOT, "i18n", lang, "console.json"), encoding="utf-8"))
-    for name in list(csb.TEXTS) + ["language_name." + c for c in kit_config.LANGUAGES]:
-        if not cat.get("console.settings." + name):
-            bad.append("%s: text console.settings.%s missing" % (lang, name))
-    if lang not in csb.LANGS:
-        continue
+    for name in ["settings." + x for x in list(csb.TEXTS) + ["language_name." + c for c in kit_config.LANGUAGES]] + ["bugs." + x for x in csb.BUG_TEXTS]:
+        if not cat.get("console." + name):
+            bad.append("%s: text console.%s missing" % (lang, name))
     for k in keys:
         lab, hlp = cat.get("console.settings.%s.label" % k), cat.get("console.settings.%s.help" % k)
         if not lab or not hlp:
             bad.append("%s: %s label or help missing" % (lang, k))
+            continue
+        if lang not in ("en", "it"):   # T-886: present in every language; the length limits are for the two written by hand
             continue
         if len(lab.split()) > 4:
             bad.append("%s: %s label over 4 words: %s" % (lang, k, lab))
@@ -97,7 +97,7 @@ def browser():
     return None
 
 
-HARNESS = """<!doctype html><html lang="en"><head><meta charset="utf-8"><style>.sw{display:inline-block;width:34px;height:18px;position:relative}.sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%%;background:gray}.q{padding:8px 12px;grid-column:1/-1}</style></head><body><div class="wrap"><div class="view-switch"><a href="agent-console-models.html" class="on">Models</a></div><div id="app">page</div></div>
+HARNESS = """<!doctype html><html lang="en" data-console-language="%(lang)s"><head><meta charset="utf-8"><style>.sw{display:inline-block;width:34px;height:18px;position:relative}.sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%%;background:gray}.q{padding:8px 12px;grid-column:1/-1}</style></head><body><div class="wrap"><div class="view-switch"><a href="agent-console-models.html" class="on">Models</a></div><div id="app">page</div></div>
 <pre id="res">PENDING</pre>
 <script>
 var CFG=%(cfg)s, posts=[], resets=[], confirms=[], answer=false, res={};
@@ -124,6 +124,7 @@ function q(s){return document.querySelector(s);} function qa(s){return Array.pro
   res.resetButtons=qa("#cfgPanel button").filter(function(b){return /reset/i.test(b.textContent);}).map(function(b){return b.textContent;});
   res.tags=qa("#cfgPanel [data-row] .cfg-ctl span:not(.cfg-seg)").length;
   res.text=q("#cfgPanel").textContent;
+  res.tall=qa("#cfgPanel button").filter(function(b){return b.offsetHeight>28;}).map(function(b){return b.textContent;});
   res.languages=qa('#cfgPanel select[data-k="console.language"] option').map(function(o){return o.value;});
   var sel=q('#cfgPanel select[data-k="console.language"]'); sel.value="ja"; sel.onchange(); await wait(120);
   res.lang=posts.slice(); posts.length=0;
@@ -148,7 +149,7 @@ function q(s){return document.querySelector(s);} function qa(s){return Array.pro
 </script></body></html>"""
 
 
-def browser_check(width=1280):
+def browser_check(width=1280, lang="en"):
     exe = browser()
     if not exe:
         print("test_console_settings_groups: browser check skipped (no Chrome or Edge found)")
@@ -160,7 +161,7 @@ def browser_check(width=1280):
         for part in key.split("."):
             cur = cur[part]
         items.append({"key": key, "value": cur, "default": cur, "source": "project" if key in ("console.palette", "debug.all_off") else "default", "description": "Section text. " + key, "risky": kit_config.is_risky(key)})
-    html = HARNESS % {"cfg": json.dumps({"ok": True, "note": "", "settings": items}), "block": csb.block(), "main": json.dumps(MAIN)}
+    html = HARNESS % {"cfg": json.dumps({"ok": True, "note": "", "settings": items}), "block": csb.block(), "main": json.dumps(MAIN), "lang": lang}
     tmp = tempfile.mkdtemp(prefix="t792-")
     try:
         f = os.path.join(tmp, "h.html")
@@ -178,7 +179,10 @@ def browser_check(width=1280):
         bad.append("browser script error: " + res["error"][:300])
         return
     if res.get("overflow"):
-        bad.append("horizontal overflow at width %d (inner %s)" % (width, res.get("iw")))
+        bad.append("%s: horizontal overflow at width %d (inner %s)" % (lang, width, res.get("iw")))
+    if lang != "en":
+        check_language(res, lang)
+        return
     if res["columns"] != (2 if res["iw"] > 760 else 1) or (width == 1280 and res["columns"] != 2) or (width == 390 and res["columns"] != 1):
         bad.append("columns at width %d: %s" % (width, res["columns"]))
     if width != 1280:
@@ -213,8 +217,29 @@ def browser_check(width=1280):
         bad.append("search filter wrong: %s / %s" % (res["search"], res["searchNone"]))
 
 
+def check_language(res, lang):
+    """T-886: every Settings text on screen is the catalog's text for that language, and the server's English section note is not shown."""
+    cat = json.load(open(os.path.join(ROOT, "i18n", lang, "console.json"), encoding="utf-8-sig"))
+    names = ["ui.title", "ui.intro", "reset_all", "value.dark", "value.light", "value.contrast", "value.every-change", "value.gated"]
+    names += ["group." + g for g in ids] + [k + s for k in SHOWN for s in (".label", ".help")]
+    missing = [n for n in names if cat["console.settings." + n] not in res["text"]]
+    if missing:
+        bad.append("%s: Settings texts not on screen: %s" % (lang, missing))
+    if res["tall"]:
+        bad.append("%s: button text does not fit on one line: %s" % (lang, res["tall"]))
+    if "Section text." in res["text"]:
+        bad.append("%s: English section note shown" % lang)
+
+
 for w in (1280, 768, 390):
     browser_check(w)
+for code in kit_config.LANGUAGES:
+    if code != "en":
+        browser_check(390, code)
+docs = open(os.path.join(HOOKS, "agent-console-docs.html"), encoding="utf-8").read()
+for name in csb.BUG_TEXTS:
+    if '"%s"' % name not in docs:
+        bad.append("console.bugs.%s is not used by the Docs page" % name)
 shots = sys.argv[sys.argv.index("--shots") + 1] if "--shots" in sys.argv else ""
 if shots and browser():
     # screenshot of the page with the Settings tab open, search empty
@@ -225,7 +250,7 @@ if shots and browser():
         for part in it["key"].split("."):
             cur = cur[part]
         it["value"] = it["default"] = cur
-    h = HARNESS % {"cfg": json.dumps({"ok": True, "note": "", "settings": items}), "block": csb.block(), "main": "[]"}
+    h = HARNESS % {"cfg": json.dumps({"ok": True, "note": "", "settings": items}), "block": csb.block(), "main": "[]", "lang": "en"}
     cut = h.index("(async function(){")
     h = h[:cut] + "(async function(){await wait(600);q('[data-config-tab]').click();await wait(300);document.getElementById('res').remove();})();\n</script></body></html>"
     os.makedirs(shots, exist_ok=True)

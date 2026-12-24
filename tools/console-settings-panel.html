@@ -12,14 +12,16 @@
   };
   var PICK={"console.language":G.languages};
   var NUM={"console.page_size":[5,200,1],"pipeline.interval_min":[1,60,1],"pipeline.archive_retention_days":[0,3650,1],"pipeline.max_subagents":[1,5,1]};
-  var LABEL={"false":"off","true":"on"};
-  var lang=document.documentElement.getAttribute("data-console-language")==="it"?"it":"en";
+  var lang=document.documentElement.getAttribute("data-console-language");if(G.languages.indexOf(lang)<0)lang="en";
   var panel=null,data=null,flash="",flashEr=false,query="",openSec={},openHelp="";
   G.groups.forEach(function(g){openSec[g.id]=!!g.open;});
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function show(v){return v===null||v===undefined?"-":(typeof v==="object"?JSON.stringify(v):String(v));}
   function tx(o){return o?(o[lang]||o.en||""):"";}
   function meta(k){return G.keys[k];}
+  /* T-886: t(name, values) reads the catalog text; kitText gives the same texts to the page's own script. */
+  function t(name,v){var s=tx(G.text[name]);if(v)Object.keys(v).forEach(function(n){s=s.split("{"+n+"}").join(v[n]);});return s;}
+  window.kitText=function(name,en){return tx(G.text[name])||en;};
   function css(){if(document.getElementById("cfgCss"))return;var s=document.createElement("style");s.id="cfgCss";
     s.textContent='#cfgPanel{max-width:1100px;margin:14px auto;padding:0 14px;font-family:var(--sans,system-ui,sans-serif);color:var(--text,#e8e2ff)}#cfgPanel .cfg-card{background:var(--panel,#16123a);border:1px solid var(--line,#2b2468);border-radius:10px;padding:10px 16px;margin:0 0 12px}#cfgPanel h2{font-size:15px;margin:2px 0 8px}#cfgPanel details>summary{cursor:pointer;font-size:15px;font-weight:600;margin:2px 0 8px;list-style-position:inside}#cfgPanel .cfg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-items:start}#cfgPanel .cfg-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line-soft,#352d7a);font-size:12.5px;min-width:0}#cfgPanel .cfg-row[hidden]{display:none}#cfgPanel .cfg-dim{color:var(--dim,#9a90d4);font-size:11px;margin-top:2px}#cfgPanel .cfg-ctl{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}#cfgPanel select,#cfgPanel input[type=number],#cfgPanel input[type=search]{background:var(--panel,#16123a);color:var(--text,#e8e2ff);border:1px solid var(--line,#2b2468);border-radius:6px;font-size:12px;padding:3px 6px;max-width:260px}#cfgPanel .cfg-btn{cursor:pointer;border:1px solid var(--line,#2b2468);border-radius:20px;padding:2px 10px;font-size:11px;background:none;color:var(--dim,#9a90d4)}#cfgPanel .cfg-btn[disabled]{opacity:.5;cursor:default}#cfgPanel .cfg-tg{width:38px;height:20px;padding:0;position:relative}#cfgPanel .cfg-tg::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--dim,#9a90d4);transition:left .15s}#cfgPanel .cfg-tg[aria-checked=true]{border-color:var(--green,#39ff88)}#cfgPanel .cfg-tg[aria-checked=true]::after{left:20px;background:var(--green,#39ff88)}#cfgPanel .cfg-seg{display:inline-flex}#cfgPanel .cfg-seg .cfg-btn{border-radius:0;margin-left:-1px}#cfgPanel .cfg-seg .cfg-btn:first-child{border-radius:20px 0 0 20px;margin-left:0}#cfgPanel .cfg-seg .cfg-btn:last-child{border-radius:0 20px 20px 0}#cfgPanel .cfg-seg .cfg-btn[aria-pressed=true]{color:var(--text,#e8e2ff);border-color:rgb(var(--acc,75,216,255));background:rgba(var(--acc,75,216,255),.18)}#cfgPanel .cfg-help{width:20px;height:20px;padding:0;margin-left:6px;font-size:12px;font-weight:700;line-height:1;border-radius:50%}#cfgPanel .cfg-pop{background:var(--panel,#16123a);border:1px solid var(--line,#2b2468);border-radius:8px;padding:8px 10px;margin:4px 0;font-size:11px;color:var(--dim,#9a90d4);flex-basis:100%;max-width:100%}#cfgPanel .cfg-pop[hidden]{display:none}#cfgPanel .cfg-ok{color:var(--green,#39ff88);font-size:11px}#cfgPanel .cfg-er{color:var(--red,#ff6b6b);font-size:11px}#cfgPanel :focus-visible{outline:2px solid rgb(var(--acc,75,216,255));outline-offset:2px}@media (max-width:760px){#cfgPanel .cfg-grid{grid-template-columns:minmax(0,1fr)}#cfgPanel .cfg-ctl{justify-content:flex-start}}@media (prefers-reduced-motion:reduce){#cfgPanel *{animation:none!important;transition:none!important}}';
     document.head.appendChild(s);}
@@ -30,16 +32,16 @@
     if(ENUM[k]&&ENUM[k][0]==="false"){var on=String(v)==="true";
       return '<button type="button" class="cfg-btn cfg-tg" role="switch" aria-checked="'+(on?"true":"false")+'" aria-label="'+esc(lab)+'" data-sw="'+esc(k)+'"></button>';}
     if(ENUM[k]){var h='<span class="cfg-seg" role="group" aria-label="'+esc(lab)+'">';ENUM[k].forEach(function(o){
-      h+='<button type="button" class="cfg-btn" data-seg="'+esc(k)+'" data-val="'+esc(o)+'" aria-pressed="'+(String(v)===o?"true":"false")+'">'+esc(LABEL[o]||o)+'</button>';});return h+"</span>";}
+      h+='<button type="button" class="cfg-btn" data-seg="'+esc(k)+'" data-val="'+esc(o)+'" aria-pressed="'+(String(v)===o?"true":"false")+'">'+esc(t("value."+o)||o)+'</button>';});return h+"</span>";}
     var n=NUM[k];return '<input type="number" data-k="'+k+'" aria-label="'+esc(lab)+'" min="'+n[0]+'" max="'+n[1]+'" step="'+n[2]+'" value="'+esc(v)+'">';
   }
   function row(k){
     var m=meta(k),s=setting(k)||{},lab=tx(m.label),help=tx(m.help);
     var isOpen=openHelp===k,pid="cfgPop-"+k.replace(/[^a-z0-9]/gi,"-");
     var h='<div class="cfg-row" data-row="'+esc(k)+'" data-find="'+esc((lab+" "+k).toLowerCase())+'"><div><b title="'+esc(help)+'">'+esc(lab)+'</b>';
-    h+='<button type="button" class="cfg-btn cfg-help" data-help="'+esc(k)+'" aria-expanded="'+(isOpen?"true":"false")+'" aria-controls="'+pid+'" aria-label="'+esc(lab)+' - details" title="'+esc(help)+'">?</button>';
+    h+='<button type="button" class="cfg-btn cfg-help" data-help="'+esc(k)+'" aria-expanded="'+(isOpen?"true":"false")+'" aria-controls="'+pid+'" aria-label="'+esc(t("ui.details",{name:lab}))+'" title="'+esc(help)+'">?</button>';
     h+='</div><div class="cfg-ctl">'+field(k,s.value,lab);
-    h+='</div><div class="cfg-pop" id="'+pid+'" role="region"'+(isOpen?"":" hidden")+'><b>'+esc(k)+'</b>: '+esc(help)+(s.description?'<div class="cfg-dim">'+esc(s.description)+"</div>":"")+"</div></div>";
+    h+='</div><div class="cfg-pop" id="'+pid+'" role="region"'+(isOpen?"":" hidden")+'><b>'+esc(k)+'</b>: '+esc(help)+(s.description&&lang==="en"?'<div class="cfg-dim">'+esc(s.description)+"</div>":"")+"</div></div>";
     return h;
   }
   function changed(){return KEYS.filter(function(k){return (setting(k)||{}).source==="project";});}
@@ -52,11 +54,11 @@
   function render(err){
     if(!panel)return;
     var had=document.activeElement&&document.activeElement.id==="cfgSearch";
-    var h='<div class="cfg-card"><h2>Settings</h2><div class="cfg-dim">Kit settings from the console server (GET /config).'+(data&&data.note?" "+esc(data.note):"")+"</div>";
+    var h='<div class="cfg-card"><h2>'+esc(t("ui.title"))+'</h2><div class="cfg-dim">'+esc(t("ui.intro"))+(data&&data.note?" "+esc(data.note):"")+"</div>";
     if(flash)h+='<div class="'+(flashEr?"cfg-er":"cfg-ok")+'">'+esc(flash)+"</div>";
     h+="</div>";
-    if(err){panel.innerHTML=h+'<div class="cfg-card cfg-er">Cannot read /config: '+esc(err)+"</div>";return;}
-    h+='<div class="cfg-card cfg-ctl"><input type="search" id="cfgSearch" placeholder="Search settings" aria-label="Search settings" value="'+esc(query)+'" style="flex:1;max-width:none">';
+    if(err){panel.innerHTML=h+'<div class="cfg-card cfg-er">'+esc(t("ui.read_error",{error:err}))+"</div>";return;}
+    h+='<div class="cfg-card cfg-ctl"><input type="search" id="cfgSearch" placeholder="'+esc(t("ui.search"))+'" aria-label="'+esc(t("ui.search"))+'" value="'+esc(query)+'" style="flex:1;max-width:none">';
     h+='<button type="button" class="cfg-btn" data-reset-all="1"'+(changed().length?"":" disabled")+'>'+esc(tx(G.text.reset_all))+"</button></div>";
     G.groups.forEach(function(g){
       var ks=KEYS.filter(function(k){return meta(k).group===g.id;});
@@ -87,12 +89,12 @@
     openHelp=on?k:"";
     if(on){b.setAttribute("aria-expanded","true");var p=document.getElementById(b.getAttribute("aria-controls"));if(p)p.hidden=false;}
   }
-  function note(msg,isEr){flash=String(msg||"not saved");flashEr=!!isEr;render();}
-  function confirmChange(k){return window.confirm("Confirm change to risky setting "+k+"?");}
+  function note(msg,isEr){flash=String(msg||t("ui.not_saved"));flashEr=!!isEr;render();}
+  function confirmChange(k){return window.confirm(t("ui.confirm_risky",{key:k}));}
   function post(url,body,ok){
     fetch(url,{method:"POST",headers:{"Content-Type":"application/json","X-Router-Action":"1"},body:JSON.stringify(body)})
       .then(function(r){return r.json().catch(function(){return{ok:false,error:"HTTP "+r.status};});})
-      .then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||"not saved");note("saved: "+(j.key||body.key),false);load(null,true).then(function(){if(ok)ok(j);});})
+      .then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||t("ui.not_saved"));note(t("ui.saved",{key:j.key||body.key}),false);load(null,true).then(function(){if(ok)ok(j);});})
       .catch(function(e){note(e&&e.message||e,true);});
   }
   function saveValue(k,v){
@@ -141,7 +143,7 @@
     if(!panel){panel=document.createElement("div");panel.id="cfgPanel";}
     window.kitTab(link,panel,on);if(on)load();}
   function init(){var m=document.querySelector('a[href="agent-console-models.html"]');if(!m){if((init.t=(init.t||0)+1)<40)setTimeout(init,250);return;}if(document.querySelector("[data-config-tab]"))return;
-    var a=document.createElement("a");a.href="#configurazione";a.setAttribute("data-config-tab","1");a.textContent="Settings";if(m.className&&m.className!=="on")a.className=m.className;
+    var a=document.createElement("a");a.href="#configurazione";a.setAttribute("data-config-tab","1");a.textContent=t("ui.title");if(m.className&&m.className!=="on")a.className=m.className;
     a.onclick=function(e){e.preventDefault();open(!(panel&&panel.style.display==="block"));};m.parentNode.appendChild(a);if(location.hash==="#configurazione")open(true);}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,0);});else setTimeout(init,0);
 })();
