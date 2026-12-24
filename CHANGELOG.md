@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.124.151 — Release 32 measured: faster checks, nothing reverted
+
+- [other] **Release 32 compared with where it started.** The full check of the kit took about 20 minutes before and between 3 and 7 minutes now. The instruction texts are about the same size, so no saving in tokens is claimed for them. No change was undone. (T-865, T-866, T-872)
+- [fix] **A kit check no longer fails after the daily log cleanup.** A check that replays old editor calls says it was skipped when those calls have been archived. (T-872)
+
 ## v1.124.150 — The manual in nine more languages
 
 - [feature] **Read the kit in your language.** The README and the manual are now also in Italian, Spanish (Latin America), Portuguese (Brazil), French, German, Japanese, Russian, Chinese (Simplified) and Korean. The text is machine translated and only partly checked: corrections are welcome, and English stays the reference. (T-765, T-766, T-767, T-768, T-769, T-770, T-771, T-772, T-874)
