@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.156 — Old copies cleared
+
+- [other] **Old copies, merged branches and temporary files of the maker were cleared.** About 4 GB, listed with size and reason first. Nothing changes in your projects. (T-846)
+
 ## v1.124.155 — Both pages count tasks the same way
 
 - [fix] **The Architecture page and the tasks page agree.** Both now take running, queued, stale and in-progress numbers from the same function. A task marked In progress with nothing running on it is shown as started, not running. (T-877)

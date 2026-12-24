@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.156": {
+   "title": "Old copies cleared",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Old copies, merged branches and temporary files of the maker were cleared"
+   ]
+  },
   "1.124.155": {
    "title": "Both pages count tasks the same way",
    "features": 0,
