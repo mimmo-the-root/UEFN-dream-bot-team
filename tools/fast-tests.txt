@@ -374,3 +374,4 @@ test_whats_new.py
 test_withdrawn_status.py
 test_work_log_uefn.py
 test_worker_resolve.py
+test_ci_windows.py: run_all.py tests.yml CODEOWNERS fast-tests.txt

@@ -1,2 +1,18 @@
 # Default owner for everything in the repo
 * @mimmo-the-root
+
+# Gate files: they decide what may pass or ship, so they keep an owner line of their own
+/publish.ps1 @mimmo-the-root
+/tools/release_gate.py @mimmo-the-root
+/tools/gate.py @mimmo-the-root
+/tools/check_gate_rules.py @mimmo-the-root
+/tools/fast-tests.txt @mimmo-the-root
+/tests/run_all.py @mimmo-the-root
+/tests/test_*gate*.py @mimmo-the-root
+/tests/test_deny_rules.py @mimmo-the-root
+/tests/test_on_stop.py @mimmo-the-root
+/tests/acceptance/ @mimmo-the-root
+/project-template/Claude/hooks/on-stop.py @mimmo-the-root
+/project-template/Claude/hooks/deny_rules.py @mimmo-the-root
+/project-template/Claude/config/deny-rules.json @mimmo-the-root
+/.github/ @mimmo-the-root

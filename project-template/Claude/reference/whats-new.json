@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.153": {
+   "title": "Fast tests on Windows for pull requests",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Pull requests are also tested on Windows"
+   ]
+  },
   "1.124.152": {
    "title": "Right numbers, named limit window",
    "features": 0,

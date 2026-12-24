@@ -4,7 +4,8 @@ A failed run keeps a log that says which step failed and why: _private/test-runs
 summary in last-failures.txt. UEFN_TEST_LOG_DIR moves the folder.
 Each step gets its own temp folder: removed when the step passes, kept when it fails (T-845).
 Steps run in parallel (T-866): UEFN_TEST_JOBS sets how many at once (1 = one after another, in list order);
-the steps in ALONE measure time or load the network and always run by themselves at the end."""
+the steps in ALONE measure time or load the network and always run by themselves at the end.
+--fast runs only the tests of tools/fast-tests.txt, the acceptance tests and the repo checks (T-820); --list prints the steps."""
 import concurrent.futures, glob, os, platform, re, shutil, signal, socket, stat, subprocess, sys, tempfile, threading, time
 
 TIMEOUT_KEY = "UEFN_TEST_TIMEOUT"
@@ -16,6 +17,14 @@ steps += [("privacy_scan", [sys.executable, os.path.join(root, "tools", "privacy
           ("token_budget", [sys.executable, os.path.join(root, "tools", "token_budget.py")]),
           ("i18n_fresh", [sys.executable, os.path.join(root, "tools", "i18n_fresh.py")])]
 WARN_ONLY = {"i18n_fresh"}   # T-773: a translation older than its English source is a warning, never a failed step
+if "--fast" in sys.argv:   # T-820: the tests of tools/fast-tests.txt, plus the acceptance tests and the repo checks
+    with open(os.path.join(root, "tools", "fast-tests.txt"), encoding="utf-8-sig") as f:
+        FAST = {line.split("#")[0].split(":")[0].strip() for line in f} - {""}
+    skip = {os.path.basename(p) for p in glob.glob(os.path.join(root, "tests", "test_*.py"))} - FAST
+    steps = [s for s in steps if s[0] not in skip]
+if "--list" in sys.argv:
+    print("\n".join(name for name, _ in steps))
+    sys.exit(0)
 bad = 0
 RUN_TMP = tempfile.mkdtemp(prefix="suite-")   # everything the steps write in "temp" lands here
 _calls = os.path.join(RUN_TMP, "router-calls.jsonl")  # tests never write a live router log (T-220)

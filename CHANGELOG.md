@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.153 — Fast tests on Windows for pull requests
+
+- [other] **Pull requests are also tested on Windows.** A second job runs the fast tests on a Windows runner (`python tests/run_all.py --fast`), and the files that decide what may ship have their own owner lines in CODEOWNERS. The job has not run on GitHub yet. (T-820)
+
 ## v1.124.152 — Right numbers, named limit window
 
 - [fix] **The tool count is the current one.** The kit now counts 1676 UEFN MCP tools, the same as the README. (T-876)
