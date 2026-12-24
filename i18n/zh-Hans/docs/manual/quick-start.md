@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/quick-start.md reviewed=no srcsha=82b66ac950d3 -->
+<!-- i18n: lang=zh-Hans source=docs/manual/quick-start.md reviewed=no srcsha=42e987f83796 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -25,7 +25,7 @@
 ```
 
 3. **在 UEFN 中开启服务器。** 依次选择 Edit、Editor Preferences、Model Context Protocol，然后打开 *Auto Start Server*。
-4. **安装代理和技能。** 将套件的 `user-level-agents/` 文件夹中的全部内容复制到 `~/.claude/agents/`（在 Windows 上是 `%USERPROFILE%\.claude\agents\`）。将 `user-level-skills/` 中的每个文件夹复制到 `~/.claude/skills/`。将 `user-level-memory/CLAUDE.md` 复制到 `~/.claude/CLAUDE.md`；如果您已经有该文件，请将其内容粘贴到您现有文件的末尾。
+4. **安装代理、命令、技能和钩子。** 双击套件文件夹中的 `update-my-profile.cmd`。
 5. **保留一份副本用于自动更新。** 将整个 `project-template/` 文件夹复制到 `~/.claude/kit-template/`。此后，每个新会话都会更新您当前所在项目的套件文件。
 6. **在终端中运行以下命令，只需一次，即可注册 UEFN 服务器**：
 

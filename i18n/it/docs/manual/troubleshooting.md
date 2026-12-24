@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/troubleshooting.md reviewed=no srcsha=dc07fe256fc5 -->
+<!-- i18n: lang=it source=docs/manual/troubleshooting.md reviewed=no srcsha=f2946edc0e91 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -28,7 +28,7 @@ Anche la copia in `~/.claude/` si aggiorna da sola: al massimo una volta ogni 6 
 
 ## Controllare il kit stesso
 
-Il controllo ufficiale è `python tests/run_all.py`, eseguito dalla radice del repository del kit. Esegue ogni file di test nel suo processo, poi i controlli di privacy, skill e token, e termina con una riga come `247/247 steps passed`. Usa quel numero per dire se una modifica è sicura.
+Il controllo ufficiale è `python tests/run_all.py`, eseguito dalla radice del repository del kit. Esegue ogni file di test nel suo processo, poi i controlli di privacy, skill e token, e termina con una riga come `247/247 steps passed`. Usa quel numero per dire se una modifica è sicura. Un passo superato non lascia file temporanei e un'esecuzione verde conserva solo il suo riepilogo; dopo un errore il log in `_private/test-runs/` dice quale cartella temporanea è stata conservata.
 
 Non usare un semplice `pytest tests` come controllo di tutto il kit. Diversi file di test più vecchi e autonomi chiamano `sys.exit()` mentre vengono importati, quindi pytest si ferma durante la raccolta con `INTERNALERROR`. Indicare un solo file di test con pytest va bene mentre lavori su quel file; il controllo di rilascio è sempre `python tests/run_all.py`.
 
@@ -89,7 +89,7 @@ Non compare nulla finché un agente non gira davvero. Se gli agenti girano e la 
 
 ## Il round parte con 0 partecipanti dopo che ho cambiato dei riferimenti
 
-Un riferimento (da dispositivo a dispositivo, widget, asset) oppure una lista di riferimenti è stato impostato tramite MCP e il game manager ha perso il collegamento: le sue impostazioni sembrano a posto ma nessuno partecipa. L'editor non segnala alcun errore. Apri il dispositivo e controlla i campi dei riferimenti; ripristinali a mano oppure da un punto di ripristino (`/restore`). Da ora in poi gli agenti leggono un riferimento prima e dopo averlo cambiato, e si fermano se è diverso (skill `mcp-tool-contracts`). Se non hai chiesto tu la modifica, chiedi all'agente di elencare ogni riferimento che ha scritto (`/editor-changes`).
+Un riferimento (da dispositivo a dispositivo, widget, asset) oppure una lista di riferimenti è stato impostato tramite MCP e il game manager ha perso il collegamento: le sue impostazioni sembrano a posto ma nessuno partecipa. L'editor non segnala alcun errore. Apri il dispositivo e controlla i campi dei riferimenti; ripristinali a mano oppure da un punto di ripristino (`/restore-point`). Da ora in poi gli agenti leggono un riferimento prima e dopo averlo cambiato, e si fermano se è diverso (skill `mcp-tool-contracts`). Se non hai chiesto tu la modifica, chiedi all'agente di elencare ogni riferimento che ha scritto (`/editor-changes`).
 
 ## Claude perde UEFN
 
@@ -116,7 +116,7 @@ Sono diversi e non devono mai essere uniti a mano. `~/.claude/settings.json` è 
 La console che vedi è stata avviata prima dell'ultimo aggiornamento. Esegui `update-my-profile.cmd`, poi riavvia la console con `fab_lab.py console <project> --foreground`: ora sostituisce da sola una console più vecchia dello stesso prodotto. Premi Ctrl+F5 nel browser.
 
 ## La console si ferma da sola
-L'hook SessionEnd (`Claude/hooks/agent-console-shutdown.ps1`) ferma il server della console e il guardiano della pipeline solo quando la sessione che termina è l'ultima interattiva. Un worker senza interfaccia (`claude -p`, oppure una sessione avviata da un pacchetto) non ferma nulla, e neanche una sessione interattiva finché un'altra è ancora aperta. Per vedere cosa ha deciso, crea un file vuoto `Claude/logs/shutdown-debug.on`, chiudi una sessione, poi leggi `Claude/logs/shutdown.log`: le righe dicono `worker session: nothing stopped`, `left running: N other sessions` oppure quale processo è stato fermato. Se la pipeline è spenta dopo un riavvio, `Claude/plan/NIGHT-LOG-<date>.md` ha una riga che dice che nessun guardiano era attivo e che `Claude/STOP` è stato scritto: premi Avvia nella console.
+L'hook SessionEnd (`Claude/hooks/agent-console-shutdown.ps1`) ferma il server della console e il guardiano della pipeline solo quando la sessione che termina è l'ultima interattiva. Un worker senza interfaccia (`claude -p`, oppure una sessione avviata da un pacchetto) non ferma nulla, e neanche una sessione interattiva finché un'altra è ancora aperta. Per vedere cosa ha deciso, crea un file vuoto `Claude/logs/shutdown-debug.on`, chiudi una sessione, poi leggi `Claude/logs/shutdown.log`: le righe dicono `worker session: nothing stopped`, `left running: N other sessions` oppure quale processo è stato fermato. Se la pipeline è spenta dopo un riavvio, `Claude/plan/NIGHT-LOG-<date>.md` ha una riga che dice che nessun guardiano era attivo e che `Claude/STOP` è stato scritto: accendi l'interruttore della pipeline nella pagina Roadmap.
 
 ## Una pagina della console non si carica, o finisce su una pagina di errore
 Dalla v1.124.122 la console invia ogni pagina a pezzi piccoli, perché su alcuni PC Windows un unico pezzo grande inviato a `127.0.0.1` arrivava tagliato e il browser si arrendeva dopo circa 20 secondi. Inoltre rifiuta di avviare un secondo server su una porta che ne ha già uno, e le pagine mostrano sempre la versione in `Claude/KIT-VERSION`. Un server avviato prima dell'aggiornamento continua a girare con il vecchio codice: riavvialo con `python Claude/hooks/console_restart.py`, poi premi Ctrl+F5.

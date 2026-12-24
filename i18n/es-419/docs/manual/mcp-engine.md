@@ -167,7 +167,7 @@ Estas también están escritas en las skills, para que los agentes las eviten.
 - **`save_assets` sin lista de assets** guardaría todos los assets sin guardar del proyecto. El guardián del kit lo rechaza; el agente nombra los assets que cambió.
 - **Números de mallas sin que falle:** lee la etiqueta del registro de assets `Triangles`, `static_materials`, la caja delimitadora o los ajustes de Nanite en lugar de los lectores que fallan.
 - **Más llamadas que hacen caer el editor:** el comando de consola `EDIT COPY` sin contexto de mundo, y abrir un editor de assets desde Python.
-- **Llamadas que necesitan un panel:** una llamada como `SelectAssets` puede agotar el tiempo cuando el panel que necesita (el Content Browser) no está abierto o no está listo. Otras herramientas culpan al ajuste 'Use Less CPU when in Background'; en nuestra prueba la llamada respondió en 1,4 s con otra aplicación encima, así que comprueba antes el panel.
+- **Llamadas que necesitan un panel:** una llamada como `SelectAssets` puede agotar el tiempo cuando el panel que necesita (el Content Browser) no está abierto o no está listo. Otras herramientas culpan al ajuste 'Use Less CPU when in Background'; en nuestra prueba la llamada respondió en 1.4 s con otra aplicación encima, así que comprueba antes el panel.
 - **Rotaciones:** pasa un rotador por nombre (roll, pitch, yaw), nunca por posición; el orden (roll, pitch, yaw) gira un actor en la dirección equivocada.
 - **UEFN 42.40 hace dos preguntas nuevas** que bloquean el editor hasta que respondes: un aviso de confianza cuando se abre un proyecto y un aviso para activar Python Editor Scripting.
 
@@ -176,7 +176,7 @@ Estas también están escritas en las skills, para que los agentes las eviten.
 El kit no solo mapea las herramientas; también las prueba. El primer mapa completo del servidor en vivo tenía **807 herramientas en 24 toolsets**, y un segundo mapa encontró después las mismas 807 herramientas, así que ese día no hubo nada que reparar.
 
 - **Batería de solo lectura.** Las 358 herramientas de solo lectura se llamaron una vez con argumentos vacíos: 69 respondieron, 253 pidieron argumentos, 10 fallaron sin una secuencia abierta ni una sesión, 20 se saltaron a propósito y 6 no estaban en la lista en vivo. La comprobación que ejecuta las 30 llamadas estándar del kit dio el mismo resultado antes y después (21 de 30 pasan).
-- **Los scripts ahorran lectura.** El mismo trabajo hecho en 5 scripts en lugar de 52 llamadas directas devolvió 9.658 caracteres en lugar de 185.086 (-94,8 %).
+- **Los scripts ahorran lectura.** El mismo trabajo hecho en 5 scripts en lugar de 52 llamadas directas devolvió 9,658 caracteres en lugar de 185,086 (-94.8 %).
 - **Las recetas se reparan solas.** Cuando una herramienta cambia un nombre de argumento, la herramienta de reparación asigna la receta antigua al nuevo nombre, pone en cola una nueva comprobación en vivo y marca como no funcionando una receta que no se puede guardar, para que nunca vuelva a enviarse. Con recetas reales esto todavía no se ha ejecutado: no medido.
 - **Aún sin probar.** Las 411 herramientas de escritura (necesitan un nivel de pruebas y assets de prueba) y las 253 herramientas que necesitan argumentos reales. Las 38 herramientas peligrosas se quedan sin tocar. La lista con el motivo de cada una está en `docs/R17-REPORT.md` y `docs/MCP-OPEN-TESTS.md`.
 

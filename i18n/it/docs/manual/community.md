@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/community.md reviewed=no srcsha=a2f11a2335e8 -->
+<!-- i18n: lang=it source=docs/manual/community.md reviewed=no srcsha=a2bb78d33ebe -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -23,7 +23,7 @@ Una lezione può essere condivisa solo se è stata appresa da una mappa **pubbli
 
 1. Nella pagina Knowledge, scheda **Community**, controlla che *Contribute to the community* sia attivo e salva il tuo nome GitHub una volta sola (finisce nel nome del file, quindi non rinomini mai nulla).
 2. Apri la scheda **To share** e premi **Contribute** accanto a una lezione o a una ricetta che è *Ready*. Vedi il JSON esatto che uscirebbe dal tuo computer, e GitHub si apre con il nome del file, il titolo e la descrizione già compilati: devi solo cliccare. Ogni elemento passa dagli stessi stati: *Collected* (in attesa, il motivo è mostrato) → *Ready* → *Shared*; **Keep private** lo toglie in qualsiasi momento prima che venga condiviso (**Make shareable** lo riporta).
-3. Premi **Open GitHub**. Si apre la pagina del nuovo file con la lezione già compilata. Rinomina il file con il tuo nome utente GitHub (per esempio `ada.json`) e premi *Propose new file*. GitHub apre una pull request dal tuo account.
+3. Premi **Open GitHub**. Si apre la pagina del nuovo file con la lezione già compilata. Su GitHub premi *Propose new file*. GitHub apre una pull request dal tuo account.
 
 > **Nota** Proponendo il file accetti che la lezione anonimizzata entri a far parte del kit sotto la licenza del repository, e che il tuo nome utente venga citato.
 

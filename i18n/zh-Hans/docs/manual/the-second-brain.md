@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/the-second-brain.md reviewed=no srcsha=c57e00169212 -->
+<!-- i18n: lang=zh-Hans source=docs/manual/the-second-brain.md reviewed=no srcsha=81dc8aa869d2 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -33,7 +33,7 @@
 1. 在任何位于你的 UEFN 项目之外的地方创建一个文件夹，例如 `C:\UEFN_Progetti\second-brain`，其中包含 `raw`、`wiki` 和 `output`。
 2. 将工具包中的 `second-brain-template/CLAUDE.md` 复制到该文件夹的根目录。在终端中检查真实文件名（`dir CLAUDE*`）：它必须完全是 `CLAUDE.md`。
 3. 将 `second-brain-template/wiki/kit/` 复制到保险库的 `wiki/` 文件夹，并创建 `wiki/index.md`，其中写有一行。
-4. 运行工具包中的 `update-my-profile.cmd`，然后将保险库的完整路径填入 `~/.claude/CLAUDE.md` 的规则 11（“第二大脑路径”）。更新还会添加规则 15，即那条简短规则，告诉每个会话如何使用它。
+4. 运行工具包中的 `update-my-profile.cmd`，然后将保险库的完整路径填入 `~/.claude/CLAUDE.md` 的规则 11（“第二大脑路径”）。规则 11 还会告诉每个会话如何使用它。
 5. 重新启动你的 Claude 会话，然后运行 `/kit-doctor`。它会说明是否找到保险库以及还缺什么（通常只有 `wiki/hot.md`，图书馆管理员在首次编译后会写入它）。
 
 > **提示** 你可以让 Cod 完成所有操作：这条中继命令“打开第二大脑”会执行五个步骤，并用真实输出证明每一步。

@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/your-team.md version=1.124.130 reviewed=no srcsha=7f2b312d6417 -->
+<!-- i18n: lang=es-419 source=docs/manual/your-team.md version=1.124.130 reviewed=no srcsha=68ea7e0f12a8 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -7,7 +7,7 @@
 
 # Tu equipo
 
-Veintidós agentes, cada uno con un trabajo concreto, para que quien escribe nunca sea quien aprueba.
+Treinta y cinco agentes, cada uno con un trabajo concreto, para que quien escribe nunca sea quien aprueba.
 
 No necesitas recordarlos a todos. En el trabajo diario hablas con Claude, y él llama al agente adecuado. También puedes pedir uno por su nombre.
 
@@ -62,7 +62,7 @@ Haiku es el modelo ligero y barato; Sonnet es el más potente. Ningún agente us
 
 ## Los cinco subagentes de MCP
 
-Cinco de los treinta y dos son subagentes que hacen el trabajo práctico a través del MCP de UEFN. No los llamas tú: el `coder` los llama, con una tarea concreta cada uno (unas 15 llamadas MCP, una respuesta de 10 líneas como máximo), y ensambla el resultado. Solo uno escribe a la vez, porque el editor es una única instancia compartida.
+Cinco de los treinta y cinco son subagentes (los tres marcados como "Laboratorio de exploración" no se instalan en tu perfil) que hacen el trabajo práctico a través del MCP de UEFN. No los llamas tú: el `coder` los llama, con una tarea concreta cada uno (unas 15 llamadas MCP, una respuesta de 10 líneas como máximo), y ensambla el resultado. Solo uno escribe a la vez, porque el editor es una única instancia compartida.
 
 | Subagente | Modelo | Trabajo |
 |---|---|---|

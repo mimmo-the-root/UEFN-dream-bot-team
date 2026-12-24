@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/community.md reviewed=no srcsha=a2f11a2335e8 -->
+<!-- i18n: lang=zh-Hans source=docs/manual/community.md reviewed=no srcsha=a2bb78d33ebe -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -23,7 +23,7 @@
 
 1. 在“知识”页面的 **Community** 标签中，确认 *Contribute to the community* 已开启，并保存一次您的 GitHub 名称（它会进入文件名，因此您无需重命名任何内容）。
 2. 打开 **To share** 标签，在状态为 *Ready* 的经验或配方旁边按下 **贡献**。您会看到将要离开您电脑的确切 JSON，GitHub 会打开，文件名、标题和描述已经填好：您只需点击。每个条目都经历同样的状态：*Collected*（等待中，会显示原因）→ *Ready* → *Shared*；在分享之前，随时可以使用 **Keep private** 将其移出（**Make shareable** 可以将其恢复）。
-3. 按下 **Open GitHub**。新文件页面会打开，经验内容已填好。将文件重命名为您的 GitHub 账号名（例如 `ada.json`），然后按下 *Propose new file*。GitHub 会以您自己的账号打开一个拉取请求。
+3. 按下 **Open GitHub**。新文件页面会打开，经验内容已填好。在 GitHub 上按下 *Propose new file*。GitHub 会以您自己的账号打开一个拉取请求。
 
 > **注意** 提交该文件即表示您同意，匿名化后的经验将根据仓库许可证成为套件的一部分，并且会标注您的账号。
 

@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/the-console.md reviewed=no srcsha=19466a6231bd -->
+<!-- i18n: lang=it source=docs/manual/the-console.md reviewed=no srcsha=24c4365efb60 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -199,6 +199,8 @@ Un interruttore accende e spegne la pipeline automatica. La sua posizione mostra
 L'interruttore **Lock** accanto ad esso mantiene il blocco della pipeline di proposito, in modo che non ne inizi una nuova (quella in esecuzione continua a girare). Spegnerlo rimuove un blocco impostato manualmente o lasciato da un processo che non c'è più. Per un processo che non completa un ciclo da oltre 30 minuti, chiede prima conferma e non termina mai il processo. La riga sottostante mostra chi detiene il blocco, la sua età e la cartella del progetto che la console sta leggendo.
 
 Accenderlo costruisce il comando di protezione stesso (`python tools/pipeline_guardian.py supervise --lab <lab>`) partendo dal Python in uso e dalla cartella reale del lab. Un file `plan/START-KIT-GUARDIAN-LOOP.cmd` scritto a mano viene ignorato. Se nessun guardiano appare entro 8 secondi, il pulsante mostra il motivo (l'ultima riga del log del guardiano) invece di rimanere rosso. `/kit-doctor` elenca un vecchio file di avvio che punta a una cartella mancante.
+
+Per eseguire la pipeline senza aprire la console, fai doppio clic su `Claude/start-pipeline.cmd` (Windows). Avvia in background la pipeline e il router dei modelli gratuiti: nessuna pagina della console, nessun browser, nessun UEFN. Se lo avvii due volte resta una sola pipeline per progetto. Con l'interruttore **Lock** acceso non avvia nessuna pipeline e dice come sbloccarla.
 
 ## Il kit si pulisce da solo
 

@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/the-console.md version=1.124.130 reviewed=no srcsha=19466a6231bd -->
+<!-- i18n: lang=es-419 source=docs/manual/the-console.md version=1.124.130 reviewed=no srcsha=24c4365efb60 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -191,11 +191,15 @@ El texto de página marcado para traducción sigue el idioma de la consola de la
 
 ## El interruptor de encendido/apagado del proceso automático
 
+Los interruptores están en la página Roadmap, junto a las flechas del flujo de trabajo.
+
 Un interruptor enciende y apaga el proceso automático. Su posición muestra lo que se ejecuta de verdad: **encendido**, **apagado**, o **parando** mientras el ciclo actual termina (haz clic otra vez para cancelar la parada). Apagarlo te pide confirmación.
 
 El interruptor **Bloqueo** junto a él mantiene el bloqueo del proceso a propósito, para que no empiece uno nuevo (uno en marcha sigue funcionando). Apagarlo quita un bloqueo puesto a mano o dejado por un proceso que ya no existe. Para un proceso que no ha terminado un ciclo en más de 30 minutos, pregunta primero, y nunca mata el proceso. La línea de abajo muestra quién tiene el bloqueo, su antigüedad y la carpeta del proyecto que lee la consola.
 
 Encenderlo construye el comando del guardián (`python tools/pipeline_guardian.py supervise --lab <lab>`) desde el Python en uso y la carpeta real del laboratorio. Un `plan/START-KIT-GUARDIAN-LOOP.cmd` escrito a mano se ignora. Si ningún guardián aparece en 8 segundos, el botón muestra el motivo (la última línea del registro del guardián) en lugar de quedarse en rojo. `/kit-doctor` lista un archivo de lanzamiento antiguo que apunta a una carpeta que ya no existe.
+
+Para ejecutar el proceso automático sin abrir la consola, haz doble clic en `Claude/start-pipeline.cmd` (Windows). Inicia en segundo plano el proceso automático y el router de modelos gratuitos: sin página de consola, sin navegador, sin UEFN. Iniciarlo dos veces mantiene un solo proceso por proyecto. Con el interruptor **Bloqueo** activado no inicia ningún proceso y dice cómo desbloquearlo.
 
 ## El kit se limpia solo
 
@@ -219,7 +223,7 @@ El proceso tampoco termina ya por sí solo: un error en un ciclo se informa y el
 
 Settings, el último del menú, abre los ajustes del kit por tema, con un cuadro de búsqueda, **reset** y **undo** para los cambios y **Export debug bundle**. Un ajuste riesgoso pide confirmación.
 
-![Settings](images/shot-settings.png)
+![La página Ajustes](images/shot-settings.png)
 
 ## La página Problemas
 

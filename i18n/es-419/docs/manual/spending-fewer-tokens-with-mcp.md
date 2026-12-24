@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/spending-fewer-tokens-with-mcp.md version=1.124.130 reviewed=no srcsha=d099717e9036 -->
+<!-- i18n: lang=es-419 source=docs/manual/spending-fewer-tokens-with-mcp.md version=1.124.130 reviewed=no srcsha=ae4d4c98d2bc -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -15,7 +15,7 @@ Las respuestas de MCP de UEFN pueden ser enormes. Una lista de tags sin filtrar 
 |---|---|
 | **Conjunto seguro** | 30 llamadas de solo lectura probadas en vivo en UEFN 43.00 están congeladas en `data/mcp-golden.json`; `tools/mcp_golden.py` las repite, así que un cambio siempre se puede comparar con la misma vara de medir. |
 | **Búsqueda de recetas** | `tools/mcp_recipe.py find`, `show` y `schema` dan primero los nombres (10 líneas como máximo), así que un agente nunca carga el archivo de recetas completo. |
-| **Biblioteca de scripts** | `Claude/mcp-scripts/` contiene 5 scripts (resumen de actores, lista de archivos Verse, inventario de dispositivos, información de clases de widgets, existencia de assets). Una llamada sustituye a muchas y devuelve JSON compacto. `tools/mcp_script.py NAME --arg ...` imprime uno listo para `execute_tool_script`. |
+| **Biblioteca de scripts** | `Claude/mcp-scripts/` contiene 5 scripts (resumen de actores, lista de archivos Verse, inventario de dispositivos, información de clases de widgets, existencia de assets). Una llamada sustituye a muchas y devuelve JSON compacto. `tools/mcp_script.py NAME --arg ...` imprime uno listo para `execute_tool_script`. Estos archivos están en el repositorio del kit. |
 | **Regla de filtro** | Los agentes nunca imprimen una lista de más de 20 filas: filtran en el script, o preguntan con un filtro como una etiqueta padre, y devuelven recuentos. Tres o más llamadas idénticas seguidas se convierten en un script. |
 | **Comprobación previa y freno de reintentos** | Antes de una llamada MCP, el hook comprueba los argumentos obligatorios y la rechaza en local con una línea corta de corrección, y bloquea la misma llamada tras un rechazo. |
 

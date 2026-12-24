@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/install.md reviewed=no srcsha=24467c8b2b86 -->
+<!-- i18n: lang=it source=docs/manual/install.md reviewed=no srcsha=4990c5d70826 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -29,7 +29,7 @@ La porta predefinita è 8000. Su Windows esegui `netstat -ano | findstr :8000`; 
 
 ### Aggiornare da un kit vecchio: elimina gli agenti ritirati
 
-Copiare `user-level-agents/` dentro `~/.claude/agents/` aggiunge o sostituisce soltanto i file. Un agente che il kit nel frattempo ha rinominato o ritirato resta sul disco e può ancora essere chiamato per abitudine. Nella console compare come un agente che non è nell'elenco. Prima di copiare una nuova versione, confronta l'elenco dei file con ciò che c'è in `~/.claude/agents/` ed elimina tutto ciò che non è uno dei 17 agenti elencati in [Il tuo team](ch:your-team).
+Copiare `user-level-agents/` dentro `~/.claude/agents/` aggiunge o sostituisce soltanto i file. Lascia fuori `mcp-build.md`, `mcp-level.md` e `mcp-material-vfx.md`: servono solo per il laboratorio di esplorazione. Un agente che il kit nel frattempo ha rinominato o ritirato resta sul disco e può ancora essere chiamato per abitudine. Nella console compare come un agente che non è nell'elenco. Prima di copiare una nuova versione, confronta l'elenco dei file con ciò che c'è in `~/.claude/agents/` ed elimina tutto ciò che non è uno dei 35 agenti elencati in [Il tuo team](ch:your-team).
 
 ### Installare il plugin di skill Unreal Engine di Anthropic
 

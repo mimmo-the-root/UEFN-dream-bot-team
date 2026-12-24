@@ -36,8 +36,8 @@ Frases sobre claves de API, privacidad, borrado y pagos, en estos archivos:
 
 ## Puntos a decidir
 
-1. **Formato de números.** La traducción usa coma decimal (`0,30`) y coma de miles (`1,000`). En es-419 se usa mucho el punto decimal (`0.30`, `1,000`, como en México). Decisión sugerida: punto decimal en todo es-419. Esto está pendiente en los textos de free-models.md; no se cambió en esta pasada.
-2. **Cifra de Cohere** (`free-models.md`): comprobar contra la página del proveedor antes de publicar.
+1. **Formato de números.** Resuelto: punto decimal (`0.30`) y coma de miles (`1,000`) en free-models.md y mcp-engine.md.
+2. **Cifra de Cohere** (`free-models.md`): coincide con el original en inglés (20 por minuto, 1,000 al mes). Falta comprobarla contra la página del proveedor antes de publicar.
 3. **Cabecera del README**: la frase "no se borra nada a tus espaldas" es la misma idea del original; la revisión de esa frase queda para una persona.
 4. **Términos de interfaz en inglés** (Copy text, Put in pipeline, Play and confirm, Your turn): se mantienen en inglés y en negrita, igual que en el piloto italiano. El glosario `i18n/glossary.json` no tiene términos oficiales para es-419.
 5. **Páginas largas** (`the-console.md`, `mcp-tool-reference.md`): la retrotraducción de `the-console.md` se hizo solo en las frases de borrado y limpieza. `mcp-tool-reference.md` es una tabla de nombres de herramientas generada; los nombres se dejaron tal cual y solo se tradujeron el texto y las cabeceras de columna.

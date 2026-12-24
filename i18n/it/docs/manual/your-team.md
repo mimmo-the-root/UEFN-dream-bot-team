@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/your-team.md reviewed=no srcsha=7f2b312d6417 -->
+<!-- i18n: lang=it source=docs/manual/your-team.md reviewed=no srcsha=68ea7e0f12a8 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -7,7 +7,7 @@
 
 # Il tuo team
 
-Ventidue agenti, ciascuno con un compito preciso, così che chi scrive non sia mai anche chi approva.
+Trentacinque agenti, ciascuno con un compito preciso, così che chi scrive non sia mai anche chi approva.
 
 Non serve ricordarli tutti. Nel lavoro di tutti i giorni parli con Claude, che chiama l'agente giusto. Puoi anche chiederne uno per nome.
 
@@ -62,7 +62,7 @@ Haiku è il model più leggero ed economico; Sonnet è quello più forte. Nessun
 
 ## I cinque sotto-agenti MCP
 
-Cinque dei trentadue sono sotto-agenti che fanno il lavoro pratico tramite l'MCP di UEFN. Non li chiami tu: li chiama il `coder`, con un compito preciso ciascuno (circa 15 chiamate MCP, una risposta di 10 righe al massimo), e ne assembla il risultato. Ne scrive uno solo alla volta, perché l'editor è un'unica istanza condivisa.
+Cinque dei trentacinque sono sotto-agenti (i tre segnati "Exploration lab" non vengono installati nel tuo profilo) che fanno il lavoro pratico tramite l'MCP di UEFN. Non li chiami tu: li chiama il `coder`, con un compito preciso ciascuno (circa 15 chiamate MCP, una risposta di 10 righe al massimo), e ne assembla il risultato. Ne scrive uno solo alla volta, perché l'editor è un'unica istanza condivisa.
 
 | Sotto-agente | Modello | Compito |
 |---|---|---|

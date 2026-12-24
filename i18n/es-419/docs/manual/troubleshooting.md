@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/troubleshooting.md version=1.124.130 reviewed=no srcsha=dc07fe256fc5 -->
+<!-- i18n: lang=es-419 source=docs/manual/troubleshooting.md version=1.124.130 reviewed=no srcsha=f2946edc0e91 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -28,7 +28,7 @@ La copia en `~/.claude/` también se actualiza sola: como máximo una vez cada 6
 
 ## Comprobar el propio kit
 
-La comprobación oficial es `python tests/run_all.py`, ejecutada desde la raíz del repositorio del kit. Ejecuta cada archivo de prueba en su propio proceso, después las comprobaciones de privacidad, de skills y de tokens, y termina con una línea como `247/247 steps passed`. Usa ese número para decir si un cambio es seguro.
+La comprobación oficial es `python tests/run_all.py`, ejecutada desde la raíz del repositorio del kit. Ejecuta cada archivo de prueba en su propio proceso, después las comprobaciones de privacidad, de skills y de tokens, y termina con una línea como `247/247 steps passed`. Usa ese número para decir si un cambio es seguro. Un paso que se supera no deja archivos temporales y una ejecución en verde conserva solo su resumen; después de un fallo, el registro en `_private/test-runs/` dice qué carpeta temporal se conservó.
 
 No uses `pytest tests` a secas como comprobación de todo el kit. Varios archivos de prueba antiguos llaman a `sys.exit()` mientras se importan, así que pytest se detiene durante la recolección con `INTERNALERROR`. Ejecutar un único archivo de prueba con pytest sigue siendo válido mientras trabajas en ese archivo; la comprobación de release es siempre `python tests/run_all.py`.
 
@@ -89,7 +89,7 @@ No aparece nada hasta que un agente se ejecuta de verdad. Si los agentes se ejec
 
 ## La ronda empieza con 0 participantes después de cambiar referencias
 
-Una referencia (de dispositivo a dispositivo, de widget, de asset) o una lista de referencias se asignó mediante MCP y el gestor de juego perdió el enlace: sus ajustes parecen bien, pero nadie participa. El editor no informa de ningún error. Abre el dispositivo y mira los campos de referencia; restáuralos a mano o desde un punto de restauración (`/restore`). A partir de ahora los agentes leen una referencia antes y después de cambiarla, y se detienen si difiere (skill `mcp-tool-contracts`). Si no pediste el cambio, pide al agente que liste cada referencia que escribió (`/editor-changes`).
+Una referencia (de dispositivo a dispositivo, de widget, de asset) o una lista de referencias se asignó mediante MCP y el gestor de juego perdió el enlace: sus ajustes parecen bien, pero nadie participa. El editor no informa de ningún error. Abre el dispositivo y mira los campos de referencia; restáuralos a mano o desde un punto de restauración (`/restore-point`). A partir de ahora los agentes leen una referencia antes y después de cambiarla, y se detienen si difiere (skill `mcp-tool-contracts`). Si no pediste el cambio, pide al agente que liste cada referencia que escribió (`/editor-changes`).
 
 ## Claude pierde UEFN
 
@@ -118,7 +118,7 @@ La consola que ves se inició antes de la última actualización. Ejecuta `updat
 
 ## La consola se detiene sola
 
-El hook SessionEnd (`Claude/hooks/agent-console-shutdown.ps1`) detiene el servidor de la consola y el guardián de la pipeline solo cuando la sesión que termina es la última interactiva. Un worker sin interfaz (`claude -p`, o una sesión iniciada por un paquete) no detiene nada, y tampoco una sesión interactiva mientras otra sigue abierta. Para ver lo que decidió, crea un archivo vacío `Claude/logs/shutdown-debug.on`, cierra una sesión y luego lee `Claude/logs/shutdown.log`: las líneas dicen `worker session: nothing stopped`, `left running: N other sessions` o qué proceso se detuvo. Si la pipeline está apagada tras un reinicio, `Claude/plan/NIGHT-LOG-<date>.md` tiene una línea que dice que no había ningún guardián activo y que se escribió `Claude/STOP`: pulsa Start en la consola.
+El hook SessionEnd (`Claude/hooks/agent-console-shutdown.ps1`) detiene el servidor de la consola y el guardián de la pipeline solo cuando la sesión que termina es la última interactiva. Un worker sin interfaz (`claude -p`, o una sesión iniciada por un paquete) no detiene nada, y tampoco una sesión interactiva mientras otra sigue abierta. Para ver lo que decidió, crea un archivo vacío `Claude/logs/shutdown-debug.on`, cierra una sesión y luego lee `Claude/logs/shutdown.log`: las líneas dicen `worker session: nothing stopped`, `left running: N other sessions` o qué proceso se detuvo. Si la pipeline está apagada tras un reinicio, `Claude/plan/NIGHT-LOG-<date>.md` tiene una línea que dice que no había ningún guardián activo y que se escribió `Claude/STOP`: activa el interruptor de la pipeline en la página Roadmap.
 
 ## Una página de la consola no carga, o termina en una página de error
 

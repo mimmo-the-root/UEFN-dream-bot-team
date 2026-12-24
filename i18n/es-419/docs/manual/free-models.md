@@ -37,7 +37,7 @@ Plan, then free (PAID) envía el inicio de sesión de tu plan a través de un pr
 | OpenRouter | https://openrouter.ai/keys | modelos `:free`, 50 peticiones al día |
 | Kilo Gateway | no hace falta clave | modelos gratuitos; los prompts pueden registrarse |
 | LLM7.io | https://dash.llm7.io (token gratuito, necesario desde 2026) | |
-| DeepSeek (de pago, barato) | https://platform.deepseek.com/api_keys | no es gratuito: unos 0,30 USD por millón de tokens de entrada; el último en el orden, solo se usa cuando fallan todos los proveedores gratuitos |
+| DeepSeek (de pago, barato) | https://platform.deepseek.com/api_keys | no es gratuito: unos 0.30 USD por millón de tokens de entrada; el último en el orden, solo se usa cuando fallan todos los proveedores gratuitos |
 | Groq | https://console.groq.com/keys | solo las peticiones pequeñas caben en su límite gratuito |
 | Ollama Cloud | https://ollama.com/settings/keys | el último en el orden: su plan gratuito respondió "add credits" para cada modelo en nuestra prueba |
 | Cohere | https://dashboard.cohere.com/api-keys | clave de prueba: unas 20 peticiones por minuto y 1,000 al mes; solo modelos Command |

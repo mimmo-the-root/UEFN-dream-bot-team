@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/fab-product-project.md version=1.124.130 reviewed=no srcsha=cd85ee7398cc -->
+<!-- i18n: lang=es-419 source=docs/manual/fab-product-project.md version=1.124.130 reviewed=no srcsha=a26631848833 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -53,7 +53,7 @@ CurrencySystem/
 | | Proyecto de mapa | Producto Fab |
 |---|---|---|
 | Kit instalado en el proyecto | Sí | **No, nunca** |
-| Documentos del proyecto | `Claude/docs/` (especificación, estado, hoja de ruta, errores, mapa, traspaso, diario de desarrollo) | Ninguno hoy |
+| Documentos del proyecto | `Claude/docs/` (especificación, estado, hoja de ruta, errores, mapa, traspaso, diario de desarrollo) | `Documentation/` y `FabListing/` (creados por `fab_pack.py docs`) |
 | Para quién son los documentos | Para ti y los agentes | Para el cliente y la ficha de Fab |
 | Cabeceras de Verse | Resumen, fecha, versión; los cambios en el registro | La misma regla para el código que escribes |
 | Python y archivos del kit en el paquete | Inofensivos | **Prohibidos** |
@@ -68,7 +68,7 @@ En la consola de un producto Fab aparece una pestaña **Checklist** (los demás 
 
 Las líneas que solo tú puedes juzgar tienen una casilla: márcala cuando hayas hecho la comprobación. Para la validación de UEFN, ejecútala en UEFN con **Skip Fix-up**, copia la salida y pégala en la casilla de la estación 3; el kit cuenta errores y avisos y guarda el registro. Inicia la página con `fab_lab.py console <project>`, igual que para las lecciones. No se escribe nada en el proyecto.
 
-![Checklist](images/shot-fab.png)
+![La página Checklist de un producto Fab (datos de demostración)](images/shot-fab.png)
 
 ## El asistente de Fab (versión 1.109)
 

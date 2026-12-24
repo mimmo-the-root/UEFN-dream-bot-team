@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/welcome.md version=1.124.130 reviewed=no srcsha=1dab45037533 -->
+<!-- i18n: lang=es-419 source=docs/manual/welcome.md version=1.124.130 reviewed=no srcsha=ef272dc5da78 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -23,7 +23,7 @@ Dream Bot Team es una configuración para [Claude Code](https://claude.com/claud
 ## Lo que no hace
 
 - No sustituye a UEFN ni a Claude Code. Funciona dentro de Claude Code, en una terminal abierta en la carpeta `Content/` de tu proyecto.
-- No envía nada a nadie por sí solo. Compartir lecciones con la comunidad está activado por defecto, pero no sale nada hasta que pulsas un botón: solo lecciones, y solo después de pulsar ese botón. Consulta [Comunidad](ch:community).
+- No envía nada a nadie por sí solo. Compartir lecciones con la comunidad está activado por defecto, pero no sale nada hasta que pulsas un botón, y solo lecciones. Consulta [Comunidad](ch:community).
 - Cada cambio real pasa igualmente por ti. La consola lo dice claramente: *cada cambio real sigue esperando a ti*.
 
 > **Nota** El kit es gratuito y de código abierto bajo la licencia MIT. No está afiliado a Epic Games.

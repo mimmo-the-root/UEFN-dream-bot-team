@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/community.md version=1.124.130 reviewed=no srcsha=a2f11a2335e8 -->
+<!-- i18n: lang=es-419 source=docs/manual/community.md version=1.124.130 reviewed=no srcsha=a2bb78d33ebe -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -23,7 +23,7 @@ Una lección solo se puede compartir si se aprendió en un mapa **publicado**. E
 
 1. En la página Knowledge, pestaña **Community**, comprueba que *Contribute to the community* esté activado y guarda tu nombre de GitHub una vez (va en el nombre del archivo, así que nunca tienes que renombrar nada).
 2. Abre la pestaña **To share** y pulsa **Contribute** junto a una lección o una receta que esté *Ready*. Ves el JSON exacto que saldría de tu ordenador, y GitHub se abre con el nombre del archivo, el título y la descripción ya rellenados: tú solo haces clic. Cada elemento pasa por los mismos estados: *Collected* (en espera, se muestra el motivo) → *Ready* → *Shared*. **Keep private** lo saca en cualquier momento antes de compartirlo (**Make shareable** lo devuelve).
-3. Pulsa **Open GitHub**. Se abre la página de nuevo archivo con la lección ya rellenada. Renombra el archivo con tu usuario de GitHub (por ejemplo `ada.json`) y pulsa *Propose new file*. GitHub abre un pull request desde tu propia cuenta.
+3. Pulsa **Open GitHub**. Se abre la página de nuevo archivo con la lección ya rellenada. En GitHub, pulsa *Propose new file*. GitHub abre un pull request desde tu propia cuenta.
 
 > **Nota** Al proponer el archivo aceptas que la lección anonimizada pase a formar parte del kit bajo la licencia del repositorio, y que tu usuario quede acreditado.
 

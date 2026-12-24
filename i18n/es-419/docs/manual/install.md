@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/install.md version=1.124.130 reviewed=no srcsha=24467c8b2b86 -->
+<!-- i18n: lang=es-419 source=docs/manual/install.md version=1.124.130 reviewed=no srcsha=4990c5d70826 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -29,7 +29,7 @@ El puerto por defecto es el 8000. En Windows ejecuta `netstat -ano | findstr :80
 
 ### Actualizar desde un kit antiguo: borra los agentes retirados
 
-Copiar `user-level-agents/` en `~/.claude/agents/` solo añade o reemplaza archivos. Un agente que el kit ha renombrado o retirado sigue en el disco y puede seguir llamándose por costumbre. En la consola aparece como un agente que no está en la plantilla. Antes de copiar una versión nueva, compara la lista de archivos con lo que hay en `~/.claude/agents/` y borra todo lo que no sea uno de los 17 agentes listados en [Tu equipo](ch:your-team).
+Copiar `user-level-agents/` en `~/.claude/agents/` solo añade o reemplaza archivos. Deja fuera `mcp-build.md`, `mcp-level.md` y `mcp-material-vfx.md`: son solo para el laboratorio de exploración. Un agente que el kit ha renombrado o retirado sigue en el disco y puede seguir llamándose por costumbre. En la consola aparece como un agente que no está en la plantilla. Antes de copiar una versión nueva, compara la lista de archivos con lo que hay en `~/.claude/agents/` y borra todo lo que no sea uno de los 35 agentes listados en [Tu equipo](ch:your-team).
 
 ### Instala el plugin de skills de Unreal Engine de Anthropic
 

@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/the-second-brain.md version=1.124.130 reviewed=no srcsha=c57e00169212 -->
+<!-- i18n: lang=es-419 source=docs/manual/the-second-brain.md version=1.124.130 reviewed=no srcsha=81dc8aa869d2 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -33,7 +33,7 @@ Cinco pasos, una vez. También están en [Instalar](ch:install).
 1. Crea una carpeta en cualquier lugar fuera de tus proyectos de UEFN, por ejemplo `C:\MiCarpeta\second-brain`, con `raw`, `wiki` y `output` dentro.
 2. Copia `second-brain-template/CLAUDE.md` del kit en la raíz de esa carpeta. Comprueba el nombre real del archivo en una terminal (`dir CLAUDE*`): debe ser exactamente `CLAUDE.md`.
 3. Copia `second-brain-template/wiki/kit/` en la carpeta `wiki/` de la bóveda, y crea `wiki/index.md` con una línea para ella.
-4. Ejecuta `update-my-profile.cmd` del kit y luego pon la ruta completa de la bóveda en la regla 11 ("Second brain path") de `~/.claude/CLAUDE.md`. La actualización también añade la regla 15, la regla corta que indica a cada sesión cómo usarlo.
+4. Ejecuta `update-my-profile.cmd` del kit y luego pon la ruta completa de la bóveda en la regla 11 ("Second brain path") de `~/.claude/CLAUDE.md`. La regla 11 también indica a cada sesión cómo usarlo.
 5. Reinicia tu sesión de Claude y después ejecuta `/kit-doctor`. Te dice si la bóveda se encuentra y qué falta (normalmente solo `wiki/hot.md`, que el bibliotecario escribe tras su primera compilación).
 
 > **Consejo** Puedes pedirle a Cod que haga todo esto: el comando de relay "activa el segundo cerebro" realiza los cinco pasos y demuestra cada uno con salida real.

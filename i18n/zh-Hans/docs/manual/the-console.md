@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/the-console.md reviewed=no srcsha=19466a6231bd -->
+<!-- i18n: lang=zh-Hans source=docs/manual/the-console.md reviewed=no srcsha=24c4365efb60 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -199,6 +199,8 @@ Logo、标题和版本、菜单，然后是标题下的一行：**Aura**（六�
 它旁边的 **Lock** 开关有意保留管道的锁，因此不会开始新的锁（正在运行的锁会继续运行）。关闭它会移除手动设置或已消失的进程留下的锁。对于超过 30 分钟仍未完成一个周期的进程，它会先询问，并且不会杀死该进程。下方的行显示谁持有锁、锁的年龄以及控制台正在读取的项目文件夹。
 
 打开它时，会根据所用的 Python 和真实的实验室文件夹本身构建守护程序命令（`python tools/pipeline_guardian.py supervise --lab <lab>`）。手写的 `plan/START-KIT-GUARDIAN-LOOP.cmd` 会被忽略。如果 8 秒内没有出现守护程序，按钮会显示原因（最后一条守护程序日志行）而不是保持红色。`/kit-doctor` 会列出指向缺失文件夹的旧启动文件。
+
+如果想在不打开控制台的情况下运行流水线，请双击 `Claude/start-pipeline.cmd`（Windows）。它会在后台启动流水线和免费模型路由器：没有控制台页面，没有浏览器，也不启动 UEFN。启动两次时，每个项目仍只保留一条流水线。如果 **Lock** 开关处于开启状态，它不会启动流水线，并会说明如何解锁。
 
 ## 工具包会自我清理
 

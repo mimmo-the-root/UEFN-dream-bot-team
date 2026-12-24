@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/your-team.md reviewed=no srcsha=7b5423f43e47 -->
+<!-- i18n: lang=zh-Hans source=docs/manual/your-team.md reviewed=no srcsha=68ea7e0f12a8 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -62,7 +62,7 @@ Haiku 更轻、更便宜；Sonnet 更强。没有 agent 使用 Opus。
 
 ## 五个 MCP 子 agent
 
-三十五个中的五个是通过 UEFN 的 MCP 动手做工作的子 agent。你不会自己调用它们：`coder` 会调用它们，每个只做一项狭窄的任务（大约 15 次 MCP 调用，回复最多 10 行），然后组装结果。一次只有其中一个写入，因为编辑器是单个共享实例。
+三十五个中的五个是通过 UEFN 的 MCP 动手做工作的子 agent（标记为 “Exploration lab” 的三个不会安装到您的用户配置中）。你不会自己调用它们：`coder` 会调用它们，每个只做一项狭窄的任务（大约 15 次 MCP 调用，回复最多 10 行），然后组装结果。一次只有其中一个写入，因为编辑器是单个共享实例。
 
 | Sub-agent | Model | Job |
 |---|---|---|

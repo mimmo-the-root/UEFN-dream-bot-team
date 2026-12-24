@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/spending-fewer-tokens-with-mcp.md reviewed=no srcsha=d099717e9036 -->
+<!-- i18n: lang=zh-Hans source=docs/manual/spending-fewer-tokens-with-mcp.md reviewed=no srcsha=ae4d4c98d2bc -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -15,7 +15,7 @@ UEFN 的 MCP 回答可能非常庞大。一个未过滤的标签列表，在单�
 |---|---|
 | **安全集** | 在 UEFN 43.00 上实时验证过的 30 个只读调用被冻结在 `data/mcp-golden.json` 中；`tools/mcp_golden.py` 会重放它们，因此任何更改都可以用同一把尺子进行比较。 |
 | **配方搜索** | `tools/mcp_recipe.py find`、`show` 和 `schema` 先给出名称（最多 10 行），因此代理从不会加载整个配方文件。 |
-| **脚本库** | `Claude/mcp-scripts/` 保存 5 个脚本（Actor 摘要、Verse 文件列表、设备清单、控件类信息、资产是否存在）。一次调用即可替代多次调用，并返回紧凑的 JSON。`tools/mcp_script.py NAME --arg ...` 会打印一个可供 `execute_tool_script` 使用的脚本。 |
+| **脚本库** | `Claude/mcp-scripts/` 保存 5 个脚本（Actor 摘要、Verse 文件列表、设备清单、控件类信息、资产是否存在）。一次调用即可替代多次调用，并返回紧凑的 JSON。`tools/mcp_script.py NAME --arg ...` 会打印一个可供 `execute_tool_script` 使用的脚本。这些文件位于套件的仓库中。 |
 | **过滤规则** | 代理从不打印超过 20 行的列表：它们在脚本中过滤，或使用诸如父标签之类的过滤器提问，并返回计数。连续三次或以上相同的调用会合并为一个脚本。 |
 | **预检与重试制动** | 在调用 MCP 之前，钩子会检查必需参数，并以一行简短的更正说明在本地拒绝调用；在一次拒绝之后，它还会阻止相同的调用。 |
 

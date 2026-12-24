@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/install.md reviewed=no srcsha=1729cfbc38cd -->
+<!-- i18n: lang=zh-Hans source=docs/manual/install.md reviewed=no srcsha=4990c5d70826 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -29,7 +29,7 @@
 
 ### 从旧套件升级：删除已退役的代理
 
-将 `user-level-agents/` 复制到 `~/.claude/agents/` 只会添加或替换文件。套件已重命名或退役的代理仍会留在磁盘上，并可能因习惯被调用。控制台中它会显示为不在名册中的代理。在复制新版本之前，将文件列表与 `~/.claude/agents/` 中的内容进行比较，删除所有不在 [Your team](ch:your-team) 中列出的 35 个代理之一的文件。
+将 `user-level-agents/` 复制到 `~/.claude/agents/` 只会添加或替换文件。请不要复制 `mcp-build.md`、`mcp-level.md` 和 `mcp-material-vfx.md`：它们仅用于探索实验室。套件已重命名或退役的代理仍会留在磁盘上，并可能因习惯被调用。控制台中它会显示为不在名册中的代理。在复制新版本之前，将文件列表与 `~/.claude/agents/` 中的内容进行比较，删除所有不在 [Your team](ch:your-team) 中列出的 35 个代理之一的文件。
 
 ### 安装 Anthropic 的 Unreal Engine 技能插件
 

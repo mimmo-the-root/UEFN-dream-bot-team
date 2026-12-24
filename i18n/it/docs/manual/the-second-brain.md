@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/the-second-brain.md reviewed=no srcsha=c57e00169212 -->
+<!-- i18n: lang=it source=docs/manual/the-second-brain.md reviewed=no srcsha=81dc8aa869d2 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -33,7 +33,7 @@ Cinque passaggi, una volta sola. Sono anche in [Installazione](ch:install).
 1. Crea una cartella in un punto qualsiasi fuori dai tuoi progetti UEFN, per esempio `C:\UEFN_Progetti\second-brain`, con dentro `raw`, `wiki` e `output`.
 2. Copia `second-brain-template/CLAUDE.md` del kit nella radice di quella cartella. Controlla il nome reale del file da un terminale (`dir CLAUDE*`): deve essere esattamente `CLAUDE.md`.
 3. Copia `second-brain-template/wiki/kit/` nella cartella `wiki/` del vault, e crea `wiki/index.md` con una riga per essa.
-4. Esegui `update-my-profile.cmd` del kit, poi metti il percorso completo del vault nella regola 11 ("Second brain path") di `~/.claude/CLAUDE.md`. L'aggiornamento aggiunge anche la regola 15, la regola breve che dice a ogni sessione come usarlo.
+4. Esegui `update-my-profile.cmd` del kit, poi metti il percorso completo del vault nella regola 11 ("Second brain path") di `~/.claude/CLAUDE.md`. La regola 11 dice anche a ogni sessione come usarlo.
 5. Riavvia la sessione di Claude, poi esegui `/kit-doctor`. Dice se il vault viene trovato e che cosa manca ancora (di solito solo `wiki/hot.md`, che il bibliotecario scrive dopo la prima compilazione).
 
 > **Suggerimento** Puoi chiedere a Cod di fare tutto: il comando relay "turn the second brain on" esegue i cinque passaggi e dimostra ciascuno con un output reale.
