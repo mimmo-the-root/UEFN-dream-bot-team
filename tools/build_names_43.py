@@ -7,6 +7,9 @@ Old key "editor_toolset.toolsets.scene.SceneTools/get_current_level" -> new key 
 Match = same tool name without case or underscores; when several new tools share it, the one whose toolset equals a part of the old toolset wins (most specific part first).
 Tools with no match are listed under "gone" (renamed or removed): a person or the map must look at them. Nothing here touches the editor."""
 import collections, json, os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOOKS = os.path.join(HERE, "..", "project-template", "Claude", "hooks")
@@ -47,7 +50,7 @@ def main():
     known = json.load(open(os.path.join(HOOKS, "mcp-known-tools.json"), encoding="utf-8"))["tools"]
     res = build(known, new)
     json.dump(res, open(os.path.join(HOOKS, "mcp-names-43.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False, sort_keys=True)
-    print("translated %d of %d, ambiguous %d, gone %d" % (res["count"], len(known), len(res["ambiguous"]), len(res["gone"])))
+    print(_msg("build_names_43.translated_of_ambiguous_gone") % (res["count"], len(known), len(res["ambiguous"]), len(res["gone"])))
     return 0
 
 

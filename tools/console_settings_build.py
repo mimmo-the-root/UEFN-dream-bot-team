@@ -13,6 +13,9 @@ import json
 import os
 import re
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 HOOKS = os.path.join(ROOT, "project-template", "Claude", "hooks")
@@ -70,7 +73,7 @@ def main(argv):
                 with open(p, "w", encoding="utf-8", newline="") as fh:
                     fh.write(new)
             print(("differs: " if check else "written: ") + os.path.basename(p))
-    print("console_settings_build: %s" % ("%d page(s) differ" % bad if check and bad else "ok"))
+    print(_msg("console_settings_build.console_settings_build") % ("%d page(s) differ" % bad if check and bad else "ok"))
     return 1 if (check and bad) else 0
 
 

@@ -12,6 +12,9 @@ Without a tag the first 220 characters decide: words like fixed, works again, no
   python tools/build_whats_new.py --check    exits 1 when the file is out of date (the test uses this)
 """
 import json, os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "project-template", "Claude", "reference", "whats-new.json")
@@ -59,12 +62,12 @@ def main():
     if "--check" in sys.argv:
         cur = open(OUT, encoding="utf-8").read() if os.path.isfile(OUT) else ""
         if cur != text:
-            print("whats-new.json is out of date: run python tools/build_whats_new.py")
+            print(_msg("build_whats_new.whats_new_json_is_out"))
             return 1
         return 0
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w", encoding="utf-8", newline="\n").write(text)
-    print("whats-new.json: %d versions" % len(data["versions"]))
+    print(_msg("build_whats_new.whats_new_json_versions") % len(data["versions"]))
     return 0
 
 

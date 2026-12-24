@@ -7,6 +7,9 @@ Exit 0 = ok, non-zero = missing fields.
 import re
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 REQUIRED_RULES = [
     "one-line decisions",
@@ -43,20 +46,20 @@ def main() -> int:
         path = RULES_PATH
 
     if not path.exists():
-        print(f"file not found: {path}")
+        print(_msg("check_rules.file_not_found").format(path))
         return 2
 
     line_count, missing = check_rules_file(path)
 
     if line_count > 10:
         print(f"FAIL {path}")
-        print(f" - line count {line_count} exceeds 10")
+        print(_msg("check_rules.line_count_exceeds_10").format(line_count))
         return 1
 
     if missing:
         print(f"FAIL {path}")
         for rule in missing:
-            print(f" - missing rule: {rule}")
+            print(_msg("check_rules.missing_rule").format(rule))
         return 1
 
     print(f"PASS {path}")

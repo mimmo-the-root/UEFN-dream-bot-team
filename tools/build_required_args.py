@@ -4,6 +4,9 @@ keyed by the current full tool name (Toolset.Class.Tool). One entry per tool, al
 "the schema says nothing is required" from "no schema known".
 Usage: python tools/build_required_args.py <schemas.json> [--out <file>]   (schemas.json = {full name: {"inputSchema": {...}}})"""
 import json, os, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_OUT = os.path.join(HERE, "..", "project-template", "Claude", "hooks", "mcp-required-args.json")
@@ -41,7 +44,7 @@ def main(argv):
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     n = sum(1 for v in data.values() if v["r"])
-    print("%d tools, %d with required arguments, written to %s" % (len(data), n, os.path.relpath(out)))
+    print(_msg("build_required_args.tools_with_required_arguments_written") % (len(data), n, os.path.relpath(out)))
     return 0
 
 

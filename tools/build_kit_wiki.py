@@ -9,6 +9,9 @@ works: the four steps, the helpers, the commands, the console, the rules. No AI,
   python tools/build_kit_wiki.py --check  exit 1 if the files on disk are not what the manual would produce (used by the tests)
 """
 import os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SRC = os.path.join(ROOT, "docs", "manual")
@@ -70,7 +73,7 @@ def main():
                 bad.append(f)
         extra = [f for f in (os.listdir(OUT) if os.path.isdir(OUT) else []) if f not in files]
         for f in bad + extra:
-            print("out of date:", f)
+            print(_msg("build_kit_wiki.out_of_date"), f)
         return 1 if bad or extra else 0
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
@@ -78,7 +81,7 @@ def main():
             os.remove(os.path.join(OUT, f))
     for f, t in files.items():
         open(os.path.join(OUT, f), "w", encoding="utf-8", newline="").write(t)
-    print("kit wiki: %d pages in %s" % (len(files) - 1, os.path.relpath(OUT, ROOT)))
+    print(_msg("build_kit_wiki.kit_wiki_pages_in") % (len(files) - 1, os.path.relpath(OUT, ROOT)))
     return 0
 
 

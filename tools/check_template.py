@@ -7,6 +7,9 @@ Exits 0 when the file lists exactly the 7 required fields (in order) with valid 
 and all optional fields present are well-formed. Prints failures and exits non-zero otherwise.
 """
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 REQUIRED = ["id", "title", "risk", "needs_owner", "needs_mcp", "do", "report"]
 FIELD_VALUES = {
@@ -77,7 +80,7 @@ def check(path):
 
 def main(argv):
     if len(argv) != 2:
-        print("usage: python tools/check_template.py <file>")
+        print(_msg("check_template.usage_python_tools_check_template"))
         return 1
     ok = check(argv[1])
     return 0 if ok else 1

@@ -16,6 +16,9 @@ Raw HTML in the sources is escaped, never passed through.
     python tools/build_manual.py --check    exit 1 if the committed output is out of date
 """
 import base64, html, json, os, re, shutil, sys, tempfile
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SRC = os.path.join(ROOT, "docs", "manual")
@@ -362,7 +365,7 @@ def main():
         import gen_commands
         open(gen_commands.OUT, "w", encoding="utf-8", newline="\n").write(gen_commands.build())
     except Exception as e:  # the list of commands is a convenience: the manual still builds without it
-        print("commands list not refreshed:", e)
+        print(_msg("build_manual.commands_list_not_refreshed"), e)
     if "--check" in sys.argv:
         tmp = tempfile.mkdtemp()
         try:
@@ -373,7 +376,7 @@ def main():
         print("manual is up to date" if same else "manual is OUT OF DATE: run python tools/build_manual.py")
         return 0 if same else 1
     order = build(OUT)
-    print("manual built: %d chapters -> %s" % (len(order), os.path.relpath(OUT, ROOT)))
+    print(_msg("build_manual.manual_built_chapters") % (len(order), os.path.relpath(OUT, ROOT)))
     return 0
 
 

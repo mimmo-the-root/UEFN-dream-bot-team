@@ -7,6 +7,9 @@ One compact entry per mechanic: name, category, genres, one line of purpose, req
 common bugs, balance and accessibility notes, typed relationships and the cost profile. Generic engine notes are left out. The UEFN column is NOT here:
 it lives in reference/mechanics-uefn.json (made by hand and by the worker, from real devices and recipes)."""
 import glob, json, os, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "project-template", "Claude", "reference", "mechanics-catalog.json")
@@ -39,7 +42,7 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump({"note": "Built by tools/build_mechanics_catalog.py from an open CC0 dataset. Keys: n name, al aliases, c category, g genres, d purpose, s required systems, p parameters with typical range, e edge cases, b common bugs, t balance, a accessibility, r relationships [target, type], k cost profile. Search it with python Claude/hooks/mechanic_catalog.py.",
                "count": len(cat), "mechanics": cat}, open(OUT, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
-    print("%d mechanics, %d KB" % (len(cat), os.path.getsize(OUT) // 1024))
+    print(_msg("build_mechanics_catalog.mechanics_kb") % (len(cat), os.path.getsize(OUT) // 1024))
     return 0
 
 

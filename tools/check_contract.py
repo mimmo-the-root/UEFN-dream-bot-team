@@ -6,6 +6,9 @@ Exit 0 = ok, non-zero = missing sections.
 """
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 CONTRACT_PATH = Path(__file__).parent.parent / "docs" / "RELEASE-CONTRACT.md"
 
@@ -31,7 +34,7 @@ def main() -> int:
 
     if not path.exists():
         print(f"FAIL {path}")
-        print(" - missing file")
+        print(_msg("check_contract.missing_file"))
         return 1
 
     issues = check_contract(path)

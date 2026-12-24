@@ -8,6 +8,9 @@ recipe changes: no arguments, paths or project names are read into the kit. It n
 Then update-my-profile.cmd gives the new statuses to everybody who updates the kit.
 """
 import json, os, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get("UEFN_KIT_REPO") or os.path.abspath(os.path.join(HERE, ".."))
@@ -20,7 +23,7 @@ RECIPES = os.path.join(REPO, "user-level-skills", "mcp-tool-contracts", "referen
 def collect(dry=False, recipes_path=None, extra=()):
     path = recipes_path or RECIPES
     if not os.path.isfile(path):
-        print("collect_mcp_evidence: no recipes file at %s (nothing to do)" % path)
+        print(_msg("collect_mcp_evidence.collect_mcp_evidence_no_recipes") % path)
         return []
     recipes = json.load(open(path, encoding="utf-8"))
     paths = RS.ledger_paths(extra)
@@ -29,7 +32,7 @@ def collect(dry=False, recipes_path=None, extra=()):
     # a call made while working is not a validation. Without a saved map nothing is proven.
     cur = RS.current_uefn()
     merged = RS.merge(recipes, RS.all_evidence(paths, cur, "mcp_lab") if cur else {})
-    print("collect_mcp_evidence: counting only rows of UEFN build %r written by mcp_lab.py" % (cur or "none"))
+    print(_msg("collect_mcp_evidence.collect_mcp_evidence_counting_only") % (cur or "none"))
     try:   # what the owner keeps private on the Knowledge page (UEFN MCP tab) never goes out
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "project-template", "Claude", "hooks"))
         import skills_lib
@@ -42,11 +45,11 @@ def collect(dry=False, recipes_path=None, extra=()):
     if new and not dry:
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(recipes, f, indent=2, ensure_ascii=False)   # the same layout as the file in the repo, so a release only changes the status lines
-    print("collect_mcp_evidence: %d ledger(s) read, %d recipe(s) %s proven" % (len(paths), len(new), "would become" if dry else "became"))
+    print(_msg("collect_mcp_evidence.collect_mcp_evidence_ledger_s") % (len(paths), len(new), "would become" if dry else "became"))
     for k in new[:10]:
         print("  + " + k)
     if len(new) > 10:
-        print("  ... and %d more" % (len(new) - 10))
+        print(_msg("collect_mcp_evidence.and_more") % (len(new) - 10))
     return new
 
 

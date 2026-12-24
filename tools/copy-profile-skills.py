@@ -11,6 +11,9 @@ untouched, so it does not change the profile. Prints one line: skills copied: N
 import os
 import shutil
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 SKIP = {"local", "pack"}
 
@@ -43,9 +46,9 @@ def copy_skills(src, profile):
 
 def main(argv):
     if len(argv) != 3:
-        print("usage: copy-profile-skills.py <kit user-level-skills> <profile .claude folder>")
+        print(_msg("copy-profile-skills.usage_copy_profile_skills_py"))
         return 2
-    print("skills copied: %d" % copy_skills(argv[1], argv[2]))
+    print(_msg("copy-profile-skills.skills_copied") % copy_skills(argv[1], argv[2]))
     return 0
 
 

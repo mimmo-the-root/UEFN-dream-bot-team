@@ -8,6 +8,9 @@ decision and the dates are dropped. A recipe whose text has a token, a personal 
 Then update-my-profile.cmd gives the official recipes to everybody who updates the kit.
 """
 import json, os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, ".."))
@@ -143,7 +146,7 @@ def curate_community(dry=False, repo=None):
 def main(argv):
     w, rf = curate_community(dry="--dry" in argv)
     for skill, name in w:
-        print("community recipe shipped: %s / %s" % (skill, name))
+        print(_msg("collect_recipes.community_recipe_shipped") % (skill, name))
     for rel, why in rf:
         print("COMMUNITY RECIPE REFUSED %s: %s" % (rel, why))
     r = collect(dry="--dry" in argv)
@@ -156,7 +159,7 @@ def main(argv):
     for slug, name, why in r["refused"]:
         print("REFUSED %s / %s: %s" % (slug, name, why))
     if not (r["added"] or r["updated"] or r["refused"]):
-        print("no recipe approved for sharing: nothing to collect")
+        print(_msg("collect_recipes.no_recipe_approved_for_sharing"))
     return 1 if (r["refused"] or rf) else 0
 
 

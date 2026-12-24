@@ -7,6 +7,9 @@ import argparse
 import json
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 from tier_inventory import collect, coverage_for
@@ -81,17 +84,17 @@ def main(argv=None) -> int:
             if stored.get(key) != value:
                 errors.append("tiers.json coverage.%s is %r, expected %r" % (key, stored.get(key), value))
 
-    print("Skills in inventory (SKILL.md files): %d" % coverage["skills_total"])
-    print("  - Covered in tiers.json: %d" % coverage["skills_covered"])
-    print("Skills (unique names): %d" % coverage["skills_unique"])
-    print("  - Covered in tiers.json: %d" % coverage["skills_unique_covered"])
-    print("Agents in inventory: %d" % coverage["agents_total"])
-    print("  - Covered in tiers.json: %d" % coverage["agents_covered"])
-    print("Total items (SKILL.md files + agents): %d" % coverage["total_items"])
-    print("Total covered: %d" % coverage["total_covered"])
-    print("Filesystem coverage: %d/%d = %s%%" % (
+    print(_msg("check_tiers.skills_in_inventory_skill_md") % coverage["skills_total"])
+    print(_msg("check_tiers.covered_in_tiers_json") % coverage["skills_covered"])
+    print(_msg("check_tiers.skills_unique_names") % coverage["skills_unique"])
+    print(_msg("check_tiers.covered_in_tiers_json") % coverage["skills_unique_covered"])
+    print(_msg("check_tiers.agents_in_inventory") % coverage["agents_total"])
+    print(_msg("check_tiers.covered_in_tiers_json") % coverage["agents_covered"])
+    print(_msg("check_tiers.total_items_skill_md_files") % coverage["total_items"])
+    print(_msg("check_tiers.total_covered") % coverage["total_covered"])
+    print(_msg("check_tiers.filesystem_coverage") % (
         coverage["total_covered"], coverage["total_items"], coverage["percentage"]))
-    print("tiers.json coverage: %d/%d = %s%%" % (
+    print(_msg("check_tiers.tiers_json_coverage") % (
         stored.get("total_covered", 0), stored.get("total_items", 0), stored.get("percentage", "?")))
 
     if warnings:

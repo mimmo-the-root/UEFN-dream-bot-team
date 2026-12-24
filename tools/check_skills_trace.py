@@ -5,6 +5,9 @@ Usage: python tools/check_skills_trace.py [--root KIT_ROOT]
 import argparse
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 DECISIONS = {"taken", "not-taken", "deferred"}
 ANALYSES = {"analisi2", "analisi3", "analisi4", "analisi5"}
@@ -59,7 +62,7 @@ def main(argv=None) -> int:
     for e in errors:
         print("FAIL: " + e)
     if not errors:
-        print("skills trace ok")
+        print(_msg("check_skills_trace.skills_trace_ok"))
     return 1 if errors else 0
 
 

@@ -5,6 +5,9 @@ import os
 import re
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT / "tools") not in sys.path:
@@ -448,7 +451,7 @@ def build(out=None, live_path=None, registry_path=None):
 
 def main():
     counts = build()
-    print("mcp battery manifests: wave1=%d wave2=%d wave3=%d wave4=%d total=%d" %
+    print(_msg("build_mcp_battery_manifests.mcp_battery_manifests_wave1_wave2") %
           (counts[0], counts[1], counts[2], counts[3], sum(counts)))
     return 0
 

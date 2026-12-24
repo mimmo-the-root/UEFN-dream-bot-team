@@ -8,6 +8,9 @@ import json
 import os
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 REQUIRED_FIELDS = ["at", "chars", "mode", "tail"]
 
@@ -58,7 +61,7 @@ def main() -> int:
 
     if not path.exists():
         print(f"FAIL {path}")
-        print(" - missing file")
+        print(_msg("check_safety_samples.missing_file"))
         return 1
 
     issues = check_samples_file(path)

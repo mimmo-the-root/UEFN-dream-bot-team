@@ -9,6 +9,9 @@ The block sits between two marker entries in autoMode.environment, allow, soft_d
 changed. apply first asks the installed Claude Code (claude auto-mode defaults) for those four names and stops if it does not
 show them. The old file is kept as settings.json.bak-auto-mode."""
 import difflib, json, os, shutil, subprocess, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 LISTS = ("environment", "allow", "soft_deny", "hard_deny")
@@ -133,11 +136,11 @@ def main(argv, ask=input, check=installed_names_ok):
                 old = json.load(f)
         new = strip(old) if cmd == "remove" else merge(old, kit, lab)
     except (ValueError, AttributeError, OSError) as e:
-        print("auto-mode block: nothing changed (%s)" % (type(e).__name__ if isinstance(e, json.JSONDecodeError) else e))
+        print(_msg("auto_mode_block.auto_mode_block_nothing_changed") % (type(e).__name__ if isinstance(e, json.JSONDecodeError) else e))
         return 1
     d = diff(old, new)
     if not d:
-        print("auto-mode block: nothing to change.")
+        print(_msg("auto_mode_block.auto_mode_block_nothing_to"))
         return 0
     print(d)
     if cmd == "show":
@@ -145,14 +148,14 @@ def main(argv, ask=input, check=installed_names_ok):
     if cmd == "apply":
         ok, why = check()
         if not ok:
-            print("auto-mode block: nothing changed, %s." % why)
+            print(_msg("auto_mode_block.auto_mode_block_nothing_changed_2") % why)
             return 1
     try:
         answer = ask("Type GO to write this to your user settings: ")
     except (EOFError, KeyboardInterrupt):
         answer = ""
     if answer.strip() != "GO":
-        print("auto-mode block: not written.")
+        print(_msg("auto_mode_block.auto_mode_block_not_written"))
         return 0
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     if os.path.isfile(path):
@@ -160,7 +163,7 @@ def main(argv, ask=input, check=installed_names_ok):
     with open(path + ".tmp", "w", encoding="utf-8", newline="\n") as f:
         f.write(dump(new))
     os.replace(path + ".tmp", path)
-    print("auto-mode block: %s." % ("removed" if cmd == "remove" else "written"))
+    print(_msg("auto_mode_block.auto_mode_block") % ("removed" if cmd == "remove" else "written"))
     return 0
 
 

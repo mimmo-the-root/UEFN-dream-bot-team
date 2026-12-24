@@ -10,6 +10,9 @@ default so the report can be quoted; --strict exits 1 when false waits exist.
 import os
 import re
 import sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 FOLDERS = ("inbox", "later", "running")
 AFTER = re.compile(r"(?:pkg-)?(\d{3})", re.I)
@@ -81,10 +84,10 @@ def main(argv=None):
     relay = args[0] if args else os.path.join(os.getcwd(), "Claude", "relay")
     edges = scan(relay)
     for edge in edges:
-        print("%s: after %s names no crossing artifact (needs: %s; artifact: %s)"
+        print(_msg("check_edges.after_names_no_crossing_artifact")
               % (edge["from"], edge["after"], ", ".join(edge["needs"]) or "none",
                  ", ".join(edge["artifact"]) or "none"))
-    print("%d false wait(s)" % len(edges))
+    print(_msg("check_edges.false_wait_s") % len(edges))
     return 1 if strict and edges else 0
 
 

@@ -7,6 +7,9 @@ build_summary(tag, intake, reputation, previous=None, release=None, statements=N
   statements = {pattern_id: canonical statement} (from the community packs)
   previous   = the summary of the last release (its "state" gives what was already there, for 'new', 'added' and deltas)"""
 import datetime, json, os, re, sys
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = 10
@@ -118,7 +121,7 @@ def main():
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(res, f, indent=1, sort_keys=True); f.write("\n")
-    print("community summary for %s: %d skills, %d contributors" % (tag, len(res["skills"]), res["counts"]["contributors"]))
+    print(_msg("community_summary.community_summary_for_skills_contributor") % (tag, len(res["skills"]), res["counts"]["contributors"]))
 
 
 if __name__ == "__main__":

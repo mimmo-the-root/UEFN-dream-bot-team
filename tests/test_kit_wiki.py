@@ -19,7 +19,7 @@ try:
 
     repo = os.path.join(d, "repo")
     os.makedirs(repo)
-    for rel in ("tools", "docs/manual", "second-brain-template/wiki/kit"):
+    for rel in ("tools", "i18n/en", "docs/manual", "second-brain-template/wiki/kit"):
         shutil.copytree(os.path.join(root, *rel.split("/")), os.path.join(repo, *rel.split("/")))
     os.makedirs(os.path.join(repo, "project-template", "Claude"))
     shutil.copy2(os.path.join(root, "project-template", "Claude", "KIT-VERSION"),

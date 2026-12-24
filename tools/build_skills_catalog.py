@@ -5,6 +5,9 @@ import json
 import re
 import sys
 from pathlib import Path
+import os as _os, sys as _sys
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from kit_messages import t as _msg  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = ROOT / "project-template" / "Claude" / "hooks" / "agent-console-skills.html"
@@ -63,7 +66,7 @@ def embed(catalog):
 def main():
     catalog = build()
     embed(catalog)
-    print("skills=%d tiers=%d" % (catalog["count"], catalog["tiers_count"]))
+    print(_msg("build_skills_catalog.skills_tiers") % (catalog["count"], catalog["tiers_count"]))
     return 0
 
 
