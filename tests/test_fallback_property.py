@@ -29,6 +29,9 @@ import model_keeper as keeper  # noqa: E402
 PROVIDERS = ("one", "two", "groq")   # groq: a gateway where a rate limit belongs to one model
 MODELS = ("good-a", "good-b")
 ANSWERS = ("200", "404", "410", "429", "empty", "slow")
+# T-882: a 200 whose body cannot be read as JSON; only the router sees these (the keeper gets its answers from its caller).
+UNREADABLE = {"nobody": b"", "html": b"<html>busy</html>"}
+ROUTER_ANSWERS = ANSWERS + tuple(UNREADABLE)
 SEEDS = range(120)
 
 
@@ -71,6 +74,8 @@ def fake_urlopen(request, timeout=None):
     if kind in ("404", "410", "429"):
         text = {"404": "model not found", "410": "gone", "429": "rate limit reached"}[kind]
         raise urllib.error.HTTPError(request.full_url, int(kind), text, {}, io.BytesIO(text.encode()))
+    if kind in UNREADABLE:
+        return Body(UNREADABLE[kind])
     if kind == "empty":   # 200 with an answer that says nothing
         return Body(b'{"choices": []}')
     return Body(json.dumps({"choices": [{"message": {"content": "hi"}, "finish_reason": "stop"}],
@@ -106,7 +111,7 @@ def test_a_healthy_provider_is_reached_whatever_the_others_answer():
         random.seed(seed)
         healthy = rnd.choice(PROVIDERS)
         for p, m in pairs():
-            ANSWER[(p, m)] = "200" if p == healthy else rnd.choice(ANSWERS[1:])
+            ANSWER[(p, m)] = "200" if p == healthy else rnd.choice(ROUTER_ANSWERS[1:])
         ANSWER_SEEN = dict(ANSWER)
         out = dr.route(req())   # one request: every failure in it must leave a next candidate
         assert out[1].split("/")[0] == healthy or ANSWER[tuple(out[1].split("/"))] == "empty", (seed, ANSWER_SEEN, out[1])
@@ -120,7 +125,7 @@ def test_after_everything_fails_the_router_asks_again_and_recovers():
         random.seed(seed)
         for _ in range(rnd.randint(1, 6)):   # several requests while providers answer badly, changing each time
             for pair in pairs():
-                ANSWER[pair] = rnd.choice(ANSWERS[1:])
+                ANSWER[pair] = rnd.choice(ROUTER_ANSWERS[1:])
             try:
                 dr.route(req())
             except dr.ProviderError as e:
@@ -152,23 +157,24 @@ def patiently():
     return dr.route_patiently(req(), sleep=sleep, clock=lambda: clock[0], hold=30)
 
 
-def test_known_defect_an_empty_body_is_not_a_failover_yet():
-    """KNOWN DEFECT, Blocked: user-level-hooks/dream_router.py, function _http (json.loads of the answer): HTTP 200 with an empty body
-    raises ValueError, which is not a ProviderError, so no other candidate is tried. T-816 may not edit that file. When it is fixed this
-    test fails on purpose: then add the empty body to ANSWERS above and remove this test."""
-    reset()
-    real = dr.urllib.request.urlopen
-    dr.urllib.request.urlopen = lambda request, timeout=None: Body(b"")
-    try:
-        dr.route(req())
-    except ValueError:
-        print("  KNOWN DEFECT: an empty 200 body stops the router without trying the next candidate (dream_router.py, _http)")
-        return
-    except dr.ProviderError:
-        pass
-    finally:
-        dr.urllib.request.urlopen = real
-    raise AssertionError("the empty body is now handled: fold it into ANSWERS and delete this test")
+def test_an_unreadable_200_body_goes_to_the_next_model():
+    """B-019 / T-882: HTTP 200 with an empty or non-JSON body is a provider failure like the others, never a ValueError."""
+    for kind in UNREADABLE:
+        for healthy in PROVIDERS:
+            reset()
+            for p, m in pairs():
+                ANSWER[(p, m)] = "200" if p == healthy else kind
+            assert dr.route(req())[1].split("/")[0] == healthy, (kind, healthy, CALLS)
+        reset()
+        for pair in pairs():
+            ANSWER[pair] = kind
+        try:
+            dr.route(req())
+        except dr.ProviderError as e:
+            assert e.kind == "all_failed", (kind, e.kind, e.detail)
+        else:
+            raise AssertionError("no error when every body is unreadable: " + kind)
+        assert len({name for name, _ in CALLS}) == len(PROVIDERS), (kind, "not every provider was tried", CALLS)
 
 
 def keeper_answer(kind):

@@ -74,7 +74,7 @@ try:  # router v2 error classes and backoff (T-033): optional, a router without 
 except Exception:
     router_errors = None
 
-VERSION = "1.124.118"
+VERSION = "1.124.161"
 TRACE = threading.local()  # T-033: attempts made for the request being served by this thread (router_v2 trace header)
 PORT = int(os.environ.get("DREAM_ROUTER_PORT", "8787"))
 HOME = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
@@ -1180,6 +1180,8 @@ def _http(url, key, payload=None, timeout=180):
         raise ProviderError(classify(e.code, body), e.code, redact(body)[:300], ra)
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise ProviderError("server", 0, redact(e)[:300])
+    except ValueError as e:  # T-882: a 200 with an empty or non-JSON body fails this provider, so the next one is tried
+        raise ProviderError("server", 502, "unreadable answer (empty or not JSON): " + redact(e)[:200])
 
 
 def pick_model(name, prov, key):

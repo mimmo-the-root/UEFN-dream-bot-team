@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.124.161 — An empty answer goes to the next model
+
+- [fix] **An empty answer from a provider no longer stops the free router.** A reply that is empty or cannot be read now counts as that provider failing, and the next one is tried. The running router restarts by itself on the new version. (T-882)
+
 ## v1.124.160 — Only one tab highlighted
 
 - [fix] **Only one top tab is highlighted.** With Settings or Problems open, the tab of the page under it no longer stays lit too; closing the panel lights the page tab again. (T-881)

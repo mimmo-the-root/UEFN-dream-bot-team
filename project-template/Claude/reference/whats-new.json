@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.124.161": {
+   "title": "An empty answer goes to the next model",
+   "features": 0,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "An empty answer from a provider no longer stops the free router"
+   ]
+  },
   "1.124.160": {
    "title": "Only one tab highlighted",
    "features": 0,
