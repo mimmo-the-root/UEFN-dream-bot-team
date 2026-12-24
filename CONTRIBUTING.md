@@ -549,7 +549,7 @@ Build carefully. Review independently. Share what works.
 
 ## Release checklist (small chores that must not be forgotten)
 
-1. Version `1.RELEASE.TASK`, set with `python tools/bump_version.py --task T-NNN` (same roadmap release: last +1; new release: middle +1, last 0). `CHANGELOG.md`: a `## vX.Y.Z - title` entry at the top, same version as `KIT-VERSION`, every `agent-console*.html` page and `reference/whats-new.json`.
+1. Version `1.RELEASE.TASK`, set with `python tools/bump_version.py --task T-NNN --roadmap <path to ROADMAP.md>` (same roadmap release: last +1; new release: middle +1, last 0). `CHANGELOG.md`: a `## vX.Y.Z - title` entry at the top, same version as `KIT-VERSION`, every `agent-console*.html` page and `reference/whats-new.json`.
 2. `README.md`: a `## What's new (...)` section that names the release, and screenshots in `docs/images/` redone when a console page changed.
 3. Manual: `docs/manual/the-console.md` explains every page (what you see and why it is there); screenshots in `docs/manual/images/` redone for changed pages; then `python tools/build_manual.py`.
 4. Project status document (Projects doc `claude/uefn-dream-bot-team-status.md`) updated.
