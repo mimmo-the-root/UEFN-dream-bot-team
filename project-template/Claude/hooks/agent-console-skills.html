@@ -509,7 +509,7 @@ function load(){
 }
 load(); setInterval(load, 4000);
 </script>
-<script>document.getElementById("kitVersion").textContent = "v1.127.22";</script>
+<script>document.getElementById("kitVersion").textContent = "v1.127.23";</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */
@@ -1158,9 +1158,9 @@ function loadMcp(){
    if((dv.recent||[]).length)body+='<table class="ktable" style="margin-top:6px"><tr><th>First seen</th><th>Tool</th><th></th><th>What it does</th></tr>'+dv.recent.map(function(x){return '<tr><td>'+esc(x.first_seen)+'</td><td>'+esc(x.tool)+'</td><td>'+esc(x.access)+'</td><td class="ksub">'+esc(x.does)+'</td></tr>';}).join("")+'</table>';
    if((dv.changes||[]).length)body+='<div class="ksub" style="margin-top:6px">Changes seen: '+dv.changes.filter(function(c){return c.state==="changed";}).slice(-5).map(function(c){return esc(c.date)+' +'+c.added+' &minus;'+c.removed+' renamed '+c.renamed+' reworded '+c.changed;}).join(' &middot; ')+'</div>';}
   var rel='';
-  if(pd){var hd=pd.held||[],mt=!!pd.maintainer,recs=pd.to_release||pd.proven_local||[],mrows=recs.map(function(k){return {k:k,r:{st:hd.indexOf(k)>=0?"private":"ready",why:"",done:""}};});
+  if(pd){var hd=pd.held||[],own=!!pd.maintainer,recs=pd.to_release||pd.proven_local||[],mrows=recs.map(function(k){return {k:k,r:{st:hd.indexOf(k)>=0?"private":"ready",why:"",done:""}};});
    MCPNEW=mrows.filter(function(x){return x.r.st==="ready";}).length;renderTabs();
-   if(mrows.length){rel='<div style="margin-top:10px"><b>'+mt("newrec")+': '+mrows.length+'</b></div><div class="kfilters" style="margin-top:6px"><span class="grow"></span>'+bulkBtns()+'</div><table class="ktable" id="mcpTbl"><tr><th>Recipe (tool)</th><th>State</th><th></th></tr>'+mrows.slice(0,50).map(function(x){return '<tr><td>'+esc(x.k)+'</td><td>'+stChip(x.r,mt)+'</td><td class="kact">'+stBtns(x.r,"mcp",x.k)+'</td></tr>';}).join("")+'</table>'+(mrows.length>50?'<div class="ksub">first 50 of '+mrows.length+'; the buttons above apply to all</div>':'');
+   if(mrows.length){rel='<div style="margin-top:10px"><b>'+mt("newrec")+': '+mrows.length+'</b></div><div class="kfilters" style="margin-top:6px"><span class="grow"></span>'+bulkBtns()+'</div><table class="ktable" id="mcpTbl"><tr><th>Recipe (tool)</th><th>State</th><th></th></tr>'+mrows.slice(0,50).map(function(x){return '<tr><td>'+esc(x.k)+'</td><td>'+stChip(x.r,own)+'</td><td class="kact">'+stBtns(x.r,"mcp",x.k)+'</td></tr>';}).join("")+'</table>'+(mrows.length>50?'<div class="ksub">first 50 of '+mrows.length+'; the buttons above apply to all</div>':'');
     MCPITEMS=mrows.map(function(x){return {kind:"mcp",key:x.k,st:x.r.st};});}
    if(nt)body+='<div class="ksub" style="margin-top:4px">New tools: '+(pd.new_tools||[]).slice(0,8).map(function(k){return esc(k.split("/").pop());}).join(", ")+(nt>8?" and "+(nt-8)+" more":"")+'</div>';}
   if(n.date)body+='<div class="ksub" style="margin-top:8px"><b>Latest news ('+esc(n.date)+')</b>: '+(n.state==="first_snapshot"?'first list of the tools saved ('+esc(m.count)+').':esc(n.added_total)+' added, '+esc(n.removed_total)+' removed, '+esc(n.renamed_total||0)+' renamed (same tool, new name), '+esc(n.changed_total)+' changed.')+'</div>';

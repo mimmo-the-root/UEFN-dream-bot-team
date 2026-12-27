@@ -1,3 +1,4 @@
+import os
 """The "Editor tools" tab counts the recipes proven since the last release; a held one does not go out."""
 import json, os, sys
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -10,4 +11,6 @@ old = {"a": {"status": "proven"}, "b": {"status": "unverified"}, "c": {"status":
 ok(N.new_since(now, old) == {"b": "unverified", "d": "unverified"}, "new = proven now, not proven at the last release")
 ok(RS.to_release(["x"], {"new": {"b": "unverified"}}) == ["b", "x"], "the tab adds the local ones and the ones already in the kit")
 ok(RS.to_release(["x"], None) == ["x"], "no release file: only the local ones")
+html = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "project-template", "Claude", "hooks", "agent-console-skills.html"), encoding="utf-8").read()
+ok(not [l for l in html.split("\n") if "pd.maintainer" in l and "mt=" in l], "loadMcp does not hide the translation function mt()")
 print("new recipes tests OK")
