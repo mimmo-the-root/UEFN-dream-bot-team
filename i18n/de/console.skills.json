@@ -18,6 +18,8 @@
   "mcp.why.editor": "Es legt den Editor lahm, deshalb sperrt das Kit es.",
   "mcp.why.failed": "Der letzte Aufruf ist fehlgeschlagen.",
   "mcp.byarea": "Nach Bereich",
+  "mcp.reference": "Referenz",
+  "mcp.toolready": "+ {n} Werkzeug-Rezepte bereit",
   "mcp.newrec": "Neue Rezepte zum Veröffentlichen",
   "mcp.tried": "Funktioniert / Funktioniert nicht / gesamt",
   "mcp.history": "Funktionierende Rezepte, Woche für Woche"

@@ -18,6 +18,8 @@
   "mcp.why.editor": "Blocca l'editor, quindi il kit lo impedisce.",
   "mcp.why.failed": "L'ultima chiamata è fallita.",
   "mcp.byarea": "Per area",
+  "mcp.reference": "di riferimento",
+  "mcp.toolready": "+ {n} ricette di strumenti pronte",
   "mcp.newrec": "Ricette nuove da rilasciare",
   "mcp.tried": "Funzionanti / Non funzionanti / totale",
   "mcp.history": "Ricette funzionanti, settimana per settimana"

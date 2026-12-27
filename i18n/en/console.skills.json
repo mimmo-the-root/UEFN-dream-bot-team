@@ -12,6 +12,8 @@
  "mcp.why.editor": "It stops the editor, so the kit blocks it.",
  "mcp.why.failed": "The latest call failed.",
  "mcp.byarea": "By area",
+ "mcp.reference": "reference",
+ "mcp.toolready": "+ {n} tool recipes ready",
  "mcp.newrec": "New recipes to release",
   "mcp.tried": "Working / Not working / total",
  "mcp.history": "Working recipes, week by week"
