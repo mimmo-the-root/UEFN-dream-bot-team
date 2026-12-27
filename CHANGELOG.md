@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.22 — lab guard knows the new import and export names
+
+- [fix] **Texture export works again in the lab.** The guard only knew the old names of the import and export tools; the allowed folder is unchanged.
+
 ## v1.127.21 — lab caller does the missing step and remembers it
 
 - [feature] **Editor tools shows the new recipes to release:** a number on the tab, the list and the buttons to hold them back.

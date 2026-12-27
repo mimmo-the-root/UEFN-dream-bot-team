@@ -64,7 +64,7 @@ NEVER = re.compile(r"delete|remove_asset|import|StartSession|StopSession|StartGa
 HARD_NEVER = re.compile(r"exit|quit|restart|shutdown", re.I)  # matched against whole camelCase / snake_case words of the tool name
 DISK_PATH = re.compile(r"^[A-Za-z]:[\\/]|^\\\\|^/(home|mnt|Users|usr|etc|var)/", re.I)
 EXPLORE = os.path.join(HERE, "..", "logs", "_explore")  # the one folder on disk the lab may read from or write to (import_file, export_png)
-EXPLORE_TOOLS = ("import_file", "export_png")
+EXPLORE_TOOLS = ("importfile", "exportpng")  # compared without "_" and case: the editor renamed import_file to ImportFile
 SESSION_OK = os.environ.get("LAB_SESSION") == "1"
 LEVEL_OK = os.environ.get("LAB_LEVEL") == "1"
 LEVEL_SETS = re.compile(r"Actor|Scene|Entity|Device|Valkyrie", re.I)
@@ -258,7 +258,7 @@ def lab_check():
 def _explore_ok(tool, s):
     """A disk path is accepted only for import_file / export_png and only when its real path is inside <project>/Claude/logs/_explore/
     (no `..`, no symlink out: both are resolved before the comparison)."""
-    if tool not in EXPLORE_TOOLS:
+    if tool.replace("_", "").lower() not in EXPLORE_TOOLS:
         return False
     try:
         base = os.path.normcase(os.path.realpath(EXPLORE))
