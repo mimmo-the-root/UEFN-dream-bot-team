@@ -93,7 +93,7 @@ tools = {"N/Old": {}, "N/Gone": {}, "N/Fail": {}, "N/Fresh": {}, "N/Tested": {}}
 import toolset_diff as TD2
 old_tbl = TD2.names_43
 TD2.names_43 = lambda: {"A.B/Old": "N/Old", "A.B/Gone": "N/Gone", "A.B/Fail": "N/Fail"}
-st = RS2.tool_states(merged, tools, tests={"N/Tested": "ok"}, latest={"N/Gone": "rejected"})
+st = RS2.tool_states(merged, tools, tests={"N/Tested": "ok"}, latest={"N/Gone": ("rejected", "boom")})
 TD2.names_43 = old_tbl
 ok(st["proven"] == 1 and st["replay"] == 1 and st["not_tried"] == 3 and st["total"] == 5, "tool states: works (a proof; an answered test is still to try), does not work (latest call failed), not tried add up to all tools")
 ok(sum(a["total"] for a in st["areas"]) == 5 and all(a["proven"] + a["unverified"] + a["replay"] == a["total"] for a in st["areas"]), "areas use the same three states and add up")
@@ -102,7 +102,7 @@ import tempfile
 with tempfile.TemporaryDirectory() as _d:
     _led = os.path.join(_d, "l.jsonl")
     with open(_led, "w") as _f:
-        _f.write(json.dumps({"toolset": "Ed.SubTools", "tool": "Get", "r": "ok"}) + "\n" + json.dumps({"toolset": "Ed.SubTools", "tool": "Bad", "r": "rejected"}) + "\n")
+        _f.write(json.dumps({"toolset": "Ed.SubTools", "tool": "Get", "r": "ok", "src": "work"}) + "\n" + json.dumps({"toolset": "Ed.SubTools", "tool": "Bad", "r": "rejected", "src": "work"}) + "\n")
     _lo = RS2.ledger_ok_tools(_led)
     _st = RS2.tool_states({}, {"Ed/Get": {}, "Ed/Bad": {}}, {}, _lo, RS2.ledger_last(_led))
     ok(_lo == {"Ed.SubTools/Get"} and _st["proven"] == 1 and _st["replay"] == 1, "ledger: an answered call works, a rejected one does not work")

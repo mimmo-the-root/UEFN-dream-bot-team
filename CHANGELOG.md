@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.2 — Failed probes are not failures
+
+- [fix] **Exploration probes no longer mark tools as not working.** Only real work and replays count, and an answer too long to show is not a failure.
+
 ## v1.127.1 — Simpler MCP tools screen
 
 - [feature] **Simpler MCP tools screen.** Three states: working, to try, not working, with the reason for each tool that does not work, in ten languages.

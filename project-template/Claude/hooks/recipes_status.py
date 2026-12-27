@@ -269,15 +269,19 @@ TOOLSET_AREA = {"PCGToolset": "pcg", "animation_toolset": "cinematics", "Niagara
 
 
 def ledger_last(led):
-    """The latest real outcome of each tool in the explore ledger: {"Toolset/Tool": "ok" or "rejected"}."""
+    """The latest real outcome of each tool in the explore ledger: {"Toolset/Tool": ("ok" or "rejected", short reason)}. Real means real work or a
+    replay (src), as for a proof: exploration probes do not count. An answer too long to show is not a failure of the tool."""
     out = {}
     for line in log_archive.lines(led):
         try:
             r = json.loads(line)
         except ValueError:
             continue
-        if r.get("r") in ("ok", "rejected") and r.get("toolset") and r.get("tool"):
-            out[r["toolset"] + "/" + r["tool"]] = r["r"]
+        if r.get("src") in ("work", "replay") and r.get("r") in ("ok", "rejected") and r.get("toolset") and r.get("tool"):
+            why = str(r.get("why") or r.get("peek") or "") if r["r"] == "rejected" else ""
+            if "exceeds maximum allowed tokens" in why:
+                continue
+            out[r["toolset"] + "/" + r["tool"]] = (r["r"], ML.normalize(why)[:120])
     return out
 
 
@@ -330,12 +334,14 @@ def tool_states(merged, tools, tests=None, ledger_ok=(), latest=None):
         for n in [n for n in names if n == target or n.endswith("." + target)]:
             put(n, _final(v))
     why = {}
-    for k, r in (latest or {}).items():   # the latest real call wins: a failure turns a tool to does not work, a success turns it back
+    for k, (r, reason) in (latest or {}).items():   # the latest real call wins: a failure turns a tool to does not work, a success turns it back
         c = table.get(k, k)
         if c not in state and "/" in k:
             c = k.split("/", 1)[0].split(".")[0] + "/" + k.split("/", 1)[1]
         if c in state:
             state[c] = "proven" if r == "ok" else "replay"
+            if reason:
+                why[c] = reason
     for key, v in merged.items():
         base = key.split("#")[0]
         target = table.get(base, base)
