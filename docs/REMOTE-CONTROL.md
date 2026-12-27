@@ -1,14 +1,15 @@
 # Remote Control compatibility by router mode
 
-| mode  | works | why                                                          | what to do                         |
-|-------|-------|--------------------------------------------------------------|------------------------------------|
-| free  | NO    | uses placeholder token (dream-router-local); no plan login   | switch to auto, safe, or paid      |
-| auto  | OK    | keeps the plan login; router only sits in the path           | nothing; use as-is                 |
-| safe  | OK    | keeps the plan login; router only sits in the path           | nothing; use as-is                 |
-| paid  | OK    | keeps the plan login; router only sits in the path           | nothing; use as-is                 |
+Claude Code turns Remote Control off when ANTHROPIC_BASE_URL points anywhere but api.anthropic.com.
+
+| mode  | works | why                                         | what to do                          |
+|-------|-------|---------------------------------------------|-------------------------------------|
+| paid  | yes   | plan only, no router in the path            | restart Cod after switching to it   |
+| auto  | no    | Cod goes through the router on this PC      | switch to paid and restart Cod      |
+| safe  | no    | Cod goes through the router on this PC      | switch to paid and restart Cod      |
+| free  | no    | router in the path, free models             | switch to paid and restart Cod      |
 
 Notes:
-- Remote Control (phone app / claude remote-control) requires an authenticated session with the owner's plan login (OAuth). It does not work with API keys or placeholder tokens.
-- The router's FREE_TOKEN ("dream-router-local") is a placeholder that lets free models work but breaks Remote Control.
-- In auto, safe, and paid modes, the router sets ANTHROPIC_BASE_URL to localhost but OMITS ANTHROPIC_AUTH_TOKEN, so the user's saved login is used.
-- Plan mode (--plan flag) bypasses the router entirely; Remote Control works normally but is not a router mode.
+- Starting one session with `cod.cmd --plan` also goes straight to Claude.
+- Changing between paid and the other modes needs a restart of Cod.
+- Source: https://code.claude.com/docs/en/remote-control (Requirements, API endpoint).

@@ -96,9 +96,7 @@ def change_mode(mode):
 
 def test_mode_and_env():
     assert "paid" in dr.MODES
-    env = dr.router_env("paid")
-    assert "ANTHROPIC_AUTH_TOKEN" not in env and env["ANTHROPIC_BASE_URL"].startswith("http://127.0.0.1:")
-    assert dr.router_env("paid") == dr.router_env("auto")   # same session env: no restart to switch modes
+    assert dr.router_env("paid") == {}   # no router in the path: Remote Control works
 
 
 def test_paid_goes_only_to_plan_with_session_login():

@@ -86,7 +86,7 @@ def send(method, path, obj=None, token="real-login-token"):
 
 
 def test_env_with_login_is_the_same_in_every_mode():
-    for m in ("auto", "safe", "paid", "free"):
+    for m in ("auto", "safe", "free"):
         assert dr.router_env(m) == dr.router_env("auto"), m
         assert "ANTHROPIC_AUTH_TOKEN" not in dr.router_env(m), m
 

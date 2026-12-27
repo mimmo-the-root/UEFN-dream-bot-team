@@ -14,7 +14,8 @@ from pathlib import Path
 
 # Source: user-level-hooks/dream_router.py FREE_TOKEN and router_env/session_settings.
 FREE_TOKEN = "dream-router-local"
-MODES_WITH_LOGIN = frozenset({"auto", "safe", "paid", "plan"})
+MODES_WITH_LOGIN = frozenset({"paid", "plan"})   # no router in the path
+ROUTED = "Fix: switch to Paid on the Models page and restart Cod (Remote Control needs api.anthropic.com, not the router)."
 
 
 def check(mode):
@@ -22,8 +23,10 @@ def check(mode):
     m = (mode or "").strip().lower()
     if m in MODES_WITH_LOGIN:
         return True, ""
+    if m in ("auto", "safe"):
+        return False, ROUTED
     if m == "free":
-        return False, "Fix: switch to auto, safe, or paid (keeps the plan login)."
+        return False, "Fix: switch to Paid and restart Cod."
     return False, "Fix: use a known mode (free, auto, safe, paid, plan); unknown mode is treated as free."
 
 
@@ -42,7 +45,10 @@ def check_env(env):
         return False, "Fix: remove ANTHROPIC_AUTH_TOKEN (placeholder) so the saved plan login is used."
     if env.get("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC") == "1":
         # Free mode sets this alongside the placeholder token.
-        return False, "Fix: switch to auto, safe, or paid (keeps the plan login)."
+        return False, "Fix: switch to Paid and restart Cod."
+    base = str(env.get("ANTHROPIC_BASE_URL") or "").rstrip("/")
+    if base and base != "https://api.anthropic.com":
+        return False, ROUTED
     return True, ""
 
 
@@ -65,7 +71,7 @@ def main(argv):
     else:
         works, fix = check(argv[1])
 
-    label = "OK keeps login" if works else "NO uses the placeholder token"
+    label = "OK keeps login" if works else ("NO goes through the router" if fix == ROUTED else "NO uses the placeholder token")
     print(label + (" " + fix if fix else ""))
     return 0
 

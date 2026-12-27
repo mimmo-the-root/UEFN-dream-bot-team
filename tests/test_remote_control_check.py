@@ -17,14 +17,20 @@ import remote_control_check as rcc  # noqa: E402
 
 class TestModes(unittest.TestCase):
     def test_modes_with_login_are_ok(self):
-        for mode in ("auto", "safe", "paid", "plan"):
+        for mode in ("paid", "plan"):
             works, _ = rcc.check(mode)
             self.assertTrue(works, "%s should keep the plan login" % mode)
 
+
+    def test_routed_modes_are_not_ok(self):
+        for mode in ("auto", "safe"):
+            works, fix = rcc.check(mode)
+            self.assertFalse(works)
+            self.assertIn("Paid", fix)
     def test_free_is_not_ok(self):
         works, fix = rcc.check("free")
         self.assertFalse(works)
-        self.assertIn("auto", fix)
+        self.assertIn("Paid", fix)
 
     def test_unknown_mode_is_not_ok(self):
         works, fix = rcc.check("nope")
@@ -32,12 +38,12 @@ class TestModes(unittest.TestCase):
         self.assertTrue(fix)
 
     def test_case_insensitive(self):
-        self.assertTrue(rcc.check("AUTO")[0])
+        self.assertTrue(rcc.check("PAID")[0])
 
 
 class TestEnv(unittest.TestCase):
     def test_settings_dict_with_mode(self):
-        self.assertTrue(rcc.check_env({"mode": "safe"})[0])
+        self.assertFalse(rcc.check_env({"mode": "safe"})[0])
         self.assertFalse(rcc.check_env({"mode": "free"})[0])
 
     def test_placeholder_token_env(self):
@@ -46,7 +52,8 @@ class TestEnv(unittest.TestCase):
         self.assertIn("ANTHROPIC_AUTH_TOKEN", fix)
 
     def test_login_env_has_no_placeholder(self):
-        self.assertTrue(rcc.check_env({"ANTHROPIC_BASE_URL": "http://127.0.0.1:8787"})[0])
+        self.assertFalse(rcc.check_env({"ANTHROPIC_BASE_URL": "http://127.0.0.1:8787"})[0])
+        self.assertTrue(rcc.check_env({"ANTHROPIC_BASE_URL": "https://api.anthropic.com"})[0])
 
     def test_free_mode_env_flags(self):
         env = {
@@ -76,7 +83,7 @@ class TestCli(unittest.TestCase):
         self.assertTrue(p.stdout.startswith("OK keeps login"))
 
     def test_cli_env_json(self):
-        p = self.run_tool(["--env", json.dumps({"mode": "auto"})])
+        p = self.run_tool(["--env", json.dumps({"mode": "paid"})])
         self.assertEqual(p.returncode, 0)
         self.assertTrue(p.stdout.startswith("OK keeps login"))
 
@@ -86,7 +93,7 @@ class TestCli(unittest.TestCase):
         self.assertTrue(p.stdout.startswith("NO uses the placeholder token"))
 
     def test_cli_one_line_only(self):
-        p = self.run_tool(["auto"])
+        p = self.run_tool(["paid"])
         self.assertEqual(len(p.stdout.strip().splitlines()), 1)
 
 

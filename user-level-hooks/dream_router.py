@@ -2311,9 +2311,8 @@ def router_env(mode, enabled=True, login=None):
     CLAUDE_CODE_AUTO_MODE_SERVER=0 makes auto mode send its safety check as an ordinary request (through the router),
     instead of asking Anthropic's server check that only Claude can answer; the watchdogs are off and the timeout long
     because the router waits for a whole free answer and may try several providers before the first byte."""
-    if not enabled or mode == "plan":
+    if not enabled or mode in ("plan", "paid"):   # the plan only: straight to Claude, so Remote Control works
         return {}
-    # "paid" (T-059) gets the same env as auto/safe (router in the path, login kept), so switching modes needs no restart
     env = {"ANTHROPIC_BASE_URL": "http://127.0.0.1:%d" % PORT, "CLAUDE_CODE_AUTO_MODE_SERVER": "0", "ENABLE_TOOL_SEARCH": "true",
            "CLAUDE_ENABLE_STREAM_WATCHDOG": "0", "CLAUDE_ENABLE_BYTE_WATCHDOG": "0", "API_TIMEOUT_MS": "900000"}
     # T-719: with a Claude login on this computer, Free writes the SAME env as every other mode (no placeholder token), so a mode
