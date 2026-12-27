@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.125.1": {
+   "title": "MCP brake works again, clearer roadmap and MCP map",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Notes to write"
+   ]
+  },
   "1.125.0": {
    "title": "Faster checks, lighter reviews, a simpler console",
    "features": 6,

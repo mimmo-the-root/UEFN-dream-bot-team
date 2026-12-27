@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.125.1 — MCP brake works again, clearer roadmap and MCP map
+
+- [fix] **The brake on repeated MCP errors works again.** When the editor rejects a call and the same call is tried again in the same project, the kit stops it before it reaches the editor.
+- [fix] **The task switch sits in a clearer place.** On the roadmap release cards it is right after the task number.
+- [feature] **Tasks in the pipeline come first.** Task lists show them on top: the running ones, then the queued ones, then the others.
+- [feature] **The MCP map counts each colour.** By area, every row shows how many tools sit in each colour of its bar, then the total.
+
 ## v1.125.0 — Faster checks, lighter reviews, a simpler console
 
 Everything new since v1.124.143.
