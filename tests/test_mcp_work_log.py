@@ -33,5 +33,19 @@ with tempfile.TemporaryDirectory() as d:
     check("a forgotten marker (over 12 h) is ignored", not W.replay_on(d))
 import recipes_status as R, mcp_lessons as L
 check("work rows are not battery rows", not L.is_battery(ok))
+# T-896: the hook run as a process must feed the brake, so the guard stops the same rejected call
+import subprocess
+HOOKS = os.path.dirname(os.path.abspath(W.__file__))
+with tempfile.TemporaryDirectory() as d:
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=d, UEFN_MCP_PREFLIGHT_STATE=os.path.join(d, "brake.json"), UEFN_MCP_PREFLIGHT_LEDGER=os.path.join(d, "pf.jsonl"),
+               UEFN_MCP_EVIDENCE=os.path.join(d, "evidence.json"), UEFN_KIT_MCP_DIR=os.path.join(d, "map"))
+    call = {"tool_name": "mcp__unreal-mcp__call_tool", "tool_input": {"toolset_name": "No.Toolset", "tool_name": "Missing", "arguments": {}}}
+    def hook(name, extra):
+        return subprocess.run([sys.executable, os.path.join(HOOKS, name)], input=json.dumps(dict(call, **extra)), capture_output=True, text=True, env=env, cwd=d).stdout
+    check("the guard lets the first call through", "deny" not in hook("mcp_heavy_guard.py", {"hook_event_name": "PreToolUse"}))
+    hook("mcp_work_log.py", {"hook_event_name": "PostToolUseFailure", "error": "Toolset 'No.Toolset' not found."})
+    check("the same rejected call is stopped", "retry brake" in hook("mcp_heavy_guard.py", {"hook_event_name": "PreToolUse"}))
+    hook("mcp_work_log.py", {"hook_event_name": "PostToolUse", "tool_response": "{}"})
+    check("a success lifts the brake", "deny" not in hook("mcp_heavy_guard.py", {"hook_event_name": "PreToolUse"}))
 print("ALL PASS" if not fails else "%d FAIL" % len(fails))
 sys.exit(1 if fails else 0)
