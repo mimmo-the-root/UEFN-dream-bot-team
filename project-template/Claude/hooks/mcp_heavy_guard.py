@@ -46,7 +46,7 @@ def verdict(tool, args, script=""):
                 "Add a filter inside the script. See the skill uefn-mcp-heavy-calls. Do not work around this refusal.")
     if N.is_tool(tool, "find_assets") and not has_filter(args):
         return ("Refused by the kit: find_assets without a filter returns about 120 MB and closes the MCP connection. "
-                "Pass folder_path (for the farm props: /CR_Legacy/Playsets/PlaysetProps) plus name, or asset_type or tags. "
+                "Pass filter {folderPath (for the farm props: /CR_Legacy/Playsets/PlaysetProps), name, assetType or tags}; on 42.x folder_path, name. Read the schema first. "
                 "See the skill uefn-mcp-heavy-calls and Claude/docs/demo-chicken-roundup/SCENERY.md. Do not work around this refusal.")
     if N.is_tool(tool, "GetLogEntries") and str(args.get("maxEntries", "")) == "0" and not args.get("pattern"):
         return ("Refused by the kit: GetLogEntries with maxEntries 0 and no pattern returns about 2.4 MB. "

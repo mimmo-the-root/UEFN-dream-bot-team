@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.11 — Review findings: old wording and one owner folder name
+
+- [fix] **Old wording removed after the review.** One state per tool in the translated manual, main only in the OpenCode notes, current argument names in the large-search brake, a folder carrying a user name anonymised.
+
 ## v1.127.10 — Recipe to open an editor tool panel
 
 - [other] **Recipe to open an editor tool panel.** Proven with real calls in the lab.

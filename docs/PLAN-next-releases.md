@@ -45,7 +45,7 @@ Scadenza che guida l'ordine: Epic jam "Vibe your way to $50k", annuncio del tema
 
 ## Esempi pilota (letti il 23 ottobre, solo lettura)
 
-**root_FAB_example** (C:\UEFNProjects): pacchetto di materiali UI. 48 asset propri in `Content/Custom_mat` (Glint 3, Material 8, MaterialInstance 32, Texture 4, Widget 1: `WB_Rainbow_example`), nessun Verse. Controlli Fab: nessun `.py`, nessun nome fuori regola, percorso più lungo 106 caratteri, cartella `Developers/mimmo` vuota. Da sistemare: texture con nomi vaghi (`new`, `MainTexture`, `raysnowe2`).
+**root_FAB_example** (C:\UEFNProjects): pacchetto di materiali UI. 48 asset propri in `Content/Custom_mat` (Glint 3, Material 8, MaterialInstance 32, Texture 4, Widget 1: `WB_Rainbow_example`), nessun Verse. Controlli Fab: nessun `.py`, nessun nome fuori regola, percorso più lungo 106 caratteri, cartella `Developers/***anonymized***` vuota. Da sistemare: texture con nomi vaghi (`new`, `MainTexture`, `raysnowe2`).
 
 **root_example_rank** (pilota in corso): sistema di rank competitivo, drop-in. Verse proprio: 4 file (`Rank_System_Device`, `Rank_Types`, `Rank_Table`, `Rank_Leaderboard`), 24 livelli da Bronze I a Unreal III, HUD, filmato di avanzamento, classifica top 5, soglie configurabili con `@editable`. 110 asset propri in `Content/Rank_System`.
 - **Le intestazioni Verse del pilota sono già nel formato nuovo**: nome del file, `Summary:` (descrizione, con le istruzioni di configurazione) e `Last modified: data - vN`, senza righe di storico. Diventano il modello di R2.1.

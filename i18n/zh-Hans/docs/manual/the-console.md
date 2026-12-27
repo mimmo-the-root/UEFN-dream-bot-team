@@ -20,7 +20,7 @@
 - **Session running for** 和 **tokens this session** 放在顶部一行紧凑的行中，这样整个系统无需滚动即可保持可见。token 数量是近似值，来自会话记录的汇总；其详情（in、out、cache）显示在总数旁边。当模型提供商不发送缓存计数时，缓存详情会显示 "not reported by this provider"，而不是显示一个误导性的零。
 - **Summary line**（1.114）：菜单下方一行说明工作进展（已完成的任务、Claude 正在构建什么、已构建但等待你的游玩测试的内容、未关闭的 bug），并且当只有你能继续推进时，显示琥珀色的句子 "Your turn: play one round and tell Claude what you saw"。它从项目的路线图和 bug 列表读取，绝不会手动输入。
 - **Look and screen size.** 默认外观是深靛蓝配紫色强调色；Aura 立方体仍提供另外五种颜色。每个页面都能适配手机（390px）和平板（820px）：页头会换行，标签栏在其内部滚动，表格在各自的框内滚动。
-- **The kit's numbers**（1.114）：在 token 旁边的卡片中，有 **AI agents**、**skills**、**genre lessons** 和 **recipes proven on an earlier UEFN** 的徽章，并在它们下方显示代理的状态（idle、working、broken、waiting）。卡片下方是一条徽章条，显示 **UEFN MCP tools mapped** 以及套件的公共徽章（licence、release、downloads、stars、UEFN、Verse、Claude Code、Fortnite maps）。这些数字从套件读取，而不是由手动输入：如果条目缺失，请在重启主控台服务器后重新加载页面。带大脑图标的徽章会显示 [second brain](ch:the-second-brain)：`off` 时为灰色，或显示其 wiki 页面数量，琥珀色并显示仍有多少原始来源等待被摄入。
+- **The kit's numbers**（1.114）：在 token 旁边的卡片中，有 **AI agents**、**skills**、**genre lessons** 和 **recipes that work** 的徽章，并在它们下方显示代理的状态（idle、working、broken、waiting）。卡片下方是一条徽章条，显示 **UEFN MCP tools mapped** 以及套件的公共徽章（licence、release、downloads、stars、UEFN、Verse、Claude Code、Fortnite maps）。这些数字从套件读取，而不是由手动输入：如果条目缺失，请在重启主控台服务器后重新加载页面。带大脑图标的徽章会显示 [second brain](ch:the-second-brain)：`off` 时为灰色，或显示其 wiki 页面数量，琥珀色并显示仍有多少原始来源等待被摄入。
 - **The five-stage rail** 遵循当前任务，从 intent-gate 到 planner-docs。
 - 右侧的 **activity log** 列出每个代理开始和完成的事情。
 - 围绕整个系统的一圈彩色弧线，每个组一条，长度等于该组使用的 token 数（最近 30 天）。弧线上的数字就是这些 token。
@@ -118,7 +118,7 @@ Epic 通常在地图发布并有访客后才显示数字，因此新地图会显
 - **Lessons**、**Recipes**、**Skills**：工具包所知道的一切，带有筛选器和搜索。
 - **Maps & products**：工具包从中学习的每个项目，带有一个表示学习了多少的条。
 - **This map**（或 Fab 产品中的 **This product**）：题材和类型、学习的步骤、项目你所在项目的蓝图和 recipes。
-- **Editor tools**（43.00 之前：UEFN MCP）：同一五种状态下的整个工具集，适用于 tools 和 recipes：**proven on this UEFN**（在真实工作中确切的调用成功了，在当前打开的 UEFN 构建上）、**proven on an earlier UEFN, replay here**（它之前成功过，在 43.00 或更早上，或者构建未被记录（行早于 1.124.76）：在此构建上相同形式的调用成功之前，不算已在此证明）、**answered**（工具回复过一次）、**not tried** 和 **to replay**（一次失败的调用，或 Epic 更改了工具、重命名了参数或移除了某物）。*By area* 行默认关闭（它显示有多少个区域、多少个区域有已证明的工具以及三个最大的）；打开它，会显示一个条，每区域四种颜色，两列。该页面会记住你是否留下它打开，长区域名会用显示完整名称的工具提示缩短。旁边，*Autodiscovery* 显示由自己发现的内容（新的、重命名的、改写的、移除的工具；首次出现日期；Epic 的 skills）和一个紧凑的 *Not in the kit yet* 列表。在 recipes 行下，*Checked against the editor tools* 说明有多少 recipes 未变更、已重命名（新名称）、参数已更改、其工具已消失或有歧义，以及有多少使用服务器标记为 write 或 execute 的工具。*Validation* 行将每个工具计为 **ok**（它回复了）、**failed**（一次给出错误的调用，红色，仅在有错误时显示）或 **not tried**（还没有人调用过，灰色）：从未调用的工具不会被计为失败。数字遵循实验室：其分类账中的每个已回答调用都会将一个工具移至 *answered*。它会自动填充，参见 [The MCP engine](ch:mcp-engine)。
+- **Editor tools**（43.00 之前：UEFN MCP）：同样三种状态下的整个工具集，适用于 tools 和 recipes：**works**（一次真实调用或测试得到了回复）、**does not work**（最近一次真实调用失败）和 **not tried**（还没有人调用过）。UEFN 或套件更新不会改变任何状态。*By area* 行默认关闭（它显示有多少个区域、多少个区域有可用的工具以及三个最大的）；打开它，会显示一个条，每区域三种颜色，两列。该页面会记住你是否留下它打开，长区域名会用显示完整名称的工具提示缩短。旁边，*Autodiscovery* 显示由自己发现的内容（新的、重命名的、改写的、移除的工具；首次出现日期；Epic 的 skills）和一个紧凑的 *Not in the kit yet* 列表。在 recipes 行下，*Checked against the editor tools* 说明有多少 recipes 未变更、已重命名（新名称）、参数已更改、其工具已消失或有歧义，以及有多少使用服务器标记为 write 或 execute 的工具。*Validation* 行将每个工具计为 **ok**（它回复了）、**failed**（一次给出错误的调用，红色，仅在有错误时显示）或 **not tried**（还没有人调用过，灰色）：从未调用的工具不会被计为失败。数字遵循实验室：其分类账中某个工具的最近一次调用决定其状态。它会自动填充，参见 [The MCP engine](ch:mcp-engine)。
 - **Community**：用于分享的开关，在 [Community](ch:community) 中介绍。
 
 在 Fab 产品中，控制台还有一个 **Checklist** 标签页（参见 [A Fab product project](ch:fab-product-project)）。

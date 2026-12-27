@@ -1,6 +1,6 @@
 # OpenCode integration
 
-OpenCode is a first-class relay worker: it takes commands with `worker: opencode` from the same mailbox as Cod, works in its own worktree and reports through `Claude/relay/outbox/HEARTBEAT-opencode.md`.
+OpenCode is a first-class relay worker: it takes commands with `worker: opencode` from the same mailbox as Cod, works on branch main only and reports through `Claude/relay/outbox/HEARTBEAT-opencode.md`.
 
 ## Where OpenCode keeps its messages
 
@@ -18,6 +18,6 @@ On this machine the storage is `%USERPROFILE%\.local\share\opencode\opencode.db`
 
 `relay_plan.py --worker opencode` normally lists only OpenCode commands. When the planner creates `Claude/relay/OPENCODE-SOLO` and Cod's heartbeat is older than 10 minutes, it also starts Cod's commands marked `parallel: yes`. Commands marked `parallel: no` stay with their own worker, and the marker never lets either worker take the other's serial lane.
 
-## Two lanes in separate worktrees
+## One worker on main
 
-Each OpenCode worktree polls the same mailbox with its own lane number: `python Claude/hooks/relay_plan.py --worker opencode --lane 1 --lanes 2` and `--lane 2 --lanes 2`. Serial commands without `parallel: yes` are handed to lanes in turn, so two independent packages are returned as `run_now` in two different worktrees and no lane claims another lane's command. When a command is moved to `running/`, copy the lane number into a `lane:` header; a command without that header belongs to lane 1. `tools/check_edges.py <lab>/Claude/relay` reports the `after:` waits that name no artifact crossing between two packages, so those waits can be removed instead of serialising unrelated work.
+Work happens on branch main only: one package at a time, no branches and no worktrees. `tools/check_edges.py <lab>/Claude/relay` reports the `after:` waits that name no artifact crossing between two packages.
