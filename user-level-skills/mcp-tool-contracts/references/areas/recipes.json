@@ -9207,5 +9207,16 @@
     "writes": false,
     "status": "proven",
     "note": "empty when the assistant panel is closed"
+  },
+  "Forge.ForgeToolset/OpenPanel": {
+    "args": {
+      "panelId": "Forge_TechAnimBudget"
+    },
+    "writes": true,
+    "status": "proven",
+    "needs": [
+      "panelId from ListPanels"
+    ],
+    "note": "opens a window in the editor; no tool closes it"
   }
 }

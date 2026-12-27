@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.10 — Recipe to open an editor tool panel
+
+- [other] **Recipe to open an editor tool panel.** Proven with real calls in the lab.
+
 ## v1.127.9 — Recipe to read the editor working rules
 
 - [other] **Recipe to read the editor working rules.** Proven with real calls in the lab.
