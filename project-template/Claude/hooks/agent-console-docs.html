@@ -2324,15 +2324,15 @@ function ktBody(k){
   if ((KTP[k] || 0) > pages - 1) KTP[k] = pages - 1;
   const pg = KTP[k] || 0, from = pg * KT_PER, shown = rs.slice(from, from + KT_PER);
   const btn = (label, d, off) => '<button type="button"' + (off ? ' disabled' : '') + ' onclick="ktGo(\'' + k + '\',' + d + ')">' + label + '</button>';
-  return '<table class="datatable"><tr><th style="width:62px;">ID</th><th>Task</th><th style="width:96px;">Priority</th><th style="width:130px;">Status</th></tr>' +
+  return '<table class="datatable"><tr><th style="width:62px;">ID</th><th class="tsw-col">Pipeline</th><th>Task</th><th style="width:96px;">Priority</th><th style="width:130px;">Status</th></tr>' +
     shown.map(r => { const b = taskBadge(r), rid = (r.id || "").trim(), bk = statusBucket(r.status);
-      return '<tr><td style="white-space:nowrap;"><span class="sdot ' + bk + '" title="' + escH(String(r.status || "").slice(0, 160)) + '"></span><b>' + escH(r.id || "?") + '</b></td><td>' + escH((r.feature || "").replace(/~~/g, "")) + (r.source ? ' <small style="color:var(--dim);">' + escH(r.source) + '</small>' : '') + ((r.release || "").trim() ? ' <small style="color:var(--dim);">· ' + escH(r.release.trim()) + '</small>' : '') + (rid && bk !== "done" ? ' ' + pipeSw(rid) : '') + pctBar(r) + '</td><td><span title="' + escH(r.priority || "") + '">' + escH(prioShort(r)) + '</span></td><td><span class="badge ' + b.cls + '"><span class="dot"></span>' + b.label + '</span></td></tr>'; }).join("") + '</table>' +
+      return '<tr><td style="white-space:nowrap;"><span class="sdot ' + bk + '" title="' + escH(String(r.status || "").slice(0, 160)) + '"></span><b>' + escH(r.id || "?") + '</b></td><td class="tsw-col">' + (rid && bk !== "done" ? pipeSw(rid) : '') + '</td><td>' + escH((r.feature || "").replace(/~~/g, "")) + (r.source ? ' <small style="color:var(--dim);">' + escH(r.source) + '</small>' : '') + ((r.release || "").trim() ? ' <small style="color:var(--dim);">· ' + escH(r.release.trim()) + '</small>' : '') + pctBar(r) + '</td><td><span title="' + escH(r.priority || "") + '">' + escH(prioShort(r)) + '</span></td><td><span class="badge ' + b.cls + '"><span class="dot"></span>' + b.label + '</span></td></tr>'; }).join("") + '</table>' +
     (pages > 1 ? '<div class="rmpg">' + btn('&larr; Previous', -1, pg <= 0) + '<span>Page ' + (pg + 1) + ' of ' + pages + ' &middot; ' + (from + 1) + '-' + (from + shown.length) + ' of ' + rs.length + '</span>' + btn('Next &rarr;', 1, pg >= pages - 1) + '</div>' : "");
 }
 function ktGo(k, d){ KTP[k] = Math.max(0, (KTP[k] || 0) + d); const el = document.querySelector('[data-ktb="' + k + '"]'); if (el) el.innerHTML = ktBody(k); }
 function kindTable(st, k){
   const rows = (st.tasks || []).filter(t => taskKind(t) === k && statusBucket(t.status) !== "outOfScope");   // v1.124.60: every release, so the number on the tab is the number of rows below
-  if (!rows.length) return '<div class="card" style="margin-bottom:12px;"><div class="label" style="margin-bottom:6px;">' + KINDS[k] + ' tasks · none yet' + (k === "bug" ? ' ' + pipeBtns([], "section", "Fix all", true) : '') + '</div><table class="datatable"><tr><th style="width:62px;">ID</th><th>Task</th><th style="width:96px;">Priority</th><th style="width:130px;">Status</th></tr><tr><td colspan="4" style="color:var(--dim);font-style:italic;padding:12px 8px;">No ' + escH(k) + ' tasks in the roadmap. They appear here with status dot, priority and progress as soon as one is added.</td></tr></table></div>';
+  if (!rows.length) return '<div class="card" style="margin-bottom:12px;"><div class="label" style="margin-bottom:6px;">' + KINDS[k] + ' tasks · none yet' + (k === "bug" ? ' ' + pipeBtns([], "section", "Fix all", true) : '') + '</div><table class="datatable"><tr><th style="width:62px;">ID</th><th class="tsw-col">Pipeline</th><th>Task</th><th style="width:96px;">Priority</th><th style="width:130px;">Status</th></tr><tr><td colspan="5" style="color:var(--dim);font-style:italic;padding:12px 8px;">No ' + escH(k) + ' tasks in the roadmap. They appear here with status dot, priority and progress as soon as one is added.</td></tr></table></div>';
   const open = rows.filter(t => statusBucket(t.status) !== "done").length, rn = st.rel0 ? st.rel0.cur.name : "";
   const isCur = t => (t.release || "").trim() === rn;
   rows.sort((a, b) => (pipeRank(a) - pipeRank(b)) || ((statusBucket(b.status) !== "done") - (statusBucket(a.status) !== "done")) || (rmRank(a) - rmRank(b)) || (isCur(b) - isCur(a)) || idNum(a.id) - idNum(b.id));
@@ -2568,7 +2568,7 @@ setInterval(refreshDocs, 5000);
   none(); load(); setInterval(load, 15000);
 })();
 </script>
-<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.127.21";})();</script>
+<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.127.22";})();</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */
