@@ -50,7 +50,7 @@
       "alias": "ConsoleToolset/GetLogCategories",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -86,8 +86,7 @@
         "type": "array"
       },
       "fixture_needs": [
-        "scratch log level restored after the call",
-        "category MUST be \"\" (default LogsToolset fails)"
+        "scratch log level restored after the call"
       ],
       "id": "w2-004",
       "not_run": false,
@@ -673,7 +672,7 @@
       "alias": "EditorToolset/GetAssetContentRoots",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2029,7 +2028,7 @@
       "alias": "EditorToolset/GetPivotLocation",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -5696,11 +5695,8 @@
       "alias": "PCGToolset/ListAvailableSubgraphs",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
-      "dropped_args": [
-        "packagePaths"
-      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
@@ -5708,8 +5704,7 @@
       "fixture_needs": [
         "F6 effects",
         "F1 scratch level",
-        "/root_example_lab/_MCPTest",
-        "widget_folder = a project folder that holds Widget Blueprints"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w2-167",
       "not_run": false,
@@ -6257,7 +6252,7 @@
       "alias": "SceneCaptureToolset/GetActiveEditorView",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -6279,7 +6274,7 @@
       "alias": "SceneCaptureToolset/ListModes",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -6301,7 +6296,7 @@
       "alias": "SceneCaptureToolset/ListWorlds",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -6471,7 +6466,7 @@
       "alias": "SpatialProfilerToolset/GetMonitorPerformanceEnabled",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -6493,7 +6488,7 @@
       "alias": "SpatialProfilerToolset/GetSamplingStatus",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -6563,7 +6558,7 @@
       "alias": "SpatialProfilerToolset/ListSources",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -6610,7 +6605,7 @@
       "alias": "ToolsetRegistry/ListSkills",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,

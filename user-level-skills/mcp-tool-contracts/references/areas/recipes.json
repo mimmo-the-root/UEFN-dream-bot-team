@@ -9334,5 +9334,170 @@
       "panelId from ListPanels"
     ],
     "note": "opens a window in the editor; no tool closes it"
+  },
+  "EditorToolset.AssetToolset/GetAssetContentRoots": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.EditorAppToolset/GetPivotLocation": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "Engine.LogSubsystem/GetLogCategories": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "Engine.LogSubsystem/GetLogEntries": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "EntityEditor.SceneGraphEditorSubsystem/IsSceneGraphEnabled": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "EntityEditor.SceneGraphEditorSubsystem/ListAssetComponentTypes": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "InsightsToolset.InsightsTargetToolset/ListCaptures": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "InsightsToolset.InsightsTargetToolset/ListSavedCaptures": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetEnabledFilmOverlayFrames": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetFilmOverlayFrameNames": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetFilmOverlayNames": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetLetterboxAspectRatio": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetOpenCinematicViewports": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/IsCinematicViewportOpen": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/ListAvailableSubgraphs": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/ListGraphInstances": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/ListNativeNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SceneCaptureToolset.SceneCaptureToolset/GetActiveEditorView": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SceneCaptureToolset.SceneCaptureToolset/ListModes": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SceneCaptureToolset.SceneCaptureToolset/ListWorlds": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SequenceValidator.SequenceValidatorSubsystem/GetValidationRules": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerAnimTools.SequencerAnimToolsEditorLibrary/AreMotionTrailsVisible": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerAnimTools.SequencerAnimToolsEditorLibrary/GetMotionTrailSettings": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerAnimTools.SequencerAnimToolsEditorLibrary/GetPinnedMotionTrails": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerAnimTools.SequencerAnimToolsEditorLibrary/GetTimePosingSettings": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerAnimTools.SequencerAnimToolsEditorLibrary/IsEditPivotToolActive": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneTimeWarpExtensions/GetTimeWarpClasses": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SpatialProfilerToolset.ProfilerToolset/GetMonitorPerformanceEnabled": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SpatialProfilerToolset.ProfilerToolset/GetSamplingStatus": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SpatialProfilerToolset.ProfilerToolset/ListSources": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "ToolsetRegistry.AgentSkillToolset/ListSkills": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "UMGEditor.WidgetBlueprintEditorSubsystem/GetPaletteFavorites": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "ValkyrieEditor.ValkyrieProjectSize/GetProjectSizeSource": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
   }
 }

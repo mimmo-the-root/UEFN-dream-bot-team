@@ -464,7 +464,7 @@
       "alias": "InsightsToolset/ListCaptures",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -486,7 +486,7 @@
       "alias": "InsightsToolset/ListSavedCaptures",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,

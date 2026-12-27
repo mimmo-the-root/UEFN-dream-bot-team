@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.19 — recipes for the read tools proven without arguments
+
+- [other] **33 more read tools proven.** Recipes added for read tools that need no argument, proven with real calls on the open editor.
+
 ## v1.127.18 — Area counts in green and red
 
 - [feature] **By area rows show colored counts and a percentage:** green when everything works, orange from 50%, red below.
