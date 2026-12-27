@@ -95,7 +95,7 @@ old_tbl = TD2.names_43
 TD2.names_43 = lambda: {"A.B/Old": "N/Old", "A.B/Gone": "N/Gone", "A.B/Fail": "N/Fail"}
 st = RS2.tool_states(merged, tools, tests={"N/Tested": "ok"}, latest={"N/Gone": "rejected"})
 TD2.names_43 = old_tbl
-ok(st["proven"] == 2 and st["replay"] == 1 and st["not_tried"] == 2 and st["total"] == 5, "tool states: works (proof or test), does not work (latest call failed), not tried add up to all tools")
+ok(st["proven"] == 1 and st["replay"] == 1 and st["not_tried"] == 3 and st["total"] == 5, "tool states: works (a proof; an answered test is still to try), does not work (latest call failed), not tried add up to all tools")
 ok(sum(a["total"] for a in st["areas"]) == 5 and all(a["proven"] + a["unverified"] + a["replay"] == a["total"] for a in st["areas"]), "areas use the same three states and add up")
 # the explore ledger moves the top card: an answered call (old name Toolset.Sub/Tool) marks the flat 43.00 tool as answered
 import tempfile

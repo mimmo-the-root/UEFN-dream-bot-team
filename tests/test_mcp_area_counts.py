@@ -37,11 +37,5 @@ cells = re.findall(r'<span class="ksub karea-c"[^>]*>(.*?)</span></div>', run.st
 ok(len(cells) == 2, "one count cell per area")
 
 
-def counts(cell):
-    return [int(n) for n in re.findall(r"<b[^>]*>(\d+)</b>", cell)]
-
-
-ok(counts(cells[0]) == [12], "an area where all work shows one count, got %s" % counts(cells[0]))
-ok(counts(cells[1]) == [12, 2, 6], "mixed area shows one count per colour, got %s" % counts(cells[1]))
-ok(cells[0].endswith("/ 12") and cells[1].endswith("/ 20"), "each cell still shows the area total")
-ok("var(--green" in cells[0] and "earlier" not in run.stdout, "counts are written in the colour of their state and there is no earlier state")
+ok(cells == ["12 / 12", "14 / 20"], "one number per area: tried / total, got %s" % cells)
+ok("var(--green" in run.stdout and "earlier" not in run.stdout, "three states, no earlier state")

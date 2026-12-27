@@ -509,7 +509,7 @@ function load(){
 }
 load(); setInterval(load, 4000);
 </script>
-<script>document.getElementById("kitVersion").textContent = "v1.127.0";</script>
+<script>document.getElementById("kitVersion").textContent = "v1.127.1";</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */
@@ -726,6 +726,7 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
 </script>
 <!-- route-chips:end -->
 
+<script type="application/json" data-i18n-json id="mcpI18n">{"mcp.working": "Working", "mcp.totry": "To try", "mcp.broken": "Not working", "mcp.tip.working": "A real call succeeded. It stays valid after an update.", "mcp.tip.totry": "Never tried, or answered but not proven yet.", "mcp.tip.broken": "The latest call failed, or the tool stops the editor.", "mcp.of": "of", "mcp.tools": "tools", "mcp.recipes": "recipes", "mcp.brokenlist": "Not working tools", "mcp.why.editor": "It stops the editor, so the kit blocks it.", "mcp.why.failed": "The latest call failed.", "mcp.byarea": "By area", "mcp.tried": "tried / total", "mcp.history": "Working recipes, week by week"}</script>
 <script>
 (function(){
 var SEL_TYPE = "all", SEL_MAP = 0, LD = null, SD = null, LAST = "";
@@ -1112,17 +1113,19 @@ function renderCommunity(){
  $("kcGoS").onclick=function(){setTab("share");};$("kcGoA").onclick=function(){setTab("approve");};
 }
 function ringSvg(n,pct,col){var C=163.4;return '<svg viewBox="0 0 64 64" width="70" height="70"><circle cx="32" cy="32" r="26" fill="none" stroke="#3a4350" stroke-width="5"/><circle cx="32" cy="32" r="26" fill="none" stroke="'+col+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+(C*Math.min(100,pct)/100).toFixed(1)+' '+C+'" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" style="fill:'+col+';font:700 17px system-ui">'+esc(n)+'</text></svg>';}
-var STATES=[["proven","works","var(--green,#3ddc84)","a real call or a test got an answer; it stays valid after an update"],["replay","does not work","var(--red,#ff6b6b)","the latest real call failed"],["unverified","not tried","#9fb0c8","nobody has run it yet"]];
-function stateChips(v){return STATES.map(function(x){return '<span style="white-space:nowrap"><span style="color:'+x[2]+'">&#9632;</span> '+esc(v[x[0]]||0)+' '+x[1]+'</span>';}).join(' &nbsp; ');}
-function recipeRings(rc){var ts=rc.tool_states,U=ts?{n:ts.total,u:"tools",v:{proven:ts.proven,unverified:ts.not_tried,replay:ts.replay},ar:ts.areas}:{n:rc.total,u:"recipes",v:{proven:rc.proven,unverified:rc.unverified,replay:rc.replay!=null?rc.replay:(rc.failed||0)},ar:rc.areas},T=Math.max(1,U.n),pc=function(x){return Math.round(100*x/T);},
- o='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">';
- STATES.forEach(function(x){var v=U.v[x[0]]||0,p=pc(v);o+='<div style="flex:1;min-width:110px;text-align:center;border:1px solid var(--line,#2a313c);border-radius:8px;padding:6px 4px" title="'+esc(x[3])+'">'+ringSvg(v,p,x[2])+'<div>'+x[1]+'<br><span class="ksub">'+p+'%</span></div></div>';});
+var MCPT=(function(){try{return JSON.parse(document.getElementById("mcpI18n").textContent);}catch(e){return {};}})();
+function mt(k){return esc(MCPT["mcp."+k]||k);}
+var STATES=[["proven","working","var(--green,#3ddc84)"],["unverified","totry","#9fb0c8"],["replay","broken","var(--red,#ff6b6b)"]];
+function recipeRings(rc){var ts=rc.tool_states,U=ts?{n:ts.total,u:"tools",v:{proven:ts.proven,unverified:ts.not_tried,replay:ts.replay},ar:ts.areas,br:ts.broken}:{n:rc.total,u:"recipes",v:{proven:rc.proven,unverified:rc.unverified,replay:rc.replay!=null?rc.replay:(rc.failed||0)},ar:rc.areas},T=Math.max(1,U.n),pc=function(x){return Math.round(100*x/T);},
+ o='<div style="margin-top:6px;font-size:14px" id="mcpHead">'+STATES.map(function(x){return '<b style="color:'+x[2]+'">'+esc(U.v[x[0]]||0)+'</b> '+mt(x[1]);}).join(' &middot; ')+' &nbsp;'+mt("of")+' '+esc(U.n)+' '+mt(U.u)+'</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">';
+ STATES.forEach(function(x){var v=U.v[x[0]]||0,p=pc(v);o+='<div style="flex:1;min-width:110px;text-align:center;border:1px solid var(--line,#2a313c);border-radius:8px;padding:6px 4px" title="'+mt("tip."+x[1])+'">'+ringSvg(v,p,x[2])+'<div>'+mt(x[1])+'<br><span class="ksub">'+p+'%</span></div></div>';});
  o+='</div>';
+ if(U.br&&U.br.length)o+='<details style="margin-top:8px"><summary><b>'+mt("brokenlist")+'</b> <span class="ksub">'+U.br.length+'</span></summary>'+U.br.map(function(x){return '<div class="ksub"><b>'+esc(x.tool)+'</b> &middot; '+(x.why==="editor"?mt("why.editor"):mt("why.failed")+(x.why?' <span style="opacity:.7">('+esc(x.why)+')</span>':''))+'</div>';}).join('')+'</details>';
  var ar=(U.ar||[]).filter(function(a){return a.area!=="other";});
- if(ar.length){var shortN=function(n){return n.split(".").pop();},cnt={};ar.forEach(function(a){var k=shortN(a.area);cnt[k]=(cnt[k]||0)+1;});var nm=function(a){var k=shortN(a.area);return cnt[k]>1?a.area:k;},big=ar.slice().sort(function(a,b){return b.total-a.total;}).slice(0,3),withP=ar.filter(function(a){return a.proven>0;}).length,aOpen=false;try{aOpen=localStorage.getItem("kit-mcp-areas")==="open";}catch(e){}
-  o+='<details class="kareas" id="mcpAreas"'+(aOpen?' open':'')+'><summary><b>By area</b> <span class="ksub" style="font-variant-numeric:tabular-nums">'+ar.length+' areas, '+withP+' with working '+U.u+', largest: '+big.map(function(a){return esc(nm(a))+' '+a.total;}).join(', ')+'</span></summary><div class="ksub" style="margin-top:6px">'+U.u+' &middot; '+STATES.map(function(x){return '<span style="color:'+x[2]+'">&#9632;</span> '+x[1];}).join(' &nbsp; ')+'</div><div class="kareas-grid">';
-  ar.forEach(function(a){var t=Math.max(1,a.total),seg=STATES.map(function(x){var v=a[x[0]]||0;return '<i title="'+esc(x[1])+': '+v+'" style="display:block;height:100%;width:'+(100*v/t)+'%;background:'+x[2]+'"></i>';}).join("");o+='<div class="karea"><span class="karea-n" title="'+esc(a.area)+'">'+esc(nm(a))+'</span><div class="karea-b">'+seg+'</div><span class="ksub karea-c" title="'+esc(STATES.map(function(x){return x[1]+': '+(a[x[0]]||0);}).join(', '))+'">'+STATES.filter(function(x){return x[0]==="proven"||a[x[0]];}).map(function(x){return '<b style="color:'+x[2]+'">'+(a[x[0]]||0)+'</b>';}).join(' &middot; ')+' / '+a.total+'</span></div>';});o+='</div></details>';}
- var hs=rc.history||[];if(hs.length>=2){var mx=Math.max.apply(null,hs.map(function(x){return x.proven;}).concat([1])),pts=hs.map(function(x,i){return (i*300/(hs.length-1)).toFixed(0)+','+(60-55*x.proven/mx).toFixed(0);}).join(' ');o+='<div class="ksub" style="margin-top:8px">Recipes that work, last '+hs.length+' weeks</div><svg viewBox="0 0 300 64" preserveAspectRatio="none" style="width:100%;height:40px"><polyline fill="none" stroke="#3ddc84" stroke-width="2" points="'+pts+'"/></svg>';}
+ if(ar.length){var shortN=function(n){return n.split(".").pop();},cnt={};ar.forEach(function(a){var k=shortN(a.area);cnt[k]=(cnt[k]||0)+1;});var nm=function(a){var k=shortN(a.area);return cnt[k]>1?a.area:k;},aOpen=false;try{aOpen=localStorage.getItem("kit-mcp-areas")==="open";}catch(e){}
+  o+='<details class="kareas" id="mcpAreas"'+(aOpen?' open':'')+'><summary><b>'+mt("byarea")+'</b> <span class="ksub">'+mt("tried")+'</span></summary><div class="kareas-grid">';
+  ar.forEach(function(a){var t=Math.max(1,a.total),tried=(a.proven||0)+(a.replay||0),seg=STATES.map(function(x){var v=a[x[0]]||0;return '<i title="'+mt(x[1])+': '+v+'" style="display:block;height:100%;width:'+(100*v/t)+'%;background:'+x[2]+'"></i>';}).join("");o+='<div class="karea"><span class="karea-n" title="'+esc(a.area)+'">'+esc(nm(a))+'</span><div class="karea-b">'+seg+'</div><span class="ksub karea-c">'+tried+' / '+a.total+'</span></div>';});o+='</div></details>';}
+ var hs=rc.history||[];if(hs.length>=2){var mx=Math.max.apply(null,hs.map(function(x){return x.proven;}).concat([1])),pts=hs.map(function(x,i){return (i*300/(hs.length-1)).toFixed(0)+','+(60-55*x.proven/mx).toFixed(0);}).join(' ');o+='<div class="ksub" style="margin-top:8px">'+mt("history")+'</div><svg viewBox="0 0 300 64" preserveAspectRatio="none" style="width:100%;height:40px"><polyline fill="none" stroke="#3ddc84" stroke-width="2" points="'+pts+'"/></svg>';}
  return o;}
 function loadMcp(){
  fetch("/uefn-mcp-map",{cache:"no-store"}).then(function(r){return r.json();}).catch(function(){return {available:false,reason:"The console server is older than this page. Restart it to see the MCP map."};}).then(function(m){
@@ -1139,9 +1142,8 @@ function loadMcp(){
      '<div role="progressbar" aria-valuenow="'+esc(v.pct)+'" aria-valuemin="0" aria-valuemax="100" style="height:8px;border-radius:4px;background:#3a4350;overflow:hidden;margin-top:4px"><i style="display:block;height:100%;width:'+esc(v.pct)+'%;background:var(--green,#3ddc84)"></i></div>';
    if(v.failed_evidence&&v.failed_evidence.length)h+='<div class="ksub" style="margin-top:4px">Failed or not answered, with the reason: '+v.failed_evidence.map(function(x){return esc(x.tool)+' ('+esc(x.why)+')';}).join(' &middot; ')+'</div>';
   }
-  if(ts){h+='<div class="ksub" style="margin-top:2px">'+stateChips({proven:ts.proven,unverified:ts.not_tried,replay:ts.replay})+'</div>';}
   if(rc&&rc.total){h+=recipeRings(rc);
-   h+='<div class="ksub" style="margin-top:8px"><b>'+esc(rc.total)+' recipes</b> &middot; '+stateChips({proven:rc.proven,unverified:rc.unverified,replay:rc.replay!=null?rc.replay:rc.failed})+'</div>'+(rc.mapped?'<div class="ksub" style="margin-top:2px;font-variant-numeric:tabular-nums">Checked against the editor tools: '+esc(rc.mapped.unchanged)+' unchanged &middot; '+esc(rc.mapped.renamed)+' renamed (new name) &middot; <span style="color:var(--red,#ff6b6b)">'+esc(rc.mapped.args_changed)+' arguments changed &middot; '+esc(rc.mapped.gone)+' tool gone &middot; '+esc(rc.mapped.ambiguous)+' ambiguous</span> &middot; '+esc(rc.mapped.not_read)+' use a tool the server marks write or execute</div>':'');}
+   h+=''+(rc.mapped?'<div class="ksub" style="margin-top:2px;font-variant-numeric:tabular-nums">Checked against the editor tools: '+esc(rc.mapped.unchanged)+' unchanged &middot; '+esc(rc.mapped.renamed)+' renamed (new name) &middot; <span style="color:var(--red,#ff6b6b)">'+esc(rc.mapped.args_changed)+' arguments changed &middot; '+esc(rc.mapped.gone)+' tool gone &middot; '+esc(rc.mapped.ambiguous)+' ambiguous</span> &middot; '+esc(rc.mapped.not_read)+' use a tool the server marks write or execute</div>':'');}
   if(n.stopped_working&&n.stopped_working.length)h+='<div style="margin-top:6px;color:var(--red)">Stopped working: '+n.stopped_working.map(esc).join(", ")+'</div>';
   MCPITEMS=[];
   var np=pd?(pd.proven_local||[]).length:0,nt=pd?(pd.new_tools||[]).length:0,na=pd?(pd.new_answered||0):0,nr=rc?(rc.replay!=null?rc.replay:(rc.failed||0)):0;

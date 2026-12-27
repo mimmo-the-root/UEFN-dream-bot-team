@@ -1,0 +1,17 @@
+{
+ "mcp.working": "Working",
+ "mcp.totry": "To try",
+ "mcp.broken": "Not working",
+ "mcp.tip.working": "A real call succeeded. It stays valid after an update.",
+ "mcp.tip.totry": "Never tried, or answered but not proven yet.",
+ "mcp.tip.broken": "The latest call failed, or the tool stops the editor.",
+ "mcp.of": "of",
+ "mcp.tools": "tools",
+ "mcp.recipes": "recipes",
+ "mcp.brokenlist": "Not working tools",
+ "mcp.why.editor": "It stops the editor, so the kit blocks it.",
+ "mcp.why.failed": "The latest call failed.",
+ "mcp.byarea": "By area",
+ "mcp.tried": "tried / total",
+ "mcp.history": "Working recipes, week by week"
+}

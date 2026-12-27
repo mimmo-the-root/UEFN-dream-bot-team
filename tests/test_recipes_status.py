@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory() as d:
     check("a different boolean is a different form", m["A.B/Make"]["ok"] == 1)
     check("the latest call failed: it does not work", m["A.B/Make#v2"]["status"] == "replay" and m["A.B/Make#v2"]["failed"] == 1 and "bad path" in m["A.B/Make#v2"]["last_failure"])
     check("only src work counts: lab/agent rows, battery rows and cut calls never prove", m["A.B/Other"]["status"] == "unverified" and m["A.B/Other"]["ok"] == 0)
-    check("an answered recipe counts as working", R.merge({"A/k": {"args": {}, "status": "verified"}}, {})["A/k"]["status"] == "proven")
+    check("an answered recipe is not proven: still to try", R.merge({"A/k": {"args": {}, "status": "verified"}}, {})["A/k"]["status"] == "tool-ok")
     ex = R.export(m)
     txt = json.dumps(ex)
     check("export has counts only: no args, no paths", "folderPath" not in txt and "/g/p" not in txt and ex["recipes"]["A.B/Make"]["ok"] == 1)

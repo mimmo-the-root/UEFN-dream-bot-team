@@ -1,0 +1,23 @@
+{
+  "_i18n": {
+    "lang": "ko",
+    "source": "i18n/en/console.skills.json",
+    "reviewed": "no",
+    "srcsha": "853943f5d182"
+  },
+  "mcp.working": "작동함",
+  "mcp.totry": "시도 필요",
+  "mcp.broken": "작동 안 함",
+  "mcp.tip.working": "실제 호출이 성공했습니다. 업데이트 후에도 유효합니다.",
+  "mcp.tip.totry": "시도한 적이 없거나, 응답은 했지만 아직 입증되지 않았습니다.",
+  "mcp.tip.broken": "최근 호출이 실패했거나, 도구가 에디터를 멈춥니다.",
+  "mcp.of": "/ 전체",
+  "mcp.tools": "도구",
+  "mcp.recipes": "레시피",
+  "mcp.brokenlist": "작동하지 않는 도구",
+  "mcp.why.editor": "에디터를 멈추게 하므로 키트가 차단합니다.",
+  "mcp.why.failed": "최근 호출이 실패했습니다.",
+  "mcp.byarea": "영역별",
+  "mcp.tried": "시도 / 전체",
+  "mcp.history": "작동하는 레시피, 주별"
+}

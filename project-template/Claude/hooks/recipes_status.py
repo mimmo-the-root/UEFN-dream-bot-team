@@ -114,7 +114,7 @@ def merge(recipes, ev):
             continue
         ok_n, fail_n, last, latest = slot or (0, 0, "", "")
         # T-1009: the latest real outcome decides; without one the shipped status stays. A proof never expires with a version.
-        state = "replay" if latest == "rejected" else "proven" if latest == "ok" or base == "tool-ok" else base
+        state = "replay" if latest == "rejected" else "proven" if latest == "ok" else base
         out[key] = {"status": state, "ok": ok_n, "failed": fail_n, "last_failure": last}
     return out
 
@@ -317,20 +317,11 @@ def tool_states(merged, tools, tests=None, ledger_ok=(), latest=None):
     def put(n, st):
         if n in state and rank[st] > rank[state[n]]:
             state[n] = st
-    for n in (tests or {}):
-        if (tests or {}).get(n) == "ok":
-            put(n, "proven")
     for k in ledger_ok:   # the ledger writes the old name (Toolset.Sub/Tool); in the 43.00 map the toolset is flat (Toolset/Tool)
         c = table.get(k, k)
         if c not in state and "/" in k:
             c = k.split("/", 1)[0].split(".")[0] + "/" + k.split("/", 1)[1]
         put(c, "proven")
-    try:
-        for k, e in json.load(open(os.path.join(HERE, "mcp-known-tools.json"), encoding="utf-8")).get("tools", {}).items():
-            if e.get("s") in ("ok", "recipe"):
-                put(table.get(k, k), "proven")
-    except (OSError, ValueError):
-        pass
     for key, v in merged.items():
         if v["status"] in ("note", "avoid") or _final(v) == "unverified":
             continue
@@ -338,12 +329,21 @@ def tool_states(merged, tools, tests=None, ledger_ok=(), latest=None):
         target = table.get(base, base)
         for n in [n for n in names if n == target or n.endswith("." + target)]:
             put(n, _final(v))
+    why = {}
     for k, r in (latest or {}).items():   # the latest real call wins: a failure turns a tool to does not work, a success turns it back
         c = table.get(k, k)
         if c not in state and "/" in k:
             c = k.split("/", 1)[0].split(".")[0] + "/" + k.split("/", 1)[1]
         if c in state:
             state[c] = "proven" if r == "ok" else "replay"
+    for key, v in merged.items():
+        base = key.split("#")[0]
+        target = table.get(base, base)
+        for n in [n for n in names if n == target or n.endswith("." + target)]:
+            if v["status"] == "avoid":   # a known editor crasher: blocked, so it does not work
+                state[n], why[n] = "replay", "editor"
+            elif v.get("last_failure"):
+                why.setdefault(n, v["last_failure"])
     out = {"total": len(names), "proven": 0, "not_tried": 0, "replay": 0}
     areas = {}
     for n in names:
@@ -352,6 +352,7 @@ def tool_states(merged, tools, tests=None, ledger_ok=(), latest=None):
         slot = areas.setdefault(a, {"area": a, "total": 0, "proven": 0, "unverified": 0, "replay": 0})
         slot["total"] += 1
         slot["unverified" if state[n] == "not_tried" else state[n]] += 1
+    out["broken"] = [{"tool": n, "why": why.get(n, "")} for n in sorted(names) if state[n] == "replay"]
     out["areas"] = sorted(areas.values(), key=lambda x: (-x["total"], x["area"]))
     return out
 

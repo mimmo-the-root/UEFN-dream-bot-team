@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.1 — Simpler MCP tools screen
+
+- [feature] **Simpler MCP tools screen.** Three states: working, to try, not working, with the reason for each tool that does not work, in ten languages.
+
 ## v1.127.0 — One state per tool
 
 - [feature] **One state per tool.** Works, does not work or not tried yet. A proof stays valid after a UEFN or kit update; a later real call that fails changes it, a later success turns it back.

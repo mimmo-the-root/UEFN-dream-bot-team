@@ -23,7 +23,7 @@ for p in pages:
     c = cfg.group(1) if cfg else ""
     ok("/debug-bundle" not in c and "Export debug bundle" not in c, "%s: no debug bundle card on the Settings page (T-880)" % name)
     if node:
-        for i, js in enumerate(re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script[^>]*>", t, re.S | re.I)):
+        for i, js in enumerate(re.findall(r"<script(?![^>]*\bsrc=)(?![^>]*application/json)[^>]*>(.*?)</script[^>]*>", t, re.S | re.I)):
             with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as fh:
                 fh.write(js)
             r = subprocess.run([node, "--check", fh.name], capture_output=True, text=True)

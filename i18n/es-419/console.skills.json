@@ -1,0 +1,23 @@
+{
+  "_i18n": {
+    "lang": "es-419",
+    "source": "i18n/en/console.skills.json",
+    "reviewed": "no",
+    "srcsha": "853943f5d182"
+  },
+  "mcp.working": "Funciona",
+  "mcp.totry": "Por probar",
+  "mcp.broken": "No funciona",
+  "mcp.tip.working": "Una llamada real tuvo éxito. Sigue siendo válido después de una actualización.",
+  "mcp.tip.totry": "Nunca se probó, o respondió pero todavía no está comprobado.",
+  "mcp.tip.broken": "La última llamada falló, o la herramienta detiene el editor.",
+  "mcp.of": "de",
+  "mcp.tools": "herramientas",
+  "mcp.recipes": "recetas",
+  "mcp.brokenlist": "Herramientas que no funcionan",
+  "mcp.why.editor": "Detiene el editor, por eso el kit la bloquea.",
+  "mcp.why.failed": "La última llamada falló.",
+  "mcp.byarea": "Por área",
+  "mcp.tried": "probadas / total",
+  "mcp.history": "Recetas que funcionan, semana a semana"
+}

@@ -1,0 +1,23 @@
+{
+  "_i18n": {
+    "lang": "ja",
+    "source": "i18n/en/console.skills.json",
+    "reviewed": "no",
+    "srcsha": "853943f5d182"
+  },
+  "mcp.working": "動作する",
+  "mcp.totry": "未試行",
+  "mcp.broken": "動作しない",
+  "mcp.tip.working": "実際の呼び出しに成功しました。更新後も有効です。",
+  "mcp.tip.totry": "一度も試していないか、応答はあったがまだ実証されていません。",
+  "mcp.tip.broken": "直近の呼び出しが失敗したか、ツールがエディターを停止させます。",
+  "mcp.of": "／全",
+  "mcp.tools": "ツール",
+  "mcp.recipes": "レシピ",
+  "mcp.brokenlist": "動作しないツール",
+  "mcp.why.editor": "エディターを停止させるため、キットがブロックします。",
+  "mcp.why.failed": "直近の呼び出しが失敗しました。",
+  "mcp.byarea": "分野別",
+  "mcp.tried": "試行済み / 合計",
+  "mcp.history": "動作するレシピ（週ごと）"
+}

@@ -1,0 +1,23 @@
+{
+  "_i18n": {
+    "lang": "zh-Hans",
+    "source": "i18n/en/console.skills.json",
+    "reviewed": "no",
+    "srcsha": "853943f5d182"
+  },
+  "mcp.working": "可用",
+  "mcp.totry": "待尝试",
+  "mcp.broken": "不可用",
+  "mcp.tip.working": "一次真实调用已成功。更新后仍然有效。",
+  "mcp.tip.totry": "从未尝试过，或有响应但尚未证实。",
+  "mcp.tip.broken": "最近一次调用失败，或该工具会导致编辑器停止。",
+  "mcp.of": "／共",
+  "mcp.tools": "个工具",
+  "mcp.recipes": "个配方",
+  "mcp.brokenlist": "不可用的工具",
+  "mcp.why.editor": "它会导致编辑器停止，因此套件会阻止它。",
+  "mcp.why.failed": "最近一次调用失败。",
+  "mcp.byarea": "按领域",
+  "mcp.tried": "已尝试 / 总数",
+  "mcp.history": "可用配方（按周）"
+}
