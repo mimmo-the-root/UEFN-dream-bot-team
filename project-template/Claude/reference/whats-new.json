@@ -29,7 +29,7 @@
    ]
   },
   "1.127.13": {
-   "title": "Second worktree wording removed",
+   "title": "Argument names checked against the editor map",
    "features": 0,
    "fixes": 2,
    "other": 0,
