@@ -13,4 +13,5 @@ ok(RS.to_release(["x"], {"new": {"b": "unverified"}}) == ["b", "x"], "the tab ad
 ok(RS.to_release(["x"], None) == ["x"], "no release file: only the local ones")
 html = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "project-template", "Claude", "hooks", "agent-console-skills.html"), encoding="utf-8").read()
 ok(not [l for l in html.split("\n") if "pd.maintainer" in l and "mt=" in l], "loadMcp does not hide the translation function mt()")
+ok('<details id="mcpRec"' in html and "__mcpRecOpen" in html, "the new recipes list opens and closes and stays as left")
 print("new recipes tests OK")
