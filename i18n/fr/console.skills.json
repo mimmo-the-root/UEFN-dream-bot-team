@@ -18,6 +18,7 @@
   "mcp.why.editor": "Il bloque l'éditeur, le kit l'interdit donc.",
   "mcp.why.failed": "Le dernier appel a échoué.",
   "mcp.byarea": "Par domaine",
+  "mcp.newrec": "Nouvelles recettes à publier",
   "mcp.tried": "Fonctionne / Ne fonctionne pas / total",
   "mcp.history": "Recettes qui fonctionnent, semaine après semaine"
 }

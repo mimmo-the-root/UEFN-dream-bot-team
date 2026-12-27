@@ -18,6 +18,7 @@
   "mcp.why.editor": "에디터를 멈추게 하므로 키트가 차단합니다.",
   "mcp.why.failed": "최근 호출이 실패했습니다.",
   "mcp.byarea": "영역별",
+  "mcp.newrec": "배포할 새 레시피",
   "mcp.tried": "작동함 / 작동 안 함 / 전체",
   "mcp.history": "작동하는 레시피, 주별"
 }

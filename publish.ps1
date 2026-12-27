@@ -72,6 +72,8 @@ if (git tag --list $tag) {
   $tagCommit = (git rev-parse "$tag^{commit}").Trim()
   throw "Tag $tag already exists (on $($tagCommit.Substring(0,7))). If it points to an old commit: git tag -d $tag ; git push origin :refs/tags/$tag ; then run again. Otherwise raise the version."
 }
+# the new recipes are going out with this release: the console counts from here
+if ($hasPy) { py -3 tools/new_recipes.py --published } else { python tools/new_recipes.py --published }
 Write-Host "[1/4] Tests passed. Staging release paths only..."
 $allowed = @("CHANGELOG.md", "README.md", "publish.ps1", "reset-lab.ps1", "tools", "tests", "user-level-hooks", "user-level-skills", "project-template", "second-brain-template", "docs", "i18n")
 $changed = @(git diff --name-only --diff-filter=ACMR) + @(git ls-files --others --exclude-standard)

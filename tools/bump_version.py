@@ -84,6 +84,8 @@ def main():
     # build_skills_catalog.py last: the replace above also rewrote "v<old version>" inside the skills catalog embedded in the Skills page (a skill released in the old version moved with it)
     for tool in ("build_manual.py", "build_kit_wiki.py", "build_kit_stats.py", "build_whats_new.py", "build_skills_catalog.py"):
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", tool)], cwd=ROOT, stdout=subprocess.DEVNULL)
+    import new_recipes
+    new_recipes.build()
     return 0
 
 

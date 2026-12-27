@@ -39,6 +39,17 @@ def collect(dry=False, recipes_path=None, extra=()):
         held = set(skills_lib.load_hold()["mcp"])
     except Exception:
         held = set()
+    try:
+        with open(os.path.join(REPO, "project-template", "Claude", "hooks", "recipes-release.json"), encoding="utf-8") as f:
+            released = json.load(f).get("new") or {}
+    except (OSError, ValueError):
+        released = {}
+    back = [k for k in held if k in released and k in recipes and recipes[k].get("status") == "proven"] if not recipes_path else []
+    for k in back:
+        recipes[k]["status"] = released[k]
+    if back and not dry:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(recipes, indent=2, ensure_ascii=False) + "\n")
     new = sorted(k for k, v in merged.items() if v["status"] == "proven" and v["ok"] and recipes[k].get("status") != "proven" and k not in held)
     for k in new:
         recipes[k]["status"] = "proven"

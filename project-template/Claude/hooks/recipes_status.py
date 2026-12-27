@@ -544,6 +544,11 @@ def all_evidence(paths, uefn=None, by=None):
     return tot
 
 
+def to_release(local, release=None):
+    """Recipes not published yet: proven on this computer only, plus the ones the kit repo proved since the last release."""
+    return sorted(set(local) | set((release or {}).get("new") or {}))
+
+
 def pending(tools=None, recipes_path=None, extra_ledgers=(), changes=None):
     """What you know that the kit does not yet: recipes proven by YOUR work (any project of this computer) that the installed kit still has as
     not proven, recipes whose tool Epic changed or removed, and tools of your UEFN the kit has never heard of. Never raises."""
@@ -554,6 +559,12 @@ def pending(tools=None, recipes_path=None, extra_ledgers=(), changes=None):
         out["ledgers"] = len(paths)
         merged = merge(recipes, store_evidence(sync(paths)))   # the store, not only the ledgers: a project deleted from the disk still counts
         out["proven_local"] = sorted(k for k, v in merged.items() if v["status"] == "proven" and v["ok"] and recipes[k].get("status") != "proven")
+        try:
+            with open(os.path.join(HERE, "recipes-release.json"), encoding="utf-8") as f:
+                release = json.load(f)
+        except (OSError, ValueError):
+            release = None
+        out["to_release"] = to_release(out["proven_local"], release)
         try:
             since = ""
             try:
