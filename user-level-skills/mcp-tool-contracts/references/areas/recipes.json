@@ -11131,5 +11131,105 @@
     },
     "writes": false,
     "status": "proven"
+  },
+  "EditorToolset.ActorToolset/SetComponentTransform": {
+    "args": {
+      "component": {
+        "refPath": "{scratch_actor}"
+      },
+      "translation": {
+        "x": 0,
+        "y": 0,
+        "z": 10
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "EditorToolset.AssetToolset/GetVirtualPaths": {
+    "args": {
+      "paths": [
+        "{lab_mount}/KitTest/DT_MapProbe"
+      ]
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.AssetToolset/ValidateAssets": {
+    "args": {
+      "assetPaths": [
+        "{lab_mount}/KitTest/DT_MapProbe"
+      ]
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.DataTableToolset/Diff": {
+    "args": {
+      "oldAssetPath": "{lab_mount}/KitTest/DT_MapProbe",
+      "newAssetPath": "{lab_mount}/KitTest/DT_MapProbe"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "WidgetFinder.WidgetFinderSubsystem/Query": {
+    "args": {
+      "request": {
+        "query": "SButton",
+        "fields": [],
+        "limit": 3,
+        "offset": 0
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "WidgetFinder.WidgetFinderSubsystem/Highlight": {
+    "args": {
+      "request": {
+        "query": "SButton"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SceneCaptureToolset.SceneCaptureToolset/DescribeMode": {
+    "args": {
+      "mode": "Lit"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "WidgetFinder.WidgetFinderSubsystem/WaitForQuery": {
+    "args": {
+      "request": {
+        "query": "SButton",
+        "fields": [],
+        "limit": 1,
+        "offset": 0,
+        "timeoutSeconds": 2,
+        "comparison": "GreaterThan",
+        "threshold": 0
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SceneCaptureToolset.SceneCaptureToolset/ListViews": {
+    "args": {
+      "world": {
+        "refPath": "{lab_mount}/{name}.{name}"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.MaterialInstanceToolset/Diff": {
+    "args": {
+      "oldAssetPath": "{lab_mount}/KitTest/MI_MapProbe",
+      "newAssetPath": "{lab_mount}/KitTest/MI_MapProbe"
+    },
+    "writes": false,
+    "status": "proven"
   }
 }

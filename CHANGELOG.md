@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.26 — recipes from the second pass of the MCP tests
+
+- [change] More proven recipes for material, material instance, widget finder and device reads.
+
 ## v1.127.25 — name check no longer blocks GetCollisionComplexity; recipes
 
 - [fix] **GetCollisionComplexity is no longer refused** because its name contains "exit"; quitting the editor is still refused by whole words. More proven recipes.

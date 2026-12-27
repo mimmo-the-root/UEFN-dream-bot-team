@@ -798,15 +798,15 @@
       "alias": "SceneCaptureToolset/ListViews",
       "args": {
         "world": {
-          "refPath": ""
+          "refPath": "{lab_mount}/{name}.{name}"
         }
       },
       "arguments": {
         "world": {
-          "refPath": ""
+          "refPath": "{lab_mount}/{name}.{name}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -817,13 +817,9 @@
         "one capture at a time with a liveness check"
       ],
       "id": "w1-026",
-      "needs_fixture": [
-        "world"
-      ],
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
       "recipe": "SceneCaptureToolset/ListViews",
-      "status": "NEEDS_FIXTURE",
       "tool": "SceneCaptureToolset.SceneCaptureToolset.ListViews",
       "toolset": "SceneCaptureToolset.SceneCaptureToolset",
       "writes": false

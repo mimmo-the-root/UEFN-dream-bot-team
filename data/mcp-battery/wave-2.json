@@ -142,8 +142,8 @@
       "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "read",
       "dropped_args": [
-        "old_asset_path",
-        "new_asset_path"
+        "oldAssetPath",
+        "newAssetPath"
       ],
       "expected_shape": {
         "error_free": true,
@@ -154,8 +154,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_example_lab/_MCPTest",
-        "two instance package paths without .Name"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w2-006",
       "needs_fixture": [
@@ -2950,12 +2949,16 @@
     {
       "alias": "EditorToolset/GetVirtualPaths",
       "args": {
-        "paths": []
+        "paths": [
+          "{lab_mount}/KitTest/DT_MapProbe"
+        ]
       },
       "arguments": {
-        "paths": []
+        "paths": [
+          "{lab_mount}/KitTest/DT_MapProbe"
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3657,15 +3660,15 @@
       "alias": "EditorToolset/ValidateAssets",
       "args": {
         "assetPaths": [
-          "/Engine/BasicShapes/Cube"
+          "{lab_mount}/KitTest/DT_MapProbe"
         ]
       },
       "arguments": {
         "assetPaths": [
-          "/Engine/BasicShapes/Cube"
+          "{lab_mount}/KitTest/DT_MapProbe"
         ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -6180,12 +6183,12 @@
     {
       "alias": "SceneCaptureToolset/DescribeMode",
       "args": {
-        "mode": ""
+        "mode": "Lit"
       },
       "arguments": {
-        "mode": ""
+        "mode": "Lit"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
