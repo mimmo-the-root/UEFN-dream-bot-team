@@ -92,7 +92,7 @@ with tempfile.TemporaryDirectory() as td:
     check("ground rules present", "GROUND RULES" in body and "docs/RELEASE-POLICY.md" in body)
     check("acceptance present", "ACCEPTANCE: python -c \"print('b')\"" in body)
     check("kit dir from resolver, not hardcoded", os.path.abspath(_FAKE_KIT) in body and "C:\\UEFNDreamTeamBot" not in body)
-    check("worktree path from resolver", os.path.join(os.path.abspath(_FAKE_KIT), ".par", "pkg-002") in body)
+    check("main only, no branch and no worktree", "work directly on branch main" in body and "git worktree add" not in body and ".par" not in body)
     package_file = os.path.join(lab, "relay", "inbox", inbox_files[1])
     body_before = open(package_file, "rb").read()
 

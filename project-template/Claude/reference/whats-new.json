@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.126.2": {
+   "title": "Work on main only",
+   "features": 1,
+   "fixes": 0,
+   "other": 0,
+   "headlines": [
+    "Workers work on main only"
+   ]
+  },
   "1.126.1": {
    "title": "Owner data removed from the public repo",
    "features": 1,

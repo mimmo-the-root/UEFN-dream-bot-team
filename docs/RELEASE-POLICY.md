@@ -3,13 +3,13 @@
 Why: Cod and OpenCode work fast and alone, and twice a stale copy or an unreviewed change undid good work (kit-sync overwrote the console pages, a restart brought back the old server). This policy makes a regression hard to ship and easy to undo.
 
 ## Who does what
-- **Cod and OpenCode** never commit to the stable branch (`release/stable-<version>`). Each package lives on its own branch `r1/pkg-NNN` in its own worktree and ends with one line `COMMITTED pkg-NNN <branch> <sha> tests <passed>/<total>` in `plan/FEEDBACK-FROM-COD.md`.
-- **The planner** is the only integrator: one package at a time, by cherry-pick, in the order of the roadmap. Merges, tags and roadmap closing are the planner's.
+- **Cod and OpenCode** work directly on branch `main`: no branches and no worktrees (owner rule: branches and later merges waste time and tokens). Every finished task gets its own version and ends with one line `COMMITTED pkg-NNN main <sha> tests <passed>/<total>` in `plan/FEEDBACK-FROM-COD.md`.
+- **The planner** reviews what landed on `main`, one package at a time, in the order of the roadmap. Tags and roadmap closing are the planner's.
 - **The owner** is the only one who publishes: push, tag on GitHub, GitHub Release, `publish.cmd`. No agent runs them.
 
 ## The path of one change
-1. Package branch, with its own tests; `python tests/run_all.py` before the commit.
-2. Planner reads the diff (file list first), then cherry-picks onto stable.
+1. Work on `main`, with its own tests; `python tests/run_all.py` before the commit.
+2. Planner reads the diff of the commit (file list first); with no branches there is nothing to cherry-pick.
 3. Gate: full suite, `tools/check_gate_rules.py`, `tools/check_parity.py`, `tools/check_done_reachable.py`, `docs_lint`. The number of passing steps must not go down against `plan/gate-baseline.json` (T-157 enforces it). Before cutting a release the planner reads the promoted lessons in `docs/RELEASE-LESSONS.md` (the relay plan prints them as `release_lessons`).
 4. Only then the roadmap row becomes Done, with `--gate-pass` and the sha.
 5. A release is a local tag on a stable commit that passed the gate, the parity check and the owner-PC smoke (T-158). Rollback = go back to the previous tag.

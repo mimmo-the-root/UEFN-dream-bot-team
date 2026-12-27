@@ -121,7 +121,10 @@ One mailbox, one set of folders (`inbox/`, `running/`, `done/`, `outbox/`), one 
 - When the package is given back (requeued or abandoned) each row gets the status it had before, unless a worker already wrote Blocked or Done.
 - Mandatory in every package that works on tasks: name them in the title, and the worker keeps them current with `python Claude/hooks/task_status.py T-NNN "In progress" "note" --pct N`.
 
-## Two worktrees for the same worker
+## Main only
+Work on the branch `main` of the repository: no branches and no worktrees, so nothing has to be merged later. Every finished task gets its own version and is committed on `main` with that task.
+
+## Two lanes for the same worker (only if the owner asks for it)
 
 A second worktree of the same worker polls the same mailbox with a lane number: `--lane 1 --lanes 2` in one worktree, `--lane 2 --lanes 2` in the other. Each lane gets its own `run_now` for serial commands, and a command moved to `running/` carries a `lane:` header so only that lane closes or holds it. Two `after:` packages need a real dependency: the earlier package declares `artifact:` and the later one declares `needs:` with the same artifact. `tools/check_edges.py <relay-folder>` lists waits that do not name that artifact.
 

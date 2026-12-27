@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.126.2 — Work on main only
+
+- [feature] **Workers work on main only.** No branches and no worktrees: every finished task gets its own version and is committed on main.
+
 ## v1.126.1 — Owner data removed from the public repo
 
 - [other] **Internal files are no longer in the public repo.** Test results, logs, internal plans and owner work files stay on the owner's PC.

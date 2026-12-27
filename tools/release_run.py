@@ -33,22 +33,20 @@ DEFAULT_MAX_ATTEMPTS = 3
 GROUND_RULES = (
     "work ALONE, never ask the owner; if unclear pick the most reasonable reading "
     "and write one line 'DECISION: ...' in plan/FEEDBACK-FROM-COD.md. Kit code lives "
-    "in the kit repo {kit}: never write in its main tree; make a worktree "
-    "and branch: git worktree add \"{worktree}\" -b r1/pkg-{pkg} "
-    "release/stable-1.124.59 (it already holds R12, R13 so far and the fixes). Never push, "
-    "never publish, never bump the version, never delete (archive in _to_delete), LF endings, "
+    "in the kit repo {kit}: work directly on branch main, no branches and no worktrees. "
+    "Never push, never publish, never tag, never delete (archive in _to_delete), LF endings, "
     "small pathspec commits, tests use temp dirs only; run python tests/run_all.py before the "
-    "commit (baseline 217/217, it must not go down). Read docs/RELEASE-POLICY.md first: never "
-    "commit to the stable branch, never edit a protected file unless this command names it. "
+    "commit (it must not go down). Every finished task gets its own version with python "
+    "tools/bump_version.py --task {task} --roadmap <ROADMAP.md>, committed on main with the task. "
+    "Read docs/RELEASE-POLICY.md first: never edit a protected file unless this command names it. "
     "For the console restart use ONLY python Claude/hooks/console_restart.py; never compose "
     "Stop-Process or taskkill commands. Set the roadmap status with python "
     "Claude/hooks/task_status.py {task} \"In progress\" \"step\" --pct N while working; Done "
     "only with --gate-pass after the planner gate. ONE PACKAGE, at most 3 attempts; if it does "
     "not fit answer 'NOFIT: <reason> | SPLIT: <smaller packages>'. Proof of done = commit sha "
-    "on r1/pkg-{pkg} AND the ACCEPTANCE below met with the real command output. After the package "
-    "write one line COMMITTED pkg-{pkg} r1/pkg-{pkg} <sha> tests <passed>/<total> in "
-    "plan/FEEDBACK-FROM-COD.md. The planner merges; you do no merge, tag or roadmap closing. "
-    "Then the next command starts by itself."
+    "on main AND the ACCEPTANCE below met with the real command output. After the package "
+    "write one line COMMITTED pkg-{pkg} main <sha> tests <passed>/<total> in "
+    "plan/FEEDBACK-FROM-COD.md. Then the next command starts by itself."
 )
 
 
@@ -89,12 +87,7 @@ def kit_dir():
 
 
 def ground_rules(pkg, task):
-    kit = kit_dir()
-    if not kit:
-        return GROUND_RULES.format(pkg=pkg, task=task, kit="(kit repo not resolved on this machine)",
-                                   worktree="(kit repo)/.par/pkg-" + pkg)
-    return GROUND_RULES.format(pkg=pkg, task=task, kit=kit,
-                               worktree=os.path.join(kit, ".par", "pkg-" + pkg))
+    return GROUND_RULES.format(pkg=pkg, task=task, kit=kit_dir() or "(kit repo not resolved on this machine)")
 
 
 def read_text(path):
@@ -361,6 +354,8 @@ def run_release(release, roadmap_path, lab, repo, inbox, packages_dir=None, dry_
                 continue
             info = parse_committed(line) or {"line": line}
             st["info"].update(info)
+            if info.get("branch") == "main":   # T-1011: work lands on main, there is no branch to integrate
+                st["integrated"] = True
             if not st.get("integrated"):
                 rc_i, out_i = run_cmd(cmd_parts(integrate), cwd=repo, timeout=timeout)
                 st["info"]["integrate_rc"] = rc_i
