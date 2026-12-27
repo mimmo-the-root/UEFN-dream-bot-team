@@ -284,12 +284,17 @@ def call_key(call):
     return tool + "|" + h
 
 
+DISCOVERY = ("list_toolsets", "describe_toolsets", "describe_tools")
+
+
 def tool_key(call):
     return str(call.get("full") or (str(call.get("toolset", "")) + "/" + str(call.get("tool", ""))))
 
 
 def check(call):
     """Return '' to allow, or correction/refusal line (<=200 chars)."""
+    if str(call.get("full") or "") in DISCOVERY:   # reading tool lists and schemas is how every refusal below gets fixed
+        return ""
     req, hints, known = required_for(call)
     args = call.get("args") if isinstance(call.get("args"), dict) else {}
     tool = str(call.get("tool") or call.get("full") or "tool").rsplit(".", 1)[-1].rsplit("/", 1)[-1]
@@ -304,9 +309,6 @@ def check(call):
         return correction_line(tool, missing, hints)
     if not known:
         note_no_schema(call)
-        # T-1014: a map exists but has never seen this tool: its argument names cannot be checked, so ask for the schema first
-        if call.get("args") and not map_entry(call) and _map:
-            return ("MCP preflight: no schema for %s. Run describe_toolsets (include_schemas), then mcp_map.py --now" % tool)[:MAX_LINE]
     state = _load_state()
     now = time.time()
     _prune(state, now)

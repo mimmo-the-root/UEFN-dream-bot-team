@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.17 — A missing schema no longer blocks a call
+
+- [fix] **A missing schema no longer blocks a call,** and reading tool lists and schemas is never refused.
+
 ## v1.127.16 — Material recipe uses the current argument names
 
 - [fix] **The material recipe uses the current argument names.**

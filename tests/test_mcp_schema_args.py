@@ -16,8 +16,15 @@ ok(run({"filter": {"folderPath": "/a", "name": "b"}}) == "", "the names of the s
 why = run({"folder_path": "/a", "name": "b"}); ok("folder_path" in why and "filter" in why, "an old name is refused and the valid one is named")
 why = run({"filter": {"folder_path": "/a"}}); ok("filter.folder_path" in why and "folderPath" in why, "a wrong nested name is refused")
 ok("filter" in run({}), "a missing required argument is refused")
-ok("no schema for Unknown" in run({"anything": 1}, tool="Unknown"), "a tool the map has never seen is refused until its schema is read")
+ok(run({"anything": 1}, tool="Unknown") == "", "a tool the map has never seen is not blocked")
 ok(run({}, tool="Unknown") == "", "a call without arguments is not stopped")
+def gate(name, args):
+    e = dict(os.environ, UEFN_KIT_MCP_DIR=D, UEFN_KIT_NO_CONSOLE="1", UEFN_MCP_PREFLIGHT_STATE=os.path.join(D, "gate.json"), UEFN_MCP_PREFLIGHT_LEDGER=os.path.join(D, "l.jsonl"))
+    p = json.dumps({"tool_name": "mcp__unreal-mcp__" + name, "tool_input": args})
+    return subprocess.run([sys.executable, os.path.join(H, "mcp_preflight.py")], input=p, capture_output=True, text=True, env=e).stdout.strip()
+for _ in range(2):   # twice: neither the missing schema nor the retry brake may stop a discovery call
+    for name, args in (("list_toolsets", {}), ("describe_toolsets", {"toolset_names": ["X.AssetToolset"], "include_schemas": True}), ("describe_tools", {"tool_names": ["a"]})):
+        ok(gate(name, args) == "", "discovery call %s is never refused" % name)
 src = open(os.path.join(H, "mcp_heavy_guard.py"), encoding="utf-8").read()
 msgs = src[src.index("def verdict"):src.index("def avoided")]
 ok("folder_path" not in msgs and "asset_type" not in msgs, "the guard suggests no old argument name")
