@@ -412,12 +412,12 @@
     {
       "alias": "InsightsToolset/GetCaptureStatus",
       "args": {
-        "instanceId": ""
+        "instanceId": "{instanceId}"
       },
       "arguments": {
-        "instanceId": ""
+        "instanceId": "{instanceId}"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -438,12 +438,12 @@
     {
       "alias": "InsightsToolset/GetRecordedChannels",
       "args": {
-        "kind": "None"
+        "kind": "Client"
       },
       "arguments": {
-        "kind": "None"
+        "kind": "Client"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,

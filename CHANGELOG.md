@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.24 — recipes from the toolset packages 1055-1086
+
+- [new] **More recipes proven on the open editor** for sequence, object, curve table, widget and project reading tools.
+
 ## v1.127.23 — old retry-brake marks no longer refuse calls
 
 - [fix] **Old retry-brake marks are ignored.** A tool that had answered "call again" stayed refused for a day after the fix that allows it.

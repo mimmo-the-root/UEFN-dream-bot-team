@@ -1288,18 +1288,15 @@
     {
       "alias": "EditorToolset/Create",
       "args": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "CT_MapProbe",
+        "folderPath": "{lab_mount}/KitTest"
       },
       "arguments": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "CT_MapProbe",
+        "folderPath": "{lab_mount}/KitTest"
       },
-      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
-      "dropped_args": [
-        "parent"
-      ],
       "expected_shape": {
         "error_free": true,
         "read_back_matches_staged_fixture": true,
@@ -1310,9 +1307,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_example_lab/_MCPTest",
-        "lab_mount",
-        "material"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w3-026",
       "not_run": false,
@@ -1321,9 +1316,9 @@
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
-        "cleanup": "AssetTools/delete {path: pkg path without .Name}",
+        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_example_lab/_MCPTest, lab_mount, material",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_example_lab/_MCPTest",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.CurveTableToolset.Create",
@@ -10430,7 +10425,7 @@
       "alias": "UMGToolSet/ClearWidgetLifetimeLog",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "scratch",
       "expected_shape": {
         "error_free": true,
@@ -10776,7 +10771,7 @@
       "alias": "UMGToolSet/StartWidgetLifetimeLogging",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "scratch",
       "expected_shape": {
         "error_free": true,
@@ -10807,7 +10802,7 @@
       "alias": "UMGToolSet/StopWidgetLifetimeLogging",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "scratch",
       "expected_shape": {
         "error_free": true,
