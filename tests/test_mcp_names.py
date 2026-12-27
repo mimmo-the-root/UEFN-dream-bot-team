@@ -24,7 +24,7 @@ G = os.path.join(H, "mcp_heavy_guard.py")
 def guard(tool_name, tool_input):
     p = json.dumps({"tool_name": P + tool_name, "tool_input": tool_input})
     # private brake state per run: a rejection remembered from an earlier run (it lives 24 h in the temp folder) must not decide this test
-    env = dict(os.environ, UEFN_MCP_PREFLIGHT_STATE=os.path.join(tempfile.gettempdir(), "mcp-names-test-brake-%d.json" % os.getpid()))
+    env = dict(os.environ, UEFN_KIT_MCP_DIR=os.path.join(tempfile.gettempdir(), "mcp-names-test-no-map"), UEFN_MCP_PREFLIGHT_STATE=os.path.join(tempfile.gettempdir(), "mcp-names-test-brake-%d.json" % os.getpid()))  # no map: the check does not depend on this machine
     o = subprocess.run([sys.executable, G], input=p, capture_output=True, text=True, env=env).stdout.strip()
     return json.loads(o)["hookSpecificOutput"] if o else None
 check("new name FindAssets with no filter is refused", (guard("EditorToolset_AssetToolset_FindAssets", {}) or {}).get("permissionDecision") == "deny")

@@ -20,4 +20,16 @@ ok(run({"anything": 1}, tool="Unknown") == "", "a tool absent from the map is ne
 src = open(os.path.join(H, "mcp_heavy_guard.py"), encoding="utf-8").read()
 msgs = src[src.index("def verdict"):src.index("def avoided")]
 ok("folder_path" not in msgs and "asset_type" not in msgs, "the guard suggests no old argument name")
+import mcp_map as M
+class Gateway:
+    def start(self): pass
+    def list_tools(self): return [{"name": "list_toolsets"}, {"name": "describe_toolsets"}, {"name": "call_tool"}]
+    def call(self, name, args):
+        if name == "list_toolsets":
+            return json.dumps({"toolsets": [{"name": "X.AssetToolset"}]})
+        sch = schema if args.get("include_schemas") else None   # the server sends schemas only when asked
+        return json.dumps({"toolsets": {"X.AssetToolset": {"tools": [{"name": "X.AssetToolset.FindAssets", "description": "Finds assets.", "inputSchema": sch}]}}})
+import time
+entries = M.fetch(Gateway(), time.time() + 30)[1]
+ok(entries and all(e["schema"] for e in entries.values()), "the map asks the gateway for the argument schemas")
 print("schema args tests OK")

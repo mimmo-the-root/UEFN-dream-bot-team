@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.14 — Argument names really checked, old examples corrected
+
+- [fix] **The argument check now has names to check against.** The map asks the editor for each tool's arguments, and old argument examples are corrected.
+
 ## v1.127.13 — Second worktree wording removed
 
 - MCP calls with a wrong or old argument name are refused before they reach UEFN, with the valid names taken from the map made by autodiscovery (nested names from the next map refresh).

@@ -145,8 +145,8 @@ None: all 53 were called at least once. Blocked after real tries: AddViewModelPr
 - CreateWidgetBlueprint, CompileWidgetBlueprint, is_dirty, duplicate (true; false when target exists): riconfermata.
 - AddWidget: "parentWidget null makes root only when tree is empty": riconfermata. "First widget must be a panel (Overlay)": diversa: an Image was accepted as root. Non-empty tree with null parent: diversa: error text is `Widget can't have children.`.
 - Allowed classes: StackBox, SizeBox (via WrapWidgets), Image, NamedSlot, Overlay accepted: riconfermata; plain TextBlock refused: riconfermata; UEFN_TextBlock_C refused by AddWidget: riconfermata, and the "probably ReplaceWidgetWithTemplate" guess is now confirmed (see R2).
-- MoveWidget {widget, parent, index}: diversa: the parameters are `newParent` and `childIndex`. RenameWidget, RemoveWidget: riconfermata.
+- MoveWidget {widget, newParent, childIndex}: diversa: the parameters are `newParent` and `childIndex`. RenameWidget, RemoveWidget: riconfermata.
 - Verse fields: five fields in one script: riconfermata for bool/string/float/int/event types here (int needs `writeAccess` `<public>` or ""); spec.type list: riconfermata.
 - `ObjectTools/set_properties` with a JSON text `values`, camelCase: riconfermata; object value returns false: riconfermata. `get_properties` "rejects the guessed argument shape": diversa: it works with `{"instance": ref, "properties": ["text"]}` and returns a JSON text.
-- `find_assets {folder_path}` alone not limited to the folder: diversa: here it returned only the assets of the folder (5 WBP). Keep adding `name` to be safe.
+- `find_assets {filter:{folderPath}}` alone not limited to the folder: diversa: here it returned only the assets of the folder (5 WBP). Keep adding `name` to be safe.
 - `execute_tool_script` batch with the full dotted tool name: riconfermata (5 reads in one call, also across toolsets).

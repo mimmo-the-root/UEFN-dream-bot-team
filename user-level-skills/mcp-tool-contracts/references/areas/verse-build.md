@@ -17,8 +17,8 @@ Read, search, create, edit and compile the project's Verse files, and read compi
 | Grep {pattern, pathGlob} (both required) | R | yes ok |
 | WriteFile {path, content, bCreateIfMissing, span?} (bCreateIfMissing is required) | W | yes ok |
 | Replace {path, oldString, newString, bReplaceAll?} | W | yes ok |
-| Move {sourcePath, destPath} | W | yes ok |
-| Copy {sourcePath, destPath, bRecursive} (bRecursive required) | W | yes ok |
+| Move {sourcePath, destinationPath} | W | yes ok |
+| Copy {sourcePath, destinationPath, bRecursive} (bRecursive required) | W | yes ok |
 | Delete {path, bRecursive} (bRecursive required) | W | yes ok |
 | CreateDirectory {path} | W | yes ok |
 | BuildAll {} | W (compiles) | yes ok |
@@ -37,7 +37,7 @@ R2 Read a region: `V/ReadFile {"path":"R+LabProbeTest.verse","span":{"startLine"
 
 R3 Search: `V/Grep {"pattern":"BadValue","pathGlob":"**/*.verse"}` returns `[{filePath, span, lineText}]` (literal, case-insensitive). A full-path glob (`R+LabProbeTest.verse`) and `""` also work.
 
-R4 Directory ops: `CreateDirectory {"path":"R+LabProbe"}`; `Copy {"sourcePath":"R+LabProbe","destPath":"R+LabProbeDir2","bRecursive":true}`; `ListFiles {"path":"R","bRecursive":true}`; `Delete {"path":"R+LabProbeDir2","bRecursive":true}`; `Move {"sourcePath":"R+A.verse","destPath":"R+B.verse"}`.
+R4 Directory ops: `CreateDirectory {"path":"R+LabProbe"}`; `Copy {"sourcePath":"R+LabProbe","destinationPath":"R+LabProbeDir2","bRecursive":true}`; `ListFiles {"path":"R","bRecursive":true}`; `Delete {"path":"R+LabProbeDir2","bRecursive":true}`; `Move {"sourcePath":"R+A.verse","destinationPath":"R+B.verse"}`.
 
 R5 Edit + build in ONE call (ProgrammaticToolset, about 5 s for two builds): the script calls `execute_tool("ValkyrieToolset.VerseToolset.Replace", json.dumps({...}))` and `execute_tool("ValkyrieToolset.VerseToolset.BuildAll", "{}")["returnValue"]`, and returns the diagnostics. Proven: break, build (1 error), fix, build (`[]`) inside one `execute_tool_script`.
 

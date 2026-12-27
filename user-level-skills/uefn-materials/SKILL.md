@@ -18,7 +18,7 @@ Crossed wires, unlabeled nodes, odd names: `references/graph-cleanup.md` has the
 - Must NOT: duplicate engine materials into the lab (refused); leave `Mat_*` assets (clean up with `AssetTools/delete`).
 
 ## Recipes `tool-ok` or `proven` (recipes.json)
-MaterialTools (`editor_toolset.toolsets.material.MaterialTools`): `create_material {folder_path, asset_name}`, `add_expression`, `connect_expressions`, `connect_to_output`, `get_property_input`, `recompile`, `get_statistics`, `diff_material`.
+MaterialTools (`editor_toolset.toolsets.material.MaterialTools`): `create_material {folderPath, assetName}`, `add_expression`, `connect_expressions`, `connect_to_output`, `get_property_input`, `recompile`, `get_statistics`, `diff_material`.
 MaterialInstanceTools (`editor_toolset.toolsets.material_instance.MaterialInstanceTools`): `create`, `list_parameters`, `set_scalar_parameter`, `set_vector_parameter`, `set_static_switch_parameter`, `set_texture_parameter`, `set_parent` (cleanup: set_parent back to the original), `clear_parameters`, `get_scalar_parameter`.
 Cleanup of created assets: `AssetTools/delete {path: package path without .Name}`.
 

@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.127.13
-updated: kit-1.127.13
+created: kit-1.127.14
+updated: kit-1.127.14
 sources: [docs/manual/mcp-toolsets.md]
 type: kit
 status: current
@@ -132,15 +132,15 @@ Total: 109 toolsets, 1676 tools. See [[mcp-engine|The MCP engine]] for how the m
 
 | Item | Value | Source |
 |---|---|---|
-| Kit version | 1.127.11 | KIT-VERSION |
+| Kit version | 1.127.14 | KIT-VERSION |
 | UEFN version of the map | 6.0.0-61568780 | saved map, 2026-12-27 (live editor) |
 | Toolsets | 109 | saved map |
 | Tools | 1676 | saved map |
-| Test files in the kit | 429 | tests/test_*.py, counted by this script |
+| Test files in the kit | 432 | tests/test_*.py, counted by this script |
 | Full test suite result | not measured | the suite is run only by publish.cmd, not by this chapter |
 
 ## Related articles
 - [[mcp-engine|The MCP engine]]
 
 ## Sources
-- The kit manual, chapter "UEFN MCP toolsets" (docs/manual/mcp-toolsets.md), kit v1.127.13. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "UEFN MCP toolsets" (docs/manual/mcp-toolsets.md), kit v1.127.14. Rebuilt on every kit release: do not edit this page, edit the manual.

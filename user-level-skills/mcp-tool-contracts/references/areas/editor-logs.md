@@ -35,9 +35,9 @@ All through `call_tool {toolset_name, tool_name, arguments}`. `R` = `{lab_mount}
 
 `GetLogEntries` has no offset or cursor. It only has `category`, `pattern` (regex) and `maxEntries` (taken from the END of the log, chronological order, 0 = all). Lines look like `[2026.10.15-19.01.10:405][915]LogScript: Warning: ...` (timestamp, frame number, category). Cursor recipe (proven, ~2.3 s for a whole round trip):
 
-1. `GetLogEntries {"category":"","maxEntries":1}` -> `returnValue[0]` is the CURSOR (the last line now). Keep the exact string.
+1. `GetLogEntries {"logCategory":"","maxEntries":1}` -> `returnValue[0]` is the CURSOR (the last line now). Keep the exact string.
 2. Do the action (any tool call).
-3. `GetLogEntries {"category":"","maxEntries":300}` -> list `buf`.
+3. `GetLogEntries {"logCategory":"","maxEntries":300}` -> list `buf`.
 4. New lines = `buf[ last_index_of(cursor) + 1 : ]`. If the cursor is not in `buf`, the action wrote more than 300 lines: repeat step 3 with a larger `maxEntries` (0 = whole log, ~20000 lines, 2.4 MB, 0.4 s: fine but heavy).
 5. Optional noise filter: add `"pattern":"^(?!.*LogModelContextProtocol)"` in step 3 (negative lookahead works) to hide the MCP dispatch lines (every call, including the reads themselves, adds two `LogModelContextProtocol` lines). Note the pattern is applied before `maxEntries`, so the cursor must be taken with the SAME pattern if you filter (or filter locally after reading).
 6. Use `last` index, not first: 2 duplicate lines exist in the full log (same text), the timestamp+frame number makes real collisions rare.
@@ -51,17 +51,17 @@ def new_lines(action, n=300):
     i = len(buf) - 1 - buf[::-1].index(cur)   # raises if cursor scrolled out
     return buf[i+1:]
 ```
-Proof: cursor taken, then `GetVerbosity {"category":"LogNoSuchCat"}` failed on purpose; the diff returned `LogModelContextProtocol: Running tool...`, `...Dispatching toolset tool: 'EditorToolset.LogsToolset.GetVerbosity'` and `LogScript: Warning: Log category 'LogNoSuchCat' not found. ...` (3 lines, only the new ones).
+Proof: cursor taken, then `GetVerbosity {"logCategory":"LogNoSuchCat"}` failed on purpose; the diff returned `LogModelContextProtocol: Running tool...`, `...Dispatching toolset tool: 'EditorToolset.LogsToolset.GetVerbosity'` and `LogScript: Warning: Log category 'LogNoSuchCat' not found. ...` (3 lines, only the new ones).
 
-Shortcuts: `GetLogEntries {"category":"LogScript","maxEntries":2}` = last 2 lines of one category (works for categories that exist); `{"category":"","pattern":"T003","maxEntries":0}` = all matches of a marker.
+Shortcuts: `GetLogEntries {"logCategory":"LogScript","maxEntries":2}` = last 2 lines of one category (works for categories that exist); `{"category":"","pattern":"T003","maxEntries":0}` = all matches of a marker.
 
 ### 2.2 Verbosity
-- `GetVerbosity {"category":"LogTemp"}` -> `"Warning"` (LogTemp and LogScript are Warning by default: Log-level lines never appear in the log until raised).
-- `SetVerbosity {"category":"LogTemp","verbosity":"Log"}` -> null; read back `"Log"`. Restore with `"Warning"`.
+- `GetVerbosity {"logCategory":"LogTemp"}` -> `"Warning"` (LogTemp and LogScript are Warning by default: Log-level lines never appear in the log until raised).
+- `SetVerbosity {"logCategory":"LogTemp","verbosity":"Log"}` -> null; read back `"Log"`. Restore with `"Warning"`.
 - `GetLogCategories` -> sorted names WITHOUT the `Log` prefix in the list (e.g. "ActorSerialization") but verbosity calls use the `Log...` form (LogTemp). 131 KB: call once.
 
 ### 2.3 Editor state
-- `GetCameraTransform {}` -> `{location{x,y,z}, rotation{pitch,yaw,roll}, scale}`; `SetCameraTransform {"transform": <same object>}` -> null, read back equal.
+- `GetCameraTransform {}` -> `{location{x,y,z}, rotation{pitch,yaw,roll}, scale}`; `SetCameraTransform {"translation": .., "rotation": ..}` -> null, read back equal.
 - `SetShowFlag {"flagName":"Grid","bEnabled":false}` then `GetShowFlag {"flagName":"Grid"}` -> false; restore true.
 - `SetViewportViewMode {"viewMode":"VMI_Wireframe"}` then `{"viewMode":"VMI_Lit"}` (enum values are `VMI_*`).
 - `SetEditorMode {"modeId":"EM_Landscape"}` -> `GetActiveEditorModes` = ["EM_Landscape"]; restore `EM_Default`.
@@ -97,7 +97,7 @@ Shortcuts: `GetLogEntries {"category":"LogScript","maxEntries":2}` = last 2 line
 
 1. "Run action X and return only the new log lines": cursor recipe 2.1 with the noise filter; return the list of lines, count, and whether any contains `Error`.
 2. "Is the editor healthy?": `GetActiveEditorModes`, `GetOpenAssets`, `GetVerbosity LogScript`, tail 20 with pattern `Error|Warning`; return the lines.
-3. "Find a marker": `GetLogEntries {"category":"","pattern":"<marker>","maxEntries":0}`; return matches.
+3. "Find a marker": `GetLogEntries {"logCategory":"","pattern":"<marker>","maxEntries":0}`; return matches.
 4. "Snapshot the viewport state": `GetCameraTransform`, `GetShowFlag` for 3 flags, `GetActiveEditorModes`; return as JSON so it can be restored.
 5. "Raise then restore verbosity": `GetVerbosity`, `SetVerbosity` Log, action, diff, `SetVerbosity` back; return the diff and confirm the restore.
 
@@ -122,5 +122,5 @@ GetClientLogEntries still unverified: the Verse probe (`Print` marker on begin) 
 
 ## Update 2026-10-16 (T-015 pass C2)
 - `GetClientLogEntries` with a live client: NOT closed. 3 sessions (StartSession + StartGame, a real FortniteClient process running and writing `%LOCALAPPDATA%\FortniteGame\Saved\Logs\FortniteGame.log`), every state, patterns `LABMARK`/`.`/`LogWindows`/`Log`/`LogNet`, `startLine` 0 and 1: always `No client log was found; start a play-in-client session first.` (0.01 s, no cursor ever returned). Timeline and states in session-regression.md (C2 update).
-- Working replacement for runtime output: a Verse device `Print("LABMARK_n ...")` shows in the EDITOR log as `LogVerse: : LABMARK_n ...` (empty at +0.1 s, 3 lines at +4 s after StartGame); read with `GetLogEntries {category:"", maxEntries:0, pattern:"LABMARK"}` (0.1 s). The cursor recipe 2.1 applies unchanged.
+- Working replacement for runtime output: a Verse device `Print("LABMARK_n ...")` shows in the EDITOR log as `LogVerse: : LABMARK_n ...` (empty at +0.1 s, 3 lines at +4 s after StartGame); read with `GetLogEntries {logCategory:"", maxEntries:0, pattern:"LABMARK"}` (0.1 s). The cursor recipe 2.1 applies unchanged.
 - Useful session lines to filter in the editor log: `LogValkyrie: Launching client [0]`, `LogValkyrieSummary: Connected to Session`, `LogValkyrieActivityTracker: Session -> Start Activity: LoadingNewContent`, `LogValkyrieBeacon ... MinigameStateChanged: EFortMinigameState::InProgress`.

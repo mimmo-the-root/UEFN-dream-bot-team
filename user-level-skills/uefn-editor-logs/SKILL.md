@@ -15,11 +15,11 @@ Source: `Claude/docs/mcp/editor-logs.md`, recipes in `recipes.json`. Before ever
 - DO NOT read the whole log (2.4 MB): always use a cursor + `maxEntries`.
 
 ## Verified recipes
-1. **Cursor**: `EditorToolset.LogsToolset/GetLogEntries {category:"", pattern:"", maxEntries:1}` -> last line.
-2. Perform the action, then `GetLogEntries {category:"", maxEntries:300}`; new lines = after the LAST occurrence of the cursor line.
-3. **Noise filter**: `GetLogEntries {category:"", maxEntries:50, pattern:"^(?!.*LogModelContextProtocol)"}`.
+1. **Cursor**: `EditorToolset.LogsToolset/GetLogEntries {logCategory:"", pattern:"", maxEntries:1}` -> last line.
+2. Perform the action, then `GetLogEntries {logCategory:"", maxEntries:300}`; new lines = after the LAST occurrence of the cursor line.
+3. **Noise filter**: `GetLogEntries {logCategory:"", maxEntries:50, pattern:"^(?!.*LogModelContextProtocol)"}`.
 4. `LogsToolset/GetLogCategories` (warn), `GetVerbosity`, `SetVerbosity` (restore the initial value).
-5. Reason for StartSession failure: `GetLogEntries {category:"", maxEntries:0, pattern:"UEFNValidation"}`.
+5. Reason for StartSession failure: `GetLogEntries {logCategory:"", maxEntries:0, pattern:"UEFNValidation"}`.
 6. `EditorAppToolset`: `SetCameraTransform` (restore the transform saved by GetCameraTransform), `CaptureViewport`, `SetViewportViewMode` (enum `VMI_...`), `ShowNotification`, `SetShowFlag`, `SetEditorMode`, `SetContentBrowserPath` (subfolders only), `SelectAssets`, `OpenEditorForAsset`.
 
 ## Pitfalls

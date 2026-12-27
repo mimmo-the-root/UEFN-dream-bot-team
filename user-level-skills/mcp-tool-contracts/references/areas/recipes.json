@@ -515,7 +515,7 @@
     "status": "proven",
     "args43": {
       "rootPath": "{lab_mount}/Assets_X",
-      "recursive": false
+      "bRecursive": false
     },
     "tool43": "EditorToolset/ListFolders"
   },
@@ -883,7 +883,12 @@
     ],
     "writes": false,
     "cleanup": "",
-    "status": "proven"
+    "status": "proven",
+    "args43": {
+      "curveTable": {
+        "refPath": "{ct}"
+      }
+    }
   },
   "EditorToolset.CurveTableToolset/RenameRow": {
     "args": {
@@ -941,12 +946,8 @@
     "cleanup": "",
     "status": "proven",
     "args43": {
-      "oldActor": {
-        "refPath": "<actorPath A>"
-      },
-      "newActor": {
-        "refPath": "<actorPath B>"
-      }
+      "oldAssetPath": "{lab_mount}/Assets_X/CT_X",
+      "newAssetPath": "{lab_mount}/Assets_X/CT_X_copy"
     },
     "tool43": "EditorToolset/Diff"
   },
@@ -1054,11 +1055,15 @@
       "transform": "{camera}"
     },
     "needs": [
-      "camera = returnValue of GetCameraTransform"
+      "camera_translation, camera_rotation = from the returnValue of GetCameraTransform"
     ],
     "writes": true,
     "cleanup": "re-send the saved transform",
-    "status": "proven"
+    "status": "proven",
+    "args43": {
+      "translation": "{camera_translation}",
+      "rotation": "{camera_rotation}"
+    }
   },
   "EditorToolset.EditorAppToolset/WorldPosToScreenCoords": {
     "args": {
@@ -1204,7 +1209,7 @@
       },
       "name": "T_Point",
       "xform": {
-        "location": {
+        "translation": {
           "x": 0,
           "y": 0,
           "z": 200
@@ -1214,7 +1219,7 @@
           "yaw": 0,
           "roll": 0
         },
-        "scale": {
+        "scale3D": {
           "x": 1,
           "y": 1,
           "z": 1
@@ -1253,7 +1258,7 @@
       "assetPath": "/Engine/BasicShapes/Cube",
       "name": "T_Cube",
       "xform": {
-        "location": {
+        "translation": {
           "x": 0,
           "y": 0,
           "z": 200
@@ -1263,7 +1268,7 @@
           "yaw": 0,
           "roll": 0
         },
-        "scale": {
+        "scale3D": {
           "x": 1,
           "y": 1,
           "z": 1
@@ -1282,7 +1287,13 @@
     ],
     "writes": false,
     "cleanup": "",
-    "status": "proven"
+    "status": "proven",
+    "args43": {
+      "filter": {
+        "collisionChannels": [],
+        "name": "T_"
+      }
+    }
   },
   "EditorToolset.LevelToolset/SetActorFolder": {
     "args": {
@@ -1323,7 +1334,7 @@
     "status": "proven",
     "args43": {
       "folderPath": "T",
-      "recursive": true
+      "bRecursive": true
     },
     "tool43": "EditorToolset/GetActorsInFolder"
   },
@@ -1354,7 +1365,13 @@
     ],
     "writes": true,
     "cleanup": "hidden false",
-    "status": "proven"
+    "status": "proven",
+    "args43": {
+      "actor": {
+        "refPath": "{actor}"
+      },
+      "bHidden": true
+    }
   },
   "EditorToolset.LevelToolset/IsActorHidden": {
     "args": {
@@ -1660,7 +1677,28 @@
     ],
     "writes": true,
     "cleanup": "",
-    "status": "proven"
+    "status": "proven",
+    "args43": {
+      "actor": {
+        "refPath": "{actor}"
+      },
+      "translation": {
+        "x": 100,
+        "y": 50,
+        "z": 200
+      },
+      "rotation": {
+        "pitch": 0,
+        "yaw": 90,
+        "roll": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "bWorldSpace": true
+    }
   },
   "EditorToolset.ActorToolset/GetActorTransform": {
     "args": {
@@ -3564,7 +3602,29 @@
     ],
     "writes": true,
     "cleanup": "EntityToolset/DeleteEntity {entity}",
-    "status": "proven"
+    "status": "proven",
+    "args43": {
+      "entityClass": {
+        "refPath": "/Game/Athena/AI/NPCs/Base/InteropEntity/NPCInteropEntity.NPCInteropEntity_C"
+      },
+      "transform": {
+        "translation": {
+          "x": 0,
+          "y": 0,
+          "z": 300
+        },
+        "rotation": {
+          "pitch": 0,
+          "yaw": 0,
+          "roll": 0
+        },
+        "scale3D": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    }
   },
   "ValkyrieToolset.EntityToolset/SetComponentProperty": {
     "args": {
@@ -3622,7 +3682,29 @@
     ],
     "writes": true,
     "cleanup": "DeleteEntity",
-    "status": "proven"
+    "status": "proven",
+    "args43": {
+      "entity": {
+        "refPath": "{entity}"
+      },
+      "transform": {
+        "translation": {
+          "x": 0,
+          "y": 0,
+          "z": 300
+        },
+        "rotation": {
+          "pitch": 0,
+          "yaw": 0,
+          "roll": 0
+        },
+        "scale3D": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    }
   },
   "ValkyrieToolset.EntityToolset/ListComponentProperties": {
     "args": {
@@ -3815,7 +3897,29 @@
     "writes": true,
     "cleanup": "DeleteEntity fails \"Cannot delete the root entity\"; remove the EntityProxyActor with SceneTools/find_actors name <entity> then remove_from_scene",
     "note": "level_entity and Prefab_* are \"not valid Class\"; do NOT create simulation_entity unless needed",
-    "status": "proven"
+    "status": "proven",
+    "args43": {
+      "entityClass": {
+        "refPath": "/EntityFramework/_Verse/VNI/Entity.simulation_entity"
+      },
+      "transform": {
+        "translation": {
+          "x": 0,
+          "y": 0,
+          "z": 5300
+        },
+        "rotation": {
+          "pitch": 0,
+          "yaw": 0,
+          "roll": 0
+        },
+        "scale3D": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    }
   },
   "ValkyrieToolset.EntityToolset/SetComponentProperty#replication": {
     "args": {
@@ -4289,7 +4393,12 @@
     ],
     "writes": false,
     "cleanup": "",
-    "status": "proven"
+    "status": "proven",
+    "args43": {
+      "widgetBlueprint": {
+        "refPath": "{widget_bp}"
+      }
+    }
   },
   "MVVMToolset.MVVMToolset/SetWidgetViewConfig": {
     "args": {
@@ -4790,22 +4899,20 @@
         "refPath": "{drone}"
       },
       "socketName": "T015_Sock",
-      "transform": {
-        "location": {
-          "x": 1,
-          "y": 2,
-          "z": 3
-        },
-        "rotation": {
-          "pitch": 0,
-          "yaw": 0,
-          "roll": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
+      "translation": {
+        "x": 1,
+        "y": 2,
+        "z": 3
+      },
+      "rotation": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
       }
     },
     "tool43": "EditorToolset/SetSocketTransform"
@@ -5539,7 +5646,14 @@
     ],
     "writes": true,
     "cleanup": "override false / clear_parameters",
-    "status": "proven"
+    "status": "proven",
+    "args43": {
+      "instance": {
+        "refPath": "{mi}"
+      },
+      "name": "Rough",
+      "bOverride": true
+    }
   },
   "editor_toolset.toolsets.material_instance.MaterialInstanceTools/diff": {
     "args": {
@@ -5553,12 +5667,8 @@
     "cleanup": "",
     "status": "proven",
     "args43": {
-      "oldActor": {
-        "refPath": "<actorPath A>"
-      },
-      "newActor": {
-        "refPath": "<actorPath B>"
-      }
+      "oldAssetPath": "{mi_pkg}",
+      "newAssetPath": "{mi2_pkg}"
     },
     "tool43": "EditorToolset/Diff"
   },
@@ -6269,7 +6379,7 @@
       "folderPath": "{lab_mount}/Imp",
       "assetName": "CT_I",
       "sourceFile": "{explore}/ct.csv",
-      "interp_mode": "RCIM_Linear"
+      "interpMode": "RCIM_Linear"
     },
     "tool43": "EditorToolset/ImportFile"
   },
@@ -6311,9 +6421,9 @@
       "folderPath": "{lab_mount}/Imp",
       "assetName": "SM_I",
       "sourceFile": "{explore}/tri.obj",
-      "import_materials": false,
-      "import_textures": false,
-      "combine_meshes": true
+      "bImportMaterials": false,
+      "bImportTextures": false,
+      "bCombineMeshes": true
     },
     "tool43": "EditorToolset/ImportFile"
   },
@@ -6462,7 +6572,13 @@
     ],
     "writes": true,
     "cleanup": "set_nanite_enabled false",
-    "status": "proven"
+    "status": "proven",
+    "args43": {
+      "mesh": {
+        "refPath": "{sm}"
+      },
+      "bEnabled": true
+    }
   },
   "EditorToolset.StaticMeshToolset/GenerateLods": {
     "args": {

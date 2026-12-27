@@ -10,19 +10,19 @@ sources: [original]
 | Call | Payload | Rule |
 |---|---|---|
 | `find_assets` without filters | ~120 MB | NEVER |
-| `find_assets` StaticMesh/NiagaraSystem without filters | ~1.7 MB | always `folder_path` + `asset_type` |
-| recursive `list_folders` on the root | ~2 MB | non-recursive, narrow `root_path` |
+| `find_assets` StaticMesh/NiagaraSystem without filters | ~1.7 MB | always `filter.folderPath` + `filter.assetType` |
+| bRecursive `list_folders` on the root | ~2 MB | non-bRecursive, narrow `rootPath` |
 | `GetLogEntries maxEntries 0` | ~2.4 MB | always `pattern` |
 | `ObjectTools/list_properties` on a mesh component | ~55 KB | `get_properties` with one name |
 | `GetLogCategories` | ~125 KB | avoid |
 | `GetEmitterTopology` | ~56 KB | only if needed |
 
 ## Filters
-Always `folder_path`, `name`, `asset_type`, `pattern`. Paths in GUID form `/<guid>/<project>/...`.
+Always `filter.folderPath`, `name`, `filter.assetType`, `pattern`. Paths in GUID form `/<guid>/<project>/...`.
 
 ## Verified recipes
-- `AssetTools/find_assets {"folder_path":"{lab_mount}/X","asset_type":{"refPath":"/Script/Engine.DataTable"},"recursive":true}`.
-- `AssetTools/list_folders {"root_path":"{lab_mount}/X","recursive":false}`.
+- `AssetTools/find_assets {"filter":{"folderPath":"{lab_mount}/X","assetType":{"refPath":"/Script/Engine.DataTable"},"bRecursive":true}}`.
+- `AssetTools/list_folders {"rootPath":"{lab_mount}/X","bRecursive":false}`.
 - `GetLogEntries#filter_noise`, `GetLogEntries#why_startsession_failed`.
 - `execute_tool_script#batch_reads` to group small reads.
 

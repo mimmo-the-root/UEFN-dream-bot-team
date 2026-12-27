@@ -54,27 +54,27 @@ All also in `recipes.json`. Each was run in this lab with an ok entry in the led
 
 R1. Folder and DataTable round trip (row write re-read equal):
 1. `AssetTools/create_folder {"path":"{L}/Assets_T002"}` -> true
-2. `DataTableTools/create {"folder_path":"{L}/Assets_T002","asset_name":"DT_T002","schema":{"refPath":"/Script/GameplayTags.GameplayTagTableRow"}}` -> `{refPath: "{L}/Assets_T002/DT_T002.DT_T002"}`
-3. `DataTableTools/get_schema {"data_table":{"refPath":"<that refPath>"}}` -> JSON text `{"tag":{...},"devComment":{...}}`
-4. `DataTableTools/add_rows {"data_table":{...},"row_names":["RowA","RowB"]}` -> null; `list_rows` -> `["RowA","RowB"]`
-5. `DataTableTools/set_rows {"data_table":{...},"values":"{\"RowA\": {\"devComment\": \"hello T002\"}}"}` -> null
-6. `DataTableTools/get_rows {"data_table":{...},"row_names":["RowA"]}` -> `"{\"RowA\": {\"tag\": \"None\", \"devComment\": \"hello T002\"}}"` (equal to what was written).
-Choose a struct with `search_row_structs {"struct_name":"*Table*"}`; GameplayTagTableRow has two string columns, handy for tests.
+2. `DataTableTools/create {"folderPath":"{L}/Assets_T002","assetName":"DT_T002","schema":{"refPath":"/Script/GameplayTags.GameplayTagTableRow"}}` -> `{refPath: "{L}/Assets_T002/DT_T002.DT_T002"}`
+3. `DataTableTools/get_schema {"dataTable":{"refPath":"<that refPath>"}}` -> JSON text `{"tag":{...},"devComment":{...}}`
+4. `DataTableTools/add_rows {"dataTable":{...},"rowNames":["RowA","RowB"]}` -> null; `list_rows` -> `["RowA","RowB"]`
+5. `DataTableTools/set_rows {"dataTable":{...},"values":"{\"RowA\": {\"devComment\": \"hello T002\"}}"}` -> null
+6. `DataTableTools/get_rows {"dataTable":{...},"rowNames":["RowA"]}` -> `"{\"RowA\": {\"tag\": \"None\", \"devComment\": \"hello T002\"}}"` (equal to what was written).
+Choose a struct with `search_row_structs {"structName":"*Table*"}`; GameplayTagTableRow has two string columns, handy for tests.
 
-R2. CurveTable round trip: `CurveTableTools/create {folder_path, asset_name:"CT_T002"}` -> refPath; `add_row {curve_table:{refPath}, row_name:"Speed", default_value:1.0}`; `set_keys {curve_table, row_name:"Speed", keys:[{"time":0,"value":0},{"time":1,"value":10},{"time":2,"value":25}]}` -> true; `get_keys {curve_table, row_name:"Speed"}` -> `[{"time":0,"value":0},{"time":1,"value":10},{"time":2,"value":25}]`. `add_key {curve_table,row_name,key:{time:5.0,value:9.0}}` -> true. `rename_row` / `remove_row` return null.
+R2. CurveTable round trip: `CurveTableTools/create {folderPath, assetName:"CT_T002"}` -> refPath; `add_row {curveTable:{refPath}, rowName:"Speed", defaultValue:1.0}`; `set_keys {curveTable, rowName:"Speed", keys:[{"time":0,"value":0},{"time":1,"value":10},{"time":2,"value":25}]}` -> true; `get_keys {curveTable, rowName:"Speed"}` -> `[{"time":0,"value":0},{"time":1,"value":10},{"time":2,"value":25}]`. `add_key {curveTable,rowName,key:{time:5.0,value:9.0}}` -> true. `rename_row` / `remove_row` return null.
 
-R3. Filtered asset search: `AssetTools/find_assets {"folder_path":"{L}/Assets_T002","asset_type":{"refPath":"/Script/Engine.DataTable"}}` -> list of `<pkg>.<Name>` strings. Also `recursive:false`, `name:"T002"` (substring), `tags:{"RowStructure":"/Script/GameplayTags.GameplayTagTableRow"}` (registry tags).
+R3. Filtered asset search: `AssetTools/find_assets {"filter":{"folderPath":"{L}/Assets_T002","assetType":{"refPath":"/Script/Engine.DataTable"}}}` -> list of `<pkg>.<Name>` strings. Also `bRecursive:false`, `name:"T002"` (substring), `tags:{"RowStructure":"/Script/GameplayTags.GameplayTagTableRow"}` (registry tags).
 
-R4. Copy / diff / move / delete: `AssetTools/duplicate {path, new_path}` -> true; `DataTableTools/diff {old_asset_path, new_asset_path}` -> unified diff text (after `rename_rows {"RowA":"RowAA"}` it shows `-"RowA"` / `+"RowAA"`); `CurveTableTools/diff` same; `AssetTools/move {path,new_path}` -> true then `exists` old false, new true; `AssetTools/delete {path}` -> true (works on a folder with content too, then `exists` false).
+R4. Copy / diff / move / delete: `AssetTools/duplicate {path, newPath}` -> true; `DataTableTools/diff {oldAssetPath, newAssetPath}` -> unified diff text (after `rename_rows {..,"renames":{"RowA":"RowAA"}}` it shows `-"RowA"` / `+"RowAA"`); `CurveTableTools/diff` same; `AssetTools/move {path,newPath}` -> true then `exists` old false, new true; `AssetTools/delete {path}` -> true (works on a folder with content too, then `exists` false).
 
-R5. Save and dirty: `is_dirty {asset_path}` true after an edit; save with `AssetToolset/SaveAsset` is not verified here.
+R5. Save and dirty: `is_dirty {assetPath}` true after an edit; save with `AssetToolset/SaveAsset` is not verified here.
 
-R6. Metadata and registry tags: `update_metadata_tags {asset_path, set_tags:{"T002Tag":"v1","Other":"x"}}` -> null; `get_metadata_tags` -> `{"T002Tag":"v1","Other":"x"}`; `get_asset_tags` -> `{"RowStructure":"/Script/GameplayTags.GameplayTagTableRow","AssetImportData":"[]"}`; `get_asset_class` -> `"DataTable"`.
+R6. Metadata and registry tags: `update_metadata_tags {assetPath, setTags:{"T002Tag":"v1","Other":"x"}}` -> null; `get_metadata_tags` -> `{"T002Tag":"v1","Other":"x"}`; `get_asset_tags` -> `{"RowStructure":"/Script/GameplayTags.GameplayTagTableRow","AssetImportData":"[]"}`; `get_asset_class` -> `"DataTable"`.
 
-R7. Graph reads: `get_dependencies` and `get_referencers {asset_path}` -> `[]` for an unreferenced table; `load_asset` and `reload_asset` return `{refPath}`.
+R7. Graph reads: `get_dependencies` and `get_referencers {assetPath}` -> `[]` for an unreferenced table; `load_asset` and `reload_asset` return `{refPath}`.
 
 ### Previous findings re-run (criterion E)
-- `find_assets {folder_path}` alone does NOT limit to the folder -> **diversa**: with the GUID folder path `folder_path` alone DID limit to that folder (4 assets). The old result probably came from a path the editor did not resolve; still always add a filter.
+- `find_assets {filter:{folderPath}}` alone does NOT limit to the folder -> **diversa**: with the GUID folder path `folder_path` alone DID limit to that folder (4 assets). The old result probably came from a path the editor did not resolve; still always add a filter.
 - `find_assets` with `name` -> riconfermata (substring filter works).
 - `duplicate` -> riconfermata (true; false when the target exists).
 - `list_folders` -> riconfermata (a root returns the project folder; unfiltered recursive ~2 MB per old note, not re-dumped).
@@ -83,11 +83,11 @@ R7. Graph reads: `get_dependencies` and `get_referencers {asset_path}` -> `[]` f
 
 ## 3. Traps (exact messages)
 
-- `find_assets` with no argument returns about 120 MB (old measurement, 2026-10-15; not re-run on purpose: heavy MCP calls can hitch the editor). Always pass `folder_path` (works with the GUID mount), `name`, `asset_type` or `tags`. Filtered calls here returned 2-4 paths, under 1 KB.
-- `list_folders` on a big root with `recursive` true is about 2 MB (old measurement): pass `recursive:false` or a specific subfolder.
-- `search_row_structs {"struct_name":"*"}` is 579 structs, about 38 KB (fine, but prefer a name filter).
+- `find_assets` with no argument returns about 120 MB (old measurement, 2026-10-15; not re-run on purpose: heavy MCP calls can hitch the editor). Always pass `filter.folderPath` (works with the GUID mount), `name`, `filter.assetType` or `tags`. Filtered calls here returned 2-4 paths, under 1 KB.
+- `list_folders` on a big root with `bRecursive` true is about 2 MB (old measurement): pass `bRecursive:false` or a specific subfolder.
+- `search_row_structs {"structName":"*"}` is 579 structs, about 38 KB (fine, but prefer a name filter).
 - `update_metadata_tags` with `remove_tags`: `Function "update_metadata_tags", could not convert incoming function input params Json to a UStruct. Incoming function input params Json may be incorrect or contain unsupported types.` Same with `set_tags:{}` or `set_tags:null` together with `remove_tags`. 3 tries, no way found to remove a tag (set_tags works; added tags stay).
-- `find_assets {tags:{"T002Tag":"v1"}}` returns `[]` for a tag set with `update_metadata_tags` (also after the table was saved): metadata tags are not the registry tags the `tags` filter searches. Registry tags such as `RowStructure` do match.
+- `find_assets {"filter":{tags:{"T002Tag":"v1"}}}` returns `[]` for a tag set with `update_metadata_tags` (also after the table was saved): metadata tags are not the registry tags the `tags` filter searches. Registry tags such as `RowStructure` do match.
 - DataTable errors (exact): `Rows do not exist in the data table: ['Nope'].` (get_rows and set_rows on a missing row); `Rows already exist in the data table: ['RowA'].` (add_rows); `Properties not found in schema: ['bogus']` (set_rows with an unknown column).
 - CurveTable: `Row "Nope" does not exist in the curve table.` (get_keys). A new CurveTable already has one empty row named `Curve`.
 - `get_asset_class` on a missing asset: `Asset does not exist: <path>`; use `exists` first (returns false, no error).

@@ -314,7 +314,7 @@ def fetch(client, deadline):
                 raise Odd("ran out of time before all toolsets were read")
             batch = sets[i:i + 12]
             try:
-                got = (parse_text(client.call("describe_toolsets", {"toolset_names": batch})) or {}).get("toolsets") or {}
+                got = (parse_text(client.call("describe_toolsets", {"toolset_names": batch, "include_schemas": True})) or {}).get("toolsets") or {}
             except ToolError as ex:
                 _debug("describe_toolsets failed for %d toolsets: %s" % (len(batch), ex))
                 continue

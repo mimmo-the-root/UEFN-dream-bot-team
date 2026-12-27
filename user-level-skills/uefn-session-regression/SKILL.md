@@ -34,7 +34,7 @@ Source: `Claude/docs/mcp/session-regression.md` (incl. T-015 C2 update), `recipe
 | StopGame | `{}` | 1.3-1.5 s |
 | StopSession | `{}` | null, status Disconnected; FortniteClient processes stay alive afterwards |
 | LogsToolset/GetLogEntries `#why_startsession_failed` | `{category:"", maxEntries:0, pattern:"UEFNValidation"}` | reason of `Failed: Validation failed` |
-| Verse runtime output | `LogsToolset/GetLogEntries {category:"", maxEntries:0, pattern:"<marker>"}` | forwarded as `LogVerse: : <text>` ~0.8-4 s after StartGame |
+| Verse runtime output | `LogsToolset/GetLogEntries {logCategory:"", maxEntries:0, pattern:"<marker>"}` | forwarded as `LogVerse: : <text>` ~0.8-4 s after StartGame |
 
 Full smoke (R1): ping, StartSession (ignore reply text), poll GetSessionStatus until Connected, StartGame, check Running, finally StopGame + StopSession, status Disconnected.
 

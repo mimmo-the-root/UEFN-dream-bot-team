@@ -20,8 +20,8 @@ sources: [original]
 - Improvising when a recipe fails: exact error and stop.
 
 ## Recipes (recipes.json, status tool-ok or proven)
-- `AssetTools/find_assets` with `folder_path` and `asset_type` (filtered read in the lab).
-- `AssetTools/list_folders` with a non-recursive `root_path`.
+- `AssetTools/find_assets` with `filter.folderPath` and `filter.assetType` (filtered read in the lab).
+- `AssetTools/list_folders` with a non-bRecursive `rootPath`.
 - `GetLogEntries#filter_noise`: pattern `^(?!.*LogModelContextProtocol)`.
 
 ## To try (not verified)

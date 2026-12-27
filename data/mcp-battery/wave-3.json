@@ -4045,7 +4045,7 @@
         "F3 material set",
         "F4 tables",
         "/root_example_lab/_MCPTest",
-        "camera = returnValue of GetCameraTransform"
+        "camera_translation, camera_rotation = from the returnValue of GetCameraTransform"
       ],
       "id": "w3-086",
       "not_run": false,
@@ -4056,7 +4056,7 @@
       "steps": {
         "cleanup": "re-send the saved transform",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_example_lab/_MCPTest, camera = returnValue of GetCameraTransform",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_example_lab/_MCPTest, camera_translation, camera_rotation = from the returnValue of GetCameraTransform",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.EditorAppToolset.SetCameraTransform",

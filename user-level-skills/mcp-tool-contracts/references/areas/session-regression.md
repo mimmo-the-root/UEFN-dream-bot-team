@@ -25,7 +25,7 @@ R1 Full session, always in try/finally (ledger ok, 2 runs):
 3. `S/StartGame {}` -> `Completed`; `GetGameState` = `Running` at once.
 4. finally: `S/StopGame {}` (1.5 s) then `S/StopSession {}`; `GetSessionStatus` = `Disconnected`.
 
-R2 Why a StartSession fails (discovery recipe): `EditorToolset.LogsToolset/GetLogEntries {"category":"","maxEntries":0,"pattern":"UEFNValidation"}` returns e.g. `UEFNValidation: Error: Disallowed reference to /Script/Engine.TargetPoint, Referenced by: ...` and `UEFNValidation: Error: \t TargetPoint_Spawn (...)`. The MCP answer is only `Failed: Validation failed`; the reason is ONLY in the editor log.
+R2 Why a StartSession fails (discovery recipe): `EditorToolset.LogsToolset/GetLogEntries {"logCategory":"","maxEntries":0,"pattern":"UEFNValidation"}` returns e.g. `UEFNValidation: Error: Disallowed reference to /Script/Engine.TargetPoint, Referenced by: ...` and `UEFNValidation: Error: \t TargetPoint_Spawn (...)`. The MCP answer is only `Failed: Validation failed`; the reason is ONLY in the editor log.
 
 R3 Regression cycle with verdict and timings (one iteration, ~10 s without StartSession):
 1. `V/WriteFile {path: R+"LabSessionCycle.verse", content, bCreateIfMissing:true}` 0.7 s (R = `{lab_mount}/`).
@@ -58,7 +58,7 @@ Timings measured: StartSession 67-79 s, StartGame 0.4 s, PushChanges 7.9 s, Buil
 
 1. "Session health": `GetSessionStatus` + `GetGameState`; return both strings. Read-only.
 2. "Always-close": if status is not Disconnected call `StopGame` then `StopSession` in try/finally; return the final status.
-3. "Why did StartSession fail": `GetLogEntries {category:"",maxEntries:0,pattern:"UEFNValidation"}`; return the `Error:` lines and actor names.
+3. "Why did StartSession fail": `GetLogEntries {logCategory:"",maxEntries:0,pattern:"UEFNValidation"}`; return the `Error:` lines and actor names.
 4. "Regression verdict": write/replace Verse -> `BuildAll` -> if `[]` and session Connected `PushChanges {bVerseOnly:true}` -> new log lines -> PASS/FAIL with timings per step.
 5. "Full smoke": R1 with a ping before each step; return timings.
 
@@ -89,7 +89,7 @@ So `GetGameState = CanStart` does NOT mean StartGame works: wait for `GetSession
 
 **3. GetClientLogEntries: NOT produced, cause not found.** Tried in Disconnected, Connected-early, UpdatingContent, Connected/CanStart, Running (up to 160 s after StartGame, every 4 s, 40 polls) and after StopGame/StopSession; patterns `LABMARK`, `.`, `LogWindows`, `Log`, `LogNet`; with `startLine` 0 and 1 and `maxResults`. Always `No client log was found; start a play-in-client session first.` (0.01 s: fails before reading anything). Facts: (a) the launched client (editor 29548 -> FortniteLauncher 17528 -> FortniteClient_EAC_EOS 24660 -> FortniteClient-Win64-Shipping 28728) was alive and writing `%LOCALAPPDATA%\FortniteGame\Saved\Logs\FortniteGame.log` (opened ~6 s after the launch, 28 MB, 0 LABMARK lines because Verse `Print` runs on the SERVER); (b) the tool does not use that file; the editor log only shows `LogScript: Warning: No client log was found ...` per call; (c) no other client log file appeared under the project, `UnrealEditorFortnite/Saved` or Temp. Needed condition: unknown. Hypothesis, unproven: a local "play in client" launch that tracks its own process/log path; no MCP tool starts one (`mcp_map.py --find play client` returns only SessionToolset tools). The cursor `startLine = lastEntryLine+1` stays unverified because no entries ever come back.
 
-**4. Verse Print in a running session.** Server `Print` lines are forwarded to the EDITOR log as `LogVerse: : <text>` and are readable with `LogsToolset/GetLogEntries {category:"", maxEntries:0, pattern:"LABMARK"}`: empty at +0.1 s after StartGame, present at +4 s (begin, tick 1, tick 2), then one tick per 3 s. This is the working way to read Verse runtime output (cursor recipe of editor-logs.md 2.1 applies).
+**4. Verse Print in a running session.** Server `Print` lines are forwarded to the EDITOR log as `LogVerse: : <text>` and are readable with `LogsToolset/GetLogEntries {logCategory:"", maxEntries:0, pattern:"LABMARK"}`: empty at +0.1 s after StartGame, present at +4 s (begin, tick 1, tick 2), then one tick per 3 s. This is the working way to read Verse runtime output (cursor recipe of editor-logs.md 2.1 applies).
 
 **5. New traps.**
 - The MCP reply text of StartSession can be an unrelated error: run 1 returned `GetObjectProperties on '...FortStaticMeshActor_UAID_...' the following prope...`, run 2 (second process polling) returned `No client log was found...`, while the session was in fact Connected/CanStart. Always read GetSessionStatus after StartSession.

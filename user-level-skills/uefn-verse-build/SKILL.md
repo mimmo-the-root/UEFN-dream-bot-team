@@ -34,8 +34,8 @@ Answers are `{"returnValue": ...}`. `R` = lab mount above.
 | WriteFile | `{path:R/F.verse, content, bCreateIfMissing:true}` | Delete `{path, bRecursive:false}`; content with header block + Log pattern |
 | Replace | `{path, oldString, newString}` | oldString must occur once (or `bReplaceAll:true`); Replace back |
 | BuildAll | `{}` | 1-2.5 s; no side effect |
-| Copy | `{sourcePath, destPath, bRecursive:true}` | Delete dest; a copied .verse in the same package breaks the build (3532 ambiguous) |
-| Move | `{sourcePath, destPath}` | dest must not exist, parent must exist; move back |
+| Copy | `{sourcePath, destinationPath, bRecursive:true}` | Delete dest; a copied .verse in the same package breaks the build (3532 ambiguous) |
+| Move | `{sourcePath, destinationPath}` | dest must not exist, parent must exist; move back |
 | Delete | `{path, bRecursive}` | |
 | execute_tool_script `#verse_edit_build` | one script: Replace + BuildAll, returns diagnostics | cleanup as Replace; see skill `uefn-scripting-batch` |
 
