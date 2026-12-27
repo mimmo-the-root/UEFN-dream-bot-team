@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.25 — name check no longer blocks GetCollisionComplexity; recipes
+
+- [fix] **GetCollisionComplexity is no longer refused** because its name contains "exit"; quitting the editor is still refused by whole words. More proven recipes.
+
 ## v1.127.24 — recipes from the toolset packages 1055-1086
 
 - [new] **More recipes proven on the open editor** for sequence, object, curve table, widget and project reading tools.

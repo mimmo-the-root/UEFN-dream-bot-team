@@ -10152,5 +10152,984 @@
     "args": {},
     "writes": false,
     "status": "proven"
+  },
+  "EditorToolset.CurveAtlasToolset/CreateAtlas": {
+    "args": {
+      "folderPath": "{lab_mount}/KitTest",
+      "assetName": "CA_MapProbe"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "EditorToolset.CurveAtlasToolset/CreateGradient": {
+    "args": {
+      "folderPath": "{lab_mount}/KitTest",
+      "assetName": "CG_MapProbe"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "EditorToolset.CurveAtlasToolset/AddGradient": {
+    "args": {
+      "atlas": {
+        "refPath": "{lab_mount}/KitTest/CA_MapProbe.CA_MapProbe"
+      },
+      "gradient": {
+        "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "EditorToolset.CurveAtlasToolset/GetGradients": {
+    "args": {
+      "atlas": {
+        "refPath": "{lab_mount}/KitTest/CA_MapProbe.CA_MapProbe"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.CurveAtlasToolset/GetColorStops": {
+    "args": {
+      "gradient": {
+        "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.CurveAtlasToolset/GetAlphaStops": {
+    "args": {
+      "gradient": {
+        "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.CurveAtlasToolset/SetColorStops": {
+    "args": {
+      "gradient": {
+        "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
+      },
+      "stops": [
+        {
+          "time": 0,
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 1
+          },
+          "interpMode": "RCIM_Linear"
+        },
+        {
+          "time": 1,
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "interpMode": "RCIM_Linear"
+        }
+      ]
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "EditorToolset.CurveAtlasToolset/SetAlphaStops": {
+    "args": {
+      "gradient": {
+        "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
+      },
+      "stops": [
+        {
+          "time": 0,
+          "alpha": 1,
+          "interpMode": "RCIM_Linear"
+        },
+        {
+          "time": 1,
+          "alpha": 1,
+          "interpMode": "RCIM_Linear"
+        }
+      ]
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "EditorToolset.CurveAtlasToolset/GetChannelKeys": {
+    "args": {
+      "gradient": {
+        "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
+      },
+      "channel": "Red"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.CurveAtlasToolset/SetChannelKeys": {
+    "args": {
+      "gradient": {
+        "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
+      },
+      "channel": "Red",
+      "keys": [
+        {
+          "interpMode": "RCIM_Linear",
+          "tangentMode": "RCTM_Auto",
+          "tangentWeightMode": "RCTWM_WeightedNone",
+          "time": 0,
+          "value": 0,
+          "arriveTangent": 0,
+          "arriveTangentWeight": 0,
+          "leaveTangent": 0,
+          "leaveTangentWeight": 0
+        },
+        {
+          "interpMode": "RCIM_Linear",
+          "tangentMode": "RCTM_Auto",
+          "tangentWeightMode": "RCTWM_WeightedNone",
+          "time": 1,
+          "value": 1,
+          "arriveTangent": 0,
+          "arriveTangentWeight": 0,
+          "leaveTangent": 0,
+          "leaveTangentWeight": 0
+        }
+      ]
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "EditorToolset.CurveAtlasToolset/SampleGradient": {
+    "args": {
+      "gradient": {
+        "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
+      },
+      "time": 0.5
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.CurveAtlasToolset/SetGradients": {
+    "args": {
+      "atlas": {
+        "refPath": "{lab_mount}/KitTest/CA_MapProbe.CA_MapProbe"
+      },
+      "gradients": [
+        {
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
+        }
+      ]
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "EditorToolset.CurveAtlasToolset/RemoveGradient": {
+    "args": {
+      "atlas": {
+        "refPath": "{lab_mount}/KitTest/CA_MapProbe.CA_MapProbe"
+      },
+      "gradient": {
+        "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneFolderExtensions/SetFolderName": {
+    "args": {
+      "folder": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFolder_0"
+      },
+      "inFolderName": "McpC"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneFolderExtensions/SetSortingOrder": {
+    "args": {
+      "folder": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFolder_0"
+      },
+      "sortingOrder": 3
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneFolderExtensions/GetSortingOrder": {
+    "args": {
+      "folder": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFolder_0"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneFolderExtensions/SetFolderColor": {
+    "args": {
+      "folder": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFolder_0"
+      },
+      "inFolderColor": {
+        "r": 1,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneFolderExtensions/AddChildFolder": {
+    "args": {
+      "targetFolder": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFolder_0"
+      },
+      "folderToAdd": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFolder_1"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneFolderExtensions/RemoveChildFolder": {
+    "args": {
+      "targetFolder": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFolder_0"
+      },
+      "folderToRemove": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFolder_1"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneFolderExtensions/RemoveChildTrack": {
+    "args": {
+      "folder": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFolder_0"
+      },
+      "inTrack": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFadeTrack_2"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneFolderExtensions/AddChildObjectBinding": {
+    "args": {
+      "folder": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFolder_0"
+      },
+      "inObjectBinding": {
+        "bindingId": "{bindingId}",
+        "sequence": {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+        }
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneFolderExtensions/RemoveChildObjectBinding": {
+    "args": {
+      "folder": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFolder_0"
+      },
+      "inObjectBinding": {
+        "bindingId": "{bindingId}",
+        "sequence": {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+        }
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/RemoveRootFolderFromSequence": {
+    "args": {
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      },
+      "folder": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFolder_0"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneTrackExtensions/SetDisplayName": {
+    "args": {
+      "track": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFadeTrack_2"
+      },
+      "inName": "McpProbe"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneTrackExtensions/GetDisplayName": {
+    "args": {
+      "track": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFadeTrack_2"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneTrackExtensions/IsDeactivated": {
+    "args": {
+      "track": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFadeTrack_2"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneTrackExtensions/RemoveSection": {
+    "args": {
+      "track": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFadeTrack_2"
+      },
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFadeTrack_2.MovieSceneFadeSection_0"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneTrackExtensions/SetCameraCutCanBlend": {
+    "args": {
+      "track": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneCameraCutTrack_0"
+      },
+      "bCanBlend": true
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneTrackExtensions/GetCameraCutCanBlend": {
+    "args": {
+      "track": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneCameraCutTrack_0"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneTrackExtensions/SetCameraCutAutoArrangeSections": {
+    "args": {
+      "track": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneCameraCutTrack_0"
+      },
+      "bAutoArrangeSections": false
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneTrackExtensions/GetCameraCutAutoArrangeSections": {
+    "args": {
+      "track": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneCameraCutTrack_0"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SpatialProfilerToolset.ProfilerToolset/ListClients": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/OpenLevelEditorOverlay": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/GetLevelEditorScene": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/AddLine": {
+    "args": {
+      "scene": {
+        "refPath": "/Engine/Transient.DoodleSceneObject_0"
+      },
+      "start": {
+        "x": 0,
+        "y": 0
+      },
+      "end": {
+        "x": 50,
+        "y": 50
+      },
+      "brush": {
+        "color": {
+          "r": 1,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        }
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/AddRectangle": {
+    "args": {
+      "scene": {
+        "refPath": "/Engine/Transient.DoodleSceneObject_0"
+      },
+      "topLeft": {
+        "x": 10,
+        "y": 10
+      },
+      "size": {
+        "x": 40,
+        "y": 40
+      },
+      "brush": {
+        "color": {
+          "r": 1,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        }
+      },
+      "fillOpacity": 0
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/AddEllipse": {
+    "args": {
+      "scene": {
+        "refPath": "/Engine/Transient.DoodleSceneObject_0"
+      },
+      "center": {
+        "x": 60,
+        "y": 60
+      },
+      "radius": {
+        "x": 20,
+        "y": 20
+      },
+      "brush": {
+        "color": {
+          "r": 1,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        }
+      },
+      "fillOpacity": 0
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/AddTriangle": {
+    "args": {
+      "scene": {
+        "refPath": "/Engine/Transient.DoodleSceneObject_0"
+      },
+      "pointA": {
+        "x": 0,
+        "y": 0
+      },
+      "pointB": {
+        "x": 30,
+        "y": 0
+      },
+      "pointC": {
+        "x": 0,
+        "y": 30
+      },
+      "brush": {
+        "color": {
+          "r": 1,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        }
+      },
+      "fillOpacity": 0
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/AddArrow": {
+    "args": {
+      "scene": {
+        "refPath": "/Engine/Transient.DoodleSceneObject_0"
+      },
+      "start": {
+        "x": 0,
+        "y": 0
+      },
+      "end": {
+        "x": 80,
+        "y": 20
+      },
+      "brush": {
+        "color": {
+          "r": 1,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        }
+      },
+      "bBidirectional": false
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/AddFreeLine": {
+    "args": {
+      "scene": {
+        "refPath": "/Engine/Transient.DoodleSceneObject_0"
+      },
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 10,
+          "y": 30
+        },
+        {
+          "x": 20,
+          "y": 10
+        }
+      ],
+      "brush": {
+        "color": {
+          "r": 1,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        }
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/AddLasso": {
+    "args": {
+      "scene": {
+        "refPath": "/Engine/Transient.DoodleSceneObject_0"
+      },
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 40,
+          "y": 0
+        },
+        {
+          "x": 20,
+          "y": 30
+        }
+      ],
+      "brush": {
+        "color": {
+          "r": 1,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        }
+      },
+      "fillOpacity": 0.5
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/GetSceneInfo": {
+    "args": {
+      "scene": {
+        "refPath": "/Engine/Transient.DoodleSceneObject_0"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/MovePrimitives": {
+    "args": {
+      "scene": {
+        "refPath": "/Engine/Transient.DoodleSceneObject_0"
+      },
+      "primitiveIds": [
+        "413e66c6-46fe-a0fe-595e-ac8228583ebb",
+        "01ae4099-4e93-d9da-ec10-8ba544eae28e"
+      ],
+      "offset": {
+        "x": 5,
+        "y": 5
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/GetObjectsUnderPrimitives": {
+    "args": {
+      "scene": {
+        "refPath": "/Engine/Transient.DoodleSceneObject_0"
+      },
+      "primitiveIds": [
+        "413e66c6-46fe-a0fe-595e-ac8228583ebb",
+        "01ae4099-4e93-d9da-ec10-8ba544eae28e"
+      ]
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/RemovePrimitives": {
+    "args": {
+      "scene": {
+        "refPath": "/Engine/Transient.DoodleSceneObject_0"
+      },
+      "primitiveIds": [
+        "413e66c6-46fe-a0fe-595e-ac8228583ebb",
+        "01ae4099-4e93-d9da-ec10-8ba544eae28e"
+      ]
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "DoodleEditor.DoodleScriptSubsystem/ClearScene": {
+    "args": {
+      "scene": {
+        "refPath": "/Engine/Transient.DoodleSceneObject_0"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/OpenLevelSequenceAsync": {
+    "args": {
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.ActorToolset/GetComponentTransform": {
+    "args": {
+      "component": {
+        "refPath": "{scratch_actor}"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.ActorToolset/GetCanonicalActorState": {
+    "args": {
+      "actor": {
+        "refPath": "{scratch_actor}"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.StaticMeshToolset/IsNaniteMesh": {
+    "args": {
+      "mesh": {
+        "refPath": "/Engine/BasicShapes/Cube.Cube"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.StaticMeshToolset/GetVertexCount": {
+    "args": {
+      "mesh": {
+        "refPath": "/Engine/BasicShapes/Cube.Cube"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.StaticMeshToolset/GetQualityLevelMinLodDefault": {
+    "args": {
+      "mesh": {
+        "refPath": "/Engine/BasicShapes/Cube.Cube"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.StaticMeshToolset/GetQualityLevelMinLod": {
+    "args": {
+      "mesh": {
+        "refPath": "/Engine/BasicShapes/Cube.Cube"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.StaticMeshToolset/GetMaterialSlots": {
+    "args": {
+      "mesh": {
+        "refPath": "/Engine/BasicShapes/Cube.Cube"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.StaticMeshToolset/GetLodCount": {
+    "args": {
+      "mesh": {
+        "refPath": "/Engine/BasicShapes/Cube.Cube"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.StaticMeshToolset/GetBounds": {
+    "args": {
+      "mesh": {
+        "refPath": "/Engine/BasicShapes/Cube.Cube"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.AssetToolset/GetUserAssetTags": {
+    "args": {
+      "assetPath": "{lab_mount}/KitTest/WBP_MapProbe"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "UMGEditor.WidgetBlueprintEditorSubsystem/GetPaletteCategory": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "UMGEditor.WidgetBlueprintEditorSubsystem/GetBindWidgetRequirements": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "MVVMToolset.MVVMToolset/ListWidgetViewModelExtensions": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "MVVMToolset.MVVMToolset/ListWidgetViewEventBindings": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "MVVMToolset.MVVMToolset/ListViewConditions": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "MVVMToolset.MVVMToolset/GetWidgetPreviewActive": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetBoundObjectsForBinding": {
+    "args": {
+      "binding": {
+        "bindingId": "{bindingId}",
+        "sequence": {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+        }
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/GetSequenceFlags": {
+    "args": {
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/GetSectionGroups": {
+    "args": {
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/GetSectionGroup": {
+    "args": {
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFadeTrack_3.MovieSceneFadeSection_0"
+      },
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/GetCustomClockSource": {
+    "args": {
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/AreMarkedFramesShownGlobally": {
+    "args": {
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "ControlRigEditor.ControlRigSequencerEditorLibrary/GetLinkedAnimTrack": {
+    "args": {
+      "inBinding": {
+        "bindingId": "{bindingId}",
+        "sequence": {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+        }
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "ControlRigEditor.ControlRigSequencerEditorLibrary/GetLinkedAnimSequences": {
+    "args": {
+      "binding": {
+        "bindingId": "{bindingId}",
+        "sequence": {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+        }
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerAnimTools.SequencerAnimToolsEditorLibrary/IsTimePosingActive": {
+    "args": {
+      "levelSequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "WidgetExecutor.WidgetExecutorSubsystem/GetInputState": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.AssetToolset/AddUserAssetTags": {
+    "args": {
+      "assetPath": "{lab_mount}/KitTest/CT_MapProbe",
+      "tags": [
+        "McpProbe"
+      ]
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "EditorToolset.AssetToolset/RemoveUserAssetTags": {
+    "args": {
+      "assetPath": "{lab_mount}/KitTest/CT_MapProbe",
+      "tags": [
+        "McpProbe"
+      ]
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "EditorToolset.AssetToolset/SaveAsset": {
+    "args": {
+      "assetPath": "{lab_mount}/KitTest/CT_MapProbe"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "UMGEditor.WidgetBlueprintEditorSubsystem/CreateAndAddWidget": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
+      },
+      "widgetClass": {
+        "refPath": "/Script/UMG.CanvasPanel"
+      },
+      "widgetDisplayName": "Root"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "UMGEditor.WidgetBlueprintEditorSubsystem/SetPaletteCategory": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
+      },
+      "category": "McpProbe"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "EditorToolset.StaticMeshToolset/GetCollisionComplexity": {
+    "args": {
+      "mesh": {
+        "refPath": "/Engine/BasicShapes/Cube.Cube"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "ValkyrieToolset.ValkyriePythonToolset/IsPythonReadyForMainProject": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "ValkyrieEditor.ValkyrieProjectManager/ValidateProjectVersePath": {
+    "args": {
+      "versePath": "/you@fortnite.com/Project"
+    },
+    "writes": false,
+    "status": "proven"
   }
 }

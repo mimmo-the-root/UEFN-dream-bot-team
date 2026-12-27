@@ -878,15 +878,15 @@
       "alias": "EditorToolset/GetBounds",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -900,13 +900,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w2-028",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetBounds",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.SkeletalMeshToolset.GetBounds",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -978,15 +974,15 @@
       "alias": "EditorToolset/GetCanonicalActorState",
       "args": {
         "actor": {
-          "refPath": ""
+          "refPath": "{scratch_actor}"
         }
       },
       "arguments": {
         "actor": {
-          "refPath": ""
+          "refPath": "{scratch_actor}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1000,13 +996,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w2-031",
-      "needs_fixture": [
-        "actor"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetCanonicalActorState",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.ActorToolset.GetCanonicalActorState",
       "toolset": "EditorToolset.ActorToolset",
       "writes": false
@@ -1016,21 +1008,17 @@
       "args": {
         "channel": "Red",
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         }
       },
       "arguments": {
         "channel": "Red",
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         }
       },
-      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
-      "dropped_args": [
-        "section",
-        "channelName"
-      ],
       "expected_shape": {
         "error_free": true,
         "shape_source": "unrecorded; confirm on the live run"
@@ -1040,17 +1028,12 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_example_lab/_MCPTest",
-        "float_section = section of a float track (AddTrack MovieSceneFloatTrack, then AddSection) in a lab Level Sequence"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w2-032",
-      "needs_fixture": [
-        "gradient"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetChannelKeys",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.CurveAtlasToolset.GetChannelKeys",
       "toolset": "EditorToolset.CurveAtlasToolset",
       "writes": false
@@ -1188,15 +1171,15 @@
       "alias": "EditorToolset/GetComponentTransform",
       "args": {
         "component": {
-          "refPath": ""
+          "refPath": "{scratch_actor}"
         }
       },
       "arguments": {
         "component": {
-          "refPath": ""
+          "refPath": "{scratch_actor}"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1210,13 +1193,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w2-037",
-      "needs_fixture": [
-        "component"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetComponentTransform",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.ActorToolset.GetComponentTransform",
       "toolset": "EditorToolset.ActorToolset",
       "writes": false
@@ -1519,15 +1498,15 @@
       "alias": "EditorToolset/GetGradients",
       "args": {
         "atlas": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CA_MapProbe.CA_MapProbe"
         }
       },
       "arguments": {
         "atlas": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CA_MapProbe.CA_MapProbe"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1541,13 +1520,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w2-047",
-      "needs_fixture": [
-        "atlas"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetGradients",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.CurveAtlasToolset.GetGradients",
       "toolset": "EditorToolset.CurveAtlasToolset",
       "writes": false
@@ -1632,15 +1607,15 @@
       "alias": "EditorToolset/GetLodCount",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1654,13 +1629,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w2-050",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetLodCount",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.SkeletalMeshToolset.GetLodCount",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -1818,15 +1789,15 @@
       "alias": "EditorToolset/GetMaterialSlots",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -1840,13 +1811,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w2-055",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetMaterialSlots",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.SkeletalMeshToolset.GetMaterialSlots",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -2847,12 +2814,12 @@
     {
       "alias": "EditorToolset/GetUserAssetTags",
       "args": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/KitTest/WBP_MapProbe"
       },
       "arguments": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/KitTest/WBP_MapProbe"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2914,15 +2881,15 @@
       "alias": "EditorToolset/GetVertexCount",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -2936,13 +2903,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w2-087",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetVertexCount",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.SkeletalMeshToolset.GetVertexCount",
       "toolset": "EditorToolset.SkeletalMeshToolset",
       "writes": false
@@ -3508,17 +3471,17 @@
       "alias": "EditorToolset/SampleGradient",
       "args": {
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         },
-        "time": 0
+        "time": 0.5
       },
       "arguments": {
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         },
-        "time": 0
+        "time": 0.5
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -3532,13 +3495,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w2-105",
-      "needs_fixture": [
-        "gradient"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/SampleGradient",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.CurveAtlasToolset.SampleGradient",
       "toolset": "EditorToolset.CurveAtlasToolset",
       "writes": false
@@ -4060,15 +4019,15 @@
       "alias": "MVVMToolset/ListViewConditions",
       "args": {
         "widgetBlueprint": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
         }
       },
       "arguments": {
         "widgetBlueprint": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -4079,13 +4038,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w2-122",
-      "needs_fixture": [
-        "widgetBlueprint"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "MVVMToolset/ListViewConditions",
-      "status": "NEEDS_FIXTURE",
       "tool": "MVVMToolset.MVVMToolset.ListViewConditions",
       "toolset": "MVVMToolset.MVVMToolset",
       "writes": false
@@ -4151,15 +4106,15 @@
       "alias": "MVVMToolset/ListWidgetViewEventBindings",
       "args": {
         "widgetBlueprint": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
         }
       },
       "arguments": {
         "widgetBlueprint": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -4170,13 +4125,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w2-125",
-      "needs_fixture": [
-        "widgetBlueprint"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "MVVMToolset/ListWidgetViewEventBindings",
-      "status": "NEEDS_FIXTURE",
       "tool": "MVVMToolset.MVVMToolset.ListWidgetViewEventBindings",
       "toolset": "MVVMToolset.MVVMToolset",
       "writes": false
@@ -7482,7 +7433,7 @@
       "alias": "ValkyrieToolset/IsPythonReadyForMainProject",
       "args": {},
       "arguments": {},
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,

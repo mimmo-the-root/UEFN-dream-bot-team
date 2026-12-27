@@ -6,15 +6,15 @@
       "alias": "EditorToolset/GetAlphaStops",
       "args": {
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         }
       },
       "arguments": {
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -28,13 +28,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w1-001",
-      "needs_fixture": [
-        "gradient"
-      ],
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
       "recipe": "EditorToolset/GetAlphaStops",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.CurveAtlasToolset.GetAlphaStops",
       "toolset": "EditorToolset.CurveAtlasToolset",
       "writes": false
@@ -103,15 +99,15 @@
       "alias": "EditorToolset/GetCollisionComplexity",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -125,13 +121,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w1-004",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status refused",
       "recipe": "EditorToolset/GetCollisionComplexity",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.StaticMeshToolset.GetCollisionComplexity",
       "toolset": "EditorToolset.StaticMeshToolset",
       "writes": false
@@ -140,15 +132,15 @@
       "alias": "EditorToolset/GetColorStops",
       "args": {
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         }
       },
       "arguments": {
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -162,13 +154,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w1-005",
-      "needs_fixture": [
-        "gradient"
-      ],
       "not_run": false,
       "reason": "broken or changed: open item in MCP-OPEN-TESTS.md or BUGS.md",
       "recipe": "EditorToolset/GetColorStops",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.CurveAtlasToolset.GetColorStops",
       "toolset": "EditorToolset.CurveAtlasToolset",
       "writes": false
@@ -227,15 +215,15 @@
       "alias": "EditorToolset/GetQualityLevelMinLod",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -249,13 +237,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w1-008",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
       "recipe": "EditorToolset/GetQualityLevelMinLod",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.StaticMeshToolset.GetQualityLevelMinLod",
       "toolset": "EditorToolset.StaticMeshToolset",
       "writes": false
@@ -264,15 +248,15 @@
       "alias": "EditorToolset/GetQualityLevelMinLodDefault",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -286,13 +270,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w1-009",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
       "recipe": "EditorToolset/GetQualityLevelMinLodDefault",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.StaticMeshToolset.GetQualityLevelMinLodDefault",
       "toolset": "EditorToolset.StaticMeshToolset",
       "writes": false
@@ -301,15 +281,15 @@
       "alias": "EditorToolset/IsNaniteMesh",
       "args": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
       "arguments": {
         "mesh": {
-          "refPath": ""
+          "refPath": "/Engine/BasicShapes/Cube.Cube"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -323,13 +303,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w1-010",
-      "needs_fixture": [
-        "mesh"
-      ],
       "not_run": false,
       "reason": "broken or changed: known-tools status rejected",
       "recipe": "EditorToolset/IsNaniteMesh",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.StaticMeshToolset.IsNaniteMesh",
       "toolset": "EditorToolset.StaticMeshToolset",
       "writes": false

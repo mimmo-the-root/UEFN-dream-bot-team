@@ -414,21 +414,21 @@
       "alias": "EditorToolset/AddGradient",
       "args": {
         "atlas": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CA_MapProbe.CA_MapProbe"
         },
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         }
       },
       "arguments": {
         "atlas": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CA_MapProbe.CA_MapProbe"
         },
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -443,16 +443,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-009",
-      "needs_fixture": [
-        "atlas",
-        "gradient"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/AddGradient",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -933,14 +928,18 @@
     {
       "alias": "EditorToolset/AddUserAssetTags",
       "args": {
-        "assetPath": "/Engine/BasicShapes/Cube",
-        "tags": []
+        "assetPath": "{lab_mount}/KitTest/CT_MapProbe",
+        "tags": [
+          "McpProbe"
+        ]
       },
       "arguments": {
-        "assetPath": "/Engine/BasicShapes/Cube",
-        "tags": []
+        "assetPath": "{lab_mount}/KitTest/CT_MapProbe",
+        "tags": [
+          "McpProbe"
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -1428,14 +1427,14 @@
     {
       "alias": "EditorToolset/CreateAtlas",
       "args": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "CA_MapProbe",
+        "folderPath": "{lab_mount}/KitTest"
       },
       "arguments": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "CA_MapProbe",
+        "folderPath": "{lab_mount}/KitTest"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -1634,14 +1633,14 @@
     {
       "alias": "EditorToolset/CreateGradient",
       "args": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "CG_MapProbe",
+        "folderPath": "{lab_mount}/KitTest"
       },
       "arguments": {
-        "assetName": "W_T180_Probe",
-        "folderPath": "/Engine/BasicShapes"
+        "assetName": "CG_MapProbe",
+        "folderPath": "{lab_mount}/KitTest"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2950,21 +2949,21 @@
       "alias": "EditorToolset/RemoveGradient",
       "args": {
         "atlas": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CA_MapProbe.CA_MapProbe"
         },
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         }
       },
       "arguments": {
         "atlas": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CA_MapProbe.CA_MapProbe"
         },
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -2979,16 +2978,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-063",
-      "needs_fixture": [
-        "atlas",
-        "gradient"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/RemoveGradient",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -3240,14 +3234,18 @@
     {
       "alias": "EditorToolset/RemoveUserAssetTags",
       "args": {
-        "assetPath": "/Engine/BasicShapes/Cube",
-        "tags": []
+        "assetPath": "{lab_mount}/KitTest/CT_MapProbe",
+        "tags": [
+          "McpProbe"
+        ]
       },
       "arguments": {
-        "assetPath": "/Engine/BasicShapes/Cube",
-        "tags": []
+        "assetPath": "{lab_mount}/KitTest/CT_MapProbe",
+        "tags": [
+          "McpProbe"
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -3624,12 +3622,12 @@
     {
       "alias": "EditorToolset/SaveAsset",
       "args": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/KitTest/CT_MapProbe"
       },
       "arguments": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "{lab_mount}/KitTest/CT_MapProbe"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -3976,17 +3974,39 @@
       "alias": "EditorToolset/SetAlphaStops",
       "args": {
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         },
-        "stops": []
+        "stops": [
+          {
+            "alpha": 1,
+            "interpMode": "RCIM_Linear",
+            "time": 0
+          },
+          {
+            "alpha": 1,
+            "interpMode": "RCIM_Linear",
+            "time": 1
+          }
+        ]
       },
       "arguments": {
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         },
-        "stops": []
+        "stops": [
+          {
+            "alpha": 1,
+            "interpMode": "RCIM_Linear",
+            "time": 0
+          },
+          {
+            "alpha": 1,
+            "interpMode": "RCIM_Linear",
+            "time": 1
+          }
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4001,15 +4021,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-085",
-      "needs_fixture": [
-        "gradient"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetAlphaStops",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -4063,18 +4079,64 @@
       "args": {
         "channel": "Red",
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         },
-        "keys": []
+        "keys": [
+          {
+            "arriveTangent": 0,
+            "arriveTangentWeight": 0,
+            "interpMode": "RCIM_Linear",
+            "leaveTangent": 0,
+            "leaveTangentWeight": 0,
+            "tangentMode": "RCTM_Auto",
+            "tangentWeightMode": "RCTWM_WeightedNone",
+            "time": 0,
+            "value": 0
+          },
+          {
+            "arriveTangent": 0,
+            "arriveTangentWeight": 0,
+            "interpMode": "RCIM_Linear",
+            "leaveTangent": 0,
+            "leaveTangentWeight": 0,
+            "tangentMode": "RCTM_Auto",
+            "tangentWeightMode": "RCTWM_WeightedNone",
+            "time": 1,
+            "value": 1
+          }
+        ]
       },
       "arguments": {
         "channel": "Red",
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         },
-        "keys": []
+        "keys": [
+          {
+            "arriveTangent": 0,
+            "arriveTangentWeight": 0,
+            "interpMode": "RCIM_Linear",
+            "leaveTangent": 0,
+            "leaveTangentWeight": 0,
+            "tangentMode": "RCTM_Auto",
+            "tangentWeightMode": "RCTWM_WeightedNone",
+            "time": 0,
+            "value": 0
+          },
+          {
+            "arriveTangent": 0,
+            "arriveTangentWeight": 0,
+            "interpMode": "RCIM_Linear",
+            "leaveTangent": 0,
+            "leaveTangentWeight": 0,
+            "tangentMode": "RCTM_Auto",
+            "tangentWeightMode": "RCTWM_WeightedNone",
+            "time": 1,
+            "value": 1
+          }
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4089,15 +4151,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-087",
-      "needs_fixture": [
-        "gradient"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetChannelKeys",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -4160,17 +4218,59 @@
       "alias": "EditorToolset/SetColorStops",
       "args": {
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         },
-        "stops": []
+        "stops": [
+          {
+            "color": {
+              "a": 1,
+              "b": 0,
+              "g": 0,
+              "r": 0
+            },
+            "interpMode": "RCIM_Linear",
+            "time": 0
+          },
+          {
+            "color": {
+              "a": 1,
+              "b": 1,
+              "g": 1,
+              "r": 1
+            },
+            "interpMode": "RCIM_Linear",
+            "time": 1
+          }
+        ]
       },
       "arguments": {
         "gradient": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
         },
-        "stops": []
+        "stops": [
+          {
+            "color": {
+              "a": 1,
+              "b": 0,
+              "g": 0,
+              "r": 0
+            },
+            "interpMode": "RCIM_Linear",
+            "time": 0
+          },
+          {
+            "color": {
+              "a": 1,
+              "b": 1,
+              "g": 1,
+              "r": 1
+            },
+            "interpMode": "RCIM_Linear",
+            "time": 1
+          }
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4185,15 +4285,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-089",
-      "needs_fixture": [
-        "gradient"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetColorStops",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -4332,17 +4428,25 @@
       "alias": "EditorToolset/SetGradients",
       "args": {
         "atlas": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CA_MapProbe.CA_MapProbe"
         },
-        "gradients": []
+        "gradients": [
+          {
+            "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
+          }
+        ]
       },
       "arguments": {
         "atlas": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/CA_MapProbe.CA_MapProbe"
         },
-        "gradients": []
+        "gradients": [
+          {
+            "refPath": "{lab_mount}/KitTest/CG_MapProbe.CG_MapProbe"
+          }
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -4357,15 +4461,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-093",
-      "needs_fixture": [
-        "atlas"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/SetGradients",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",

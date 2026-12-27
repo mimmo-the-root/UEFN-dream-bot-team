@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.127.24
-updated: kit-1.127.24
+created: kit-1.127.25
+updated: kit-1.127.25
 sources: [docs/manual/mcp-toolsets.md]
 type: kit
 status: current
@@ -132,7 +132,7 @@ Total: 109 toolsets, 1676 tools. See [[mcp-engine|The MCP engine]] for how the m
 
 | Item | Value | Source |
 |---|---|---|
-| Kit version | 1.127.24 | KIT-VERSION |
+| Kit version | 1.127.25 | KIT-VERSION |
 | UEFN version of the map | 6.0.0-61568780 | saved map, 2026-12-27 (live editor) |
 | Toolsets | 109 | saved map |
 | Tools | 1676 | saved map |
@@ -143,4 +143,4 @@ Total: 109 toolsets, 1676 tools. See [[mcp-engine|The MCP engine]] for how the m
 - [[mcp-engine|The MCP engine]]
 
 ## Sources
-- The kit manual, chapter "UEFN MCP toolsets" (docs/manual/mcp-toolsets.md), kit v1.127.24. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "UEFN MCP toolsets" (docs/manual/mcp-toolsets.md), kit v1.127.25. Rebuilt on every kit release: do not edit this page, edit the manual.
