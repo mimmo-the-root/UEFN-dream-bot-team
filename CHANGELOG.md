@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.20 — lab caller reads schemas again; sequence read recipes
+
+- [fix] **The lab caller reads tool schemas again.** It fell over when the server answered the old schema request with an HTTP error. Also: recipes for the reads that need an open level sequence.
+
 ## v1.127.19 — recipes for the read tools proven without arguments
 
 - [other] **33 more read tools proven.** Recipes added for read tools that need no argument, proven with real calls on the open editor.

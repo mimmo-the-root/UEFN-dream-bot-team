@@ -124,7 +124,7 @@ def describe(ts):
     else:
         try:
             d = m.parse_text(client().call("describe_toolset", {"toolset_name": ts}))
-        except m.ToolError:  # MCP-1A: the gateway has only the plural form, with a list of names
+        except Exception:  # noqa  MCP-1A: the gateway has only the plural form; some servers answer HTTP 400, not a tool error
             d = ((m.parse_text(client().call("describe_toolsets", {"toolset_names": [ts], "include_schemas": True})) or {}).get("toolsets") or {}).get(ts) or {}
     out = []
     for t in d.get("tools", []):

@@ -9499,5 +9499,189 @@
     "args": {},
     "writes": false,
     "status": "proven"
+  },
+  "ControlRigEditor.ControlRigSequencerEditorLibrary/GetSelectionSetActors": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "ControlRigEditor.ControlRigSequencerEditorLibrary/GetSelectionSetInfos": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/GetTrackFilterText": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/HasSelectionRange": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetCurveEditorChannelsWithSelectedKeys": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetCurveEditorPinnedChannels": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetCurveEditorViewMode": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetDeactivatedNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetEmulatedNetworkMask": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetHiddenNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetIsolatedNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetLockedNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetMutedNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetNodeGroups": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetOutlinerNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetOutlinerPaths": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetOutlinerSelection": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetOutlinerTree": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetPinnedNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetPlaybackContext": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetPlaybackContextOptions": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetSoloedNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/IsCurveEditorOpen": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a level sequence open in Sequencer"
+    ]
   }
 }

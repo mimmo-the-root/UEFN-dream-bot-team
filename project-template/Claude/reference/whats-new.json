@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.127.20": {
+   "title": "lab caller reads schemas again; sequence read recipes",
+   "features": 0,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "The lab caller reads tool schemas again"
+   ]
+  },
   "1.127.19": {
    "title": "recipes for the read tools proven without arguments",
    "features": 0,
