@@ -171,7 +171,7 @@ main{padding:26px 34px 40px;max-width:1180px;margin:0 auto;}
 .rmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:0 18px;}
 .rmtask{display:flex;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line,#3a3050);overflow-wrap:anywhere;}
 .rmtask .sdot{margin-top:3px;}
-.rmtask b{margin-right:6px;flex:none;}
+.rmtask b{margin-right:6px;flex:none;}.rmtask>b{min-width:46px;}.rmtask .rm-sw{flex:none;min-width:132px;margin-right:6px;white-space:nowrap;}
 .rmtask.isdone{opacity:.6;}
 .rmpg{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:var(--dim);}
 .pbar{height:6px;border-radius:3px;background:#182338;overflow:hidden;margin:5px 0 2px;}
@@ -2356,7 +2356,7 @@ function rmBody(k){
   if ((RMP[k] || 0) > pages - 1) RMP[k] = pages - 1;
   const pg = RMP[k] || 0, from = pg * RM_PER, shown = rs.slice(from, from + RM_PER);
   const btn = (label, d, off) => '<button type="button"' + (off ? ' disabled' : '') + ' onclick="rmGo(' + k + ',' + d + ')">' + label + '</button>';
-  return '<div class="rmgrid">' + shown.map(t => '<div class="rmtask' + (statusBucket(t.status) === "done" ? " isdone" : "") + '"><span class="sdot ' + statusBucket(t.status) + '" title="' + escH(String(t.status || "").slice(0, 160)) + '"></span><div style="flex:1;min-width:0;"><b>' + escH(t.id || "?") + '</b>' + escH((t.feature || "").replace(/~~/g, "")) + (statusBucket(t.status) !== "done" ? ' ' + pipeSw(t.id) : '') + pctBar(t) + (statusBucket(t.status) === "done" && typeof khTaskTokens === "function" && khTaskTokens(t.id) ? '<div class="pnote">' + escH(khTaskTokens(t.id)) + '</div>' : "") + '</div></div>').join("") + '</div>' +
+  return '<div class="rmgrid">' + shown.map(t => '<div class="rmtask' + (statusBucket(t.status) === "done" ? " isdone" : "") + '"><span class="sdot ' + statusBucket(t.status) + '" title="' + escH(String(t.status || "").slice(0, 160)) + '"></span><b>' + escH(t.id || "?") + '</b><span class="rm-sw">' + (statusBucket(t.status) !== "done" ? pipeSw(t.id) : '') + '</span><div style="flex:1;min-width:0;">' + escH((t.feature || "").replace(/~~/g, "")) + pctBar(t) + (statusBucket(t.status) === "done" && typeof khTaskTokens === "function" && khTaskTokens(t.id) ? '<div class="pnote">' + escH(khTaskTokens(t.id)) + '</div>' : "") + '</div></div>').join("") + '</div>' +
     (pages > 1 ? '<div class="rmpg">' + btn('&larr; Previous', -1, pg <= 0) + '<span>Page ' + (pg + 1) + ' of ' + pages + ' &middot; ' + (from + 1) + '-' + (from + shown.length) + ' of ' + rs.length + '</span>' + btn('Next &rarr;', 1, pg >= pages - 1) + '</div>' : "");
 }
 function rmGo(k, d){ RMP[k] = Math.max(0, (RMP[k] || 0) + d); const el = document.querySelector('[data-rmb="' + k + '"]'); if (el) el.innerHTML = rmBody(k); }
