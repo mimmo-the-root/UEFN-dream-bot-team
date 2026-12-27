@@ -1403,7 +1403,7 @@ async function renderRoadmapTaskList(){
   el.innerHTML = groups.map(g => {
     const done = g.rows.filter(r => statusBucket(r.status) === "done").length;
     const pct = weightedPct(g.rows);
-    const open = g.rows.slice().sort((a, b) => rmRank(a) - rmRank(b) || priRank(a) - priRank(b) || idNum(a.id) - idNum(b.id));
+    const open = g.rows.slice().sort((a, b) => pipeRank(a) - pipeRank(b) || rmRank(a) - rmRank(b) || priRank(a) - priRank(b) || idNum(a.id) - idNum(b.id));
     shown += open.length;
     const RTL_PER = 8, rpages = Math.max(1, Math.ceil(open.length / RTL_PER));
     if ((RTLP[g.name] || 0) > rpages - 1) RTLP[g.name] = rpages - 1;
@@ -1450,17 +1450,17 @@ async function renderStatusTasks(){
   if (KS === "all" || KS === "me"){
     // All releases (or only the tasks that wait for the owner): ONE list, no release grouping. Order: in progress, blocked, to do, done (then priority, then id).
     const RK = {active: 0, blocked: 1, todo: 2, done: 3}, relPos = {}; relOrder(groupByRelease(allRows)).forEach((g, i) => { relPos[g.name] = i; });
-    const flat = rows.slice().sort((x, y) => ((RK[statusBucket(x.status)] || 0) - (RK[statusBucket(y.status)] || 0)) || (rmRank(x) - rmRank(y)) || ((relPos[x.release] || 0) - (relPos[y.release] || 0)) || idNum(x.id) - idNum(y.id));
+    const flat = rows.slice().sort((x, y) => (pipeRank(x) - pipeRank(y)) || ((RK[statusBucket(x.status)] || 0) - (RK[statusBucket(y.status)] || 0)) || (rmRank(x) - rmRank(y)) || ((relPos[x.release] || 0) - (relPos[y.release] || 0)) || idNum(x.id) - idNum(y.id));
     const c = {active: 0, blocked: 0, todo: 0, done: 0}; flat.forEach(r => { const bb = statusBucket(r.status); if (bb in c) c[bb]++; });
     const P2 = 12, pg2 = Math.max(1, Math.ceil(flat.length / P2));
     for (let k = 0; k < pg2; k++){
-      const part = flat.slice(k * P2, (k + 1) * P2), first = part.length ? statusBucket(part[0].status) : "", last = part.length ? statusBucket(part[part.length - 1].status) : "";
+      const part = flat.slice(k * P2, (k + 1) * P2);
       const NM = {active: "in progress", blocked: "blocked", todo: "to do", done: "done"};
-      slides.push({title: '<b>All releases</b> · ' + (first === last ? NM[first] : NM[first] + " → " + NM[last]) + ' · ' + (k * P2 + 1) + '-' + (k * P2 + part.length) + ' of ' + flat.length + (pg2 > 1 ? ' · page ' + (k + 1) + '/' + pg2 : ''), html: h2 + part.map(trow).join("") + '</table>'});
+      slides.push({title: '<b>All releases</b> · ' + [...new Set(part.map(r => statusBucket(r.status)))].map(k => NM[k]).join(" → ") + ' · ' + (k * P2 + 1) + '-' + (k * P2 + part.length) + ' of ' + flat.length + (pg2 > 1 ? ' · page ' + (k + 1) + '/' + pg2 : ''), html: h2 + part.map(trow).join("") + '</table>'});
     }
   } else
 relOrder(groupByRelease(rows)).forEach(g => {
-    const rs = g.rows.slice().sort((x, y) => (isOpenT(y) - isOpenT(x)) || (rmRank(x) - rmRank(y)) || idNum(x.id) - idNum(y.id));
+    const rs = g.rows.slice().sort((x, y) => (pipeRank(x) - pipeRank(y)) || (isOpenT(y) - isOpenT(x)) || (rmRank(x) - rmRank(y)) || idNum(x.id) - idNum(y.id));
     const d = rs.filter(r => statusBucket(r.status) === "done").length, open = rs.filter(isOpenT).length, pages = Math.max(1, Math.ceil(rs.length / PER));
     for (let k = 0; k < pages; k++){
       const ttl = '<b>' + escH(g.name) + '</b> · ' + d + ' of ' + rs.length + ' done' + (open ? ' · ' + open + ' open' : ' · finished') + (pages > 1 ? ' · page ' + (k + 1) + '/' + pages : '');
@@ -2335,7 +2335,7 @@ function kindTable(st, k){
   if (!rows.length) return '<div class="card" style="margin-bottom:12px;"><div class="label" style="margin-bottom:6px;">' + KINDS[k] + ' tasks · none yet' + (k === "bug" ? ' ' + pipeBtns([], "section", "Fix all", true) : '') + '</div><table class="datatable"><tr><th style="width:62px;">ID</th><th>Task</th><th style="width:96px;">Priority</th><th style="width:130px;">Status</th></tr><tr><td colspan="4" style="color:var(--dim);font-style:italic;padding:12px 8px;">No ' + escH(k) + ' tasks in the roadmap. They appear here with status dot, priority and progress as soon as one is added.</td></tr></table></div>';
   const open = rows.filter(t => statusBucket(t.status) !== "done").length, rn = st.rel0 ? st.rel0.cur.name : "";
   const isCur = t => (t.release || "").trim() === rn;
-  rows.sort((a, b) => ((statusBucket(b.status) !== "done") - (statusBucket(a.status) !== "done")) || (rmRank(a) - rmRank(b)) || (isCur(b) - isCur(a)) || idNum(a.id) - idNum(b.id));
+  rows.sort((a, b) => (pipeRank(a) - pipeRank(b)) || ((statusBucket(b.status) !== "done") - (statusBucket(a.status) !== "done")) || (rmRank(a) - rmRank(b)) || (isCur(b) - isCur(a)) || idNum(a.id) - idNum(b.id));
   KT_ROWS[k] = rows;
   const ids = rows.filter(t => statusBucket(t.status) !== "done").map(t => (t.id || "").trim()).filter(Boolean);
   return '<div class="card" style="margin-bottom:12px;"><div class="label" style="margin-bottom:6px;">' + KINDS[k] + ' tasks · ' + open + ' open of ' + rows.length + ' ' + pipeBtns(ids, "section", "Fix all " + ids.length, k === "bug") + '</div><div data-ktb="' + k + '">' + ktBody(k) + '</div></div>';
@@ -2351,6 +2351,8 @@ function taskPctOwn(r){ const s = String(r.status || ""); let m = /(\d{1,3})\s*%
 function taskNote(r){ return String(r.status || "").replace(/^\s*in progress\s*-?\s*/i, "").replace(/^\s*\d{1,3}\s*%\s*-?\s*/, "").replace(/^\s*\d+\s*\/\s*\d+\s*steps?\s*-?\s*/i, "").slice(0, 140); }
 function pctBar(r){ const kd = rmKids(r.id); if (statusBucket(r.status) !== "active" && !(kd.length && statusBucket(r.status) !== "done")) return ""; const p = taskPct(r); return '<div class="pbar' + (p === null ? " ind" : "") + '"><i style="width:' + (p === null ? 100 : p) + '%"></i></div><div class="pnote"><b>' + (p === null ? "in progress &middot; no % reported" : p + "%") + '</b> ' + (kd.length ? "&middot; " + kd.filter(t => statusBucket(t.status) === "done").length + "/" + kd.length + " packages done " : "") + escH(taskNote(r)) + '</div><div class="pnote tk" data-tk="' + escH((r.id || "").trim()) + '">' + escH(window.khTaskTokens ? window.khTaskTokens((r.id || "").trim()) : "") + '</div>'; }
 function rmRank(t){ const b = statusBucket(t.status); return b === "active" ? 0 : b === "blocked" ? 1 : b === "todo" ? 2 : 3; }
+// T-891: in every task list the tasks in the pipeline come first: 0 being worked on, 1 waiting to be worked, 2 all the others.
+function pipeRank(t){ const id = String(t.id || "").trim(), b = statusBucket(t.status), s = (FIX.sw || {})[id]; if (!s || b === "done") return 2; return s.running || (b === "active" && !notRunning(id)) ? 0 : 1; }
 function rmBody(k){
   const rs = RM_ROWS[k] || [], pages = Math.max(1, Math.ceil(rs.length / RM_PER));
   if ((RMP[k] || 0) > pages - 1) RMP[k] = pages - 1;
@@ -2373,7 +2375,7 @@ function jRoadmap(st){
     const later = /^(later|backlog)$/i.test(g.name), fin = !later && !isOpen(g), cur = g.name === curName && !later;
     const done = g.rows.filter(t => statusBucket(t.status) === "done").length, pct = weightedPct(g.rows);
     const open = g.rows.length - done, tag = cur ? " &middot; now" : later ? " &middot; backlog" : fin ? " &middot; finished" : " &middot; queued";
-    RM_ROWS[k] = g.rows.slice().sort((a, b) => rmRank(a) - rmRank(b) || idNum(a.id) - idNum(b.id));
+    RM_ROWS[k] = g.rows.slice().sort((a, b) => pipeRank(a) - pipeRank(b) || rmRank(a) - rmRank(b) || idNum(a.id) - idNum(b.id));
     return '<div class="rmcard' + (cur ? " cur" : "") + (fin ? " fin" : "") + '"><h4>' + escH(g.name) + tag + '</h4><div class="rmk">' + done + '/' + g.rows.length + ' done &middot; ' + open + ' open</div>' +
       (later ? "" : '<div class="rmbarp"><i style="width:' + pct + '%"></i></div>') + pipeBtns(g.rows.filter(t => statusBucket(t.status) !== "done").map(t => t.id), "release", "") + '<div data-rmb="' + k + '">' + rmBody(k) + '</div></div>';
   });
