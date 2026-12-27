@@ -17,6 +17,7 @@ STATE_FILE = os.path.join(HERE, "..", "logs", "mcp-preflight-state.json")
 MAX_LINE = 200
 TTL = 24 * 3600
 MAX_KEYS = 4000
+MARK = 2  # marks written before "call again" answers stopped counting (no v) are ignored
 
 _req = None
 _rec = None
@@ -315,12 +316,12 @@ def check(call):
     key = call_key(call)
     rej = state.get("rejected") or {}
     hit = rej.get(key)
-    if isinstance(hit, dict):
+    if isinstance(hit, dict) and hit.get("v") == MARK:
         msg = "MCP retry brake: same call+args rejected before for %s; change args or fix cause before retry." % tool
         return msg[:MAX_LINE]
     tk = tool_key(call)
     trej = (state.get("tool_rejected") or {}).get(tk)
-    if isinstance(trej, dict) and trej.get("last_key") != key:
+    if isinstance(trej, dict) and trej.get("v") == MARK and trej.get("last_key") != key:
         sid = str(os.environ.get("CLAUDE_SESSION_ID") or os.environ.get("MCP_SESSION_ID") or "")
         same_sid = bool(sid and sid == str(trej.get("sid") or ""))
         tool_brake = os.environ.get("UEFN_MCP_PREFLIGHT_TOOL_BRAKE") == "1" or same_sid
@@ -343,12 +344,12 @@ def mark_rejected(call):
     key = call_key(call)
     req, _h, _k = required_for(call)
     missing = missing_required(call.get("args") if isinstance(call.get("args"), dict) else {}, req)
-    rec = {"ts": now}
+    rec = {"ts": now, "v": MARK}
     if missing:
         rec["missing"] = missing
     rej[key] = rec
     trej = state.setdefault("tool_rejected", {})
-    tr = {"ts": now, "last_key": key}
+    tr = {"ts": now, "last_key": key, "v": MARK}
     sid = str(os.environ.get("CLAUDE_SESSION_ID") or os.environ.get("MCP_SESSION_ID") or "")
     if sid:
         tr["sid"] = sid[:80]

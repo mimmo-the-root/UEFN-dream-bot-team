@@ -385,12 +385,12 @@
     {
       "alias": "InsightsToolset/CanSnapshot",
       "args": {
-        "instanceId": ""
+        "instanceId": "{instanceId}"
       },
       "arguments": {
-        "instanceId": ""
+        "instanceId": "{instanceId}"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -398,7 +398,8 @@
       },
       "fixture_needs": [
         "F9 play session",
-        "running Insights target"
+        "running Insights target",
+        "instanceId from ListTargets"
       ],
       "id": "w1-013",
       "not_run": false,

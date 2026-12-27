@@ -4239,15 +4239,15 @@
       "alias": "MaterialCostTools/GetGraph",
       "args": {
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "/Engine/EngineMaterials/DefaultMaterial.DefaultMaterial"
         }
       },
       "arguments": {
         "materialOrFunction": {
-          "refPath": ""
+          "refPath": "/Engine/EngineMaterials/DefaultMaterial.DefaultMaterial"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -4258,13 +4258,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w2-128",
-      "needs_fixture": [
-        "materialOrFunction"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: listed/get/find/describe/query, no recorded failure or change",
       "recipe": "MaterialCostTools/GetGraph",
-      "status": "NEEDS_FIXTURE",
       "tool": "MaterialCostTools.MaterialCostToolset.GetGraph",
       "toolset": "MaterialCostTools.MaterialCostToolset",
       "writes": false

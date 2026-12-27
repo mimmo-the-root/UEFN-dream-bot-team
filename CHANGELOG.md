@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.127.23 — old retry-brake marks no longer refuse calls
+
+- [fix] **Old retry-brake marks are ignored.** A tool that had answered "call again" stayed refused for a day after the fix that allows it.
+- [new] **More recipes proven on the open editor** for sequence, texture, log, gameplay tag, shape, mesh and rendering tools.
+
 ## v1.127.22 — lab guard knows the new import and export names
 
 - [fix] **Texture export works again in the lab.** The guard only knew the old names of the import and export tools; the allowed folder is unchanged.

@@ -9683,5 +9683,159 @@
     "needs": [
       "a level sequence open in Sequencer"
     ]
+  },
+  "ValkyrieEditor.ValkyrieTeamToolset/ListTeams": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "SemanticSearchToolset.RenderToolset/RenderAsset": {
+    "args": {
+      "assetPath": "/Engine/BasicShapes/Cube.Cube"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "MeshPartitionEditor.MeshPartitionToolsetSubsystem/CreateRectangleMeshPartition": {
+    "args": {
+      "inMeshResolution": {
+        "x": 2,
+        "y": 2
+      },
+      "inMeshSize": {
+        "x": 100,
+        "y": 100
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneDoubleVectorTrackExtensions/SetNumChannelsUsed": {
+    "args": {
+      "track": {
+        "refPath": "{scratch_track}"
+      },
+      "inNumChannelsUsed": 3
+    },
+    "writes": true,
+    "status": "proven",
+    "needs": [
+      "a scratch track in a scratch sequence"
+    ]
+  },
+  "SequencerScripting.MovieSceneDoubleVectorTrackExtensions/GetNumChannelsUsed": {
+    "args": {
+      "track": {
+        "refPath": "{scratch_track}"
+      }
+    },
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a scratch track in a scratch sequence"
+    ]
+  },
+  "SequencerScripting.MovieSceneFloatVectorTrackExtensions/SetNumChannelsUsed": {
+    "args": {
+      "track": {
+        "refPath": "{scratch_track}"
+      },
+      "inNumChannelsUsed": 3
+    },
+    "writes": true,
+    "status": "proven",
+    "needs": [
+      "a scratch track in a scratch sequence"
+    ]
+  },
+  "SequencerScripting.MovieSceneFloatVectorTrackExtensions/GetNumChannelsUsed": {
+    "args": {
+      "track": {
+        "refPath": "{scratch_track}"
+      }
+    },
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "a scratch track in a scratch sequence"
+    ]
+  },
+  "SequenceValidator.SequenceValidatorSubsystem/ValidateSequence": {
+    "args": {
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_X.LS_X"
+      },
+      "ruleNames": []
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "MaterialCostTools.MaterialCostToolset/GetGraph": {
+    "args": {
+      "materialOrFunction": {
+        "refPath": "/Engine/EngineMaterials/DefaultMaterial.DefaultMaterial"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "InsightsToolset.MemorySnapshotToolset/CanSnapshot": {
+    "args": {
+      "instanceId": "{instanceId}"
+    },
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "instanceId from ListTargets"
+    ]
+  },
+  "SemanticSearchToolset.RenderToolset/RenderLevelPOVs": {
+    "args": {
+      "transforms": [
+        {
+          "translation": {
+            "x": 0,
+            "y": 0,
+            "z": 1000
+          },
+          "rotation": {
+            "roll": 0,
+            "pitch": -30,
+            "yaw": 0
+          },
+          "scale3D": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          }
+        }
+      ]
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "MeshPartitionEditor.MeshPartitionToolsetSubsystem/GetModifiersAffectingBounds": {
+    "args": {
+      "inMeshPartition": {
+        "refPath": "{scratch_actor}"
+      },
+      "inBounds": [
+        {
+          "min": {
+            "x": -100,
+            "y": -100,
+            "z": -100
+          },
+          "max": {
+            "x": 100,
+            "y": 100,
+            "z": 100
+          },
+          "isValid": true
+        }
+      ]
+    },
+    "writes": false,
+    "status": "proven"
   }
 }

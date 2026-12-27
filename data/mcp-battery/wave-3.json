@@ -9830,10 +9830,10 @@
     {
       "alias": "SemanticSearchToolset/RenderAsset",
       "args": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "/Engine/BasicShapes/Cube.Cube"
       },
       "arguments": {
-        "assetPath": "/Engine/BasicShapes/Cube"
+        "assetPath": "/Engine/BasicShapes/Cube.Cube"
       },
       "arguments_source": "recipes.json (recorded arguments)",
       "class": "scratch",
@@ -9844,8 +9844,7 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "/root_example_lab/_MCPTest",
-        "assetPath of an existing asset"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w3-205",
       "not_run": false,
@@ -9856,7 +9855,7 @@
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, /root_example_lab/_MCPTest, assetPath of an existing asset",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, /root_example_lab/_MCPTest",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "SemanticSearchToolset.RenderToolset.RenderAsset",
@@ -9901,12 +9900,48 @@
     {
       "alias": "SemanticSearchToolset/RenderLevelPOVs",
       "args": {
-        "transforms": []
+        "transforms": [
+          {
+            "rotation": {
+              "pitch": -30,
+              "roll": 0,
+              "yaw": 0
+            },
+            "scale3D": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 1000
+            }
+          }
+        ]
       },
       "arguments": {
-        "transforms": []
+        "transforms": [
+          {
+            "rotation": {
+              "pitch": -30,
+              "roll": 0,
+              "yaw": 0
+            },
+            "scale3D": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "translation": {
+              "x": 0,
+              "y": 0,
+              "z": 1000
+            }
+          }
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "scratch",
       "expected_shape": {
         "error_free": true,
