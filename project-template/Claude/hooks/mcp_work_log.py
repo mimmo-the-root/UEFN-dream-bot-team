@@ -2,7 +2,7 @@
 """PostToolUse hook: writes one line in Claude/logs/explore-ledger.jsonl for every UEFN MCP call made during real work
 (src "work"). Successful calls arrive as PostToolUse, failed ones as PostToolUseFailure (field "error"); both are wired in settings.json, so recipes you really use become `proven` (recipes_status.py). Local only; nothing is sent anywhere.
 Never blocks or fails a tool call: every error is swallowed and the exit code is always 0."""
-import json
+import json, re
 import os
 import sys
 import time
@@ -55,6 +55,11 @@ def uefn_build():
         return None
 
 
+def asks_again(text):
+    """True when the tool itself asks to be called again (e.g. discovery still running): not a rejection the retry brake should hold."""
+    return bool(re.search(r"call \w+ again|call again|has just started|still reporting in", str(text or ""), re.I))
+
+
 def row_from_payload(p):
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -100,7 +105,7 @@ def main():
             c = N.read(p)
             if rec.get("r") == "ok":
                 PF.mark_ok(c)
-            elif rec.get("r") == "rejected":
+            elif rec.get("r") == "rejected" and not asks_again(rec.get("why")):
                 PF.mark_rejected(c)
         except Exception:
             pass
