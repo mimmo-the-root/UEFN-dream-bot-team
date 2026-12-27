@@ -3,11 +3,14 @@
  "versions": {
   "1.125.1": {
    "title": "MCP brake works again, clearer roadmap and MCP map",
-   "features": 0,
-   "fixes": 0,
-   "other": 1,
+   "features": 2,
+   "fixes": 2,
+   "other": 0,
    "headlines": [
-    "Notes to write"
+    "The brake on repeated MCP errors works again",
+    "The task switch sits in a clearer place",
+    "Tasks in the pipeline come first",
+    "The MCP map counts each colour"
    ]
   },
   "1.125.0": {
