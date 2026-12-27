@@ -352,7 +352,7 @@ def console(root, port=8766, foreground=False):
 
 # ---- lessons: proposals the owner approves (v1.110) -----------------------------
 
-PRIVATE = re.compile(r"[A-Za-z]:\\|/Us" r"ers/|/ho" r"me/|https?:" r"//|\b[BT]-\d{3}\b")
+PRIVATE = re.compile(r"[A-Za-z]:\\|/Us" r"ers/|/ho" r"me/|https?:" r"//|\b[BT]-\d{3,}\b")
 
 
 def lessons_file():

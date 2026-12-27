@@ -11,10 +11,10 @@ import json, os, re, time
 SPLIT = re.compile(r"(?<!\\)\|")   # "\|" is text, not a new column
 OPEN_BUG = re.compile(r"^(open|in progress|aperto|in corso)\b", re.I)
 DONE = re.compile(r"^(done|fatto|chiuso|closed|risolto|resolved|complet\w*)\b", re.I)
-IN_STATUS = re.compile(r"(?:\b(?:task|queued as|fix(?:ed)? (?:by|in)|tracked (?:as|by))\s+|^(?:open|in progress)\s*[-:(,\u2013\u2014]\s*)(T-\d{3})\b", re.I)
+IN_STATUS = re.compile(r"(?:\b(?:task|queued as|fix(?:ed)? (?:by|in)|tracked (?:as|by))\s+|^(?:open|in progress)\s*[-:(,\u2013\u2014]\s*)(T-\d{3,})\b", re.I)
 
 
-RELATED = re.compile(r"^(?:T-\d{3}|P\d-R\d+|Later)(?:\s*[,;+]\s*(?:T-\d{3}|P\d-R\d+|Later))*$")   # the whole Where cell
+RELATED = re.compile(r"^(?:T-\d{3,}|P\d-R\d+|Later)(?:\s*[,;+]\s*(?:T-\d{3,}|P\d-R\d+|Later))*$")   # the whole Where cell
 DROPPED = re.compile(r"^(withdrawn|out of scope|dropped|cancel+ed|ritirat\w*|annullat\w*|fuori scope)\b", re.I)
 
 
@@ -68,24 +68,24 @@ def _cell(head, cells, name):
 def tasks(project):
     """{task id: {"status", "source"}}"""
     out = {}
-    for _n, head, cells in _rows(_read(_path(project, "docs", "ROADMAP.md")), r"T-\d{3}$"):
+    for _n, head, cells in _rows(_read(_path(project, "docs", "ROADMAP.md")), r"T-\d{3,}$"):
         out[cells[0]] = {"status": _cell(head, cells, "status") or (cells[2] if len(cells) > 2 else ""), "source": _cell(head, cells, "source")}
     return out
 
 
 def _bugs(text):
-    for n, head, cells in _rows(text, r"B-\d{3}\b"):
+    for n, head, cells in _rows(text, r"B-\d{3,}\b"):
         if "status" in head and "(example" not in cells[0].lower():
-            yield n, head, cells, re.match(r"B-\d{3}", cells[0]).group(0)
+            yield n, head, cells, re.match(r"B-\d{3,}", cells[0]).group(0)
 
 
 def _linked(bid, head, cells, known):
     found = {t for t, row in known.items() if re.search(r"\b%s\b" % bid, row["source"])}
     found.update(t.upper() for t in IN_STATUS.findall(_cell(head, cells, "status")))
-    found.update(re.findall(r"T-\d{3}", _cell(head, cells, "task")))
+    found.update(re.findall(r"T-\d{3,}", _cell(head, cells, "task")))
     where = _cell(head, cells, "where")
     if RELATED.match(where):
-        found.update(re.findall(r"T-\d{3}", where))
+        found.update(re.findall(r"T-\d{3,}", where))
     return sorted(t for t in found if not DROPPED.match(known.get(t, {}).get("status", "")))
 
 
@@ -151,7 +151,7 @@ def without_task(project):
     out = []
     for _n, head, cells, bid in _bugs(_read(_path(project, "docs", "BUGS.md"))):
         if OPEN_BUG.match(_cell(head, cells, "status")) and not _linked(bid, head, cells, known):
-            title = re.sub(r"^B-\d{3}\s*[:\-\u2014]?\s*", "", cells[0]) or bid
+            title = re.sub(r"^B-\d{3,}\s*[:\-\u2014]?\s*", "", cells[0]) or bid
             out.append({"bug": bid, "title": title[:100], "severity": _cell(head, cells, "severity").lower()})
     return out
 
@@ -162,7 +162,7 @@ def next_ids(project, count):
     for root, _dirs, files in os.walk(_path(project, "docs")):
         for f in files:
             if f.lower().endswith(".md"):
-                top = max([top] + [int(x) for x in re.findall(r"\bT-(\d{3})\b", _read(os.path.join(root, f)))])
+                top = max([top] + [int(x) for x in re.findall(r"\bT-(\d{3,})\b", _read(os.path.join(root, f)))])
     return ["T-%03d" % (top + i + 1) for i in range(count) if top + i + 1 <= 999]
 
 
@@ -172,7 +172,7 @@ def create_tasks(project, bugs, release):
     rp, bp = _path(project, "docs", "ROADMAP.md"), _path(project, "docs", "BUGS.md")
     road, btext = _read(rp), _read(bp)
     last = None
-    for n, head, _cells_ in _rows(road, r"T-\d{3}$"):
+    for n, head, _cells_ in _rows(road, r"T-\d{3,}$"):
         last = (n, head)
     if last is None:
         raise OSError("ROADMAP.md has no task table to add to")

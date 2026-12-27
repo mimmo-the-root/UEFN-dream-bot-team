@@ -305,7 +305,7 @@ def plan(relay, project=None, worker="cod", now=None, lane=1, lanes=1):
     cod_candidates = []
 
     def blocked(h, name):
-        need = [x for x in re.findall(r"\d{3}", h.get("after", "")) if x not in done]
+        need = [x for x in re.findall(r"\d{3,}", h.get("after", "")) if x not in done]
         if need:
             # M-8 (T-818): say so when after: names a package that exists nowhere in the mailbox
             known = {"%03d" % num(f) for d in ("inbox", "running", "done", "outbox") for f in ls(d) if num(f)}

@@ -5,7 +5,7 @@ Run by kit_sync after a kit update (with a backup), or by hand: python Claude/ho
 What it does, and only this:
   ROADMAP.md  - tasks table: adds missing contract columns (Release -> "Unassigned"), puts the contract columns
                 in contract order; unknown extra columns stay after them (nothing is deleted).
-  BUGS.md     - bug tables: a Title without a B-<3 digits> id gets the next free id as a prefix; a separate ID
+  BUGS.md     - bug tables: a Title without a B-<3 or more digits> id gets the next free id as a prefix; a separate ID
                 column is folded into the Title ("B-007: title").
 Prints what changed, or nothing. Exit 0 always. Idempotent."""
 import os, re, shutil, sys, time
@@ -16,7 +16,7 @@ DEFAULTS = {"Release": "Unassigned", "Kind": "feature"}
 
 def infer_kind_source(text):
     """Kind (feature|bug|audit|perf) and Source (B-033, AUDIT #7, PERF #2) guessed from a task's own text."""
-    m = re.search(r"\bB-\d{3}\b", text)
+    m = re.search(r"\bB-\d{3,}\b", text)
     if m:
         return "bug", m.group(0)
     if re.search(r"\baudit\b", text, re.I):

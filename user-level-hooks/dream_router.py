@@ -74,7 +74,7 @@ try:  # router v2 error classes and backoff (T-033): optional, a router without 
 except Exception:
     router_errors = None
 
-VERSION = "1.126.2"
+VERSION = "1.126.3"
 TRACE = threading.local()  # T-033: attempts made for the request being served by this thread (router_v2 trace header)
 PORT = int(os.environ.get("DREAM_ROUTER_PORT", "8787"))
 HOME = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
@@ -211,7 +211,7 @@ def _call_track(req, headers):
     key = str(key).strip()
     if re.match(r"^T-\d+$", key, re.I):
         return "task-" + key.upper()
-    m = re.search(r"(?:^|[^a-z0-9])(?:pkg-|cmd-)?(\d{3}[a-z]?)(?:[^a-z0-9]|$)", key, re.I)
+    m = re.search(r"(?:^|[^a-z0-9])(?:pkg-|cmd-)?(\d{3,}[a-z]?)(?:[^a-z0-9]|$)", key, re.I)
     if m:
         return "cmd-" + m.group(1).lower()
     return "session"

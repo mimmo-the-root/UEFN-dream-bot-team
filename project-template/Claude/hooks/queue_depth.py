@@ -106,7 +106,7 @@ def _ready(claude, worker, inbox, running, now):
     ready = 0
     for path in inbox:
         head = _header(path)
-        if any(n not in done for n in re.findall(r"\d{3}", head.get("after", ""))):
+        if any(n not in done for n in re.findall(r"\d{3,}", head.get("after", ""))):
             continue
         if head.get("approved") != "yes" and (head.get("risk") == "high" or (head.get("needs_owner") or "").lower().startswith("yes")):
             continue

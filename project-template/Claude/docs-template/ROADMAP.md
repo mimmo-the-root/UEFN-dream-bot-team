@@ -46,7 +46,7 @@ Status values (the cell must START with one of these words; any note goes after 
 itself) / **Blocked** (blocked — coder flips this and says why in STATUS.md) / **Done** (done —
 only planner-docs sets this, only after the review gates the task's size requires return PASS: S = compliance-reviewer; M and L = intent-reviewer and compliance-reviewer).
 
-ID format: `T-<3 digits>`, assigned once, never reused or renumbered even if a task is later
+ID format: `T-<3 or more digits>`, assigned once, never reused or renumbered even if a task is later
 dropped (mark it "Out of scope" below instead of deleting its row, so old references in
 STATUS.md/BUGS.md still resolve).
 

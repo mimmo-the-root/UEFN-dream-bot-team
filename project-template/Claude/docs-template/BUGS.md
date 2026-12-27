@@ -10,7 +10,7 @@
 
 <!-- FORMAT CONTRACT (the Agent Console reads exactly this; the format check runs after every edit):
      Table columns in this order: Title | Where | Severity | Probable cause | Status.
-     The Title cell starts with the id: "B-<3 digits>: short title" (ids never reused). Severity: blocking / major /
+     The Title cell starts with the id: "B-<3 or more digits>: short title" (ids never reused). Severity: blocking / major /
      medium / minor. Status starts with Open / In progress / Fixed / Closed (a note may follow).
      New bugs are rows in THIS table (or the same-format table under "Newly reported"), never prose lists.
      EVERY bug is recorded here BEFORE it is fixed, whatever found it (owner, playtest, compiler, audit, reviewer).

@@ -297,7 +297,7 @@ def stuck_forever(lab, worker, now=None):
                 approved = h.get("approved") == "yes"
                 if n in ready or not rp.num(n) or (not approved and (h.get("risk") == "high" or h.get("needs_owner", "no").startswith("yes"))):
                     continue
-                if all(x in met for x in re.findall(r"\d{3}", h.get("after", ""))):
+                if all(x in met for x in re.findall(r"\d{3,}", h.get("after", ""))):
                     ready.add(n)
                     met.add("%03d" % rp.num(n))
                     grew = True
@@ -374,7 +374,7 @@ def check(text, lab, repo=None, now=None):
         path = missing.group(1)
         if any(os.path.isfile(os.path.join(base, path)) for base in (repo, lab, os.path.dirname(lab)) if base):
             return "file", False
-    pkg = re.match(r"(?:pkg-)?(\d{3})(?:$|[- ])", ref, re.I)
+    pkg = re.match(r"(?:pkg-)?(\d{3,})(?:$|[- ])", ref, re.I)
     task = re.match(r"(T-\d+)\b", ref, re.I)
     if pkg or task:
         def about(n):

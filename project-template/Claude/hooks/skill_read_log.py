@@ -15,7 +15,7 @@ def norm_track(value):
     m = re.match(r"^(?:task-)?(T-\d+)$", v, re.I)
     if m:
         return "task-" + m.group(1).upper()
-    m = re.search(r"(?:^|[^a-z0-9])(?:pkg-|cmd-)?(\d{3}[a-z]?)(?:[^a-z0-9]|$)", v, re.I)
+    m = re.search(r"(?:^|[^a-z0-9])(?:pkg-|cmd-)?(\d{3,}[a-z]?)(?:[^a-z0-9]|$)", v, re.I)
     return "cmd-" + m.group(1).lower() if m else ""
 
 

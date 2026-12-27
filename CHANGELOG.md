@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.126.3 — Numbers above 999
+
+- [fix] **The queue no longer stops after package 999.** Package, task and bug numbers with four digits are read whole everywhere.
+
 ## v1.126.2 — Work on main only
 
 - [feature] **Workers work on main only.** No branches and no worktrees: every finished task gets its own version and is committed on main.

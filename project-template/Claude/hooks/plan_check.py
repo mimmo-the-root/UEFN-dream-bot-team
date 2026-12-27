@@ -97,12 +97,12 @@ def tasks(roadmap):
         if not l.strip().startswith("|"):
             continue
         c = [x.strip() for x in l.strip().strip("|").split("|")]
-        if len(c) >= 4 and re.fullmatch(r"T-\d{3}", c[0]):
+        if len(c) >= 4 and re.fullmatch(r"T-\d{3,}", c[0]):
             feat = c[1]
             out.append(dict(id=c[0], feature=feat, status=c[2], acc=c[3],
                             story=[int(x) for x in re.findall(r"\[S(\d+)\]", feat)],
                             par="[P]" in feat,
-                            deps=re.findall(r"T-\d{3}", " ".join(re.findall(r"\(after ([^)]*)\)", feat))),
+                            deps=re.findall(r"T-\d{3,}", " ".join(re.findall(r"\(after ([^)]*)\)", feat))),
                             risk=[int(x) for x in re.findall(r"\[R(\d+)\]", feat)], text=feat + " " + c[3]))
     return out
 

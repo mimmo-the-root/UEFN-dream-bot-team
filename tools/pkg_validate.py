@@ -20,7 +20,7 @@ from check_template import check as check_template
 from validate_package import parse_fields
 
 FILES_RE = re.compile(r"Files \(at most 5\):\s*(.*?)\.\s*Acceptance command:", re.I)
-AFTER_RE = re.compile(r"^\d{3}(?:\s*,\s*\d{3})*$")
+AFTER_RE = re.compile(r"^\d{3,}(?:\s*,\s*\d{3,})*$")
 
 
 def validate(path):

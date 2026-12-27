@@ -250,7 +250,7 @@ def running_packages(claude_dir, now):
     out = []
     for path in sorted(glob.glob(os.path.join(relay, "running", "*.md"))):
         base = os.path.splitext(os.path.basename(path))[0]
-        m = re.match(r"(\d{3}[a-z]?)-", base)
+        m = re.match(r"(\d{3,}[a-z]?)-", base)
         if not m:
             continue
         num = m.group(1)
@@ -385,7 +385,7 @@ def events(claude_dir, now, since):
     for state in ("inbox", "running", "done", "outbox", "later"):
         for p in glob.glob(os.path.join(claude_dir, "relay", state, "*.md")):
             b = os.path.basename(p)
-            m = re.match(r"(\d{3}[a-z]?)-([\w-]+?)(?:\.result|\.followup)?\.md$", b)
+            m = re.match(r"(\d{3,}[a-z]?)-([\w-]+?)(?:\.result|\.followup)?\.md$", b)
             if not m or b.startswith("HEARTBEAT"):
                 continue
             cid, slug = m.group(1), m.group(2)
@@ -416,7 +416,7 @@ def events(claude_dir, now, since):
         if not isinstance(t, (int, float)) or r.get("event") not in ("PostToolUse", "SubagentStart", "SubagentStop"):
             continue
         name, track = str(r.get("agent") or ""), "session"
-        num = re.match(r"(?:pkg-)?(\d{3}[a-z]?)(?:-|$)", str(r.get("pkg") or ""))
+        num = re.match(r"(?:pkg-)?(\d{3,}[a-z]?)(?:-|$)", str(r.get("pkg") or ""))
         if num:
             track = "cmd-" + num.group(1)
         if name and (r.get("agent_id") or r.get("event") != "PostToolUse"):

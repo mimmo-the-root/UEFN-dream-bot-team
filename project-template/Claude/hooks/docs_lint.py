@@ -129,8 +129,8 @@ def lint(project):
                 out.append("ROADMAP.md line %d: columns are %s; expected exactly: %s" % (line, " | ".join(head), " | ".join(TASK_COLS)))
             for r in rows:
                 tid = r.get("id", "")
-                if not re.fullmatch(r"T-\d{3}", tid):
-                    out.append("ROADMAP.md: id '%s' is not T-<3 digits>" % tid)
+                if not re.fullmatch(r"T-\d{3,}", tid):
+                    out.append("ROADMAP.md: id '%s' is not T-<3 or more digits>" % tid)
                 if tid in seen:
                     out.append("ROADMAP.md: duplicate id %s" % tid)
                 seen.add(tid)
@@ -180,10 +180,10 @@ def lint(project):
                 bid = r.get("id", "") or r.get("title", "")
                 m = re.match(r"B-\d+", bid)
                 if not m:
-                    out.append("BUGS.md: row '%s' has no B-<3 digits> id at the start of its Title cell" % bid[:40])
+                    out.append("BUGS.md: row '%s' has no B-<3 or more digits> id at the start of its Title cell" % bid[:40])
                     continue
-                if not re.fullmatch(r"B-\d{3}", m.group(0)):
-                    out.append("BUGS.md: id '%s' is not B-<3 digits>" % m.group(0))
+                if not re.fullmatch(r"B-\d{3,}", m.group(0)):
+                    out.append("BUGS.md: id '%s' is not B-<3 or more digits>" % m.group(0))
                 if m.group(0) in seen:
                     out.append("BUGS.md: duplicate id %s" % m.group(0))
                 seen.add(m.group(0))

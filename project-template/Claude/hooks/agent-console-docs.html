@@ -1498,7 +1498,7 @@ let FIX = {active: null, queue: [], busy: {}, last: null, relay: null, sw: {}, b
 // T-886: the bug-task texts come from the catalogs through kitText (Settings script); English if it is not there yet.
 function bugText(name, en, n){ return (window.kitText ? window.kitText("bugs." + name, en) : en).replace("{n}", n); }
 function pipeBtns(ids, what, fixLabel, withBugs){
-  ids = ids.map(i => String(i || "").trim()).filter(i => /^T-\d{3}$/.test(i));
+  ids = ids.map(i => String(i || "").trim()).filter(i => /^T-\d{3,}$/.test(i));
   const loose = withBugs && fixLabel ? (FIX.loose || []).length : 0; if (!ids.length && !loose) return "";   // T-883: Fix all also gives a task to each bug that has none
   if (loose) fixLabel = ids.length ? fixLabel + " " + bugText(loose > 1 ? "plus_many" : "plus_one", "+ " + loose + (loose > 1 ? " bugs" : " bug") + " with no task", loose)
     : bugText(loose > 1 ? "fix_many" : "fix_one", "Fix all " + loose + (loose > 1 ? " bugs" : " bug") + " with no task", loose);
@@ -1509,7 +1509,7 @@ function pipeBtns(ids, what, fixLabel, withBugs){
 }
 // T-843: per task switch, in the pipeline or out. The state comes from the relay folders, so it survives a reload; only the task id is sent.
 function pipeSw(id){
-  id = String(id || "").trim(); if (!/^T-\d{3}$/.test(id)) return "";
+  id = String(id || "").trim(); if (!/^T-\d{3,}$/.test(id)) return "";
   const s = (FIX.sw || {})[id], why = s ? s.locked : "";
   return '<span class="tsw-box"><button type="button" role="switch" class="tsw" aria-checked="' + (s ? "true" : "false") + '" aria-label="' + id + ' in the pipeline"' + (why ? ' disabled' : '') + ' title="' + escH(why || (s ? "In the pipeline. Press to take it out." : "Press to put it in the pipeline.")) + '" onclick="swFlip(\'' + id + '\',' + (s ? "false" : "true") + ')"><span class="tsw-knob"></span></button><small>' + escH(s ? s.label || "in pipeline" : "off") + '</small></span>';
 }
@@ -2568,7 +2568,7 @@ setInterval(refreshDocs, 5000);
   none(); load(); setInterval(load, 15000);
 })();
 </script>
-<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.126.2";})();</script>
+<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.126.3";})();</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */

@@ -34,7 +34,7 @@ def scan(root):
 
 
 def _next_id(text):
-    ids = [int(x) for x in re.findall(r"B-(\d{3})", text)]
+    ids = [int(x) for x in re.findall(r"B-(\d{3,})", text)]
     return "B-%03d" % ((max(ids) if ids else 0) + 1)
 
 

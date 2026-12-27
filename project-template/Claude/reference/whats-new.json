@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.126.3": {
+   "title": "Numbers above 999",
+   "features": 0,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "The queue no longer stops after package 999"
+   ]
+  },
   "1.126.2": {
    "title": "Work on main only",
    "features": 1,

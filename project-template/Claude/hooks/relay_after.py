@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared helper for parsing `after:` headers in relay packages.
+r"""Shared helper for parsing `after:` headers in relay packages.
 
 Both relay_plan.py and relay_lease.py must use this to avoid the old bug where
 re.search(r"^after:\s*(\S+)") captured only the first numeric ID.
@@ -27,8 +27,8 @@ def parse_after_ids(after_header: str) -> list[str]:
     """
     if not after_header:
         return []
-    # Match 3-digit sequences (package IDs are always 3 digits, zero-padded)
-    return re.findall(r"\d{3}", after_header)
+    # 3 or more digits: package IDs are zero-padded to 3 and go past 999
+    return re.findall(r"\d{3,}", after_header)
 
 
 def unmet_after_ids(after_header: str, done_ids: set[str]) -> list[str]:

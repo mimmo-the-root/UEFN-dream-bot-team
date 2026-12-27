@@ -15,7 +15,7 @@ _sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
 from kit_messages import t as _msg  # noqa: E402
 
 FOLDERS = ("inbox", "later", "running")
-AFTER = re.compile(r"(?:pkg-)?(\d{3})", re.I)
+AFTER = re.compile(r"(?:pkg-)?(\d{3,})", re.I)
 FIELD = re.compile(r"^([a-z_]+):[ \t]*(.*)$", re.M | re.I)
 NEEDS_TEXT = re.compile(r"Needs artifact:\s*([^\n]+)", re.I)
 

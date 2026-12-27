@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Console button "Fix these tasks": turns a list of ROADMAP task ids into ONE relay command for Claude Code.
-Only validated ids go in: each must be T-<3 digits>, exist in Claude/docs/ROADMAP.md and still be open. The command text is a fixed
+Only validated ids go in: each must be T-<3 or more digits>, exist in Claude/docs/ROADMAP.md and still be open. The command text is a fixed
 template; no task text, path or free text from the page is ever copied into it.
 Usage: python fix_request.py <project dir> [--dry] T-002 T-003      (prints one JSON line {"ok", "id", "file", "ids", "prompt"} or {"ok": false, "error"})"""
 import contextlib, json, os, re, sys, time
@@ -36,7 +36,7 @@ def _tasks(project):
     for line in open(p, encoding="utf-8", errors="replace").read().replace("\r\n", "\n").split("\n"):
         if head is None and re.match(r"^\|\s*ID\s*\|", line, re.I) and re.search(r"\|\s*Feature\s*\|", line, re.I):  # not the Phases table, which also starts with ID
             head = [c.strip().lower() for c in line.strip().strip("|").split("|")]
-        elif head and re.match(r"^\|\s*T-\d{3}\s*\|", line):
+        elif head and re.match(r"^\|\s*T-\d{3,}\s*\|", line):
             cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]   # "\|" is text, not a new column
             out[cells[0]] = dict(zip(head, cells))
     return out
@@ -62,15 +62,15 @@ def _fix_cmds(project):
         if not os.path.isdir(d):
             continue
         for f in os.listdir(d):
-            m = re.match(r"^(\d{3})-fix-tasks\.md$", f)
+            m = re.match(r"^(\d{3,})-fix-tasks\.md$", f)
             if not m:
                 continue
             try:
                 head = open(os.path.join(d, f), encoding="utf-8", errors="replace").read(600)
             except OSError:
                 continue
-            t = re.search(r"^title:.*?:\s*((?:T-\d{3}(?:,\s*)?)+)", head, re.M)
-            item = {"id": m.group(1), "state": state, "ids": re.findall(r"T-\d{3}", t.group(1)) if t else []}
+            t = re.search(r"^title:.*?:\s*((?:T-\d{3,}(?:,\s*)?)+)", head, re.M)
+            item = {"id": m.group(1), "state": state, "ids": re.findall(r"T-\d{3,}", t.group(1)) if t else []}
             if state == "done":   # the outcome Claude Code wrote: finished does not mean every task was fixed
                 try:
                     rt = open(os.path.join(project, "Claude", "relay", "outbox", f.replace(".md", ".result.md")), encoding="utf-8", errors="replace").read(2000)
@@ -139,9 +139,9 @@ def _packages(project):
                 head = open(os.path.join(d, f), encoding="utf-8", errors="replace").read(800)
             except OSError:
                 continue
-            m = re.match(r"^\d+-t-(\d{3})-", f, re.I)
+            m = re.match(r"^\d+-t-(\d{3,})-", f, re.I)
             t = re.search(r"^title:(.*)$", head, re.M)
-            ids = ["T-" + m.group(1)] if m else sorted(set(re.findall(r"\bT-\d{3}\b", t.group(1)))) if t else []
+            ids = ["T-" + m.group(1)] if m else sorted(set(re.findall(r"\bT-\d{3,}\b", t.group(1)))) if t else []
             out.append({"sub": sub, "file": f, "ids": ids, "made": bool(re.search("^" + MARK + r"\s*$", head, re.M))})
     return out
 
@@ -203,7 +203,7 @@ def _move(project, pkg, dest):
 
 def switch(project, tid, on, dry=False):
     """The per task switch. ON: queue this one task, reusing its waiting package. OFF: take it out again, only if not started. Nothing is deleted."""
-    if not isinstance(tid, str) or not re.fullmatch(r"T-\d{3}", tid):
+    if not isinstance(tid, str) or not re.fullmatch(r"T-\d{3,}", tid):
         return {"ok": False, "error": "only task ids like T-012 are accepted"}
     task = _tasks(project).get(tid)
     if task is None:
@@ -293,7 +293,7 @@ def set_release(project, ids, release):
                 if re.match(r"^\|\s*ID\s*\|", line, re.I) and "feature" in cells and "release" in cells:
                     from_end = len(cells) - cells.index("release")   # counted from the end: a "|" inside the task text does not shift it
                 continue
-            m = re.match(r"^\|\s*(T-\d{3})\s*\|", line)
+            m = re.match(r"^\|\s*(T-\d{3,})\s*\|", line)
             if m and m.group(1) in ids:
                 parts = line.split("|")
                 parts[-from_end] = " %s " % release
@@ -314,7 +314,7 @@ def bulk(project, ids, on, move=False, dry=False, bugs=False):
     loose = bug_link.without_task(project) if bugs and on and os.path.isdir(os.path.join(project, "Claude", "relay", "inbox")) else []
     if not isinstance(ids, (list, tuple)) or not (ids or loose):
         return {"ok": False, "error": "no task ids given"}
-    if any(not isinstance(i, str) or not re.fullmatch(r"T-\d{3}", i) for i in ids):
+    if any(not isinstance(i, str) or not re.fullmatch(r"T-\d{3,}", i) for i in ids):
         return {"ok": False, "error": "only task ids like T-012 are accepted"}
     tasks = _tasks(project)
     release = active_release(tasks) if move else ""
@@ -380,7 +380,7 @@ def _owner_package(project, pkg):
 def enqueue(project, ids, dry=False, mark=""):
     if not isinstance(ids, (list, tuple)) or not ids:
         return {"ok": False, "error": "no task ids given"}
-    if any(not isinstance(i, str) or not re.fullmatch(r"T-\d{3}", i) for i in ids):
+    if any(not isinstance(i, str) or not re.fullmatch(r"T-\d{3,}", i) for i in ids):
         return {"ok": False, "error": "only task ids like T-012 are accepted"}
     ids = sorted(set(ids))
     tasks = _tasks(project)
