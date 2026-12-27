@@ -86,7 +86,7 @@ else:
              "in_progress": r"(\d+) in progress", "started_not_running": r"(\d+) started but not running"}
     shown = {k: int(re.search(v, line).group(1)) for k, v in shown.items() if re.search(v, line)}
     check("the Architecture page and the tasks page show the same numbers", shown == arch and len(shown) == 5, (arch, shown, line))
-    scripts = re.findall(r"<script>(.*?)</script>", page, re.S)
+    scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script[^>]*>", page, re.S | re.I)
     bad = []
     for i, src in enumerate(scripts):
         p = os.path.join(os.path.dirname(c), "s%d.js" % i)
