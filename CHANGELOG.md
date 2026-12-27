@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.4 — Sound import recipe
+
+- [other] **Recipe for importing a sound file.** Proven with real calls and read back.
+
 ## v1.127.3 — Manual: the pipeline and editor permissions
 
 - [other] **Manual: why the automatic pipeline stops at editor tools.** The exact settings line, the risk and how to undo it, in every language.

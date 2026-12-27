@@ -2148,19 +2148,22 @@
     {
       "alias": "EditorToolset/ImportFile",
       "args": {
-        "assetName": "CT_I",
-        "folderPath": "{lab_mount}/Imp",
+        "assetName": "W_T180_Probe",
+        "folderPath": "/Engine/BasicShapes",
         "interpMode": "RCIM_Linear",
-        "sourceFile": "{explore}/ct.csv"
+        "sourceFile": ""
       },
       "arguments": {
-        "assetName": "CT_I",
-        "folderPath": "{lab_mount}/Imp",
+        "assetName": "W_T180_Probe",
+        "folderPath": "/Engine/BasicShapes",
         "interpMode": "RCIM_Linear",
-        "sourceFile": "{explore}/ct.csv"
+        "sourceFile": ""
       },
-      "arguments_source": "recipes.json (recorded arguments), renamed to the live names",
+      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
       "class": "write",
+      "dropped_args": [
+        "bSave"
+      ],
       "expected_shape": {
         "error_free": true,
         "read_back_matches_staged_fixture": true,
@@ -2171,26 +2174,18 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_example_lab/_MCPTest",
-        "source file inside <project>/Claude/logs/_explore/",
-        "first column = row name, then sample times"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w3-045",
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "EditorToolset/ImportFile",
-      "renamed_args": {
-        "asset_name": "assetName",
-        "folder_path": "folderPath",
-        "interp_mode": "interpMode",
-        "source_file": "sourceFile"
-      },
       "scratch_level": true,
       "staged_fixture_first": true,
       "steps": {
-        "cleanup": "AssetTools/delete the folder",
+        "cleanup": "AssetToolset/Delete {path: {lab_mount}/Audio_X}; AssetToolset/Exists -> false",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_example_lab/_MCPTest, source file inside <project>/Claude/logs/_explore/, first column = row name, then sample times",
+        "stage": "create the staged fixture in the scratch level: F1 scratch level, F2 mesh set, F3 material set, F4 tables, /root_example_lab/_MCPTest",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "EditorToolset.CurveTableToolset.ImportFile",

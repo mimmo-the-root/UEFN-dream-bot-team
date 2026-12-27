@@ -9138,5 +9138,18 @@
     "writes": true,
     "cleanup": "",
     "status": "proven"
+  },
+  "EditorToolset.SoundWaveToolset/ImportFile": {
+    "args": {
+      "folderPath": "{lab_mount}/Audio_X",
+      "assetName": "SW_X",
+      "sourceFile": "{source_wav}",
+      "bSave": false
+    },
+    "writes": true,
+    "status": "proven",
+    "readback": "AssetToolset/GetAssetClass {assetPath: {lab_mount}/Audio_X/SW_X} -> SoundWave",
+    "cleanup": "AssetToolset/Delete {path: {lab_mount}/Audio_X}; AssetToolset/Exists -> false",
+    "note": "replayed once; the imported asset is left unsaved unless bSave is true"
   }
 }
