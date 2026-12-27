@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.12 — Second worktree wording removed
+
+- [fix] **The mailbox notes no longer mention a second worktree.** Work happens on main only.
+
 ## v1.127.11 — Review findings: old wording and one owner folder name
 
 - [fix] **Old wording removed after the review.** One state per tool in the translated manual, main only in the OpenCode notes, current argument names in the large-search brake, a folder carrying a user name anonymised.
