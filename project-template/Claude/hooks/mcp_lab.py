@@ -292,8 +292,24 @@ def _save_all(tool, args):
     return not _find_arg(args, "asset_paths") and _find_arg(args, "allow_save_all") is not True
 
 
+def wrong_args(ts, tool, args):
+    """T-1013: argument names that are not in the schema read from the editor now. "" when they are fine or no schema is known."""
+    sch = (_tools.get(ts + "/" + tool) or {}).get("inputSchema") or {}
+    props = sch.get("properties")
+    if not isinstance(props, dict) or sch.get("additionalProperties") is not False:
+        return ""
+    unknown = sorted(k for k in (args or {}) if k not in props)
+    missing = sorted(k for k in sch.get("required") or [] if k not in (args or {}))
+    if not unknown and not missing:
+        return ""
+    return "arguments not in the schema (unknown: %s; missing: %s). Valid: %s" % (", ".join(unknown) or "none", ", ".join(missing) or "none", ", ".join(props) or "none")
+
+
 def refusal(ts, tool, args):
     global _checked
+    bad_args = wrong_args(ts, tool, args)
+    if bad_args:
+        return bad_args
     if AGGR and not _checked:
         bad = lab_check()
         if bad:

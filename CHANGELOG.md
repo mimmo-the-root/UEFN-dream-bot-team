@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.5 — Wrong MCP arguments stopped before the editor
+
+- [fix] **Wrong argument names are stopped before the editor.** The lab wrapper compares them with the schema read now, and the FindAssets recipe uses the current names.
+
 ## v1.127.4 — Sound import recipe
 
 - [other] **Recipe for importing a sound file.** Proven with real calls and read back.

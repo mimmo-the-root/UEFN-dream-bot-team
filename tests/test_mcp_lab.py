@@ -16,6 +16,9 @@ U, A = "UMGToolSet.UMGToolSet", "editor_toolset.toolsets.asset.AssetTools"
 L = load(LAB_ROOT="/root_example_pillars")
 L._tools[U + "/GetWidgets"] = {"annotations": {"readOnlyHint": True}}
 ok(L.refusal(U, "GetWidgets", {"x": "/root_example_pillars/VerseUIKit/a"}) == "", "normal: reading a real project asset is fine")
+L._tools[A + "/FindAssets"] = {"inputSchema": {"properties": {"filter": {}}, "additionalProperties": False}, "annotations": {"readOnlyHint": True}}
+ok("unknown: folder_path, name" in L.refusal(A, "FindAssets", {"folder_path": "/x", "name": ""}), "argument names that are not in the schema are refused before the editor")
+ok(L.refusal(A, "FindAssets", {"filter": {"name": "a"}}) == "", "the arguments of the schema pass")
 ok(L.refusal(U, "AddWidget", {"b": {"refPath": "/root_example_pillars/KitTest/W.W"}, "c": {"refPath": "/Script/UMG.Overlay"}}) == "", "normal: a write inside the sandbox is fine")
 ok("outside the sandbox" in L.refusal(U, "AddWidget", {"b": {"refPath": "/root_example_pillars/Real/W.W"}}), "normal: a write on a real asset is refused")
 ok("never-list" in L.refusal(A, "delete", {}), "normal: delete is refused")

@@ -15,7 +15,7 @@ Cross-cutting skills to always follow: `uefn-mcp-lab-guard` e `uefn-create-use-r
 - AssetTools: package path (without `.Name`); DataTable/CurveTable: `{"refPath":"<pkg>.<Name>"}`; `diff`: plain strings.
 - The guard is not bypassed: a refusal is reported. If a recipe fails: exact error and STOP.
 - `add_rows`, `set_rows`, `remove_rows` return null: re-read (`get_rows`/`list_rows`) to confirm.
-- `find_assets` always with a filter (`folder_path`, `name`, `asset_type`): without arguments ~120 MB.
+- `find_assets` always with a filter (current builds: `{"filter":{"folderPath":..,"name":..,"assetType":..,"maxResults":20}}`; 42.x: `folder_path`, `name`, `asset_type`). Read the schema before the call: without arguments ~120 MB.
 
 ## Verified recipes
 Toolset: `editor_toolset.toolsets.asset.AssetTools`, `editor_toolset.toolsets.data_table.DataTableTools`, `editor_toolset.toolsets.curve_table.CurveTableTools`.

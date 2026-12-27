@@ -277,6 +277,16 @@
     "status": "proven"
   },
   "EditorToolset.AssetToolset/FindAssets": {
+    "args43": {
+      "filter": {
+        "folderPath": "{lab_mount}/Assets_X",
+        "assetType": {
+          "refPath": "/Script/Engine.DataTable"
+        },
+        "bRecursive": true,
+        "maxResults": 20
+      }
+    },
     "args": {
       "folder_path": "{lab_mount}/Assets_X",
       "asset_type": {
