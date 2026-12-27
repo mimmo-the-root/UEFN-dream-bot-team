@@ -64,6 +64,7 @@ import os as _os, sys as _sys
 _sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
 from hook_messages import t as _msg  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fresh_modules  # noqa: E402  (reload updated helpers without a restart)
 import log_archive  # noqa: E402  (T-844: archived days + live file)
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
@@ -1662,6 +1663,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        fresh_modules.refresh()
         if self.path.split("?")[0] == "/config":
             kc = _kit_config_mod()
             if kc is None:
@@ -2225,6 +2227,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self._send_json_status(200, {"ok": True, "value": kc.get(key, PROJECT_DIR), "source": kc.source(key, PROJECT_DIR)})
 
     def do_POST(self):
+        fresh_modules.refresh()
         body = _UnreadBody(self.rfile, self.headers.get("Content-Length"))
         self.rfile = body
         try:
