@@ -9161,5 +9161,26 @@
     "readback": "AssetToolset/GetAssetClass {assetPath: {lab_mount}/Audio_X/SW_X} -> SoundWave",
     "cleanup": "AssetToolset/Delete {path: {lab_mount}/Audio_X}; AssetToolset/Exists -> false",
     "note": "replayed once; the imported asset is left unsaved unless bSave is true"
+  },
+  "PCGToolset.PCGSpatialToolset/RunPCGInstantGraph": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/Assets_X/PCG_X.PCG_X"
+      },
+      "params": {}
+    },
+    "writes": true,
+    "status": "proven",
+    "needs": [
+      "a PCG graph: PCGToolset/CreateGraph {name, path}"
+    ],
+    "cleanup": "AssetToolset/Delete of the scratch folder; Exists -> false",
+    "note": "proven on an empty graph; returns the per-node messages (empty = no issues); one successful run, not replayed"
+  },
+  "PerfToolset.MemoryToolset/GetProcessMemory": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "note": "memory of the editor process, not of the island"
   }
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.127.7 — Recipe to read the editor memory
+
+- [other] **Recipe to read the editor memory.** Proven with real calls in the lab.
+
+## v1.127.6 — Recipe to run a scatter graph once
+
+- [other] **Recipe to run a scatter graph once.** One successful call in the lab, not replayed.
+
 ## v1.127.5 — Wrong MCP arguments stopped before the editor
 
 - [fix] **Wrong argument names are stopped before the editor.** The lab wrapper compares them with the schema read now, and the FindAssets recipe uses the current names.

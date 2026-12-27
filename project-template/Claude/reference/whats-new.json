@@ -1,6 +1,24 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.127.7": {
+   "title": "Recipe to read the editor memory",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Recipe to read the editor memory"
+   ]
+  },
+  "1.127.6": {
+   "title": "Recipe to run a scatter graph once",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Recipe to run a scatter graph once"
+   ]
+  },
   "1.127.5": {
    "title": "Wrong MCP arguments stopped before the editor",
    "features": 0,
