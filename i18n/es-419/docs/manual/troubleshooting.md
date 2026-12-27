@@ -136,6 +136,29 @@ La página dice por qué. Los motivos habituales: el proyecto no tiene un códig
 
 Usa **Submit an issue** en la página Novedades. Consulta [Comunidad](ch:community).
 
+## La canalización automática se detiene en las herramientas del editor
+
+Una sesión que nadie mira (la canalización inicia `claude -p`) se detiene en la primera llamada al editor que necesita tu permiso, porque nadie puede responder. En las versiones donde el editor ofrece una sola herramienta de acceso, toda llamada, incluidas las lecturas, pasa por `mcp__unreal-mcp__call_tool`.
+
+Para dejarla pasar, agrega esto a `permissions` de un archivo de configuración (agrega la línea a la lista que ya tienes, no reemplaces el archivo):
+
+```json
+{ "permissions": { "allow": ["mcp__unreal-mcp__call_tool"] } }
+```
+
+- Un solo proyecto: `<project>/Content/.claude/settings.local.json`
+- Todos tus proyectos: `~/.claude/settings.json`
+
+Si tu UEFN le da un nombre propio a cada herramienta (43.00), la regla para todo el servidor es `mcp__unreal-mcp`.
+
+En lugar de editar el archivo puedes escribir `/permissions` en Claude Code, elegir Allow, agregar la misma regla y escoger el proyecto o tu configuración de usuario.
+
+**Riesgo:** con esta regla, las llamadas que cambian o borran cosas en el nivel se ejecutan sin preguntar. Las protecciones del kit que rechazan una llamada siguen activas en los proyectos con el kit. Trabaja en un mapa que puedas restaurar.
+
+**Para deshacer:** borra la línea (o quita la regla en `/permissions`) e inicia una sesión nueva.
+
+> **Note** Con Claude Code interactivo no existe este bloqueo: estás presente y respondes la solicitud. Si no quieres agregar la línea, haz de forma interactiva el trabajo que usa el editor.
+
 ## ¿Sigues atascado?
 
 Abre una issue en el [repositorio de GitHub](https://github.com/mimmo-the-root/UEFN-dream-bot-team/issues/new/choose), o pregunta en el [Discord](https://discord.gg/WXF9UgzvRX) del creador. Indica tu versión del kit (se muestra arriba de cada página de la consola) y lo que dijo `/kit-doctor`.

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.3 — Manual: the pipeline and editor permissions
+
+- [other] **Manual: why the automatic pipeline stops at editor tools.** The exact settings line, the risk and how to undo it, in every language.
+
 ## v1.127.2 — Failed probes are not failures
 
 - [fix] **Exploration probes no longer mark tools as not working.** Only real work and replays count, and an answer too long to show is not a failure.

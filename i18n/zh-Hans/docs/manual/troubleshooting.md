@@ -131,6 +131,29 @@ SessionEnd 钩子（`Claude/hooks/agent-console-shutdown.ps1`）仅当正在结�
 
 使用 **What's new 页面上的 Submit an issue**。请参阅 [Community](ch:community)。
 
+## 自动流水线在编辑器工具处停住
+
+无人值守的会话（流水线启动的是 `claude -p`）会停在第一个需要你授权的编辑器调用上，因为没有人能回答。在编辑器只提供一个网关工具的版本中，所有编辑器调用（包括读取）都经过 `mcp__unreal-mcp__call_tool`。
+
+要放行，请在设置文件的 `permissions` 中加入以下内容（把这一行加进已有列表，不要替换整个文件）：
+
+```json
+{ "permissions": { "allow": ["mcp__unreal-mcp__call_tool"] } }
+```
+
+- 仅一个项目：`<project>/Content/.claude/settings.local.json`
+- 你的所有项目：`~/.claude/settings.json`
+
+如果你的 UEFN 为每个工具单独命名（43.00），整个服务器的规则是 `mcp__unreal-mcp`。
+
+也可以不编辑文件，在 Claude Code 中输入 `/permissions`，选择 Allow，添加同样的规则，并选择项目或用户设置。
+
+**风险：**有了这条规则，在关卡中修改或删除内容的调用会不经询问直接执行。套件中会拒绝调用的防护在装有套件的项目中仍然有效。请在可恢复的地图上工作。
+
+**撤销：**删除该行（或在 `/permissions` 中移除该规则），然后开始新会话。
+
+> **Note** 使用交互式 Claude Code 时没有这种阻塞：你在场并回答授权请求。如果不想添加这一行，请以交互方式完成使用编辑器的工作。
+
 ## 仍然卡住？
 
 在 [GitHub repo](https://github.com/mimmo-the-root/UEFN-dream-bot-team/issues/new/choose) 上提交问题，或在创作者的 [Discord](https://discord.gg/WXF9UgzvRX) 上提问。告知你的工具包版本（显示在每个控制台页面顶部）以及 `/kit-doctor` 说了什么。

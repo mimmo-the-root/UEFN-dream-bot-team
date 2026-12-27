@@ -132,6 +132,29 @@ A página diz por quê. Os motivos usuais: o projeto não tem um código de ilha
 
 Use **Submit an issue** na página What's new. Veja [Comunidade](ch:community).
 
+## O pipeline automático para nas ferramentas do editor
+
+Uma sessão que ninguém acompanha (o pipeline inicia `claude -p`) para na primeira chamada ao editor que precisa da sua permissão, porque ninguém pode responder. Nas versões em que o editor oferece uma única ferramenta de acesso, toda chamada, inclusive leituras, passa por `mcp__unreal-mcp__call_tool`.
+
+Para liberar, adicione isto em `permissions` de um arquivo de configurações (acrescente a linha à lista que você já tem, não substitua o arquivo):
+
+```json
+{ "permissions": { "allow": ["mcp__unreal-mcp__call_tool"] } }
+```
+
+- Apenas um projeto: `<project>/Content/.claude/settings.local.json`
+- Todos os seus projetos: `~/.claude/settings.json`
+
+Se a sua UEFN dá um nome a cada ferramenta (43.00), a regra para o servidor inteiro é `mcp__unreal-mcp`.
+
+Em vez de editar o arquivo, você pode digitar `/permissions` no Claude Code, escolher Allow, adicionar a mesma regra e selecionar o projeto ou as configurações do usuário.
+
+**Risco:** com essa regra, chamadas que alteram ou apagam coisas no nível rodam sem perguntar. As proteções do kit que recusam uma chamada continuam valendo nos projetos com o kit. Trabalhe em um mapa que você possa restaurar.
+
+**Para desfazer:** apague a linha (ou remova a regra em `/permissions`) e inicie uma nova sessão.
+
+> **Note** No Claude Code interativo não existe esse bloqueio: você está ali e responde ao pedido. Se não quiser adicionar a linha, faça de forma interativa o trabalho que usa o editor.
+
 ## Ainda travado?
 
 Abra uma issue no [repositório do GitHub](https://github.com/mimmo-the-root/UEFN-dream-bot-team/issues/new/choose) ou pergunte no [Discord](https://discord.gg/WXF9UgzvRX) do criador. Informe a versão do seu kit (mostrada no topo de cada página do console) e o que o `/kit-doctor` disse.

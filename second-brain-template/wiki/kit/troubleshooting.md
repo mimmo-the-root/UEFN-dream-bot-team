@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.127.2
-updated: kit-1.127.2
+created: kit-1.127.3
+updated: kit-1.127.3
 sources: [docs/manual/troubleshooting.md]
 type: kit
 status: current
@@ -137,6 +137,29 @@ The page says why. The usual reasons: the project has no island code saved, Epic
 
 Use **Submit an issue** on the What's new page. See [[community|Community]].
 
+## The automatic pipeline stops at editor tools
+
+A session nobody is watching (the pipeline starts `claude -p`) stops at the first editor call that needs your permission, because nobody can answer. On builds where the editor offers one gateway tool, every editor call goes through `mcp__unreal-mcp__call_tool`, reads included.
+
+To let it through, add this to the `permissions` of a settings file (add the line to the list you already have, do not replace the file):
+
+```json
+{ "permissions": { "allow": ["mcp__unreal-mcp__call_tool"] } }
+```
+
+- One project only: `<project>/Content/.claude/settings.local.json`
+- All your projects: `~/.claude/settings.json`
+
+If your UEFN gives every tool its own name (43.00), the rule for the whole server is `mcp__unreal-mcp`.
+
+Instead of editing the file you can type `/permissions` in Claude Code, choose Allow, add the same rule and pick the project or your user settings.
+
+**Risk:** with this rule, calls that change or delete things in the level run without asking. The kit guards that refuse a call still apply in projects that have the kit. Work on a map you can restore.
+
+**Undo:** delete the line (or remove the rule in `/permissions`) and start a new session.
+
+> **Note** With interactive Claude Code there is no such block: you are there and answer the permission request. If you do not want to add the line, do the work that uses the editor interactively.
+
 ## Still stuck?
 
 Open an issue on the [GitHub repo](https://github.com/mimmo-the-root/UEFN-dream-bot-team/issues/new/choose), or ask on the creator's [Discord](https://discord.gg/WXF9UgzvRX). Tell us your kit version (shown at the top of every console page) and what `/kit-doctor` said.
@@ -146,4 +169,4 @@ Open an issue on the [GitHub repo](https://github.com/mimmo-the-root/UEFN-dream-
 - [[community|Community]]
 
 ## Sources
-- The kit manual, chapter "Troubleshooting" (docs/manual/troubleshooting.md), kit v1.127.2. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Troubleshooting" (docs/manual/troubleshooting.md), kit v1.127.3. Rebuilt on every kit release: do not edit this page, edit the manual.

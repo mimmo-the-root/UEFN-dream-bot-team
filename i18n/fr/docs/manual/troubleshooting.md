@@ -136,6 +136,29 @@ La page indique pourquoi. Les raisons habituelles : le projet n'a pas de code d'
 
 Utilisez **Submit an issue** sur la page What's new. Voir [Communauté](ch:community).
 
+## Le pipeline automatique s'arrête aux outils de l'éditeur
+
+Une session que personne ne surveille (le pipeline lance `claude -p`) s'arrête au premier appel à l'éditeur qui demande votre autorisation, car personne ne peut répondre. Dans les versions où l'éditeur n'offre qu'un outil passerelle, chaque appel, lectures comprises, passe par `mcp__unreal-mcp__call_tool`.
+
+Pour le laisser passer, ajoutez ceci aux `permissions` d'un fichier de réglages (ajoutez la ligne à la liste existante, ne remplacez pas le fichier) :
+
+```json
+{ "permissions": { "allow": ["mcp__unreal-mcp__call_tool"] } }
+```
+
+- Un seul projet : `<project>/Content/.claude/settings.local.json`
+- Tous vos projets : `~/.claude/settings.json`
+
+Si votre UEFN donne un nom à chaque outil (43.00), la règle pour tout le serveur est `mcp__unreal-mcp`.
+
+Au lieu de modifier le fichier, vous pouvez taper `/permissions` dans Claude Code, choisir Allow, ajouter la même règle et choisir le projet ou vos réglages utilisateur.
+
+**Risque :** avec cette règle, les appels qui modifient ou suppriment dans le niveau s'exécutent sans demander. Les protections du kit qui refusent un appel restent actives dans les projets équipés du kit. Travaillez sur une carte que vous pouvez restaurer.
+
+**Annuler :** supprimez la ligne (ou retirez la règle dans `/permissions`) et ouvrez une nouvelle session.
+
+> **Note** Avec Claude Code interactif, ce blocage n'existe pas : vous êtes là et répondez à la demande. Si vous ne voulez pas ajouter la ligne, faites en mode interactif le travail qui utilise l'éditeur.
+
 ## Vous êtes toujours bloqué ?
 
 Ouvrez une issue sur le [dépôt GitHub](https://github.com/mimmo-the-root/UEFN-dream-bot-team/issues/new/choose), ou posez la question sur le [Discord](https://discord.gg/WXF9UgzvRX) du créateur. Indiquez la version de votre kit (affichée en haut de chaque page de la console) et ce que `/kit-doctor` a dit.

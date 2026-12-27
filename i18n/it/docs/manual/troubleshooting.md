@@ -133,6 +133,29 @@ La pagina dice il motivo. I motivi più comuni: il progetto non ha un codice iso
 
 Usa **Segnala un problema** nella pagina Novità. Vedi [Community](ch:community).
 
+## La pipeline automatica si ferma sugli strumenti dell'editor
+
+Una sessione che nessuno guarda (la pipeline avvia `claude -p`) si ferma alla prima chiamata all'editor che richiede il tuo permesso, perché nessuno può rispondere. Nelle versioni in cui l'editor offre un solo strumento di passaggio, ogni chiamata, comprese le letture, passa da `mcp__unreal-mcp__call_tool`.
+
+Per lasciarla passare, aggiungi questo ai `permissions` di un file di impostazioni (aggiungi la riga all'elenco che hai già, non sostituire il file):
+
+```json
+{ "permissions": { "allow": ["mcp__unreal-mcp__call_tool"] } }
+```
+
+- Un solo progetto: `<project>/Content/.claude/settings.local.json`
+- Tutti i tuoi progetti: `~/.claude/settings.json`
+
+Se la tua UEFN dà un nome a ogni strumento (43.00), la regola per l'intero server è `mcp__unreal-mcp`.
+
+Invece di modificare il file puoi scrivere `/permissions` in Claude Code, scegliere Allow, aggiungere la stessa regola e indicare il progetto o le impostazioni utente.
+
+**Rischio:** con questa regola le chiamate che modificano o cancellano nel livello partono senza chiedere. Le protezioni del kit che rifiutano una chiamata restano attive nei progetti con il kit. Lavora su una mappa che puoi ripristinare.
+
+**Per annullare:** cancella la riga (o togli la regola in `/permissions`) e apri una nuova sessione.
+
+> **Note** Con Claude Code interattivo questo blocco non c'è: sei presente e rispondi alla richiesta di permesso. Se non vuoi aggiungere la riga, fai in modalità interattiva il lavoro che usa l'editor.
+
 ## Ancora bloccato?
 
 Apri una issue nel [repository GitHub](https://github.com/mimmo-the-root/UEFN-dream-bot-team/issues/new/choose), oppure chiedi sul [Discord](https://discord.gg/WXF9UgzvRX) del creatore. Dicci la versione del tuo kit (mostrata in cima a ogni pagina della console) e cosa ha detto `/kit-doctor`.

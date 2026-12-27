@@ -136,6 +136,29 @@ Die Seite sagt warum. Die üblichen Gründe: Das Projekt hat keinen gespeicherte
 
 Verwende **Submit an issue** auf der What's new-Seite. Siehe [Community](ch:community).
 
+## Die automatische Pipeline stoppt bei Editor-Werkzeugen
+
+Eine Sitzung, der niemand zusieht (die Pipeline startet `claude -p`), stoppt beim ersten Editor-Aufruf, der deine Erlaubnis braucht, weil niemand antworten kann. In Builds mit nur einem Gateway-Werkzeug läuft jeder Editor-Aufruf, auch das Lesen, über `mcp__unreal-mcp__call_tool`.
+
+Um ihn zuzulassen, ergänze Folgendes unter `permissions` einer Einstellungsdatei (füge die Zeile zur vorhandenen Liste hinzu, ersetze die Datei nicht):
+
+```json
+{ "permissions": { "allow": ["mcp__unreal-mcp__call_tool"] } }
+```
+
+- Nur ein Projekt: `<project>/Content/.claude/settings.local.json`
+- Alle deine Projekte: `~/.claude/settings.json`
+
+Wenn dein UEFN jedem Werkzeug einen eigenen Namen gibt (43.00), lautet die Regel für den ganzen Server `mcp__unreal-mcp`.
+
+Statt die Datei zu bearbeiten, kannst du in Claude Code `/permissions` eingeben, Allow wählen, dieselbe Regel hinzufügen und Projekt oder Benutzereinstellungen auswählen.
+
+**Risiko:** Mit dieser Regel laufen Aufrufe, die im Level etwas ändern oder löschen, ohne Rückfrage. Die Schutzregeln des Kits, die Aufrufe ablehnen, gelten in Projekten mit dem Kit weiter. Arbeite an einer Karte, die du wiederherstellen kannst.
+
+**Rückgängig:** Zeile löschen (oder die Regel in `/permissions` entfernen) und eine neue Sitzung starten.
+
+> **Note** Im interaktiven Claude Code gibt es diese Sperre nicht: Du bist da und beantwortest die Anfrage. Wenn du die Zeile nicht hinzufügen willst, erledige die Arbeit mit dem Editor interaktiv.
+
 ## Immer noch festgesteckt?
 
 Eröffne ein Issue im [GitHub repo](https://github.com/mimmo-the-root/UEFN-dream-bot-team/issues/new/choose) oder frage auf dem [Discord](https://discord.gg/WXF9UgzvRX) des Erstellers. Nenne uns deine Kit-Version (oben auf jeder Konsolenseite angezeigt) und was `/kit-doctor` gesagt hat.
