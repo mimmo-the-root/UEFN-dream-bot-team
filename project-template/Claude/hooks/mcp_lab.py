@@ -408,7 +408,67 @@ def _console(event, tool):
         pass
 
 
+# T-1014: a read refused because a step is missing (no sequence open, a window closed) is put right by the kit itself:
+# do the step, try once more, and remember it (Claude/logs/mcp-preconditions.json, local only) so next time it comes first.
+PRECONDITIONS = os.path.join(LOGS, "mcp-preconditions.json")
+SEQ_OPENER = "LevelSequenceEditor.LevelSequenceEditorSubsystem/OpenLevelSequenceAsync"
+NO_SEQUENCE = re.compile(r"no level sequence( editor)? is open|requires an active sequencer", re.I)
+NAMED_OPENER = re.compile(r"\b(Open[A-Za-z]+) opens it")
+_opened = set()
+
+
+def _pre_load():
+    try:
+        with open(PRECONDITIONS, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        d = {}
+    return {"needs": dict(d.get("needs") or {}), "args": dict(d.get("args") or {})}
+
+
+def _pre_save(d):
+    os.makedirs(os.path.dirname(PRECONDITIONS), exist_ok=True)
+    with open(PRECONDITIONS, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+
+
+def _open(opener, known):
+    """Run the missing step, through the same guard as any call. False when it is not known how or it fails."""
+    if opener == SEQ_OPENER and opener not in known["args"]:
+        return False
+    ts, tool = opener.split("/", 1)
+    try:
+        _call_once(ts, tool, known["args"].get(opener) or {})
+    except Exception:  # noqa
+        return False
+    _opened.add(opener)
+    return True
+
+
 def call(ts, tool, args=None, peek=600):
+    """One logged call (see _call_once), with the missing step done first or after one refusal. Reads only are retried."""
+    key = ts + "/" + tool
+    known = _pre_load()
+    first = known["needs"].get(key)
+    if first and first not in _opened:
+        _open(first, known)
+    try:
+        out = _call_once(ts, tool, args, peek)
+    except RuntimeError as e:
+        named = NAMED_OPENER.search(str(e))
+        opener = SEQ_OPENER if NO_SEQUENCE.search(str(e)) else (ts + "/" + named.group(1) if named else None)
+        if not opener or not _is_read(ts, tool) or not _open(opener, known):
+            raise
+        out = _call_once(ts, tool, args, peek)
+        known["needs"][key] = opener
+        _pre_save(known)
+    if key == SEQ_OPENER:
+        known["args"][key] = args
+        _pre_save(known)
+    return out
+
+
+def _call_once(ts, tool, args=None, peek=600):
     """One logged call. Returns the parsed reply or raises RuntimeError with the server's message."""
     args = args or {}
     if ts + "/" + tool not in _tools:

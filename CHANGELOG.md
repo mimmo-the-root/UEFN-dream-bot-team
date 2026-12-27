@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.127.21 — lab caller does the missing step and remembers it
+
+- [feature] **Editor tools shows the new recipes to release:** a number on the tab, the list and the buttons to hold them back.
+- [new] **The kit puts a missing step right by itself.** When a read is refused because no sequence is open (or a window is closed), the lab caller opens it, tries again and remembers it for next time. Reads only.
+
 ## v1.127.20 — lab caller reads schemas again; sequence read recipes
 
 - [fix] **The lab caller reads tool schemas again.** It fell over when the server answered the old schema request with an HTTP error. Also: recipes for the reads that need an open level sequence.
