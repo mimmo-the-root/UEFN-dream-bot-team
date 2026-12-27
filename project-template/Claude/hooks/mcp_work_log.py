@@ -95,6 +95,7 @@ def main():
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
         try:
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import mcp_names as N
             import mcp_preflight as PF
             c = N.read(p)
             if rec.get("r") == "ok":
