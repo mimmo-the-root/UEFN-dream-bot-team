@@ -58,7 +58,7 @@ def parse_args(text):
 def evidence_from_ledger(path, uefn=None, by=None):
     """uefn: when given, only the rows written on that UEFN build count (a row carries "uefn"; older rows carry none, so they never match).
     by: "mcp_lab" = only the rows the guarded wrapper mcp_lab.py wrote (a validation replay or battery, run on purpose), never the rows the work hook notes from ordinary calls."""
-    ev = {}  # "toolset/tool" -> {form: [ok_n, fail_n, last_fail]}
+    ev = {}  # "toolset/tool" -> {form: [ok_n, fail_n, last_fail, last_outcome]}
     for line in log_archive.lines(path):
         try:
             r = json.loads(line)
@@ -73,7 +73,8 @@ def evidence_from_ledger(path, uefn=None, by=None):
         a = parse_args(r.get("args"))
         if a is None:
             continue
-        slot = ev.setdefault("%s/%s" % (r["toolset"], r["tool"]), {}).setdefault(form(a), [0, 0, ""])
+        slot = ev.setdefault("%s/%s" % (r["toolset"], r["tool"]), {}).setdefault(form(a), [0, 0, "", ""])
+        slot[3] = r["r"]
         if r["r"] == "ok":
             slot[0] += 1
         else:
@@ -111,8 +112,10 @@ def merge(recipes, ev):
         if base == "avoid":  # a known trap (e.g. an editor crasher): documented, never replayed, not counted as "not verified"
             out[key] = {"status": "avoid", "ok": 0, "failed": 0, "last_failure": ""}
             continue
-        ok_n, fail_n, last = slot or (0, 0, "")
-        out[key] = {"status": "proven" if ok_n else base, "ok": ok_n, "failed": fail_n, "last_failure": last}
+        ok_n, fail_n, last, latest = slot or (0, 0, "", "")
+        # T-1009: the latest real outcome decides; without one the shipped status stays. A proof never expires with a version.
+        state = "replay" if latest == "rejected" else "proven" if latest == "ok" or base == "tool-ok" else base
+        out[key] = {"status": state, "ok": ok_n, "failed": fail_n, "last_failure": last}
     return out
 
 
@@ -168,7 +171,7 @@ def tool_coverage(merged, names):
         for n in names:
             if n == base or n.endswith("." + base):
                 have.add(n)
-                if v["status"] == "proven" and not v.get("earlier"):   # proven only on an earlier UEFN is not proven here
+                if v["status"] == "proven":
                     proven.add(n)
     return len(have), len(proven)
 
@@ -201,8 +204,8 @@ def gap(merged, tools, ledger, area=None):
 
 
 def _areas(merged):
-    """Recipes per area (the area of the tool in mcp-known-tools.json); tools not in the file count as "other". Same four states everywhere:
-    proven, tool_ok (answered, not proven), unverified (not tried), replay (failed, or its tool was changed or removed)."""
+    """Recipes per area (the area of the tool in mcp-known-tools.json); tools not in the file count as "other". Same three states everywhere:
+    proven (works), replay (does not work), unverified (not tried)."""
     try:
         tools = json.load(open(os.path.join(HERE, "mcp-known-tools.json"), encoding="utf-8")).get("tools", {})
     except (OSError, ValueError):
@@ -212,20 +215,15 @@ def _areas(merged):
         if v["status"] in ("note", "avoid"):
             continue
         area = (tools.get(key.split("#")[0]) or {}).get("a") or "other"
-        slot = out.setdefault(area, {"area": area, "total": 0, "proven": 0, "earlier": 0, "tool_ok": 0, "unverified": 0, "replay": 0})
+        slot = out.setdefault(area, {"area": area, "total": 0, "proven": 0, "unverified": 0, "replay": 0})
         slot["total"] += 1
-        st = _final(v)
-        if st == "proven" and v.get("earlier"):
-            st = "earlier"
-        slot[{"proven": "proven", "earlier": "earlier", "tool-ok": "tool_ok", "unverified": "unverified", "replay": "replay"}.get(st, "unverified")] += 1
+        slot[_final(v)] += 1
     return sorted(out.values(), key=lambda x: (-x["total"], x["area"]))
 
 
 def _final(v):
-    """The one state of a merged recipe: replay when it failed and never worked since, or when its tool was changed or removed (set by progress)."""
-    if v["status"] == "replay" or (v["failed"] and v["status"] != "proven"):
-        return "replay"
-    return v["status"]
+    """The one state of a merged recipe: proven (works), replay (does not work) or unverified (never tried)."""
+    return v["status"] if v["status"] in ("proven", "replay") else "unverified"
 
 
 def arg_check(recipes, map_tools):
@@ -270,6 +268,19 @@ TOOLSET_AREA = {"PCGToolset": "pcg", "animation_toolset": "cinematics", "Niagara
                 "editor_toolset": "scripting-batch", "ToolsetRegistry": "scripting-batch", "AIAssistantEditor": "scripting-batch"}
 
 
+def ledger_last(led):
+    """The latest real outcome of each tool in the explore ledger: {"Toolset/Tool": "ok" or "rejected"}."""
+    out = {}
+    for line in log_archive.lines(led):
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("r") in ("ok", "rejected") and r.get("toolset") and r.get("tool"):
+            out[r["toolset"] + "/" + r["tool"]] = r["r"]
+    return out
+
+
 def ledger_ok_tools(led):
     """Tools with at least one answered call (r == "ok") in the explore ledger, as "Toolset/Tool" keys (old or new names). A validation sweep or a
     replay run writes there, so the top card moves with the lab without a hand-built file. {} if there is no ledger."""
@@ -284,10 +295,10 @@ def ledger_ok_tools(led):
     return out
 
 
-def tool_states(merged, tools, stale_keys=(), tests=None, ledger_ok=()):
-    """The same four states over the tools of the server (the unit of the top card): proven (a proven recipe), answered (a test or the lab got an answer,
-    or a recipe that only answered), replay (a recipe that failed, or whose tool changed), not tried (the rest). Tools and recipes use the old or
-    the new names: the shipped 43.00 table joins them. Returns {"total", "proven", "answered", "not_tried", "replay", "areas": [...], "new": {...}}."""
+def tool_states(merged, tools, tests=None, ledger_ok=(), latest=None):
+    """Three states over the tools of the server (the unit of the top card): proven (works: a real call, a test or a proven recipe got an answer),
+    replay (does not work), not tried (the rest). The latest real call in the ledger (`latest`) decides over anything older. Tools and recipes use
+    the old or the new names: the shipped 43.00 table joins them. Returns {"total", "proven", "not_tried", "replay", "areas": [...]}."""
     try:
         import toolset_diff as td
         table = td.names_43()
@@ -302,44 +313,45 @@ def tool_states(merged, tools, stale_keys=(), tests=None, ledger_ok=()):
     except (OSError, ValueError):
         pass
     state = {n: "not_tried" for n in names}
-    rank = {"not_tried": 0, "answered": 1, "earlier": 2, "proven": 3, "replay": 4}
+    rank = {"not_tried": 0, "replay": 1, "proven": 2}
     def put(n, st):
         if n in state and rank[st] > rank[state[n]]:
             state[n] = st
     for n in (tests or {}):
         if (tests or {}).get(n) == "ok":
-            put(n, "answered")
+            put(n, "proven")
     for k in ledger_ok:   # the ledger writes the old name (Toolset.Sub/Tool); in the 43.00 map the toolset is flat (Toolset/Tool)
         c = table.get(k, k)
         if c not in state and "/" in k:
             c = k.split("/", 1)[0].split(".")[0] + "/" + k.split("/", 1)[1]
-        put(c, "answered")
+        put(c, "proven")
     try:
         for k, e in json.load(open(os.path.join(HERE, "mcp-known-tools.json"), encoding="utf-8")).get("tools", {}).items():
             if e.get("s") in ("ok", "recipe"):
-                put(table.get(k, k), "answered")
+                put(table.get(k, k), "proven")
     except (OSError, ValueError):
         pass
-    stale_set = set(stale_keys)
     for key, v in merged.items():
-        if v["status"] in ("note", "avoid"):
+        if v["status"] in ("note", "avoid") or _final(v) == "unverified":
             continue
         base = key.split("#")[0]
         target = table.get(base, base)
-        hit = [n for n in names if n == target or n.endswith("." + target)]
-        st = "replay" if key in stale_set else _final(v)
-        if st == "proven" and v.get("earlier"):
-            st = "earlier"
-        for n in hit:
-            put(n, {"proven": "proven", "earlier": "earlier", "tool-ok": "answered", "replay": "replay"}.get(st, "answered" if st == "tool-ok" else "not_tried"))
-    out = {"total": len(names), "proven": 0, "earlier": 0, "answered": 0, "not_tried": 0, "replay": 0}
+        for n in [n for n in names if n == target or n.endswith("." + target)]:
+            put(n, _final(v))
+    for k, r in (latest or {}).items():   # the latest real call wins: a failure turns a tool to does not work, a success turns it back
+        c = table.get(k, k)
+        if c not in state and "/" in k:
+            c = k.split("/", 1)[0].split(".")[0] + "/" + k.split("/", 1)[1]
+        if c in state:
+            state[c] = "proven" if r == "ok" else "replay"
+    out = {"total": len(names), "proven": 0, "not_tried": 0, "replay": 0}
     areas = {}
     for n in names:
         out[state[n]] += 1
         a = area_of.get(n) or TOOLSET_AREA.get(n.split("/")[0], n.split("/")[0])
-        slot = areas.setdefault(a, {"area": a, "total": 0, "proven": 0, "earlier": 0, "tool_ok": 0, "unverified": 0, "replay": 0})
+        slot = areas.setdefault(a, {"area": a, "total": 0, "proven": 0, "unverified": 0, "replay": 0})
         slot["total"] += 1
-        slot[{"proven": "proven", "earlier": "earlier", "answered": "tool_ok", "not_tried": "unverified", "replay": "replay"}[state[n]]] += 1
+        slot["unverified" if state[n] == "not_tried" else state[n]] += 1
     out["areas"] = sorted(areas.values(), key=lambda x: (-x["total"], x["area"]))
     return out
 
@@ -384,54 +396,28 @@ def progress(ledger=None, recipes_path=None, history=None, tools=None):
             return {}
         led = ledger or os.path.join("Claude", "logs", "explore-ledger.jsonl")
         merged = merge(recipes, evidence_from_ledger(led))
-        stale_keys = []
-        try:   # a recipe whose tool Epic changed or removed since the last replay is not proven any more: it goes to "replay"
-            since = ""
-            try:
-                since = json.load(open(os.path.join(os.path.dirname(os.path.abspath(led)), "recipes-retest.json"), encoding="utf-8")).get("date", "")
-            except (OSError, ValueError):
-                pass
-            stale_keys = [x[0] for x in stale(recipes, map_changes(), since)]
-        except Exception:
-            pass
         args_changed = {}
         try:   # a recipe that sends argument names the tool no longer has: replay (or migrate with tools/migrate_recipe_args.py)
             import toolset_diff as _tdd
             mp = json.load(open(os.path.join(_tdd.default_dir(), "latest.json"), encoding="utf-8")).get("tools", {})
             args_changed = arg_check(recipes, mp)
-            stale_keys = sorted(set(stale_keys) | set(args_changed))
         except Exception:
             pass
         mapped = None
         try:   # MCP-1B: recipes_map.py listed the recipes that must be replayed (arguments changed, tool gone, ambiguous); it never ran or fixed them
             rj = json.load(open(os.path.join(os.path.dirname(os.path.abspath(led)), "recipes-replay.json"), encoding="utf-8"))
-            listed = [k for k in (rj.get("entries") or {}) if k in recipes]
-            if listed:
-                stale_keys = sorted(set(stale_keys) | set(listed))
             mapped = {k: (rj.get("counts") or {}).get(k) for k in ("unchanged", "renamed", "args_changed", "gone", "ambiguous", "not_read", "contrast", "to_replay")}
         except (OSError, ValueError, AttributeError):
             pass
-        for k in stale_keys:
-            if k in merged and merged[k]["status"] not in ("note", "avoid"):
-                merged[k]["status"] = "replay"
-        cur = current_uefn()
-        try:   # MCP-1C: proven means the same call form worked on THIS UEFN build; a proof from an earlier build (or one with no build recorded) is "earlier": replay it here
-            here = merge(recipes, evidence_from_ledger(led, cur)) if cur else {}
-        except Exception:
-            here = {}
-        for k, v in merged.items():
-            if v["status"] == "proven" and not (here.get(k) or {}).get("ok"):
-                v["earlier"] = True
-        n = {"proven": 0, "earlier": 0, "tool-ok": 0, "unverified": 0, "replay": 0}
+        cur = current_uefn()   # data only: a proof does not expire with the UEFN version (T-1009)
+        n = {"proven": 0, "replay": 0, "unverified": 0}
         for v in merged.values():
-            st = _final(v) if v["status"] not in ("note", "avoid") else v["status"]
-            if st == "proven" and v.get("earlier"):
-                st = "earlier"
+            st = v["status"] if v["status"] in ("note", "avoid") else _final(v)
             n[st] = n.get(st, 0) + 1
         total = len(merged) - n.get("note", 0) - n.get("avoid", 0)
-        out = {"total": total, "notes": n.get("note", 0), "avoid": n.get("avoid", 0), "proven": n["proven"], "earlier": n["earlier"], "uefn": cur, "tool_ok": n["tool-ok"], "unverified": n["unverified"],
-               "replay": n["replay"], "failed": n["replay"],  # one number: failed (and not worked since) or tool changed/removed; "failed" is kept for older pages
-                "proven_pct": round(100.0 * n["proven"] / max(1, total), 1),
+        out = {"total": total, "notes": n.get("note", 0), "avoid": n.get("avoid", 0), "proven": n["proven"], "uefn": cur, "unverified": n["unverified"],
+               "replay": n["replay"], "failed": n["replay"],  # one number: does not work; "failed" is kept for older pages
+               "proven_pct": round(100.0 * n["proven"] / max(1, total), 1),
                "areas": _areas(merged), "args_changed": len(args_changed)}
         if mapped:
             out["mapped"] = mapped
@@ -443,9 +429,9 @@ def progress(ledger=None, recipes_path=None, history=None, tools=None):
                 tests = json.load(open(tp, encoding="utf-8")).get("results", {}) if os.path.isfile(tp) else {}
             except Exception:
                 tests = {}
-            out["tool_states"] = tool_states(merged, tools, stale_keys, tests, ledger_ok_tools(led))
+            out["tool_states"] = tool_states(merged, tools, tests, ledger_ok_tools(led), ledger_last(led))
         hp = history or os.path.join(os.path.dirname(led), "recipes-history.json")
-        out["history"] = _history(hp, n["proven"] + n["earlier"], n["tool-ok"])   # the weekly line keeps its old meaning: proven on any build
+        out["history"] = _history(hp, n["proven"], 0)
         return out
     except Exception:
         return {}
@@ -534,7 +520,7 @@ def sync(paths=None):
 def store_evidence(d=None):
     """The store in the shape merge() reads."""
     d = d if d is not None else load_store()
-    return {tool: {f: [1, 0, ""] for f in forms} for tool, forms in d["proven"].items()}
+    return {tool: {f: [1, 0, "", "ok"] for f in forms} for tool, forms in d["proven"].items()}
 
 
 def all_evidence(paths, uefn=None, by=None):
@@ -543,10 +529,11 @@ def all_evidence(paths, uefn=None, by=None):
     for p in paths:
         for tool, forms in evidence_from_ledger(p, uefn, by).items():
             for f, v in forms.items():
-                slot = tot.setdefault(tool, {}).setdefault(f, [0, 0, ""])
+                slot = tot.setdefault(tool, {}).setdefault(f, [0, 0, "", ""])
                 slot[0] += v[0]
                 slot[1] += v[1]
                 slot[2] = v[2] or slot[2]
+                slot[3] = v[3] or slot[3]
     return tot
 
 
@@ -559,7 +546,7 @@ def pending(tools=None, recipes_path=None, extra_ledgers=(), changes=None):
         paths = ledger_paths(extra_ledgers)
         out["ledgers"] = len(paths)
         merged = merge(recipes, store_evidence(sync(paths)))   # the store, not only the ledgers: a project deleted from the disk still counts
-        out["proven_local"] = sorted(k for k, v in merged.items() if v["status"] == "proven" and recipes[k].get("status") != "proven")
+        out["proven_local"] = sorted(k for k, v in merged.items() if v["status"] == "proven" and v["ok"] and recipes[k].get("status") != "proven")
         try:
             since = ""
             try:

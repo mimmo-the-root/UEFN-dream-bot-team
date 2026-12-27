@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.0 — One state per tool
+
+- [feature] **One state per tool.** Works, does not work or not tried yet. A proof stays valid after a UEFN or kit update; a later real call that fails changes it, a later success turns it back.
+
 ## v1.126.3 — Numbers above 999
 
 - [fix] **The queue no longer stops after package 999.** Package, task and bug numbers with four digits are read whole everywhere.

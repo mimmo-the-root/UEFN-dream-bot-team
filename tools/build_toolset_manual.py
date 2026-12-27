@@ -130,10 +130,10 @@ def main():
          f"**Where the numbers come from.** The live editor was mapped by `/mcp-snapshot` on {m.get('saved')} (UEFN {m.get('uefn_version')}): **{len(sets)} toolsets and {len(tools)} tools** ({tot['read']} read, {tot['write']} write, {tot['execute']} execute, by the server's own accessMode). The map is private to the computer that made it and this chapter is generated from it by `tools/build_toolset_manual.py`; nothing here was measured again without the editor. The purpose column is the kit's own plain-words description of the family, not Epic's text.", ""]
     if rec:
         n = sum(proven.values())
-        L.append(f"**What is proven and what is not.** {n} recipes are marked proven in the shipped recipe file, but they were proven on UEFN 43.00 or earlier: proven on UEFN {m.get('uefn_version')}: **0 recorded** (the test ledger of {m.get('saved')} is empty). The *Recipes proven earlier* column counts them per toolset; a toolset with 0 there has no proven recipe at all, which does not mean it does not work, only that the kit has not shown it.")
+        L.append(f"**What is proven and what is not.** {n} recipes are marked proven in the shipped recipe file, and they stay valid after an update. The *Proven recipes* column counts them per toolset; a toolset with 0 there has no proven recipe at all, which does not mean it does not work, only that the kit has not shown it.")
     else:
         L.append("**What is proven and what is not.** The shipped recipe file was not found: proven recipes per toolset: not measured.")
-    L += ["", "| Toolset | Purpose | Tools | Read | Write | Execute | Recipes proven earlier |", "|---|---|---|---|---|---|---|"]
+    L += ["", "| Toolset | Purpose | Tools | Read | Write | Execute | Proven recipes |", "|---|---|---|---|---|---|---|"]
     for t in sorted(sets):
         c = sets[t]
         pr = str(proven[t]) if rec else "not measured"
@@ -155,7 +155,7 @@ def main():
           f"| Tools | {len(tools)} | saved map |",
           f"| Test files in the kit | {n_tests} | tests/test_*.py, counted by this script |",
           "| Full test suite result | not measured | the suite is run only by publish.cmd, not by this chapter |",
-          "| Recipes proven on this UEFN version | 0 recorded | recipe ledger |", ""]
+          ""]
     s = "\n".join(L)
     if "--stdout" in sys.argv:
         print(s)

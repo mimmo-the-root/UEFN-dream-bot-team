@@ -37,4 +37,4 @@ src = open(os.path.join(ROOT, "project-template", "Claude", "hooks", "mcp_lab.py
 ok('"by": "mcp_lab"' in src and '"uefn": _uefn_build()' in src, "mcp_lab.py writes by and uefn on every row")
 # the shipped file: the number of proven recipes of THIS UEFN is the number of rows of the current build by the wrapper
 shipped = json.load(open(os.path.join(ROOT, "user-level-skills", "mcp-tool-contracts", "references", "areas", "recipes.json"), encoding="utf-8"))
-print("OK (recipes in the repo file:", len(shipped), ", proven on an earlier UEFN:", sum(1 for v in shipped.values() if v.get("status") == "proven"), ")")
+print("OK (recipes in the repo file:", len(shipped), ", proven:", sum(1 for v in shipped.values() if v.get("status") == "proven"), ")")

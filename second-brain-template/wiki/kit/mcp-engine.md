@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.126.3
-updated: kit-1.126.3
+created: kit-1.127.0
+updated: kit-1.127.0
 sources: [docs/manual/mcp-engine.md]
 type: kit
 status: current
@@ -70,7 +70,7 @@ The map refreshes itself, so the news arrive the next time you open a session af
 
 ## Recipes after a new UEFN
 
-When UEFN changes a tool, the recipes that use it are no longer proven. `python Claude/hooks/recipes_status.py --stale` lists the recipes whose tool changed or was removed since the last retest, from the saved map history. Replay them with the lab guard, then run `--retested` to stamp today: from then on only newer changes are listed.
+When UEFN changes a tool, the recipes that use it stay as they are until a real call says otherwise. `python Claude/hooks/recipes_status.py --stale` still lists the recipes whose tool changed or was removed, from the saved map history, for whoever wants to replay them with the lab guard.
 
 ## What happens with the news
 
@@ -107,13 +107,13 @@ Three more suites repeat things to find what a single call hides: `soak` repeats
 
 Each recipe in `recipes.json` has one of three states in the file (the console adds the build of UEFN on top, below). **Not verified** means nobody has called it. **Tool answered** (`tool-ok`) means the tool replied once, but that exact call has not been repeated while working. **Proven** means that exact kind of call (same tool, same argument names, same on/off switches; the text and numbers do not matter) worked while someone was really working. Only calls made during real work count (the hook marks them `work`). Calls made by exploring in the lab or by the long batteries never count as proof.
 
-**Proven on which UEFN?** A proof is only worth what it was proven on. The console shows *proven on this UEFN* only when a call of the same form worked on the build that is open now, and *proven on an earlier UEFN, replay here* for the rest. Rows written before 1.124.76 did not keep the UEFN build, so every proof made until then counts as earlier, including the recipes that were proven on 43.00. The statuses written in `recipes.json` do not change: only the counts and the words do. Since 1.124.76 each row of the work log carries the UEFN build (`uefn`, read from the saved map; empty when there is no map), so the first successful call of a recipe's exact form on the open build moves it to *proven on this UEFN*.
+**Does a proof expire?** No. A tool or recipe is in one of three states: **works**, **does not work** or **not tried yet**. A UEFN or kit update does not change the state and asks for no retest. A later real call that fails turns it to *does not work*; a later real success turns it back. The UEFN build of each call is still written in the work log, as data only.
 
 You do not have to do anything. Every call your agents make to UEFN during real work is noted by a small hook (`Claude/hooks/mcp_work_log.py`) in `Claude/logs/explore-ledger.jsonl`, on your computer only, and the proof builds up by itself. The proof is also kept in your profile (`~/.claude/mcp-evidence.json`, only the names of the argument fields), so deleting a project from the disk does not lose it. To see where you stand, run `python Claude/hooks/recipes_status.py --report`: it only reads and prints, it writes nothing. The Knowledge tab shows the same count in the UEFN MCP tools card: four rings with the percentage of recipes (proven, tool answered, not verified, failed), one bar per area to see where proof is missing, and a small line with the proven recipes of the last weeks.
 
 To share what you proved, open the Knowledge tab (Contribute to the community is on by default) and press **Contribute** next to *UEFN MCP evidence* in *To share*. In the *UEFN MCP* tab the box *Not in the kit yet* lists the recipes your work proved with their state and the same **Keep private** / **Promote all** buttons. You see the exact JSON, then finish on GitHub with your own account; nothing is sent by the kit. (From a terminal, `recipes_status.py --export out.json` makes the same file.) The file holds only a count per recipe (how many times it worked, how many failed, the last short error). It has no arguments, no paths and no project names, so it cannot reveal your islands. The maintainer merges the counts from many people and, with `--apply --write`, marks the recipes as proven in the next release. The next battery skips recipes that are already proven, and a recipe it replays with its own arguments and that works becomes proven too.
 
-You can also skip the long batteries completely: if enough people share what they proved, the recipes become proven (on the UEFN the evidence was made on) release after release. The batteries only make it faster. At each release only a validation run made through the guarded wrapper (`mcp_lab.py`) on the UEFN build the kit maps at that moment can turn a recipe proven for everybody; a call made during ordinary work never does, so *proven on this UEFN* stays 0 until you run the tests with the planner's GO.
+You can also skip the long batteries completely: if enough people share what they proved, the recipes become proven release after release. The batteries only make it faster. At each release only a validation run made through the guarded wrapper (`mcp_lab.py`) on the UEFN build the kit maps at that moment can turn a recipe proven for everybody; a call made during ordinary work never does.
 
 ## When UEFN closes or crashes
 
@@ -128,7 +128,7 @@ You can also skip the long batteries completely: if enough people share what the
 
 Before the first map exists (a fresh install), the Editor tools card says so: the tool list that ships with the kit is the 43.00 baseline and the list of your own UEFN is read from the gateway at the first connect.
 
-Today the server of UEFN 6.0.0 offers **109 toolsets and 1676 tools** (668 read, 905 write and 103 execute by the server's own accessMode); proven on this UEFN: 0. This section is the story of 43.00.
+Today the server of UEFN 6.0.0 offers **109 toolsets and 1676 tools** (668 read, 905 write and 103 execute by the server's own accessMode). This section is the story of 43.00.
 
 On 43.00 the server offers **807 tools in 24 toolsets**. Each tool has its own name for Claude Code (`mcp__unreal-mcp__<Toolset>_<Tool>`) instead of one generic `call_tool`; scripts are asynchronous (`async def run()` with `await execute_tool(...)`); argument names are camelCase and the filter of `FindAssets` is nested. The kit's guards, the console and the recipes read both the old and the new shape, and a shipped table (`mcp-names-43.json`) joins the old tool names to the new ones, so a recipe or a proof is not lost when a tool is only renamed. UEFN is also the container of other Unreal Editor tools (MetaSound, Niagara, PCG, Sequencer, MetaHuman and more): they appear as toolsets of the same server and are covered like the rest.
 
@@ -192,4 +192,4 @@ Read, write and execute come from the server's `accessMode`; the tool's name is 
 `python Claude/hooks/recipes_map.py --report` checks every recipe against the saved map without running anything: is its tool there (toolset name plus tool name), what accessMode does the server declare for it, and are the argument names the recipe sends still the tool's (the schemas come from `describe_tools`, only for the tools the recipes use). A recipe whose tool only changed toolset name is *renamed*; one whose arguments changed, whose tool is gone or whose match is not unique is listed in `Claude/logs/recipes-to-replay.md` and counts as to replay on the Editor tools page. `--apply` first copies the recipes and the registry of proven calls into `Claude/logs/recipes-backup-<time>/`, then gives the renamed recipes their new name. It never edits the registry and never marks a recipe proven: only a successful call in real work does that. If any schema could not be read, nothing is written.
 
 ## Sources
-- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.126.3. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.127.0. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -1,10 +1,6 @@
-<!-- langs -->
-**Languages:** [English](../../README.md) &#183; [Italiano](../../i18n/it/README.md) &#183; [Espa&#241;ol](../../i18n/es-419/README.md) &#183; [Portugu&#234;s (BR)](../../i18n/pt-BR/README.md) &#183; [Fran&#231;ais](../../i18n/fr/README.md) &#183; [Deutsch](../../i18n/de/README.md) &#183; [&#26085;&#26412;&#35486;](../../i18n/ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../i18n/ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../i18n/zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../i18n/ko/README.md)
-<!-- /langs -->
-
 # Tool reference
 
-807 tools known from UEFN 43.00, 0 with a recipe proven on this UEFN. (The server of UEFN 6.0.0 offers 109 toolsets and 1676 tools; this page is built from the 43.00 list and its names, and the recipes proven so far were proven on an earlier UEFN.)
+807 tools known from UEFN 43.00. (The server of UEFN 6.0.0 offers 109 toolsets and 1676 tools; this page is built from the 43.00 list and its names.)
 
 Every tool of the UEFN MCP that the kit has met, grouped by toolset, with the parameters its tested recipe uses. The last column says how far the kit trusts the recipe: proven (used in real work or replayed), tool-ok (answered in a test), unverified, avoid (known trap, do not call). This page is generated; the full live description of each tool stays on your computer: run `mcp_map.py --find <word>` to see it.
 

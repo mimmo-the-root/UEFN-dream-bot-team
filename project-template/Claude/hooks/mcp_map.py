@@ -780,11 +780,11 @@ def baseline_note():
     """T-755: the tool list that ships with the kit is the old UEFN 43.00 baseline, not the list of the UEFN the user has open. Said in one sentence wherever no map exists yet."""
     try:
         k = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mcp-known-tools.json"), encoding="utf-8-sig"))
-        n, v = k.get("count") or len(k.get("tools", {})), k.get("uefn") or "an earlier UEFN"
+        n, v = k.get("count") or len(k.get("tools", {})), k.get("uefn") or "shipped"
     except (OSError, ValueError):
         return "The list of the UEFN tools is read from the gateway at the first connect."
-    return ("The tool list that comes with the kit is the UEFN %s baseline (%s tools) and every recipe was proven on an earlier UEFN; "
-            "the list of your own UEFN is read from the gateway at the first connect, and none of it is proven on your UEFN until you run the tests." % (v, n))
+    return ("The tool list that comes with the kit is the UEFN %s baseline (%s tools) and its recipes come proven; "
+            "the list of your own UEFN is read from the gateway at the first connect, and your own calls keep each state up to date." % (v, n))
 
 
 def summary(dirpath=None):

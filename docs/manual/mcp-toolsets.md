@@ -1,16 +1,12 @@
-<!-- langs -->
-**Languages:** [English](../../README.md) &#183; [Italiano](../../i18n/it/README.md) &#183; [Espa&#241;ol](../../i18n/es-419/README.md) &#183; [Portugu&#234;s (BR)](../../i18n/pt-BR/README.md) &#183; [Fran&#231;ais](../../i18n/fr/README.md) &#183; [Deutsch](../../i18n/de/README.md) &#183; [&#26085;&#26412;&#35486;](../../i18n/ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../i18n/ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../i18n/zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../i18n/ko/README.md)
-<!-- /langs -->
-
 # UEFN MCP toolsets
 
 The UEFN MCP server groups its tools in toolsets. This chapter lists every toolset the kit has mapped: what it is for, how many tools it has, how many only read, write or execute, and how far the kit has proven it.
 
-**Where the numbers come from.** The live editor was mapped by `/mcp-snapshot` on 2026-12-20 (UEFN 6.0.0-61568780): **109 toolsets and 1676 tools** (668 read, 905 write, 103 execute, by the server's own accessMode). The map is private to the computer that made it and this chapter is generated from it by `tools/build_toolset_manual.py`; nothing here was measured again without the editor. The purpose column is the kit's own plain-words description of the family, not Epic's text.
+**Where the numbers come from.** The live editor was mapped by `/mcp-snapshot` on 2026-12-27 (UEFN 6.0.0-61568780): **109 toolsets and 1676 tools** (668 read, 905 write, 103 execute, by the server's own accessMode). The map is private to the computer that made it and this chapter is generated from it by `tools/build_toolset_manual.py`; nothing here was measured again without the editor. The purpose column is the kit's own plain-words description of the family, not Epic's text.
 
-**What is proven and what is not.** 599 recipes are marked proven in the shipped recipe file, but they were proven on UEFN 43.00 or earlier: proven on UEFN 6.0.0-61568780: **0 recorded** (the test ledger of 2026-12-20 is empty). The *Recipes proven earlier* column counts them per toolset; a toolset with 0 there has no proven recipe at all, which does not mean it does not work, only that the kit has not shown it.
+**What is proven and what is not.** 599 recipes are marked proven in the shipped recipe file, and they stay valid after an update. The *Proven recipes* column counts them per toolset; a toolset with 0 there has no proven recipe at all, which does not mean it does not work, only that the kit has not shown it.
 
-| Toolset | Purpose | Tools | Read | Write | Execute | Recipes proven earlier |
+| Toolset | Purpose | Tools | Read | Write | Execute | Proven recipes |
 |---|---|---|---|---|---|---|
 | AIAssistantEditor.AIAssistantToolset | Project context for the editor assistant | 2 | 2 | 0 | 0 | 0 |
 | BYOKGenericProvider.BYOKAuthoringLibrary | Bring-your-own-key provider authoring | 12 | 7 | 2 | 3 | 3 |
@@ -128,10 +124,9 @@ Total: 109 toolsets, 1676 tools. See [The MCP engine](ch:mcp-engine) for how the
 
 | Item | Value | Source |
 |---|---|---|
-| Kit version | 1.124.105 | KIT-VERSION |
-| UEFN version of the map | 6.0.0-61568780 | saved map, 2026-12-20 (live editor) |
+| Kit version | 1.126.3 | KIT-VERSION |
+| UEFN version of the map | 6.0.0-61568780 | saved map, 2026-12-27 (live editor) |
 | Toolsets | 109 | saved map |
 | Tools | 1676 | saved map |
-| Test files in the kit | 381 | tests/test_*.py, counted by this script |
+| Test files in the kit | 428 | tests/test_*.py, counted by this script |
 | Full test suite result | not measured | the suite is run only by publish.cmd, not by this chapter |
-| Recipes proven on this UEFN version | 0 recorded | recipe ledger |

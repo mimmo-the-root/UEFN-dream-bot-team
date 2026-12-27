@@ -39,7 +39,7 @@ def collect(dry=False, recipes_path=None, extra=()):
         held = set(skills_lib.load_hold()["mcp"])
     except Exception:
         held = set()
-    new = sorted(k for k, v in merged.items() if v["status"] == "proven" and recipes[k].get("status") != "proven" and k not in held)
+    new = sorted(k for k, v in merged.items() if v["status"] == "proven" and v["ok"] and recipes[k].get("status") != "proven" and k not in held)
     for k in new:
         recipes[k]["status"] = "proven"
     if new and not dry:

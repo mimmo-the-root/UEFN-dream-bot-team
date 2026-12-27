@@ -76,7 +76,7 @@ ok(set(rj["entries"]) >= {"Mod.Alpha/SetThing#other", "Old.Space/Vanished", "Two
 rp = os.path.join(d, "recipes.json"); json.dump(new, open(rp, "w", encoding="utf-8"))
 led = os.path.join(d, "explore-ledger.jsonl"); open(led, "w").write("")
 pr = rs.progress(ledger=led, recipes_path=rp)
-ok(pr.get("mapped", {}).get("gone") == cnt["gone"] and pr["replay"] >= 3, "the console counts the listed recipes as to replay and carries the numbers")
+ok(pr.get("mapped", {}).get("gone") == cnt["gone"] and pr["replay"] == 0, "the console carries the numbers; a changed tool is not marked as not working without a failed call")
 ok(open(led).read() == "", "the ledger (registry of proven calls) was not touched")
 # backup helper
 b = rm.backup([rp, led, os.path.join(d, "missing.json")], os.path.join(d, "bk"))
