@@ -55,7 +55,7 @@
     "Dual: PlasmaAmount 1, BackgroundAmount 1, EmissiveIntensity 2, HexSpeedX/Y about +-0.1, HexAngle/PlasmaAngle 0 or -45, PlasmaTexture T_Plasma_Checker, PlasmaTiling 2",
     "Dual BackgroundColor (0.12 scale) and PlasmaColor (0.3 scale) use the COMPLEMENT of LineColor (cyan line -> red background; red line -> cyan 0,0.12,0.12 / 0,0.3,0.3)",
     "Name MI_<Texture>_<Clear|Dual>_<NN>_<Color>, folder MaterialInstance/<Texture>",
-    "Create each instance with MaterialInstanceTools.create(folder_path, asset_name, parent) inside one execute_tool_script loop (never one MCP call per instance)",
+    "Create each instance with MaterialInstanceTools.Create(folderPath, assetName, parent) inside one execute_tool_script loop (never one MCP call per instance)",
     "Recompile the master after any change, then save assets",
     "Check every Barrier in the level uses its own instance and barrierDepth 0.01"
    ],
@@ -88,7 +88,7 @@
     "Defaults used: Barrier Opacity 0.8, Position Mask Radius 300, Hardness 0.8, Final Pattern Contrast 10, Dissolve Glow Intensity 100, Border Opacity 0.1, Scale Min 1.5, Scale Max 2, Pattern Rotation Speed 0.05",
     "Static switches Use Second Pattern, Enable Pattern Rotation, Enable Dynamic Scale all true (changing one recompiles shaders)",
     "Name MI_Plasma_<Texture>_<NN>_<Color>, all in Plasma/MaterialInstance",
-    "Create each instance with MaterialInstanceTools.create(folder_path, asset_name, parent) inside one execute_tool_script loop (never one MCP call per instance)",
+    "Create each instance with MaterialInstanceTools.Create(folderPath, assetName, parent) inside one execute_tool_script loop (never one MCP call per instance)",
     "Recompile the master after any change, then save assets",
     "Check every Barrier in the level uses its own instance and barrierDepth 0.01"
    ],
@@ -116,7 +116,7 @@
     "Tilt (20, _00_000 to _19_090): Angle 0..90 in 20 steps (5th is 23.684), Line Width 0.1, Speed 0.6, Tiling 3, Background Opacity 0.03, Lines Color hue by index, Background Color (0.09,0.09,0.9)",
     "Var (20, _H009 to _H351 step 18 degrees): Line Width 0.1, Speed and Speed X vary (-0.4,-0.3), Angle e.g. -45, Tiling about 5, Background Opacity 0.15",
     "Name MI_Laser_<Filled|Lines>_<NN>_<Color>, MI_Laser_Tilt_<NN>_<angle>, MI_Laser_Var_<NN>_H<hue>",
-    "Create each instance with MaterialInstanceTools.create(folder_path, asset_name, parent) inside one execute_tool_script loop (never one MCP call per instance)",
+    "Create each instance with MaterialInstanceTools.Create(folderPath, assetName, parent) inside one execute_tool_script loop (never one MCP call per instance)",
     "Recompile the master after any change, then save assets",
     "Check every Barrier in the level uses its own instance and barrierDepth 0.01"
    ],
@@ -143,7 +143,7 @@
     "Per-texture tuning values to keep: WorldSpaceSize about 700, Distance Divisor 3000, IntersectingEdgeDivisor about 81, Fresnel_Pow about 2.7, Caustitcs_Brightness2 8, EdgeBrightness2 about 25",
     "Folders: AllTextures_Rainbow (hue sweep), AllTextures_Dual (two-hue), ShieldBubbleNoise2 (20)",
     "Name MI_<Noise>_<Rainbow|Dual>_H<hue>, hue in degrees",
-    "Create each instance with MaterialInstanceTools.create(folder_path, asset_name, parent) inside one execute_tool_script loop (never one MCP call per instance)",
+    "Create each instance with MaterialInstanceTools.Create(folderPath, assetName, parent) inside one execute_tool_script loop (never one MCP call per instance)",
     "Recompile the master after any change, then save assets",
     "Check every Barrier in the level uses its own instance and barrierDepth 0.01"
    ],

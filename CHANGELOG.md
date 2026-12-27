@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.16 — Material recipe uses the current argument names
+
+- [fix] **The material recipe uses the current argument names.**
+
 ## v1.127.15 — Unknown tools ask for their schema, nested names checked everywhere
 
 - [fix] **A tool the map has never seen asks for its schema first,** and the lab wrapper checks nested names too.

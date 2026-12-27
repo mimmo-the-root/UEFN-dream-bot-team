@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.127.15
-updated: kit-1.127.15
+created: kit-1.127.16
+updated: kit-1.127.16
 sources: [docs/manual/faq.md]
 type: kit
 status: current
@@ -70,4 +70,4 @@ No. The kit is not affiliated with Epic Games. Fortnite and UEFN are trademarks 
 - [[troubleshooting|Troubleshooting]]
 
 ## Sources
-- The kit manual, chapter "Questions and answers" (docs/manual/faq.md), kit v1.127.15. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Questions and answers" (docs/manual/faq.md), kit v1.127.16. Rebuilt on every kit release: do not edit this page, edit the manual.
