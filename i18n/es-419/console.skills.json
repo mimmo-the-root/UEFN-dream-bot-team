@@ -18,6 +18,6 @@
   "mcp.why.editor": "Detiene el editor, por eso el kit la bloquea.",
   "mcp.why.failed": "La última llamada falló.",
   "mcp.byarea": "Por área",
-  "mcp.tried": "probadas / total",
+  "mcp.tried": "Funciona / No funciona / total",
   "mcp.history": "Recetas que funcionan, semana a semana"
 }

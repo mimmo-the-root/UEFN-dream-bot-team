@@ -18,6 +18,6 @@
   "mcp.why.editor": "它会导致编辑器停止，因此套件会阻止它。",
   "mcp.why.failed": "最近一次调用失败。",
   "mcp.byarea": "按领域",
-  "mcp.tried": "已尝试 / 总数",
+  "mcp.tried": "可用 / 不可用 / 总数",
   "mcp.history": "可用配方（按周）"
 }

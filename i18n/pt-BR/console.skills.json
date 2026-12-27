@@ -18,6 +18,6 @@
   "mcp.why.editor": "Ela trava o editor, por isso o kit a bloqueia.",
   "mcp.why.failed": "A última chamada falhou.",
   "mcp.byarea": "Por área",
-  "mcp.tried": "testadas / total",
+  "mcp.tried": "Funciona / Não funciona / total",
   "mcp.history": "Receitas que funcionam, semana a semana"
 }

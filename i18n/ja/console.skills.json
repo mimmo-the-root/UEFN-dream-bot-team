@@ -18,6 +18,6 @@
   "mcp.why.editor": "エディターを停止させるため、キットがブロックします。",
   "mcp.why.failed": "直近の呼び出しが失敗しました。",
   "mcp.byarea": "分野別",
-  "mcp.tried": "試行済み / 合計",
+  "mcp.tried": "動作する / 動作しない / 合計",
   "mcp.history": "動作するレシピ（週ごと）"
 }

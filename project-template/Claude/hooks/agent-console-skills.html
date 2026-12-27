@@ -156,7 +156,7 @@ details.kproj{margin:26px 0 0;}details.kproj>summary{cursor:pointer;color:var(--
 .ksub{font-size:10.5px;color:var(--dim)}
 .kareas{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.kareas>summary{cursor:pointer;font-size:12.5px;line-height:1.6;min-height:24px}
 .kareas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;margin-top:8px}@media (max-width:640px){.kareas-grid{grid-template-columns:minmax(0,1fr)}}
-.karea{display:grid;grid-template-columns:min(13em,46%) minmax(40px,1fr) 11.5em;align-items:center;gap:10px;margin:4px 0}
+.karea{display:grid;grid-template-columns:min(13em,46%) minmax(40px,1fr) 13.5em;align-items:center;gap:10px;margin:4px 0}
 .karea-n{font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.karea-b{height:9px;border-radius:5px;background:#3a4350;overflow:hidden;display:flex;min-width:0}
 .karea-c{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kcsw{display:inline-block;width:38px;height:20px;border-radius:11px;background:#182338;border:1px solid var(--line);position:relative;vertical-align:middle;margin-right:10px;cursor:pointer}
@@ -509,7 +509,7 @@ function load(){
 }
 load(); setInterval(load, 4000);
 </script>
-<script>document.getElementById("kitVersion").textContent = "v1.127.17";</script>
+<script>document.getElementById("kitVersion").textContent = "v1.127.18";</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */
@@ -726,7 +726,7 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
 </script>
 <!-- route-chips:end -->
 
-<script type="application/json" data-i18n-json id="mcpI18n">{"mcp.working": "Working", "mcp.totry": "To try", "mcp.broken": "Not working", "mcp.tip.working": "A real call succeeded. It stays valid after an update.", "mcp.tip.totry": "Never tried, or answered but not proven yet.", "mcp.tip.broken": "The latest call failed, or the tool stops the editor.", "mcp.of": "of", "mcp.tools": "tools", "mcp.recipes": "recipes", "mcp.brokenlist": "Not working tools", "mcp.why.editor": "It stops the editor, so the kit blocks it.", "mcp.why.failed": "The latest call failed.", "mcp.byarea": "By area", "mcp.tried": "tried / total", "mcp.history": "Working recipes, week by week"}</script>
+<script type="application/json" data-i18n-json id="mcpI18n">{"mcp.working": "Working", "mcp.totry": "To try", "mcp.broken": "Not working", "mcp.tip.working": "A real call succeeded. It stays valid after an update.", "mcp.tip.totry": "Never tried, or answered but not proven yet.", "mcp.tip.broken": "The latest call failed, or the tool stops the editor.", "mcp.of": "of", "mcp.tools": "tools", "mcp.recipes": "recipes", "mcp.brokenlist": "Not working tools", "mcp.why.editor": "It stops the editor, so the kit blocks it.", "mcp.why.failed": "The latest call failed.", "mcp.byarea": "By area", "mcp.tried": "Working / Not working / total", "mcp.history": "Working recipes, week by week"}</script>
 <script>
 (function(){
 var SEL_TYPE = "all", SEL_MAP = 0, LD = null, SD = null, LAST = "";
@@ -1116,6 +1116,8 @@ function ringSvg(n,pct,col){var C=163.4;return '<svg viewBox="0 0 64 64" width="
 var MCPT=(function(){try{return JSON.parse(document.getElementById("mcpI18n").textContent);}catch(e){return {};}})();
 function mt(k){return esc(MCPT["mcp."+k]||k);}
 var STATES=[["proven","working","var(--green,#3ddc84)"],["unverified","totry","#9fb0c8"],["replay","broken","var(--red,#ff6b6b)"]];
+// all working: green ok / total; otherwise green ok / red failed / red total
+function areaCount(a){var n=function(v,c){return '<b style="color:'+c+'">'+esc(v)+'</b>';},ok=a.proven||0,all=ok===a.total,g=STATES[0][2],r=STATES[2][2],p=all?100:Math.floor(100*ok/Math.max(1,a.total)),pc=all?g:(p<50?r:'var(--amber,#ffb454)');return (all?n(ok,g)+' / '+n(a.total,g):n(ok,g)+' / '+n(a.replay||0,r)+' / '+n(a.total,r))+' <b style="display:inline-block;min-width:3.4em;color:'+pc+'">'+p+'%</b>';}
 function recipeRings(rc){var ts=rc.tool_states,U=ts?{n:ts.total,u:"tools",v:{proven:ts.proven,unverified:ts.not_tried,replay:ts.replay},ar:ts.areas,br:ts.broken}:{n:rc.total,u:"recipes",v:{proven:rc.proven,unverified:rc.unverified,replay:rc.replay!=null?rc.replay:(rc.failed||0)},ar:rc.areas},T=Math.max(1,U.n),pc=function(x){return Math.round(100*x/T);},
  o='<div style="margin-top:6px;font-size:14px" id="mcpHead">'+STATES.map(function(x){return '<b style="color:'+x[2]+'">'+esc(U.v[x[0]]||0)+'</b> '+mt(x[1]);}).join(' &middot; ')+' &nbsp;'+mt("of")+' '+esc(U.n)+' '+mt(U.u)+'</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">';
  STATES.forEach(function(x){var v=U.v[x[0]]||0,p=pc(v);o+='<div style="flex:1;min-width:110px;text-align:center;border:1px solid var(--line,#2a313c);border-radius:8px;padding:6px 4px" title="'+mt("tip."+x[1])+'">'+ringSvg(v,p,x[2])+'<div>'+mt(x[1])+'<br><span class="ksub">'+p+'%</span></div></div>';});
@@ -1124,7 +1126,7 @@ function recipeRings(rc){var ts=rc.tool_states,U=ts?{n:ts.total,u:"tools",v:{pro
  var ar=(U.ar||[]).filter(function(a){return a.area!=="other";});
  if(ar.length){var shortN=function(n){return n.split(".").pop();},cnt={};ar.forEach(function(a){var k=shortN(a.area);cnt[k]=(cnt[k]||0)+1;});var nm=function(a){var k=shortN(a.area);return cnt[k]>1?a.area:k;},aOpen=false;try{aOpen=localStorage.getItem("kit-mcp-areas")==="open";}catch(e){}
   o+='<details class="kareas" id="mcpAreas"'+(aOpen?' open':'')+'><summary><b>'+mt("byarea")+'</b> <span class="ksub">'+mt("tried")+'</span></summary><div class="kareas-grid">';
-  ar.forEach(function(a){var t=Math.max(1,a.total),tried=(a.proven||0)+(a.replay||0),seg=STATES.map(function(x){var v=a[x[0]]||0;return '<i title="'+mt(x[1])+': '+v+'" style="display:block;height:100%;width:'+(100*v/t)+'%;background:'+x[2]+'"></i>';}).join("");o+='<div class="karea"><span class="karea-n" title="'+esc(a.area)+'">'+esc(nm(a))+'</span><div class="karea-b">'+seg+'</div><span class="ksub karea-c">'+tried+' / '+a.total+'</span></div>';});o+='</div></details>';}
+  ar.forEach(function(a){var t=Math.max(1,a.total),seg=STATES.map(function(x){var v=a[x[0]]||0;return '<i title="'+mt(x[1])+': '+v+'" style="display:block;height:100%;width:'+(100*v/t)+'%;background:'+x[2]+'"></i>';}).join("");o+='<div class="karea"><span class="karea-n" title="'+esc(a.area)+'">'+esc(nm(a))+'</span><div class="karea-b">'+seg+'</div><span class="ksub karea-c">'+areaCount(a)+'</span></div>';});o+='</div></details>';}
  var hs=rc.history||[];if(hs.length>=2){var mx=Math.max.apply(null,hs.map(function(x){return x.proven;}).concat([1])),pts=hs.map(function(x,i){return (i*300/(hs.length-1)).toFixed(0)+','+(60-55*x.proven/mx).toFixed(0);}).join(' ');o+='<div class="ksub" style="margin-top:8px">'+mt("history")+'</div><svg viewBox="0 0 300 64" preserveAspectRatio="none" style="width:100%;height:40px"><polyline fill="none" stroke="#3ddc84" stroke-width="2" points="'+pts+'"/></svg>';}
  return o;}
 function loadMcp(){

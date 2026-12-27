@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.18 — Area counts in green and red
+
+- [feature] **By area rows show colored counts and a percentage:** green when everything works, orange from 50%, red below.
+
 ## v1.127.17 — A missing schema no longer blocks a call
 
 - [fix] **A missing schema no longer blocks a call,** and reading tool lists and schemas is never refused.
