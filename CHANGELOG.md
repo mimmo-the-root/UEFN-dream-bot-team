@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.127.9 — Recipe to read the editor working rules
+
+- [other] **Recipe to read the editor working rules.** Proven with real calls in the lab.
+
+## v1.127.8 — Recipe to get a placed actor from its id
+
+- [other] **Recipe to get a placed actor from its id.** Proven with real calls in the lab.
+
 ## v1.127.7 — Recipe to read the editor memory
 
 - [other] **Recipe to read the editor memory.** Proven with real calls in the lab.

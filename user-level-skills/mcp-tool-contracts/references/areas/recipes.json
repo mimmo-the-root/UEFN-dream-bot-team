@@ -9182,5 +9182,30 @@
     "writes": false,
     "status": "proven",
     "note": "memory of the editor process, not of the island"
+  },
+  "UnrealEd.EditorActorSubsystem/GetActorsForActorDescs": {
+    "args": {
+      "actorDescs": [
+        {
+          "guid": "{actor_guid}"
+        }
+      ]
+    },
+    "writes": false,
+    "status": "proven",
+    "needs": [
+      "actor_guid from LevelToolset/FindActors"
+    ]
+  },
+  "AIAssistantEditor.AIAssistantToolset/GetProjectContext": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "AIAssistantEditor.AIAssistantToolset/GetDockedContext": {
+    "args": {},
+    "writes": false,
+    "status": "proven",
+    "note": "empty when the assistant panel is closed"
   }
 }

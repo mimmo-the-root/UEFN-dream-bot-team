@@ -124,7 +124,7 @@ Total: 109 toolsets, 1676 tools. See [The MCP engine](ch:mcp-engine) for how the
 
 | Item | Value | Source |
 |---|---|---|
-| Kit version | 1.127.7 | KIT-VERSION |
+| Kit version | 1.127.9 | KIT-VERSION |
 | UEFN version of the map | 6.0.0-61568780 | saved map, 2026-12-27 (live editor) |
 | Toolsets | 109 | saved map |
 | Tools | 1676 | saved map |
