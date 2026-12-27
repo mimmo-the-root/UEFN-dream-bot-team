@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.15 — Unknown tools ask for their schema, nested names checked everywhere
+
+- [fix] **A tool the map has never seen asks for its schema first,** and the lab wrapper checks nested names too.
+
 ## v1.127.14 — Argument names really checked, old examples corrected
 
 - [fix] **The argument check now has names to check against.** The map asks the editor for each tool's arguments, and old argument examples are corrected.

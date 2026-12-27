@@ -304,6 +304,9 @@ def check(call):
         return correction_line(tool, missing, hints)
     if not known:
         note_no_schema(call)
+        # T-1014: a map exists but has never seen this tool: its argument names cannot be checked, so ask for the schema first
+        if call.get("args") and not map_entry(call) and _map:
+            return ("MCP preflight: no schema for %s. Run describe_toolsets (include_schemas), then mcp_map.py --now" % tool)[:MAX_LINE]
     state = _load_state()
     now = time.time()
     _prune(state, now)

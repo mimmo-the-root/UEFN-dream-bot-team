@@ -300,6 +300,10 @@ def wrong_args(ts, tool, args):
         return ""
     unknown = sorted(k for k in (args or {}) if k not in props)
     missing = sorted(k for k in sch.get("required") or [] if k not in (args or {}))
+    for a, v in (args or {}).items():   # T-1014: one level of nested names, e.g. filter.folder_path
+        sub = (props.get(a) or {}).get("properties")
+        if isinstance(v, dict) and isinstance(sub, dict):
+            unknown += ["%s.%s" % (a, k) for k in v if k not in sub]
     if not unknown and not missing:
         return ""
     return "arguments not in the schema (unknown: %s; missing: %s). Valid: %s" % (", ".join(unknown) or "none", ", ".join(missing) or "none", ", ".join(props) or "none")

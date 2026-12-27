@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.127.14
-updated: kit-1.127.14
+created: kit-1.127.15
+updated: kit-1.127.15
 sources: [docs/manual/glossary.md]
 type: kit
 status: current
@@ -127,4 +127,4 @@ The programming language of UEFN.
 - [[skill-catalog|Skills catalog]]
 
 ## Sources
-- The kit manual, chapter "Glossary" (docs/manual/glossary.md), kit v1.127.14. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Glossary" (docs/manual/glossary.md), kit v1.127.15. Rebuilt on every kit release: do not edit this page, edit the manual.

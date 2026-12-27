@@ -16,7 +16,8 @@ ok(run({"filter": {"folderPath": "/a", "name": "b"}}) == "", "the names of the s
 why = run({"folder_path": "/a", "name": "b"}); ok("folder_path" in why and "filter" in why, "an old name is refused and the valid one is named")
 why = run({"filter": {"folder_path": "/a"}}); ok("filter.folder_path" in why and "folderPath" in why, "a wrong nested name is refused")
 ok("filter" in run({}), "a missing required argument is refused")
-ok(run({"anything": 1}, tool="Unknown") == "", "a tool absent from the map is never blocked")
+ok("no schema for Unknown" in run({"anything": 1}, tool="Unknown"), "a tool the map has never seen is refused until its schema is read")
+ok(run({}, tool="Unknown") == "", "a call without arguments is not stopped")
 src = open(os.path.join(H, "mcp_heavy_guard.py"), encoding="utf-8").read()
 msgs = src[src.index("def verdict"):src.index("def avoided")]
 ok("folder_path" not in msgs and "asset_type" not in msgs, "the guard suggests no old argument name")

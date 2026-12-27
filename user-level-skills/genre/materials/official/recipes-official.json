@@ -35,7 +35,7 @@
     "Folders: <Pack>/<Effect>/Material, MaterialInstance[/<Texture>], Texture, MaterialFunction",
     "Names: MI_<Texture>_<Variant>_<NN>_<Color>, NN 00-09, rainbow Red Orange Yellow Green Mint Cyan Azure Blue Violet Magenta; hue-stepped sets use _H<degrees>",
     "Always read the master's parameters with MaterialInstanceTools.list_parameters first: the names are NOT shared between masters",
-    "Create each instance with MaterialInstanceTools.create(folder_path, asset_name, parent) inside one execute_tool_script loop (never one MCP call per instance)",
+    "Create each instance with MaterialInstanceTools.Create(folderPath, assetName, parent) inside one execute_tool_script loop (never one MCP call per instance)",
     "Recompile the master after any change, then save assets",
     "Check every Barrier in the level uses its own instance and barrierDepth 0.01",
     "Showcase: one wall per texture, 20 Barrier devices (10 Clear then 10 Dual), see barrier-showcase-layout"

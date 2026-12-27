@@ -1,5 +1,6 @@
 """mcp_heavy_guard.py refuses the known huge UEFN MCP reads and lets the filtered ones through."""
 import json, os, subprocess, sys, tempfile, uuid
+os.environ["UEFN_KIT_MCP_DIR"] = "no-map-in-tests"  # T-1014: these checks must not depend on the map of this machine
 H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "project-template", "Claude", "hooks")
 G = os.path.join(H, "mcp_heavy_guard.py")
 STATE_DIR = tempfile.mkdtemp(prefix="heavy-guard-test-")

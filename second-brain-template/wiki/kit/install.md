@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.127.14
-updated: kit-1.127.14
+created: kit-1.127.15
+updated: kit-1.127.15
 sources: [docs/manual/install.md]
 type: kit
 status: current
@@ -125,4 +125,4 @@ Claude Code reads both and layers the project's on top of yours.
 - [[troubleshooting|Troubleshooting]]
 
 ## Sources
-- The kit manual, chapter "Full installation" (docs/manual/install.md), kit v1.127.14. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Full installation" (docs/manual/install.md), kit v1.127.15. Rebuilt on every kit release: do not edit this page, edit the manual.

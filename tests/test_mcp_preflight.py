@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json, os, sys, tempfile, importlib
+os.environ["UEFN_KIT_MCP_DIR"] = "no-map-in-tests"  # T-1014: these checks must not depend on the map of this machine
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 hooks = os.path.join(root, "project-template", "Claude", "hooks")
 sys.path.insert(0, hooks)

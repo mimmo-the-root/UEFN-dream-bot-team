@@ -19,6 +19,8 @@ ok(L.refusal(U, "GetWidgets", {"x": "/root_example_pillars/VerseUIKit/a"}) == ""
 L._tools[A + "/FindAssets"] = {"inputSchema": {"properties": {"filter": {}}, "additionalProperties": False}, "annotations": {"readOnlyHint": True}}
 ok("unknown: folder_path, name" in L.refusal(A, "FindAssets", {"folder_path": "/x", "name": ""}), "argument names that are not in the schema are refused before the editor")
 ok(L.refusal(A, "FindAssets", {"filter": {"name": "a"}}) == "", "the arguments of the schema pass")
+L._tools[A + "/FindAssets"]["inputSchema"]["properties"]["filter"] = {"properties": {"folderPath": {}}}
+ok("filter.folder_path" in L.refusal(A, "FindAssets", {"filter": {"folder_path": "/x"}}), "a wrong nested name is refused in the lab wrapper too")
 ok(L.refusal(U, "AddWidget", {"b": {"refPath": "/root_example_pillars/KitTest/W.W"}, "c": {"refPath": "/Script/UMG.Overlay"}}) == "", "normal: a write inside the sandbox is fine")
 ok("outside the sandbox" in L.refusal(U, "AddWidget", {"b": {"refPath": "/root_example_pillars/Real/W.W"}}), "normal: a write on a real asset is refused")
 ok("never-list" in L.refusal(A, "delete", {}), "normal: delete is refused")
