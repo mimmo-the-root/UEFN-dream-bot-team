@@ -19,7 +19,7 @@ Las respuestas de MCP de UEFN pueden ser enormes. Una lista de tags sin filtrar 
 | **Regla de filtro** | Los agentes nunca imprimen una lista de más de 20 filas: filtran en el script, o preguntan con un filtro como una etiqueta padre, y devuelven recuentos. Tres o más llamadas idénticas seguidas se convierten en un script. |
 | **Comprobación previa y freno de reintentos** | Antes de una llamada MCP, el hook comprueba los argumentos obligatorios y la rechaza en local con una línea corta de corrección, y bloquea la misma llamada tras un rechazo. |
 
-## Qué se midió (editor en vivo, proyecto root_ai_lab, 2026-11-25 y 26)
+## Qué se midió (editor en vivo, proyecto root_example_lab, 2026-11-25 y 26)
 
 | Medida | Antes | Después | Cambio |
 |---|---|---|---|

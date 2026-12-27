@@ -30,7 +30,7 @@
 
 五个步骤，只需执行一次。它们也在 [Install](ch:install) 中。
 
-1. 在任何位于你的 UEFN 项目之外的地方创建一个文件夹，例如 `C:\UEFN_Progetti\second-brain`，其中包含 `raw`、`wiki` 和 `output`。
+1. 在任何位于你的 UEFN 项目之外的地方创建一个文件夹，例如 `C:\UEFNProjects\second-brain`，其中包含 `raw`、`wiki` 和 `output`。
 2. 将工具包中的 `second-brain-template/CLAUDE.md` 复制到该文件夹的根目录。在终端中检查真实文件名（`dir CLAUDE*`）：它必须完全是 `CLAUDE.md`。
 3. 将 `second-brain-template/wiki/kit/` 复制到保险库的 `wiki/` 文件夹，并创建 `wiki/index.md`，其中写有一行。
 4. 运行工具包中的 `update-my-profile.cmd`，然后将保险库的完整路径填入 `~/.claude/CLAUDE.md` 的规则 11（“第二大脑路径”）。规则 11 还会告诉每个会话如何使用它。

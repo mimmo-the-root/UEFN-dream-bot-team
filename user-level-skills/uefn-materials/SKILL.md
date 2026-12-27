@@ -13,7 +13,7 @@ Source: `Claude/docs/mcp/materials.md`, `recipes.json`, `SKILLS-PROPOSAL.md` B8.
 Crossed wires, unlabeled nodes, odd names: `references/graph-cleanup.md` has the layout-only prompt (from Epic), the checks before and after, and what is not verified yet. It never changes what the material does.
 
 ## Rules
-- Paths in GUID form: lab mount `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab` (never `/root_ai_lab`). Run from PowerShell (Git Bash path-converts the value).
+- Paths in GUID form: lab mount `{lab_mount}` (never `/root_example_lab`). Run from PowerShell (Git Bash path-converts the value).
 - The guard is never bypassed. A refusal is reported verbatim to the owner, not worked around. If a recipe fails: report the exact error and STOP.
 - Must NOT: duplicate engine materials into the lab (refused); leave `Mat_*` assets (clean up with `AssetTools/delete`).
 

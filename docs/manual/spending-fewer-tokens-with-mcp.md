@@ -16,7 +16,7 @@ UEFN's MCP answers can be huge. One unfiltered tag list is 2.87 million characte
 | **Filter rule** | Agents never print a list longer than 20 rows: they filter in the script, or ask with a filter such as a parent tag, and return counts. Three or more identical calls in a row become one script. |
 | **Pre-flight and retry brake** | Before an MCP call the hook checks the required arguments and refuses locally with one short correction line, and blocks the same call after a rejection. |
 
-## What was measured (live editor, project root_ai_lab, 2026-11-25 and 26)
+## What was measured (live editor, project root_example_lab, 2026-11-25 and 26)
 
 | Measure | Before | After | Change |
 |---|---|---|---|

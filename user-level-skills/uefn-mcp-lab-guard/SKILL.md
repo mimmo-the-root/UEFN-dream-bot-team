@@ -7,8 +7,8 @@ sources: [original]
 # uefn-mcp-lab-guard
 
 ## Rules
-1. Asset paths and tool arguments: ALWAYS GUID form `/<guid>/<project>/...` (here `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab`). The editor refuses `/root_ai_lab` as an asset path (`outside this project's valid asset roots`).
-2. `LAB_ROOT` (the guard's environment variable): the form depends on the guard. Read the header of `Claude/hooks/mcp_lab.py` in the project and use the documented form (after T-014: `/root_ai_lab`; wrong form = every write refused with `path outside /<guid>/root_ai_lab`). Do not confuse it with the argument form.
+1. Asset paths and tool arguments: ALWAYS GUID form `/<guid>/<project>/...` (here `{lab_mount}`). The editor refuses `/root_example_lab` as an asset path (`outside this project's valid asset roots`).
+2. `LAB_ROOT` (the guard's environment variable): the form depends on the guard. Read the header of `Claude/hooks/mcp_lab.py` in the project and use the documented form (after T-014: `/root_example_lab`; wrong form = every write refused with `path outside /<guid>/root_example_lab`). Do not confuse it with the argument form.
 3. Shell: use PowerShell for anything that touches `LAB_ROOT` or paths starting with `/`. Git Bash rewrites `/09e4...` in `C:/Program Files/Git/...` and the lab does not start; if unavoidable `MSYS_NO_PATHCONV=1`.
 4. Activation: `$env:LAB_AGGRESSIVE="1"; $env:LAB_ROOT=...` set by `Content`.
 5. Ledger `Claude/logs/explore-ledger.jsonl`: every call has `r` = ok / rejected / refused / no_answer. Cite a recipe only from an `ok` line with the exact arguments.
@@ -16,7 +16,7 @@ sources: [original]
 
 ## Don't
 - Bypassing a refusal: report the exact message and stop.
-- Using paths from another project (`root_pillars`), closing or killing a running editor (relaunch only through `uefn_session.py recover`, opt-in), writing outside the lab, exploiting B-002 (`values` as a JSON string).
+- Using paths from another project (`root_example_pillars`), closing or killing a running editor (relaunch only through `uefn_session.py recover`, opt-in), writing outside the lab, exploiting B-002 (`values` as a JSON string).
 - Improvising when a recipe fails: exact error and stop.
 
 ## Recipes (recipes.json, status tool-ok or proven)

@@ -1,12 +1,12 @@
 # MCP area: ui-widgets (UMGToolSet, MVVMToolset, WidgetAnimationToolset, VerseFieldsToolset)
 
-Date: 2026-10-15. UEFN version: 42.40 (taken from previous-findings.md, same editor; not re-queried). Lab: `/root_ai_lab`, task T-001. 53 tools in the area, 53 tried.
+Date: 2026-10-15. UEFN version: 42.40 (taken from previous-findings.md, same editor; not re-queried). Lab: `/root_example_lab`, task T-001. 53 tools in the area, 53 tried.
 
 Format notes valid for the whole area: call through `call_tool {toolset_name, tool_name, arguments}`; answers are `{"returnValue": ...}`; object references are `{"refPath": "..."}` (a plain string also works for most); the widget parts are addressed as `<blueprint refPath>:WidgetTree.<Name>`.
 
 ## 0. Lab setup trap (read first)
 
-The editor only accepts asset paths under the project mount `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab/...`. `/root_ai_lab/...` is rejected by the editor (`FolderPath "/root_ai_lab/UI_T001" is outside this project's valid asset roots (/09e4e8d3-83f9-4ee0-9777-072ed3984380/, /ArmASR/, ...`). The lab guard compares against LAB_ROOT, so LAB_ROOT must be set to the full mount path `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab` (the open level already lives under it) for the lab to allow real asset paths. With LAB_ROOT=`/root_ai_lab` the lab refuses the real path ("refused even in the laboratory, path outside /root_ai_lab"). In Git Bash a leading `/` is rewritten by MSYS: set the variables from PowerShell.
+The editor only accepts asset paths under the project mount `{lab_mount}/...`. `/root_example_lab/...` is rejected by the editor (`FolderPath "/root_example_lab/UI_T001" is outside this project's valid asset roots (/00000000-0000-0000-0000-000000000000/, /ArmASR/, ...`). The lab guard compares against LAB_ROOT, so LAB_ROOT must be set to the full mount path `{lab_mount}` (the open level already lives under it) for the lab to allow real asset paths. With LAB_ROOT=`/root_example_lab` the lab refuses the real path ("refused even in the laboratory, path outside /root_example_lab"). In Git Bash a leading `/` is rewritten by MSYS: set the variables from PowerShell.
 
 ## 1. What the area is for, and the tools
 
@@ -70,10 +70,10 @@ Toolset names: `UMGToolSet.UMGToolSet`, `MVVMToolset.MVVMToolset`, `WidgetAnimat
 
 Also used from other toolsets: `editor_toolset.toolsets.object.ObjectTools` (`list_properties`, `get_properties`, `set_properties`, `search_subclasses`), `editor_toolset.toolsets.asset.AssetTools` (`duplicate`, `is_dirty`, `find_assets`), `editor_toolset.toolsets.programmatic.ProgrammaticToolset/execute_tool_script`.
 
-## 2. Verified recipes (exact arguments; `{bp}` = `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab/UI_T001/WBP_T001.WBP_T001`)
+## 2. Verified recipes (exact arguments; `{bp}` = `{lab_mount}/UI_T001/WBP_T001.WBP_T001`)
 
 R1. Create a widget and its tree.
-1. `UMGToolSet/CreateWidgetBlueprint {"folderPath":"/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab/UI_T001","assetName":"WBP_T001","parentClass":{"refPath":"/Script/UMG.UserWidget"}}` returns `{"refPath": "<bp>"}`.
+1. `UMGToolSet/CreateWidgetBlueprint {"folderPath":"{lab_mount}/UI_T001","assetName":"WBP_T001","parentClass":{"refPath":"/Script/UMG.UserWidget"}}` returns `{"refPath": "<bp>"}`.
 2. `AddWidget {"widgetBlueprint":{"refPath":"{bp}"},"widgetClass":{"refPath":"/Script/UMG.Overlay"},"widgetDisplayName":"Root","parentWidget":null}` (first widget becomes root; an Image as root was also accepted).
 3. `AddWidget {... "widgetClass":{"refPath":"/Script/UMG.StackBox"},"widgetDisplayName":"Stack","parentWidget":{"refPath":"{bp}:WidgetTree.Root"}}`.
 4. `CompileWidgetBlueprint {"widgetBlueprint":{"refPath":"{bp}"}}` returns true; then `is_dirty` is read back.
@@ -101,7 +101,7 @@ R7. Batch read in one call: `ProgrammaticToolset/execute_tool_script` with a scr
 
 ## 3. Traps (exact messages)
 
-- Asset path: `FolderPath "/root_ai_lab/UI_T001" is outside this project's valid asset roots (/09e4e8d3-.../, /ArmASR/, ...)`. Use the GUID mount path.
+- Asset path: `FolderPath "/root_example_lab/UI_T001" is outside this project's valid asset roots (/09e4e8d3-.../, /ArmASR/, ...)`. Use the GUID mount path.
 - `AddWidget: 'Widget can't have children.'.` appears when the parent is not a panel (Image, text) and also when `parentWidget` is null on a non-empty tree.
 - `AddWidget: WidgetClass 'TextBlock' is not permitted in this project.` and `AddWidget: 'Can't construct a widget using the passed class because it is unsupported.'.` for `UEFN_TextBlock_C`: text only through `ReplaceWidgetWithTemplate`.
 - `MoveWidget` parameters are `newParent` and `childIndex` (not parent/index as in older notes; -1 appends).

@@ -52,7 +52,7 @@ Order: 1 runs first. Rule of the order: no-argument reads, then reads that need 
 | 1 | AIAssistantEditor | 2 | 0 | 0 | 0 | 0 | none | none (no-argument reads, already ok) |
 | 1 | ConsoleToolset | 3 | 1 | 0 | 0 | 1 | low (SetVerbosity is scratch editor state) | none; SetVerbosity must restore the old level |
 | 1 | ToolsetRegistry | 2 | 0 | 2 | 0 | 1 | low (CreateSkill/UpdateSkill write) | none for reads; writes need a throwaway skill name |
-| 2 | EditorToolset | 106 | 18 | 90 | 11 | 87 | medium: 90 write, 11 dangerous (Delete, Move, ReplaceActors, ExitEditor) | scratch level with 3 known actors (cube, light, device), one static mesh, one skeletal mesh, one material and instance, one data table, one curve table, one texture, one gradient atlas, all under /root_ai_lab/_MCPTest/; never ExitEditor |
+| 2 | EditorToolset | 106 | 18 | 90 | 11 | 87 | medium: 90 write, 11 dangerous (Delete, Move, ReplaceActors, ExitEditor) | scratch level with 3 known actors (cube, light, device), one static mesh, one skeletal mesh, one material and instance, one data table, one curve table, one texture, one gradient atlas, all under /root_example_lab/_MCPTest/; never ExitEditor |
 | 2 | GameplayTagsToolset | 4 | 0 | 0 | 0 | 4 | low | one tag source file name (DefaultGameplayTags.ini) and one existing tag; ListTags answers over 1 MB, keep it skipped or filtered |
 | 3 | ValkyrieFortniteToolset | 12 | 0 | 5 | 5 | 7 | high for Session tools (StartSession, StartGame, PushChanges change editor state), medium for devices | one placed device in the scratch level; owner opt-in for any session start; never PushChanges on the real island |
 | 3 | ValkyrieToolset | 11 | 0 | 12 | 2 | 7 | medium: 12 write, 2 dangerous (DeleteEntity, BreakPrefabInstance) | scratch level with one entity, one component, one prefab |
@@ -87,7 +87,7 @@ Steps for each toolset, in this order:
 
 | Fixture | Content | Used by |
 |---|---|---|
-| F1 scratch level | an empty level `/root_ai_lab/_MCPTest/Scratch` with a cube, a light and one device; never the real island level | Editor, Valkyrie, SceneCapture, PCG |
+| F1 scratch level | an empty level `/root_example_lab/_MCPTest/Scratch` with a cube, a light and one device; never the real island level | Editor, Valkyrie, SceneCapture, PCG |
 | F2 mesh set | one static mesh, one skeletal mesh with a skeleton, one physics asset | Editor mesh tools, Physics |
 | F3 material set | one material, one material instance, one function | Editor material tools, MaterialCost |
 | F4 tables | one data table, one curve table, one gradient atlas, one texture | Editor data tools |
@@ -98,4 +98,4 @@ Steps for each toolset, in this order:
 | F9 play session | a started session, only with the owner opt-in | SpatialProfiler, Insights, FortGameplay, session tools |
 | F10 owner setting | Mali compiler path; a Quest open; a Fab library item | MaterialCost, QuestEditor, Emporium |
 
-All assets live under `/root_ai_lab/_MCPTest/` in the lab project (`Claude/LAB-PROJECT.txt` allows create-then-remove). Every step needs the live editor, so the battery cannot run from a package: it is split into a live-editor package (see the result file).
+All assets live under `/root_example_lab/_MCPTest/` in the lab project (`Claude/LAB-PROJECT.txt` allows create-then-remove). Every step needs the live editor, so the battery cannot run from a package: it is split into a live-editor package (see the result file).

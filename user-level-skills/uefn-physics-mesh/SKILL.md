@@ -10,7 +10,7 @@ sources: [original]
 Source: `Claude/docs/mcp/physics-mesh.md`, `recipes.json`, `SKILLS-PROPOSAL.md` B10. Read first: skills `uefn-mcp-lab-guard` and `uefn-create-use-remove-one-script`.
 
 ## Rules
-- Paths in GUID form: `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab`. Run from PowerShell.
+- Paths in GUID form: `{lab_mount}`. Run from PowerShell.
 - The guard is never bypassed; a refusal is reported verbatim. If a recipe fails: report the exact error and STOP.
 - Must NOT: write to `/AnimToTexture` or `/FigureCosmetics` meshes, place simulating actors.
 

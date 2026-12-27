@@ -1,6 +1,6 @@
 # R16 report: spending fewer tokens with MCP (T-179)
 
-Sources: relay results 373, 381, 384, 385, 386; `plan/telemetry/mcp-baseline-before.json` (branch r1/pkg-381), `plan/telemetry/mcp-after-comparison.json` (r1/pkg-385), `plan/telemetry/mcp-battery-2026-11-26/` (r1/pkg-386). Live editor, project root_ai_lab. Tokens = characters / 4, an estimate; the token console is shared by all sessions of the PC, so it is not a per-set number.
+Sources: relay results 373, 381, 384, 385, 386; `plan/telemetry/mcp-baseline-before.json` (branch r1/pkg-381), `plan/telemetry/mcp-after-comparison.json` (r1/pkg-385), `plan/telemetry/mcp-battery-2026-11-26/` (r1/pkg-386). Live editor, project root_example_lab. Tokens = characters / 4, an estimate; the token console is shared by all sessions of the PC, so it is not a per-set number.
 
 ## Numbers and decision per change
 

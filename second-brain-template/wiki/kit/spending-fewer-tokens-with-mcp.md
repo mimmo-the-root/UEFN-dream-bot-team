@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.125.1
-updated: kit-1.125.1
+created: kit-1.126.1
+updated: kit-1.126.1
 sources: [docs/manual/spending-fewer-tokens-with-mcp.md]
 type: kit
 status: current
@@ -24,7 +24,7 @@ UEFN's MCP answers can be huge. One unfiltered tag list is 2.87 million characte
 | **Filter rule** | Agents never print a list longer than 20 rows: they filter in the script, or ask with a filter such as a parent tag, and return counts. Three or more identical calls in a row become one script. |
 | **Pre-flight and retry brake** | Before an MCP call the hook checks the required arguments and refuses locally with one short correction line, and blocks the same call after a rejection. |
 
-## What was measured (live editor, project root_ai_lab, 2026-11-25 and 26)
+## What was measured (live editor, project root_example_lab, 2026-11-25 and 26)
 
 | Measure | Before | After | Change |
 |---|---|---|---|
@@ -45,4 +45,4 @@ The rule was: keep a change only if tokens fall by at least 30% and every answer
 The full report with every number and its source is `docs/R16-MCP-TOKENS-REPORT.md`.
 
 ## Sources
-- The kit manual, chapter "Spending fewer tokens with MCP" (docs/manual/spending-fewer-tokens-with-mcp.md), kit v1.125.1. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Spending fewer tokens with MCP" (docs/manual/spending-fewer-tokens-with-mcp.md), kit v1.126.1. Rebuilt on every kit release: do not edit this page, edit the manual.

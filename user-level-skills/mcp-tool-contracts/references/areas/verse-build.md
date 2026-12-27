@@ -1,10 +1,10 @@
 # MCP area: verse-build (VerseToolset, BuildAll)
 
-Date: 2026-10-15. UEFN version: 42.40 (from previous-findings.md, same editor; not re-queried). Lab `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab` (LAB_ROOT = GUID mount, PowerShell, scripts run from `Content`), task T-005. 10 tools in the area, 10 tried ok. Scratch scripts: `Claude/logs/_explore/v0.py`..`v11.py`.
+Date: 2026-10-15. UEFN version: 42.40 (from previous-findings.md, same editor; not re-queried). Lab `{lab_mount}` (LAB_ROOT = GUID mount, PowerShell, scripts run from `Content`), task T-005. 10 tools in the area, 10 tried ok. Scratch scripts: `Claude/logs/_explore/v0.py`..`v11.py`.
 
 Toolset name: `ValkyrieToolset.VerseToolset` (NOT `VerseToolset.VerseToolset`: that is "not found"). Answers `{"returnValue": ...}`. `LAB_SESSION=1` was NOT needed: in lab mode (`LAB_AGGRESSIVE=1`) BuildAll and Verse writes pass the guard on paths under LAB_ROOT.
 
-Verse path space: the project's own source lives under `/<guid>/root_ai_lab/` (here `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab/`), which is exactly LAB_ROOT, so the lab guard accepts it. `ListFiles {path:"", bRecursive:false}` lists the roots: the project folder `/<guid>`, `/<owner>@fortnite.com/root_ai_lab (<guid>/Assets)` (read-only digest), and Verse.org / UnrealEngine.com / Fortnite.com digests. Line and character numbers (spans, error locations) are 0-based.
+Verse path space: the project's own source lives under `/<guid>/root_example_lab/` (here `{lab_mount}/`), which is exactly LAB_ROOT, so the lab guard accepts it. `ListFiles {path:"", bRecursive:false}` lists the roots: the project folder `/<guid>`, `/<owner>@fortnite.com/root_example_lab (<guid>/Assets)` (read-only digest), and Verse.org / UnrealEngine.com / Fortnite.com digests. Line and character numbers (spans, error locations) are 0-based.
 
 ## 1. What the area is for, tools
 
@@ -25,7 +25,7 @@ Read, search, create, edit and compile the project's Verse files, and read compi
 
 ## 2. Verified recipes (all in `recipes.json`)
 
-`V` = `ValkyrieToolset.VerseToolset`, `R` = `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab/`.
+`V` = `ValkyrieToolset.VerseToolset`, `R` = `{lab_mount}/`.
 
 R1 Create, break, read the exact error, fix, rebuild (the T-005 core loop, ledger ok each step):
 1. `V/WriteFile {"path":"R+LabProbeTest.verse","content":"<verse source>","bCreateIfMissing":true}` returns null. Source used: header block (`# File / # Summary / # Last modified`), `using` lines, a `creative_device` class with the `Log` pattern, and in `OnBegin` the line `BadValue : int = "not an int"`.
@@ -58,7 +58,7 @@ Previous findings re-run: "Verse file operations are sandboxed to the creator's 
 7. `Delete` non-empty directory without recursion: `'<dir>' is a non-empty directory; pass bRecursive=true to delete recursively.`; missing file: `file does not exist: '<path>'.` (ReadFile), `'<path>' does not exist.` (Delete).
 8. A syntax error (S71) in one file hid semantic errors; rebuild after each fix, one BuildAll is not the full list of problems.
 9. Copying a file inside the same package duplicates its definitions: the next build fails with `3532 ... is ambiguous` (Copy itself returns null).
-10. A Verse device class built by BuildAll appears in `DeviceToolset/ListDeviceAssets {"nameFilter":"lab_probe"}` as `/<guid>/_Verse.root_ai_lab-lab_probe_test` (`bIsVerseDevice` true), a path OUTSIDE LAB_ROOT: `PlaceDevice` and `add_to_scene_from_class` with it are refused by the lab guard. A guessed class path `R+LabProbeTest.lab_probe_test`: `Parameter error: ... is not valid Class for property 'actor_type'.`
+10. A Verse device class built by BuildAll appears in `DeviceToolset/ListDeviceAssets {"nameFilter":"lab_probe"}` as `/<guid>/_Verse.root_example_lab-lab_probe_test` (`bIsVerseDevice` true), a path OUTSIDE LAB_ROOT: `PlaceDevice` and `add_to_scene_from_class` with it are refused by the lab guard. A guessed class path `R+LabProbeTest.lab_probe_test`: `Parameter error: ... is not valid Class for property 'actor_type'.`
 
 ## 4. What does NOT work or is forbidden here
 
@@ -84,6 +84,6 @@ None: all 10 tools were called with real arguments at least once (ledger ok). No
 ## Update 2026-10-16 (T-015 pass C1, corrected guard, scripts `_explore/i1.py`..`i21.py`)
 
 Corrects trap 3, trap 10 and part 4 above (they described the old guard).
-- **Regex Grep works.** `Grep {pattern:"/(Bad|Good)Value/", pathGlob:"**/*.verse"}` is a regex: slashes are the delimiters; `(?i)`, `\s`, `^`, alternation and classes work (`/(?i)goodvalue/`, `/lab_[a-z_]+probe/`, `/^\s+Log\(/`). Without slashes the pattern stays literal (`Bad.*Value` -> `[]`). The guard now passes any slash-wrapped pattern that contains a regex metacharacter; `/BadValue/` (no metacharacter) is refused as a path: `refused even in the laboratory, path outside /root_ai_lab: /BadValue/` (drop the slashes, it is a literal anyway). Flags after the closing slash (`/x/i`) match nothing. `**/*.verse` also searches the digest files (`/Fortnite.com (Fortnite)/Fortnite.digest.verse`): narrow the glob.
-- **A built Verse device can be placed.** Verse file with `lab_device_probe := class(creative_device)` (editable `ProbeValue : int`, `ProbeText : string`, `ProbeButton : button_device`, Log pattern) -> `BuildAll` `[]` -> `DeviceToolset/ListDeviceAssets {nameFilter:"lab_device_probe"}` gives `/<guid>/_Verse.root_ai_lab-lab_device_probe` -> `PlaceDevice` returns `...PersistentLevel.VerseDevice_C_UAID_...`. Details in level-devices.md (T-015 update). Cleanup: remove_from_scene, `VerseToolset/Delete` the file, `BuildAll` `[]`.
+- **Regex Grep works.** `Grep {pattern:"/(Bad|Good)Value/", pathGlob:"**/*.verse"}` is a regex: slashes are the delimiters; `(?i)`, `\s`, `^`, alternation and classes work (`/(?i)goodvalue/`, `/lab_[a-z_]+probe/`, `/^\s+Log\(/`). Without slashes the pattern stays literal (`Bad.*Value` -> `[]`). The guard now passes any slash-wrapped pattern that contains a regex metacharacter; `/BadValue/` (no metacharacter) is refused as a path: `refused even in the laboratory, path outside /root_example_lab: /BadValue/` (drop the slashes, it is a literal anyway). Flags after the closing slash (`/x/i`) match nothing. `**/*.verse` also searches the digest files (`/Fortnite.com (Fortnite)/Fortnite.digest.verse`): narrow the glob.
+- **A built Verse device can be placed.** Verse file with `lab_device_probe := class(creative_device)` (editable `ProbeValue : int`, `ProbeText : string`, `ProbeButton : button_device`, Log pattern) -> `BuildAll` `[]` -> `DeviceToolset/ListDeviceAssets {nameFilter:"lab_device_probe"}` gives `/<guid>/_Verse.root_example_lab-lab_device_probe` -> `PlaceDevice` returns `...PersistentLevel.VerseDevice_C_UAID_...`. Details in level-devices.md (T-015 update). Cleanup: remove_from_scene, `VerseToolset/Delete` the file, `BuildAll` `[]`.
 - Build trap: `OnX<public> : listenable(tuple()) = event(){}` -> `3509 ... expects listenable(tuple()), but this initializer is ... event(tuple())`. Use `event()` for an event you Signal yourself; `listenable` needs a `subscribable` source.

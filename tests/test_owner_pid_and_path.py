@@ -32,10 +32,10 @@ def pattern(project_dir):
     return "[\\\\/]+".join(re.escape(p) for p in parts)
 
 
-cmd = r'python.exe C:\tools\pipeline_guardian.py supervise --project C:\UEFN_Progetti\root_Nexus\Content'
-for pd in ("C:/UEFN_Progetti/root_Nexus/Content", "C:\\UEFN_Progetti\\root_Nexus\\Content", "c:/uefn_progetti/root_nexus/content/"):
+cmd = r'python.exe C:\tools\pipeline_guardian.py supervise --project C:\UEFNProjects\root_example_a\Content'
+for pd in ("C:/UEFNProjects/root_example_a/Content", "C:\\UEFNProjects\\root_example_a\\Content", "c:/uefnprojects/root_example_a/content/"):
     check("path %s matches guardian command line" % pd, re.search(pattern(pd), cmd, re.I) is not None)
-check("another project does not match", re.search(pattern("C:/UEFN_Progetti/other/Content"), cmd, re.I) is None)
+check("another project does not match", re.search(pattern("C:/UEFNProjects/other/Content"), cmd, re.I) is None)
 
 # 2. owner pid
 table = {100: (1, "claude"), 200: (100, "bash"), 300: (200, "python3"), 400: (300, "python")}

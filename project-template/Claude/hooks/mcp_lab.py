@@ -33,7 +33,7 @@ def _default_root():
     return "/" + proj if proj and re.fullmatch(r"[A-Za-z0-9_]+", proj) else ""
 
 
-ROOT = re.sub(r"^/[0-9a-fA-F-]{36}/", "/", os.environ.get("LAB_ROOT") or "") or _default_root() or ("" if AGGR else "/root_pillars")
+ROOT = re.sub(r"^/[0-9a-fA-F-]{36}/", "/", os.environ.get("LAB_ROOT") or "") or _default_root() or ("" if AGGR else "/root_example_pillars")
 SANDBOX = ROOT + "/KitTest"
 
 
@@ -50,7 +50,7 @@ def _extra_roots():
         pass
     for x in items:
         x = x.strip().rstrip("/")
-        if AGGR and re.fullmatch(r"/[A-Za-z0-9_\-]+", x) and x not in ("/Game", "/Engine", "/Script", "/Niagara", "/Fortnite", "/FortniteGame", "/root_pillars"):
+        if AGGR and re.fullmatch(r"/[A-Za-z0-9_\-]+", x) and x not in ("/Game", "/Engine", "/Script", "/Niagara", "/Fortnite", "/FortniteGame", "/root_example_pillars"):
             out.append(x)
     return out
 

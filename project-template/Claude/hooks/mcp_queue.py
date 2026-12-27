@@ -1,6 +1,6 @@
 """Run the long MCP batteries one after the other, starting only when the current exploration has finished.
 Start it in a SECOND terminal, in the project's Content folder, with the laboratory switches set (it uses no Claude tokens while it waits):
-    $env:LAB_AGGRESSIVE = "1"; $env:LAB_ROOT = "/root_ai_lab"
+    $env:LAB_AGGRESSIVE = "1"; $env:LAB_ROOT = "/root_example_lab"
     py -3 Claude/hooks/mcp_queue.py
 It waits until the exploration is done: the file Claude/logs/lab-done.flag exists, OR the call ledger (Claude/logs/explore-ledger.jsonl)
 has been silent for --idle minutes (default 40: the explorer can think and write for a long time between calls; the flag is the reliable signal) after it started. Then it runs coverage, soak, session and mapcheck in that order

@@ -139,7 +139,7 @@ with tempfile.TemporaryDirectory() as d:
     check("invalid registered path stops without guessing", r.returncode != 0 and "no projects path for FakeLab" in out)
 
     source = RESET.read_text(encoding="utf-8")
-    check("no hardcoded projects default in source", "C:\\UEFN_Progetti" not in source)
+    check("no hardcoded projects default in source", "C:\\UEFNProjects" not in source)
 
     check("no Lab was overwritten by default resolution", (lab / "FakeLab.uefnproject").read_text(encoding="utf-8") == "{}")
 

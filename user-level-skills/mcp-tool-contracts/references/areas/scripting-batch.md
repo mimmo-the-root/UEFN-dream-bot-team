@@ -1,6 +1,6 @@
 # MCP area: scripting-batch (ProgrammaticToolset, ValkyriePythonToolset)
 
-Date: 2026-10-15. UEFN version: 42.40 (from previous-findings.md, same editor). Lab `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab` (LAB_ROOT = GUID mount, PowerShell, scripts run from `Content`), task T-007. 4 tools in the area, 4 tried ok. Scratch scripts: `Claude/logs/_explore/s0.py`..`s10.py`.
+Date: 2026-10-15. UEFN version: 42.40 (from previous-findings.md, same editor). Lab `{lab_mount}` (LAB_ROOT = GUID mount, PowerShell, scripts run from `Content`), task T-007. 4 tools in the area, 4 tried ok. Scratch scripts: `Claude/logs/_explore/s0.py`..`s10.py`.
 
 ## 1. What the area is for, tools
 
@@ -36,7 +36,7 @@ Previous findings re-run: "execute_tool_script batches calls with the full dotte
 6. Unknown tool: `ToolsetIsNotRegistered: No.Such is not registered`.
 7. Recreating an existing asset: `CreateWidgetBlueprint: Failed to create blueprint 'WBP_Scr007' at '...` (script aborts).
 8. The return value is a JSON string; also `eval` and `exec` are `NameError: name 'eval' is not defined`.
-9. The lab guard sees only the outer call (`execute_tool_script` and its script text), not the inner tool calls: the ledger has ONE row per script. Inner calls are bounded by the editor itself (e.g. `AssetTools.delete` of `/root_pillars/Nothing`: `FolderPath "/root_pillars/Nothing" is outside this project's valid asset roots ...`), not by the lab. Treat script contents as if they had no guard: only put LAB_ROOT paths in them.
+9. The lab guard sees only the outer call (`execute_tool_script` and its script text), not the inner tool calls: the ledger has ONE row per script. Inner calls are bounded by the editor itself (e.g. `AssetTools.delete` of `/root_example_pillars/Nothing`: `FolderPath "/root_example_pillars/Nothing" is outside this project's valid asset roots ...`), not by the lab. Treat script contents as if they had no guard: only put LAB_ROOT paths in them.
 
 ## 4. What does NOT work or is forbidden here
 

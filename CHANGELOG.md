@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.126.1 — Owner data removed from the public repo
+
+- [other] **Internal files are no longer in the public repo.** Test results, logs, internal plans and owner work files stay on the owner's PC.
+- [other] **Invented names in the examples.** Project names, the content identifier and the projects folder in guides, recipes and tests are placeholders.
+- [feature] **A test stops owner data coming back.** It reads the forbidden names from a local file that is never published.
+
 ## v1.125.1 — MCP brake works again, clearer roadmap and MCP map
 
 - [fix] **The brake on repeated MCP errors works again.** When the editor rejects a call and the same call is tried again in the same project, the kit stops it before it reaches the editor.
@@ -566,7 +572,7 @@ Everything new since v1.124.143.
 
 ## v1.124.65 — A task is closed when both reviewers passed
 
-- [feature] **Done comes by itself after both reviewers pass**: a new hook (`task_gate_auto.py`, on SubagentStop) reads the reviewers' own verdict lines in `Claude/logs/agent-console.jsonl`. When compliance-reviewer passed and intent-reviewer ran for a task without a reject, the task goes to Done with `--gate-pass`, the same call planner-docs would make. Before, nothing made sure that last step happened: in root_Nexus T-001 passed both reviewers but stayed open because Cod moved on to the next task. Nothing is closed when a reviewer did not pass or never ran.
+- [feature] **Done comes by itself after both reviewers pass**: a new hook (`task_gate_auto.py`, on SubagentStop) reads the reviewers' own verdict lines in `Claude/logs/agent-console.jsonl`. When compliance-reviewer passed and intent-reviewer ran for a task without a reject, the task goes to Done with `--gate-pass`, the same call planner-docs would make. Before, nothing made sure that last step happened: in root_example_a T-001 passed both reviewers but stayed open because Cod moved on to the next task. Nothing is closed when a reviewer did not pass or never ran.
 - [feature] **Warning when a task is left without its reviewers**: when work starts on another task while one stands at 80% or more without both reviewers, Cod gets a message to run them first. Off with UEFN_TASK_AUTO=0.
 
 ## v1.124.64 — The running task and its progress show by themselves
@@ -1191,7 +1197,7 @@ Everything new since v1.124.143.
 
 ## v1.121.4 — Tests no longer open a console
 
-- [fix] **Running the tests or publish.cmd opened a console on "root_FAB_rainbow".** The Fab-product test runs the global session hook for a throwaway folder named root_FAB_rainbow; on Windows that hook really started a console server for it and opened the browser, and the server stayed running. `fab_lab.autostart` now does nothing when `UEFN_KIT_NO_CONSOLE` is set; `tests/run_all.py` and the three tests that run the hook set it, and a new test fails if a test run ever starts a process or a browser tab.
+- [fix] **Running the tests or publish.cmd opened a console on "root_FAB_example".** The Fab-product test runs the global session hook for a throwaway folder named root_FAB_example; on Windows that hook really started a console server for it and opened the browser, and the server stayed running. `fab_lab.autostart` now does nothing when `UEFN_KIT_NO_CONSOLE` is set; `tests/run_all.py` and the three tests that run the hook set it, and a new test fails if a test run ever starts a process or a browser tab.
 
 ## v1.121.3 — Fix buttons: Scheduled, In progress, Done
 
@@ -1441,7 +1447,7 @@ Everything new since v1.124.143.
 - **The Fab console opens by itself.** At the start of a session in a Fab product the kit starts the console (replacing an old one) and opens it in the browser; if that fails, the agent is told to start it itself in its first reply.
 - **The Checklist tab is always there on a Fab product.** The server added it only when the page did not contain `href="agent-console-fab.html"`, but every page carries that text in its fallback script, so the server never added it and the tab depended on the script. Now it checks for the real link (and the test too).
 - **Assets are cleaned by themselves.** Before every `check` and `zip`, Windows user names and the names of your other projects found in the source paths inside the `.uasset` files are replaced with `x` of the same length (file size unchanged, backup outside the project, a note says what changed). Nobody has to ask for it, and it works on every Fab product.
-- **A folder called FAB is a Fab product, by itself.** `root_FAB_rainbow` no longer gets the map-or-product question or the map template: the kit registers it as a Fab product at session start (your explicit choice, map or fab, always wins).
+- **A folder called FAB is a Fab product, by itself.** `root_FAB_example` no longer gets the map-or-product question or the map template: the kit registers it as a Fab product at session start (your explicit choice, map or fab, always wins).
 - **The Fab console never shows stale pages.** `fab_lab.py console` now checks the version of a console already running for the same product: an older one is asked to quit and replaced, so no more restarts by hand after an update.
 - **New console page "Checklist" (Fab products only).** Seven stations (Project, Content, Build, Listing, Extra, Zip, Submit; Extra is the memory calculation and a private release, one more round of validation before the zip) with every check in plain language: what was looked at, what to do, who checks it (the kit, the editor, you, or "extra" for checks added after a rejection). A verdict (NOT READY, NOT YET, READY) with a bar and the percentage of checks passed. Items only you can judge are tickable by hand. The UEFN validation log is pasted and recorded (errors and warnings counted); without a clean record the upload stays blocked. Buttons: run all checks, make the zip (locked while a block remains), re-read the finished zip (unzipped in a temporary folder and checked again). The tab appears only in a Fab product's console; everything is stored in the lab folder in your profile, never in the project.
 - **Asset scan (`fab_assets.py`).** Reads the `.uasset` files and finds imports of another project's assets (the cause of "Disallowed reference" in two Fab rejections), assets that still carry another project's internal name, and Windows user names saved in the import paths. Part of `fab_pack.py check` and of the Checklist.
@@ -2132,7 +2138,7 @@ version number in step with this fix.
 ## v1.79.7 — Bug backlog card: overlong free-text Severity broke row layout
 
 Found by the owner comparing a live screenshot against `renderBugBacklog()`'s output on the real
-`root_harrow_TWD` `BUGS.md`: the bottom 4 rows (B-007..B-004) rendered a consistent one-line
+`root_example_twd` `BUGS.md`: the bottom 4 rows (B-007..B-004) rendered a consistent one-line
 `[severity pill] [status badge] [title]` layout, but the top 2 rows (B-009, B-008) showed an
 overlong pill wrapping the title onto its own line below. The row template's HTML is identical and
 unconditional for every row — this was not a structural markup difference, purely content-driven
@@ -2155,7 +2161,7 @@ render the identical `pill → badge → title` single-line layout regardless of
 ## v1.79.6 — Four real-project parser/UX bugs found by hand-verifying against a live ROADMAP.md/STATUS.md/BUGS.md
 
 All four found by the owner testing `agent-console-docs.html` live against a real, long-running
-project (`root_harrow_TWD`) and hand-counting the ground truth from the real docs.
+project (`root_example_twd`) and hand-counting the ground truth from the real docs.
 
 **1. Task count was off by one, and "remaining" silently included Out-of-scope rows.**
 `parseTableAfterHeading()`'s `looksLikeRowStart()` used to require the row's OWN opening line to
@@ -2206,7 +2212,7 @@ assigned sequentially) sorts first, rather than parsing dates out of free-text S
 cause prose. On the real BUGS.md (10 rows, all Resolved) this changes the displayed set from
 B-001..B-005/B-004b to B-004..B-009 — the six most recently-numbered bugs.
 
-`KIT_VERSION` bumped to `v1.79.6` in both `agent-console.html` copies (`root_harrow_TWD`'s deployed
+`KIT_VERSION` bumped to `v1.79.6` in both `agent-console.html` copies (`root_example_twd`'s deployed
 copy and the kit template, kept in sync); `agent-console-docs.html` fixes applied identically to
 both copies (verified byte-identical after the change).
 
@@ -2236,7 +2242,7 @@ section (not parsed into rows at all) is untouched. `KIT_VERSION` bumped to `v1.
 ## v1.79.4 — Docs & Status console: three real parsing bugs found in live testing against a large real project
 
 Real user bug report from live testing the Docs & Status console (`agent-console-docs.html`)
-against `root_harrow_TWD`'s actual `Claude/docs/ROADMAP.md` (151KB, 63 real task rows) and
+against `root_example_twd`'s actual `Claude/docs/ROADMAP.md` (151KB, 63 real task rows) and
 `STATUS.md` (256KB, real log history) — three concrete wrong-numbers/wrong-data issues, page
 still loaded fine, nothing crashed:
 
@@ -2276,7 +2282,7 @@ section specifically — not the "Current state" snapshot block above it, and no
 occurrence. **Fix**: explicitly locate `## Log` first, then take the first dated heading after it.
 
 All three fixes are in `Claude/hooks/agent-console-docs.html` (kit `project-template/` copy and
-`root_harrow_TWD`'s deployed copy, kept in sync); `KIT_VERSION` bumped to `v1.79.4` in both
+`root_example_twd`'s deployed copy, kept in sync); `KIT_VERSION` bumped to `v1.79.4` in both
 `agent-console.html` copies.
 
 ## v1.79.2 — Docs & Status console: fixed the real infinite-loading bug and removed all remaining mockup data

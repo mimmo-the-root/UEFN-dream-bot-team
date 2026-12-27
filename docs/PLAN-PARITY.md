@@ -10,7 +10,7 @@ From `C:\oc-par-013` (worktree `r1/pkg-013-oc`):
 
 1. Build the repo-root plan from the read-only Lab roadmap:
 
-   `python tools/plan_json.py build --roadmap "C:\UEFN_Progetti\root_ai_lab\Content\Claude\docs\ROADMAP.md"`
+   `python tools/plan_json.py build --roadmap "C:\UEFNProjects\root_example_lab\Content\Claude\docs\ROADMAP.md"`
 
 2. Validate the baseline contract of all 28 open items (the Lab wrapper `Claude/plan/plan_check.py` calls this validator):
 
@@ -24,7 +24,7 @@ From `C:\oc-par-013` (worktree `r1/pkg-013-oc`):
 
 3. Prove console/plan/queue parity (the queue is derived from `plan.json`; pass `--queue QUEUE.json` to check a real queue file as well):
 
-   `python tools/plan_parity.py --plan plan.json --roadmap "C:\UEFN_Progetti\root_ai_lab\Content\Claude\docs\ROADMAP.md"`
+   `python tools/plan_parity.py --plan plan.json --roadmap "C:\UEFNProjects\root_example_lab\Content\Claude\docs\ROADMAP.md"`
 
    Result: `plan=28 console=28 queue=28` and `PARITY OK: console, plan.json and queue show the same 28 task ids`, exit 0. A missing id or a mismatched queue prints `FAIL` lines and `PARITY FAIL`, exit 1.
 

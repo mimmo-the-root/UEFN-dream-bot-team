@@ -56,3 +56,10 @@ local-evidence/
 
 # Written by test_dream_router on every run (T-755): never tracked
 plan/telemetry/t-023-pinning.json
+
+# T-897: real test results, logs, internal plans and owner work files stay on the owner's PC, never in the repo
+/plan/
+/Claude/
+/Claude outputs/
+# T-897: names that must never be in a tracked file (read by tests/test_no_owner_data.py)
+/.owner-names

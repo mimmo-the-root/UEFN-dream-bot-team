@@ -1,10 +1,10 @@
 # MCP area: materials (MaterialTools, MaterialInstanceTools)
 
-Date: 2026-10-15 (T-014 update 2026-10-16: leftovers cleaned). UEFN version: 42.40 (from previous-findings.md, same editor; not re-queried). Lab `/root_ai_lab`, task T-008. 39 tools in the area, 39 tried, all ok. Scratch scripts: `Claude/logs/_explore/m0.py`..`m12.py`.
+Date: 2026-10-15 (T-014 update 2026-10-16: leftovers cleaned). UEFN version: 42.40 (from previous-findings.md, same editor; not re-queried). Lab `/root_example_lab`, task T-008. 39 tools in the area, 39 tried, all ok. Scratch scripts: `Claude/logs/_explore/m0.py`..`m12.py`.
 
 Toolsets (from the MCP map MAP.md): `editor_toolset.toolsets.material.MaterialTools` (25 tools), `editor_toolset.toolsets.material_instance.MaterialInstanceTools` (14 tools). Related, used only to APPLY materials: `StaticMeshTools` (set_material/get_material/get_material_slots), `ObjectTools` (set_properties/get_properties on expressions and components), `SceneTools` (add_to_scene_from_asset/remove_from_scene), `AssetTools` (delete/find_assets). `PrimitiveTools` and `TextureTools` not used here (other tasks).
 
-Call form: `call_tool {toolset_name, tool_name, arguments}`; answers `{"returnValue": ...}`. Object arguments are `{"refPath": "..."}`. A material refPath is `<pkg>.<Name>`; an expression is `<material refPath>:MaterialExpression<Class>_<n>`. Lab mount must be `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab` (not `/root_ai_lab`). Run from PowerShell: Git Bash path-converts the env value and the lab refuses it.
+Call form: `call_tool {toolset_name, tool_name, arguments}`; answers `{"returnValue": ...}`. Object arguments are `{"refPath": "..."}`. A material refPath is `<pkg>.<Name>`; an expression is `<material refPath>:MaterialExpression<Class>_<n>`. Lab mount must be `{lab_mount}` (not `/root_example_lab`). Run from PowerShell: Git Bash path-converts the env value and the lab refuses it.
 
 ## 1. What the area is for, and the tools
 
@@ -92,10 +92,10 @@ Previous findings re-run here (area-relevant):
 5. `get_referencing_materials` returned `[]` right after setting `materialFunction` on a MaterialFunctionCall; after `recompile` it returned `[{}]` (one empty object, no path), and it stayed `[{}]` after the call node was deleted until the next recompile.
 6. `set_parameter_override {override:false}` then re-enable returns the PARENT value, not the old override (as the tool doc says).
 7. `ObjectTools/list_properties` on a StaticMeshComponent is 55 KB: use `get_properties` with the one name.
-8. (Fixed 2026-10-16, guard widened; was:) a scene actor created by an earlier Python process cannot be changed or removed later: `refused even in the laboratory, path outside <mount>/root_ai_lab: ...root_ai_lab.root_ai_lab:PersistentLevel.Fo...`. Create, use and remove actors in ONE script. Assets created earlier can be deleted from a later process.
+8. (Fixed 2026-10-16, guard widened; was:) a scene actor created by an earlier Python process cannot be changed or removed later: `refused even in the laboratory, path outside <mount>/root_example_lab: ...root_example_lab.root_example_lab:PersistentLevel.Fo...`. Create, use and remove actors in ONE script. Assets created earlier can be deleted from a later process.
 9. Each new Material adds shader compile time (tool doc): prefer instances of an existing material.
 10. Git Bash converts `LAB_ROOT=/09e4...` into a Windows path; use PowerShell.
-11. After the guard widening (2026-10-16) `LAB_ROOT` must be `/root_ai_lab` (no guid): the guard strips the guid from every path before comparing, so with the guid-form root every write is refused with `path outside /<guid>/root_ai_lab`. Tool arguments still use the guid form.
+11. After the guard widening (2026-10-16) `LAB_ROOT` must be `/root_example_lab` (no guid): the guard strips the guid from every path before comparing, so with the guid-form root every write is refused with `path outside /<guid>/root_example_lab`. Tool arguments still use the guid form.
 12. `AssetTools/exists` right after `delete` can still answer true for a path given without `.Name` or for a just-deleted loaded asset (MI_T008, NS_T014 stayed true while `find_assets` returned []); use `find_assets` or `exists` with the `.Name` form (MI_T008.MI_T008 gave false).
 
 ## 4. What does not work or is forbidden
@@ -106,10 +106,10 @@ Previous findings re-run here (area-relevant):
 - Leftover from this task (CLOSED 2026-10-16, T-014): `T008_Cube` and `Mat_T008` were removed, see recipe R8.
 
 R8 Clean up a leftover actor and its material (T-014, 2026-10-16, ok rows in the ledger):
-1. `SceneTools/find_actors {"name":"T008","collision_channels":[]}` returns the descriptor; its `actorPath` is `/<guid>/root_ai_lab.root_ai_lab:PersistentLevel.FortStaticMeshActor_UAID_...`.
+1. `SceneTools/find_actors {"name":"T008","collision_channels":[]}` returns the descriptor; its `actorPath` is `/<guid>/root_example_lab.root_example_lab:PersistentLevel.FortStaticMeshActor_UAID_...`.
 2. `SceneTools/remove_from_scene {"actor":{"refPath":"<actorPath>"}}` returns true (works from a LATER process once the guard has the widened rule); `find_actors` again returns [].
 3. `AssetTools/delete {"path":"<mount>/Mat_T008"}` returns true (deletes the folder and both assets); `find_assets {"folder_path":"<mount>/Mat_T008","name":""}` returns [].
-4. Run with `LAB_ROOT=/root_ai_lab` (no guid): with the guid form the widened guard compares the stripped path against a guid root and refuses everything (trap 11).
+4. Run with `LAB_ROOT=/root_example_lab` (no guid): with the guid form the widened guard compares the stripped path against a guid root and refuses everything (trap 11).
 
 ## 5. Tasks for a subagent (materials)
 
@@ -130,7 +130,7 @@ Diagnosis (mech-drone, mesh `/<guid>/mech-drone/textures/Drone.Drone`, slots `Fi
 - `Fire` and `Robot` are MaterialInstanceConstant, parent `/InterchangeAssets/Materials/FBXLegacyPhongSurfaceMaterial` (FBX importer default). `textureParameterValues` was `[]` on both (no texture ever assigned) and every `*MapWeight` scalar read 0, so no texture could show; DiffuseColor 0.588 grey. Blend Opaque, DefaultLit, not two-sided.
 - Editor log: `LogMaterial: Warning: Material .../Robot.Robot missing usage flag SkeletalMesh! Default Material will be used in game.` (same for Fire) and `LogSkeletalMesh: Warning: Material with missing usage flag was applied to skeletal mesh .../Drone.Drone`: the material fell back to the default material.
 - Textures fine: all Texture2D, loaded; Drone_normal TC_Normalmap BC5 sRGB False; diff/gloss/spec/ao/emissive sRGB True DXT1; Fire_Alpha has no alpha channel (RGB jpeg, use R). Only warning: folder name `mech-drone` has an invalid character `-` (AssetCheck), not material related.
-Original values (for revert): Robot: parent Interchange phong, Shininess 32, DiffuseColor/AmbientColor (0.588,0.588,0.588,1), SpecularColor (0.45,0.45,0.45,1). Fire: same parent, Shininess 2, Diffuse/Ambient 0.588 grey, SpecularColor (0,0,0,1). Backups: `/<guid>/root_ai_lab/DroneBackup/Robot`, `.../Fire` (duplicates, made before the change).
-Changes: new `/root_ai_lab/Drone_Fix/M_Drone` (BaseColorTex Drone_diff, NormalTex Drone_normal, GlossTex Drone_gloss -> OneMinus -> Roughness, AOTex Drone_ao R -> AO, EmissiveTex Drone_emissive * EmissiveStrength 2, Metallic 0.6; bUsedWithSkeletalMesh true) and `M_DroneFire` (Translucent, Unlit, two-sided, Fire_Dif*3 -> Emissive, Fire_Alpha R -> Opacity; bUsedWithSkeletalMesh true). `set_parent` of `mech-drone/textures/Robot` -> M_Drone and `Fire` -> M_DroneFire . Revert: set_parent back to the Interchange phong parent (values above were not touched).
+Original values (for revert): Robot: parent Interchange phong, Shininess 32, DiffuseColor/AmbientColor (0.588,0.588,0.588,1), SpecularColor (0.45,0.45,0.45,1). Fire: same parent, Shininess 2, Diffuse/Ambient 0.588 grey, SpecularColor (0,0,0,1). Backups: `/<guid>/root_example_lab/DroneBackup/Robot`, `.../Fire` (duplicates, made before the change).
+Changes: new `/root_example_lab/Drone_Fix/M_Drone` (BaseColorTex Drone_diff, NormalTex Drone_normal, GlossTex Drone_gloss -> OneMinus -> Roughness, AOTex Drone_ao R -> AO, EmissiveTex Drone_emissive * EmissiveStrength 2, Metallic 0.6; bUsedWithSkeletalMesh true) and `M_DroneFire` (Translucent, Unlit, two-sided, Fire_Dif*3 -> Emissive, Fire_Alpha R -> Opacity; bUsedWithSkeletalMesh true). `set_parent` of `mech-drone/textures/Robot` -> M_Drone and `Fire` -> M_DroneFire . Revert: set_parent back to the Interchange phong parent (values above were not touched).
 Verification: both materials recompile, statistics 217 / 158 pixel instructions, 5 / 2 texture samples; `get_material_slots` Fire, Robot and each `get_material` returns the instance; bUsedWithSkeletalMesh reads true. Not verified visually (no viewport shot) and no fresh in-game log line after the fix.
 Trap: property name is `bUsedWithSkeletalMesh`; one bad key in the values JSON fails the whole set.

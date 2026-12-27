@@ -8,7 +8,7 @@
       }
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab (not /root_ai_lab)"
+      "lab_mount = {lab_mount} (not /root_example_lab)"
     ],
     "writes": true,
     "cleanup": "AssetTools/delete {path: {widget_bp without .Name}}",
@@ -270,7 +270,7 @@
       "path": "{lab_mount}/Assets_X"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": true,
     "cleanup": "AssetTools/delete {path: {lab_mount}/Assets_X} (removes folder and content)",
@@ -285,7 +285,7 @@
       "recursive": true
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab",
+      "lab_mount = {lab_mount}",
       "always pass folder_path and/or name/asset_type; unfiltered call is ~120 MB"
     ],
     "writes": false,
@@ -297,7 +297,7 @@
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": false,
     "cleanup": "",
@@ -312,7 +312,7 @@
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": false,
     "cleanup": "",
@@ -330,7 +330,7 @@
       }
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab",
+      "lab_mount = {lab_mount}",
       "only set_tags works; passing remove_tags fails (see assets.md traps)"
     ],
     "writes": true,
@@ -349,7 +349,7 @@
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": false,
     "cleanup": "",
@@ -364,7 +364,7 @@
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": false,
     "cleanup": "",
@@ -380,7 +380,7 @@
       "new_path": "{lab_mount}/Assets_X/DT_X_copy"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab",
+      "lab_mount = {lab_mount}",
       "returns false if new_path exists"
     ],
     "writes": true,
@@ -398,7 +398,7 @@
       "new_path": "{lab_mount}/Assets_X/DT_X_moved"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": true,
     "cleanup": "delete",
@@ -414,7 +414,7 @@
       "path": "{lab_mount}/Assets_X/DT_X"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": false,
     "cleanup": "",
@@ -425,7 +425,7 @@
       "path": "{lab_mount}/Assets_X"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": true,
     "cleanup": "",
@@ -436,7 +436,7 @@
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": false,
     "cleanup": "",
@@ -451,7 +451,7 @@
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": false,
     "cleanup": "",
@@ -466,7 +466,7 @@
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": false,
     "cleanup": "",
@@ -481,7 +481,7 @@
       "asset_path": "{lab_mount}/Assets_X/DT_X"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": true,
     "cleanup": "",
@@ -497,7 +497,7 @@
       "recursive": false
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab",
+      "lab_mount = {lab_mount}",
       "a big root with recursive=true is ~2 MB"
     ],
     "writes": false,
@@ -531,7 +531,7 @@
       }
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab",
+      "lab_mount = {lab_mount}",
       "folder exists (create_folder)"
     ],
     "writes": true,
@@ -715,7 +715,7 @@
       "new_asset_path": "{lab_mount}/Assets_X/DT_X_copy"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": false,
     "cleanup": "",
@@ -736,7 +736,7 @@
       "asset_name": "CT_X"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": true,
     "cleanup": "AssetTools/delete",
@@ -925,7 +925,7 @@
       "new_asset_path": "{lab_mount}/Assets_X/CT_X_copy"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": false,
     "cleanup": "",
@@ -1373,7 +1373,7 @@
       "asset_path": "{lab_mount}/T_DL"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": true,
     "cleanup": "AssetTools/delete {path:{lab_mount}/T_DL}",
@@ -1822,7 +1822,7 @@
   "CreativeDeviceTools.CreativeDeviceSubsystem/GetBindingOptions": {
     "args": {
       "devicePath": {
-        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.Device_Timer_V2_C_UAID_30C59915E3BAE40F03_1820704195"
+        "refPath": "{lab_mount}.root_example_lab:PersistentLevel.Device_Timer_V2_C_UAID_30C59915E3BAE40F03_1820704195"
       }
     },
     "needs": [
@@ -1835,7 +1835,7 @@
   "CreativeDeviceTools.CreativeDeviceSubsystem/ListEventBindings": {
     "args": {
       "devicePath": {
-        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.Device_Timer_V2_C_UAID_30C59915E3BAE40F03_1820704195"
+        "refPath": "{lab_mount}.root_example_lab:PersistentLevel.Device_Timer_V2_C_UAID_30C59915E3BAE40F03_1820704195"
       }
     },
     "needs": [
@@ -1895,7 +1895,7 @@
     },
     "needs": [
       "verse_source with header block + Log pattern",
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": true,
     "cleanup": "VerseToolset/Delete {path, bRecursive:false}",
@@ -1939,7 +1939,7 @@
     "cleanup": "none",
     "status": "proven",
     "args43": {
-      "path": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/custom_verse/ChickenRoundupManager.verse"
+      "path": "/00000000-0000-0000-0000-000000000000/custom_verse/ChickenRoundupManager.verse"
     },
     "tool43": "VerseToolset/ReadFile"
   },
@@ -2131,7 +2131,7 @@
       "asset_name": "M_X"
     },
     "needs": [
-      "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+      "lab_mount = {lab_mount}"
     ],
     "writes": true,
     "cleanup": "AssetTools/delete {path: pkg path without .Name}",
@@ -2462,7 +2462,7 @@
     ],
     "writes": true,
     "cleanup": "reset overrideMaterials to [] then remove_from_scene, in the same script",
-    "note": "ledger rows 985-989 ok. GUARD: scene-actor changes/removal from a LATER process are refused (rows 981/983/984: 'path outside ...root_ai_lab'); never leave the actor for another call",
+    "note": "ledger rows 985-989 ok. GUARD: scene-actor changes/removal from a LATER process are refused (rows 981/983/984: 'path outside ...root_example_lab'); never leave the actor for another call",
     "status": "unverified"
   },
   "NiagaraToolsets.NiagaraToolset_System/GetSystemSummary": {
@@ -2981,7 +2981,7 @@
       "emitterName": "EmitA"
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "RemoveEmitter",
@@ -3001,7 +3001,7 @@
       }
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "",
@@ -3024,7 +3024,7 @@
       }
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "RemoveModule {moduleName:SpawnRate}",
@@ -3044,7 +3044,7 @@
       }
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "",
@@ -3067,7 +3067,7 @@
       }
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "RemoveRenderer {rendererIndex returned}",
@@ -3087,7 +3087,7 @@
       }
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "",
@@ -3127,7 +3127,7 @@
       ]
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "RemoveModule (name SetVariables_<guid> comes back in moduleName)",
@@ -3166,7 +3166,7 @@
       }
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "RemoveSetParameterEntry",
@@ -3188,7 +3188,7 @@
       "parameterName": "Particles.T014B"
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "",
@@ -3220,7 +3220,7 @@
       ]
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "RemoveUserVariables {variablesToRemove:[{name,type}]}. Items are FLAT (name,description,type,defaultValue); a nested {variable:{...}} created a stray User.None",
@@ -3243,7 +3243,7 @@
       ]
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "",
@@ -3259,7 +3259,7 @@
       }
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "set the original value (read from GetSystemData) back",
@@ -3282,7 +3282,7 @@
       }
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "set the original value back",
@@ -3305,7 +3305,7 @@
       }
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "set the original value back",
@@ -3335,7 +3335,7 @@
       }
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "send back the value GetStackInputData returned first",
@@ -3356,7 +3356,7 @@
       "bEnabled": false
     },
     "needs": [
-      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_ai_lab in PowerShell; guid form is refused since the guard widening)"
+      "a lab-owned system: CreateNiagaraSystem into <LAB_ROOT>/Fx (run with LAB_ROOT=/root_example_lab in PowerShell; guid form is refused since the guard widening)"
     ],
     "writes": true,
     "cleanup": "bEnabled true; read with GetEmitterTopology modules[].enabled",
@@ -3617,7 +3617,7 @@
   "ValkyrieToolset.EntityToolset/ListComponentProperties": {
     "args": {
       "component": {
-        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.LevelEntity.LevelEntity.simulation_entity_ikt4fa0kvzia_1819901392.transform_component_0"
+        "refPath": "{lab_mount}.root_example_lab:PersistentLevel.LevelEntity.LevelEntity.simulation_entity_ikt4fa0kvzia_1819901392.transform_component_0"
       }
     },
     "needs": [
@@ -3641,7 +3641,7 @@
   "ValkyrieToolset.DeviceToolset/PlaceDevice#verse-class": {
     "args": {
       "assetPath": {
-        "refPath": "/<guid>/_Verse.root_ai_lab-<snake_case_class>"
+        "refPath": "/<guid>/_Verse.root_example_lab-<snake_case_class>"
       },
       "transform": {
         "location": {
@@ -3671,7 +3671,7 @@
   "ValkyrieToolset.DeviceToolset/ListDeviceProperties#verse": {
     "args": {
       "device": {
-        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.VerseDevice_C_UAID_30C59915E3BAE40F03_1794114192"
+        "refPath": "{lab_mount}.root_example_lab:PersistentLevel.VerseDevice_C_UAID_30C59915E3BAE40F03_1794114192"
       }
     },
     "needs": [
@@ -3685,7 +3685,7 @@
   "ValkyrieToolset.DeviceToolset/GetDeviceProperties#verse": {
     "args": {
       "device": {
-        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.VerseDevice_C_UAID_30C59915E3BAE40F03_1794114192"
+        "refPath": "{lab_mount}.root_example_lab:PersistentLevel.VerseDevice_C_UAID_30C59915E3BAE40F03_1794114192"
       },
       "propertyNames": [
         "ProbeValue"
@@ -4366,7 +4366,7 @@
   "UMGEditor.WidgetBlueprintEditorSubsystem/GetWidgetAnimationBindings": {
     "args": {
       "animation": {
-        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/WBP_McpTestFixture.WBP_McpTestFixture:FadeIn"
+        "refPath": "/00000000-0000-0000-0000-000000000000/WBP_McpTestFixture.WBP_McpTestFixture:FadeIn"
       }
     },
     "needs": [
@@ -6093,7 +6093,7 @@
   "EntityEditor.SceneGraphEditorSubsystem/GetEntityTransform": {
     "args": {
       "entity": {
-        "refPath": "/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab.root_ai_lab:PersistentLevel.LevelEntity.LevelEntity.simulation_entity_ikt4fa0kvzia_1819901392"
+        "refPath": "{lab_mount}.root_example_lab:PersistentLevel.LevelEntity.LevelEntity.simulation_entity_ikt4fa0kvzia_1819901392"
       }
     },
     "needs": [
@@ -8030,7 +8030,7 @@
       "assetName": "{name}"
     },
     "needs": [
-      "lab_mount = /<guid>/root_ai_lab"
+      "lab_mount = /<guid>/root_example_lab"
     ],
     "writes": true,
     "cleanup": "AssetToolset/Delete {path: lab scratch asset or folder}; the editor may show a confirm dialog for a folder: delete single assets",

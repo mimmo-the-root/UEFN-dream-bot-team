@@ -45,9 +45,9 @@ Scadenza che guida l'ordine: Epic jam "Vibe your way to $50k", annuncio del tema
 
 ## Esempi pilota (letti il 23 ottobre, solo lettura)
 
-**root_FAB_rainbow** (C:\UEFN_Progetti): pacchetto di materiali UI. 48 asset propri in `Content/Custom_mat` (Glint 3, Material 8, MaterialInstance 32, Texture 4, Widget 1: `WB_Rainbow_example`), nessun Verse. Controlli Fab: nessun `.py`, nessun nome fuori regola, percorso più lungo 106 caratteri, cartella `Developers/mimmo` vuota. Da sistemare: texture con nomi vaghi (`new`, `MainTexture`, `raysnowe2`).
+**root_FAB_example** (C:\UEFNProjects): pacchetto di materiali UI. 48 asset propri in `Content/Custom_mat` (Glint 3, Material 8, MaterialInstance 32, Texture 4, Widget 1: `WB_Rainbow_example`), nessun Verse. Controlli Fab: nessun `.py`, nessun nome fuori regola, percorso più lungo 106 caratteri, cartella `Developers/mimmo` vuota. Da sistemare: texture con nomi vaghi (`new`, `MainTexture`, `raysnowe2`).
 
-**root_rank_system** (pilota in corso): sistema di rank competitivo, drop-in. Verse proprio: 4 file (`Rank_System_Device`, `Rank_Types`, `Rank_Table`, `Rank_Leaderboard`), 24 livelli da Bronze I a Unreal III, HUD, filmato di avanzamento, classifica top 5, soglie configurabili con `@editable`. 110 asset propri in `Content/Rank_System`.
+**root_example_rank** (pilota in corso): sistema di rank competitivo, drop-in. Verse proprio: 4 file (`Rank_System_Device`, `Rank_Types`, `Rank_Table`, `Rank_Leaderboard`), 24 livelli da Bronze I a Unreal III, HUD, filmato di avanzamento, classifica top 5, soglie configurabili con `@editable`. 110 asset propri in `Content/Rank_System`.
 - **Le intestazioni Verse del pilota sono già nel formato nuovo**: nome del file, `Summary:` (descrizione, con le istruzioni di configurazione) e `Last modified: data - vN`, senza righe di storico. Diventano il modello di R2.1.
 - **9 file superano i 140 caratteri di percorso** (massimo 146), tutti in `Content/VerseUIKit/Widgets/Buttons/ToggleButton/Art/MaterialInstances/`. Vanno rinominati prima dell'archivio.
 - **`VerseUIKit` pesa 732 asset su circa 860 (85%)**: è la libreria di interfaccia, non codice scritto da noi. Fab chiede solo contenuti creati o validati da chi vende e di dichiarare le risorse di terzi: da verificare la licenza della libreria prima di includerla (non la conosco).
@@ -93,7 +93,7 @@ Cosa ne ricavo per il modo Fab:
 | # | Voce | Stato |
 |---|---|---|
 | R3.1 | U4: modo Fab - set specifico di `.md`: `Documentation/` (istruzioni di configurazione e uso: diventano il manuale utente del prodotto, per il cliente che aggiunge i componenti al suo progetto) e `FabListing/` (titolo, descrizione, tag, dettagli tecnici, dichiarazione risorse di terzi, elenco di cosa contiene il prodotto) | fatto (1.109.0, non pubblicata) |
-| R3.2 | Controllo leggero del pacchetto Fab: nessun `.py`, `Claude/`, `.claude/`, `CLAUDE.md`, `.lore`; nomi alfanumerici/underscore; percorsi di 140 caratteri al massimo (calcolati col nome della cartella del progetto); niente `Saved`/`Intermediate`; nessun nome generico. Prototipo già provato a mano su entrambi i pilota (trova i 9 percorsi lunghi di root_rank_system) | fatto (1.109.0, non pubblicata) |
+| R3.2 | Controllo leggero del pacchetto Fab: nessun `.py`, `Claude/`, `.claude/`, `CLAUDE.md`, `.lore`; nomi alfanumerici/underscore; percorsi di 140 caratteri al massimo (calcolati col nome della cartella del progetto); niente `Saved`/`Intermediate`; nessun nome generico. Prototipo già provato a mano su entrambi i pilota (trova i 9 percorsi lunghi di root_example_rank) | fatto (1.109.0, non pubblicata) |
 | R3.2b | Aiuto per accorciare i percorsi troppo lunghi (proposta di nuovi nomi, rinomina con `AssetTools/move`, poi riferimenti a posto) - solo con tuo ok | no (deciso dall'utente) |
 | R3.2c | Verifica della licenza di `VerseUIKit` e dichiarazione delle risorse di terzi nel listing | no (deciso dall'utente) |
 | R3.1b | Generare `Documentation/` dal codice: tabella delle impostazioni `@editable` con valori di default, `Summary` delle intestazioni, parametri dei materiali con le ricette provate | fatto (1.109.0, non pubblicata) |

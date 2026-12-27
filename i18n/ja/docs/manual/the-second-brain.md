@@ -30,7 +30,7 @@
 
 一度だけ、5つの手順です。[インストール](ch:install) にも書かれています。
 
-1. UEFN のプロジェクトの外の好きな場所に、フォルダーを作ります（例: `C:\UEFN_Progetti\second-brain`）。中に `raw`、`wiki`、`output` を作ります。
+1. UEFN のプロジェクトの外の好きな場所に、フォルダーを作ります（例: `C:\UEFNProjects\second-brain`）。中に `raw`、`wiki`、`output` を作ります。
 2. キットの `second-brain-template/CLAUDE.md` を、そのフォルダーのルートにコピーします。ターミナルで実際のファイル名を確認してください（`dir CLAUDE*`）。名前は正確に `CLAUDE.md` でなければなりません。
 3. キットの `second-brain-template/wiki/kit/` を保管庫の `wiki/` フォルダーにコピーし、それ用の1行を入れた `wiki/index.md` を作ります。
 4. キットの `update-my-profile.cmd` を実行し、そのあと、保管庫のフルパスを `~/.claude/CLAUDE.md` の規則11（「Second brain path」）に書きます。規則11は、すべてのセッションにその使い方も伝えます。

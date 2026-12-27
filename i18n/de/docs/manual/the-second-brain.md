@@ -30,7 +30,7 @@ Die ersten Dinge, die es enthält, sind **Mechaniken**, die funktioniert haben (
 
 Fünf Schritte, einmalig. Sie stehen auch unter [Install](ch:install).
 
-1. Erstelle einen Ordner irgendwo außerhalb deiner UEFN-Projekte, zum Beispiel `C:\UEFN_Progetti\second-brain`, mit `raw`, `wiki` und `output` darin.
+1. Erstelle einen Ordner irgendwo außerhalb deiner UEFN-Projekte, zum Beispiel `C:\UEFNProjects\second-brain`, mit `raw`, `wiki` und `output` darin.
 2. Kopiere die `second-brain-template/CLAUDE.md` des Kits in das Stammverzeichnis dieses Ordners. Überprüfe den echten Dateinamen in einem Terminal (`dir CLAUDE*`): er muss exakt `CLAUDE.md` lauten.
 3. Kopiere `second-brain-template/wiki/kit/` in den `wiki/`-Ordner des Archivs und erstelle `wiki/index.md` mit einer Zeile dafür.
 4. Führe `update-my-profile.cmd` des Kits aus und trage dann den vollständigen Pfad des Archivs in Regel 11 („Second brain path“) von `~/.claude/CLAUDE.md` ein. Regel 11 sagt auch jeder Sitzung, wie sie es benutzen soll.

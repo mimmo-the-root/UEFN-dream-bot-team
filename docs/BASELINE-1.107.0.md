@@ -33,4 +33,4 @@ Sealed on 2026-10-16. What this version contains, what was checked, and what is 
 
 1. `python tests/run_all.py`, then commit, tag `v1.107.0` and release with `publish.cmd`.
 2. Work on the islands through the agents; later check the evidence (see "Not checked yet").
-3. Still open from before: clean `KitTest` and temp files in `root_pillars`, check GitHub Pages, redo the other README screenshots (older than 1.107).
+3. Still open from before: clean `KitTest` and temp files in `root_example_pillars`, check GitHub Pages, redo the other README screenshots (older than 1.107).

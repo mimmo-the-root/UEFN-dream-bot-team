@@ -32,27 +32,27 @@ WAVE_TITLES = {
     4: "Left over (dangerous or unknown class): listed with a reason, never run",
 }
 FIXTURES = {
-    "animation_toolset": ["F7 sequence", "/root_ai_lab/_MCPTest"],
+    "animation_toolset": ["F7 sequence", "/root_example_lab/_MCPTest"],
     "ConsoleToolset": ["scratch log level restored after the call"],
-    "EditorToolset": ["F1 scratch level", "F2 mesh set", "F3 material set", "F4 tables", "/root_ai_lab/_MCPTest"],
+    "EditorToolset": ["F1 scratch level", "F2 mesh set", "F3 material set", "F4 tables", "/root_example_lab/_MCPTest"],
     "editor_toolset": ["F1 scratch level", "one fixed harmless script, owner opt-in"],
     "FortGameplayToolset": ["F9 play session", "running game viewport"],
     "GameplayTagsToolset": ["tag source file name", "one existing tag"],
     "InsightsToolset": ["F9 play session", "running Insights target"],
-    "MetaSoundToolset": ["F6 effects", "/root_ai_lab/_MCPTest"],
-    "MVVMToolset": ["F5 widget set", "/root_ai_lab/_MCPTest"],
-    "NiagaraToolsets": ["F6 effects", "/root_ai_lab/_MCPTest"],
-    "PCGToolset": ["F6 effects", "F1 scratch level", "/root_ai_lab/_MCPTest"],
-    "PhysicsToolsets": ["F2 mesh set", "physics asset", "/root_ai_lab/_MCPTest"],
+    "MetaSoundToolset": ["F6 effects", "/root_example_lab/_MCPTest"],
+    "MVVMToolset": ["F5 widget set", "/root_example_lab/_MCPTest"],
+    "NiagaraToolsets": ["F6 effects", "/root_example_lab/_MCPTest"],
+    "PCGToolset": ["F6 effects", "F1 scratch level", "/root_example_lab/_MCPTest"],
+    "PhysicsToolsets": ["F2 mesh set", "physics asset", "/root_example_lab/_MCPTest"],
     "SceneCaptureToolset": ["F1 scratch level", "one capture at a time with a liveness check"],
     "SpatialProfilerToolset": ["F9 play session", "released source after sampling"],
     "ToolsetRegistry": ["throwaway skill name"],
-    "UMGToolSet": ["F5 widget set", "/root_ai_lab/_MCPTest"],
+    "UMGToolSet": ["F5 widget set", "/root_example_lab/_MCPTest"],
     "ValkyrieFortniteToolset": ["F1 scratch level", "one placed device", "owner opt-in for session tools"],
     "ValkyrieToolset": ["F1 scratch level", "one entity and one component"],
     "VerseFieldsToolset": ["F5 widget set", "F8 Verse scratch"],
     "VerseToolset": ["F8 Verse scratch", "lab-only build"],
-    "WidgetAnimationToolset": ["F5 widget set", "/root_ai_lab/_MCPTest"],
+    "WidgetAnimationToolset": ["F5 widget set", "/root_example_lab/_MCPTest"],
     "WidgetStaticAnalysisToolset": ["F5 widget set"],
 }
 BAD_STATUSES = {"error", "missing", "rejected", "refused", "no_answer"}
@@ -217,7 +217,7 @@ def load_deep_results(path):
 
 def fixture_needs(tool, recipe):
     toolset = tool.split("/", 1)[0]
-    needs = list(FIXTURES.get(toolset, ["F1 scratch level", "/root_ai_lab/_MCPTest"]))
+    needs = list(FIXTURES.get(toolset, ["F1 scratch level", "/root_example_lab/_MCPTest"]))
     if isinstance(recipe, dict):
         for item in recipe.get("needs") or []:
             if isinstance(item, str) and item not in needs:

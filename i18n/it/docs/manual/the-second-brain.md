@@ -30,7 +30,7 @@ Le prime cose che contiene sono **meccaniche** che hanno funzionato (un pickup, 
 
 Cinque passaggi, una volta sola. Sono anche in [Installazione](ch:install).
 
-1. Crea una cartella in un punto qualsiasi fuori dai tuoi progetti UEFN, per esempio `C:\UEFN_Progetti\second-brain`, con dentro `raw`, `wiki` e `output`.
+1. Crea una cartella in un punto qualsiasi fuori dai tuoi progetti UEFN, per esempio `C:\UEFNProjects\second-brain`, con dentro `raw`, `wiki` e `output`.
 2. Copia `second-brain-template/CLAUDE.md` del kit nella radice di quella cartella. Controlla il nome reale del file da un terminale (`dir CLAUDE*`): deve essere esattamente `CLAUDE.md`.
 3. Copia `second-brain-template/wiki/kit/` nella cartella `wiki/` del vault, e crea `wiki/index.md` con una riga per essa.
 4. Esegui `update-my-profile.cmd` del kit, poi metti il percorso completo del vault nella regola 11 ("Second brain path") di `~/.claude/CLAUDE.md`. La regola 11 dice anche a ogni sessione come usarlo.

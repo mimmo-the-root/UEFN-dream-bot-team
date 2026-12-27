@@ -15,7 +15,7 @@ Source: `Claude/docs/mcp/session-regression.md` (incl. T-015 C2 update), `recipe
 3. If the MCP does not answer: stop and report. Never close or kill a running editor (after a crash: `uefn_session.py recover`, opt-in), never loop on a hung MCP.
 
 ## Rules
-- Paths in arguments: GUID form `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab/...`.
+- Paths in arguments: GUID form `{lab_mount}/...`.
 - The guard is not bypassed; a refusal is reported verbatim.
 - If a recipe fails: exact error text, then STOP.
 - Always `StopGame` then `StopSession` in try/finally and verify `GetSessionStatus` = `Disconnected`. Never leave a session open.

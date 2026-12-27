@@ -19,7 +19,7 @@ Die MCP-Antworten von UEFN können riesig sein. Eine ungefilterte Tag-Liste umfa
 | **Filter rule** | Agenten geben niemals eine Liste aus, die länger als 20 Zeilen ist: Sie filtern im Skript oder fragen mit einem Filter wie einem übergeordneten Tag ab und geben Anzahlen zurück. Drei oder mehr identische Aufrufe hintereinander werden zu einem Skript. |
 | **Pre-flight and retry brake** | Vor einem MCP-Aufruf prüft der Hook die erforderlichen Argumente und lehnt lokal mit einer kurzen Korrekturzeile ab, zudem blockiert er denselben Aufruf nach einer Ablehnung. |
 
-## Was gemessen wurde (Live-Editor, Projekt root_ai_lab, 25.11. und 26.11.2026)
+## Was gemessen wurde (Live-Editor, Projekt root_example_lab, 25.11. und 26.11.2026)
 
 | Messwert | Vorher | Nachher | Änderung |
 |---|---|---|---|

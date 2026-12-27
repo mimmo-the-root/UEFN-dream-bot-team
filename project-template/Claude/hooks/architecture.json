@@ -275,7 +275,7 @@
   {
    "id": "uefn",
    "label": "UEFN editor",
-   "sub": "island root_ai_lab",
+   "sub": "island root_example_lab",
    "kind": "mcp",
    "col": 5,
    "row": 3,

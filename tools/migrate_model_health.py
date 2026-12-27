@@ -24,7 +24,7 @@ if HERE not in sys.path:
 import model_health as mh  # noqa: E402
 
 DEFAULT_KIT = os.path.normpath(os.path.join(HERE, "..", "data", "model-health.json"))
-DEFAULT_CONSOLE = r"C:\progetti-creativa\root_ai_lab\Content\data\model-health.json"
+DEFAULT_CONSOLE = r"C:\progetti-creativa\root_example_lab\Content\data\model-health.json"
 
 
 def _dbg(msg):

@@ -1,7 +1,0 @@
-{
- "tool": "NiagaraToolsets/GetRendererData",
- "live_name": "NiagaraToolsets.NiagaraToolset_System.GetRendererData",
- "class": "read",
- "result": "skipped: heavy or state-changing name",
- "status": "skipped"
-}

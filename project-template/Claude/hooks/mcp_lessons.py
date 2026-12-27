@@ -17,7 +17,7 @@ MAX_SIG = 120
 GUID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 RE_GUID_PATH = re.compile(r"/" + GUID + r"(?:/[^\s\"',;)\]]*)?")
 RE_GAME_PATH = re.compile(r"/Game(?:/[^\s\"',;)\]]*)?")
-# project-root paths such as /root_ai_lab/UI_T001 or /ArmASR/ (a lone slash-word-slash prefix)
+# project-root paths such as /root_example_lab/UI_T001 or /ArmASR/ (a lone slash-word-slash prefix)
 RE_ROOT_PATH = re.compile(r"(?<![\w<])/[A-Za-z_][\w.]*(?:/[^\s\"',;)\]]*)+")
 RE_WIN_PATH = re.compile(r"[A-Za-z]:[\/][^\s\"',;)\]]*")
 RE_GUID = re.compile(GUID)

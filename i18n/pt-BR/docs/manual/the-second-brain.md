@@ -30,7 +30,7 @@ As primeiras coisas que ele guarda são **mecânicas** que funcionaram (um item 
 
 Cinco passos, uma vez. Eles também estão em [Instalação](ch:install).
 
-1. Crie uma pasta em qualquer lugar fora dos seus projetos UEFN, por exemplo `C:\UEFN_Progetti\second-brain`, com `raw`, `wiki` e `output` dentro.
+1. Crie uma pasta em qualquer lugar fora dos seus projetos UEFN, por exemplo `C:\UEFNProjects\second-brain`, com `raw`, `wiki` e `output` dentro.
 2. Copie `second-brain-template/CLAUDE.md` do kit para a raiz dessa pasta. Confira o nome real do arquivo em um terminal (`dir CLAUDE*`): ele precisa ser exatamente `CLAUDE.md`.
 3. Copie `second-brain-template/wiki/kit/` para a pasta `wiki/` do cofre e crie `wiki/index.md` com uma linha para ela.
 4. Rode `update-my-profile.cmd` do kit e depois coloque o caminho completo do cofre na regra 11 ("Second brain path") do `~/.claude/CLAUDE.md`. A regra 11 também diz a cada sessão como usá-lo.

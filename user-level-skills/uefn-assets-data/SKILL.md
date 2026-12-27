@@ -11,7 +11,7 @@ Sources: `Claude/docs/mcp/assets.md`, entry B2 of `SKILLS-PROPOSAL.md`, `recipes
 Cross-cutting skills to always follow: `uefn-mcp-lab-guard` e `uefn-create-use-remove-one-script` (create, use, remove in ONE script).
 
 ## Rules
-- Paths always in GUID form: `{lab}` = `/<guid>/<progetto>` (e.g. `/09e4e8d3-.../root_ai_lab`). Never `/root_ai_lab/...`.
+- Paths always in GUID form: `{lab}` = `/<guid>/<progetto>` (e.g. `/09e4e8d3-.../root_example_lab`). Never `/root_example_lab/...`.
 - AssetTools: package path (without `.Name`); DataTable/CurveTable: `{"refPath":"<pkg>.<Name>"}`; `diff`: plain strings.
 - The guard is not bypassed: a refusal is reported. If a recipe fails: exact error and STOP.
 - `add_rows`, `set_rows`, `remove_rows` return null: re-read (`get_rows`/`list_rows`) to confirm.

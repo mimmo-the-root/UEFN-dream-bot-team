@@ -10,7 +10,7 @@ sources: [original]
 Source: `Claude/docs/mcp/vfx-niagara.md`, `recipes.json`, `SKILLS-PROPOSAL.md` B9. Read first: skills `uefn-mcp-lab-guard` and `uefn-create-use-remove-one-script`.
 
 ## Rules
-- Paths in GUID form: lab root `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab`.
+- Paths in GUID form: lab root `{lab_mount}`.
 - The guard is never bypassed; a refusal is reported verbatim. If a recipe fails: report the exact error and STOP.
 - NEVER call `GetDynamicInputSchema` on a non-dynamic input: it crashed the editor. Use `GetAvailableDynamicInputs` / `GetDynamicInputSchemaFromAsset` only.
 - Must NOT: write to `/Niagara/...` templates (source only).

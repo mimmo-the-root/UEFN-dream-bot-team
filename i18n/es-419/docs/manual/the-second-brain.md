@@ -30,7 +30,7 @@ Lo primero que contiene son **mecánicas** que funcionaron (un objeto recogible,
 
 Cinco pasos, una vez. También están en [Instalar](ch:install).
 
-1. Crea una carpeta en cualquier lugar fuera de tus proyectos de UEFN, por ejemplo `C:\UEFN_Progetti\second-brain`, con `raw`, `wiki` y `output` dentro.
+1. Crea una carpeta en cualquier lugar fuera de tus proyectos de UEFN, por ejemplo `C:\UEFNProjects\second-brain`, con `raw`, `wiki` y `output` dentro.
 2. Copia `second-brain-template/CLAUDE.md` del kit en la raíz de esa carpeta. Comprueba el nombre real del archivo en una terminal (`dir CLAUDE*`): debe ser exactamente `CLAUDE.md`.
 3. Copia `second-brain-template/wiki/kit/` en la carpeta `wiki/` de la bóveda, y crea `wiki/index.md` con una línea para ella.
 4. Ejecuta `update-my-profile.cmd` del kit y luego pon la ruta completa de la bóveda en la regla 11 ("Second brain path") de `~/.claude/CLAUDE.md`. La regla 11 también indica a cada sesión cómo usarlo.

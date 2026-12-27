@@ -5,14 +5,14 @@
   Switches:  -Yes (no questions)   -DryRun (checks only, changes nothing)   -PreflightOnly (checks the clean zip guard only, changes nothing)   -OpenUefn (opens the project at the end)
             -Demo (everything, hands free: also approves the waiting lessons of the genre, starts OBS recording if installed,
                    opens UEFN and waits for the project, then opens a new window with Claude Code in the Lab running /demo --auto)
- Paths:     -Projects (default: machine_paths for -LabName; pass it if the project is not registered)  -LabName (default root_ai_lab)  -Zip (default: newest _spike\<LabName>-clean-*.zip)
+ Paths:     -Projects (default: machine_paths for -LabName; pass it if the project is not registered)  -LabName (default root_example_lab)  -Zip (default: newest _spike\<LabName>-clean-*.zip)
  What it does: stops the kit console, keeps the built farm as a ZIP outside the projects folder (UEFN lists every .uefnproject it
  finds under the projects folder, so a second project folder there shows up as a duplicate), restores the clean Lab from the
  zip in place (no rename needed), runs update-my-profile.cmd, and reads back the second brain.
 #>
 param(
     [string]$Projects = "",
-    [string]$LabName = "root_ai_lab",
+    [string]$LabName = "root_example_lab",
     [string]$Zip = "",
     [switch]$Yes,
     [switch]$DryRun,

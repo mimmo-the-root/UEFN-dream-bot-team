@@ -10,6 +10,6 @@ import fab_lab as fl
 def boom(*a, **k): raise AssertionError("a console process or a browser was started")
 subprocess.Popen = boom
 import webbrowser; webbrowser.open = boom
-root = os.path.join(base, "root_FAB_rainbow"); os.makedirs(os.path.join(root, "Content"))
+root = os.path.join(base, "root_FAB_example"); os.makedirs(os.path.join(root, "Content"))
 assert fl.autostart(root) is None, "autostart must do nothing when UEFN_KIT_NO_CONSOLE is set"
 print("no console in tests OK")

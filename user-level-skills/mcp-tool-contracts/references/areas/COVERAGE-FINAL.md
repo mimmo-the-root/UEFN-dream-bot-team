@@ -1,6 +1,6 @@
 # MCP lab: final coverage of the 388 tools (T-011)
 
-Date: 2026-10-16. UEFN 42.40, lab `root_ai_lab`. Inputs: `Claude/logs/explore-ledger.jsonl` (2983 rows, 20:37 to 01:11), `coverage.json` + `COVERAGE.md` (queue engine, run 1), `recipes.json` (225 keys), the 10 area files, `soak.json`, `session-loop.json`.
+Date: 2026-10-16. UEFN 42.40, lab `root_example_lab`. Inputs: `Claude/logs/explore-ledger.jsonl` (2983 rows, 20:37 to 01:11), `coverage.json` + `COVERAGE.md` (queue engine, run 1), `recipes.json` (225 keys), the 10 area files, `soak.json`, `session-loop.json`.
 
 ## 1. Result
 
@@ -68,7 +68,7 @@ Reason: no StaticMesh can be created or copied into the lab (engine meshes rejec
 | GameplayTagsToolset/FindReferencersByTag, GetTagInfo, ListTagsInSource | probes used tags/sources that do not exist; no tool creates a gameplay tag | needs recipe (use a tag returned by the list tool; hypothesis) |
 | EditorAppToolset/CaptureAssetImage | works on meshes, materials, textures; a widget blueprint was refused | needs asset (a material or mesh in the lab) |
 | EditorAppToolset/SelectOutlinerFolders | needs an existing outliner folder (folders vanish with their last actor) | needs recipe: create actor in folder, select, remove, in ONE script (hypothesis) |
-| DeviceToolset/ListDeviceProperties, GetDeviceProperties, SetDeviceProperty | need a PLACED Verse device; the built class `/<guid>/_Verse.root_ai_lab-lab_client_probe` is refused by the guard as PlaceDevice source | block (owner decision) |
+| DeviceToolset/ListDeviceProperties, GetDeviceProperties, SetDeviceProperty | need a PLACED Verse device; the built class `/<guid>/_Verse.root_example_lab-lab_client_probe` is refused by the guard as PlaceDevice source | block (owner decision) |
 | EntityToolset/AddComponent, RemoveComponent | `/Script/Entity.BaseComponent` is abstract; concrete component classes live under `/EntityFramework/_Verse`, not a source root | block (guard SRC_ROOTS) |
 | SceneTools/create_level, load_level | called only with an empty path: a real call would switch the open level | destructive |
 | SceneTools/diff | level (World) diff is not supported by UEFN; scene-asset diff needs a scene asset | block (UEFN limit) |
@@ -98,7 +98,7 @@ Reason: no StaticMesh can be created or copied into the lab (engine meshes rejec
 | delete | 0.231 | 0.227 | no |
 | GetCameraTransform | 0.332 | 0.333 | no |
 
-Reading: the "no drift" result is valid for the rejection path and for plain reads, not for real creation. The ledger shows every soak CreateWidgetBlueprint (429 rows, 00:40-00:49) rejected in 0.33 s with `FolderPath "/root_ai_lab/Cover" is outside this project's valid asset roots`: the soak passed the LAB_ROOT form `/root_ai_lab` as an ASSET path, which the editor refuses (assets need the GUID mount `/09e4e8d3-.../root_ai_lab`). The 400 failed steps are the 4 widget-dependent steps of the 100 iterations; the constant 0.333 s is the round trip of an error. What does hold: about 600 calls in 3.5 min with no drop, no hang and no latency growth (0.33 s for a refused call, 0.23 s delete, 0.44 s save_assets, 0.333 s GetCameraTransform). Not measured: drift of real create/compile/delete cycles (hypothesis: slower, since a widget compile takes seconds in T-001). Recommendation: re-run the soak with the GUID mount as asset path (cheap).
+Reading: the "no drift" result is valid for the rejection path and for plain reads, not for real creation. The ledger shows every soak CreateWidgetBlueprint (429 rows, 00:40-00:49) rejected in 0.33 s with `FolderPath "/root_example_lab/Cover" is outside this project's valid asset roots`: the soak passed the LAB_ROOT form `/root_example_lab` as an ASSET path, which the editor refuses (assets need the GUID mount `/09e4e8d3-.../root_example_lab`). The 400 failed steps are the 4 widget-dependent steps of the 100 iterations; the constant 0.333 s is the round trip of an error. What does hold: about 600 calls in 3.5 min with no drop, no hang and no latency growth (0.33 s for a refused call, 0.23 s delete, 0.44 s save_assets, 0.333 s GetCameraTransform). Not measured: drift of real create/compile/delete cycles (hypothesis: slower, since a widget compile takes seconds in T-001). Recommendation: re-run the soak with the GUID mount as asset path (cheap).
 
 ## 5. Session loop (`session-loop.json`)
 

@@ -15,7 +15,7 @@ Source: `Claude/docs/mcp/scripting-batch.md`, `recipes.json` (only `tool-ok` or 
 3. If the MCP does not answer: stop and report. Never close or kill a running editor (after a crash: `uefn_session.py recover`, opt-in).
 
 ## Rules
-- Paths inside scripts: GUID form `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab/...`; nothing outside the lab, no other project's mount.
+- Paths inside scripts: GUID form `{lab_mount}/...`; nothing outside the lab, no other project's mount.
 - The guard is not bypassed (no sandbox-escape attempts; dunder access is out of scope); a refusal is reported verbatim.
 - If a recipe fails: exact error text, then STOP.
 - No write script without a cleanup plan: inner errors cannot be caught and there is NO rollback, the caller deletes what was created.

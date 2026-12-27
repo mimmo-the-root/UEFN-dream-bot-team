@@ -1,6 +1,6 @@
 # MCP area: session-regression (SessionToolset + the cycle modify -> compile -> PushChanges -> log -> verdict)
 
-Date: 2026-10-15. UEFN version: 42.40. Lab `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab` (PowerShell, run from `Content`; Git Bash mangles LAB_ROOT). Task T-006, 4th attempt (the first 3 were blocked, cause found, see section 3). Activation: `$env:LAB_AGGRESSIVE="1"; $env:LAB_ROOT="/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"`. Scratch: `Claude/logs/_explore/s6_h.py` (helpers), `s6_b.py` (session), `s6_c.py` (cycle).
+Date: 2026-10-15. UEFN version: 42.40. Lab `{lab_mount}` (PowerShell, run from `Content`; Git Bash mangles LAB_ROOT). Task T-006, 4th attempt (the first 3 were blocked, cause found, see section 3). Activation: `$env:LAB_AGGRESSIVE="1"; $env:LAB_ROOT="{lab_mount}"`. Scratch: `Claude/logs/_explore/s6_h.py` (helpers), `s6_b.py` (session), `s6_c.py` (cycle).
 
 ## 1. Tools
 
@@ -28,7 +28,7 @@ R1 Full session, always in try/finally (ledger ok, 2 runs):
 R2 Why a StartSession fails (discovery recipe): `EditorToolset.LogsToolset/GetLogEntries {"category":"","maxEntries":0,"pattern":"UEFNValidation"}` returns e.g. `UEFNValidation: Error: Disallowed reference to /Script/Engine.TargetPoint, Referenced by: ...` and `UEFNValidation: Error: \t TargetPoint_Spawn (...)`. The MCP answer is only `Failed: Validation failed`; the reason is ONLY in the editor log.
 
 R3 Regression cycle with verdict and timings (one iteration, ~10 s without StartSession):
-1. `V/WriteFile {path: R+"LabSessionCycle.verse", content, bCreateIfMissing:true}` 0.7 s (R = `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab/`).
+1. `V/WriteFile {path: R+"LabSessionCycle.verse", content, bCreateIfMissing:true}` 0.7 s (R = `{lab_mount}/`).
 2. `V/BuildAll {}` 1.0-2.3 s; `[]` = PASS, otherwise FAIL with code and span.
 3. only if PASS and a session is Connected: `S/PushChanges {"bVerseOnly":true}` 7.9 s.
 4. read the new editor log lines with the cursor recipe of editor-logs.md 2.1.
@@ -68,11 +68,11 @@ None skipped. `GetClientLogEntries` only returned its error (see 4 and the C2 up
 
 ## Update 2026-10-16 (T-014 pass B, item 5)
 
-GetClientLogEntries with a live client: NOT run. The probe needs `lab_client_probe` (LabClientProbe.verse, BuildAll clean, class `/<guid>/_Verse.root_ai_lab-lab_client_probe`) placed in the level, and the guard refuses every route that attaches it (see level-devices.md update: PlaceDevice, set_properties script). No session was started (nothing to log; level has no disallowed actor). File deleted again, BuildAll `[]`.
+GetClientLogEntries with a live client: NOT run. The probe needs `lab_client_probe` (LabClientProbe.verse, BuildAll clean, class `/<guid>/_Verse.root_example_lab-lab_client_probe`) placed in the level, and the guard refuses every route that attaches it (see level-devices.md update: PlaceDevice, set_properties script). No session was started (nothing to log; level has no disallowed actor). File deleted again, BuildAll `[]`.
 
 ## Update 2026-10-16 (T-015 pass C2: GetClientLogEntries + StartGame availability; scripts `_explore/j1.py`..`j10.py`, LAB_SESSION=1)
 
-Corrects sections 1, 3, 4 above. Setup: throwaway `LabClientProbe.verse` (class `/<guid>/_Verse.root_ai_lab-lab_client_probe`, prints `LABMARK_4711 begin` and a tick every 3 s), BuildAll `[]`, PlaceDevice ok; after 3 sessions: device removed, file deleted, BuildAll `[]`, 25 actors, no TargetPoint.
+Corrects sections 1, 3, 4 above. Setup: throwaway `LabClientProbe.verse` (class `/<guid>/_Verse.root_example_lab-lab_client_probe`, prints `LABMARK_4711 begin` and a tick every 3 s), BuildAll `[]`, PlaceDevice ok; after 3 sessions: device removed, file deleted, BuildAll `[]`, 25 actors, no TargetPoint.
 
 **1. What the session really is.** StartSession uploads the project to a cloud server, connects the beacon, launches the REAL Fortnite client (`FortniteLauncher.exe -VK.JoinEditOnLaunch ...` -> `FortniteClient-Win64-Shipping.exe`), cooks for client and server and returns when the server is loaded. Log timeline (UTC, run 1): `Play succeeded` +11 s, `Valkyrie Beacon Connected` +18 s, `Launching client [0]` +18 s, cooking until +87 s, `StartGame` dispatch, `MinigameStateChanged InProgress` +0.8 s, `LogVerse: : LABMARK_4711 begin` the same instant.
 

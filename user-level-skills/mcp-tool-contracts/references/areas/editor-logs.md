@@ -1,6 +1,6 @@
 # MCP area: editor-logs (EditorAppToolset, LogsToolset, + GetClientLogEntries of SessionToolset)
 
-Date: 2026-10-15. UEFN version: 42.40 (from previous-findings.md, same editor). Lab `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab` (LAB_ROOT = GUID mount, PowerShell, run scripts from `Content`), task T-003. 42 tools (37 EditorAppToolset + 4 LogsToolset + `GetClientLogEntries`, which lives in SessionToolset); 42 tried, 41 answered, `GetClientLogEntries` only returned its error (see section 4).
+Date: 2026-10-15. UEFN version: 42.40 (from previous-findings.md, same editor). Lab `{lab_mount}` (LAB_ROOT = GUID mount, PowerShell, run scripts from `Content`), task T-003. 42 tools (37 EditorAppToolset + 4 LogsToolset + `GetClientLogEntries`, which lives in SessionToolset); 42 tried, 41 answered, `GetClientLogEntries` only returned its error (see section 4).
 
 ## 1. What the area is for, and the tools
 
@@ -29,7 +29,7 @@ Read the editor's live log, set log verbosity, read/set editor state (camera, sh
 
 ## 2. Verified recipes (exact arguments)
 
-All through `call_tool {toolset_name, tool_name, arguments}`. `R` = `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab`.
+All through `call_tool {toolset_name, tool_name, arguments}`. `R` = `{lab_mount}`.
 
 ### 2.1 KEY RECIPE: read only the NEW editor log lines after an action
 
@@ -82,7 +82,7 @@ Shortcuts: `GetLogEntries {"category":"LogScript","maxEntries":2}` = last 2 line
 - `SetViewportViewMode {"viewMode":"Wireframe"}`: `Function "SetViewportViewMode", could not convert incoming function input params Json to a UStruct...` -> use the `VMI_` enum value.
 - `SelectOutlinerFolders {"folderPaths":["UI"]}`: `Folder(s) not found in any outliner: UI` (needs a folder that exists in the level outliner; the lab guard also refuses `/`).
 - `CaptureAssetImage` on a widget blueprint: `Asset type does not support image capture: <path>.WBP_T001` (meant for meshes, materials, textures).
-- Lab guard quirk: `SelectActors`/`FocusOnActors` with a real actor path (`/09e4e8d3-.../root_ai_lab.root_ai_lab:PersistentLevel.Brush_0`) -> `refused even in the laboratory, path outside /09e4e8d3-.../root_ai_lab` because the actor path continues with `.` not `/` after the root. Not circumvented; with `[]` the tools answer ok. (To confirm in level-devices T-004.)
+- Lab guard quirk: `SelectActors`/`FocusOnActors` with a real actor path (`/09e4e8d3-.../root_example_lab.root_example_lab:PersistentLevel.Brush_0`) -> `refused even in the laboratory, path outside /09e4e8d3-.../root_example_lab` because the actor path continues with `.` not `/` after the root. Not circumvented; with `[]` the tools answer ok. (To confirm in level-devices T-004.)
 - `SetContentBrowserPath` with the lab root itself is refused by the guard; a subfolder works.
 - `GetOpenAssets` always lists the level's DaySequence besides assets you opened.
 - `GetLogCategories` ~125 KB, `ListShowFlags` ~22 KB, `GetVisibleActors` ~3 KB: fine; `maxEntries 0` on the log ~2.4 MB.

@@ -75,8 +75,8 @@ try:
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != "UEFN_FAB_LAB"})
     ok(r.returncode == 0 and r.stdout.splitlines()[0].endswith("UEFNDreamTeamBot") or "project-template" in r.stdout.splitlines()[0], "without it the server keeps using the project")
     # v1.110: the folder name decides when the owner has not chosen; an explicit choice always wins
-    rb = project("root_FAB_rainbow")
-    ok(ki.get_kind(rb) == "fab", "a folder called root_FAB_rainbow is a Fab product without any question")
+    rb = project("root_FAB_example")
+    ok(ki.get_kind(rb) == "fab", "a folder called root_FAB_example is a Fab product without any question")
     ok(ki.get_kind(project("Fabric_map")) is None and ki.get_kind(project("Fabulous")) is None, "names that only contain the letters fab are not Fab products")
     ok(ki.get_kind(project("root_FAB_mapx", "map")) == "map", "a map chosen by the owner stays a map")
     gl = os.path.join(ROOT, "user-level-hooks", "kit-sync-global.py")

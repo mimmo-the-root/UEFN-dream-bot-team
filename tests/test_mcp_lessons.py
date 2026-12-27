@@ -38,8 +38,8 @@ def main():
         # single occurrence -> below --min
         row("once", "rejected", "only once", '{"o":1}', "10:02:00"),
         # guardian noise
-        row("w", "refused", "refused even in the laboratory, path outside /root_ai_lab: /Game/A", '{"p":1}', "10:03:00"),
-        row("w", "refused", "refused even in the laboratory, path outside /root_ai_lab: /Game/B", '{"p":2}', "10:03:01"),
+        row("w", "refused", "refused even in the laboratory, path outside /root_example_lab: /Game/A", '{"p":1}', "10:03:00"),
+        row("w", "refused", "refused even in the laboratory, path outside /root_example_lab: /Game/B", '{"p":2}', "10:03:01"),
         # covered by docs
         row("known", "rejected", "Collection not found: 'Cover_157' (Local)", '{"c":1}', "10:04:00"),
         row("known", "rejected", "Collection not found: 'Cover_158' (Local)", '{"c":2}', "10:04:01"),

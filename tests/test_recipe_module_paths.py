@@ -9,12 +9,12 @@ os.makedirs(os.path.join(base, "skills", "genre", "mechanics", "official"))
 import skills_lib as L
 import privacy_scan as PS
 AT = "@fortnite" + ".com"   # built in two parts: the privacy scan would flag the literal address
-code = "using {/root" + AT + "/root_harrow_kpop/custom_verse/DailyRewards/Textures}\n# (see /root" + AT + "/root_harrow/custom_verse/Persona digest)\nusing { /Fortnite.com/Devices }\n"
+code = "using {/root" + AT + "/root_example_kpop/custom_verse/DailyRewards/Textures}\n# (see /root" + AT + "/root_example_base/custom_verse/Persona digest)\nusing { /Fortnite.com/Devices }\n"
 L.recipe_add("mechanics", {"name": "daily rewards", "steps": ["a"], "files": [{"name": "a.verse", "code": code}]}, "Some Map")
 rec = json.load(open(os.path.join(base, "skills", "genre", "mechanics", "local", "recipes.json"), encoding="utf-8"))["recipes"][0]
 saved = rec["files"][0]["code"]
 assert "<Account>@fortnite.com/<Project>/custom_verse/DailyRewards/Textures" in saved, saved
-assert "root_harrow" not in saved and "root" + AT not in saved, saved
+assert "root_example_base" not in saved and "root" + AT not in saved, saved
 assert "using { /Fortnite.com/Devices }" in saved, saved   # Epic's own modules stay as they are
 assert not [m for m in PS.EMAIL_RE.finditer(saved) if m.group(0).split("@")[1].lower() not in PS.EMAIL_OK_DOMAINS], saved
 print("recipe module paths OK")
@@ -27,5 +27,5 @@ json.dump({"schema": 1, "recipes": []}, open(os.path.join(repo, "user-level-skil
 r = C.collect(skills=os.path.join(base, "skills"), repo=repo)
 assert not r["refused"] and r["added"] == [("mechanics", "daily rewards")], r
 out = open(os.path.join(repo, "user-level-skills", "genre", "mechanics", "official", "recipes-official.json"), encoding="utf-8").read()
-assert "root_harrow" not in out and "<Account>@fortnite.com" in out
+assert "root_example_base" not in out and "<Account>@fortnite.com" in out
 print("collect cleans old recipes OK")

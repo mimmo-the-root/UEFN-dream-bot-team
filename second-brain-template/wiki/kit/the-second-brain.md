@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.125.1
-updated: kit-1.125.1
+created: kit-1.126.1
+updated: kit-1.126.1
 sources: [docs/manual/the-second-brain.md]
 type: kit
 status: current
@@ -33,7 +33,7 @@ The first things it holds are **mechanics** that worked (a pickup, a round timer
 
 Five steps, once. They are also in [[install|Install]].
 
-1. Create a folder anywhere outside your UEFN projects, for example `C:\UEFN_Progetti\second-brain`, with `raw`, `wiki` and `output` inside.
+1. Create a folder anywhere outside your UEFN projects, for example `C:\UEFNProjects\second-brain`, with `raw`, `wiki` and `output` inside.
 2. Copy `second-brain-template/CLAUDE.md` of the kit to the root of that folder. Check the real file name in a terminal (`dir CLAUDE*`): it must be exactly `CLAUDE.md`.
 3. Copy `second-brain-template/wiki/kit/` into the vault's `wiki/` folder, and create `wiki/index.md` with a line for it.
 4. Run `update-my-profile.cmd` of the kit, then put the vault's full path in rule 11 ("Second brain path") of `~/.claude/CLAUDE.md`. Rule 11 also tells every session how to use it.
@@ -89,4 +89,4 @@ The checks prove that a page copies its source, not that the source is right. A 
 - [[install|Full installation]]
 
 ## Sources
-- The kit manual, chapter "The second brain" (docs/manual/the-second-brain.md), kit v1.125.1. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The second brain" (docs/manual/the-second-brain.md), kit v1.126.1. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -1,14 +1,14 @@
 # MCP area: vfx-niagara (NiagaraToolsets: System, Assets, Component, Info)
 
-Date: 2026-10-16 (task T-009 + T-014 pass A). UEFN version: 42.40. Lab `/root_ai_lab`. 48 tools in the area; T-014 (2026-10-16) CLOSED the write gap: CreateNiagaraSystem from the engine template now works, all 17 Add/Remove/Set tools and the 4 component tools were run with read-back and restore (ApplyStackIssueFix with a caveat, trap 17). Scratch scripts: `Claude/logs/_explore/v0.py`..`v11.py`, `g5.py`..`g25.py`.
+Date: 2026-10-16 (task T-009 + T-014 pass A). UEFN version: 42.40. Lab `/root_example_lab`. 48 tools in the area; T-014 (2026-10-16) CLOSED the write gap: CreateNiagaraSystem from the engine template now works, all 17 Add/Remove/Set tools and the 4 component tools were run with read-back and restore (ApplyStackIssueFix with a caveat, trap 17). Scratch scripts: `Claude/logs/_explore/v0.py`..`v11.py`, `g5.py`..`g25.py`.
 
 Toolsets (exact names, from the MCP map): `NiagaraToolsets.NiagaraToolset_System` (40 tools), `NiagaraToolsets.NiagaraToolset_Assets` (3), `NiagaraToolsets.NiagaraToolset_Component` (4), `NiagaraToolsets.NiagaraToolset_Info` (1). Helper tool used: `editor_toolset.toolsets.asset.AssetTools/find_assets`.
 
-Call form: `call_tool {toolset_name, tool_name, arguments}`; answers `{"returnValue": ...}`. Object references are `{"refPath": "..."}`. Run from PowerShell with `LAB_AGGRESSIVE=1` and `LAB_ROOT=/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab`.
+Call form: `call_tool {toolset_name, tool_name, arguments}`; answers `{"returnValue": ...}`. Object references are `{"refPath": "..."}`. Run from PowerShell with `LAB_AGGRESSIVE=1` and `LAB_ROOT={lab_mount}`.
 
 STATE AT CLOSE (T-014 pass A): all 48 tools tried; every write has an ok ledger row (ApplyStackIssueFix: effect verified, reply is an error, trap 17). Everything created (`<LAB_ROOT>/Fx` with NS_T014 and NS_T014B, 4 NiagaraActors) was deleted again; `find_assets` under Fx returns [].
 
-Run with `LAB_ROOT=/root_ai_lab` (no guid) from PowerShell since the guard widening (see materials.md trap 11).
+Run with `LAB_ROOT=/root_example_lab` (no guid) from PowerShell since the guard widening (see materials.md trap 11).
 
 ## 1. What the area is for, and the tools
 
@@ -99,7 +99,7 @@ Previous findings re-run: the previous-findings file has no Niagara recipe; noth
 
 ## 3. Traps (exact messages)
 
-1. Write tools refuse templates outside the lab: `CreateNiagaraSystem {assetName:"NS_T009", assetPath:"<LAB_ROOT>/VFX_T009", templateSystem:{refPath:"/Niagara/DefaultAssets/Templates/Systems/MinimalLightweight.MinimalLightweight"}}` gave `refused even in the laboratory, path outside /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab: /Niagara/DefaultAssets/Templates/Systems/MinimalLightweight.MinimalLightweight`. The guard allows only `/Script/`, `/Engine/` and lab-root paths, and every Niagara template lives in `/Niagara/...` or a plugin mount. Not worked around.
+1. Write tools refuse templates outside the lab: `CreateNiagaraSystem {assetName:"NS_T009", assetPath:"<LAB_ROOT>/VFX_T009", templateSystem:{refPath:"/Niagara/DefaultAssets/Templates/Systems/MinimalLightweight.MinimalLightweight"}}` gave `refused even in the laboratory, path outside {lab_mount}: /Niagara/DefaultAssets/Templates/Systems/MinimalLightweight.MinimalLightweight`. The guard allows only `/Script/`, `/Engine/` and lab-root paths, and every Niagara template lives in `/Niagara/...` or a plugin mount. Not worked around.
 2. `GetDynamicInputSchema {dynamicInputReference: <input ref of Spawn Count, a plain Int32 input, not a dynamic input>}` ended in `ConnectionResetError`; the next calls gave `ConnectionResetError`, then `could not read the open level to confirm the laboratory: URLError`; port 8000 stopped listening and no editor process remained (only `CrashReportClientEditor`). Probable cause: this call on a non-dynamic input crashes the editor (one observation, not re-tested). Do not call `GetDynamicInputSchema` on an input that is not in Dynamic mode; use `GetDynamicInputSchemaFromAsset` for assets (verified pass 2, R5).
 3. Size: `find_assets` with `asset_type NiagaraSystem` and empty folder returns 1.7 MB (15141 paths). Filter by `name` or `folder_path`+`name`. `GetEmitterTopology` 56 KB and `GetEmitterInputValues` 48 KB per emitter: use `GetScriptStackTopology` (7 KB) or `GetModuleInputValues` (1 KB) instead.
 4. `GetDynamicInputChain` on a plain input: `GetDynamicInputChain: the starting input's value mode is not Dynamic. Only Dynamic-mode inputs have a chain to walk. Static-switch / conditional sub-inputs are flattened into their parent module's Inp...`. Not a crash; it needs an input whose value is a dynamic input.

@@ -25,7 +25,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-001",
       "needs_fixture": [
@@ -58,8 +58,8 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest",
-        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+        "/root_example_lab/_MCPTest",
+        "lab_mount = {lab_mount}"
       ],
       "id": "w1-002",
       "not_run": false,
@@ -88,8 +88,8 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest",
-        "lab_mount = /09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab"
+        "/root_example_lab/_MCPTest",
+        "lab_mount = {lab_mount}"
       ],
       "id": "w1-003",
       "not_run": false,
@@ -122,7 +122,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-004",
       "needs_fixture": [
@@ -159,7 +159,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-005",
       "needs_fixture": [
@@ -188,7 +188,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-006",
       "not_run": false,
@@ -213,7 +213,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-007",
       "not_run": false,
@@ -246,7 +246,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-008",
       "needs_fixture": [
@@ -283,7 +283,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-009",
       "needs_fixture": [
@@ -320,7 +320,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-010",
       "needs_fixture": [
@@ -562,7 +562,7 @@
       },
       "fixture_needs": [
         "F5 widget set",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-019",
       "needs_fixture": [
@@ -606,7 +606,7 @@
       },
       "fixture_needs": [
         "F5 widget set",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-020",
       "needs_fixture": [
@@ -649,7 +649,7 @@
       },
       "fixture_needs": [
         "F5 widget set",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-021",
       "needs_fixture": [
@@ -685,7 +685,7 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-022",
       "needs_fixture": [
@@ -733,7 +733,7 @@
       },
       "fixture_needs": [
         "F6 effects",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "a Niagara system refPath, e.g. /Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion (find via AssetTools/find_assets asset_type /Script/Niagara.NiagaraSystem; READ ONLY: writes refused by guard)"
       ],
       "id": "w1-023",
@@ -764,7 +764,7 @@
       },
       "fixture_needs": [
         "F6 effects",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "a Niagara system refPath, e.g. /Niagara/DefaultAssets/Templates/Systems/SimpleExplosion.SimpleExplosion (find via AssetTools/find_assets asset_type /Script/Niagara.NiagaraSystem; READ ONLY: writes refused by guard)"
       ],
       "id": "w1-024",
@@ -802,7 +802,7 @@
       "fixture_needs": [
         "F6 effects",
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-025",
       "needs_fixture": [
@@ -871,7 +871,7 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-027",
       "not_run": false,
@@ -968,7 +968,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-030",
       "needs_fixture": [
@@ -1004,7 +1004,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-031",
       "needs_fixture": [
@@ -1040,7 +1040,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-032",
       "needs_fixture": [
@@ -1080,7 +1080,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-033",
       "needs_fixture": [
@@ -1117,7 +1117,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-034",
       "needs_fixture": [
@@ -1154,7 +1154,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-035",
       "needs_fixture": [
@@ -1184,7 +1184,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-036",
       "not_run": false,
@@ -1206,7 +1206,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-037",
       "not_run": false,
@@ -1236,7 +1236,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-038",
       "needs_fixture": [
@@ -1276,7 +1276,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-039",
       "needs_fixture": [
@@ -1317,7 +1317,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-040",
       "needs_fixture": [
@@ -1358,7 +1358,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-041",
       "needs_fixture": [
@@ -1393,7 +1393,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-042",
       "needs_fixture": [
@@ -1419,7 +1419,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-043",
       "not_run": false,
@@ -1441,7 +1441,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-044",
       "not_run": false,
@@ -1467,7 +1467,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-045",
       "not_run": false,
@@ -1489,7 +1489,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-046",
       "not_run": false,
@@ -1511,7 +1511,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-047",
       "not_run": false,
@@ -1533,7 +1533,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-048",
       "not_run": false,
@@ -1555,7 +1555,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-049",
       "not_run": false,
@@ -1585,7 +1585,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-050",
       "needs_fixture": [
@@ -1611,7 +1611,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-051",
       "not_run": false,
@@ -1633,7 +1633,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-052",
       "not_run": false,
@@ -1669,7 +1669,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-053",
       "needs_fixture": [
@@ -1706,7 +1706,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-054",
       "needs_fixture": [
@@ -1747,7 +1747,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-055",
       "needs_fixture": [
@@ -1788,7 +1788,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-056",
       "needs_fixture": [
@@ -1823,7 +1823,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-057",
       "needs_fixture": [
@@ -1859,7 +1859,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-058",
       "needs_fixture": [
@@ -1886,7 +1886,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-059",
       "not_run": false,
@@ -1908,7 +1908,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-060",
       "not_run": false,
@@ -1938,7 +1938,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-061",
       "needs_fixture": [
@@ -1972,7 +1972,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-062",
       "needs_fixture": [
@@ -2012,7 +2012,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-063",
       "needs_fixture": [
@@ -2053,7 +2053,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-064",
       "needs_fixture": [
@@ -2094,7 +2094,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-065",
       "needs_fixture": [
@@ -2129,7 +2129,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-066",
       "needs_fixture": [
@@ -2155,7 +2155,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-067",
       "not_run": false,
@@ -2187,7 +2187,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-068",
       "needs_fixture": [
@@ -2224,7 +2224,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-069",
       "needs_fixture": [
@@ -2255,7 +2255,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-070",
       "not_run": false,
@@ -2285,7 +2285,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-071",
       "needs_fixture": [
@@ -2311,7 +2311,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w1-072",
       "not_run": false,

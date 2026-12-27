@@ -49,7 +49,7 @@ def load_registry():
 
 
 def name_looks_fab(root):
-    """True when the project folder name has FAB as a word (root_FAB_rainbow, Fab-Pack, my.fab)."""
+    """True when the project folder name has FAB as a word (root_FAB_example, Fab-Pack, my.fab)."""
     return bool(re.search(r"(^|[^a-z0-9])fab([^a-z0-9]|$)", os.path.basename(os.path.abspath(root)), re.I))
 
 

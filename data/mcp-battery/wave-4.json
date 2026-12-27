@@ -21,7 +21,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-001",
       "needs_fixture": [
@@ -64,7 +64,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "material",
         "expression (e.g. a MaterialFunctionCall)"
       ],
@@ -98,7 +98,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "the folder must exist (T/Tmp is made by SceneTools/set_actor_folder on an actor; on a missing folder it returns an error): create it first, then delete it"
       ],
       "id": "w4-003",
@@ -137,7 +137,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "group exists"
       ],
       "id": "w4-004",
@@ -175,7 +175,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "material"
       ],
       "id": "w4-005",
@@ -211,7 +211,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "collection exists"
       ],
       "id": "w4-006",
@@ -237,7 +237,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-007",
       "not_run": true,
@@ -266,7 +266,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-008",
       "needs_fixture": [
@@ -301,7 +301,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-009",
       "needs_fixture": [
@@ -339,7 +339,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w4-010",
@@ -379,7 +379,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "actor created in the same Python process as the write (lab guard, see level-devices.md section 3)"
       ],
       "id": "w4-011",
@@ -426,7 +426,7 @@
         "F2 mesh set",
         "F3 material set",
         "F4 tables",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "actor created in the same process (lab guard)",
         "actor_type: a native Actor class with a factory that needs no source asset (lights)"
       ],
@@ -459,7 +459,7 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-013",
       "not_run": true,
@@ -489,7 +489,7 @@
       },
       "fixture_needs": [
         "F5 widget set",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "widget_bp"
       ],
       "id": "w4-014",
@@ -521,7 +521,7 @@
       "fixture_needs": [
         "F6 effects",
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-015",
       "needs_fixture": [
@@ -571,7 +571,7 @@
       },
       "fixture_needs": [
         "F5 widget set",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-016",
       "needs_fixture": [
@@ -621,7 +621,7 @@
       },
       "fixture_needs": [
         "F5 widget set",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "widget_bp",
         "widget",
         "a panel as newParent"
@@ -660,7 +660,7 @@
       },
       "fixture_needs": [
         "F5 widget set",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "widget_bp",
         "a wrapper widget with one child (from WrapWidgets)"
       ],
@@ -700,7 +700,7 @@
       },
       "fixture_needs": [
         "F5 widget set",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "host blueprint with an instance of the NamedSlot owner whose Slot1 already has content (SetNamedSlotContent with hostWidget = the instance)",
         "namedSlot is a plain string"
       ],
@@ -744,7 +744,7 @@
       },
       "fixture_needs": [
         "F5 widget set",
-        "/root_ai_lab/_MCPTest",
+        "/root_example_lab/_MCPTest",
         "widget_bp",
         "widget_name (an existing widget, e.g. an Image)"
       ],
@@ -772,7 +772,7 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-021",
       "not_run": true,
@@ -802,7 +802,7 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-022",
       "not_run": true,
@@ -828,7 +828,7 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-023",
       "not_run": true,
@@ -850,7 +850,7 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-024",
       "not_run": true,
@@ -872,7 +872,7 @@
       },
       "fixture_needs": [
         "F1 scratch level",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-025",
       "not_run": true,
@@ -1171,7 +1171,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-036",
       "needs_fixture": [
@@ -1201,7 +1201,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-037",
       "not_run": true,
@@ -1233,7 +1233,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-038",
       "needs_fixture": [
@@ -1273,7 +1273,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-039",
       "needs_fixture": [
@@ -1316,7 +1316,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-040",
       "needs_fixture": [
@@ -1347,7 +1347,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-041",
       "not_run": true,
@@ -1373,7 +1373,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-042",
       "not_run": true,
@@ -1401,7 +1401,7 @@
       },
       "fixture_needs": [
         "F7 sequence",
-        "/root_ai_lab/_MCPTest"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w4-043",
       "not_run": true,

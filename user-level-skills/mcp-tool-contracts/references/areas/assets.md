@@ -1,8 +1,8 @@
 # MCP area: assets (AssetTools, DataTableTools, CurveTableTools)
 
-Date: 2026-10-15. UEFN version: 42.40 (from previous-findings.md, same editor; not re-queried). Lab `/root_ai_lab`, task T-002. 38 tools in the area, 38 tried (36 ok, 2 refused by the lab guard). Scratch scripts: `Claude/logs/_explore/a0.py`..`a9.py`.
+Date: 2026-10-15. UEFN version: 42.40 (from previous-findings.md, same editor; not re-queried). Lab `/root_example_lab`, task T-002. 38 tools in the area, 38 tried (36 ok, 2 refused by the lab guard). Scratch scripts: `Claude/logs/_explore/a0.py`..`a9.py`.
 
-Full toolset names: `editor_toolset.toolsets.asset.AssetTools`, `editor_toolset.toolsets.data_table.DataTableTools`, `editor_toolset.toolsets.curve_table.CurveTableTools`. Call via `call_tool {toolset_name, tool_name, arguments}`; answers `{"returnValue": ...}`. Paths use the GUID mount `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab/...` (LAB_ROOT must be that, see ui-widgets.md section 0). Asset tools take the package path (no `.Name`); DataTable/CurveTable tools take `{"refPath": "<pkg>.<Name>"}`; `diff` takes plain package strings.
+Full toolset names: `editor_toolset.toolsets.asset.AssetTools`, `editor_toolset.toolsets.data_table.DataTableTools`, `editor_toolset.toolsets.curve_table.CurveTableTools`. Call via `call_tool {toolset_name, tool_name, arguments}`; answers `{"returnValue": ...}`. Paths use the GUID mount `{lab_mount}/...` (LAB_ROOT must be that, see ui-widgets.md section 0). Asset tools take the package path (no `.Name`); DataTable/CurveTable tools take `{"refPath": "<pkg>.<Name>"}`; `diff` takes plain package strings.
 
 ## 1. What the area is for, and the tools
 
@@ -48,7 +48,7 @@ Find, copy, move, delete, save assets and read/write their metadata (AssetTools)
 | CurveTable/diff | R | yes ok |
 | CurveTable/import_file | W | refused by lab (disk path) |
 
-## 2. Verified recipes (exact arguments; `{L}` = `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab`)
+## 2. Verified recipes (exact arguments; `{L}` = `{lab_mount}`)
 
 All also in `recipes.json`. Each was run in this lab with an ok entry in the ledger.
 

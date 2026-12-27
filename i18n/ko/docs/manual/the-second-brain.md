@@ -30,7 +30,7 @@
 
 한 번만 하면 되는 다섯 단계입니다. [설치](ch:install)에도 나와 있습니다.
 
-1. UEFN 프로젝트 바깥 어디든 폴더를 만드세요. 예: `C:\UEFN_Progetti\second-brain`, 안에 `raw`, `wiki`, `output`를 만듭니다.
+1. UEFN 프로젝트 바깥 어디든 폴더를 만드세요. 예: `C:\UEFNProjects\second-brain`, 안에 `raw`, `wiki`, `output`를 만듭니다.
 2. 키트의 `second-brain-template/CLAUDE.md` 항목을 그 폴더의 루트에 복사하세요. 터미널(`dir CLAUDE*`)에서 실제 파일 이름을 확인하세요. 정확히 `CLAUDE.md`이어야 합니다.
 3. `second-brain-template/wiki/kit/` 항목을 볼트의 `wiki/` 폴더에 복사하세요. 그리고 `wiki/index.md` 파일을 만들고 그 항목에 대한 한 줄을 적으세요.
 4. 키트의 `update-my-profile.cmd`를 실행한 다음, `~/.claude/CLAUDE.md`의 규칙 11("두 번째 뇌 경로")에 볼트의 전체 경로를 입력하세요. 규칙 11은 모든 세션에 두 번째 뇌를 사용하는 방법도 알려 줍니다.

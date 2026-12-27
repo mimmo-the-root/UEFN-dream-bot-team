@@ -50,7 +50,7 @@ try:
     os.chdir(nothing)
     check("nothing found gives a clear error", raises(mp.get_project, "no project found"))
 
-    a = os.path.join(tmp, "d1", "root_ai_lab")
+    a = os.path.join(tmp, "d1", "root_example_lab")
     mk_project(a)
     os.chdir(os.path.join(a, "Content", "Claude", "hooks"))
     info = mp.get_project()
@@ -61,13 +61,13 @@ try:
     mp.refresh()
     check("unchanged registry is not rewritten", os.stat(mp.registry_path()).st_mtime_ns == stamp)
 
-    b = os.path.join(tmp, "d2", "root_ai_lab")
+    b = os.path.join(tmp, "d2", "root_example_lab")
     os.makedirs(os.path.dirname(b))
     os.chdir(tmp)
     shutil.move(a, b)
     os.chdir(os.path.join(b, "Content", "Claude", "hooks"))
     reg = mp.refresh()
-    check("moved project is rediscovered and the stale path dropped", reg["projects"] == {"root_ai_lab": b}, str(reg))
+    check("moved project is rediscovered and the stale path dropped", reg["projects"] == {"root_example_lab": b}, str(reg))
     check("get_project follows the move", mp.get_project()["root"] == b)
 
     c = os.path.join(tmp, "d3", "other_lab")
@@ -75,7 +75,7 @@ try:
     os.environ["DREAM_PROJECT_DIR"] = c
     check("two projects known and no name: error lists them", raises(mp.get_project, "several projects"))
     check("a name picks one", mp.get_project("other_lab")["root"] == c)
-    os.environ["DREAM_PROJECT"] = "root_ai_lab"
+    os.environ["DREAM_PROJECT"] = "root_example_lab"
     check("DREAM_PROJECT picks one", mp.get_project()["root"] == b)
     os.environ.pop("DREAM_PROJECT")
     os.environ.pop("DREAM_PROJECT_DIR")

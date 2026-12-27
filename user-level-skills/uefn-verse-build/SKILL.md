@@ -15,7 +15,7 @@ Source: `Claude/docs/mcp/verse-build.md`, `recipes.json` (only `tool-ok` or `pro
 3. If the MCP does not answer: stop and report. Never close or kill a running editor (after a crash: `uefn_session.py recover`, opt-in).
 
 ## Rules
-- Paths in tool arguments are always GUID form: `/09e4e8d3-83f9-4ee0-9777-072ed3984380/root_ai_lab/<file>.verse`. Never `/root_ai_lab` as an asset path, never another project's mount.
+- Paths in tool arguments are always GUID form: `{lab_mount}/<file>.verse`. Never `/root_example_lab` as an asset path, never another project's mount.
 - The guard is not bypassed. A refusal is reported verbatim to the owner (message + args), not retried with another path form.
 - If a recipe fails: report the exact error text and STOP (no guessing, no repeat loops). Compile-fix cap: 3 loops per error here (kit cap is 5).
 - Create files only under the lab folder. Delete what you created.

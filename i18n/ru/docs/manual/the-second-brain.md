@@ -30,7 +30,7 @@
 
 Пять шагов, один раз. Они есть и в [Установке](ch:install).
 
-1. Создайте где угодно вне ваших проектов UEFN папку, например `C:\UEFN_Progetti\second-brain`, с `raw`, `wiki` и `output` внутри.
+1. Создайте где угодно вне ваших проектов UEFN папку, например `C:\UEFNProjects\second-brain`, с `raw`, `wiki` и `output` внутри.
 2. Скопируйте `second-brain-template/CLAUDE.md` из kit в корень этой папки. Проверьте настоящее имя файла в терминале (`dir CLAUDE*`): оно должно быть ровно `CLAUDE.md`.
 3. Скопируйте `second-brain-template/wiki/kit/` в папку `wiki/` хранилища и создайте `wiki/index.md` со строкой о нём.
 4. Запустите `update-my-profile.cmd` из kit, затем впишите полный путь хранилища в правило 11 («Second brain path») файла `~/.claude/CLAUDE.md`. Правило 11 также говорит каждой сессии, как им пользоваться.

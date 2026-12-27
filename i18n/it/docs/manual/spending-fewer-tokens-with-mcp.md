@@ -19,7 +19,7 @@ Le risposte MCP di UEFN possono essere enormi. Un singolo elenco di tag non filt
 | **Filter rule** | Gli agenti non stampano mai un elenco più lungo di 20 righe: filtrano nello script, o chiedono con un filtro come un tag genitore, e restituiscono conteggi. Tre o più chiamate identiche di fila diventano uno script. |
 | **Pre-flight and retry brake** | Prima di una chiamata MCP, l'hook verifica gli argomenti necessari e rifiuta localmente con una breve riga di correzione, e blocca la stessa chiamata dopo un rifiuto. |
 
-## Cosa è stato misurato (editor live, progetto root_ai_lab, 25 e 26-11-2026)
+## Cosa è stato misurato (editor live, progetto root_example_lab, 25 e 26-11-2026)
 
 | Misura | Prima | Dopo | Modifica |
 |---|---|---|---|

@@ -27,7 +27,7 @@ First of all: uefn-mcp-lab-guard, uefn-mcp-heavy-calls; on validation failure: u
 5. If a recipe fails: report the EXACT error and STOP (no random retries, no loops).
    After a timeout or a lost answer on a call that changes something (create, place, write, build, session control) never repeat it blindly: the call may have worked. Read the editor state first, then decide.
 6. MCP without an answer (Timeout, URLError, ConnectionResetError): stop and report. Never close or kill a running editor. After a crash the only way back is `py -3 Claude/hooks/uefn_session.py recover --wait 150`, and only when `auto-recover: yes` is set in `Claude/LAB-PROJECT.txt`; otherwise ask the owner.
-7. Forbidden: `find_assets` without a filter, `GetDynamicInputSchema` on non-dynamic inputs, `create_level`/`load_level`, `/root_pillars`, placing `TargetPoint`.
+7. Forbidden: `find_assets` without a filter, `GetDynamicInputSchema` on non-dynamic inputs, `create_level`/`load_level`, `/root_example_pillars`, placing `TargetPoint`.
 
 ## Hand-off in (from the orchestrator)
 `task` (one sentence), `recipe_keys` (keys of recipes.json: `args`, `needs`, `cleanup`), `lab` (GUID root and `<mount>/<Task>_X` folder), `budget` (max calls/minutes), `stop_on`.

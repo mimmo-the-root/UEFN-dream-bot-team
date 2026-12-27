@@ -305,7 +305,7 @@ class Change5GuardReadOnly(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.guard = load_guard(LAB_ROOT="/root_pillars")
+        cls.guard = load_guard(LAB_ROOT="/root_example_pillars")
 
     @classmethod
     def tearDownClass(cls):
@@ -341,7 +341,7 @@ class Change5GuardReadOnly(unittest.TestCase):
         guard._checked = True
         self.assertEqual(guard.refusal(self.AS, "Exists", {"assetPath": "/Game/Real/A.A"}), "")
         self.assertIn("outside /lab_mcp", guard.refusal(self.AS, "Delete", {"path": "/Game/Real/A.A"}))
-        self.__class__.guard = load_guard(LAB_ROOT="/root_pillars")
+        self.__class__.guard = load_guard(LAB_ROOT="/root_example_pillars")
 
     def test_c5_guard_reads_every_read_class_tool_and_adds_no_write_tool(self):
         live = json.loads((ROOT / "data" / "mcp-tool-class.live.json").read_text(encoding="utf-8"))["tools"]
