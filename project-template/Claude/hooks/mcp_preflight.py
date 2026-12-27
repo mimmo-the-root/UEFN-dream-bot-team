@@ -150,6 +150,40 @@ def note_no_schema(call):
         pass
 
 
+_map = None
+
+
+def map_entry(call):
+    """T-1014: what autodiscovery (mcp_map.py) saved about this tool, {} when it is not in the map. The map follows the open editor."""
+    global _map
+    if _map is None:
+        d = os.environ.get("UEFN_KIT_MCP_DIR") or os.path.join(os.path.expanduser("~"), ".claude", "skills", "mcp-tool-contracts", "references", "map")
+        _map = _load_json(os.path.join(d, "latest.json"), {}).get("tools") or {}
+    hit = _lookup_schema(_map, str(call.get("toolset") or ""), str(call.get("tool") or ""), str(call.get("full") or ""))
+    return hit if isinstance(hit, dict) else {}
+
+
+def wrong_names(args, entry, tool):
+    """Refusal for argument names the tool does not have, nested one level; "" when fine or not known."""
+    names = entry.get("pn")
+    if not isinstance(names, list) or len(names) >= 40 or not isinstance(args, dict):
+        return ""
+    bad = [k for k in args if k not in names]
+    valid = names
+    if not bad:
+        for a, sub in (entry.get("nn") or {}).items():
+            v = args.get(a)
+            if isinstance(v, dict) and len(sub) < 40:
+                bad = ["%s.%s" % (a, k) for k in v if k not in sub]
+                if bad:
+                    valid = ["%s.%s" % (a, k) for k in sub]
+                    break
+    if not bad:
+        return ""
+    msg = "MCP preflight: %s has no %s. Valid: %s" % (tool, ",".join(bad[:3]), ", ".join(valid) or "none")
+    return msg[:MAX_LINE - 40] + " (UEFN changed? mcp_map.py --check)"
+
+
 def missing_required(args, req):
     if not isinstance(args, dict):
         return list(req)
@@ -257,8 +291,15 @@ def tool_key(call):
 def check(call):
     """Return '' to allow, or correction/refusal line (<=200 chars)."""
     req, hints, known = required_for(call)
-    missing = missing_required(call.get("args") if isinstance(call.get("args"), dict) else {}, req)
+    args = call.get("args") if isinstance(call.get("args"), dict) else {}
     tool = str(call.get("tool") or call.get("full") or "tool").rsplit(".", 1)[-1].rsplit("/", 1)[-1]
+    entry = map_entry(call)
+    if entry.get("pn") is not None:   # the current map wins over the file shipped with the kit
+        req, known = [str(x) for x in entry.get("rq") or []], True
+        why = wrong_names(args, entry, tool)
+        if why:
+            return why
+    missing = missing_required(args, req)
     if missing:
         return correction_line(tool, missing, hints)
     if not known:

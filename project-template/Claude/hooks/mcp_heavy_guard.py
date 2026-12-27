@@ -2,7 +2,7 @@
 """mcp_heavy_guard.py - PreToolUse hook: refuses the UEFN MCP reads that are known to be huge, before they reach the editor.
 No AI, no network. A rule in a skill is a request; this is a key.
 
-  find_assets / FindAssets with none of folder_path, name, asset_type, tags     ~120 MB, the MCP connection closes
+  find_assets / FindAssets with none of folderPath, name, assetType, tags       ~120 MB, the MCP connection closes
   GetLogEntries with maxEntries 0 and no pattern                    ~2.4 MB
 
 On a refusal the reason tells what to pass instead (see the skill uefn-mcp-heavy-calls). Switch off with UEFN_KIT_GUARD=0.
@@ -42,11 +42,11 @@ def verdict(tool, args, script=""):
     """Returns '' to allow, or the reason to refuse. `tool` may be any shape (find_assets, FindAssets, EditorToolset_AssetToolset_FindAssets).
     `script` is the text of a programmatic call: a script that calls FindAssets with none of the filter names written in it is refused too."""
     if script and N.is_tool("FindAssets", "FindAssets") and "findassets" in N.norm(script) and not any(k in script for k in FIND_FILTERS + ("folderPath", "assetType")):
-        return ("Refused by the kit: this script calls FindAssets with no filter (folder_path, name, asset_type or tags), which returns about 120 MB and closes the MCP connection. "
+        return ("Refused by the kit: this script calls FindAssets with no filter (filter.folderPath, name, assetType or tags), which returns about 120 MB and closes the MCP connection. "
                 "Add a filter inside the script. See the skill uefn-mcp-heavy-calls. Do not work around this refusal.")
     if N.is_tool(tool, "find_assets") and not has_filter(args):
         return ("Refused by the kit: find_assets without a filter returns about 120 MB and closes the MCP connection. "
-                "Pass filter {folderPath (for the farm props: /CR_Legacy/Playsets/PlaysetProps), name, assetType or tags}; on 42.x folder_path, name. Read the schema first. "
+                "Pass filter {folderPath (for the farm props: /CR_Legacy/Playsets/PlaysetProps), name, assetType or tags}. Read the schema first. "
                 "See the skill uefn-mcp-heavy-calls and Claude/docs/demo-chicken-roundup/SCENERY.md. Do not work around this refusal.")
     if N.is_tool(tool, "GetLogEntries") and str(args.get("maxEntries", "")) == "0" and not args.get("pattern"):
         return ("Refused by the kit: GetLogEntries with maxEntries 0 and no pattern returns about 2.4 MB. "

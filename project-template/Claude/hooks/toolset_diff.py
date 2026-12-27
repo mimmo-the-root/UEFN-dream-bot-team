@@ -211,6 +211,9 @@ def apply_map(raw, d, version="", save=True, server="", schemas=None, modes=None
             props = sch.get("properties") if isinstance(sch, dict) else None
             if isinstance(props, dict):   # the argument names: lets the kit check a recipe's arguments against the tool without calling it
                 now[k]["pn"] = sorted(props)[:40]
+                sub = {a: sorted(v["properties"])[:40] for a, v in props.items() if isinstance(v, dict) and isinstance(v.get("properties"), dict)}
+                if sub:   # T-1014: one level of nested names, e.g. filter.folderPath
+                    now[k]["nn"] = sub
                 req = sch.get("required")
                 if isinstance(req, list) and req:
                     now[k]["rq"] = sorted(str(x) for x in req)[:20]

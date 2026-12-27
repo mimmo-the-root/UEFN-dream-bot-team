@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.127.13 — Second worktree wording removed
+
+- MCP calls with a wrong or old argument name are refused before they reach UEFN, with the valid names taken from the map made by autodiscovery (nested names from the next map refresh).
+- The heavy-read guard no longer suggests old argument names.
+
 ## v1.127.12 — Second worktree wording removed
 
 - [fix] **The mailbox notes no longer mention a second worktree.** Work happens on main only.
