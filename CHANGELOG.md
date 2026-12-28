@@ -10,6 +10,7 @@
 - [fix] CreateRectangleMeshPartition is on the avoid list: it leaves a section actor that UEFN does not allow.
 - [fix] The kit no longer ships a token ledger file, and a console started from the kit's own template no longer writes one: your ledger is created on your computer and is never overwritten.
 - [fix] A tool proven in the laboratory on the current UEFN that had no recipe now gets one at release time (tool name and argument names from the schema, no values), so the proof reaches every user.
+- [fix] A tool proven in one of your projects now counts as working in every other project on the same computer, on the same UEFN build. A project's own latest call still wins.
 
 ## v1.127.31 — translated tool pages show one state per tool
 

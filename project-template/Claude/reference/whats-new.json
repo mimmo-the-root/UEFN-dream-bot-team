@@ -4,7 +4,7 @@
   "1.127.32": {
    "title": "how an MCP call is made, documented in ten languages",
    "features": 1,
-   "fixes": 7,
+   "fixes": 8,
    "other": 0,
    "headlines": [
     "Editor tools: \"Promote all\" and \"Keep all private\" are greyed out when there is nothing left to change",

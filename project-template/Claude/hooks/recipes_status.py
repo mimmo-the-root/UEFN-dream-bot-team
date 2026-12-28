@@ -426,7 +426,9 @@ def progress(ledger=None, recipes_path=None, history=None, tools=None):
         if not recipes:
             return {}
         led = ledger or os.path.join("Claude", "logs", "explore-ledger.jsonl")
-        merged = merge(recipes, evidence_from_ledger(led))
+        cur = current_uefn()
+        evidence, shared = with_shared(led, cur)
+        merged = merge(recipes, evidence)
         args_changed = {}
         try:   # a recipe that sends argument names the tool no longer has: replay (or migrate with tools/migrate_recipe_args.py)
             import toolset_diff as _tdd
@@ -440,7 +442,7 @@ def progress(ledger=None, recipes_path=None, history=None, tools=None):
             mapped = {k: (rj.get("counts") or {}).get(k) for k in ("unchanged", "renamed", "args_changed", "gone", "ambiguous", "not_read", "contrast", "to_replay")}
         except (OSError, ValueError, AttributeError):
             pass
-        cur = current_uefn()   # data only: a proof does not expire with the UEFN version (T-1009)
+        # cur is data only for this project's own proofs: they do not expire with the UEFN version (T-1009). Shared ones need the same build.
         n = {"proven": 0, "replay": 0, "unverified": 0}
         for v in merged.values():
             st = v["status"] if v["status"] in ("note", "avoid") else _final(v)
@@ -460,7 +462,7 @@ def progress(ledger=None, recipes_path=None, history=None, tools=None):
                 tests = json.load(open(tp, encoding="utf-8")).get("results", {}) if os.path.isfile(tp) else {}
             except Exception:
                 tests = {}
-            out["tool_states"] = tool_states(merged, tools, tests, ledger_ok_tools(led), ledger_last(led), ledger_tried(led))
+            out["tool_states"] = tool_states(merged, tools, tests, ledger_ok_tools(led) | set(shared), ledger_last(led), ledger_tried(led))
         hp = history or os.path.join(os.path.dirname(led), "recipes-history.json")
         out["history"] = _history(hp, n["proven"], 0)
         return out
@@ -502,7 +504,8 @@ def store_path():
 
 def load_store():
     """What your work proved, kept in YOUR profile (~/.claude/mcp-evidence.json), so deleting a project from the disk loses nothing:
-    {"proven": {"toolset/tool": ["<call form>", ...]}}. Only the names of the argument fields, never values, paths or project names."""
+    {"proven": {"toolset/tool": ["<call form>", ...]}, "builds": {"toolset/tool": {"<call form>": ["<UEFN build>", ...]}}}. Only the names of the
+    argument fields and UEFN build numbers, never values, paths or project names."""
     try:
         with open(store_path(), encoding="utf-8") as f:
             d = json.load(f)
@@ -522,13 +525,20 @@ def _save_store(d):
     os.replace(tmp, p)
 
 
-def note_ok(tool, f, store=None):
-    """Remember that call form `f` of `tool` worked (real work or a replay). Idempotent: reading the same call twice changes nothing."""
+def note_ok(tool, f, store=None, build=None):
+    """Remember that call form `f` of `tool` worked (real work or a replay), and on which UEFN build. Idempotent: the same call twice changes nothing."""
     d = store if store is not None else load_store()
     forms = d["proven"].setdefault(tool, [])
-    if f in forms:
+    changed = f not in forms
+    if changed:
+        forms.append(f)
+    if build:
+        seen = d.setdefault("builds", {}).setdefault(tool, {}).setdefault(f, [])
+        if build not in seen:
+            seen.append(build)
+            changed = True
+    if not changed:
         return False
-    forms.append(f)
     if store is None:
         _save_store(d)
     return True
@@ -543,6 +553,15 @@ def sync(paths=None):
             for f, v in forms.items():
                 if v[0] and note_ok(tool, f, d):
                     changed = True
+        for line in log_archive.lines(p):   # the build of each proof: what is shared between projects is only shared on the same UEFN
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("r") == "ok" and r.get("uefn") and r.get("tool") and r.get("src") in ("work", "replay"):
+                a = parse_args(r.get("args"))
+                if a is not None and note_ok("%s/%s" % (r.get("toolset"), r["tool"]), form(a), d, r["uefn"]):
+                    changed = True
     if changed:
         _save_store(d)
     return d
@@ -552,6 +571,28 @@ def store_evidence(d=None):
     """The store in the shape merge() reads."""
     d = d if d is not None else load_store()
     return {tool: {f: [1, 0, "", "ok"] for f in forms} for tool, forms in d["proven"].items()}
+
+
+def shared_evidence(uefn, d=None):
+    """The proofs of EVERY project of this computer made on UEFN build `uefn`, in the shape merge() reads. Nothing without a build."""
+    if not uefn:
+        return {}
+    d = d if d is not None else load_store()
+    out = {}
+    for tool, forms in (d.get("builds") or {}).items():
+        for f, builds in forms.items():
+            if uefn in builds:
+                out.setdefault(tool, {})[f] = [1, 0, "", "ok"]
+    return out
+
+
+def with_shared(ledger, uefn):
+    """(evidence, shared): this project's ledger on top of the shared proofs. A call form this project made itself keeps its own outcome."""
+    shared = shared_evidence(uefn)
+    ev = {tool: dict(forms) for tool, forms in shared.items()}
+    for tool, forms in evidence_from_ledger(ledger).items():
+        ev.setdefault(tool, {}).update(forms)
+    return ev, shared
 
 
 def all_evidence(paths, uefn=None, by=None):
@@ -726,7 +767,7 @@ def main(argv=None):
         for key, why, date, uefn in rows:
             print("%s | %s | %s %s" % (key, why, date, ("UEFN " + uefn) if uefn else ""))
         return 1
-    merged = merge(recipes, evidence_from_ledger(a.ledger))
+    merged = merge(recipes, evidence_from_ledger(a.ledger) if a.export else with_shared(a.ledger, current_uefn())[0])   # --export: this project only
     if a.gap:
         try:
             kt = json.load(open(os.path.join(HERE, "mcp-known-tools.json"), encoding="utf-8-sig")).get("tools", {})

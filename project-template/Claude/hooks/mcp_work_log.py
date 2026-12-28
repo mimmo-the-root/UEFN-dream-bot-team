@@ -115,7 +115,7 @@ def main():
                 import recipes_status as _rs
                 _a = _rs.parse_args(rec["args"])
                 if _a is not None:
-                    _rs.note_ok("%s/%s" % (rec["toolset"], rec["tool"]), _rs.form(_a))
+                    _rs.note_ok("%s/%s" % (rec["toolset"], rec["tool"]), _rs.form(_a), build=rec.get("uefn"))
             except Exception:
                 pass
     except Exception:
