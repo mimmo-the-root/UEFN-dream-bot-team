@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.27 — recipes for sequence, sequence editor and level tools
+
+- [change] More proven recipes for sequences, the sequence editor, grouping and level folders.
+
 ## v1.127.26 — recipes from the second pass of the MCP tests
 
 - [change] More proven recipes for material, material instance, widget finder and device reads.

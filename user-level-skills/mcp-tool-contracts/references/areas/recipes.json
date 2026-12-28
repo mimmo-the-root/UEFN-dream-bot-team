@@ -11231,5 +11231,293 @@
     },
     "writes": false,
     "status": "proven"
+  },
+  "EditorToolset.StaticMeshToolset/GetMaterial": {
+    "args": {
+      "mesh": {
+        "refPath": "/Engine/BasicShapes/Cube.Cube"
+      },
+      "slotName": "WorldGridMaterial"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/SetPlaybackStart": {
+    "args": {
+      "startFrame": 0,
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/SetPlaybackEnd": {
+    "args": {
+      "endFrame": 90,
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/SetPlaybackRange": {
+    "args": {
+      "startFrame": 0,
+      "endFrame": 120,
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/SetPlaybackRangeLocked": {
+    "args": {
+      "bInLocked": false,
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/SetWorkRange": {
+    "args": {
+      "startTimeInSeconds": 0,
+      "endTimeInSeconds": 8,
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/SetViewRange": {
+    "args": {
+      "startTimeInSeconds": 0,
+      "endTimeInSeconds": 6,
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/SetDisplayRate": {
+    "args": {
+      "displayRate": {
+        "numerator": 30,
+        "denominator": 1
+      },
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/SetTickResolution": {
+    "args": {
+      "tickResolution": {
+        "numerator": 24000,
+        "denominator": 1
+      },
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/SetClockSource": {
+    "args": {
+      "inClockSource": "Tick",
+      "inSequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/SetEvaluationType": {
+    "args": {
+      "inEvaluationType": "FrameLocked",
+      "inSequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/SetMarkedFramesShownGlobally": {
+    "args": {
+      "bShow": true,
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/ClearMarkedFramesShownGlobally": {
+    "args": {
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/SetSequenceFlag": {
+    "args": {
+      "flag": "Volatile",
+      "bEnabled": false,
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/SetSelectionRangeStart": {
+    "args": {
+      "newFrame": 5
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/SetSelectionRangeEnd": {
+    "args": {
+      "newFrame": 50
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/ClearSelectionRange": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/SetPlaybackSpeed": {
+    "args": {
+      "newPlaybackSpeed": 1.0
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/SetLockLevelSequence": {
+    "args": {
+      "bLock": true
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/SetTrackFilterText": {
+    "args": {
+      "filterText": ""
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/IsTrackFilterActive": {
+    "args": {
+      "trackFilterName": "Audio"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/SetTrackFilterActive": {
+    "args": {
+      "trackFilterName": "Audio",
+      "bActive": false
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/SelectTracks": {
+    "args": {
+      "tracks": [
+        {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneAudioTrack_0"
+        }
+      ]
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/SelectSections": {
+    "args": {
+      "sections": [
+        {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneAudioTrack_0.MovieSceneAudioSection_0"
+        }
+      ]
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/SelectFolders": {
+    "args": {
+      "folders": []
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/SelectChannels": {
+    "args": {
+      "channels": []
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/SelectBindings": {
+    "args": {
+      "objectBindings": []
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/EmptySelection": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary/SetLoopMode": {
+    "args": {
+      "newLoopMode": "SLM_NoLoop"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/GroupSections": {
+    "args": {
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      },
+      "sections": [
+        {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneAudioTrack_2.MovieSceneAudioSection_0"
+        },
+        {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneAudioTrack_2.MovieSceneAudioSection_1"
+        }
+      ]
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSequenceExtensions/UngroupSection": {
+    "args": {
+      "sequence": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof"
+      },
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneAudioTrack_2.MovieSceneAudioSection_0"
+      }
+    },
+    "writes": false,
+    "status": "proven"
   }
 }

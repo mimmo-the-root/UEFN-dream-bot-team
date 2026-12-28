@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.127.26
-updated: kit-1.127.26
+created: kit-1.127.27
+updated: kit-1.127.27
 sources: [docs/manual/skill-catalog.md]
 type: kit
 status: current
@@ -169,4 +169,4 @@ User-level skills are installed in `~/.claude/skills/<name>/`. The kit does not 
 - [[skills-and-lessons|Skills and lessons]]
 
 ## Sources
-- The kit manual, chapter "Skills catalog" (docs/manual/skill-catalog.md), kit v1.127.26. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Skills catalog" (docs/manual/skill-catalog.md), kit v1.127.27. Rebuilt on every kit release: do not edit this page, edit the manual.

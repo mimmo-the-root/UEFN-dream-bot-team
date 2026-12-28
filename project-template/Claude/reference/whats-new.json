@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.127.27": {
+   "title": "recipes for sequence, sequence editor and level tools",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "[change] More proven recipes for sequences, the sequence editor, grouping and level folders"
+   ]
+  },
   "1.127.26": {
    "title": "recipes from the second pass of the MCP tests",
    "features": 0,
