@@ -12437,5 +12437,151 @@
     },
     "writes": true,
     "status": "proven"
+  },
+  "EmporiumToolset.FabLibraryToolset/GetFabListingDetails": {
+    "args": {
+      "listingId": "<listingId>"
+    },
+    "writes": false,
+    "status": "proven",
+    "auto": true
+  },
+  "Engine.LogSubsystem/SetVerbosity": {
+    "args": {
+      "logCategory": "<logCategory>",
+      "verbosity": "<verbosity>"
+    },
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "InsightsToolset.TimingProfilerToolset/CanCapture": {
+    "args": {
+      "instanceId": "<instanceId>"
+    },
+    "writes": false,
+    "status": "proven",
+    "auto": true
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/CloseLevelSequenceAsync": {
+    "args": {},
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "SemanticSearchToolset.RenderToolset/RenderLevelActors": {
+    "args": {
+      "actors": []
+    },
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "SemanticSearchToolset.SemanticSearchToolset/FindSimilar": {
+    "args": {
+      "assetPath": {},
+      "classFilter": [],
+      "pathRegexes": []
+    },
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "SemanticSearchToolset.SemanticSearchToolset/GetSupportedClasses": {
+    "args": {},
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "SemanticSearchToolset.SemanticSearchToolset/IsClassSupported": {
+    "args": {
+      "class": {}
+    },
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "SemanticSearchToolset.SemanticSearchToolset/Search": {
+    "args": {
+      "classFilter": [],
+      "pathRegexes": [],
+      "query": "<query>"
+    },
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "SequencerScripting.MovieSceneBindingTagExtensions/RemoveBindingTag": {
+    "args": {
+      "sequence": {},
+      "tagName": "<tagName>"
+    },
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "SequencerScripting.MovieSceneBindingTagExtensions/TagBinding": {
+    "args": {
+      "binding": {},
+      "tagName": "<tagName>"
+    },
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "SequencerScripting.MovieSceneBindingTagExtensions/UntagBinding": {
+    "args": {
+      "binding": {},
+      "tagName": "<tagName>"
+    },
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "SequencerScripting.MovieScenePropertyTrackExtensions/SetByteTrackEnum": {
+    "args": {
+      "inEnum": {},
+      "track": {}
+    },
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "SequencerScripting.MovieScenePropertyTrackExtensions/SetEnumTrackEnum": {
+    "args": {
+      "inEnum": {},
+      "track": {}
+    },
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "SequencerScripting.MovieScenePropertyTrackExtensions/SetPropertyNameAndPath": {
+    "args": {
+      "inPropertyName": "<inPropertyName>",
+      "inPropertyPath": "<inPropertyPath>",
+      "track": {}
+    },
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "SequencerScripting.MovieSceneSectionEasingExtensions/SetEaseInDuration": {
+    "args": {
+      "inDuration": 0,
+      "section": {}
+    },
+    "writes": true,
+    "status": "proven",
+    "auto": true
+  },
+  "SequencerScripting.MovieSceneSectionEasingExtensions/SetEaseOutDuration": {
+    "args": {
+      "inDuration": 0,
+      "section": {}
+    },
+    "writes": true,
+    "status": "proven",
+    "auto": true
   }
 }
