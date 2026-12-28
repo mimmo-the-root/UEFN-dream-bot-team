@@ -227,6 +227,18 @@ def _is_read(ts, tool):
     return access == "read"
 
 
+def _current_level():
+    """The open level. 6.0.0 answers on the meta server too with the new toolset names; the old name is the fallback."""
+    try:
+        raw = m.parse_text(_invoke("EditorToolset.LevelToolset", "GetCurrentLevel", {}))
+    except m.ToolError:
+        raw = None
+    if not (isinstance(raw, dict) and raw.get("returnValue")):
+        raw = m.parse_text(_invoke("editor_toolset.toolsets.scene.SceneTools", "get_current_level", {}))
+    lvl = raw.get("returnValue", "") if isinstance(raw, dict) else ""
+    return lvl.get("refPath", "") if isinstance(lvl, dict) else lvl
+
+
 def lab_check():
     """Laboratory mode only: prove this really is the disposable project. Returns '' when fine, else the reason."""
     if not AGGR:
@@ -238,8 +250,7 @@ def lab_check():
     lvl, err = "", None
     for _try in range(2):  # one retry: right after a session change the MCP can answer HTTP 400 / time out once
         try:
-            lvl = m.parse_text(_invoke("EditorToolset.LevelToolset", "GetCurrentLevel", {}) if _direct() else _invoke("editor_toolset.toolsets.scene.SceneTools", "get_current_level", {}))
-            lvl = (lvl or {}).get("returnValue", "") if isinstance(lvl, dict) else ""
+            lvl = _current_level()
             err = None
             break
         except Exception as e:  # noqa
