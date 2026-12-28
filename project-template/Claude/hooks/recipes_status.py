@@ -299,7 +299,23 @@ def ledger_ok_tools(led):
     return out
 
 
-def tool_states(merged, tools, tests=None, ledger_ok=(), latest=None):
+def ledger_tried(led):
+    """Every tool the editor was really asked to run and answered with an error, whatever the caller: {"Toolset/Tool": short reason}.
+    Kit refusals ("refused") never reached the tool and do not count."""
+    out = {}
+    for line in log_archive.lines(led):
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("r") == "rejected" and r.get("toolset") and r.get("tool"):
+            why = str(r.get("why") or r.get("peek") or "")
+            if "exceeds maximum allowed tokens" not in why:
+                out[r["toolset"] + "/" + r["tool"]] = ML.normalize(why)[:120]
+    return out
+
+
+def tool_states(merged, tools, tests=None, ledger_ok=(), latest=None, tried=None):
     """Three states over the tools of the server (the unit of the top card): proven (works: a real call, a test or a proven recipe got an answer),
     replay (does not work), not tried (the rest). The latest real call in the ledger (`latest`) decides over anything older. Tools and recipes use
     the old or the new names: the shipped 43.00 table joins them. Returns {"total", "proven", "not_tried", "replay", "areas": [...]}."""
@@ -340,6 +356,14 @@ def tool_states(merged, tools, tests=None, ledger_ok=(), latest=None):
             c = k.split("/", 1)[0].split(".")[0] + "/" + k.split("/", 1)[1]
         if c in state:
             state[c] = "proven" if r == "ok" else "replay"
+            if reason:
+                why[c] = reason
+    for k, reason in (tried or {}).items():   # tried and never answered = does not work; a proof from any source still wins
+        c = table.get(k, k)
+        if c not in state and "/" in k:
+            c = k.split("/", 1)[0].split(".")[0] + "/" + k.split("/", 1)[1]
+        if state.get(c) == "not_tried":
+            state[c] = "replay"
             if reason:
                 why[c] = reason
     for key, v in merged.items():
@@ -436,7 +460,7 @@ def progress(ledger=None, recipes_path=None, history=None, tools=None):
                 tests = json.load(open(tp, encoding="utf-8")).get("results", {}) if os.path.isfile(tp) else {}
             except Exception:
                 tests = {}
-            out["tool_states"] = tool_states(merged, tools, tests, ledger_ok_tools(led), ledger_last(led))
+            out["tool_states"] = tool_states(merged, tools, tests, ledger_ok_tools(led), ledger_last(led), ledger_tried(led))
         hp = history or os.path.join(os.path.dirname(led), "recipes-history.json")
         out["history"] = _history(hp, n["proven"], 0)
         return out

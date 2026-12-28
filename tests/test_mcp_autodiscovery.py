@@ -106,6 +106,13 @@ with tempfile.TemporaryDirectory() as _d:
     _lo = RS2.ledger_ok_tools(_led)
     _st = RS2.tool_states({}, {"Ed/Get": {}, "Ed/Bad": {}}, {}, _lo, RS2.ledger_last(_led))
     ok(_lo == {"Ed.SubTools/Get"} and _st["proven"] == 1 and _st["replay"] == 1, "ledger: an answered call works, a rejected one does not work")
+with tempfile.TemporaryDirectory() as _d:
+    _led = os.path.join(_d, "l.jsonl")
+    with open(_led, "w") as _f:   # rows of the lab caller have no "src"
+        for _t, _r in (("Never", "rejected"), ("Later", "rejected"), ("Later", "ok"), ("Stopped", "refused")):
+            _f.write(json.dumps({"toolset": "Ed", "tool": _t, "r": _r}) + "\n")
+    _st = RS2.tool_states({}, {"Ed/Never": {}, "Ed/Later": {}, "Ed/Stopped": {}}, {}, RS2.ledger_ok_tools(_led), RS2.ledger_last(_led), RS2.ledger_tried(_led))
+    ok(_st["proven"] == 1 and _st["replay"] == 1 and _st["not_tried"] == 1, "tried and never answered does not work; a kit refusal is not a try")
 print("states tests OK")
 
 # 5. a recipe's argument names against the saved map, offline
