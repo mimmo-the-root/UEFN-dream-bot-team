@@ -2,12 +2,14 @@
 
 ## v1.127.32 — how an MCP call is made, documented in ten languages
 
+- [fix] Editor tools: "Promote all" and "Keep all private" are greyed out when there is nothing left to change.
 - [feature] The engine page explains where arguments come from, what happens after a failed call, what gets logged and which toolsets still have tools without a successful call.
 - [fix] The same page speaks only of three states: works, does not work, not tried yet.
 - [fix] The Editor tools tab takes its numbers from one source: three counters (working, to try, not working). The Validation line, "Not in the kit yet", the "New tools" list and "Checked against the editor tools" are gone, and By area is sorted by name. The manual says the same in ten languages.
 - [fix] The laboratory check reads the open level with the UEFN 6.0.0 tool name.
 - [fix] CreateRectangleMeshPartition is on the avoid list: it leaves a section actor that UEFN does not allow.
 - [fix] The kit no longer ships a token ledger file, and a console started from the kit's own template no longer writes one: your ledger is created on your computer and is never overwritten.
+- [fix] A tool proven in the laboratory on the current UEFN that had no recipe now gets one at release time (tool name and argument names from the schema, no values), so the proof reaches every user.
 
 ## v1.127.31 — translated tool pages show one state per tool
 

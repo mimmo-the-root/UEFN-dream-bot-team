@@ -4,13 +4,13 @@
   "1.127.32": {
    "title": "how an MCP call is made, documented in ten languages",
    "features": 1,
-   "fixes": 5,
+   "fixes": 7,
    "other": 0,
    "headlines": [
+    "Editor tools: \"Promote all\" and \"Keep all private\" are greyed out when there is nothing left to change",
     "The engine page explains where arguments come from, what happens after a failed call, what gets logged and whi",
     "The same page speaks only of three states: works, does not work, not tried yet",
-    "The Editor tools tab takes its numbers from one source: three counters (working, to try, not working)",
-    "The laboratory check reads the open level with the UEFN 6.0.0 tool name"
+    "The Editor tools tab takes its numbers from one source: three counters (working, to try, not working)"
    ]
   },
   "1.127.31": {

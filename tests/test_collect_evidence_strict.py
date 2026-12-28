@@ -32,6 +32,25 @@ CE.collect(recipes_path=rp)
 after = dict((k, v["status"]) for k, v in json.load(open(rp)).items())
 ok(after == dict(before, **{"T.Set/A": "proven"}), "the release changes exactly that one status line")
 ok(not os.path.exists(os.environ["UEFN_MCP_EVIDENCE"]), "the release step no longer writes the profile store")
+# T-1401: a tool the wrapper proved and that has no recipe gets one; names from the schema only
+import toolset_diff as TD
+required = json.load(open(os.path.join(ROOT, "project-template", "Claude", "hooks", "mcp-required-args.json"), encoding="utf-8"))
+avoided = next(iter(json.load(open(os.path.join(ROOT, "project-template", "Claude", "hooks", "mcp-avoid.json"), encoding="utf-8"))["avoid"]))
+full, spec = next((k, v) for k, v in sorted(required.items()) if v.get("r") and k.replace(".", "/") != avoided)
+name, need = full.rsplit(".", 1)[0] + "/" + full.rsplit(".", 1)[1], spec["r"][0]
+tools = {name: {"a": "read", "pn": [need]}, avoided: {"a": "write", "pn": []}, "Mine.Own/Thing": {"a": "read", "pn": ["n"]}}
+json.dump({"uefn_version": "9.9.9-1", "tools": tools}, open(os.path.join(os.environ["UEFN_KIT_MCP_DIR"], "latest.json"), "w"))
+call = {need: "/secret/path", "not_in_schema": "secret"}
+open(led, "a").write("".join(json.dumps({"toolset": t.split("/")[0], "tool": t.split("/")[1], "by": "mcp_lab", "r": "ok", "args": json.dumps(call), "uefn": "9.9.9-1"}) + "\n" for t in tools))
+ok(CE.missing_recipes(rec, [led], "9.9.9-1", set()).keys() == {name}, "only the shipped, not avoided tool gets a recipe")
+ok(CE.missing_recipes(rec, [led], "9.9.9-1", {name}) == {}, "a tool kept private stays out")
+short = name.split(".")[0] + "/" + name.split("/")[1]
+ok(CE.missing_recipes({short: {"args": {}}}, [led], "9.9.9-1", set()) == {}, "a recipe under the short toolset name already counts")
+CE.collect(recipes_path=rp)
+made = json.load(open(rp))[name]
+ok(list(made["args"]) == [need] and made["status"] == "proven" and made["auto"] and not made["writes"], "the added recipe holds schema names")
+ok("secret" not in open(rp).read(), "no value from the ledger enters the kit")
+ok(CE.collect(recipes_path=rp) == [], "a second run adds nothing")
 # the wrapper stamps its rows
 src = open(os.path.join(ROOT, "project-template", "Claude", "hooks", "mcp_lab.py"), encoding="utf-8").read()
 ok('"by": "mcp_lab"' in src and '"uefn": _uefn_build()' in src, "mcp_lab.py writes by and uefn on every row")
