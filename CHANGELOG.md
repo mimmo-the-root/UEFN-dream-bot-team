@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.29 — recipes for particle systems, section channels and sequence editor tools
+
+- [change] More proven recipes for particle systems and components, section channels and keys, and the sequence editor.
+
 ## v1.127.28 — recipes for editor application and widget tools
 
 - [change] More proven recipes for editor application tools, collections and widget animations.

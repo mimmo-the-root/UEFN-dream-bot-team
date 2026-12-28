@@ -11624,5 +11624,369 @@
     },
     "writes": false,
     "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/SetRange": {
+    "args": {
+      "startFrame": 0,
+      "endFrame": 60,
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_0.MovieSceneFloatSection_0"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/SetStartFrameBounded": {
+    "args": {
+      "bIsBounded": true,
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_0.MovieSceneFloatSection_0"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/SetEndFrameBounded": {
+    "args": {
+      "bIsBounded": true,
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_0.MovieSceneFloatSection_0"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/SetPreRollFrames": {
+    "args": {
+      "inPreRollFrames": 2,
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_0.MovieSceneFloatSection_0"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/SetPostRollFrames": {
+    "args": {
+      "inPostRollFrames": 2,
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_0.MovieSceneFloatSection_0"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/SetCompletionMode": {
+    "args": {
+      "inCompletionMode": "KeepState",
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_0.MovieSceneFloatSection_0"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/SetBlendType": {
+    "args": {
+      "inBlendType": "Absolute",
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_0.MovieSceneFloatSection_0"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/SetSectionRowIndex": {
+    "args": {
+      "rowIndex": 0,
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_0.MovieSceneFloatSection_0"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/GetOverriddenChannelNames": {
+    "args": {
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_0.MovieSceneFloatSection_0"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/GetChannelOverrideClasses": {
+    "args": {
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_1.MovieSceneFloatSection_0"
+      },
+      "channelName": "None"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/GetChannelOverrideClass": {
+    "args": {
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_1.MovieSceneFloatSection_0"
+      },
+      "channelName": "None"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/RemoveChannelKeyAtFrame": {
+    "args": {
+      "section": {
+        "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_1.MovieSceneFloatSection_0"
+      },
+      "channelName": "None",
+      "frame": 10
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/SetFloatDefault": {
+    "args": {
+      "inDefaultValue": 1.0,
+      "channel": {
+        "section": {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_2.MovieSceneFloatSection_0"
+        },
+        "channelType": "Float",
+        "channelIndex": 0,
+        "channelName": "None"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/RemoveDefault": {
+    "args": {
+      "channel": {
+        "section": {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_2.MovieSceneFloatSection_0"
+        },
+        "channelType": "Float",
+        "channelIndex": 0,
+        "channelName": "None"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/SetShowCurve": {
+    "args": {
+      "bInShowCurve": true,
+      "channel": {
+        "section": {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_2.MovieSceneFloatSection_0"
+        },
+        "channelType": "Float",
+        "channelIndex": 0,
+        "channelName": "None"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/GetShowCurve": {
+    "args": {
+      "channel": {
+        "section": {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_2.MovieSceneFloatSection_0"
+        },
+        "channelType": "Float",
+        "channelIndex": 0,
+        "channelName": "None"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/SetKeyTime": {
+    "args": {
+      "newFrameNumber": {
+        "value": 12
+      },
+      "subFrame": 0,
+      "timeUnit": "DisplayRate",
+      "channel": {
+        "section": {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_2.MovieSceneFloatSection_0"
+        },
+        "channelType": "Float",
+        "channelIndex": 0,
+        "channelName": "None"
+      },
+      "key": {
+        "channel": {
+          "section": {
+            "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_2.MovieSceneFloatSection_0"
+          },
+          "channelType": "Float",
+          "channelIndex": 0,
+          "channelName": "None"
+        },
+        "keyHandleId": 43193
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/SetFloatKeyValue": {
+    "args": {
+      "newValue": 3.0,
+      "channel": {
+        "section": {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_2.MovieSceneFloatSection_0"
+        },
+        "channelType": "Float",
+        "channelIndex": 0,
+        "channelName": "None"
+      },
+      "key": {
+        "channel": {
+          "section": {
+            "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_2.MovieSceneFloatSection_0"
+          },
+          "channelType": "Float",
+          "channelIndex": 0,
+          "channelName": "None"
+        },
+        "keyHandleId": 43193
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "SequencerScripting.MovieSceneSectionExtensions/RemoveKey": {
+    "args": {
+      "channel": {
+        "section": {
+          "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_2.MovieSceneFloatSection_0"
+        },
+        "channelType": "Float",
+        "channelIndex": 0,
+        "channelName": "None"
+      },
+      "key": {
+        "channel": {
+          "section": {
+            "refPath": "{lab_mount}/KitTest/LS_MapProof.LS_MapProof:MovieScene_0.MovieSceneFloatTrack_2.MovieSceneFloatSection_0"
+          },
+          "channelType": "Float",
+          "channelIndex": 0,
+          "channelName": "None"
+        },
+        "keyHandleId": 43193
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/OpenCurveEditor": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/ShowAllNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/SortAllNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/SortAllCurveEditorNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/ExpandAllOutlinerNodes": {
+    "args": {
+      "bExpanded": true
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/ExpandAllCurveEditorNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/CollapseAllCurveEditorNodes": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/EmptyCurveEditorSelection": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/FrameAllCurves": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/SetCurveEditorViewMode": {
+    "args": {
+      "viewMode": "Absolute"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/CloseCurveEditor": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/OpenCinematicViewport": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/GetActiveCinematicViewport": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/CloseCinematicViewport": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/ResetPlaybackContext": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/FixActorReferences": {
+    "args": {},
+    "writes": false,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/AddActors": {
+    "args": {
+      "actors": [
+        {
+          "refPath": "{scratch_actor}"
+        }
+      ]
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem/AddActorsByName": {
+    "args": {
+      "actorNames": [
+        "McpSecond_Q"
+      ]
+    },
+    "writes": true,
+    "status": "proven"
   }
 }
