@@ -1,6 +1,11 @@
 {
  "note": "Tools that stopped the editor (the connection was reset right after the call). The guard refuses them, the map tests skip them. Remove an entry only after the owner has tried the tool in a throwaway project. Entries are Toolset.Class/Tool with the 6.0.0 names; tests/test_guard_names.py checks them against the saved map.",
  "avoid": {
+  "MeshPartitionEditor.MeshPartitionToolsetSubsystem/CreateRectangleMeshPartition": {
+   "why": "leaves a section actor behind that UEFN does not allow (MeshProviderModifier): the map stops validating. RemoveFromScene on the partition does not remove it (2026-12-28)",
+   "date": "2026-12-28",
+   "state": "suspected"
+  },
   "SceneCaptureToolset.SceneCaptureToolset/ListViews": {
    "why": "the same tool under its 6.0.0 name: it reset the editor connection when called with made-up arguments (43.00 deep test, 2026-11-03)",
    "date": "2026-12-18",
