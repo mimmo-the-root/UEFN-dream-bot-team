@@ -11988,5 +11988,454 @@
     },
     "writes": true,
     "status": "proven"
+  },
+  "PCGToolset.PCGToolset/CreateGraph": {
+    "args": {
+      "name": "PCG_MapProbe",
+      "path": "{lab_mount}/KitTest"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/GetGraphSchema": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/GetGraphDescription": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/SetGraphDescription": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "description": "McpProbe"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/GetNativeNodeSchema": {
+    "args": {
+      "nodeName": "Surface Sampler"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/AddNode": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "nativeNodeType": "Surface Sampler",
+      "nodeName": "McpA",
+      "nodeTitle": "McpA",
+      "nodeComment": "",
+      "jsonParams": "{}",
+      "xPositionIdx": 0,
+      "yPositionIdx": 0
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/GetNodeInfo": {
+    "args": {
+      "node": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpA"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/SetNodeComment": {
+    "args": {
+      "node": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpA"
+      },
+      "nodeComment": "c"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/RepositionNode": {
+    "args": {
+      "node": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpA"
+      },
+      "xPositionIdx": 0,
+      "yPositionIdx": 1
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/UpdateNode": {
+    "args": {
+      "node": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpA"
+      },
+      "jsonParams": "{}",
+      "nodeTitle": "McpA2"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/ConnectNodePins": {
+    "args": {
+      "fromNode": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpA"
+      },
+      "fromPinLabel": "Out",
+      "toNode": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpB"
+      },
+      "toPinLabel": "In"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/DisconnectNodePins": {
+    "args": {
+      "fromNode": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpA"
+      },
+      "fromPinLabel": "Out",
+      "toNode": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpB"
+      },
+      "toPinLabel": "In"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/AddCommentBox": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "nodes": [
+        {
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpA"
+        }
+      ],
+      "comment": "box",
+      "color": {
+        "r": 1,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/UpdateCommentBox": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "commentId": "1764FAFA44D26A1C56FEFB89175F3BE4",
+      "nodes": [
+        {
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpA"
+        }
+      ],
+      "comment": "box2",
+      "color": {
+        "r": 0,
+        "g": 1,
+        "b": 0,
+        "a": 1
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/RemoveCommentBox": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "commentId": "1764FAFA44D26A1C56FEFB89175F3BE4"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/RemoveNode": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "node": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpB"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/AddNode": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "nativeNodeType": "Surface Sampler",
+      "nodeName": "McpC",
+      "nodeTitle": "McpC",
+      "nodeComment": "",
+      "jsonParams": "{}",
+      "xPositionIdx": 0,
+      "yPositionIdx": 2
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/RemoveGraphParams": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "paramNames": [
+        "McpParam"
+      ]
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/SetGraphDescription": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "description": "McpProbe2"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/SetGraphAutomaticRegenerationPaused": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "bPaused": true
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/SetNodeComment": {
+    "args": {
+      "node": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+      },
+      "nodeComment": "c"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/RepositionNode": {
+    "args": {
+      "node": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+      },
+      "xPositionIdx": 0,
+      "yPositionIdx": 3
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/UpdateNode": {
+    "args": {
+      "node": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+      },
+      "jsonParams": "{}",
+      "nodeTitle": "McpC2"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/TryAddEdge": {
+    "args": {
+      "from": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+      },
+      "fromPinLabel": "Out",
+      "to": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpD"
+      },
+      "toPinLabel": "In"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/ConnectNodePins": {
+    "args": {
+      "fromNode": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+      },
+      "fromPinLabel": "Out",
+      "toNode": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpD"
+      },
+      "toPinLabel": "In"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/DisconnectNodePins": {
+    "args": {
+      "fromNode": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+      },
+      "fromPinLabel": "Out",
+      "toNode": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpD"
+      },
+      "toPinLabel": "In"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/AddCommentBox": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "nodes": [
+        {
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+        }
+      ],
+      "comment": "box",
+      "color": {
+        "r": 1,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/UpdateCommentBox": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "commentId": "FEDDE2124A9AEC79F0D2048C9C555C0D",
+      "nodes": [
+        {
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+        }
+      ],
+      "comment": "box2",
+      "color": {
+        "r": 0,
+        "g": 1,
+        "b": 0,
+        "a": 1
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/RemoveCommentBox": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "commentId": "FEDDE2124A9AEC79F0D2048C9C555C0D"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/RemoveNode": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "node": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpD"
+      }
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/SpawnGraphInstance": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "name": "McpSecond_PCG",
+      "transform": {
+        "translation": {
+          "x": 0,
+          "y": 0,
+          "z": 5000
+        },
+        "rotation": {
+          "pitch": 0,
+          "yaw": 0,
+          "roll": 0
+        },
+        "scale3D": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "jsonParams": "{}"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/GetGraphInstanceParams": {
+    "args": {
+      "pCGVolume": {
+        "refPath": "{scratch_actor}"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/GetGraphInstanceParams": {
+    "args": {
+      "pCGVolume": {
+        "refPath": "{scratch_actor}"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "PCGEditor.PCGEditorSubsystem/CreateGraph": {
+    "args": {
+      "name": "PCG_MapProbe2",
+      "path": "{lab_mount}/KitTest"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "PCGToolset.PCGToolset/SetGraphParams": {
+    "args": {
+      "graph": {
+        "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+      },
+      "params": [
+        {
+          "name": "McpParam",
+          "type": "Float"
+        }
+      ]
+    },
+    "writes": true,
+    "status": "proven"
   }
 }

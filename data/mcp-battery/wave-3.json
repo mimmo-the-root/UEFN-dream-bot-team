@@ -8001,18 +8001,40 @@
     {
       "alias": "PCGToolset/AddCommentBox",
       "args": {
-        "graph": {
-          "refPath": ""
+        "color": {
+          "a": 1,
+          "b": 0,
+          "g": 0,
+          "r": 1
         },
-        "nodes": []
+        "comment": "box",
+        "graph": {
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+        },
+        "nodes": [
+          {
+            "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+          }
+        ]
       },
       "arguments": {
-        "graph": {
-          "refPath": ""
+        "color": {
+          "a": 1,
+          "b": 0,
+          "g": 0,
+          "r": 1
         },
-        "nodes": []
+        "comment": "box",
+        "graph": {
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+        },
+        "nodes": [
+          {
+            "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+          }
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8025,15 +8047,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-163",
-      "needs_fixture": [
-        "graph"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/AddCommentBox",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -8048,25 +8066,30 @@
       "alias": "PCGToolset/AddNode",
       "args": {
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         },
-        "nativeNodeType": "",
-        "nodeName": ""
+        "jsonParams": "{}",
+        "nativeNodeType": "Surface Sampler",
+        "nodeComment": "",
+        "nodeName": "McpC",
+        "nodeTitle": "McpC",
+        "xPositionIdx": 0,
+        "yPositionIdx": 2
       },
       "arguments": {
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         },
-        "nativeNodeType": "",
-        "nodeName": ""
+        "jsonParams": "{}",
+        "nativeNodeType": "Surface Sampler",
+        "nodeComment": "",
+        "nodeName": "McpC",
+        "nodeTitle": "McpC",
+        "xPositionIdx": 0,
+        "yPositionIdx": 2
       },
-      "arguments_source": "inputSchema (recorded arguments did not fit the live schema)",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
-      "dropped_args": [
-        "deformer",
-        "graphPath",
-        "position"
-      ],
       "expected_shape": {
         "error_free": true,
         "read_back_matches_staged_fixture": true,
@@ -8075,23 +8098,18 @@
       "fixture_needs": [
         "F6 effects",
         "F1 scratch level",
-        "/root_example_lab/_MCPTest",
-        "deformer = a Deformer Graph asset created in the lab (OptimusScripting/CreateDeformer {assetPath})"
+        "/root_example_lab/_MCPTest"
       ],
       "id": "w3-164",
-      "needs_fixture": [
-        "graph"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/AddNode",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
-        "cleanup": "delete the scratch deformer asset",
+        "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
-        "stage": "create the staged fixture in the scratch level: F6 effects, F1 scratch level, /root_example_lab/_MCPTest, deformer = a Deformer Graph asset created in the lab (OptimusScripting/CreateDeformer {assetPath})",
+        "stage": "create the staged fixture in the scratch level: F6 effects, F1 scratch level, /root_example_lab/_MCPTest",
         "test": "call the tool with the recorded arguments and the scratch-level flag"
       },
       "tool": "PCGToolset.PCGToolset.AddNode",
@@ -8155,25 +8173,25 @@
       "alias": "PCGToolset/ConnectNodePins",
       "args": {
         "fromNode": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
         },
-        "fromPinLabel": "",
+        "fromPinLabel": "Out",
         "toNode": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpD"
         },
-        "toPinLabel": ""
+        "toPinLabel": "In"
       },
       "arguments": {
         "fromNode": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
         },
-        "fromPinLabel": "",
+        "fromPinLabel": "Out",
         "toNode": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpD"
         },
-        "toPinLabel": ""
+        "toPinLabel": "In"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8186,16 +8204,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-166",
-      "needs_fixture": [
-        "fromNode",
-        "toNode"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/ConnectNodePins",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -8209,12 +8222,14 @@
     {
       "alias": "PCGToolset/CreateGraph",
       "args": {
-        "name": "Cube"
+        "name": "PCG_MapProbe2",
+        "path": "{lab_mount}/KitTest"
       },
       "arguments": {
-        "name": "Cube"
+        "name": "PCG_MapProbe2",
+        "path": "{lab_mount}/KitTest"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8246,25 +8261,25 @@
       "alias": "PCGToolset/DisconnectNodePins",
       "args": {
         "fromNode": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
         },
-        "fromPinLabel": "",
+        "fromPinLabel": "Out",
         "toNode": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpD"
         },
-        "toPinLabel": ""
+        "toPinLabel": "In"
       },
       "arguments": {
         "fromNode": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
         },
-        "fromPinLabel": "",
+        "fromPinLabel": "Out",
         "toNode": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpD"
         },
-        "toPinLabel": ""
+        "toPinLabel": "In"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8277,16 +8292,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-168",
-      "needs_fixture": [
-        "fromNode",
-        "toNode"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/DisconnectNodePins",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -8342,18 +8352,18 @@
     {
       "alias": "PCGToolset/RemoveCommentBox",
       "args": {
-        "commentId": "",
+        "commentId": "FEDDE2124A9AEC79F0D2048C9C555C0D",
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         }
       },
       "arguments": {
-        "commentId": "",
+        "commentId": "FEDDE2124A9AEC79F0D2048C9C555C0D",
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8366,15 +8376,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-170",
-      "needs_fixture": [
-        "graph"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/RemoveCommentBox",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -8389,17 +8395,21 @@
       "alias": "PCGToolset/RemoveGraphParams",
       "args": {
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         },
-        "paramNames": []
+        "paramNames": [
+          "McpParam"
+        ]
       },
       "arguments": {
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         },
-        "paramNames": []
+        "paramNames": [
+          "McpParam"
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8412,15 +8422,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-171",
-      "needs_fixture": [
-        "graph"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/RemoveGraphParams",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -8435,21 +8441,21 @@
       "alias": "PCGToolset/RemoveNode",
       "args": {
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         },
         "node": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpD"
         }
       },
       "arguments": {
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         },
         "node": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpD"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8462,16 +8468,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-172",
-      "needs_fixture": [
-        "graph",
-        "node"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/RemoveNode",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -8486,19 +8487,19 @@
       "alias": "PCGToolset/RepositionNode",
       "args": {
         "node": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
         },
         "xPositionIdx": 0,
-        "yPositionIdx": 0
+        "yPositionIdx": 3
       },
       "arguments": {
         "node": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
         },
         "xPositionIdx": 0,
-        "yPositionIdx": 0
+        "yPositionIdx": 3
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8511,15 +8512,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-173",
-      "needs_fixture": [
-        "node"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/RepositionNode",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -8622,18 +8619,18 @@
     {
       "alias": "PCGToolset/SetGraphDescription",
       "args": {
-        "description": "",
+        "description": "McpProbe2",
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         }
       },
       "arguments": {
-        "description": "",
+        "description": "McpProbe2",
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8646,15 +8643,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-176",
-      "needs_fixture": [
-        "graph"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/SetGraphDescription",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -8715,17 +8708,27 @@
       "alias": "PCGToolset/SetGraphParams",
       "args": {
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         },
-        "params": []
+        "params": [
+          {
+            "name": "McpParam",
+            "type": "Float"
+          }
+        ]
       },
       "arguments": {
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         },
-        "params": []
+        "params": [
+          {
+            "name": "McpParam",
+            "type": "Float"
+          }
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8738,15 +8741,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-178",
-      "needs_fixture": [
-        "graph"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/SetGraphParams",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -8761,17 +8760,17 @@
       "alias": "PCGToolset/SetNodeComment",
       "args": {
         "node": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
         },
-        "nodeComment": ""
+        "nodeComment": "c"
       },
       "arguments": {
         "node": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
         },
-        "nodeComment": ""
+        "nodeComment": "c"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8784,15 +8783,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-179",
-      "needs_fixture": [
-        "node"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/SetNodeComment",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -8807,19 +8802,53 @@
       "alias": "PCGToolset/SpawnGraphInstance",
       "args": {
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         },
-        "name": "Cube",
-        "transform": {}
+        "jsonParams": "{}",
+        "name": "McpSecond_PCG",
+        "transform": {
+          "rotation": {
+            "pitch": 0,
+            "roll": 0,
+            "yaw": 0
+          },
+          "scale3D": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "translation": {
+            "x": 0,
+            "y": 0,
+            "z": 5000
+          }
+        }
       },
       "arguments": {
         "graph": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
         },
-        "name": "Cube",
-        "transform": {}
+        "jsonParams": "{}",
+        "name": "McpSecond_PCG",
+        "transform": {
+          "rotation": {
+            "pitch": 0,
+            "roll": 0,
+            "yaw": 0
+          },
+          "scale3D": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "translation": {
+            "x": 0,
+            "y": 0,
+            "z": 5000
+          }
+        }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8832,15 +8861,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-180",
-      "needs_fixture": [
-        "graph"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/SpawnGraphInstance",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -8854,20 +8879,42 @@
     {
       "alias": "PCGToolset/UpdateCommentBox",
       "args": {
-        "commentId": "",
-        "graph": {
-          "refPath": ""
+        "color": {
+          "a": 1,
+          "b": 0,
+          "g": 1,
+          "r": 0
         },
-        "nodes": []
+        "comment": "box2",
+        "commentId": "FEDDE2124A9AEC79F0D2048C9C555C0D",
+        "graph": {
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+        },
+        "nodes": [
+          {
+            "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+          }
+        ]
       },
       "arguments": {
-        "commentId": "",
-        "graph": {
-          "refPath": ""
+        "color": {
+          "a": 1,
+          "b": 0,
+          "g": 1,
+          "r": 0
         },
-        "nodes": []
+        "comment": "box2",
+        "commentId": "FEDDE2124A9AEC79F0D2048C9C555C0D",
+        "graph": {
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe"
+        },
+        "nodes": [
+          {
+            "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+          }
+        ]
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8880,15 +8927,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-181",
-      "needs_fixture": [
-        "graph"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/UpdateCommentBox",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",
@@ -8902,16 +8945,20 @@
     {
       "alias": "PCGToolset/UpdateNode",
       "args": {
+        "jsonParams": "{}",
         "node": {
-          "refPath": ""
-        }
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+        },
+        "nodeTitle": "McpC2"
       },
       "arguments": {
+        "jsonParams": "{}",
         "node": {
-          "refPath": ""
-        }
+          "refPath": "{lab_mount}/KitTest/PCG_MapProbe.PCG_MapProbe:McpC"
+        },
+        "nodeTitle": "McpC2"
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "write",
       "expected_shape": {
         "error_free": true,
@@ -8924,15 +8971,11 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w3-182",
-      "needs_fixture": [
-        "node"
-      ],
       "not_run": false,
       "reason": "write class: modifies the scratch level or assets; stage, test, read back and remove",
       "recipe": "PCGToolset/UpdateNode",
       "scratch_level": true,
       "staged_fixture_first": true,
-      "status": "NEEDS_FIXTURE",
       "steps": {
         "cleanup": "remove the staged fixture and confirm with a read tool that it is gone",
         "read_back": "read the staged fixture back and compare it with expected_shape",

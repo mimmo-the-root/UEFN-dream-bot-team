@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.30 — recipes for procedural scatter graph tools
+
+- [change] More proven recipes for procedural scatter graphs.
+
 ## v1.127.29 — recipes for particle systems, section channels and sequence editor tools
 
 - [change] More proven recipes for particle systems and components, section channels and keys, and the sequence editor.
