@@ -21,6 +21,6 @@
   "mcp.reference": "参考",
   "mcp.toolready": "+ {n} 个工具配方已就绪",
   "mcp.newrec": "待发布的新配方",
-  "mcp.tried": "可用 / 不可用 / 总数",
+  "mcp.tried": "可用 / 不可用 / 从未尝试",
   "mcp.history": "可用配方（按周）"
 }

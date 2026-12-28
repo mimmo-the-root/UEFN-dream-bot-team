@@ -21,6 +21,6 @@
   "mcp.reference": "参考",
   "mcp.toolready": "+ ツールのレシピ {n} 件が準備完了",
   "mcp.newrec": "リリース待ちの新しいレシピ",
-  "mcp.tried": "動作する / 動作しない / 合計",
+  "mcp.tried": "動作する / 動作しない / 未試行",
   "mcp.history": "動作するレシピ（週ごと）"
 }

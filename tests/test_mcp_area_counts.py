@@ -45,7 +45,7 @@ areas2 = [("a.Half", 2, 1, 1), ("a.Low", 3, 1, 0), ("a.Almost", 200, 199, 0)]
 more = json.dumps({"tool_states": {"total": 205, "proven": 201, "not_tried": 3, "replay": 1, "areas": [{"area": a, "total": t, "proven": p, "unverified": t - p - r, "replay": r} for a, t, p, r in areas2]}})
 run2 = subprocess.run(["node", "-"], input=js.replace(json.dumps(data), more), capture_output=True, text=True, encoding="utf-8")
 cells2 = re.findall(r'<span class="ksub karea-c"[^>]*>(.*?)</span></div>', run2.stdout)
-want = [num(12, G) + " / " + num(12, G) + pct(100, G), num(12, G) + " / " + num(2, R) + " / " + num(20, R) + pct(60, O)]
+want = [num(12, G) + " / " + num(12, G) + pct(100, G), num(12, G) + " / " + num(2, R) + " / " + num(6, "#9fb0c8") + pct(60, O)]
 ok(cells == want, "count and percent: 100 green, 50-99 orange, got %s" % cells)
 ok([re.sub(r"^.*(color:[^>]*>\d+%).*$", r"\1", c) for c in cells2] == ["color:%s\">50%%" % O, "color:%s\">33%%" % R, "color:%s\">99%%" % O], "50 orange, under 50 red, never 100 unless all, got %s" % cells2)
 ok("var(--green" in run.stdout and "earlier" not in run.stdout, "three states, no earlier state")

@@ -21,6 +21,6 @@
   "mcp.reference": "참고",
   "mcp.toolready": "+ 도구 레시피 {n}개 준비됨",
   "mcp.newrec": "배포할 새 레시피",
-  "mcp.tried": "작동함 / 작동 안 함 / 전체",
+  "mcp.tried": "작동함 / 작동 안 함 / 시도 안 함",
   "mcp.history": "작동하는 레시피, 주별"
 }

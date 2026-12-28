@@ -21,6 +21,6 @@
   "mcp.reference": "de référence",
   "mcp.toolready": "+ {n} recettes d'outils prêtes",
   "mcp.newrec": "Nouvelles recettes à publier",
-  "mcp.tried": "Fonctionne / Ne fonctionne pas / total",
+  "mcp.tried": "Fonctionne / Ne fonctionne pas / jamais essayés",
   "mcp.history": "Recettes qui fonctionnent, semaine après semaine"
 }
