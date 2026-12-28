@@ -272,7 +272,8 @@ def build(out=None, live_path=None, registry_path=None):
     area_recipes = {}
     for name, recipe in load_json(RECIPES).items():
         key = resolve(name)
-        if key and isinstance(recipe, dict):
+        # "auto" recipes hold placeholders, not recorded arguments: the builder keeps reading the live schema for those tools
+        if key and isinstance(recipe, dict) and not recipe.get("auto"):
             area_recipes[key] = recipe
     probe_recipes = load_json(PROBE_RECIPES)
     battery = load_json(INDEX)

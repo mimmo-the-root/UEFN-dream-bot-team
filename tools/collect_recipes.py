@@ -40,6 +40,17 @@ def findings(text):
     return sorted(set(out))
 
 
+def holds_owner_name(text, repo):
+    """True if `text` holds a literal listed in the repo's .owner-names (the same file tests/test_no_owner_data.py reads)."""
+    try:
+        with open(os.path.join(repo, ".owner-names"), encoding="utf-8") as f:
+            names = [x.strip() for x in f if x.strip() and not x.startswith("#")]
+    except OSError:
+        return False
+    low = text.lower()
+    return any(n.lower() in low for n in names)
+
+
 def collect(dry=False, skills=None, repo=None):
     skills, repo = skills or skills_dir(), repo or REPO
     added, updated, refused = [], [], []
@@ -72,6 +83,10 @@ def collect(dry=False, skills=None, repo=None):
             clean["origin"] = "official"
             if clean.get("files"):   # recipes saved before the kit cleaned them keep the raw module path: clean it here too
                 clean["files"] = [dict(x, code=_MODULE_PATH.sub("/<Account>@fortnite.com/<Project>", x.get("code", ""))) if isinstance(x, dict) else x for x in clean["files"]]
+            # a recipe that carries one of the owner's own names stays out and the published version stays as it is (the release goes on)
+            if holds_owner_name(json.dumps(clean, ensure_ascii=False), repo):
+                print("collect_recipes: %s/%s left out: it holds a name of .owner-names" % (slug, r.get("name", "")))
+                continue
             bad = findings(json.dumps(clean, ensure_ascii=False))
             if bad:
                 refused.append((slug, r.get("name", ""), ", ".join(bad)))
