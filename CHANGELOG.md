@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.127.33 — release tests run on a clean copy
+
+- [fix] The release on GitHub is built again: two checks that need the maintainer's own files are skipped on a clean copy of the kit.
+- [fix] A release no longer stops on a recipe that holds a personal name: that recipe is left out and the published one stays.
+
 ## v1.127.32 — how an MCP call is made, documented in ten languages
 
 - [fix] Editor tools: "Promote all" and "Keep all private" are greyed out when there is nothing left to change.

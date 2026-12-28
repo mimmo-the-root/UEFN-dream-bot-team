@@ -1,6 +1,16 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.127.33": {
+   "title": "release tests run on a clean copy",
+   "features": 0,
+   "fixes": 2,
+   "other": 0,
+   "headlines": [
+    "The release on GitHub is built again: two checks that need the maintainer's own files are skipped on a clean c",
+    "A release no longer stops on a recipe that holds a personal name: that recipe is left out and the published on"
+   ]
+  },
   "1.127.32": {
    "title": "how an MCP call is made, documented in ten languages",
    "features": 1,

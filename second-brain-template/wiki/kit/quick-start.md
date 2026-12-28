@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.127.32
-updated: kit-1.127.32
+created: kit-1.127.33
+updated: kit-1.127.33
 sources: [docs/manual/quick-start.md]
 type: kit
 status: current
@@ -69,4 +69,4 @@ Work as usual. Ask the coder agent for a feature, let the checks run, and ask th
 - [[your-team|Your team]]
 
 ## Sources
-- The kit manual, chapter "Quick start" (docs/manual/quick-start.md), kit v1.127.32. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Quick start" (docs/manual/quick-start.md), kit v1.127.33. Rebuilt on every kit release: do not edit this page, edit the manual.

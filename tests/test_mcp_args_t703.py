@@ -28,6 +28,9 @@ def colliding_keys():
 
 
 def build_to_tmp():
+    # T-897: the real test results live only on the maintainer's PC, so a clean checkout (GitHub) has nothing to build from
+    if not (ROOT / "plan" / "telemetry" / "mcp-battery-2026-11-26" / "_index.json").is_file():
+        raise unittest.SkipTest("private test results are not in the repo")
     tmp = tempfile.TemporaryDirectory()
     out = Path(tmp.name)
     B.build(out=out, live_path=LIVE)

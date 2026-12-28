@@ -3,6 +3,9 @@ import asyncio, json, os, subprocess, sys
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(R, "tools"))
 import mcp_script as S
+if not S.names():   # T-897: Claude/mcp-scripts is the maintainer's own folder, absent from a clean checkout (GitHub)
+    print("SKIP test_mcp_scripts: no Claude/mcp-scripts in this checkout")
+    sys.exit(0)
 fails = []
 def check(n, c):
     print(("PASS " if c else "FAIL ") + n)
