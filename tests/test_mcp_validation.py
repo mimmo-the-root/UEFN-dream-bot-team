@@ -95,7 +95,7 @@ ok(v3["total"] == 5 and v3["tested"] == 4 and v3["remaining"] == 1 and v3["ok"] 
 srv.shutdown()
 
 page = open(os.path.join(hooks, "agent-console-skills.html"), encoding="utf-8").read()
-ok("m.validation" in page and 'role="progressbar"' in page and "failed_evidence" in page and "setTimeout(loadMcp,4000)" in page, "the console panel shows the moving validation bar and asks for a new reading while a sweep runs")
+ok("m.validation" in page and "setTimeout(loadMcp,4000)" in page and "<b>Validation</b>" not in page, "the panel reads again while a sweep runs and shows no second count beside the three states")
 # MCP-UI-1: never called = "not tried" (grey); only a call that gave an error is "failed" (red)
 d4 = tempfile.mkdtemp()
 td.apply_map({"B/One": "one", "B/Two": "two", "B/Three": "three"}, d4, "", True)
@@ -108,5 +108,4 @@ finally:
     mcp_map.lab_known = original_lab
 ok(v4["ok"] == 1 and v4["failed"] == 1 and v4["not_tried"] == 1 and v4["remaining_not_tried"] == 1 and v4["remaining_failed"] == 0, "a tool nobody called is 'not tried'; failed counts only a call that gave an error")
 ok(all(x["tool"] != "B/Three" for x in v4["failed_evidence"]), "a not-tried tool is not listed as failed evidence")
-ok("not tried" in page and "color:var(--dim)\">'+esc(v.not_tried" in page and "color:var(--red" in page, "the page shows not tried in grey and failed in red only when there is one")
 print("mcp validation tests OK")

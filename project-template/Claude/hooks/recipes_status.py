@@ -573,6 +573,13 @@ def to_release(local, release=None):
     return sorted(set(local) | set((release or {}).get("new") or {}))
 
 
+def unknown_tools(tools, known):
+    """The tools the kit has never heard of. The kit writes a toolset flat ("Toolset/tool"), the server may answer "Toolset.Sub/tool"."""
+    def flat(t):
+        return t.split("/", 1)[0].split(".")[0] + "/" + t.split("/", 1)[1] if "/" in t else t
+    return sorted(t for t in tools if t not in known and flat(t) not in known)
+
+
 def pending(tools=None, recipes_path=None, extra_ledgers=(), changes=None):
     """What you know that the kit does not yet: recipes proven by YOUR work (any project of this computer) that the installed kit still has as
     not proven, recipes whose tool Epic changed or removed, and tools of your UEFN the kit has never heard of. Never raises."""
@@ -606,7 +613,7 @@ def pending(tools=None, recipes_path=None, extra_ledgers=(), changes=None):
                 known |= {v for k, v in toolset_diff.names_43().items() if k in known}   # the same tools under their 43.00 names are not new
             except Exception:
                 pass
-            out["new_tools"] = sorted(t for t in tools if t not in known)
+            out["new_tools"] = unknown_tools(tools, known)
     except Exception:
         pass
     return out

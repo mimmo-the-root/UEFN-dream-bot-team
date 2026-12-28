@@ -36,5 +36,5 @@ ok(row().get("in_kit") is True, "after the release the lesson shows as in the ki
 kd = os.path.join(ROOT, "project-template", "Claude", "community")
 ok(sk()["pirate-test"]["kit"] in ("new", "in"), "skill kit state is computed")
 html = open(os.path.join(ROOT, "project-template", "Claude", "hooks", "agent-console-skills.html"), encoding="utf-8").read()
-ok("<th>In the kit</th>" in html and "Not in the kit yet" in html, "the Lessons tab has the In the kit column and its filter")
+ok("<th>In the kit</th>" in html, "the Lessons tab has the In the kit column")
 print("OK")

@@ -509,7 +509,7 @@ function load(){
 }
 load(); setInterval(load, 4000);
 </script>
-<script>document.getElementById("kitVersion").textContent = "v1.127.29";</script>
+<script>document.getElementById("kitVersion").textContent = "v1.127.30";</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */
@@ -1138,21 +1138,12 @@ function loadMcp(){
   var n=m.news||{},rc=m.recipes,ts=rc&&rc.tool_states,dv=m.discovery,pd=m.pending,v=m.validation,
    ago=function(t){if(!t)return "never";var mins=Math.round((Date.now()/1000-t)/60);return mins<2?"just now":mins<90?mins+" min ago":mins<2880?Math.round(mins/60)+" h ago":Math.round(mins/1440)+" days ago";},
    h='<div class="kcard"><div class="klabel">Editor tools (UEFN MCP)<span class="r">'+esc(m.saved||"")+(m.uefn_version?" · UEFN "+esc(m.uefn_version):"")+'</span></div>'+
-   (m.numbers&&m.numbers.text?'<div class="ksub" style="margin-bottom:4px" id="mcpNumbers">'+esc(m.numbers.text)+'</div>':'')+
-   '<div style="font-size:15px;line-height:1.6"><b>'+esc(m.count)+' tools</b> <span class="ksub">in '+esc(m.toolsets)+' toolsets: '+esc(m.read)+' read, '+esc(m.write)+' write, '+esc(m.execute||0)+' execute'+(m.unclassified?', '+esc(m.unclassified)+' not declared by the server':'')+(m.contrasts?' &middot; '+esc(m.contrasts)+' where the name and the server disagree count as write':'')+(m.tests?' &middot; tests: '+esc(m.tests.ok)+' answered, '+esc(m.tests.failed)+' failed ('+esc(m.tests.date)+'), only read-only tools are ever called':' &middot; tests not run yet')+'</span></div>';
+   '<div style="font-size:15px;line-height:1.6"><b>'+esc(m.count)+' tools</b> <span class="ksub">in '+esc(m.toolsets)+' toolsets: '+esc(m.read)+' read, '+esc(m.write)+' write, '+esc(m.execute||0)+' execute'+(m.unclassified?', '+esc(m.unclassified)+' not declared by the server':'')+(m.contrasts?' &middot; '+esc(m.contrasts)+' where the name and the server disagree count as write':'')+'</span></div>';
   h+='<!--newrec-->';
-  if(v&&v.available){
-   h+='<div class="ksub" style="margin-top:6px"><b>Validation</b> <span style="font-variant-numeric:tabular-nums">'+esc(v.tested)+' of '+esc(v.total)+' ('+esc(v.pct)+'%)</span> &middot; '+esc(v.ok)+' ok &middot; <span style="'+(v.failed?'color:var(--red,#ff6b6b)':'')+'">'+esc(v.failed)+' failed</span> &middot; <span style="color:var(--dim)">'+esc(v.not_tried||0)+' not tried</span> &middot; '+esc(v.remaining)+' still to check'+(v.running?' &middot; <span style="color:rgb(var(--acc,75,216,255))">running</span>':'')+'</div>'+
-     '<div role="progressbar" aria-valuenow="'+esc(v.pct)+'" aria-valuemin="0" aria-valuemax="100" style="height:8px;border-radius:4px;background:#3a4350;overflow:hidden;margin-top:4px"><i style="display:block;height:100%;width:'+esc(v.pct)+'%;background:var(--green,#3ddc84)"></i></div>';
-   if(v.failed_evidence&&v.failed_evidence.length)h+='<div class="ksub" style="margin-top:4px">Failed or not answered, with the reason: '+v.failed_evidence.map(function(x){return esc(x.tool)+' ('+esc(x.why)+')';}).join(' &middot; ')+'</div>';
-  }
-  if(rc&&rc.total){h+=recipeRings(rc);
-   h+=''+(rc.mapped?'<div class="ksub" style="margin-top:2px;font-variant-numeric:tabular-nums">Checked against the editor tools: '+esc(rc.mapped.unchanged)+' unchanged &middot; '+esc(rc.mapped.renamed)+' renamed (new name) &middot; <span style="color:var(--red,#ff6b6b)">'+esc(rc.mapped.args_changed)+' arguments changed &middot; '+esc(rc.mapped.gone)+' tool gone &middot; '+esc(rc.mapped.ambiguous)+' ambiguous</span> &middot; '+esc(rc.mapped.not_read)+' use a tool the server marks write or execute</div>':'');}
+  if(rc&&rc.total){h+=recipeRings(rc);}
   if(n.stopped_working&&n.stopped_working.length)h+='<div style="margin-top:6px;color:var(--red)">Stopped working: '+n.stopped_working.map(esc).join(", ")+'</div>';
   MCPITEMS=[];
-  var np=pd?(pd.proven_local||[]).length:0,nt=pd?(pd.new_tools||[]).length:0,na=pd?(pd.new_answered||0):0,nr=rc?(rc.replay!=null?rc.replay:(rc.failed||0)):0;
-  var sum='<b>Autodiscovery</b> '+(dv?esc(dv.new_7d)+' new this week &middot; '+esc(dv.new_30d)+' this month &middot; '+esc(dv.reworded_30d)+' reworded &middot; checked '+esc(ago(dv.last_check)):'no data')+
-   ' &nbsp;&#124;&nbsp; <b>Not in the kit yet</b> '+np+' working in your own calls &middot; '+nt+' new tools ('+na+' answered, '+Math.max(0,nt-na)+' not tried) &middot; '+nr+' recipes that do not work';
+  var sum='<b>Autodiscovery</b> '+(dv?esc(dv.new_7d)+' new this week &middot; '+esc(dv.new_30d)+' this month &middot; '+esc(dv.reworded_30d)+' reworded &middot; checked '+esc(ago(dv.last_check)):'no data');
   var body='';
   if(dv){body+='<div class="ksub" style="margin-top:6px">First map '+esc(dv.baseline||"")+(dv.fingerprint?' &middot; catalog '+esc(dv.fingerprint.slice(0,8)):'')+'. A silent change from Epic (no release, no version number) shows up here at the next session start.</div>';
    if((dv.recent||[]).length)body+='<table class="ktable" style="margin-top:6px"><tr><th>First seen</th><th>Tool</th><th></th><th>What it does</th></tr>'+dv.recent.map(function(x){return '<tr><td>'+esc(x.first_seen)+'</td><td>'+esc(x.tool)+'</td><td>'+esc(x.access)+'</td><td class="ksub">'+esc(x.does)+'</td></tr>';}).join("")+'</table>';
@@ -1162,7 +1153,7 @@ function loadMcp(){
    MCPNEW=mrows.filter(function(x){return x.r.st==="ready";}).length;renderTabs();renderStrip();bindGo();
    if(mrows.length){rel='<details id="mcpRec" style="margin-top:12px;border:1px solid var(--line,#2a313c);border-radius:8px;padding:8px 10px"'+(window.__mcpRecOpen?' open':'')+'><summary style="cursor:pointer;font-size:14px"><b>'+mt("newrec")+': '+mrows.length+'</b></summary><div class="kfilters" style="margin-top:6px"><span class="grow"></span>'+bulkBtns()+'</div><table class="ktable" id="mcpTbl"><tr><th>Recipe (tool)</th><th>State</th><th></th></tr>'+mrows.slice(0,50).map(function(x){return '<tr><td>'+esc(x.k)+'</td><td>'+stChip(x.r,own)+'</td><td class="kact">'+stBtns(x.r,"mcp",x.k)+'</td></tr>';}).join("")+'</table>'+(mrows.length>50?'<div class="ksub">first 50 of '+mrows.length+'; the buttons above apply to all</div>':'')+'</details>';
     MCPITEMS=mrows.map(function(x){return {kind:"mcp",key:x.k,st:x.r.st};});}
-   if(nt)body+='<div class="ksub" style="margin-top:4px">New tools: '+(pd.new_tools||[]).slice(0,8).map(function(k){return esc(k.split("/").pop());}).join(", ")+(nt>8?" and "+(nt-8)+" more":"")+'</div>';}
+  }
   if(n.date)body+='<div class="ksub" style="margin-top:8px"><b>Latest news ('+esc(n.date)+')</b>: '+(n.state==="first_snapshot"?'first list of the tools saved ('+esc(m.count)+').':esc(n.added_total)+' added, '+esc(n.removed_total)+' removed, '+esc(n.renamed_total||0)+' renamed (same tool, new name), '+esc(n.changed_total)+' changed.')+'</div>';
   h=h.replace('<!--newrec-->',function(){return rel;});
   h+='<details id="mcpDet" style="margin-top:12px;border:1px solid var(--line,#2a313c);border-radius:8px;padding:8px 10px"'+(window.__mcpOpen?' open':'')+'><summary style="cursor:pointer;font-size:12.5px;line-height:1.6">'+sum+'</summary>'+body+'</details>';

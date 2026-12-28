@@ -67,7 +67,7 @@ try:
     flow = urllib.request.urlopen(base + "/flow", timeout=10).read().decode("utf-8")
     check("the Flow page shows Baseline and Tasks done", '"Baseline"' in flow and "P.baseline" in flow and "Tasks done" in flow)
     skills = urllib.request.urlopen(base + "/skills", timeout=10).read().decode("utf-8")
-    check("the Skills page prints the MCP numbers line", "m.numbers.text" in skills and "mcpNumbers" in skills)
+    check("the Skills page counts the tools from one source only", "m.numbers.text" not in skills and "tool_states" in skills)
 finally:
     server.terminate()
     try:

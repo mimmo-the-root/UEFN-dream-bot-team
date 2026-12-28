@@ -53,5 +53,5 @@ ok(CE.collect(recipes_path=rp) == ["T.Set/DoIt"], "and goes out again once it is
 import mcp_work_log, inspect
 ok("note_ok" in inspect.getsource(mcp_work_log), "the work log hook feeds the profile store")
 html = open(os.path.join(ROOT, "project-template", "Claude", "hooks", "agent-console-skills.html"), encoding="utf-8").read()
-ok("Not in the kit yet" in html and "m.pending" in html, "the UEFN MCP tab shows what is not in the kit yet")
+ok("m.pending" in html and "Not in the kit yet" not in html, "the UEFN MCP tab keeps no second count of its own")
 print("OK")
