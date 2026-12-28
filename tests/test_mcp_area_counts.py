@@ -24,7 +24,7 @@ lines = PAGE.read_text(encoding="utf-8").splitlines()
 start = next(i for i, line in enumerate(lines) if line.startswith("function ringSvg("))
 end = next(i for i, line in enumerate(lines) if line.startswith("function loadMcp("))
 areas = [
-    {"area": "a.Working", "total": 12, "proven": 12, "unverified": 0, "replay": 0},
+    {"area": "z.All", "total": 12, "proven": 12, "unverified": 0, "replay": 0},
     {"area": "a.Mixed", "total": 20, "proven": 12, "unverified": 6, "replay": 2},
 ]
 data = {"tool_states": {"total": 32, "proven": 24, "not_tried": 6, "replay": 2, "areas": areas}}
@@ -41,7 +41,7 @@ G, R = "var(--green,#3ddc84)", "var(--red,#ff6b6b)"
 num = lambda v, c: '<b style="color:%s">%d</b>' % (c, v)
 O = "var(--amber,#ffb454)"
 pct = lambda v, c: ' <b style="display:inline-block;min-width:3.4em;color:%s">%d%%</b>' % (c, v)
-areas2 = [("a.Half", 2, 1, 1), ("a.Low", 3, 1, 0), ("a.Almost", 200, 199, 0)]
+areas2 = [("a.Half", 2, 1, 1), ("a.Low", 3, 1, 0), ("a.Most", 200, 199, 0)]
 more = json.dumps({"tool_states": {"total": 205, "proven": 201, "not_tried": 3, "replay": 1, "areas": [{"area": a, "total": t, "proven": p, "unverified": t - p - r, "replay": r} for a, t, p, r in areas2]}})
 run2 = subprocess.run(["node", "-"], input=js.replace(json.dumps(data), more), capture_output=True, text=True, encoding="utf-8")
 cells2 = re.findall(r'<span class="ksub karea-c"[^>]*>(.*?)</span></div>', run2.stdout)
@@ -49,3 +49,5 @@ want = [num(12, G) + " / " + num(12, G) + pct(100, G), num(12, G) + " / " + num(
 ok(cells == want, "count and percent: 100 green, 50-99 orange, got %s" % cells)
 ok([re.sub(r"^.*(color:[^>]*>\d+%).*$", r"\1", c) for c in cells2] == ["color:%s\">50%%" % O, "color:%s\">33%%" % R, "color:%s\">99%%" % O], "50 orange, under 50 red, never 100 unless all, got %s" % cells2)
 ok("var(--green" in run.stdout and "earlier" not in run.stdout, "three states, no earlier state")
+names = re.findall(r'<span class="karea-n"[^>]*>(.*?)</span>', run.stdout)
+ok(names == ["All", "Mixed"], "areas listed by their shown name, got %s" % names)
