@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.127.28": {
+   "title": "recipes for editor application and widget tools",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "[change] More proven recipes for editor application tools, collections and widget animations"
+   ]
+  },
   "1.127.27": {
    "title": "recipes for sequence, sequence editor and level tools",
    "features": 0,

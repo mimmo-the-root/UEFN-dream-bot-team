@@ -11519,5 +11519,110 @@
     },
     "writes": false,
     "status": "proven"
+  },
+  "EditorToolset.EditorAppToolset/GetAssetEditorSelection": {
+    "args": {
+      "asset": {
+        "refPath": "{lab_mount}/KitTest/DT_MapProbe.DT_MapProbe"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.EditorAppToolset/CloseEditorForAsset": {
+    "args": {
+      "assetPath": "{lab_mount}/KitTest/DT_MapProbe",
+      "unsavedChanges": "Discard"
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.EditorAppToolset/SelectOutlinerFolders": {
+    "args": {
+      "folderPaths": []
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "EditorToolset.EditorAppToolset/SetPivotLocation": {
+    "args": {
+      "location": {
+        "x": 0,
+        "y": 0,
+        "z": 5000
+      },
+      "bSnapToGrid": false
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "EditorToolset.EditorAppToolset/ShowObject": {
+    "args": {
+      "object": {
+        "refPath": "{scratch_actor}"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "UMGEditor.WidgetBlueprintEditorSubsystem/GetWidgetAnimationBindingInfos": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
+      },
+      "animation": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe:Anim5"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "UMGEditor.WidgetBlueprintEditorSubsystem/DuplicateWidgetAnimation": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
+      },
+      "animation": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe:Anim5"
+      }
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "UMGEditor.WidgetBlueprintEditorSubsystem/MoveWidgetAnimation": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
+      },
+      "animation": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe:Anim5"
+      },
+      "newIndex": 0
+    },
+    "writes": false,
+    "status": "proven"
+  },
+  "UMGEditor.WidgetBlueprintEditorSubsystem/AddPaletteFavorite": {
+    "args": {
+      "entryName": "Text"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "UMGEditor.WidgetBlueprintEditorSubsystem/RemovePaletteFavorite": {
+    "args": {
+      "entryName": "Text"
+    },
+    "writes": true,
+    "status": "proven"
+  },
+  "UMGEditor.WidgetBlueprintEditorSubsystem/CaptureWidgetThumbnail": {
+    "args": {
+      "widgetBlueprint": {
+        "refPath": "{lab_mount}/KitTest/WBP_MapProbe.WBP_MapProbe"
+      }
+    },
+    "writes": false,
+    "status": "proven"
   }
 }

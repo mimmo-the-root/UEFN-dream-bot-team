@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.28 — recipes for editor application and widget tools
+
+- [change] More proven recipes for editor application tools, collections and widget animations.
+
 ## v1.127.27 — recipes for sequence, sequence editor and level tools
 
 - [change] More proven recipes for sequences, the sequence editor, grouping and level folders.

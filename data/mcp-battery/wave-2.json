@@ -696,15 +696,15 @@
       "alias": "EditorToolset/GetAssetEditorSelection",
       "args": {
         "asset": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/DT_MapProbe.DT_MapProbe"
         }
       },
       "arguments": {
         "asset": {
-          "refPath": ""
+          "refPath": "{lab_mount}/KitTest/DT_MapProbe.DT_MapProbe"
         }
       },
-      "arguments_source": "inputSchema",
+      "arguments_source": "recipes.json (recorded arguments)",
       "class": "read",
       "expected_shape": {
         "error_free": true,
@@ -718,13 +718,9 @@
         "/root_example_lab/_MCPTest"
       ],
       "id": "w2-023",
-      "needs_fixture": [
-        "asset"
-      ],
       "not_run": false,
       "reason": "read-only inquiry: alive but never called with valid arguments; probe before the query",
       "recipe": "EditorToolset/GetAssetEditorSelection",
-      "status": "NEEDS_FIXTURE",
       "tool": "EditorToolset.EditorAppToolset.GetAssetEditorSelection",
       "toolset": "EditorToolset.EditorAppToolset",
       "writes": false
