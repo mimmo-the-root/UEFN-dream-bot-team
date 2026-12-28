@@ -37,7 +37,7 @@ Tu non fai nulla. A ogni avvio di sessione, il kit controlla, in una frazione di
 
 **Cosa mostra la pagina Knowledge (strumenti Editor).** Un riquadro Autodiscovery conta ciò che è stato trovato dalla prima mappa: appena scoperti (7 e 30 giorni), riformulati e gli ultimi nuovi strumenti con il giorno in cui sono stati visti per la prima volta. Uno strumento che ha cambiato solo il suo nome non è nuovo: viene associato a quello vecchio (stessa descrizione, stessi argomenti o la tabella dei nomi rilasciata nella 43.00) e mantiene il suo giorno di prima apparizione.
 
-**Gli strumenti rinominati sono ancora validi?** Uno strumento rinominato con la stessa descrizione e gli stessi argomenti è lo stesso strumento: le sue ricette rimangono valide e non vengono inviate al replay. Il kit non ritesta l'intera batteria a ogni rilascio: gli strumenti sicuri in sola lettura vengono chiamati di nuovo a ogni mappa completa (economico), gli strumenti che sono stati riformulati o i cui argomenti sono cambiati vengono contrassegnati per il replay prima di essere ritenuti affidabili, i nuovi strumenti iniziano come mai provati e gli strumenti di scrittura non vengono mai chiamati in blocco; diventano provati quando un lavoro reale li richiama.
+**Gli strumenti rinominati sono ancora validi?** Uno strumento rinominato con la stessa descrizione e gli stessi argomenti è lo stesso strumento: le sue ricette restano valide. Un aggiornamento non chiede di ritestare tutto. Solo una ricetta che invia un argomento che lo strumento non ha più, o il cui strumento è sparito, risulta **does not work**. Gli strumenti nuovi partono come **not tried yet** e quelli che scrivono non vengono mai chiamati in blocco.
 
 Il kit salva:
 
@@ -99,11 +99,11 @@ Altre tre suite ripetono le operazioni per scoprire ciò che una singola chiamat
 
 ## Quanto è sicura una ricetta?
 
-Ogni ricetta in `recipes.json` ha uno dei tre stati nel file (la console aggiunge la build di UEFN sopra, sotto). **Not verified** significa che nessuno l'ha chiamata. **Tool answered** (`tool-ok`) significa che il tool ha risposto una volta, ma quella precisa chiamata non è stata ripetuta durante il lavoro. **Proven** significa che quel preciso tipo di chiamata (stesso tool, stessi nomi di argomento, stessi interruttori on/off; il testo e i numeri non contano) ha funzionato mentre qualcuno stava lavorando realmente. Solo le chiamate effettuate durante il lavoro reale contano (l'hook le contrassegna come `work`). Le chiamate effettuate esplorando nel laboratorio o dalle long batteries non contano mai come prova.
+Ogni strumento e ogni ricetta è in uno di tre stati: **works**, **does not work** o **not tried yet**. Una ricetta funziona quando quel preciso tipo di chiamata (stesso strumento, stessi nomi di argomento, stessi interruttori; testo e numeri non contano) è riuscito mentre qualcuno lavorava davvero. Le chiamate fatte esplorando nel laboratorio o dalle prove lunghe non contano.
 
 **Una prova scade?** No. Uno strumento o una ricetta è in uno di tre stati: **works**, **does not work** o **not tried yet**. Un aggiornamento di UEFN o del kit non cambia lo stato e non richiede alcun ritest. Una successiva chiamata reale che fallisce lo porta a *does not work*; un successivo successo reale lo riporta indietro. La build di UEFN di ogni chiamata viene ancora scritta nel registro di lavoro, solo come dato.
 
-Non devi fare nulla. Ogni chiamata che i tuoi agenti fanno a UEFN durante il lavoro reale viene annotata da un piccolo hook (`Claude/hooks/mcp_work_log.py`) in `Claude/logs/explore-ledger.jsonl`, solo sul tuo computer, e la prova si accumula da sola. La prova viene conservata anche nel tuo profilo (`~/.claude/mcp-evidence.json`, solo i nomi dei campi argomento), quindi eliminare un progetto dal disco non la perde. Per vedere a che punto sei, esegui `python Claude/hooks/recipes_status.py --report`: legge e stampa soltanto, non scrive nulla. La scheda Knowledge mostra lo stesso conteggio nella card UEFN MCP tools: quattro anelli con la percentuale di ricette (proven, tool answered, not verified, failed), una barra per area per vedere dove manca la prova e una piccola linea con le ricette provate nelle ultime settimane.
+Non devi fare nulla. Ogni chiamata dei tuoi agenti a UEFN durante il lavoro reale viene annotata da un piccolo hook (`Claude/hooks/mcp_work_log.py`) in `Claude/logs/explore-ledger.jsonl`, solo sul tuo computer. La prova è conservata anche nel tuo profilo (`~/.claude/mcp-evidence.json`, solo i nomi dei campi argomento), quindi eliminare un progetto non la perde. `python Claude/hooks/recipes_status.py --report` mostra a che punto sei e non scrive nulla. La scheda Knowledge mostra lo stesso nel riquadro degli strumenti UEFN MCP.
 
 ![The Editor tools card: tools by state, validation (ok, failed, not tried) and the closed By area line](images/shot-mcp-map.png)
 
@@ -112,6 +112,36 @@ Non devi fare nulla. Ogni chiamata che i tuoi agenti fanno a UEFN durante il lav
 Per condividere ciò che hai provato, apri la scheda Knowledge (Contribute to the community è attivo di default) e premi **Contribute** accanto a *UEFN MCP evidence* in *To share*. Nella scheda *UEFN MCP* il box *Not in the kit yet* elenca le ricette che il tuo lavoro ha provato con il loro stato e gli stessi pulsanti **Keep private** / **Promote all**. Vedi il JSON esatto, poi concludi su GitHub con il tuo account; nulla viene inviato dal kit. (Da un terminale, `recipes_status.py --export out.json` crea lo stesso file.) Il file contiene solo un conteggio per ricetta (quante volte ha funzionato, quante ha fallito, l'ultimo errore breve). Non ha argomenti, non ha percorsi e non ha nomi di progetto, quindi non può rivelare le tue isole. Il responsabile unisce i conteggi di molte persone e, con `--apply --write`, contrassegna le ricette come provate nella release successiva. La batteria successiva salta le ricette che sono già provate, e una ricetta che riproduce con i propri argomenti e che funziona diventa provata anch'essa.
 
 Puoi anche saltare completamente le long batteries: se abbastanza persone condividono ciò che hanno provato, le ricette diventano provate release dopo release. Le batterie lo rendono solo più veloce. A ogni release solo un'esecuzione di validazione fatta tramite il wrapper protetto (`mcp_lab.py`) sulla build di UEFN che il kit mappa in quel momento può rendere una ricetta provata per tutti; una chiamata fatta durante il lavoro ordinario non lo fa mai.
+
+## Come viene fatta una chiamata e cosa succede se fallisce
+
+**Gli argomenti vengono dal server.** Prima di una chiamata il kit confronta i nomi degli argomenti con lo schema pubblicato dal server. Un nome mancante o sbagliato riceve risposta sul tuo computer, con una riga che dice come correggerlo: non parte nulla e non torna un lungo errore.
+
+**Una chiamata fallita non viene ripetuta così com'è.** Dopo un rifiuto la stessa chiamata con gli stessi argomenti resta bloccata per 24 ore (il freno dei tentativi): cambia gli argomenti o risolvi la causa. Limite noto: uno strumento senza argomenti resta bloccato anche dopo aver risolto la causa.
+
+**Una cosa si sistema da sola.** Nel laboratorio, se una lettura è rifiutata perché prima va aperto qualcosa (per esempio una sequenza), il kit la apre, ripete la lettura una volta e ricorda il passaggio. Le scritture non vengono mai ripetute da sole.
+
+**Cosa viene annotato.** Una chiamata del lavoro reale che arriva all'editor finisce in un registro locale come riuscita o rifiutata. Il kit di laboratorio annota anche le chiamate che rifiuta lui e quelle senza risposta, con il motivo. Una chiamata fermata dalla protezione prima di partire non viene inviata: il motivo compare subito. `Claude/hooks/mcp_lessons.py` elenca gli errori che si ripetono.
+
+**Ultima prova reale (UEFN 6.0.0, 28 dicembre 2026).** Nell'ultimo giro sugli strumenti non ancora provati, 41 sono rimasti senza una chiamata riuscita. Le cause: un oggetto che UEFN non permette, un oggetto che l'editor non vede se passato per nome, un rischio noto di chiusura dell'editor, oppure un passaggio che deve fare una persona nell'editor.
+
+| Toolset | Strumenti senza una chiamata riuscita |
+|---|---|
+| ControlRigSequencerEditorLibrary | 10 |
+| SequencerAnimToolsEditorLibrary | 6 |
+| MovieSceneSectionExtensions | 4 |
+| MovieSceneSequenceExtensions | 3 |
+| WidgetBlueprintEditorSubsystem | 3 |
+| LevelSequenceEditorSubsystem | 3 |
+| SessionToolset | 2 |
+| PCGToolset | 2 |
+| PCGEditorSubsystem | 2 |
+| MetaSoundAuthoringToolset | 1 |
+| MovieScenePropertyTrackExtensions | 1 |
+| VerseFieldsToolset | 1 |
+| ProfilerToolset | 1 |
+| CanvasToolset | 1 |
+| MVVMToolset | 1 |
 
 ## Quando UEFN si chiude o va in crash
 
@@ -131,7 +161,7 @@ Nella 43.00 il server offre **807 strumenti in 24 set di strumenti**. Ogni strum
 
 **Viene notato un aggiornamento silenzioso.** Il server 43.00 non riporta alcuna versione, quindi il kit confronta un'impronta digitale dell'intero catalogo e trova ridenominazioni (stessa descrizione, o lo stesso nome con maiuscole/minuscole diverse o trattini bassi), nuovi strumenti con la loro data di prima apparizione, strumenti riformulati e strumenti rimossi, anche tra due versioni di UEFN. Un controllo rapido dell'elenco degli strumenti viene eseguito al massimo ogni dieci minuti; la mappa completa e i test solo quando l'impronta digitale è cambiata.
 
-**Devo testare di nuovo tutto dopo una ridenominazione?** No. Uno strumento che è stato solo rinominato, con la stessa descrizione e gli stessi nomi di argomenti, mantiene la sua prova. Una ricetta torna a *da riprodurre* solo quando il suo strumento è cambiato, ha perso un nome di argomento che invia, o è scomparso. Solo gli strumenti nuovi e falliti vengono riprovati; il laboratorio mantiene un elenco di ciò che è già convalidato.
+**Devo testare di nuovo tutto dopo una ridenominazione?** No. Uno strumento solo rinominato, con stessa descrizione e stessi nomi di argomento, mantiene la sua prova. Una ricetta risulta **does not work** solo quando è sparito un argomento che invia, o il suo strumento.
 
 **Strumenti che bloccano l'editor.** Uno strumento che ha chiuso la connessione o ha mandato in crash l'editor finisce in una lista di esclusione (`mcp-avoid.json`, più un elenco che la mappa impara sul tuo computer). La protezione lo rifiuta, i test sicuri lo saltano e solo tu puoi rimuoverlo dopo averlo provato in un progetto usa e getta. Anche gli strumenti che attendono un tuo intervento nella viewport (come il disegno della spline PCG) sono nell'elenco. `tests/test_guard_names.py` controlla, offline rispetto alla mappa salvata, che ogni nome di strumento nell'elenco di esclusione, nei suggerimenti di rifiuto e nelle ricette esista ancora; un nome che non c'è più viene eliminato dai file di protezione, o elencato con un motivo in `guard-names-allowlist.json`. `kit_doctor` mostra il risultato in una riga.
 
@@ -185,4 +215,4 @@ Lettura, scrittura ed esecuzione provengono dall'`accessMode` del server; il nom
 
 ## Ricette e gateway (MCP-1B)
 
-`python Claude/hooks/recipes_map.py --report` controlla ogni recipe rispetto alla mappa salvata senza eseguire nulla: il suo strumento è presente (nome del toolset più nome dello strumento), quale `accessMode` dichiara il server per esso, e i nomi degli argomenti inviati dalla recipe sono ancora quelli dello strumento (gli schemi provengono da `describe_tools`, solo per gli strumenti utilizzati dalle recipe). Una recipe il cui strumento ha cambiato solo il nome del toolset viene *rinominata*; una i cui argomenti sono cambiati, il cui strumento non esiste più o la cui corrispondenza non è univoca viene elencata in `Claude/logs/recipes-to-replay.md` e conteggiata come da rieseguire nella pagina degli strumenti dell'Editor. `--apply` prima copia le recipe e il registro delle chiamate verificate in `Claude/logs/recipes-backup-<time>/`, quindi assegna alle recipe rinominate il loro nuovo nome. Non modifica mai il registro e non contrassegna mai una recipe come verificata: solo una chiamata riuscita durante il lavoro reale lo fa. Se uno schema non può essere letto, non viene scritto nulla.
+`python Claude/hooks/recipes_map.py --report` controlla ogni ricetta sulla mappa salvata senza eseguire nulla: strumento presente, accessMode dichiarato, nomi degli argomenti invariati. Una ricetta il cui strumento ha cambiato solo toolset è *rinominata*; una che non corrisponde più è elencata in `Claude/logs/recipes-to-replay.md` e risulta **does not work**. `--apply` prima copia ricette e registro delle chiamate provate in `Claude/logs/recipes-backup-<time>/`, poi rinomina quelle rinominate. Non segna mai una ricetta come provata. Se uno schema non si legge, non scrive nulla.

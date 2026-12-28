@@ -34,7 +34,7 @@ You do nothing. At every session start the kit looks, in a fraction of a second,
 
 **What the Knowledge page shows (Editor tools).** An Autodiscovery box counts what was found since the first map: just discovered (7 and 30 days), reworded, and the latest new tools with the day they were first seen. A tool that only changed its name is not new: it is matched to the old one (same description, same arguments, or the shipped 43.00 name table) and keeps its first-seen day.
 
-**Are renamed tools still valid?** A renamed tool with the same description and the same arguments is the same tool: its recipes stay valid and are not sent to replay. The kit does not retest the whole battery at each release: the safe read-only tools are called again at every full map (cheap), tools that were reworded or whose arguments changed are marked to replay before they are trusted, new tools start as never tried, and writing tools are never called in bulk; they become proven when real work calls them.
+**Are renamed tools still valid?** A renamed tool with the same description and the same arguments is the same tool: its recipes stay valid. An update does not ask you to test everything again. Only a recipe that sends an argument its tool no longer has, or whose tool is gone, shows as **does not work**. New tools start as **not tried yet**, and writing tools are never called in bulk.
 
 The kit saves:
 
@@ -97,11 +97,11 @@ Three more suites repeat things to find what a single call hides: `soak` repeats
 
 ## How sure is a recipe?
 
-Each recipe in `recipes.json` has one of three states in the file (the console adds the build of UEFN on top, below). **Not verified** means nobody has called it. **Tool answered** (`tool-ok`) means the tool replied once, but that exact call has not been repeated while working. **Proven** means that exact kind of call (same tool, same argument names, same on/off switches; the text and numbers do not matter) worked while someone was really working. Only calls made during real work count (the hook marks them `work`). Calls made by exploring in the lab or by the long batteries never count as proof.
+Each tool and each recipe is in one of three states: **works**, **does not work** or **not tried yet**. A recipe works when that exact kind of call (same tool, same argument names, same on/off switches; the text and numbers do not matter) succeeded while someone was really working. Calls made by exploring in the lab or by the long batteries do not count.
 
 **Does a proof expire?** No. A tool or recipe is in one of three states: **works**, **does not work** or **not tried yet**. A UEFN or kit update does not change the state and asks for no retest. A later real call that fails turns it to *does not work*; a later real success turns it back. The UEFN build of each call is still written in the work log, as data only.
 
-You do not have to do anything. Every call your agents make to UEFN during real work is noted by a small hook (`Claude/hooks/mcp_work_log.py`) in `Claude/logs/explore-ledger.jsonl`, on your computer only, and the proof builds up by itself. The proof is also kept in your profile (`~/.claude/mcp-evidence.json`, only the names of the argument fields), so deleting a project from the disk does not lose it. To see where you stand, run `python Claude/hooks/recipes_status.py --report`: it only reads and prints, it writes nothing. The Knowledge tab shows the same count in the UEFN MCP tools card: four rings with the percentage of recipes (proven, tool answered, not verified, failed), one bar per area to see where proof is missing, and a small line with the proven recipes of the last weeks.
+You do not have to do anything. Every call your agents make to UEFN during real work is noted by a small hook (`Claude/hooks/mcp_work_log.py`) in `Claude/logs/explore-ledger.jsonl`, on your computer only. The proof is also kept in your profile (`~/.claude/mcp-evidence.json`, only the names of the argument fields), so deleting a project does not lose it. `python Claude/hooks/recipes_status.py --report` prints where you stand and writes nothing. The Knowledge tab shows the same in the UEFN MCP tools card.
 
 ![The Editor tools card: tools by state, validation (ok, failed, not tried) and the closed By area line](images/shot-mcp-map.png)
 
@@ -110,6 +110,36 @@ You do not have to do anything. Every call your agents make to UEFN during real 
 To share what you proved, open the Knowledge tab (Contribute to the community is on by default) and press **Contribute** next to *UEFN MCP evidence* in *To share*. In the *UEFN MCP* tab the box *Not in the kit yet* lists the recipes your work proved with their state and the same **Keep private** / **Promote all** buttons. You see the exact JSON, then finish on GitHub with your own account; nothing is sent by the kit. (From a terminal, `recipes_status.py --export out.json` makes the same file.) The file holds only a count per recipe (how many times it worked, how many failed, the last short error). It has no arguments, no paths and no project names, so it cannot reveal your islands. The maintainer merges the counts from many people and, with `--apply --write`, marks the recipes as proven in the next release. The next battery skips recipes that are already proven, and a recipe it replays with its own arguments and that works becomes proven too.
 
 You can also skip the long batteries completely: if enough people share what they proved, the recipes become proven release after release. The batteries only make it faster. At each release only a validation run made through the guarded wrapper (`mcp_lab.py`) on the UEFN build the kit maps at that moment can turn a recipe proven for everybody; a call made during ordinary work never does.
+
+## How a call is made, and what happens when it fails
+
+**Arguments come from the server.** Before a call the kit compares the argument names with the schema the server publishes. A missing or wrong name is answered on your computer with one line that says how to correct it, so nothing is sent and no long error comes back.
+
+**A failed call is not repeated as it is.** After a rejection the same call with the same arguments is held back for 24 hours (the retry brake): change the arguments or fix the cause. A known limit: a tool with no arguments stays held even after the cause is fixed.
+
+**One thing is fixed by itself.** In the lab, when a read is refused because something has to be opened first (a level sequence, for example), the wrapper opens it, repeats the read once and remembers the step. Writes are never repeated on their own.
+
+**What is written down.** A call made during real work that reaches the editor goes into a local log as answered or rejected. The lab wrapper also writes the calls it refuses and those that get no answer, with the reason. A call the guard stops before it leaves is not sent: the reason is shown on the spot. `Claude/hooks/mcp_lessons.py` lists the errors that keep coming back.
+
+**Last real test (UEFN 6.0.0, 28 December 2026).** In the last pass over the tools not yet proven, 41 ended without a successful call. The causes: an object UEFN does not allow, an object the editor cannot see when passed by name, a known crash risk, or a step a person has to do in the editor.
+
+| Toolset | Tools without a successful call |
+|---|---|
+| ControlRigSequencerEditorLibrary | 10 |
+| SequencerAnimToolsEditorLibrary | 6 |
+| MovieSceneSectionExtensions | 4 |
+| MovieSceneSequenceExtensions | 3 |
+| WidgetBlueprintEditorSubsystem | 3 |
+| LevelSequenceEditorSubsystem | 3 |
+| SessionToolset | 2 |
+| PCGToolset | 2 |
+| PCGEditorSubsystem | 2 |
+| MetaSoundAuthoringToolset | 1 |
+| MovieScenePropertyTrackExtensions | 1 |
+| VerseFieldsToolset | 1 |
+| ProfilerToolset | 1 |
+| CanvasToolset | 1 |
+| MVVMToolset | 1 |
 
 ## When UEFN closes or crashes
 
@@ -130,7 +160,7 @@ On 43.00 the server offers **807 tools in 24 toolsets**. Each tool has its own n
 
 **A silent update is noticed.** The 43.00 server reports no version at all, so the kit compares a fingerprint of the whole catalog and finds renames (same description, or the same name with other case or underscores), new tools with their first-seen date, reworded tools and removed tools, even between two UEFN releases. A cheap look at the list of tools runs at most every ten minutes; the full map and tests only when the fingerprint changed.
 
-**Do I test everything again after a rename?** No. A tool that was only renamed, with the same description and the same argument names, keeps its proof. A recipe goes back to *to replay* only when its tool changed, lost an argument name it sends, or disappeared. Only new and failed tools are tried again; the lab keeps a list of what is already validated.
+**Do I test everything again after a rename?** No. A tool that was only renamed, with the same description and argument names, keeps its proof. A recipe shows **does not work** only when an argument name it sends is gone, or its tool disappeared.
 
 **Tools that stop the editor.** A tool that closed the connection or crashed the editor goes on an avoid list (`mcp-avoid.json`, plus a list the map learns on your computer). The guard refuses it, the safe tests skip it, and only you can remove it after trying it in a throwaway project. Tools that wait for you to act in the viewport (like the PCG spline drawing) are on the list too. `tests/test_guard_names.py` checks, offline against the saved map, that every tool name in the avoid list, the rejection hints and the recipes still exists; a name that is gone is deleted from the guard files, or listed with a reason in `guard-names-allowlist.json`. `kit_doctor` shows the result in one line.
 
@@ -185,5 +215,5 @@ Read, write and execute come from the server's `accessMode`; the tool's name is 
 
 ## Recipes and the gateway (MCP-1B)
 
-`python Claude/hooks/recipes_map.py --report` checks every recipe against the saved map without running anything: is its tool there (toolset name plus tool name), what accessMode does the server declare for it, and are the argument names the recipe sends still the tool's (the schemas come from `describe_tools`, only for the tools the recipes use). A recipe whose tool only changed toolset name is *renamed*; one whose arguments changed, whose tool is gone or whose match is not unique is listed in `Claude/logs/recipes-to-replay.md` and counts as to replay on the Editor tools page. `--apply` first copies the recipes and the registry of proven calls into `Claude/logs/recipes-backup-<time>/`, then gives the renamed recipes their new name. It never edits the registry and never marks a recipe proven: only a successful call in real work does that. If any schema could not be read, nothing is written.
+`python Claude/hooks/recipes_map.py --report` checks every recipe against the saved map without running anything: tool present, declared accessMode, argument names still the same. A recipe whose tool only changed toolset name is *renamed*; one that no longer matches is listed in `Claude/logs/recipes-to-replay.md` and shows as **does not work**. `--apply` first copies the recipes and the registry of proven calls into `Claude/logs/recipes-backup-<time>/`, then renames the renamed ones. It never marks a recipe proven. If a schema cannot be read, nothing is written.
 

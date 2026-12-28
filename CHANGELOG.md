@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.127.32 — how an MCP call is made, documented in ten languages
+
+- [feature] The engine page explains where arguments come from, what happens after a failed call, what gets logged and which toolsets still have tools without a successful call.
+- [fix] The same page speaks only of three states: works, does not work, not tried yet.
+
 ## v1.127.31 — translated tool pages show one state per tool
 
 - [fix] The translated toolset and tool reference pages show one state per tool: no more split between proofs from an older UEFN and from this one.

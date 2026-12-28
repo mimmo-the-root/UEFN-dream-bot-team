@@ -37,7 +37,7 @@ Você não faz nada. A cada início de sessão, o kit verifica, em uma fração 
 
 **O que a página Knowledge mostra (Editor tools).** Uma caixa Autodiscovery conta o que foi encontrado desde o primeiro mapa: recém-descobertas (7 e 30 dias), reescritas e as ferramentas novas mais recentes com o dia em que foram vistas pela primeira vez. Uma ferramenta que só mudou de nome não é nova: é associada à antiga (mesma descrição, mesmos argumentos, ou a tabela de nomes 43.00 entregue) e mantém o dia em que foi vista pela primeira vez.
 
-**Ferramentas renomeadas continuam válidas?** Uma ferramenta renomeada com a mesma descrição e os mesmos argumentos é a mesma ferramenta: as receitas dela continuam válidas e não são enviadas para repetição. O kit não testa de novo a bateria inteira a cada release: as ferramentas seguras somente leitura são chamadas de novo a cada mapa completo (barato), ferramentas reescritas ou cujos argumentos mudaram são marcadas para repetir antes de receberem confiança, ferramentas novas começam como nunca testadas e ferramentas de escrita nunca são chamadas em massa; tornam-se comprovadas quando o trabalho real as chama.
+**Ferramentas renomeadas continuam válidas?** Uma ferramenta renomeada com a mesma descrição e os mesmos argumentos é a mesma ferramenta: as receitas continuam válidas. Uma atualização não pede para testar tudo de novo. Só uma receita que envia um argumento que não existe mais, ou cuja ferramenta sumiu, aparece como **does not work**. As novas começam como **not tried yet** e as de escrita nunca são chamadas em massa.
 
 O kit salva:
 
@@ -100,11 +100,11 @@ O `Claude/hooks/mcp_queue.py` as roda uma depois da outra. Inicie-o em um segund
 
 ## Quão segura é uma receita?
 
-Cada receita em `recipes.json` tem um de três estados no arquivo (o console adiciona por cima a build do UEFN, abaixo). **Not verified** significa que ninguém a chamou. **Tool answered** (`tool-ok`) significa que a ferramenta respondeu uma vez, mas essa chamada exata não foi repetida funcionando. **Proven** significa que exatamente esse tipo de chamada (mesma ferramenta, mesmos nomes de argumentos, mesmas chaves liga/desliga; o texto e os números não importam) funcionou enquanto alguém trabalhava de verdade. Só contam chamadas feitas durante trabalho real (o hook as marca como `work`). Chamadas feitas explorando no laboratório ou pelas baterias longas nunca contam como prova.
+Cada ferramenta e cada receita está em um de três estados: **works**, **does not work** ou **not tried yet**. Uma receita funciona quando aquele tipo exato de chamada (mesma ferramenta, mesmos nomes de argumentos, mesmas chaves; texto e números não contam) teve sucesso durante trabalho real. Chamadas de exploração no laboratório ou das baterias longas não contam.
 
 **Uma prova expira?** Não. Uma ferramenta ou receita está em um de três estados: **works**, **does not work** ou **not tried yet**. Uma atualização do UEFN ou do kit não muda o estado e não pede reteste. Uma chamada real posterior que falhe a passa para *does not work*; um sucesso real posterior a traz de volta. A build do UEFN de cada chamada continua sendo escrita no log de trabalho, apenas como dado.
 
-Você não precisa fazer nada. Cada chamada que os seus agentes fazem ao UEFN durante trabalho real é anotada por um pequeno hook (`Claude/hooks/mcp_work_log.py`) em `Claude/logs/explore-ledger.jsonl`, somente no seu computador, e a prova se acumula sozinha. A prova também é guardada no seu perfil (`~/.claude/mcp-evidence.json`, somente os nomes dos campos de argumentos), então apagar um projeto do disco não a perde. Para ver em que pé você está, rode `python Claude/hooks/recipes_status.py --report`: ele só lê e imprime, não escreve nada. A aba Knowledge mostra a mesma contagem no cartão de ferramentas UEFN MCP: quatro anéis com a porcentagem de receitas (comprovadas, ferramenta respondeu, não verificadas, falharam), uma barra por área para ver onde falta prova e uma pequena linha com as receitas comprovadas nas últimas semanas.
+Você não precisa fazer nada. Cada chamada dos seus agentes ao UEFN durante o trabalho real é anotada por um pequeno hook (`Claude/hooks/mcp_work_log.py`) em `Claude/logs/explore-ledger.jsonl`, só no seu computador. A prova também fica no seu perfil (`~/.claude/mcp-evidence.json`, apenas os nomes dos campos), então apagar um projeto não a perde. `python Claude/hooks/recipes_status.py --report` mostra como você está e não grava nada. A aba Knowledge mostra o mesmo no cartão de ferramentas UEFN MCP.
 
 ![The Editor tools card: tools by state, validation (ok, failed, not tried) and the closed By area line](images/shot-mcp-map.png)
 
@@ -113,6 +113,36 @@ Você não precisa fazer nada. Cada chamada que os seus agentes fazem ao UEFN du
 Para compartilhar o que você comprovou, abra a aba Knowledge (Contribute to the community vem ligado por padrão) e aperte **Contribute** ao lado de *UEFN MCP evidence* em *To share*. Na aba *UEFN MCP*, a caixa *Not in the kit yet* lista as receitas que o seu trabalho comprovou, com o estado e os mesmos botões **Keep private** / **Promote all**. Você vê o JSON exato e depois finaliza no GitHub com a sua própria conta; nada é enviado pelo kit. (Em um terminal, `recipes_status.py --export out.json` cria o mesmo arquivo.) O arquivo guarda apenas uma contagem por receita (quantas vezes funcionou, quantas falhou, o último erro curto). Não tem argumentos, caminhos nem nomes de projetos, então não pode revelar as suas ilhas. O mantenedor junta as contagens de muitas pessoas e, com `--apply --write`, marca as receitas como comprovadas na próxima release. A próxima bateria pula receitas já comprovadas, e uma receita que ela repete com os próprios argumentos e que funciona também fica comprovada.
 
 Você também pode pular completamente as baterias longas: se gente suficiente compartilhar o que comprovou, as receitas ficam comprovadas release após release. As baterias só tornam isso mais rápido. Em cada release, só uma rodada de validação feita pelo wrapper protegido (`mcp_lab.py`) na build do UEFN que o kit mapeia naquele momento pode tornar uma receita comprovada para todos; uma chamada feita durante trabalho comum nunca faz isso.
+
+## Como uma chamada é feita e o que acontece quando falha
+
+**Os argumentos vêm do servidor.** Antes de uma chamada, o kit compara os nomes dos argumentos com o esquema publicado pelo servidor. Um nome ausente ou errado é respondido no seu computador com uma linha que diz como corrigir: nada é enviado.
+
+**Uma chamada que falhou não é repetida do mesmo jeito.** Depois de uma recusa, a mesma chamada com os mesmos argumentos fica retida por 24 horas (o freio de repetição): mude os argumentos ou corrija a causa. Limite conhecido: uma ferramenta sem argumentos continua retida mesmo depois de corrigida a causa.
+
+**Uma coisa se resolve sozinha.** No laboratório, se uma leitura é recusada porque antes é preciso abrir algo (uma sequência, por exemplo), o kit abre, repete a leitura uma vez e guarda o passo. Escritas nunca são repetidas sozinhas.
+
+**O que fica anotado.** Uma chamada do trabalho real que chega ao editor vai para um registro local como respondida ou rejeitada. O programa de laboratório anota também as que ele recusa e as sem resposta, com o motivo. Uma chamada barrada pela proteção antes de sair não é enviada: o motivo aparece na hora. `Claude/hooks/mcp_lessons.py` lista os erros que se repetem.
+
+**Último teste real (UEFN 6.0.0, 28 de dezembro de 2026).** Na última passada pelas ferramentas ainda não comprovadas, 41 ficaram sem uma chamada bem-sucedida. As causas: um objeto que o UEFN não permite, um objeto que o editor não enxerga quando passado pelo nome, um risco conhecido de travamento, ou um passo que uma pessoa precisa fazer no editor.
+
+| Toolset | Ferramentas sem chamada bem-sucedida |
+|---|---|
+| ControlRigSequencerEditorLibrary | 10 |
+| SequencerAnimToolsEditorLibrary | 6 |
+| MovieSceneSectionExtensions | 4 |
+| MovieSceneSequenceExtensions | 3 |
+| WidgetBlueprintEditorSubsystem | 3 |
+| LevelSequenceEditorSubsystem | 3 |
+| SessionToolset | 2 |
+| PCGToolset | 2 |
+| PCGEditorSubsystem | 2 |
+| MetaSoundAuthoringToolset | 1 |
+| MovieScenePropertyTrackExtensions | 1 |
+| VerseFieldsToolset | 1 |
+| ProfilerToolset | 1 |
+| CanvasToolset | 1 |
+| MVVMToolset | 1 |
 
 ## Quando o UEFN fecha ou trava
 
@@ -133,7 +163,7 @@ No 43.00 o servidor oferece **807 ferramentas em 24 toolsets**. Cada ferramenta 
 
 **Uma atualização silenciosa é percebida.** O servidor 43.00 não informa versão nenhuma, então o kit compara uma impressão digital do catálogo inteiro e encontra renomeações (mesma descrição, ou o mesmo nome com outra caixa ou sublinhados), ferramentas novas com a data em que foram vistas pela primeira vez, ferramentas reescritas e removidas, mesmo entre duas releases do UEFN. Uma olhada barata na lista de ferramentas roda no máximo a cada dez minutos; o mapa completo e os testes, só quando a impressão digital mudou.
 
-**Testo tudo de novo depois de uma renomeação?** Não. Uma ferramenta que só foi renomeada, com a mesma descrição e os mesmos nomes de argumentos, mantém a prova. Uma receita só volta para *to replay* quando a ferramenta dela mudou, perdeu um nome de argumento que ela envia ou desapareceu. Só ferramentas novas e que falharam são tentadas de novo; o laboratório mantém uma lista do que já está validado.
+**Testo tudo de novo depois de uma renomeação?** Não. Uma ferramenta apenas renomeada, com a mesma descrição e os mesmos nomes de argumentos, mantém a prova. Uma receita aparece como **does not work** só quando um argumento que ela envia, ou a ferramenta, sumiu.
 
 **Ferramentas que param o editor.** Uma ferramenta que fechou a conexão ou travou o editor vai para uma lista de evitar (`mcp-avoid.json`, mais uma lista que o mapa aprende no seu computador). A proteção a recusa, os testes seguros a pulam, e só você pode removê-la depois de testá-la em um projeto descartável. Ferramentas que esperam você agir no viewport (como o desenho de spline do PCG) também estão na lista. O `tests/test_guard_names.py` confere, offline contra o mapa salvo, que todo nome de ferramenta na lista de evitar, nas dicas de rejeição e nas receitas ainda existe; um nome que sumiu é apagado dos arquivos de proteção, ou listado com um motivo em `guard-names-allowlist.json`. O `kit_doctor` mostra o resultado em uma linha.
 
@@ -188,4 +218,4 @@ Leitura, escrita e execução vêm do `accessMode` do servidor; o nome da ferram
 
 ## Receitas e o gateway (MCP-1B)
 
-`python Claude/hooks/recipes_map.py --report` confere cada receita contra o mapa salvo sem rodar nada: a ferramenta dela está lá (nome do toolset mais nome da ferramenta), que accessMode o servidor declara para ela e os nomes de argumentos que a receita envia ainda são os da ferramenta (os schemas vêm do `describe_tools`, só para as ferramentas que as receitas usam). Uma receita cuja ferramenta só mudou o nome do toolset é *renamed*; uma cujos argumentos mudaram, cuja ferramenta sumiu ou cuja correspondência não é única é listada em `Claude/logs/recipes-to-replay.md` e conta como a repetir na página Editor tools. `--apply` primeiro copia as receitas e o registro de chamadas comprovadas para `Claude/logs/recipes-backup-<time>/` e depois dá às receitas renomeadas o nome novo. Ele nunca edita o registro e nunca marca uma receita como comprovada: só uma chamada bem-sucedida em trabalho real faz isso. Se algum schema não pôde ser lido, nada é escrito.
+`python Claude/hooks/recipes_map.py --report` confere cada receita com o mapa salvo sem executar nada: ferramenta presente, accessMode declarado, nomes de argumentos iguais. Se só o nome do toolset mudou, a receita é *renamed*; se não bate mais, é listada em `Claude/logs/recipes-to-replay.md` e aparece como **does not work**. `--apply` primeiro copia receitas e registro de chamadas comprovadas em `Claude/logs/recipes-backup-<time>/` e depois renomeia. Nunca marca uma receita como comprovada. Se um esquema não puder ser lido, nada é gravado.
