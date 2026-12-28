@@ -872,7 +872,9 @@ function bindKp(root,getItems){if(!root)return;
  Array.prototype.forEach.call(root.querySelectorAll("button[data-kp]"),function(b){b.onclick=function(){var k=b.getAttribute("data-kp"),held=b.getAttribute("data-hold")==="1";
   if(k==="recipe")post("/recipe-share",{skill:b.getAttribute("data-skill"),name:b.getAttribute("data-name"),decision:held?"declined":"approved"}).then(function(){refresh();});
   else post("/release-hold",{kind:k,key:b.getAttribute("data-key"),hold:held}).then(function(){refresh();});};});
- Array.prototype.forEach.call(root.querySelectorAll("button[data-bulk]"),function(b){b.onclick=function(){doBulk(getItems(),b.getAttribute("data-bulk")==="private");};});}
+ Array.prototype.forEach.call(root.querySelectorAll("button[data-bulk]"),function(b){var held=b.getAttribute("data-bulk")==="private";
+  if(!getItems().some(function(i){return held?(i.st==="ready"||i.st==="collected"):i.st==="private";})){b.disabled=true;b.title=held?"Nothing left to keep private":"Everything is already ready: nothing to promote";}
+  b.onclick=function(){doBulk(getItems(),held);};});}
 var STF=[["collected","Collected"],["ready","Ready"],["done","Shared"],["private","Private"]];
 function stFilters(key,cur,items){return STF.map(function(f){return [key+":"+f[0],f[1],items.filter(function(i){return i.st===f[0];}).length];});}
 function shareModel(){
