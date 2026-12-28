@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/mcp-toolsets.md reviewed=no srcsha=d7819d1506bc -->
+<!-- i18n: lang=it source=docs/manual/mcp-toolsets.md reviewed=no srcsha=710c71260b32 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -9,11 +9,11 @@
 
 Il server UEFN MCP raggruppa i suoi strumenti in toolset. Questo capitolo elenca ogni toolset mappato dal kit: a cosa serve, quanti strumenti contiene, quanti sono di sola lettura, scrittura o esecuzione, e quanto il kit ne ha dimostrato il funzionamento.
 
-**Da dove provengono i numeri.** L'editor live è stato mappato tramite `/mcp-snapshot` il 2026-12-20 (UEFN 6.0.0-61568780): **109 toolset e 1676 strumenti** (668 lettura, 905 scrittura, 103 esecuzione, in base all'accessMode del server stesso). La mappa è privata per il computer che l'ha creata e questo capitolo viene generato a partire da essa tramite `tools/build_toolset_manual.py`; nulla di ciò che è qui presente è stato misurato di nuovo senza l'editor. La colonna Purpose è la descrizione in linguaggio semplice del kit della famiglia, non il testo di Epic.
+**Da dove provengono i numeri.** L'editor live è stato mappato tramite `/mcp-snapshot` il 2026-12-27 (UEFN 6.0.0-61568780): **109 toolset e 1676 strumenti** (668 lettura, 905 scrittura, 103 esecuzione, in base all'accessMode del server stesso). La mappa è privata per il computer che l'ha creata e questo capitolo viene generato a partire da essa tramite `tools/build_toolset_manual.py`; nulla di ciò che è qui presente è stato misurato di nuovo senza l'editor. La colonna Purpose è la descrizione in linguaggio semplice del kit della famiglia, non il testo di Epic.
 
-**Cosa è dimostrato e cosa no.** 599 ricette sono contrassegnate come dimostrate nel file delle ricette fornito, ma sono state dimostrate su UEFN 43.00 o versioni precedenti: dimostrate su UEFN 6.0.0-61568780: **0 registrate** (il registro dei test del 2026-12-20 è vuoto). La colonna *Recipes proven earlier* le conta per toolset; un toolset con 0 in quella colonna non ha alcuna ricetta dimostrata, il che non significa che non funzioni, solo che il kit non lo ha ancora mostrato.
+**Cosa è provato e cosa no.** 599 ricette sono contrassegnate come provate nel file delle ricette fornito, e restano valide dopo un aggiornamento. La colonna *Ricette provate* le conta per toolset; un toolset con 0 non ha alcuna ricetta provata, il che non significa che non funzioni, solo che il kit non lo ha ancora mostrato.
 
-| Toolset | Purpose | Tools | Read | Write | Execute | Recipes proven earlier |
+| Toolset | Purpose | Tools | Read | Write | Execute | Ricette provate |
 |---|---|---|---|---|---|---|
 | AIAssistantEditor.AIAssistantToolset | Contesto del progetto per l'assistente dell'editor | 2 | 2 | 0 | 0 | 0 |
 | BYOKGenericProvider.BYOKAuthoringLibrary | Creazione di provider con chiave propria | 12 | 7 | 2 | 3 | 3 |
@@ -130,10 +130,9 @@ Totale: 109 toolset, 1676 strumenti. Vedi [The MCP engine](ch:mcp-engine) per co
 
 | Elemento | Valore | Fonte |
 |---|---|---|
-| Versione del kit | 1.124.105 | KIT-VERSION |
-| Versione UEFN della mappa | 6.0.0-61568780 | mappa salvata, 2026-12-20 (editor in uso) |
+| Versione del kit | 1.127.30 | KIT-VERSION |
+| Versione UEFN della mappa | 6.0.0-61568780 | mappa salvata, 2026-12-27 (editor in uso) |
 | Toolsets | 109 | mappa salvata |
 | Tools | 1676 | mappa salvata |
-| File di test nel kit | 381 | tests/test_*.py, contati da questo script |
+| File di test nel kit | 437 | tests/test_*.py, contati da questo script |
 | Risultato completo della suite di test | non misurato | la suite viene eseguita solo da publish.cmd, non da questo capitolo |
-| Ricette verificate su questa versione UEFN | 0 registrate | registro delle ricette |

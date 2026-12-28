@@ -1,4 +1,4 @@
-<!-- i18n: lang=de source=docs/manual/mcp-toolsets.md reviewed=no srcsha=d7819d1506bc -->
+<!-- i18n: lang=de source=docs/manual/mcp-toolsets.md reviewed=no srcsha=710c71260b32 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -9,11 +9,11 @@
 
 Der UEFN MCP-Server gruppiert seine Werkzeuge in Toolsets. Dieses Kapitel listet jedes Toolset auf, das das Kit erfasst hat: wofür es gedacht ist, wie viele Werkzeuge es enthält, wie viele davon nur lesen, schreiben oder ausführen, und wie weit das Kit sie bereits verifiziert hat.
 
-**Woher die Zahlen stammen.** Der Live-Editor wurde am 2026-12-20 durch `/mcp-snapshot` erfasst (UEFN 6.0.0-61568780): **109 Toolsets und 1676 Werkzeuge** (668 lesen, 905 schreiben, 103 ausführen, gemäß dem eigenen accessMode des Servers). Die Karte ist privat für den Computer, der sie erstellt hat, und dieses Kapitel wird daraus durch `tools/build_toolset_manual.py` generiert; nichts hier wurde ohne den Editor erneut gemessen. Die Spalte "Purpose" ist die eigene Klartext-Beschreibung der Familie durch das Kit, nicht der Text von Epic.
+**Woher die Zahlen stammen.** Der Live-Editor wurde am 2026-12-27 durch `/mcp-snapshot` erfasst (UEFN 6.0.0-61568780): **109 Toolsets und 1676 Werkzeuge** (668 lesen, 905 schreiben, 103 ausführen, gemäß dem eigenen accessMode des Servers). Die Karte ist privat für den Computer, der sie erstellt hat, und dieses Kapitel wird daraus durch `tools/build_toolset_manual.py` generiert; nichts hier wurde ohne den Editor erneut gemessen. Die Spalte "Purpose" ist die eigene Klartext-Beschreibung der Familie durch das Kit, nicht der Text von Epic.
 
-**Was verifiziert ist und was nicht.** 599 Rezepte sind in der mitgelieferten Rezeptdatei als verifiziert markiert, sie wurden jedoch auf UEFN 43.00 oder früher verifiziert: verifiziert auf UEFN 6.0.0-61568780: **0 aufgezeichnet** (das Test-Protokoll vom 2026-12-20 ist leer). Die Spalte *Recipes proven earlier* zählt diese pro Toolset; ein Toolset mit 0 an dieser Stelle hat gar kein verifiziertes Rezept, was nicht bedeutet, dass es nicht funktioniert, sondern nur, dass das Kit es nicht gezeigt hat.
+**Was verifiziert ist und was nicht.** 599 Rezepte sind in der mitgelieferten Rezeptdatei als verifiziert markiert und bleiben nach einem Update gültig. Die Spalte *Verifizierte Rezepte* zählt sie pro Toolset; ein Toolset mit 0 hat kein verifiziertes Rezept. Das heißt nicht, dass es nicht funktioniert, nur dass das Kit es noch nicht gezeigt hat.
 
-| Toolset | Purpose | Tools | Read | Write | Execute | Recipes proven earlier |
+| Toolset | Purpose | Tools | Read | Write | Execute | Verifizierte Rezepte |
 |---|---|---|---|---|---|---|
 | AIAssistantEditor.AIAssistantToolset | Projektkontext für den Editor-Assistenten | 2 | 2 | 0 | 0 | 0 |
 | BYOKGenericProvider.BYOKAuthoringLibrary | Provider mit eigenem Schlüssel erstellen | 12 | 7 | 2 | 3 | 3 |
@@ -131,10 +131,9 @@ Insgesamt: 109 Toolsets, 1676 Werkzeuge. Siehe [The MCP engine](ch:mcp-engine) f
 
 | Element | Wert | Quelle |
 |---|---|---|
-| Kit-Version | 1.124.105 | KIT-VERSION |
-| UEFN-Version der Karte | 6.0.0-61568780 | gespeicherte Karte, 2026-12-20 (Live-Editor) |
+| Kit-Version | 1.127.30 | KIT-VERSION |
+| UEFN-Version der Karte | 6.0.0-61568780 | gespeicherte Karte, 2026-12-27 (Live-Editor) |
 | Toolsets | 109 | gespeicherte Karte |
 | Tools | 1676 | gespeicherte Karte |
-| Testdateien im Kit | 381 | tests/test_*.py, von diesem Skript gezählt |
+| Testdateien im Kit | 437 | tests/test_*.py, von diesem Skript gezählt |
 | Ergebnis der vollständigen Testsuite | nicht gemessen | die Suite wird nur von publish.cmd ausgeführt, nicht von diesem Kapitel |
-| Rezepte verifiziert für diese UEFN-Version | 0 erfasst | Rezeptregister |

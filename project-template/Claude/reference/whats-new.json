@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.127.31": {
+   "title": "translated tool pages show one state per tool",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Notes to write"
+   ]
+  },
   "1.127.30": {
    "title": "recipes for procedural scatter graph tools",
    "features": 0,

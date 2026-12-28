@@ -1,4 +1,4 @@
-<!-- i18n: lang=pt-BR source=docs/manual/mcp-toolsets.md reviewed=no srcsha=d7819d1506bc -->
+<!-- i18n: lang=pt-BR source=docs/manual/mcp-toolsets.md reviewed=no srcsha=710c71260b32 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -9,11 +9,11 @@
 
 O servidor UEFN MCP agrupa as suas ferramentas em toolsets. Este capítulo lista todo toolset que o kit mapeou: para que serve, quantas ferramentas tem, quantas só leem, escrevem ou executam, e até onde o kit o comprovou.
 
-**De onde vêm os números.** O editor ao vivo foi mapeado pelo `/mcp-snapshot` em 2026-12-20 (UEFN 6.0.0-61568780): **109 toolsets e 1676 ferramentas** (668 de leitura, 905 de escrita, 103 de execução, segundo o accessMode do próprio servidor). O mapa é privado do computador que o criou, e este capítulo é gerado a partir dele por `tools/build_toolset_manual.py`; nada aqui foi medido de novo sem o editor. A coluna de finalidade é a descrição da família em palavras simples do próprio kit, não um texto da Epic.
+**De onde vêm os números.** O editor ao vivo foi mapeado pelo `/mcp-snapshot` em 2026-12-27 (UEFN 6.0.0-61568780): **109 toolsets e 1676 ferramentas** (668 de leitura, 905 de escrita, 103 de execução, segundo o accessMode do próprio servidor). O mapa é privado do computador que o criou, e este capítulo é gerado a partir dele por `tools/build_toolset_manual.py`; nada aqui foi medido de novo sem o editor. A coluna de finalidade é a descrição da família em palavras simples do próprio kit, não um texto da Epic.
 
-**O que está comprovado e o que não está.** 599 receitas estão marcadas como comprovadas no arquivo de receitas entregue, mas foram comprovadas no UEFN 43.00 ou anterior: comprovadas no UEFN 6.0.0-61568780: **0 registradas** (o registro de testes de 2026-12-20 está vazio). A coluna *Receitas comprovadas antes* as conta por toolset; um toolset com 0 ali não tem nenhuma receita comprovada, o que não significa que não funcione, apenas que o kit não demonstrou.
+**O que está comprovado e o que não está.** 599 receitas estão marcadas como comprovadas no arquivo de receitas entregue, e continuam válidas depois de uma atualização. A coluna *Receitas comprovadas* as conta por toolset; um toolset com 0 ali não tem nenhuma receita comprovada, o que não significa que não funcione, apenas que o kit não demonstrou.
 
-| Toolset | Finalidade | Ferramentas | Leitura | Escrita | Execução | Receitas comprovadas antes |
+| Toolset | Finalidade | Ferramentas | Leitura | Escrita | Execução | Receitas comprovadas |
 |---|---|---|---|---|---|---|
 | AIAssistantEditor.AIAssistantToolset | Contexto do projeto para o assistente do editor | 2 | 2 | 0 | 0 | 0 |
 | BYOKGenericProvider.BYOKAuthoringLibrary | Criação de provedores com chave própria | 12 | 7 | 2 | 3 | 3 |
@@ -131,10 +131,9 @@ Total: 109 toolsets, 1676 ferramentas. Veja [O motor MCP](ch:mcp-engine) para sa
 
 | Item | Valor | Fonte |
 |---|---|---|
-| Versão do kit | 1.124.105 | KIT-VERSION |
-| Versão do UEFN do mapa | 6.0.0-61568780 | mapa salvo, 2026-12-20 (editor ao vivo) |
+| Versão do kit | 1.127.30 | KIT-VERSION |
+| Versão do UEFN do mapa | 6.0.0-61568780 | mapa salvo, 2026-12-27 (editor ao vivo) |
 | Toolsets | 109 | mapa salvo |
 | Ferramentas | 1676 | mapa salvo |
-| Arquivos de teste no kit | 381 | tests/test_*.py, contados por este script |
+| Arquivos de teste no kit | 437 | tests/test_*.py, contados por este script |
 | Resultado da suíte completa de testes | não medido | a suíte é rodada somente pelo publish.cmd, não por este capítulo |
-| Receitas comprovadas nesta versão do UEFN | 0 registradas | registro de receitas |

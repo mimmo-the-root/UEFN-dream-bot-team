@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.127.31 — translated tool pages show one state per tool
+
+- [fix] The translated toolset and tool reference pages show one state per tool: no more split between proofs from an older UEFN and from this one.
+
 ## v1.127.30 — recipes for procedural scatter graph tools
 
 - [change] More proven recipes for procedural scatter graphs.

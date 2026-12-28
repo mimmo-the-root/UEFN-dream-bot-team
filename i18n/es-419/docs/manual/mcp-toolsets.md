@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/mcp-toolsets.md version=1.124.130 reviewed=no srcsha=d7819d1506bc -->
+<!-- i18n: lang=es-419 source=docs/manual/mcp-toolsets.md version=1.124.130 reviewed=no srcsha=710c71260b32 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -9,11 +9,11 @@
 
 El servidor MCP de UEFN agrupa sus herramientas en toolsets. Este capítulo lista cada toolset que el kit ha mapeado: para qué sirve, cuántas herramientas tiene, cuántas solo leen, escriben o ejecutan, y hasta dónde ha demostrado el kit que funciona.
 
-**De dónde salen los números.** El editor en vivo lo mapeó `/mcp-snapshot` el 2026-12-20 (UEFN 6.0.0-61568780): **109 toolsets y 1676 herramientas** (668 de lectura, 905 de escritura, 103 de ejecución, según el accessMode propio del servidor). El mapa es privado del ordenador que lo hizo, y este capítulo se genera a partir de él con `tools/build_toolset_manual.py`; nada de aquí se volvió a medir sin el editor. La columna de finalidad es la descripción en palabras sencillas que hace el kit de cada familia, no el texto de Epic.
+**De dónde salen los números.** El editor en vivo lo mapeó `/mcp-snapshot` el 2026-12-27 (UEFN 6.0.0-61568780): **109 toolsets y 1676 herramientas** (668 de lectura, 905 de escritura, 103 de ejecución, según el accessMode propio del servidor). El mapa es privado del ordenador que lo hizo, y este capítulo se genera a partir de él con `tools/build_toolset_manual.py`; nada de aquí se volvió a medir sin el editor. La columna de finalidad es la descripción en palabras sencillas que hace el kit de cada familia, no el texto de Epic.
 
-**Qué está probado y qué no.** 599 recetas están marcadas como probadas en el archivo de recetas que se distribuye, pero se probaron en UEFN 43.00 o anterior: probadas en UEFN 6.0.0-61568780: **0 registradas** (el registro de pruebas del 2026-12-20 está vacío). La columna *Recetas probadas antes* las cuenta por toolset; un toolset con 0 ahí no tiene ninguna receta probada, lo que no significa que no funcione, solo que el kit no lo ha demostrado.
+**Qué está probado y qué no.** 599 recetas están marcadas como probadas en el archivo de recetas que se distribuye, y siguen siendo válidas después de una actualización. La columna *Recetas probadas* las cuenta por toolset; un toolset con 0 ahí no tiene ninguna receta probada, lo que no significa que no funcione, solo que el kit no lo ha demostrado.
 
-| Toolset | Finalidad | Herramientas | Lectura | Escritura | Ejecución | Recetas probadas antes |
+| Toolset | Finalidad | Herramientas | Lectura | Escritura | Ejecución | Recetas probadas |
 |---|---|---|---|---|---|---|
 | AIAssistantEditor.AIAssistantToolset | Contexto del proyecto para el asistente del editor | 2 | 2 | 0 | 0 | 0 |
 | BYOKGenericProvider.BYOKAuthoringLibrary | Creación del proveedor con clave propia (bring-your-own-key) | 12 | 7 | 2 | 3 | 3 |
@@ -131,10 +131,9 @@ Total: 109 toolsets, 1676 herramientas. Consulta [El motor MCP](ch:mcp-engine) p
 
 | Elemento | Valor | Fuente |
 |---|---|---|
-| Versión del kit | 1.124.105 | KIT-VERSION |
-| Versión de UEFN del mapa | 6.0.0-61568780 | mapa guardado, 2026-12-20 (editor en vivo) |
+| Versión del kit | 1.127.30 | KIT-VERSION |
+| Versión de UEFN del mapa | 6.0.0-61568780 | mapa guardado, 2026-12-27 (editor en vivo) |
 | Toolsets | 109 | mapa guardado |
 | Herramientas | 1676 | mapa guardado |
-| Archivos de prueba del kit | 381 | tests/test_*.py, contados por este script |
+| Archivos de prueba del kit | 437 | tests/test_*.py, contados por este script |
 | Resultado de la suite completa de pruebas | no medido | la suite solo la ejecuta publish.cmd, no este capítulo |
-| Recetas probadas en esta versión de UEFN | 0 registradas | registro de recetas |

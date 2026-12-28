@@ -7,7 +7,7 @@
 
 # Référence des outils
 
-807 outils connus depuis UEFN 43.00, 0 avec une recette éprouvée sur cet UEFN. (Le serveur d'UEFN 6.0.0 propose 109 toolsets et 1676 outils ; cette page est construite à partir de la liste 43.00 et de ses noms, et les recettes éprouvées jusqu'ici l'ont été sur un UEFN antérieur.)
+807 outils connus depuis UEFN 43.00. (Le serveur d'UEFN 6.0.0 propose 109 toolsets et 1676 outils ; cette page est construite à partir de la liste 43.00 et de ses noms.)
 
 Chaque outil du MCP d'UEFN que le kit a rencontré, regroupé par toolset, avec les paramètres que sa recette testée utilise. La dernière colonne indique à quel point le kit fait confiance à la recette : proven (utilisée dans un vrai travail ou rejouée), tool-ok (a répondu lors d'un test), unverified (non vérifiée), avoid (piège connu, ne pas appeler). Cette page est générée ; la description complète et en direct de chaque outil reste sur votre ordinateur : lancez `mcp_map.py --find <word>` pour la voir.
 

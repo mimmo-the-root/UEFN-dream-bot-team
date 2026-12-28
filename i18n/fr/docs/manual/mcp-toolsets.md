@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/mcp-toolsets.md reviewed=no srcsha=d7819d1506bc -->
+<!-- i18n: lang=fr source=docs/manual/mcp-toolsets.md reviewed=no srcsha=710c71260b32 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -9,11 +9,11 @@
 
 Le serveur MCP d'UEFN regroupe ses outils en toolsets. Ce chapitre liste chaque toolset cartographié par le kit : à quoi il sert, combien d'outils il contient, combien ne font que lire, écrire ou exécuter, et jusqu'où le kit l'a éprouvé.
 
-**D'où viennent les chiffres.** L'éditeur en direct a été cartographié par `/mcp-snapshot` le 2026-12-20 (UEFN 6.0.0-61568780) : **109 toolsets et 1676 outils** (668 en lecture, 905 en écriture, 103 en exécution, selon l'accessMode du serveur lui-même). La carte est privée à l'ordinateur qui l'a faite, et ce chapitre en est généré par `tools/build_toolset_manual.py` ; rien ici n'a été remesuré sans l'éditeur. La colonne « purpose » est la description en mots simples, rédigée par le kit, de chaque famille, et non le texte d'Epic.
+**D'où viennent les chiffres.** L'éditeur en direct a été cartographié par `/mcp-snapshot` le 2026-12-27 (UEFN 6.0.0-61568780) : **109 toolsets et 1676 outils** (668 en lecture, 905 en écriture, 103 en exécution, selon l'accessMode du serveur lui-même). La carte est privée à l'ordinateur qui l'a faite, et ce chapitre en est généré par `tools/build_toolset_manual.py` ; rien ici n'a été remesuré sans l'éditeur. La colonne « purpose » est la description en mots simples, rédigée par le kit, de chaque famille, et non le texte d'Epic.
 
-**Ce qui est éprouvé et ce qui ne l'est pas.** 599 recettes sont marquées éprouvées dans le fichier de recettes livré, mais elles ont été éprouvées sur UEFN 43.00 ou antérieur : éprouvées sur UEFN 6.0.0-61568780 : **0 enregistrée** (le registre de tests du 2026-12-20 est vide). La colonne *Recipes proven earlier* les compte par toolset ; un toolset à 0 n'a aucune recette éprouvée, ce qui ne veut pas dire qu'il ne fonctionne pas, seulement que le kit ne l'a pas montré.
+**Ce qui est éprouvé et ce qui ne l'est pas.** 599 recettes sont marquées éprouvées dans le fichier de recettes livré, et elles restent valables après une mise à jour. La colonne *Recettes éprouvées* les compte par toolset ; un toolset à 0 n'a aucune recette éprouvée, ce qui ne veut pas dire qu'il ne fonctionne pas, seulement que le kit ne l'a pas montré.
 
-| Toolset | Purpose | Tools | Read | Write | Execute | Recipes proven earlier |
+| Toolset | Purpose | Tools | Read | Write | Execute | Recettes éprouvées |
 |---|---|---|---|---|---|---|
 | AIAssistantEditor.AIAssistantToolset | Contexte de projet pour l'assistant de l'éditeur | 2 | 2 | 0 | 0 | 0 |
 | BYOKGenericProvider.BYOKAuthoringLibrary | Création de fournisseurs avec votre propre clé | 12 | 7 | 2 | 3 | 3 |
@@ -131,10 +131,9 @@ Total : 109 toolsets, 1676 outils. Voir [Le moteur MCP](ch:mcp-engine) pour la f
 
 | Élément | Valeur | Source |
 |---|---|---|
-| Version du kit | 1.124.105 | KIT-VERSION |
-| Version d'UEFN de la carte | 6.0.0-61568780 | carte enregistrée, 2026-12-20 (éditeur en direct) |
+| Version du kit | 1.127.30 | KIT-VERSION |
+| Version d'UEFN de la carte | 6.0.0-61568780 | carte enregistrée, 2026-12-27 (éditeur en direct) |
 | Toolsets | 109 | carte enregistrée |
 | Outils | 1676 | carte enregistrée |
-| Fichiers de test dans le kit | 381 | tests/test_*.py, comptés par ce script |
+| Fichiers de test dans le kit | 437 | tests/test_*.py, comptés par ce script |
 | Résultat de la suite de tests complète | non mesuré | la suite n'est lancée que par publish.cmd, pas par ce chapitre |
-| Recettes éprouvées sur cette version d'UEFN | 0 enregistrée | registre des recettes |

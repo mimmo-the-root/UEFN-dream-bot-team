@@ -7,7 +7,7 @@
 
 # Tool-Referenz
 
-807 Tools aus UEFN 43.00 bekannt, 0 mit einem auf diesem UEFN bewährten Rezept. (Der Server von UEFN 6.0.0 bietet 109 Toolsets und 1676 Tools; diese Seite basiert auf der Liste der 43.00 und deren Namen, und die bisher bewährten Rezepte wurden auf einem früheren UEFN erprobt.)
+807 Tools aus UEFN 43.00 bekannt. (Der Server von UEFN 6.0.0 bietet 109 Toolsets und 1676 Tools; diese Seite basiert auf der Liste der 43.00 und deren Namen.)
 
 Jedes Tool des UEFN MCP, dem das Kit begegnet ist, gruppiert nach Toolset, mit den Parametern, die sein getestetes Rezept verwendet. Die letzte Spalte gibt an, wie sehr das Kit dem Rezept vertraut: proven (in echter Arbeit verwendet oder wiederholt), tool-ok (in einem Test beantwortet), unverified, avoid (bekannte Falle, nicht aufrufen). Diese Seite wird automatisch generiert; die vollständige Live-Beschreibung jedes Tools bleibt auf deinem Computer: führe `mcp_map.py --find <word>` aus, um sie zu sehen.
 
