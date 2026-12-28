@@ -43,7 +43,7 @@ class H(BaseHTTPRequestHandler):
                 text(json.dumps({"name": "Lab.Things", "tools": [{"name": "Lab.Things." + t, "description": "does " + t, "inputSchema": s, "outputSchema": o, **({"annotations": {"readOnlyHint": ro}} if ro is not None else {})} for t, s, o, ro in TOOLS]}))
             else:
                 t, args = a["tool_name"], a.get("arguments", {})
-                if a["toolset_name"].endswith("SceneTools"): text(json.dumps({"returnValue": "/lab/Main"})); return
+                if a["toolset_name"].endswith(("SceneTools", "LevelToolset")): text(json.dumps({"returnValue": "/lab/Main"})); return
                 CALLS.append((t, args))
                 if t == "CreateThing": text(json.dumps({"returnValue": {"refPath": "/lab/Cover/%s.%s" % (args["assetName"], args["assetName"])}}))
                 elif t == "ListThings": text(json.dumps({"returnValue": []}))

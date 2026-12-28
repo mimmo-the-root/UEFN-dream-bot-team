@@ -77,4 +77,10 @@ def boom():
     raise OSError("down")
 assert srv.ledger_poll_once(path, boom, "T-1") is None
 assert srv.ledger_load(path)["total"]["paid"] == 70
+kit = tempfile.mkdtemp()
+template = os.path.join(kit, "project-template")
+assert not srv.is_kit_template(template)  # no publish.ps1 beside it: a user folder with the same name
+open(os.path.join(kit, "publish.ps1"), "w").close()
+assert srv.is_kit_template(template)
+assert not srv.is_kit_template(os.path.join(kit, "MyIsland"))
 print("test_token_ledger: ok")

@@ -3,11 +3,14 @@
  "versions": {
   "1.127.32": {
    "title": "how an MCP call is made, documented in ten languages",
-   "features": 0,
-   "fixes": 0,
-   "other": 1,
+   "features": 1,
+   "fixes": 5,
+   "other": 0,
    "headlines": [
-    "Notes to write"
+    "The engine page explains where arguments come from, what happens after a failed call, what gets logged and whi",
+    "The same page speaks only of three states: works, does not work, not tried yet",
+    "The Editor tools tab takes its numbers from one source: three counters (working, to try, not working)",
+    "The laboratory check reads the open level with the UEFN 6.0.0 tool name"
    ]
   },
   "1.127.31": {

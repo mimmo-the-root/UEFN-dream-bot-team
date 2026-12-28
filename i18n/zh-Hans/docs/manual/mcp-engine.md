@@ -106,11 +106,7 @@ coder、QA 代理和 bootstrap 代理都被告知：在通过 UEFN 做任何事�
 
 您无需做任何事。实际工作中代理对 UEFN 的每次调用，都由一个小钩子（`Claude/hooks/mcp_work_log.py`）记录到 `Claude/logs/explore-ledger.jsonl`，只保存在您的电脑上。证明也保存在您的个人资料中（`~/.claude/mcp-evidence.json`，仅含参数字段名），删除项目不会丢失。`python Claude/hooks/recipes_status.py --report` 显示当前情况且不写入任何内容。Knowledge 标签页的 UEFN MCP 工具卡片显示同样的内容。
 
-![The Editor tools card: tools by state, validation (ok, failed, not tried) and the closed By area line](images/shot-mcp-map.png)
-
-![The same card with By area open: two columns, short names, the full name in a tooltip](images/shot-mcp-map-areas.png)
-
-要分享您已证明的内容，请打开“知识”标签页（默认开启 Contribute to the community），并在 *To share* 中的 *UEFN MCP evidence* 旁边按下 **Contribute**。在 *UEFN MCP* 标签页中，*Not in the kit yet* 框会列出您的工作所证明的配方及其状态，并附有相同的 **Keep private** / **Promote all** 按钮。您会看到确切的 JSON，然后用自己的账户在 GitHub 上完成操作；套件本身不发送任何内容。（在终端中，`recipes_status.py --export out.json` 会生成同样的文件。）该文件只包含每个配方的一个计数（它成功了多少次、失败了多少次、最后一次简短的错误）。它没有参数、路径或项目名称，因此不会泄露您的岛屿。维护者会合并许多人的计数，并通过 `--apply --write` 在下一个版本中将配方标记为已证明。下一个测试批次会跳过已经证明的配方；它使用自己的参数重放并且成功的配方也会被证明。
+要分享您已证明的内容，请打开“知识”标签页（默认开启 Contribute to the community），并在 *To share* 中的 *UEFN MCP evidence* 旁边按下 **Contribute**。*Editor tools* 中的 *待发布的新配方* 框会列出你的工作所证明的配方及其状态，并提供 **Keep private** / **Promote all** 按钮。您会看到确切的 JSON，然后用自己的账户在 GitHub 上完成操作；套件本身不发送任何内容。（在终端中，`recipes_status.py --export out.json` 会生成同样的文件。）该文件只包含每个配方的一个计数（它成功了多少次、失败了多少次、最后一次简短的错误）。它没有参数、路径或项目名称，因此不会泄露您的岛屿。维护者会合并许多人的计数，并通过 `--apply --write` 在下一个版本中将配方标记为已证明。下一个测试批次会跳过已经证明的配方；它使用自己的参数重放并且成功的配方也会被证明。
 
 您也可以完全跳过长时间的测试批次：如果有足够多的人分享他们已证明的内容，配方就会在一个版本接一个版本中被证明。测试批次只是让这一过程更快。在每个版本中，只有通过受防护的包装器（`mcp_lab.py`）、在套件此刻映射的 UEFN 构建上进行的验证运行，才能把一个配方变为对所有人都已证明；普通工作中的调用永远不会做到这一点。
 

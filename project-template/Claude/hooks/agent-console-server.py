@@ -989,7 +989,16 @@ def ledger_poll_once(path=None, fetch=None, task_id=None, release_id=None):
         return None  # router down or file locked: try again at the next poll
 
 
+def is_kit_template(project_dir):
+    """The kit's own project-template ships to every user: a console run from there must not write the owner's totals in it."""
+    project_dir = os.path.abspath(project_dir)
+    return (os.path.basename(project_dir) == "project-template"
+            and os.path.isfile(os.path.join(os.path.dirname(project_dir), "publish.ps1")))
+
+
 def _ledger_loop():
+    if is_kit_template(PROJECT_DIR):
+        return
     while True:
         ledger_poll_once()
         time.sleep(LEDGER_POLL_SECONDS)
