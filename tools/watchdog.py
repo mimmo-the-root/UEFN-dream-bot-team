@@ -321,7 +321,7 @@ def package_do(path):
 
 def read_activity(path):
     rows = []
-    for ln in read_text(path).splitlines()[-2000:]:
+    for ln in read_tail(path).splitlines()[-2000:]:
         try:
             r = json.loads(ln)
             if isinstance(r, dict):
@@ -347,8 +347,41 @@ def load_state(p):
         return {}
 
 
+LOG_MAX_BYTES = 1024 * 1024
+
+
+def trim_log(p, cap=LOG_MAX_BYTES):
+    """T-1047: a log over the cap keeps its newest half (whole lines)."""
+    try:
+        if os.path.getsize(p) <= cap:
+            return
+        with open(p, "rb") as f:
+            f.seek(-(cap // 2), os.SEEK_END)
+            tail = f.read()
+        with open(p, "wb") as f:
+            f.write(tail[tail.find(b"\n") + 1:])
+    except OSError:
+        pass
+
+
+def read_tail(p, max_bytes=LOG_MAX_BYTES):
+    """The last max_bytes of a log, from a whole line on."""
+    try:
+        with open(p, "rb") as f:
+            size = f.seek(0, os.SEEK_END)
+            f.seek(max(0, size - max_bytes))
+            data = f.read()
+    except OSError:
+        return ""
+    if size > max_bytes:
+        data = data[data.find(b"\n") + 1:]
+    return data.decode("utf-8", "replace")
+
+
 def append(path, line):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    if path.endswith((".log", ".jsonl")):
+        trim_log(path)
     with open(path, "a", encoding="utf-8", newline="\n") as f:
         f.write(line.rstrip("\n") + "\n")
 
@@ -474,6 +507,7 @@ def start_run(cmd_template, pkg_path, cwd, log_path=None, label="", log_dir=None
     if log_path:   # T-213: keep the run output so a usage-limit message can be seen (scan_cod_limit)
         try:
             os.makedirs(os.path.dirname(log_path), exist_ok=True)
+            trim_log(log_path)
             out = open(log_path, "a", encoding="utf-8", errors="replace")
             out.write("\n--- %s %s %s ---\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), pid, label))
             out.flush()
@@ -903,6 +937,7 @@ def wake_opencode(lab, now, st, oc_cmd, idle_min, dry_run, alive=None, killer=No
     try:
         os.makedirs(os.path.join(lab, "logs"), exist_ok=True)
         log_path = os.path.join(lab, "logs", "opencode-run.log")
+        trim_log(log_path)
         out = open(log_path, "a", encoding="utf-8", errors="replace")   # no console window: output goes here
         out.write("\n--- %s wake ---\n" % time.strftime("%Y-%m-%d %H:%M:%S"))
         if brief:

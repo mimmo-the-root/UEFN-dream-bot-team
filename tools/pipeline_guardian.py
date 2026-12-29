@@ -89,10 +89,28 @@ def stop_path(lab):
     return os.path.join(lab, "STOP")
 
 
+LOG_MAX_BYTES = 1024 * 1024
+
+
+def trim_log(p, cap=LOG_MAX_BYTES):
+    """T-1047: a log over the cap keeps its newest half (whole lines)."""
+    try:
+        if os.path.getsize(p) <= cap:
+            return
+        with open(p, "rb") as f:
+            f.seek(-(cap // 2), os.SEEK_END)
+            tail = f.read()
+        with open(p, "wb") as f:
+            f.write(tail[tail.find(b"\n") + 1:])
+    except OSError:
+        pass
+
+
 def append_log(lab, message):
     try:
         p = log_path(lab)
         os.makedirs(os.path.dirname(p), exist_ok=True)
+        trim_log(p)
         with open(p, "a", encoding="utf-8", newline="\n") as f:
             f.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), message))
     except OSError:
@@ -108,6 +126,7 @@ def append_reclaim_log(lab, message):
     try:
         p = reclaim_log_path(lab)
         os.makedirs(os.path.dirname(p), exist_ok=True)
+        trim_log(p)
         with open(p, "a", encoding="utf-8", newline="\n") as f:
             f.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), message))
     except OSError:

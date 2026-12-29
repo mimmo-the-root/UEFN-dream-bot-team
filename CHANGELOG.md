@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.13 — logs and pages keep a size limit
+
+- [fix] Background logs are now kept under about 1 MB and read from their end, and the live list in the console stops at 300 lines.
+
 ## v1.128.12 — the console leaves no finished process behind
 
 - [fix] The console now waits in the background for every program it starts, so none is left behind.
