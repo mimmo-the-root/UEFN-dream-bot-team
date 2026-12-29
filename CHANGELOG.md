@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.5 — the auto-mode block is added only when you run it
+
+- [other] The profile update no longer asks you to type GO for the optional auto-mode block, and the troubleshooting page in ten languages now says how to add it yourself.
+
 ## v1.128.4 — the kit writes only in its own folders
 
 - [fix] The kit no longer creates files beside the Claude folder of a project. Files it had placed there are moved inside at the next update; nothing is deleted or overwritten and your own files are not touched.

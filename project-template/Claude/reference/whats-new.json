@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.5": {
+   "title": "the auto-mode block is added only when you run it",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "The profile update no longer asks you to type GO for the optional auto-mode block, and the troubleshooting pag"
+   ]
+  },
   "1.128.4": {
    "title": "the kit writes only in its own folders",
    "features": 0,

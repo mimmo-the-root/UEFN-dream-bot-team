@@ -108,7 +108,7 @@ UEFN 服务器默认监听 `http://127.0.0.1:8000/mcp`。
 它们不同，绝不得手动合并。`~/.claude/settings.json` 是你的：Claude Code 自己的偏好。`<project>/.claude/settings.json` 属于该项目：工具包的钩子和权限。Claude Code 读取两者并将它们合并。完整表格请参阅 [Full installation](ch:install#two-files-called-settings-json)。
 
 ## 自动模式仍阻挡工具包自身的脚本
-`update-my-profile.cmd` 为自动模式提供了一个可选块。它告诉 Claude Code 的安全检查哪些文件夹和脚本属于你的，以及推送和发布在那里保持阻断。它会先显示差异，只有在你输入 GO 时才写入；你的条目不会更改。为了也信任一个测试项目，在运行前将 `DREAM_KIT_LAB` 设置为其 `Content` 目录。随时可以用 `python tools\auto_mode_block.py show` 查看差异，并用 `python tools\auto_mode_block.py remove` 移除该块。该块信任代理助手可以编辑的脚本，因此在输入 GO 之前请先阅读它。`/kit-doctor` 也会指出过于宽泛、过期或允许推送通过的允许规则。
+自动模式有一个可选块。它不会被自动添加：如果需要，请运行 `python tools\auto_mode_block.py apply`。它告诉 Claude Code 的安全检查哪些文件夹和脚本属于你的，以及推送和发布在那里保持阻断。它会先显示差异，只有在你输入 GO 时才写入；你的条目不会更改。为了也信任一个测试项目，在运行前将 `DREAM_KIT_LAB` 设置为其 `Content` 目录。随时可以用 `python tools\auto_mode_block.py show` 查看差异，并用 `python tools\auto_mode_block.py remove` 移除该块。该块信任代理助手可以编辑的脚本，因此在输入 GO 之前请先阅读它。`/kit-doctor` 也会指出过于宽泛、过期或允许推送通过的允许规则。
 
 ## Fab 产品的知识页面看起来过旧，或者没有 Checklist 标签
 你看到的控制台是在最后一次更新之前启动的。运行 `update-my-profile.cmd`，然后再次以 `fab_lab.py console <project> --foreground` 启动控制台：它现在会自行替换同一产品的较旧控制台。在浏览器中按 Ctrl+F5。
