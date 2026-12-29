@@ -4,10 +4,12 @@ import json, os, subprocess, sys, tempfile, unittest
 HOOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "agent-console-shutdown.ps1")
 
 
-def run_hook(procs, self_pid, env_extra=None):
+def run_hook(procs, self_pid, env_extra=None, folders=None):
+    """folders: {pid: folder of that session} written as ~/.claude/sessions/<pid>.json in a temp user folder."""
     with tempfile.TemporaryDirectory() as proj:
         os.makedirs(os.path.join(proj, "Claude", "logs"))
         open(os.path.join(proj, "Claude", "logs", "shutdown-debug.on"), "w").close()
+        procs = [dict(p) for p in procs]
         for p in procs:
             p.setdefault("ExecutablePath", "C:\\tools\\x.exe")
             p["CommandLine"] = p["CommandLine"].replace("{P}", proj)
@@ -17,6 +19,11 @@ def run_hook(procs, self_pid, env_extra=None):
                    UEFN_SHUTDOWN_DRYRUN="1", UEFN_SHUTDOWN_SELF_PID=str(self_pid))
         for k in ("UEFN_PACKAGE_ID", "COD_PACKAGE_ID", "CLAUDE_PACKAGE_ID", "UEFN_RUN_TOKEN"):
             env.pop(k, None)
+        env["USERPROFILE"] = os.path.join(proj, "home")
+        sessions = os.path.join(proj, "home", ".claude", "sessions")
+        os.makedirs(sessions)
+        for pid, folder in (folders or {}).items():
+            json.dump({"pid": pid, "cwd": folder.replace("{P}", proj)}, open(os.path.join(sessions, "%d.json" % pid), "w"))
         env.update(env_extra or {})
         subprocess.run(["powershell", "-NoProfile", "-File", HOOK], input='{"reason":"other"}', text=True, env=env, timeout=60)
         return open(os.path.join(proj, "Claude", "logs", "shutdown.log"), encoding="utf-8").read()
@@ -30,6 +37,8 @@ SERVICES = [
     {"ProcessId": 500, "ParentProcessId": 1, "Name": "python.exe", "CommandLine": "python {P}\\Claude\\tools\\pipeline_guardian.py supervise"},
     {"ProcessId": 501, "ParentProcessId": 1, "Name": "python.exe", "CommandLine": "python {P}\\Claude\\hooks\\agent-console-server.py"},
 ]
+
+ROUTER = [{"ProcessId": 502, "ParentProcessId": 1, "Name": "python.exe", "CommandLine": "python C:\\x\\dream_router.py serve"}]
 
 
 class T(unittest.TestCase):
@@ -52,6 +61,29 @@ class T(unittest.TestCase):
         log = run_hook([claude(10), claude(11)] + SERVICES, 10)
         self.assertIn("left running: 1 other sessions", log)
         self.assertNotIn("would stop", log)
+
+    def test_session_of_another_project_does_not_keep_the_console(self):
+        log = run_hook([claude(10), claude(11)] + SERVICES + ROUTER, 10, folders={10: "{P}", 11: "C:\\elsewhere\\Content"})
+        self.assertIn("console-server pid=501 would stop", log)
+        self.assertIn("pipeline-guardian pid=500 would stop", log)
+        self.assertNotIn("router pid=502 would stop", log)
+
+    def test_session_of_this_project_keeps_the_console(self):
+        for folder in ("{P}", "{P}\\Claude"):
+            log = run_hook([claude(10), claude(11)] + SERVICES, 10, folders={11: folder})
+            self.assertNotIn("would stop", log)
+
+    def test_opencode_does_not_keep_the_console(self):
+        opencode = {"ProcessId": 20, "ParentProcessId": 1, "Name": "opencode.exe", "CommandLine": "opencode"}
+        log = run_hook([claude(10), opencode] + SERVICES + ROUTER, 10)
+        self.assertIn("console-server pid=501 would stop", log)
+        self.assertNotIn("router pid=502 would stop", log)
+
+    def test_search_helper_of_a_session_is_not_a_session(self):
+        helper = dict(claude(30, "rg --ant-search-server"), ParentProcessId=10)
+        log = run_hook([claude(10), helper] + SERVICES + ROUTER, 10, folders={10: "{P}"})
+        self.assertIn("console-server pid=501 would stop", log)
+        self.assertIn("router pid=502 would stop", log)
 
 
 if __name__ == "__main__":

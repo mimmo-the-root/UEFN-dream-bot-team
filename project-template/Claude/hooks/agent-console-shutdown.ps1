@@ -5,7 +5,8 @@
 # (shared by all projects) is stopped only when no other CLI session is running.
 # Does nothing on /clear, resume or compact, and nothing at all when the ending session is a headless WORKER
 # (claude -p, or UEFN_PACKAGE_ID / COD_PACKAGE_ID / CLAUDE_PACKAGE_ID / UEFN_RUN_TOKEN set). An interactive session
-# stops the console server and the guardian only when it is the last interactive CLI session (T-830).
+# stops the console server and the guardian only when it is the last Claude Code session of this project (T-830, T-1037);
+# opencode and sessions of other projects keep only the router.
 # Test hooks: UEFN_SHUTDOWN_FAKE_PROCS=<json file of {ProcessId,ParentProcessId,Name,CommandLine,ExecutablePath}>,
 # UEFN_SHUTDOWN_DRYRUN=1 (log "would stop" instead of taskkill), UEFN_SHUTDOWN_SELF_PID=<pid of the ending session>.
 # Never fails loudly: always exits 0.
@@ -70,14 +71,27 @@ try {
     $me = $sessions | Where-Object { $_.ProcessId -eq $selfPid } | Select-Object -First 1
     if ($me -and (& $isWorker $me)) { Log "worker session: nothing stopped (claude -p)"; exit 0 }
     # Other interactive sessions: not the ending one, not workers.
-    $others = @($sessions | Where-Object { $_.ProcessId -ne $selfPid -and -not (& $isWorker $_) })
+    # T-1037: a session's own helper (claude.exe "rg --ant-search-server", child of a session) is not a session.
+    $ids = @($sessions | ForEach-Object { $_.ProcessId })
+    $others = @($sessions | Where-Object {
+        $_.ProcessId -ne $selfPid -and -not (& $isWorker $_) -and
+        -not ($_.CommandLine -match '--ant-' -and $ids -contains $_.ParentProcessId) })
 
-    if ($others.Count -gt 0) {
-        Log "left running: $($others.Count) other sessions (console and guardian untouched)"
+    # T-1037: console and guardian belong to this project, so only a Claude Code session of THIS project keeps them.
+    # The session's folder is in ~/.claude/sessions/<pid>.json; a session with no readable folder counts as ours.
+    $sessionsDir = Join-Path $env:USERPROFILE ".claude\sessions"
+    $mine = @($others | Where-Object {
+        if ($_.Name -match '^opencode' -or $_.CommandLine -match 'opencode') { return $false }
+        $cwd = ""
+        try { $cwd = [string](Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $sessionsDir "$($_.ProcessId).json") | ConvertFrom-Json).cwd } catch {}
+        -not $cwd -or ($cwd.Replace('/', '\').TrimEnd('\') + '\') -match ('^' + $here) })
+
+    if ($mine.Count -gt 0) {
+        Log "left running: $($mine.Count) other sessions of this project (console and guardian untouched)"
         exit 0
     }
 
-    # Last interactive session: pipeline guardian first, so it cannot start anything again.
+    # Last session of this project: pipeline guardian first, so it cannot start anything again.
     Stop-Matching "pipeline-guardian" ($all | Where-Object {
         $_.CommandLine -match 'pipeline_guardian\.py' -and $_.CommandLine -match 'supervise' -and $_.CommandLine.Replace('/', '\') -match $here })
     Stop-Matching "console-server" ($all | Where-Object {
@@ -87,7 +101,7 @@ try {
         Stop-Matching "router-guardian" ($all | Where-Object { $_.CommandLine -match 'dream_router\.py' -and $_.CommandLine -match 'supervise' })
         Stop-Matching "router" ($all | Where-Object { $_.CommandLine -match 'dream_router\.py' -and $_.CommandLine -notmatch 'supervise' })
     } else {
-        Log "router left running: $($sessions.Count) CLI sessions"
+        Log "router left running: $($others.Count) other sessions"
     }
     Log "hook finished"
 } catch {

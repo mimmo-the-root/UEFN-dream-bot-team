@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.1 — exit stops this project's console
+
+- [fix] Closing the last session of a project now stops its console, also when another project or opencode is open. The shared free-model router keeps running while other sessions are open.
+
 ## v1.128.0 — a console left by another project is replaced
 
 - [fix] Opening a project now replaces the console left running by another project, instead of showing that project's pages. Programs that are not the kit's console are never stopped.
