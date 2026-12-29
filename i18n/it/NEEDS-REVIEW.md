@@ -242,3 +242,11 @@ Rewritten after the review: the router modes and provider table in free-models (
 Every other page was NOT read. It was only checked by script: i18n_check (placeholders, code blocks, links, headings, keys), i18n_fresh and a search for code spans and numbers lost against the English.
 
 Not checked: the console layout at three widths (postponed by the owner), the fonts on screen, a native speaker. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.
+
+## Update to the current English (2026-12-29)
+
+Second pass (the same model that wrote the text back-translated it and compared it with the English; no second model, no native speaker) on the passages written in this update: README.md, messages.json (155 strings that were still in English), docs/manual/epic-ai-megajam.md, fab-product-project.md, how-the-kit-thinks.md, install.md, mcp-engine.md (two sentences).
+
+Fixed: mcp-engine.md said the kit and the lab kit where the English says the wrapper and the lab wrapper; messages.json had a plural after 1 (1 problemi); how-the-kit-thinks.md had a space before a full stop; README.md had v1.124.150 where the English says v1.124.162.
+
+Already matching the diff when this update started, so only compared and restamped: console.skills.json, docs/manual/spending-fewer-tokens-with-mcp.md, the-console.md, the-second-brain.md, troubleshooting.md and the rest of mcp-engine.md. In docs/manual/mcp-tool-reference.md the language line was removed, as in the English; tools/i18n_langline.py would add it again.

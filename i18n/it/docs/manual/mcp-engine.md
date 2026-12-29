@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/mcp-engine.md reviewed=no srcsha=599c8cba683a -->
+<!-- i18n: lang=it source=docs/manual/mcp-engine.md reviewed=no srcsha=d8347adf4b2c -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -115,9 +115,9 @@ Puoi anche saltare completamente le long batteries: se abbastanza persone condiv
 
 **Una chiamata fallita non viene ripetuta così com'è.** Dopo un rifiuto la stessa chiamata con gli stessi argomenti resta bloccata per 24 ore (il freno dei tentativi): cambia gli argomenti o risolvi la causa. Limite noto: uno strumento senza argomenti resta bloccato anche dopo aver risolto la causa.
 
-**Una cosa si sistema da sola.** Nel laboratorio, se una lettura è rifiutata perché prima va aperto qualcosa (per esempio una sequenza), il kit la apre, ripete la lettura una volta e ricorda il passaggio. Le scritture non vengono mai ripetute da sole.
+**Una cosa si sistema da sola.** Nel laboratorio, se una lettura è rifiutata perché prima va aperto qualcosa (per esempio una sequenza), il wrapper la apre, ripete la lettura una volta e ricorda il passaggio. Le scritture non vengono mai ripetute da sole.
 
-**Cosa viene annotato.** Una chiamata del lavoro reale che arriva all'editor finisce in un registro locale come riuscita o rifiutata. Il kit di laboratorio annota anche le chiamate che rifiuta lui e quelle senza risposta, con il motivo. Una chiamata fermata dalla protezione prima di partire non viene inviata: il motivo compare subito. `Claude/hooks/mcp_lessons.py` elenca gli errori che si ripetono.
+**Cosa viene annotato.** Una chiamata del lavoro reale che arriva all'editor finisce in un registro locale come riuscita o rifiutata. Il wrapper di laboratorio annota anche le chiamate che rifiuta lui e quelle senza risposta, con il motivo. Una chiamata fermata dalla protezione prima di partire non viene inviata: il motivo compare subito. `Claude/hooks/mcp_lessons.py` elenca gli errori che si ripetono.
 
 **Ultima prova reale (UEFN 6.0.0, 28 dicembre 2026).** Nell'ultimo giro sugli strumenti non ancora provati, 41 sono rimasti senza una chiamata riuscita. Le cause: un oggetto che UEFN non permette, un oggetto che l'editor non vede se passato per nome, un rischio noto di chiusura dell'editor, oppure un passaggio che deve fare una persona nell'editor.
 
