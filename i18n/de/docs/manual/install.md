@@ -1,4 +1,4 @@
-<!-- i18n: lang=de source=docs/manual/install.md reviewed=no srcsha=4990c5d70826 -->
+<!-- i18n: lang=de source=docs/manual/install.md reviewed=no srcsha=cf5932ad5bb4 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -86,6 +86,15 @@ Der einfache Weg ist unter [Troubleshooting](ch:troubleshooting) beschrieben: We
 **Niemals überschreiben:** `Claude/docs/` (SPEC, STATUS, ROADMAP, BUGS: die gesamte Historie des Projekts), deine `CLAUDE.md` und `Claude/logs/`. Dies sind die eigenen Daten des Projekts. Der projektbezogene Speicher der Agents befindet sich vollständig außerhalb des Ordners und wird so oder so nicht berührt.
 
 Führe nach einem Update einen Hard-Refresh des Konsolen-Tabs durch. Die alte Seite könnte sich noch im Browser befinden.
+
+### Das Update fügt Schutzregeln hinzu
+
+Seit v1.124.157 fügt das Kit-Update auch Schutzregeln zur `.claude/settings.json` des Projekts hinzu, unter `permissions.deny`. Eine Deny-Regel ist etwas, das Claude nicht tun darf. Die Liste steht in der Kit-Datei `Claude/config/protection-rules.json` der Vorlage und enthält heute eine Regel: `Edit(tests/acceptance/**)`, sodass Claude die Dateien in `tests/acceptance/` nicht bearbeiten kann (die Prüfungen, die sagen, ob die Arbeit erledigt ist). Eine Neuinstallation erhält dieselbe Regel.
+
+- Es werden nur Deny-Regeln hinzugefügt. Das Update fügt niemals eine Allow- oder Ask-Regel hinzu und entfernt deine Regeln niemals und ordnet sie nie um.
+- Die vorherige Datei wird zuerst unter `Claude/logs/kit-backup/` gespeichert.
+- Die Meldung beim Sitzungsstart nennt jede Regel, die hinzugefügt wurde.
+- Wenn du eine Regel entfernst, wird sie nicht erneut hinzugefügt. Das Projekt merkt sich das in `Claude/config/kit-protection-state.json`; behalte diese Datei.
 
 ## Ein Projekt auf einem zweiten Computer
 

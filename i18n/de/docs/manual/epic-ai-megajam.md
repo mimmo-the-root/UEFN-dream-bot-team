@@ -1,4 +1,4 @@
-<!-- i18n: lang=de source=docs/manual/epic-ai-megajam.md reviewed=no srcsha=38138f06b6ff -->
+<!-- i18n: lang=de source=docs/manual/epic-ai-megajam.md reviewed=no srcsha=4627b4dd7660 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -27,7 +27,7 @@ Also: Starte das Spiel, wenn der Jam beginnt. Bringe keine bestehende Map oder d
 ## Wobei das Kit hilft
 
 - **Ein Team von Agenten**, das zuerst plant, Verse schreibt und zwei Überprüfungen besteht, bevor eine Änderung als erledigt gilt. Siehe *Your team*.
-- **Das UEFN MCP, gemappt, mit Rezepten, die in einem früheren UEFN bewiesen wurden** (noch keine im aktuellen Build), mit einem Schutz gegen Aufrufe, die zu viel speichern oder löschen. Siehe *The UEFN MCP engine*.
+- **Das UEFN MCP, gemappt, mit bewiesenen Rezepten**, mit einem Schutz gegen Aufrufe, die zu viel speichern oder löschen. Siehe *The UEFN MCP engine*.
 - **`/verse-check`** kompiliert das Projekt und meldet: sauber, Fehler oder nicht analysiert.
 - **Speicher zwischen Sitzungen** in `Claude/docs/` und `/handoff` für eine frische Sitzung.
 - **Skills** für Verse, Devices, UI, Niagara, Materialien und Retention. Siehe *Skill catalog*.

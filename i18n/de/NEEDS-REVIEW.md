@@ -366,3 +366,9 @@ A second model (Claude Sonnet, read only) compared with the English, by sample: 
 Every other page was NOT read. It was only checked by script: i18n_check (placeholders, code blocks, links, headings, keys), i18n_fresh and a search for code spans and numbers lost against the English.
 
 Not checked: the console layout at three widths (postponed by the owner), the fonts on screen, a native speaker. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.
+
+## Update of 2026-12-29: what was really checked
+
+Only the English changes since the last translation were applied (README.md, install.md, epic-ai-megajam.md, fab-product-project.md, how-the-kit-thinks.md, messages.json, log and tier labels in console.json). The newly written passages were read back into English by the same model that wrote them (not an independent back-translation) and compared for facts, numbers, negations and warnings; one wording in install.md ("never reorders yours") was corrected. README.md "What's new" still said v1.124.150 instead of v1.124.162 and was corrected.
+
+mcp-engine.md, mcp-tool-reference.md, spending-fewer-tokens-with-mcp.md, the-console.md, the-second-brain.md, troubleshooting.md and console.skills.json already matched the changed passages and only got a new srcsha. Files were not re-read in full. Log prefixes and key=value lines in messages.json were left in English on purpose.
