@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.128.7
-updated: kit-1.128.7
+created: kit-1.128.8
+updated: kit-1.128.8
 sources: [docs/manual/spending-fewer-tokens-with-mcp.md]
 type: kit
 status: current
@@ -45,4 +45,4 @@ The rule was: keep a change only if tokens fall by at least 30% and every answer
 The full report with every number and its source is `docs/R16-MCP-TOKENS-REPORT.md`.
 
 ## Sources
-- The kit manual, chapter "Spending fewer tokens with MCP" (docs/manual/spending-fewer-tokens-with-mcp.md), kit v1.128.7. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Spending fewer tokens with MCP" (docs/manual/spending-fewer-tokens-with-mcp.md), kit v1.128.8. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.8 — a lighter session start
+
+- [fix] Starting a session is lighter: the start step only hands the console work to a hidden helper, so it no longer runs into its time limit.
+
 ## v1.128.7 — the check after a playtest no longer blocks you
 
 - [fix] After a playtest you can keep working at once: the automatic check now runs in the background, and it starts only when a session is really stopped.

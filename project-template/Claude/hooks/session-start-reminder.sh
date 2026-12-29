@@ -55,6 +55,8 @@ command -v curl >/dev/null 2>&1 || exit 0
 this_project=$(cd "$project_dir" 2>/dev/null && pwd)
 [ -n "$this_project" ] || this_project="$project_dir"
 
+# T-1039: the slow console work runs in the background; the hook answers at once
+(
 already_correct=false
 served_project=$(curl -s --max-time 2 "http://127.0.0.1:$port/whoami" 2>/dev/null | jq -r '.project // empty' 2>/dev/null)
 if [ -n "$served_project" ] && [ "$served_project" = "$this_project" ]; then
@@ -92,11 +94,12 @@ if [ "$already_correct" = false ]; then
     xdg-open "http://127.0.0.1:$port/" >/dev/null 2>&1 || true
   fi
 fi
+) >/dev/null 2>&1 &
 
 context=$(cat <<EOF
-This project's real-time Agent Console has already been started (or, if it was previously
+This project's real-time Agent Console is being started (or, if it was
 serving a different project on this same port, restarted) automatically for THIS project, and
-opened in the owner's default browser - no action needed from you and don't ask permission. Just
+opens in the owner's default browser - no action needed from you and don't ask permission. Just
 mention in your first reply that it's live at http://127.0.0.1:$port/ in case the owner closed
 the tab or wants to reopen it. Only touch the console server yourself (stop/restart it) if the
 owner reports a specific problem with it.

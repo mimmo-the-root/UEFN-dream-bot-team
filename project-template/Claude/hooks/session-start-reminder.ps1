@@ -42,6 +42,9 @@
 # matcher, not every /clear or /compact) — best-effort, wrapped the same way as the rest of this
 # script, never blocks the session if it fails.
 
+param([switch]$Worker)
+# T-1039: the hook only checks and answers; the slow console work runs in a hidden copy of this script (-Worker).
+
 $ErrorActionPreference = "SilentlyContinue"
 $projectDir = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Get-Location).Path }
 # v1.124.39: a one-shot run (claude -p: a piece, a test) does only its prompt. No console, no /relay, no learning notes:
@@ -91,6 +94,10 @@ Content folder (see Claude/SETUP-INSTRUCTIONS.md) - dont just proceed as if noth
 }
 
 if (Test-Path $consolePath) {
+  if (-not $Worker) {
+    try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$PSCommandPath`"", "-Worker") -WindowStyle Hidden } catch {}
+  } else {
+    # T-1039 worker begin
     $thisProject = $projectDir
     try { $thisProject = (Resolve-Path $projectDir).Path } catch {}
     $thisProject = $thisProject.TrimEnd('\', '/')
@@ -213,11 +220,14 @@ if (Test-Path $consolePath) {
             Start-Process "http://127.0.0.1:$port/"
         } catch {}
     }
+    # T-1039 worker end
+    exit 0
+  }
 
     $context = @"
-This project's real-time Agent Console has already been started (or, if it was previously
+This project's real-time Agent Console is being started (or, if it was
 serving a different project on this same port, restarted) automatically for THIS project, and
-opened in the owner's default browser when it had to be (re)started - no action needed from you and don't ask permission. Just
+opens in the owner's default browser when it had to be (re)started - no action needed from you and don't ask permission. Just
 mention in your first reply that it's live at http://127.0.0.1:$port/ in case the owner closed
 the tab or wants to reopen it. Only touch the console server yourself (stop/restart it) if the
 owner reports a specific problem with it.
