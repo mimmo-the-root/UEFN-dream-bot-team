@@ -94,6 +94,9 @@ try {
     # Last session of this project: pipeline guardian first, so it cannot start anything again.
     Stop-Matching "pipeline-guardian" ($all | Where-Object {
         $_.CommandLine -match 'pipeline_guardian\.py' -and $_.CommandLine -match 'supervise' -and $_.CommandLine.Replace('/', '\') -match $here })
+    # T-1041: the model keeper loop of this project stops with it, like the guardian
+    Stop-Matching "model-keeper" ($all | Where-Object {
+        $_.CommandLine -match 'model_keeper\.py' -and $_.CommandLine -match '\bloop\b' -and $_.CommandLine.Replace('/', '\') -match $here })
     Stop-Matching "console-server" ($all | Where-Object {
         $_.CommandLine -match 'agent-console-server\.(py|ps1)' -and $_.CommandLine.Replace('/', '\') -match $here })
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.15 — closing Claude also stops the model checks
+
+- [fix] Closing the last session of a project now also stops its background model checks.
+
 ## v1.128.14 — the playtest check reads the log that holds the signals
 
 - [fix] The automatic playtest check now looks for your game signals in the editor log, where they really are, instead of reporting zero.

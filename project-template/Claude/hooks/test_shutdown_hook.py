@@ -36,6 +36,7 @@ def claude(pid, cmd="claude"):
 SERVICES = [
     {"ProcessId": 500, "ParentProcessId": 1, "Name": "python.exe", "CommandLine": "python {P}\\Claude\\tools\\pipeline_guardian.py supervise"},
     {"ProcessId": 501, "ParentProcessId": 1, "Name": "python.exe", "CommandLine": "python {P}\\Claude\\hooks\\agent-console-server.py"},
+    {"ProcessId": 503, "ParentProcessId": 1, "Name": "python.exe", "CommandLine": "python {P}\\tools\\model_keeper.py loop --lab \"{P}\\Claude\""},
 ]
 
 ROUTER = [{"ProcessId": 502, "ParentProcessId": 1, "Name": "python.exe", "CommandLine": "python C:\\x\\dream_router.py serve"}]
@@ -51,6 +52,11 @@ class T(unittest.TestCase):
         log = run_hook([claude(10)] + SERVICES, 10, {"UEFN_PACKAGE_ID": "830"})
         self.assertIn("worker session: nothing stopped", log)
         self.assertNotIn("would stop", log)
+
+    def test_last_interactive_stops_the_model_keeper(self):
+        """T-1041: the keeper loop of this project is stopped with the console."""
+        log = run_hook([claude(10)] + SERVICES, 10)
+        self.assertIn("model-keeper pid=503 would stop", log)
 
     def test_last_interactive_stops_console_and_guardian(self):
         log = run_hook([claude(10), claude(12, "claude -p worker")] + SERVICES, 10)
