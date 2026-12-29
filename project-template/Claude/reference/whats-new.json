@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.24": {
+   "title": "B-023: Manager's level-set properties may be ignored by Verse",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Laboratory game, round manager settings: closed by the owner"
+   ]
+  },
   "1.128.23": {
    "title": "MCP tests run through the kit's test wrapper, so the proofs reach every user",
    "features": 0,

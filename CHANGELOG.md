@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.24 — B-023: Manager's level-set properties may be ignored by Verse
+
+- [other] Laboratory game, round manager settings: closed by the owner.
+
 ## v1.128.23 — MCP tests run through the kit's test wrapper, so the proofs reach every user
 
 - [other] MCP tools that answered during normal work count as proven (owner decision).
