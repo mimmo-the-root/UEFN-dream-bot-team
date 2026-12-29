@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.128.29 — Old projects with the plugin layout are updated by the kit
+
+- [fix] Projects that keep the kit in `Plugins/<name>/Content`, with the project file two folders above the plugin, are recognised again: the automatic update starts at the next session, with no marker to write by hand.
+- [fix] A first install from the root of such a project no longer creates a second, wrong `Content` folder.
+
 ## v1.128.28 — Security: translation proposals cannot reach files outside the kit
 
 - [fix] The check of a translation proposal only reads files inside the kit folder (6 code-scanning alerts).

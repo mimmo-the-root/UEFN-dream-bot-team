@@ -17,16 +17,32 @@ import urllib.request
 SERVER_NAME = "agent-console-server"
 
 
+def _has_project_file(folder):
+    try:
+        return any(n.endswith(".uefnproject") for n in os.listdir(folder))
+    except OSError:
+        return False
+
+
+def plugin_layout_root(folder):
+    """T-1064: the project root when `folder` is exactly <root>/Plugins/<name> or <root>/Plugins/<name>/Content and
+    <root> holds the .uefnproject; else None. No other depth qualifies. Same rule in kit_install.py (profile)."""
+    plugin = os.path.abspath(folder)
+    if os.path.basename(plugin).lower() == "content":
+        plugin = os.path.dirname(plugin)
+    plugins = os.path.dirname(plugin)
+    if os.path.basename(plugins).lower() != "plugins":
+        return None
+    root = os.path.dirname(plugins)
+    return root if _has_project_file(root) else None
+
+
 def is_uefn_project(folder):
-    """True when `folder` is a UEFN project root or its Content folder: a .uefnproject file sits in it or in its parent."""
+    """True when `folder` is a UEFN project root or its Content folder (a .uefnproject file sits in it or in its parent),
+    or the plugin folder or plugin Content of an old-layout project."""
     folder = os.path.abspath(folder)
-    for cand in (folder, os.path.dirname(folder)):
-        try:
-            if any(n.endswith(".uefnproject") for n in os.listdir(cand)):
-                return True
-        except OSError:
-            pass
-    return False
+    return (_has_project_file(folder) or _has_project_file(os.path.dirname(folder))
+            or plugin_layout_root(folder) is not None)
 
 
 def has_marker(folder):

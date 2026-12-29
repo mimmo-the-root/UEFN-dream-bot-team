@@ -105,14 +105,20 @@ def maybe_auto_update(tpl):
 def is_uefn_project(folder):
     """(v1.124.70) True when `folder` is a UEFN project root or its Content folder: a .uefnproject
     file sits in the folder itself or in its parent."""
-    folder = os.path.abspath(folder)
-    for cand in (folder, os.path.dirname(folder)):
-        try:
-            if any(n.endswith(".uefnproject") for n in os.listdir(cand)):
-                return True
-        except OSError:
-            pass
-    return False
+    ki = _kit_install()
+    return bool(ki and ki.is_uefn_project(folder))
+
+
+def _kit_install():
+    """kit_install.py lives next to this hook in the profile: one rule for both (T-1064)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    try:
+        import kit_install
+        return kit_install
+    except Exception:
+        return None
 
 
 def has_marker(folder):
@@ -201,7 +207,12 @@ def main():
     if not os.path.isfile(sync):
         return 0
     project = None
-    for c in (base, os.path.join(base, "Content"), os.path.dirname(base)):
+    candidates = [base, os.path.join(base, "Content"), os.path.dirname(base)]
+    ki = _kit_install()
+    found = ki.find_uefn_root(base) if ki else None
+    if found:   # T-1064: a session opened in the project root of an old layout: the kit sits in the plugin Content
+        candidates.append(found[1])
+    for c in candidates:
         if os.path.isdir(os.path.join(c, "Claude", "hooks")) and os.path.isfile(os.path.join(c, "CLAUDE.md")):
             if eligible_for_sync(c):
                 project = c

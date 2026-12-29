@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.128.27"
+   "tag": "v1.128.28"
   },
   "state": {
    "genres": [],
@@ -24,10 +24,11 @@
  "release": {
   "date": "2026-12-29",
   "items": [
-   "[fix] The check of a translation proposal only reads files inside the kit folder (6 code-scanning alerts)."
+   "[fix] Projects that keep the kit in `Plugins/<name>/Content`, with the project file two folders above the plugin, are recognised again: the automatic update starts at the next session, with no marker to write by hand.",
+   "[fix] A first install from the root of such a project no longer creates a second, wrong `Content` folder."
   ],
-  "tag": "v1.128.28",
-  "title": "v1.128.28 \u2014 Security: translation proposals cannot reach files outside the kit"
+  "tag": "v1.128.29",
+  "title": "v1.128.29 \u2014 Old projects with the plugin layout are updated by the kit"
  },
  "schema": 1,
  "skills": [],

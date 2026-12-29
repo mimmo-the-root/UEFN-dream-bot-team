@@ -2,8 +2,8 @@
   "agents": 35,
   "mcp_subagents": 5,
   "skills": 87,
-  "lessons": 432,
+  "lessons": 344,
   "mcp_tools": 1676,
   "recipes_earlier_uefn": 933,
-  "version": "1.128.28"
+  "version": "1.128.29"
 }

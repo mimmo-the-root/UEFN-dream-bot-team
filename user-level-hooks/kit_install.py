@@ -29,15 +29,66 @@ def _norm(p):
     return os.path.normcase(os.path.abspath(p))
 
 
+def _has_project_file(folder):
+    try:
+        return any(n.endswith(".uefnproject") for n in os.listdir(folder))
+    except OSError:
+        return False
+
+
+def plugin_layout_root(folder):
+    """T-1064: the project root when `folder` is exactly <root>/Plugins/<name> or <root>/Plugins/<name>/Content and
+    <root> holds the .uefnproject; else None. No other depth qualifies. Same rule in the template's uefn_guard.py."""
+    plugin = os.path.abspath(folder)
+    if os.path.basename(plugin).lower() == "content":
+        plugin = os.path.dirname(plugin)
+    plugins = os.path.dirname(plugin)
+    if os.path.basename(plugins).lower() != "plugins":
+        return None
+    root = os.path.dirname(plugins)
+    return root if _has_project_file(root) else None
+
+
+def is_uefn_project(folder):
+    folder = os.path.abspath(folder)
+    return (_has_project_file(folder) or _has_project_file(os.path.dirname(folder))
+            or plugin_layout_root(folder) is not None)
+
+
+def _content_of(root):
+    """The Content folder of the project at `root`. Without <root>/Content, an old-layout project keeps it in a plugin:
+    the plugin named like the project, else the only one. None when several plugins and none matches: never guess."""
+    normal = os.path.join(root, "Content")
+    if os.path.isdir(normal):
+        return normal
+    plugins = os.path.join(root, "Plugins")
+    try:
+        found = {n: os.path.join(plugins, n, "Content") for n in sorted(os.listdir(plugins))}
+        names = {os.path.splitext(n)[0].lower() for n in os.listdir(root) if n.endswith(".uefnproject")}
+    except OSError:
+        return normal
+    found = {n: c for n, c in found.items() if os.path.isdir(c)}
+    if not found:
+        return normal
+    names.add(os.path.basename(root).lower())
+    named = [c for n, c in found.items() if n.lower() in names]
+    if named:
+        return named[0]
+    return next(iter(found.values())) if len(found) == 1 else None
+
+
 def find_uefn_root(base):
-    """(root, content) for a folder that is a UEFN project root, its Content folder, or None."""
+    """(root, content) for a folder of a UEFN project (root, Content, plugin folder or plugin Content), or None."""
     base = os.path.abspath(base)
+    root = plugin_layout_root(base)
+    if root:
+        content = base if os.path.basename(base).lower() == "content" else os.path.join(base, "Content")
+        if os.path.isdir(content):
+            return root, content
     for cand in (base, os.path.dirname(base)):
-        try:
-            if any(n.endswith(".uefnproject") for n in os.listdir(cand)):
-                return cand, os.path.join(cand, "Content")
-        except OSError:
-            pass
+        if _has_project_file(cand):
+            content = _content_of(cand)
+            return (cand, content) if content else None
     return None
 
 

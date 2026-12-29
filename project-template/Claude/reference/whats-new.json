@@ -1,6 +1,16 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.29": {
+   "title": "Old projects with the plugin layout are updated by the kit",
+   "features": 0,
+   "fixes": 2,
+   "other": 0,
+   "headlines": [
+    "Projects that keep the kit in `Plugins/<name>/Content`, with the project file two folders above the plugin, ar",
+    "A first install from the root of such a project no longer creates a second, wrong `Content` folder"
+   ]
+  },
   "1.128.28": {
    "title": "Security: translation proposals cannot reach files outside the kit",
    "features": 0,
