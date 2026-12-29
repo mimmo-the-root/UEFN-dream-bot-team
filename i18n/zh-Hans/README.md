@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=README.md reviewed=no srcsha=29957bda1ecc -->
+<!-- i18n: lang=zh-Hans source=README.md reviewed=no srcsha=f6bef650e0ef -->
 <!-- langs -->
 **Languages:** [English](../../README.md) &#183; [Italiano](../it/README.md) &#183; [Espa&#241;ol](../es-419/README.md) &#183; [Portugu&#234;s (BR)](../pt-BR/README.md) &#183; [Fran&#231;ais](../fr/README.md) &#183; [Deutsch](../de/README.md) &#183; [&#26085;&#26412;&#35486;](../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](README.md) &#183; [&#54620;&#44397;&#50612;](../ko/README.md)
 <!-- /langs -->
@@ -11,7 +11,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/mimmo-the-root/UEFN-dream-bot-team?style=flat-square)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/releases) [![Tests](https://img.shields.io/github/actions/workflow/status/mimmo-the-root/UEFN-dream-bot-team/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/actions/workflows/tests.yml) [![GitHub stars](https://img.shields.io/github/stars/mimmo-the-root/UEFN-dream-bot-team?style=flat-square)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/stargazers)
 ![UEFN: Unreal Editor for Fortnite](https://img.shields.io/badge/UEFN-Unreal_Editor_for_Fortnite-blueviolet?style=flat-square&logo=fortnite&logoColor=white) ![Verse code](https://img.shields.io/badge/Verse-code-informational?style=flat-square) ![format: Agent Skills](https://img.shields.io/badge/format-Agent_Skills-0A7BBF?style=flat-square) ![last commit](https://img.shields.io/github/last-commit/mimmo-the-root/UEFN-dream-bot-team?style=flat-square) ![Claude Code kit](https://img.shields.io/badge/Claude_Code-kit-orange?style=flat-square) ![Fortnite maps](https://img.shields.io/badge/Fortnite-maps-blue?style=flat-square) [![Sitemap](https://img.shields.io/badge/sitemap-xml-lightgrey?style=flat-square)](https://mimmo-the-root.github.io/UEFN-dream-bot-team/sitemap.xml) [![Downloads](https://img.shields.io/github/downloads/mimmo-the-root/UEFN-dream-bot-team/total?style=flat-square&label=kit%20downloads&color=success)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/releases)
-![UEFN MCP tools mapped](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.mcp_tools&label=UEFN%20MCP%20tools%20known%20%2843.00%20list%29&color=informational&style=flat-square) ![proven UEFN MCP recipes](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.recipes_earlier_uefn&label=MCP%20recipes%20proven%20on%20an%20earlier%20UEFN&color=informational&style=flat-square) ![AI agents](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.agents&label=AI%20agents&color=success&style=flat-square) ![skills](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.skills&label=skills&color=informational&style=flat-square) ![lessons](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.lessons&label=genre%20lessons&color=success&style=flat-square)
+![UEFN MCP tools mapped](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.mcp_tools&label=UEFN%20MCP%20tools%20known%20%2843.00%20list%29&color=informational&style=flat-square) ![proven UEFN MCP recipes](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.recipes_earlier_uefn&label=MCP%20recipes%20proven%20in%20the%20lab&color=informational&style=flat-square) ![AI agents](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.agents&label=AI%20agents&color=success&style=flat-square) ![skills](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.skills&label=skills&color=informational&style=flat-square) ![lessons](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.lessons&label=genre%20lessons&color=success&style=flat-square)
 
 
 **Dream Bot Team** 是一个免费、开源的 Claude Code 套件，它借助一支 AI 代理团队来构建、测试和改进 **UEFN**（Unreal Editor for Fortnite）地图。您描述游戏；团队负责规划，通过 **UEFN MCP** 进行构建，编写 **Verse** 代码，由两名相互独立的审查员检查自己的工作，并在任何属于您的步骤上停下来询问您。绝不会在您背后删除任何内容，您不点头，就不会发布任何内容。
@@ -24,7 +24,7 @@ v1.114 是**第一个里程碑**，而不是终点：从一个创意到可玩原
 
 - **三十五个代理，各司其职**（二十个团队代理、五个用于实验室的 UEFN MCP 子代理，以及十个区域代理，每个负责编辑器工具的一个区域）。编写代码的那个代理从不审查自己的代码。
 - **先规划的工作流程。** 创意、规格、计划、任务、环境、构建、审计、交付。只有当两名独立审查员意见一致时，任务才算完成；属于您的步骤会显示为“轮到您”，而不会显示为绿色。
-- **完整映射并跟踪的 UEFN MCP。** 在 UEFN 6.0.0 上有 109 个工具集和 1676 个工具（服务器声明为 668 个读取、905 个写入、103 个执行；在 43.00 上为 807 个，在 42.40 上为 388 个），由套件自行发现并比对，因此悄悄的更新或被重命名的工具也会被察觉；每个工具都处于五种状态之一（在本 UEFN 上已验证、在较早的 UEFN 上已验证且可在此重放、已回答、未尝试、待重放），已知会导致编辑器崩溃的工具会被拒绝执行。
+- **完整映射并跟踪的 UEFN MCP。** 在 UEFN 6.0.0 上有 109 个工具集和 1676 个工具（服务器声明为 668 个读取、905 个写入、103 个执行；在 43.00 上为 807 个，在 42.40 上为 388 个），由套件自行发现并比对，因此悄悄的更新或被重命名的工具也会被察觉；每个工具要么可用，要么不可用，要么尚未尝试；已知会导致编辑器崩溃的工具会被拒绝执行。
 - **默认开启的免费模型保活器。** 一个小型后台助手只检查免费模型（每 10 分钟一轮，每天最多 100 次调用，在所有路由器模式下都不会检查付费模型）。要关闭它，请使用控制台“模型”页面上的保活开关，或创建文件 `Claude/KEEPER-STOP`；它不产生任何费用。
 - **一个包含 223 种游戏机制的目录**（`/mechanic`）：每种机制需要什么、它的边界情况和常见缺陷，以及 UEFN 如何实现它。
 - **Agent Console（代理控制台）。** 一个本地仪表盘：谁在工作、游戏处于什么阶段、什么需要您处理、花费了多少，以及一个“评分”页面，用于将游戏与其自身计划进行对比。
@@ -38,7 +38,7 @@ v1.114 是**第一个里程碑**，而不是终点：从一个创意到可玩原
 
 | 部分 | 状态 |
 |---|---|
-| UEFN MCP 配方（614 个中的 599 个） | 每一个都在较早版本 UEFN（43.00 及更早）的真实编辑器上运行并回读过。目前尚未在当前 UEFN 版本（6.0.0）上得到证实：只有在记录了 UEFN 版本后，证明才会被计入，因此它们显示为在较早的 UEFN 上已证实，可在此重放 |
+| UEFN MCP 配方（614 个中的 599 个） | 每一个都在真实编辑器上（UEFN 43.00 及更早）运行并回读过。更新后仍然有效；之后某次调用失败会将其标记为不可用 |
 | Chicken Roundup 试验地图（通过 MCP 构建，Verse 可编译，引用已回读） | 已在真实编辑器中构建并回读；完整的玩家对局仍在验证中，该行会在游玩后更新 |
 | 控制台页面、设计规则、套件测试 | 通过测试和 `ui_lint.py` 进行离线检查；`tools/shoot_consoles.py` 会在真实浏览器中打开每个页面 |
 | Fab 检查、经济模拟器、比赛检查、静态 Verse 检查 | 在示例项目上进行离线检查 |
@@ -89,9 +89,10 @@ v1.114 是**第一个里程碑**，而不是终点：从一个创意到可玩原
 
 此外还有：**统计**（时间与令牌）、**评分**（游戏对照计划，逐项对比）、**动态**（套件的变更）、**Models**（免费路由与密钥）以及 **Fab**（产品包是否就绪）。
 
-## 最新动态（v1.108 - v1.124.150）
+## 最新动态（v1.108 - v1.128.17）
 
-- **v1.124.108 至 v1.124.150**：自动流水线有一个总开/关开关，并且每个任务或版本各有一个开关；它会自我清理并轮换日志；“问题”页面只列出仍然有问题的项目；“流程”页面始终显示流水线正在做什么；控制台和使用手册提供更多语言版本（`i18n/`）。
+- **v1.128.17**：更多编辑器工具在实验室中得到验证，错误的参数名称会在到达编辑器之前被拦下，每个工具只有一种状态，只在 main 上工作。
+- **v1.124.108 至 v1.124.162**：自动流水线有一个总开/关开关，并且每个任务或版本各有一个开关；它会自我清理并轮换日志；“问题”页面只列出仍然有问题的项目；“流程”页面始终显示流水线正在做什么；控制台和使用手册提供更多语言版本（`i18n/`）。
 - **v1.124.107**：看门狗测试可在未安装 Claude Code 或 OpenCode 的机器上通过（GitHub 运行器）。
 - **v1.124.95**：套件只对 UEFN 项目采取行动，并且只停止它自己启动的控制台，从不停止仅仅占用端口的程序。
 - **v1.124.94**：自动流水线会启动自己的工作者（无界面的 Claude Code 或 OpenCode，以安装的为准；设置 `pipeline.worker`），并在缺少工作者程序时明确说明。

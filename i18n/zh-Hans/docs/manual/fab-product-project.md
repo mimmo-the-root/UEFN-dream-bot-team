@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/fab-product-project.md reviewed=no srcsha=a26631848833 -->
+<!-- i18n: lang=zh-Hans source=docs/manual/fab-product-project.md reviewed=no srcsha=f1874dbc0c69 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -97,7 +97,7 @@ Fab 希望**整个项目打包为 zip**，因此每个生成的文件都位于 `
 
 ### listing 的图像
 
-在编辑器中捕获图像（该技能使用配方——已在较早的 UEFN 上验证过——和实验室守卫），将它们保持为 `FabListing/images/` 中的 PNG，然后运行 `grid` 生成全景图像。Epic 不提供图像尺寸：在选择 `--size` 之前，请查看当前的 Fab 页面。
+在编辑器中捕获图像（该技能使用配方和实验室守卫），将它们保持为 `FabListing/images/` 中的 PNG，然后运行 `grid` 生成全景图像。Epic 不提供图像尺寸：在选择 `--size` 之前，请查看当前的 Fab 页面。
 
 ### 不属于工具包的部分
 

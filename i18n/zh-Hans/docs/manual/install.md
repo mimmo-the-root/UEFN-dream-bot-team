@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/install.md reviewed=no srcsha=4990c5d70826 -->
+<!-- i18n: lang=zh-Hans source=docs/manual/install.md reviewed=no srcsha=cf5932ad5bb4 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -86,6 +86,15 @@
 **绝不复制覆盖：** `Claude/docs/`（SPEC、STATUS、ROADMAP、BUGS：项目的完整历史）、您的 `CLAUDE.md`，以及 `Claude/logs/`。它们属于项目的自身数据。代理的每项目记忆位于文件夹之外，亦不会受到影响。
 
 更新后，请在控制台标签页中强制刷新。旧页面可能仍保留在浏览器中。
+
+### 更新会添加保护规则
+
+自 v1.124.157 起，套件更新还会向项目的 `.claude/settings.json` 中的 `permissions.deny` 添加保护规则。deny 规则指不允许 Claude 做的事。该列表位于模板的套件文件 `Claude/config/protection-rules.json` 中，目前只有一条规则：`Edit(tests/acceptance/**)`，因此 Claude 不能编辑 `tests/acceptance/` 中的文件（即判定工作是否完成的检查）。新安装会获得同样的规则。
+
+- 只添加 deny 规则。更新绝不添加 allow 或 ask 规则，也绝不删除或重新排序您的规则。
+- 原文件会先保存到 `Claude/logs/kit-backup/` 下。
+- 会话开始时的消息会列出每一条新增规则的名称。
+- 如果您删除了某条规则，它不会被再次添加。项目将此记录在 `Claude/config/kit-protection-state.json` 中；请保留该文件。
 
 ## 在第二台电脑上使用同一项目
 

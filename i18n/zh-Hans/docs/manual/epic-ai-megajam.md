@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/epic-ai-megajam.md reviewed=no srcsha=38138f06b6ff -->
+<!-- i18n: lang=zh-Hans source=docs/manual/epic-ai-megajam.md reviewed=no srcsha=4627b4dd7660 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -27,7 +27,7 @@
 ## 套件能提供哪些帮助
 
 - **一支代理团队**，先规划，再编写 Verse，并且在更改被视为完成之前通过两次审查。参见*您的团队*。
-- **已映射的 UEFN MCP**，其配方已在较早版本的 UEFN 上验证（当前版本尚无），并带有防护，可阻止保存或删除过多内容的调用。参见*UEFN MCP 引擎*。
+- **已映射的 UEFN MCP**，带有经过验证的配方和防护，可阻止保存或删除过多内容的调用。参见*UEFN MCP 引擎*。
 - **`/verse-check`** 会编译项目，并报告 clean、errors 或 not analysed。
 - **会话之间的记忆**，保存在 `Claude/docs/` 中，以及供新会话使用的 `/handoff`。
 - **技能**，涵盖 Verse、设备、UI、Niagara、材质和留存。参见*技能目录*。
