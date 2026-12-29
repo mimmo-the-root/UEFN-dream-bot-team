@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.23 — MCP tests run through the kit's test wrapper, so the proofs reach every user
+
+- [other] MCP tools that answered during normal work count as proven (owner decision).
+
 ## v1.128.22 — MCP autodiscovery keeps itself up to date: adds what is new, clears what is old
 
 - [fix] After a UEFN update, a tool that is no longer there leaves the recipes by itself (the backup keeps it); if it comes back it is new again.

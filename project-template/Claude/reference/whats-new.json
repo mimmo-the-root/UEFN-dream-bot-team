@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.23": {
+   "title": "MCP tests run through the kit's test wrapper, so the proofs reach every user",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "MCP tools that answered during normal work count as proven (owner decision)"
+   ]
+  },
   "1.128.22": {
    "title": "MCP autodiscovery keeps itself up to date: adds what is new, clears what is old",
    "features": 0,
