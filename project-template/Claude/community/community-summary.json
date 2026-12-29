@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.128.26"
+   "tag": "v1.128.27"
   },
   "state": {
    "genres": [],
@@ -24,11 +24,10 @@
  "release": {
   "date": "2026-12-29",
   "items": [
-   "[fix] With the router off, after a restart of the computer or a crash, Cod connects straight to Claude: no more \"Connection refused\".",
-   "[fix] The router address is in the settings only while the router runs; with the router on, the kit rules apply as before. It arrives by itself with the automatic kit update."
+   "[fix] The check of a translation proposal only reads files inside the kit folder (6 code-scanning alerts)."
   ],
-  "tag": "v1.128.27",
-  "title": "v1.128.27 \u2014 Cod works without the router: it is never blocked"
+  "tag": "v1.128.28",
+  "title": "v1.128.28 \u2014 Security: translation proposals cannot reach files outside the kit"
  },
  "schema": 1,
  "skills": [],
