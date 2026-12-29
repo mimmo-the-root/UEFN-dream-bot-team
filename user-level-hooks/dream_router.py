@@ -217,17 +217,41 @@ def _call_track(req, headers):
     return "session"
 
 
+# The call log is in the project folder, where every write becomes a revision: the running router writes it in batches.
+CALL_FLUSH_SECONDS = 0          # 0 = write at once; serve() sets 300
+_CALL_BUFFER = {}               # path -> lines not yet written
+_CALL_LOCK = threading.Lock()
+_CALLS_FLUSHED_AT = time.time()
+
+
+def flush_calls(force=False):
+    """Append the buffered lines, at most once every CALL_FLUSH_SECONDS unless forced. Never raises."""
+    global _CALLS_FLUSHED_AT
+    with _CALL_LOCK:
+        if not force and time.time() - _CALLS_FLUSHED_AT < CALL_FLUSH_SECONDS:
+            return
+        for p, lines in list(_CALL_BUFFER.items()):
+            try:
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, "a", encoding="utf-8", newline="\n") as f:
+                    f.write("".join(lines))
+                del _CALL_BUFFER[p]
+            except OSError:
+                del lines[:-5000]   # kept for the next try, without growing for ever
+        _CALLS_FLUSHED_AT = time.time()
+
+
 def record_call(req, headers, routed):
     """One JSON line per routed call: when, which track, which model or agent. Never stores keys or prompts."""
     try:
         p = _call_log_path()
-        os.makedirs(os.path.dirname(p), exist_ok=True)
         meta = req.get("metadata") if isinstance(req, dict) and isinstance(req.get("metadata"), dict) else {}
         row = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
                "event": "router_call", "track": _call_track(req, headers),
                "model": str(routed or "?")[:160], "agent": str(meta.get("agent") or os.environ.get("DREAM_AGENT") or "")[:80]}
-        with open(p, "a", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps(row, separators=(",", ":"), sort_keys=True) + "\n")
+        with _CALL_LOCK:
+            _CALL_BUFFER.setdefault(p, []).append(json.dumps(row, separators=(",", ":"), sort_keys=True) + "\n")
+        flush_calls()
     except (OSError, TypeError, ValueError):
         pass
 
@@ -2937,6 +2961,7 @@ class Handler(BaseHTTPRequestHandler):
                 model_history.write_daily_history(time.strftime("%Y-%m-%d"))
             except Exception:
                 pass
+            flush_calls(force=True)
             self._json(200, {"ok": True})
             threading.Timer(0.3, lambda: os._exit(0)).start()
             return
@@ -3091,7 +3116,19 @@ def serve(port=PORT):
                 pass
             time.sleep(1800)
     threading.Thread(target=checker, daemon=True).start()
-    srv.serve_forever()
+
+    global CALL_FLUSH_SECONDS
+    CALL_FLUSH_SECONDS = 300
+
+    def flusher():
+        while True:
+            time.sleep(10)
+            flush_calls()
+    threading.Thread(target=flusher, daemon=True).start()
+    try:
+        srv.serve_forever()
+    finally:
+        flush_calls(force=True)
 
 
 def check_all():
