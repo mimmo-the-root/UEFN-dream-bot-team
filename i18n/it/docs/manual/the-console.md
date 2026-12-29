@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/the-console.md reviewed=no srcsha=bdf1a26aeda4 -->
+<!-- i18n: lang=it source=docs/manual/the-console.md reviewed=no srcsha=f308a6d5acd6 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -245,3 +245,11 @@ La pipeline automatica avvia un programma worker per ogni pacchetto in attesa. C
 Il kit costruisce il comando dal programma che trova, quindi non c'è alcun percorso da scrivere a mano. Un worker che non è installato non è mai un errore dell'intera pipeline: viene segnalato una volta in `logs/watchdog.log` e nel box della pipeline ("opencode: not installed, 0 packages affected", "cod: ready"), e solo i suoi pacchetti attendono. Quando non viene trovato alcun programma, il box dice "No worker program found: install Claude Code or set pipeline.worker". `pipeline.max_parallel` (predefinito 5) limita quanti pacchetti Cod vengono eseguiti contemporaneamente. Il watchdog tratta la tua sessione interattiva, la pipeline e OpenCode come tre corsie separate (T-838): l'attività recente di una sessione interattiva non impedisce più alla pipeline di avviare il suo pacchetto successivo; attende comunque quando ogni slot contiene un pacchetto in `relay/running`, o dopo un limite di utilizzo o un blocco recente.
 
 Il kit tocca solo i progetti UEFN e solo la sua console. Una cartella con lo stesso layout `Claude/` ma senza un file `.uefnproject` (accanto o sopra di esso) e senza un marcatore di installazione viene lasciata intatta dalla sincronizzazione. Riavviare la console interrompe solo il server che questo progetto ha avviato, verificato tramite il suo progetto, kit id, numero di processo e riga di comando; un programma che occupa semplicemente la porta della console, o la console di un altro progetto, non viene mai interrotto.
+
+## Più silenzioso e leggero (1.128)
+
+- Aprendo un progetto si sostituisce la console lasciata accesa da un altro; chiudendo la sua ultima sessione si ferma.
+- La scheda della release segna la release su cui si sta lavorando.
+- I file del kit dentro un progetto cambiano molto meno spesso, e il kit scrive solo nelle proprie cartelle.
+- Il controllo dopo un playtest gira in background e legge i segnali del gioco dal registro dell'editor.
+- L'avvio della sessione è più leggero; registri in background, router e console restano entro limiti di dimensione, e la console legge solo le righe nuove.

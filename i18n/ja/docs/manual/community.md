@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/community.md reviewed=no srcsha=a2bb78d33ebe -->
+<!-- i18n: lang=ja source=docs/manual/community.md reviewed=no srcsha=598b2c152be1 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -48,3 +48,7 @@
 ## 間違った教訓を報告する
 
 What's new ページの **Submit an issue**、または GitHub の *Wrong community lesson* フォームを使ってください。間違っていたり安全でなかったりする教訓は取り消され、次の更新で全員のスキルから外れます。
+
+## 翻訳を直す
+
+Skills ページの **Community** にある **文章を直す** では、キットのどの言語でも、画面のラベルやマニュアルの文章のより良い表現を提案できます。送信される内容をそのまま確認してから、自分のアカウントで GitHub を開きます。勝手に送られるものはなく、公開前にメンテナーが承認します。

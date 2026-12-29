@@ -1,4 +1,4 @@
-<!-- i18n: lang=pt-BR source=docs/manual/the-console.md reviewed=no srcsha=bdf1a26aeda4 -->
+<!-- i18n: lang=pt-BR source=docs/manual/the-console.md reviewed=no srcsha=f308a6d5acd6 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -249,3 +249,11 @@ O pipeline automático inicia um programa worker para cada pacote em espera. Há
 O kit monta o comando a partir do programa que encontra, então não há caminho a escrever à mão. Um worker não instalado nunca é um erro do pipeline inteiro: é dito uma vez em `logs/watchdog.log` e na caixa do pipeline ("opencode: not installed, 0 packages affected", "cod: ready"), e só os pacotes dele esperam. Quando nenhum dos programas é encontrado, a caixa diz "No worker program found: install Claude Code or set pipeline.worker". `pipeline.max_parallel` (padrão 5) limita quantos pacotes do Cod rodam ao mesmo tempo. O watchdog trata a sua sessão interativa, o pipeline e o OpenCode como três faixas separadas (T-838): a atividade recente de uma sessão interativa não impede mais o pipeline de iniciar o próximo pacote; ele ainda espera quando toda vaga segura um pacote em `relay/running`, ou depois de um limite de uso ou bloqueio recente.
 
 O kit toca somente projetos UEFN e somente o próprio console. Uma pasta com a mesma estrutura `Claude/` mas sem arquivo `.uefnproject` (ao lado ou acima dela) e sem marcador do instalador é deixada intocada pela sincronização. Reiniciar o console para somente o servidor que este projeto iniciou, verificado pelo projeto, id do kit, número do processo e linha de comando; um programa que só ocupa a porta do console, ou o console de outro projeto, nunca é parado.
+
+## Mais silencioso e leve (1.128)
+
+- Abrir um projeto substitui o console deixado em execução por outro; fechar a última sessão dele o encerra.
+- O cartão de release marca a release em que se está trabalhando.
+- Os arquivos do kit dentro de um projeto mudam bem menos, e o kit grava apenas nas próprias pastas.
+- A verificação depois de um playtest roda em segundo plano e lê os sinais do jogo no log do editor.
+- O início de sessão está mais leve; os logs em segundo plano, o roteador e o console respeitam limites de tamanho, e o console lê apenas as linhas novas.

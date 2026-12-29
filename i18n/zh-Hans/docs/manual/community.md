@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/community.md reviewed=no srcsha=a2bb78d33ebe -->
+<!-- i18n: lang=zh-Hans source=docs/manual/community.md reviewed=no srcsha=598b2c152be1 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -48,3 +48,7 @@
 ## 报告错误的经验
 
 请使用“最新动态”页面上的 **Submit an issue**，或 GitHub 上的 *Wrong community lesson* 表单。错误或不安全的经验会被撤销，并在下次更新时从所有人的技能中移除。
+
+## 修正翻译
+
+在 Skills 页面的 **Community** 部分，**修正文字** 可以用套件的任意语言，为界面标签或手册文字提出更好的措辞。你会看到将发送的确切内容，然后用自己的账号打开 GitHub；不会自动发送任何内容，维护者批准后才会发布。

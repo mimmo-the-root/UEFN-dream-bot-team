@@ -1,4 +1,4 @@
-<!-- i18n: lang=de source=docs/manual/the-console.md reviewed=no srcsha=bdf1a26aeda4 -->
+<!-- i18n: lang=de source=docs/manual/the-console.md reviewed=no srcsha=f308a6d5acd6 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -249,3 +249,11 @@ Die automatische Pipeline startet ein Worker-Programm für jedes wartende Paket.
 Das Kit baut den Befehl aus dem Programm, das es findet, also gibt es keinen Pfad, den du von Hand schreiben musst. Ein Worker, der nicht installiert ist, ist niemals ein Fehler der gesamten Pipeline: Es wird einmal in `logs/watchdog.log` und in der Pipeline-Box erwähnt ("opencode: not installed, 0 packages affected", "cod: ready"), und nur seine eigenen Pakete warten. Wenn keines der Programme gefunden wird, sagt die Box "No worker program found: install Claude Code or set pipeline.worker". `pipeline.max_parallel` (Standard 5) begrenzt, wie viele Cod-Pakete gleichzeitig laufen. Der Watchdog behandelt deine interaktive Sitzung, die Pipeline und OpenCode als drei separate Spuren (T-838): Aktuelle Aktivitäten einer interaktiven Sitzung halten die Pipeline nicht mehr davon ab, ihr nächstes Paket zu starten; sie wartet weiterhin, wenn jeder Slot ein Paket in `relay/running` hält, oder nach einem kürzlichen Nutzungslimit oder einer Sperre.
 
 Das Kit fasst nur UEFN-Projekte und nur seine eigene Konsole an. Ein Ordner mit demselben `Claude/`-Layout, aber ohne `.uefnproject`-Datei (daneben oder darüber) und ohne Installer-Markierung wird von der Synchronisierung nicht berührt. Ein Neustart der Konsole stoppt nur den Server, den dieses Projekt gestartet hat, geprüft durch sein Projekt, die Kit-ID, die Prozessnummer und die Befehlszeile; ein Programm, das lediglich den Konsolenport belegt, oder die Konsole eines anderen Projekts, wird niemals gestoppt.
+
+## Ruhiger und leichter (1.128)
+
+- Das Öffnen eines Projekts ersetzt die Konsole, die ein anderes laufen ließ; das Schließen seiner letzten Sitzung beendet sie.
+- Die Release-Karte markiert das Release, an dem gerade gearbeitet wird.
+- Kit-Dateien in einem Projekt ändern sich viel seltener, und das Kit schreibt nur in seine eigenen Ordner.
+- Die Prüfung nach einem Playtest läuft im Hintergrund und liest die Spielsignale aus dem Editor-Log.
+- Der Sitzungsstart ist leichter; Hintergrundprotokolle, Router und Konsole bleiben in Größengrenzen, und die Konsole liest nur neue Zeilen.

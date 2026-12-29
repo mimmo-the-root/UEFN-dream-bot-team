@@ -45,3 +45,7 @@ Your handle is shown on your lessons. The score grows when your lessons are conf
 ## Reporting a wrong lesson
 
 Use **Submit an issue** on the What's new page, or the *Wrong community lesson* form on GitHub. A lesson that is wrong or unsafe is revoked and leaves everyone's skills at the next update.
+
+## Fixing a translation
+
+On the Skills page, section **Community**, **Fix a text** proposes a better wording for an interface label or a manual text, in any kit language. You see exactly what is sent, then you open GitHub with your own account; nothing leaves by itself and the maintainer approves it before it ships.

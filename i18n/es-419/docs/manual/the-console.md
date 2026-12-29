@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/the-console.md version=1.124.130 reviewed=no srcsha=bdf1a26aeda4 -->
+<!-- i18n: lang=es-419 source=docs/manual/the-console.md version=1.124.130 reviewed=no srcsha=f308a6d5acd6 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -249,3 +249,11 @@ El proceso automático arranca un programa trabajador por cada paquete en espera
 El kit construye el comando a partir del programa que encuentra, así que no hay ninguna ruta que escribir a mano. Un trabajador que no está instalado nunca es un error de todo el proceso: se dice una vez en `logs/watchdog.log` y en el cuadro del proceso ("opencode: not installed, 0 packages affected", "cod: ready"), y solo sus propios paquetes esperan. Cuando no se encuentra ningún programa, el cuadro dice "No worker program found: install Claude Code or set pipeline.worker". `pipeline.max_parallel` (por defecto 5) limita cuántos paquetes de Cod se ejecutan a la vez. El vigilante trata tu sesión interactiva, el proceso y OpenCode como tres carriles separados (T-838): la actividad reciente de una sesión interactiva ya no impide que el proceso arranque su siguiente paquete; sigue esperando cuando todas las ranuras tienen un paquete en `relay/running`, o tras un límite de uso o un bloqueo reciente.
 
 El kit toca solo proyectos de UEFN y solo su propia consola. Una carpeta con la misma estructura `Claude/` pero sin archivo `.uefnproject` (al lado o encima) y sin marcador del instalador queda intacta por la sincronización. Reiniciar la consola detiene solo el servidor que arrancó este proyecto, comprobado por su proyecto, id del kit, número de proceso y línea de comandos; un programa que solo ocupa el puerto de la consola, o la consola de otro proyecto, nunca se detiene.
+
+## Más silencioso y ligero (1.128)
+
+- Al abrir un proyecto se reemplaza la consola que otro dejó en marcha; al cerrar su última sesión, se detiene.
+- La tarjeta de la versión marca la versión en la que se está trabajando.
+- Los archivos del kit dentro de un proyecto cambian mucho menos, y el kit escribe solo en sus propias carpetas.
+- La revisión después de un playtest corre en segundo plano y lee las señales del juego en el registro del editor.
+- El inicio de sesión es más ligero; los registros en segundo plano, el router y la consola respetan límites de tamaño, y la consola lee solo las líneas nuevas.

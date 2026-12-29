@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/the-console.md reviewed=no srcsha=bdf1a26aeda4 -->
+<!-- i18n: lang=fr source=docs/manual/the-console.md reviewed=no srcsha=f308a6d5acd6 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -249,3 +249,11 @@ Le pipeline automatique lance un programme worker pour chaque paquet en attente.
 Le kit construit la commande à partir du programme qu'il trouve, il n'y a donc aucun chemin à écrire à la main. Un worker qui n'est pas installé n'est jamais une erreur de tout le pipeline : c'est dit une fois dans `logs/watchdog.log` et dans la case du pipeline (« opencode: not installed, 0 packages affected », « cod: ready »), et seuls ses propres paquets attendent. Quand aucun des deux programmes n'est trouvé, la case indique « No worker program found: install Claude Code or set pipeline.worker ». `pipeline.max_parallel` (par défaut 5) limite le nombre de paquets Cod qui tournent en même temps. Le watchdog traite votre session interactive, le pipeline et OpenCode comme trois voies séparées (T-838) : une activité récente d'une session interactive n'empêche plus le pipeline de lancer son paquet suivant ; il attend toujours quand chaque emplacement contient un paquet dans `relay/running`, ou après une limite d'usage ou un blocage récent.
 
 Le kit ne touche que les projets UEFN et seulement sa propre console. Un dossier avec la même organisation `Claude/` mais sans fichier `.uefnproject` (à côté ou au-dessus de lui) et sans marqueur d'installateur est laissé intact par la synchronisation. Redémarrer la console n'arrête que le serveur lancé par ce projet, vérifié par son projet, son identifiant de kit, son numéro de processus et sa ligne de commande ; un programme qui ne fait que tenir le port de la console, ou la console d'un autre projet, n'est jamais arrêté.
+
+## Plus discret et plus léger (1.128)
+
+- Ouvrir un projet remplace la console laissée active par un autre ; fermer sa dernière session l’arrête.
+- La carte de version marque la version en cours de travail.
+- Les fichiers du kit dans un projet changent bien moins souvent, et le kit n’écrit que dans ses propres dossiers.
+- La vérification après un playtest tourne en arrière-plan et lit les signaux du jeu dans le journal de l’éditeur.
+- Le démarrage d’une session est plus léger ; les journaux d’arrière-plan, le routeur et la console restent dans des limites de taille, et la console ne lit que les nouvelles lignes.

@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/community.md reviewed=no srcsha=a2bb78d33ebe -->
+<!-- i18n: lang=fr source=docs/manual/community.md reviewed=no srcsha=598b2c152be1 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -48,3 +48,7 @@ Votre pseudo est affiché sur vos leçons. Le score augmente lorsque vos leçons
 ## Signaler une leçon erronée
 
 Utilisez **Submit an issue** sur la page What's new, ou le formulaire *Wrong community lesson* sur GitHub. Une leçon erronée ou dangereuse est révoquée et quitte les compétences de tout le monde lors de la mise à jour suivante.
+
+## Corriger une traduction
+
+Sur la page Skills, section **Community**, **Corriger un texte** propose une meilleure formulation pour un libellé de l’interface ou un texte du manuel, dans toute langue du kit. Vous voyez exactement ce qui est envoyé, puis vous ouvrez GitHub avec votre compte ; rien ne part tout seul et le mainteneur approuve avant la publication.

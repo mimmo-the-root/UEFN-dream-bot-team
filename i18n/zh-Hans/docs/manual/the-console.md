@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/the-console.md reviewed=no srcsha=bdf1a26aeda4 -->
+<!-- i18n: lang=zh-Hans source=docs/manual/the-console.md reviewed=no srcsha=f308a6d5acd6 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -245,3 +245,11 @@ Logo、标题和版本、菜单，然后是标题下的一行：**Aura**（六�
 kit 会根据它找到的程序构建命令，因此没有需要手写的路径。未安装的 worker 永远不会造成整个 pipeline 的错误：它只在 `logs/watchdog.log` 和 pipeline 框中说明一次（"opencode: not installed, 0 packages affected"、"cod: ready"），并且只有它自己的包会等待。当找不到任何程序时，框中会显示 "No worker program found: install Claude Code or set pipeline.worker"。`pipeline.max_parallel`（默认 5）限制同时运行多少个 Cod 包。watchdog 将你的交互会话、pipeline 和 OpenCode 视为三个独立的通道（T-838）：交互会话的最近活动不再阻止 pipeline 启动下一个包；但当每个通道中都装有 `relay/running` 中的包，或在最近出现用量限制或阻止时，它仍然会等待。
 
 kit 只触碰 UEFN 项目，并且只触碰自己的控制台。具有相同 `Claude/` 布局但没有 `.uefnproject` 文件（在它旁边或上方）且没有安装程序标记的文件夹，会被同步忽略。重启控制台只会停止该项目启动的服务器，依据项目的 kit id、进程编号和命令行进行检查；仅仅占据控制台端口的程序，或另一个项目的控制台，都不会被停止。
+
+## 更安静、更轻量（1.128）
+
+- 打开项目时会替换另一个项目留下运行的控制台；关闭该项目的最后一个会话时，控制台随之停止。
+- 发布卡片会标记正在进行中的版本。
+- 项目内的套件文件变化少得多，套件只写入自己的文件夹。
+- 试玩后的检查在后台运行，并从编辑器日志中读取游戏信号。
+- 会话启动更轻量；后台日志、路由器和控制台保持在大小限制之内，控制台只读取新的日志行。

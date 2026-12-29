@@ -1,4 +1,4 @@
-<!-- i18n: lang=pt-BR source=docs/manual/community.md reviewed=no srcsha=a2bb78d33ebe -->
+<!-- i18n: lang=pt-BR source=docs/manual/community.md reviewed=no srcsha=598b2c152be1 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -48,3 +48,7 @@ O seu nome de usuário aparece nas suas lições. A pontuação cresce quando as
 ## Relatando uma lição errada
 
 Use **Submit an issue** na página What's new, ou o formulário *Wrong community lesson* no GitHub. Uma lição que está errada ou é insegura é revogada e sai das skills de todos na próxima atualização.
+
+## Corrigir uma tradução
+
+Na página Skills, seção **Community**, **Corrigir um texto** propõe uma redação melhor para um rótulo da interface ou um texto do manual, em qualquer idioma do kit. Você vê exatamente o que é enviado e depois abre o GitHub com a sua conta; nada sai sozinho e o mantenedor aprova antes de publicar.

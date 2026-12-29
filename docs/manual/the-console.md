@@ -246,3 +246,11 @@ The automatic pipeline starts a worker program for each waiting package. There a
 The kit builds the command from the program it finds, so there is no path to write by hand. A worker that is not installed is never an error of the whole pipeline: it is said once in `logs/watchdog.log` and in the pipeline box ("opencode: not installed, 0 packages affected", "cod: ready"), and only its own packages wait. When neither program is found the box says "No worker program found: install Claude Code or set pipeline.worker". `pipeline.max_parallel` (default 5) limits how many Cod packages run at once. The watchdog treats your interactive session, the pipeline and OpenCode as three separate lanes (T-838): recent activity of an interactive session no longer stops the pipeline from starting its next package; it still waits when every slot holds a package in `relay/running`, or after a recent usage limit or block.
 
 The kit touches only UEFN projects and only its own console. A folder with the same `Claude/` layout but no `.uefnproject` file (next to or above it) and no installer marker is left untouched by the sync. Restarting the console stops only the server this project started, checked by its project, kit id, process number and command line; a program that merely holds the console port, or the console of another project, is never stopped.
+
+## Quieter and lighter (1.128)
+
+- Opening a project replaces a console left running by another one; closing its last session stops it.
+- The release card marks the release that is being worked on.
+- Kit files inside a project change much less often, and the kit writes only in its own folders.
+- The check after a playtest runs in the background, and reads your game signals from the editor log.
+- Session start is lighter; background logs, the router and the console keep their size within limits, and the console reads only new log lines.

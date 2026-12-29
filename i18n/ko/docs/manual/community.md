@@ -1,4 +1,4 @@
-<!-- i18n: lang=ko source=docs/manual/community.md reviewed=no srcsha=a2bb78d33ebe -->
+<!-- i18n: lang=ko source=docs/manual/community.md reviewed=no srcsha=598b2c152be1 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../README.md)
 <!-- /langs -->
@@ -48,3 +48,7 @@
 ## 잘못된 강의 신고하기
 
 What's new 페이지의 **Submit an issue**를 사용하거나 GitHub의 *Wrong community lesson* 양식을 사용하세요. 잘못되었거나 안전하지 않은 강의는 취소되며, 다음 업데이트 때 모든 사용자의 스킬에서 제거됩니다.
+
+## 번역 고치기
+
+Skills 페이지의 **Community** 섹션에서 **텍스트 고치기**로 키트의 어떤 언어든 화면 라벨이나 매뉴얼 문장의 더 나은 표현을 제안할 수 있습니다. 전송되는 내용을 그대로 확인한 뒤 자신의 계정으로 GitHub를 엽니다. 저절로 전송되는 것은 없으며, 공개 전에 관리자가 승인합니다.

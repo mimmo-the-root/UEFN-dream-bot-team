@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/community.md reviewed=no srcsha=a2bb78d33ebe -->
+<!-- i18n: lang=it source=docs/manual/community.md reviewed=no srcsha=598b2c152be1 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -48,3 +48,7 @@ Il tuo nome utente compare sulle tue lezioni. Il punteggio cresce quando le tue 
 ## Segnalare una lezione sbagliata
 
 Usa **Submit an issue** nella pagina What's new, oppure il modulo *Wrong community lesson* su GitHub. Una lezione sbagliata o non sicura viene revocata e lascia le skill di tutti al prossimo aggiornamento.
+
+## Correggere una traduzione
+
+Nella pagina Skills, sezione **Community**, **Correggi un testo** propone una frase migliore per un'etichetta dell'interfaccia o un testo del manuale, in qualsiasi lingua del kit. Vedi esattamente cosa viene inviato, poi apri GitHub con il tuo account; nulla parte da solo e il manutentore approva prima della pubblicazione.
