@@ -742,6 +742,13 @@ def installed_recipes():
     return os.path.join(os.path.expanduser("~"), ".claude", "skills", "mcp-tool-contracts", "references", "areas", "recipes.json")
 
 
+def lost_toolsets(catalog, tools):
+    """Toolsets with proven recipes that have not one tool in the map: a sign the map was taken while they were not loaded."""
+    have = {k.split("/")[0] for k in tools}
+    recipes = json.load(open(catalog, encoding="utf-8"))
+    return {k.split("/")[0] for k, v in recipes.items() if "/" in k and isinstance(v, dict) and v.get("status") == "proven"} - have
+
+
 def clean_recipes(project, dirpath=None, run=None):
     """T-894: when the saved tool list changed, recipes_map --apply renames the moved recipes and rewrites the to-replay list
     (it keeps a backup and marks nothing proven). Once per tool list; a run that did not finish is tried again. Never raises."""
@@ -751,7 +758,7 @@ def clean_recipes(project, dirpath=None, run=None):
             return
         d = dirpath or td.default_dir()
         tools = json.load(open(os.path.join(d, "latest.json"), encoding="utf-8"))["tools"]
-        if len(tools) < MIN_TOOLS_FOR_CLEANUP:
+        if len(tools) < MIN_TOOLS_FOR_CLEANUP or lost_toolsets(catalog, tools):
             return
         def state():   # the tool list and the catalog: a kit update that brings old recipes back is cleaned again
             with open(catalog, "rb") as f:

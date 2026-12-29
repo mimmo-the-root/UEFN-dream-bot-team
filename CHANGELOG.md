@@ -18,7 +18,8 @@
 
 ## v1.128.22 — MCP autodiscovery keeps itself up to date: adds what is new, clears what is old
 
-- [fix] After a UEFN update, a tool that is no longer there leaves the recipes by itself (the backup keeps it); if it comes back it is new again.
+- [fix] After a UEFN update, recipes are updated by themselves when a tool is renamed; none is deleted.
+- [fix] An incomplete tool list (whole groups of tools missing) never changes the recipes.
 
 ## v1.128.21 — External proposals are refused when a check fails
 

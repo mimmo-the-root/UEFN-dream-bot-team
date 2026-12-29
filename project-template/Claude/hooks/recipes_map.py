@@ -180,8 +180,7 @@ def apply_renames(recipes, rows):
                 r["collision"] = True
             else:
                 mapping[r["key"]] = r["new_key"]
-    gone = {r["key"] for r in rows if r["state"] == "gone"}   # owner 2026-12-29: a tool that is not there any more leaves the recipes; back = new
-    out = {mapping.get(k, k): v for k, v in recipes.items() if k not in gone}
+    out = {mapping.get(k, k): v for k, v in recipes.items()}
     return out, len(mapping), collisions
 
 
@@ -193,13 +192,11 @@ def write_logs(logdir, rows, cnt, mapping_applied):
     for r in rows:
         if r.get("collision"):
             kept.append(r)
-        elif r["state"] in ("args_changed", "gone", "ambiguous") and not (mapping_applied and r["state"] == "gone"):
+        elif r["state"] in ("args_changed", "gone", "ambiguous"):
             key = r["new_key"] if (mapping_applied and r["new_key"]) else r["key"]
             why = {"args_changed": "arguments changed", "gone": "tool gone", "ambiguous": "ambiguous"}[r["state"]]
             final[key] = {"why": why, "was": r["key"], "missing_arguments": r["missing"], "candidates": r["candidates"] if r["state"] in ("gone", "ambiguous") else []}
     cnt["name_taken"] = len(kept)
-    removed = sorted(r["key"] for r in rows if mapping_applied and r["state"] == "gone")
-    cnt["removed"] = len(removed)
     json.dump({"date": time.strftime("%Y-%m-%d"), "counts": cnt, "entries": final}, open(os.path.join(logdir, "recipes-replay.json"), "w", encoding="utf-8"), indent=1)
     L = ["# Recipes to replay (MCP-1B)", "", "Made %s by recipes_map.py. Nothing here was corrected, run or marked proven." % time.strftime("%Y-%m-%d"), "",
          "%d recipes: %d unchanged, %d renamed, %d with arguments changed, %d with the tool gone, %d ambiguous. %d to replay." % (
@@ -210,8 +207,6 @@ def write_logs(logdir, rows, cnt, mapping_applied):
     if kept:
         L += ["", "## Not renamed: the new name was already taken by another recipe (%d)" % len(kept), "", "They are not failures and are not in the replay count.", "",
               "| Recipe (kept) | Would be |", "|---|---|"] + ["| %s | %s |" % (r["key"], r["new_key"]) for r in sorted(kept, key=lambda r: r["key"])]
-    if removed:
-        L += ["", "## Removed: the tool is not there any more (%d)" % len(removed), "", "The backup of the recipes keeps them.", ""] + ["- %s" % k for k in removed]
     open(os.path.join(logdir, "recipes-to-replay.md"), "w", encoding="utf-8", newline="\n").write("\n".join(L) + "\n")
     return len(final)
 

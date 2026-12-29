@@ -47,4 +47,16 @@ m.clean_recipes(proj, d, boom)
 ok(True, "a failing cleanup never breaks the refresh")
 src = open(os.path.join(ROOT, "project-template", "Claude", "hooks", "mcp_map.py"), encoding="utf-8").read()
 ok('"--project"' in src.split("def session_check", 1)[1].split("\ndef ", 1)[0], "the session-start refresh passes the project")
+open(catalog, "w").write(json.dumps({"V.Device/Place%d" % i: {"status": "proven"} for i in range(3)}))
+n = len(calls)
+save(m.MIN_TOOLS_FOR_CLEANUP, "z")
+m.clean_recipes(proj, d, run)
+ok(len(calls) == n, "a map that lost a whole toolset the recipes use is partial: the recipes are not touched")
+json.dump({"tools": dict({"A.B/T%d" % i: {} for i in range(m.MIN_TOOLS_FOR_CLEANUP)}, **{"V.Device/Other": {}})}, open(os.path.join(d, "latest.json"), "w"))
+m.clean_recipes(proj, d, run)
+ok(len(calls) == n + 1, "with the toolset there, moved tools are cleaned")
+import recipes_map as rm  # noqa: E402
+book = {"V.Device/A": 1, "W.Ui/Read": 2}
+rows = [{"key": "V.Device/A", "new_key": None, "state": "gone"}, {"key": "W.Ui/Read", "new_key": None, "state": "unchanged"}]
+ok(rm.apply_renames(book, rows)[0] == book, "owner 2026-12-29: recipes are kept, also when their tool is not in the list")
 print("ALL PASS")

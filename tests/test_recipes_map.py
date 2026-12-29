@@ -53,9 +53,8 @@ ok(cnt["mode"].get("execute") == 1 and cnt["write_or_execute_or_contrast"] >= 4 
 before = json.loads(json.dumps(recipes))
 new, n, coll = rm.apply_renames(recipes, list(rows.values()))
 ok("Mod.Alpha/SetThing" in new and "Mod/SetThing" not in new, "the renamed recipe has the new key")
-ok(sorted(v.get("status", "") for v in new.values()) == sorted(v.get("status", "") for k, v in before.items() if k != "Old.Space/Vanished"), "no status changed and nothing was marked proven")
+ok(sorted(v.get("status", "") for v in new.values()) == sorted(v.get("status", "") for v in before.values()), "no status changed and nothing was marked proven")
 ok(recipes == before, "the input is not edited in place")
-ok("Old.Space/Vanished" not in new and "Two/Make#nofit" in new, "a gone tool leaves the recipes; an ambiguous one stays")
 ok(any(o == "old_tools.Thing/set_it" for o, _ in coll), "a second recipe for the same new key is a collision and keeps its old key")
 
 # only describe_tools is ever called
@@ -71,13 +70,13 @@ ok(miss == [] and set(c.calls) == {"describe_tools"} and set(got) == {"Mod.Alpha
 d = tempfile.mkdtemp()
 listed = rm.write_logs(d, list(rows.values()), cnt, True)
 md = open(os.path.join(d, "recipes-to-replay.md"), encoding="utf-8").read()
-ok(listed == cnt["args_changed"] + cnt["ambiguous"] and cnt["removed"] == cnt["gone"] and "Old.Space/Vanished" in md and "valuez" in md and "Two/Make#nofit" in md, "the to-replay file lists arguments changed and ambiguous; removed ones are named apart")
+ok(listed == cnt["args_changed"] + cnt["gone"] + cnt["ambiguous"] and "valuez" in md and "Two/Make#nofit" in md, "the to-replay file lists arguments changed, gone and ambiguous")
 rj = json.load(open(os.path.join(d, "recipes-replay.json"), encoding="utf-8"))
-ok(set(rj["entries"]) >= {"Mod.Alpha/SetThing#other", "Two/Make#nofit"} and "Old.Space/Vanished" not in rj["entries"], "the machine list is keyed by the recipe keys")
+ok(set(rj["entries"]) >= {"Mod.Alpha/SetThing#other", "Old.Space/Vanished", "Two/Make#nofit"}, "the machine list is keyed by the recipe keys")
 rp = os.path.join(d, "recipes.json"); json.dump(new, open(rp, "w", encoding="utf-8"))
 led = os.path.join(d, "explore-ledger.jsonl"); open(led, "w").write("")
 pr = rs.progress(ledger=led, recipes_path=rp)
-ok(pr.get("mapped", {}).get("removed") == cnt["removed"] and pr["replay"] == 0, "the console carries the numbers; a changed tool is not marked as not working without a failed call")
+ok(pr.get("mapped", {}).get("gone") == cnt["gone"] and pr["replay"] == 0, "the console carries the numbers; a changed tool is not marked as not working without a failed call")
 ok(open(led).read() == "", "the ledger (registry of proven calls) was not touched")
 # backup helper
 b = rm.backup([rp, led, os.path.join(d, "missing.json")], os.path.join(d, "bk"))
