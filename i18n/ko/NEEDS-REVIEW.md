@@ -251,3 +251,9 @@ Machine translation by Claude Haiku (paid plan), checked by script: same keys, p
 Korean was reviewed in T-874. In pkg-982 only the changed passages of install, the-console, the-second-brain and your-team were translated (from the English diff); no other page was read again.
 
 Not checked: the console layout at three widths (postponed by the owner), the fonts on screen, a native speaker. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.
+
+## Update of the 13 stale files (2026-12-29)
+
+Translated or corrected from the English diff: README (tool states, recipe table row, one badge label, What's new v1.128.17), messages.json (155 strings that were still English), install (new section on protection rules), mcp-engine (state names left in English, one broken sentence, "wrapper" instead of "kit"), epic-ai-megajam, fab-product-project, how-the-kit-thinks. Only restamped after checking the changed passages: console.skills.json, mcp-tool-reference, spending-fewer-tokens-with-mcp, the-console, the-second-brain, troubleshooting.
+
+Second pass: the passages written now were read back into English and compared with the source (facts, numbers, negations, warnings); two messages were reworded. Unchanged parts of the pages were not read again. Not checked: rendering, a native speaker.

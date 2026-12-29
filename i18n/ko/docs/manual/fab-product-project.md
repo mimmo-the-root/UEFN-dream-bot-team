@@ -1,4 +1,4 @@
-<!-- i18n: lang=ko source=docs/manual/fab-product-project.md reviewed=no srcsha=a26631848833 -->
+<!-- i18n: lang=ko source=docs/manual/fab-product-project.md reviewed=no srcsha=f1874dbc0c69 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../README.md)
 <!-- /langs -->
@@ -98,7 +98,7 @@ Fab은 **프로젝트 전체를 압축한** 파일을 요구하므로, 생성된
 
 ### 등록 이미지
 
-에디터에서 캡처를 찍으세요(스킬은 이전 UEFN에서 검증된 레시피와 lab 가드를 사용합니다). 캡처를 `FabListing/images/`에 PNG로 보관한 다음, `grid`을 실행해 파노라마 이미지를 만드세요. Epic은 이미지 크기를 명시하지 않으므로, `--size`을 고르기 전에 현재 Fab 페이지를 확인하세요.
+에디터에서 캡처를 찍으세요(스킬은 레시피와 lab 가드를 사용합니다). 캡처를 `FabListing/images/`에 PNG로 보관한 다음, `grid`을 실행해 파노라마 이미지를 만드세요. Epic은 이미지 크기를 명시하지 않으므로, `--size`을 고르기 전에 현재 Fab 페이지를 확인하세요.
 
 ### 키트에 포함되지 않는 항목
 

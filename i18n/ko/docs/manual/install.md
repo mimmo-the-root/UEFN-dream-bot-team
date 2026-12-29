@@ -1,4 +1,4 @@
-<!-- i18n: lang=ko source=docs/manual/install.md reviewed=no srcsha=4990c5d70826 -->
+<!-- i18n: lang=ko source=docs/manual/install.md reviewed=no srcsha=cf5932ad5bb4 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../README.md)
 <!-- /langs -->
@@ -86,6 +86,15 @@
 **절대 덮어쓰지 마세요:** `Claude/docs/`(SPEC, STATUS, ROADMAP, BUGS: 프로젝트의 전체 기록), 사용자의 `CLAUDE.md`, 그리고 `Claude/logs/`. 이들은 프로젝트 고유의 데이터입니다. 에이전트의 프로젝트별 메모리는 폴더 바깥에 있으며, 어느 경우든 건드려지지 않습니다.
 
 업데이트 후에는 콘솔 탭을 강력 새로고침하세요. 이전 페이지가 브라우저에 남아 있을 수 있습니다.
+
+### 업데이트가 보호 규칙을 추가합니다
+
+v1.124.157부터 키트 업데이트는 프로젝트의 `.claude/settings.json`에 있는 `permissions.deny`에 보호 규칙도 추가합니다. deny 규칙은 Claude에게 허용되지 않는 일을 뜻합니다. 목록은 템플릿의 키트 파일 `Claude/config/protection-rules.json`에 있으며, 현재는 규칙이 하나입니다: `Edit(tests/acceptance/**)`. 따라서 Claude는 `tests/acceptance/`의 파일(작업이 끝났는지 판정하는 검사)을 편집할 수 없습니다. 새로 설치해도 같은 규칙이 적용됩니다.
+
+- deny 규칙만 추가됩니다. 업데이트는 allow나 ask 규칙을 추가하지 않으며, 사용자의 규칙을 삭제하거나 순서를 바꾸지 않습니다.
+- 이전 파일은 먼저 `Claude/logs/kit-backup/`에 저장됩니다.
+- 세션 시작 메시지에 추가된 각 규칙의 이름이 표시됩니다.
+- 규칙을 삭제하면 다시 추가되지 않습니다. 프로젝트는 이를 `Claude/config/kit-protection-state.json`에 기억하므로, 그 파일을 보관하세요.
 
 ## 두 번째 컴퓨터의 프로젝트
 

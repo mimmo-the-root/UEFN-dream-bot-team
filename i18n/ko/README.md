@@ -1,4 +1,4 @@
-<!-- i18n: lang=ko source=README.md reviewed=no srcsha=29957bda1ecc -->
+<!-- i18n: lang=ko source=README.md reviewed=no srcsha=f6bef650e0ef -->
 <!-- langs -->
 **Languages:** [English](../../README.md) &#183; [Italiano](../it/README.md) &#183; [Espa&#241;ol](../es-419/README.md) &#183; [Portugu&#234;s (BR)](../pt-BR/README.md) &#183; [Fran&#231;ais](../fr/README.md) &#183; [Deutsch](../de/README.md) &#183; [&#26085;&#26412;&#35486;](../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](README.md)
 <!-- /langs -->
@@ -11,7 +11,7 @@
 
 [![라이선스: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![최신 릴리스](https://img.shields.io/github/v/release/mimmo-the-root/UEFN-dream-bot-team?style=flat-square)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/releases) [![테스트](https://img.shields.io/github/actions/workflow/status/mimmo-the-root/UEFN-dream-bot-team/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/actions/workflows/tests.yml) [![GitHub 스타](https://img.shields.io/github/stars/mimmo-the-root/UEFN-dream-bot-team?style=flat-square)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/stargazers)
 ![UEFN: Unreal Editor for Fortnite](https://img.shields.io/badge/UEFN-Unreal_Editor_for_Fortnite-blueviolet?style=flat-square&logo=fortnite&logoColor=white) ![Verse 코드](https://img.shields.io/badge/Verse-code-informational?style=flat-square) ![형식: Agent Skills](https://img.shields.io/badge/format-Agent_Skills-0A7BBF?style=flat-square) ![마지막 커밋](https://img.shields.io/github/last-commit/mimmo-the-root/UEFN-dream-bot-team?style=flat-square) ![Claude Code 키트](https://img.shields.io/badge/Claude_Code-kit-orange?style=flat-square) ![Fortnite 맵](https://img.shields.io/badge/Fortnite-maps-blue?style=flat-square) [![사이트맵](https://img.shields.io/badge/sitemap-xml-lightgrey?style=flat-square)](https://mimmo-the-root.github.io/UEFN-dream-bot-team/sitemap.xml) [![다운로드](https://img.shields.io/github/downloads/mimmo-the-root/UEFN-dream-bot-team/total?style=flat-square&label=kit%20downloads&color=success)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/releases)
-![매핑된 UEFN MCP 도구](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.mcp_tools&label=UEFN%20MCP%20tools%20known%20%2843.00%20list%29&color=informational&style=flat-square) ![검증된 UEFN MCP 레시피](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.recipes_earlier_uefn&label=MCP%20recipes%20proven%20on%20an%20earlier%20UEFN&color=informational&style=flat-square) ![AI 에이전트](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.agents&label=AI%20agents&color=success&style=flat-square) ![스킬](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.skills&label=skills&color=informational&style=flat-square) ![교훈](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.lessons&label=genre%20lessons&color=success&style=flat-square)
+![매핑된 UEFN MCP 도구](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.mcp_tools&label=UEFN%20MCP%20tools%20known%20%2843.00%20list%29&color=informational&style=flat-square) ![검증된 UEFN MCP 레시피](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.recipes_earlier_uefn&label=MCP%20recipes%20proven%20in%20the%20lab&color=informational&style=flat-square) ![AI 에이전트](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.agents&label=AI%20agents&color=success&style=flat-square) ![스킬](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.skills&label=skills&color=informational&style=flat-square) ![교훈](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.lessons&label=genre%20lessons&color=success&style=flat-square)
 
 
 **Dream Bot Team**은 AI 에이전트 팀과 함께 **UEFN**(Unreal Editor for Fortnite) 맵을 만들고, 테스트하고, 개선하는 무료 오픈소스 Claude Code 키트입니다. 게임을 설명해 주시면 팀이 계획을 세우고, **UEFN MCP**를 통해 게임을 만들고, **Verse** 코드를 작성하며, 두 명의 독립된 검토자와 함께 자체 작업을 점검합니다. 단계가 사용자의 몫일 때는 언제든 멈추고 확인을 요청합니다. 사용자 몰래 아무것도 삭제되지 않으며, 사용자가 말하기 전까지는 아무것도 게시되지 않습니다.
@@ -24,7 +24,7 @@ v1.114는 끝이 아니라 **첫 번째 마일스톤**입니다. 아이디어에
 
 - **에이전트 35개, 각자 한 가지 역할** (팀 에이전트 20개, 실험실용 UEFN MCP 하위 에이전트 5개, 에디터 도구의 일부를 각각 담당하는 영역 에이전트 10개). 코드를 작성한 에이전트는 그 코드를 검토하지 않습니다.
 - **계획 우선 루프.** 아이디어, 사양, 계획, 작업, 환경, 빌드, 감사, 전달 순서로 진행합니다. 작업은 두 명의 독립된 검토자가 동의해야만 완료로 처리되며, 사용자의 몫인 단계는 초록색이 아니라 "사용자 차례"로 표시됩니다.
-- **UEFN MCP 전체를 매핑하고 추적합니다.** UEFN 6.0.0에서 도구 세트 109개와 도구 1676개를 확인했습니다(서버가 선언한 대로 읽기 668개, 쓰기 905개, 실행 103개. 43.00에서는 807개, 42.40에서는 388개). 이 목록은 스스로 찾아내고 비교하므로, 조용한 업데이트나 이름이 바뀐 도구도 알아챕니다. 모든 도구는 다음 다섯 가지 상태 중 하나에 속합니다. 이 UEFN에서 검증됨, 이전 UEFN에서 검증되었으며 여기서 재실행 예정, 응답됨, 시도되지 않음, 재실행 예정. 알려진 에디터 크래시 유발 도구는 실행이 거부됩니다.
+- **UEFN MCP 전체를 매핑하고 추적합니다.** UEFN 6.0.0에서 도구 세트 109개와 도구 1676개를 확인했습니다(서버가 선언한 대로 읽기 668개, 쓰기 905개, 실행 103개. 43.00에서는 807개, 42.40에서는 388개). 이 목록은 스스로 찾아내고 비교하므로, 조용한 업데이트나 이름이 바뀐 도구도 알아챕니다. 모든 도구는 작동함, 작동 안 함, 아직 시도하지 않음 중 하나이며, 알려진 에디터 크래시 유발 도구는 실행이 거부됩니다.
 - **무료 모델 키퍼, 기본으로 켜짐.** 작은 백그라운드 도우미가 무료 모델만 점검합니다(10분마다 한 번, 하루 최대 100회 호출, 유료 모델은 절대 사용하지 않으며 모든 라우터 모드에서 동일). 끄려면 콘솔의 Models 페이지에 있는 Keeper 스위치를 사용하거나 파일 `Claude/KEEPER-STOP`을 만드세요. 비용은 들지 않습니다.
 - **게임 메커니즘 223개 카탈로그** (`/mechanic`): 각 메커니즘에 필요한 것, 경계 사례와 흔한 버그, 그리고 UEFN에서 구현하는 방법.
 - **Agent Console.** 로컬 대시보드로, 누가 작업 중인지, 게임이 어디까지 왔는지, 사용자의 확인이 필요한 것이 무엇인지, 비용이 얼마인지 보여 주며, 게임을 자체 계획과 비교하는 Score 페이지도 있습니다.
@@ -38,7 +38,7 @@ v1.114는 끝이 아니라 **첫 번째 마일스톤**입니다. 아이디어에
 
 | 구성 요소 | 상태 |
 |---|---|
-| UEFN MCP 레시피 (614개 중 599개) | 각각 이전 UEFN(43.00 이하)의 실행 중인 에디터에서 실행되고 결과가 다시 읽혀졌습니다. 현재 UEFN 빌드(6.0.0)에서 검증된 것은 아직 없습니다. 검증은 UEFN 빌드 정보가 함께 기록된 경우에만 인정되므로, 이전 UEFN에서 검증된 것으로 표시하고 여기서 재실행할 수 있도록 두었습니다 |
+| UEFN MCP 레시피 (614개 중 599개) | 각각 실행 중인 에디터(UEFN 43.00 이하)에서 실행되고 결과가 다시 읽혀졌습니다. 업데이트 후에도 유효하며, 이후의 호출이 실패하면 작동 안 함으로 표시됩니다 |
 | Chicken Roundup 파일럿 맵 (MCP로 제작, Verse 컴파일 성공, 참조 다시 읽음) | 실제 에디터에서 제작되고 결과가 다시 읽혔습니다. 플레이어가 참여하는 전체 라운드는 검증 중이며, 플레이가 완료되면 이 줄이 바뀝니다 |
 | 콘솔 페이지, 설계 규칙, 키트 테스트 | 테스트와 `ui_lint.py`로 오프라인에서 확인됨. `tools/shoot_consoles.py`가 실제 브라우저에서 모든 페이지를 엽니다 |
 | Fab 검사, 경제 시뮬레이터, 게임 잼 검사, 정적 Verse 검사 | 샘플 프로젝트에서 오프라인으로 확인됨 |
@@ -89,9 +89,10 @@ v1.114는 끝이 아니라 **첫 번째 마일스톤**입니다. 아이디어에
 
 그 밖에: **통계**(시간과 토큰), **점수**(계획 기준으로 본 게임 평가, 기준별), **뉴스**(키트 변경 사항), **모델**(무료 라우팅과 키) 그리고 **Fab**(제품 패키지 준비 여부).
 
-## 새로운 기능 (v1.108 - v1.124.150)
+## 새로운 기능 (v1.108 - v1.128.17)
 
-- **v1.124.108 ~ v1.124.150**: 자동 파이프라인에 켜기/끄기 스위치 하나와 작업 또는 릴리스별 스위치가 생겼고, 스스로 정리하며 로그를 순환합니다. 문제(Problems) 페이지에는 아직 남아 있는 문제만 표시합니다. 흐름 페이지에는 파이프라인이 하는 일을 항상 보여줍니다. 콘솔과 매뉴얼이 더 많은 언어로 제공됩니다(`i18n/`).
+- **v1.128.17**: 실험실에서 검증된 에디터 도구가 늘었고, 잘못된 인수 이름은 에디터에 도달하기 전에 차단되며, 도구마다 상태가 하나이고, main에서만 작업합니다.
+- **v1.124.108 ~ v1.124.162**: 자동 파이프라인에 켜기/끄기 스위치 하나와 작업 또는 릴리스별 스위치가 생겼고, 스스로 정리하며 로그를 순환합니다. 문제(Problems) 페이지에는 아직 남아 있는 문제만 표시합니다. 흐름 페이지에는 파이프라인이 하는 일을 항상 보여줍니다. 콘솔과 매뉴얼이 더 많은 언어로 제공됩니다(`i18n/`).
 - **v1.124.107**: 워치독 테스트가 Claude Code나 OpenCode가 설치되지 않은 컴퓨터(GitHub 러너)에서도 통과합니다.
 - **v1.124.95**: 키트는 UEFN 프로젝트에서만 동작하며, 직접 시작한 콘솔만 중지합니다. 포트만 점유한 프로그램은 중지하지 않습니다.
 - **v1.124.94**: 자동 파이프라인이 자체 워커를 시작합니다(Claude Code headless 또는 설치된 OpenCode 중 하나, 설정 `pipeline.worker`). 워커 프로그램이 없으면 그 사실을 분명히 알려줍니다.

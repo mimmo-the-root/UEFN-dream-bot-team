@@ -1,4 +1,4 @@
-<!-- i18n: lang=ko source=docs/manual/epic-ai-megajam.md reviewed=no srcsha=38138f06b6ff -->
+<!-- i18n: lang=ko source=docs/manual/epic-ai-megajam.md reviewed=no srcsha=4627b4dd7660 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../README.md)
 <!-- /langs -->
@@ -27,7 +27,7 @@ AI 사용은 허용되며, 게임을 만들 때도 게임 안에서도 쓸 수 �
 ## 키트가 도움이 되는 부분
 
 - **에이전트 팀:** 먼저 계획을 세우고, Verse를 작성하며, 변경 사항이 완료로 인정되기 전에 두 번의 검토를 거치는 에이전트들. *팀 구성* 참조.
-- **UEFN MCP:** 매핑되어 있고, 이전 UEFN에서 검증된 레시피를 포함합니다(현재 빌드에는 아직 없음). 저장하거나 삭제하는 호출이 너무 많아지지 않도록 막는 장치도 있습니다. *UEFN MCP 엔진* 참조.
+- **UEFN MCP:** 매핑되어 있고, 검증된 레시피를 포함합니다. 저장하거나 삭제하는 호출이 너무 많아지지 않도록 막는 장치도 있습니다. *UEFN MCP 엔진* 참조.
 - **`/verse-check`**가 프로젝트를 컴파일하고 정상, 오류, 또는 분석 불가 상태를 보고합니다.
 - **세션 간 메모리**는 `Claude/docs/`에 있고, 새 세션을 위한 것은 `/handoff`에 있습니다.
 - Verse, 디바이스, UI, Niagara, 머티리얼, 리텐션을 위한 **스킬**. *스킬 카탈로그* 참조.
