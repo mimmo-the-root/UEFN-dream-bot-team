@@ -1,4 +1,4 @@
-<!-- i18n: lang=es-419 source=docs/manual/mcp-engine.md version=1.124.130 reviewed=no srcsha=599c8cba683a -->
+<!-- i18n: lang=es-419 source=docs/manual/mcp-engine.md version=1.124.130 reviewed=no srcsha=d8347adf4b2c -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -37,7 +37,7 @@ Tú no haces nada. En cada inicio de sesión el kit mira, en una fracción de se
 
 **Lo que muestra la página Knowledge (herramientas del Editor).** Un cuadro de Autodiscovery cuenta lo encontrado desde el primer mapa: recién descubiertas (7 y 30 días), reformuladas, y las últimas herramientas nuevas con el día en que se vieron por primera vez. Una herramienta que solo cambió de nombre no es nueva: se empareja con la antigua (misma descripción, mismos argumentos, o la tabla de nombres de 43.00 enviada) y conserva su día de primera aparición.
 
-**¿Siguen siendo válidas las herramientas renombradas?** Una herramienta renombrada con la misma descripción y los mismos argumentos es la misma: sus recetas siguen válidas. Una actualización no pide volver a probar todo. Solo una receta que envía un argumento que ya no existe, o cuya herramienta desapareció, aparece como **does not work**. Las nuevas empiezan como **not tried yet** y las que escriben nunca se llaman en masa.
+**¿Siguen siendo válidas las herramientas renombradas?** Una herramienta renombrada con la misma descripción y los mismos argumentos es la misma: sus recetas siguen válidas. Una actualización no pide volver a probar todo. Solo una receta que envía un argumento que ya no existe, o cuya herramienta desapareció, aparece como **no funciona**. Las herramientas nuevas empiezan como **aún no probadas** y las herramientas que escriben nunca se llaman en masa.
 
 El kit guarda:
 
@@ -100,7 +100,7 @@ Tres suites más repiten cosas para encontrar lo que una sola llamada oculta: `s
 
 ## ¿Qué tan segura es una receta?
 
-Cada herramienta y cada receta está en uno de tres estados: **works**, **does not work** o **not tried yet**. Una receta funciona cuando ese tipo exacto de llamada (misma herramienta, mismos nombres de argumentos, mismos interruptores; el texto y los números no importan) tuvo éxito durante trabajo real. Las llamadas de exploración en el laboratorio o de las pruebas largas no cuentan.
+Cada herramienta y cada receta está en uno de tres estados: **funciona**, **no funciona** o **aún no probada**. Una receta funciona cuando ese tipo exacto de llamada (misma herramienta, mismos nombres de argumentos, mismos interruptores; el texto y los números no importan) tuvo éxito durante trabajo real. Las llamadas de exploración en el laboratorio o de las pruebas largas no cuentan.
 
 **¿Caduca una prueba?** No. Una herramienta o receta está en uno de tres estados: **funciona**, **no funciona** o **aún no probada**. Una actualización de UEFN o del kit no cambia el estado y no pide volver a probar. Una llamada real posterior que falle la pasa a *no funciona*; un éxito real posterior la devuelve. La versión de UEFN de cada llamada se sigue escribiendo en el registro de trabajo, solo como dato.
 
@@ -112,13 +112,13 @@ También puedes saltarte por completo las baterías largas: si suficientes perso
 
 ## Cómo se hace una llamada y qué pasa cuando falla
 
-**Los argumentos vienen del servidor.** Antes de una llamada, el kit compara los nombres de los argumentos con el esquema que publica el servidor. Un nombre que falta o está mal se responde en tu computadora con una línea que dice cómo corregirlo: no se envía nada.
+**Los argumentos vienen del servidor.** Antes de una llamada, el kit compara los nombres de los argumentos con el esquema que publica el servidor. Un nombre que falta o está mal se responde en tu computadora con una línea que dice cómo corregirlo, así que no se envía nada ni vuelve un error largo.
 
 **Una llamada fallida no se repite tal cual.** Tras un rechazo, la misma llamada con los mismos argumentos queda retenida 24 horas (freno de reintentos): cambia los argumentos o corrige la causa. Límite conocido: una herramienta sin argumentos sigue retenida aunque ya se haya corregido la causa.
 
-**Una cosa se arregla sola.** En el laboratorio, si una lectura se rechaza porque antes hay que abrir algo (una secuencia, por ejemplo), el kit lo abre, repite la lectura una vez y recuerda el paso. Las escrituras nunca se repiten solas.
+**Una cosa se arregla sola.** En el laboratorio, si una lectura se rechaza porque antes hay que abrir algo (una secuencia, por ejemplo), el envoltorio lo abre, repite la lectura una vez y recuerda el paso. Las escrituras nunca se repiten solas.
 
-**Qué queda anotado.** Una llamada del trabajo real que llega al editor va a un registro local como respondida o rechazada. El kit de laboratorio anota además las llamadas que rechaza y las que no tienen respuesta, con el motivo. Una llamada que la protección detiene antes de salir no se envía: el motivo aparece al momento. `Claude/hooks/mcp_lessons.py` lista los errores que se repiten.
+**Qué queda anotado.** Una llamada del trabajo real que llega al editor va a un registro local como respondida o rechazada. El envoltorio del laboratorio anota además las llamadas que rechaza y las que no tienen respuesta, con el motivo. Una llamada que la protección detiene antes de salir no se envía: el motivo aparece al momento. `Claude/hooks/mcp_lessons.py` lista los errores que se repiten.
 
 **Última prueba real (UEFN 6.0.0, 28 de diciembre de 2026).** En la última pasada por las herramientas aún no probadas, 41 quedaron sin una llamada exitosa. Las causas: un objeto que UEFN no permite, un objeto que el editor no ve cuando se pasa por nombre, un riesgo conocido de cierre, o un paso que debe hacer una persona en el editor.
 
@@ -159,7 +159,7 @@ En la 43.00 el servidor ofrece **807 herramientas en 24 toolsets**. Cada herrami
 
 **Una actualización silenciosa se detecta.** El servidor de la 43.00 no informa ninguna versión, así que el kit compara una huella de todo el catálogo y encuentra renombrados (misma descripción, o el mismo nombre con otras mayúsculas o guiones bajos), herramientas nuevas con su fecha de primera aparición, herramientas reformuladas y herramientas eliminadas, incluso entre dos versiones de UEFN. Una revisión barata de la lista de herramientas se ejecuta como mucho cada diez minutos; el mapa completo y las pruebas solo cuando cambia la huella.
 
-**¿Vuelvo a probar todo después de un renombrado?** No. Una herramienta solo renombrada, con la misma descripción y los mismos nombres de argumentos, conserva su prueba. Una receta aparece como **does not work** solo cuando falta un argumento que envía, o su herramienta.
+**¿Vuelvo a probar todo después de un renombrado?** No. Una herramienta solo renombrada, con la misma descripción y los mismos nombres de argumentos, conserva su prueba. Una receta aparece como **no funciona** solo cuando ya no existe un nombre de argumento que envía, o cuando su herramienta desapareció.
 
 **Herramientas que detienen el editor.** Una herramienta que cerró la conexión o hizo caer el editor pasa a una lista de evitación (`mcp-avoid.json`, más una lista que el mapa aprende en tu ordenador). El guardián la rechaza, las pruebas seguras la saltan, y solo tú puedes quitarla después de probarla en un proyecto desechable. Las herramientas que esperan a que actúes en el viewport (como el dibujo de splines de PCG) también están en la lista. `tests/test_guard_names.py` comprueba sin conexión, contra el mapa guardado, que cada nombre de herramienta de la lista de evitación, las pistas de rechazo y las recetas todavía existe; un nombre que ya no existe se borra de los archivos del guardián, o se lista con un motivo en `guard-names-allowlist.json`. `kit_doctor` muestra el resultado en una línea.
 
@@ -214,4 +214,4 @@ Leer, escribir y ejecutar salen del `accessMode` del servidor; el nombre de la h
 
 ## Recetas y el gateway (MCP-1B)
 
-`python Claude/hooks/recipes_map.py --report` comprueba cada receta contra el mapa guardado sin ejecutar nada: herramienta presente, accessMode declarado, nombres de argumentos iguales. Si solo cambió el nombre del toolset, la receta es *renamed*; si ya no coincide, se lista en `Claude/logs/recipes-to-replay.md` y aparece como **does not work**. `--apply` primero copia las recetas y el registro de llamadas probadas en `Claude/logs/recipes-backup-<time>/` y luego renombra. Nunca marca una receta como probada. Si no se puede leer un esquema, no escribe nada.
+`python Claude/hooks/recipes_map.py --report` comprueba cada receta contra el mapa guardado sin ejecutar nada: herramienta presente, accessMode declarado, nombres de argumentos iguales. Si solo cambió el nombre del toolset, la receta es *renamed*; si ya no coincide, se lista en `Claude/logs/recipes-to-replay.md` y aparece como **no funciona**. `--apply` primero copia las recetas y el registro de llamadas probadas en `Claude/logs/recipes-backup-<time>/` y luego renombra. Nunca marca una receta como probada. Si no se puede leer un esquema, no escribe nada.

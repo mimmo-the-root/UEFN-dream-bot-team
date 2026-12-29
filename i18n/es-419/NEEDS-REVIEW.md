@@ -69,3 +69,11 @@ Still open:
 - `i18n_fresh` still calls README.md, messages.json and install.md stale: the source stamp in their headers was not rewritten (the package forbids --stamp and --restamp).
 - A native speaker, the console layout at three widths, the fonts on screen, the unresolved README links noted above.
 - The Cohere limit figure against the provider's page.
+
+## Update to the current English (13 stale files)
+
+Checked: the passages changed in this update were compared back into English by the same model that wrote them (not an independent review).
+
+Fixed: README (badge label, tool states, recipe row, "What's new": v1.128.17 added and the v1.125.0 bullet, absent from the English, removed); epic-ai-megajam, fab-product-project and how-the-kit-thinks (dropped the "earlier UEFN" claims); mcp-engine (state names in Spanish, the "no long error" and "lab wrapper" meanings, the incomplete sentence about a removed tool); messages.json (translated; program prefixes, key=value log lines and command tokens stay in English, which supersedes the earlier note on messages.json).
+
+The other changed passages already matched and were only restamped. Not checked: a native speaker; files and passages outside this update.
