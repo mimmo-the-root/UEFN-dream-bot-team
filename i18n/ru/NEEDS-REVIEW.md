@@ -330,3 +330,9 @@ A second model (Claude Sonnet, read only) compared with the English, by sample: 
 Every other page was NOT read. It was only checked by script: i18n_check (placeholders, code blocks, links, headings, keys), i18n_fresh and a search for code spans and numbers lost against the English.
 
 Not checked: the console layout at three widths (postponed by the owner), a native speaker. Fonts: checked on 2026-12-24 on one Windows PC, headless Edge, with sample strings of console.review.json in the Review page's font stack: every character shows. The manual pages and other systems were not looked at. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.
+
+## Update to the current English (2026-12-29)
+
+Changed: README.md (badge label, tool states, recipe row, What's new), install.md (new section on protection rules), epic-ai-megajam.md, fab-product-project.md, how-the-kit-thinks.md (old "earlier UEFN" wording removed), mcp-engine.md (two sentences), messages.json (155 strings that were still English). The other stale files already matched and only got a new srcsha.
+
+Checked: the passages written now were read back against the English by the same model that wrote them (not an independent review); placeholders, spacing and line breaks of messages.json by script; i18n_fresh and i18n_check for ru. Fixed on that pass: one log message with an English word inserted at run time. Not checked: the rest of the unchanged text, a native speaker, the console output on screen. mcp-tool-reference.md keeps its language line although the English page has none now.
