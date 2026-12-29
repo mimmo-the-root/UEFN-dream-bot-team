@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.26": {
+   "title": "B-024: Score never awarded in the manager round",
+   "features": 0,
+   "fixes": 0,
+   "other": 1,
+   "headlines": [
+    "Laboratory game, one point per chicken in the egg: closed by the owner"
+   ]
+  },
   "1.128.25": {
    "title": "B-022: Two competing round managers in custom_verse (includes B-037, runtime proof)",
    "features": 0,

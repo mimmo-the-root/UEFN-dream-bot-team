@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.26 — B-024: Score never awarded in the manager round
+
+- [other] Laboratory game, one point per chicken in the egg: closed by the owner.
+
 ## v1.128.25 — B-022: Two competing round managers in custom_verse (includes B-037, runtime proof)
 
 - [other] Laboratory game, old round manager: closed by the owner.
