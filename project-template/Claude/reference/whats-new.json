@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.6": {
+   "title": "kit files in a project change much less often",
+   "features": 0,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "Kit files inside a project are no longer rewritten at every step: the activity and editor call logs and the to"
+   ]
+  },
   "1.128.5": {
    "title": "the auto-mode block is added only when you run it",
    "features": 0,

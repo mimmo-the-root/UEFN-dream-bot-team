@@ -18,6 +18,7 @@ Never fails, never blocks: every error is swallowed and the exit code is always 
 "[HH:MM:SS] STOP pkg ..." on Stop/SubagentStop, so the owner sees on the screen whether Cod is alive (owner 2026-11-25).
 Set UEFN_COD_SAY=0 to silence the screen line only, UEFN_COD_ACTIVITY=0 to switch everything off. Stdlib only.
 """
+import hashlib
 import json
 import os
 import re
@@ -148,10 +149,10 @@ def build_row(p, lab, now=None):
     return row
 
 
-def append_capped(path, row, cap=CAP):
+def append_capped(path, *new_rows, cap=CAP):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "a", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in new_rows))
     with open(path, "rb") as f:
         data = f.read()
     lines = data.split(b"\n")
@@ -162,6 +163,37 @@ def append_capped(path, row, cap=CAP):
         with open(tmp, "wb") as f:
             f.write(b"\n".join(lines[-cap:]) + b"\n")
         os.replace(tmp, path)
+
+
+def buffer_path(path):
+    """T-1049: waiting rows are kept in the user folder, so the project file changes at most once a minute."""
+    key = hashlib.sha1(os.path.abspath(path).lower().encode("utf-8")).hexdigest()[:16]
+    return os.path.join(os.path.expanduser("~"), ".claude", "kit-buffers", key + ".jsonl")
+
+
+def add_row(path, row, batch=None):
+    """Append at once for a failure, a block or any event that is not a successful tool call (a Stop writes all that waits);
+    otherwise only when the file has not changed for `batch` seconds (KIT_BATCH_SECONDS, default 60)."""
+    batch = float(os.environ.get("KIT_BATCH_SECONDS") or 60) if batch is None else batch
+    waiting = buffer_path(path)
+    try:
+        fresh = time.time() - os.path.getmtime(path) < batch
+    except OSError:
+        fresh = False
+    try:
+        if fresh and row.get("event") == "PostToolUse" and row.get("ok"):
+            os.makedirs(os.path.dirname(waiting), exist_ok=True)
+            with open(waiting, "a", encoding="utf-8", newline="\n") as f:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            return
+        taken = "%s.%d" % (waiting, os.getpid())
+        os.replace(waiting, taken)   # one process takes the waiting rows
+        with open(taken, encoding="utf-8") as f:
+            rows = [json.loads(x) for x in f if x.strip()]
+        os.remove(taken)
+    except (OSError, ValueError):
+        rows = []
+    append_capped(path, *(rows + [row]))
 
 
 def last_row(path):
@@ -245,9 +277,9 @@ def main():
             return
         lab = lab_dir()
         path = os.path.join(lab, "logs", "cod-activity.jsonl")
-        prev = last_row(path)
+        prev = last_row(buffer_path(path)) or last_row(path)
         row = build_row(p, lab)
-        append_capped(path, row)
+        add_row(path, row)
         renew_leases(lab, row)
         if os.environ.get("UEFN_COD_SAY") != "0":
             line = screen_line(prev, row)

@@ -34,7 +34,7 @@ Writes (T-1052): a command, and a test command too, lets its worker and sub-agen
 **Three lanes (T-838).** Interactive Cod, the automatic pipeline (guardian + watchdog starting headless runs) and OpenCode are separate lanes and none blocks the others. The pipeline starts packages by itself, so an interactive Cod session takes a package only after it claims it first (`relay_claim.py claim`): a package in `running/` or with a live lease is never started or taken twice. Recent tool calls of an interactive session do not hold the pipeline; only packages in `running/` (their slots) and a recent limit or block do.
 At session start, when the project has this mailbox, no `STOP` file and no `NO-AUTOSTART` file, and `outbox/HEARTBEAT.md` is older than 6 minutes (nobody is polling), the session hook tells the session to run `/relay` in its first reply. A second session does not start a second worker while the first one polls. The console warns "Nobody is listening" when a scheduled fix waits and the heartbeat is older than 6 minutes.
 
-## HEARTBEAT.md (the worker rewrites it at every poll; the planner reads it to know it works)
+## HEARTBEAT.md (the worker rewrites it when the state changes or it is 4 minutes old; the planner reads it to know it works)
 ```
 state: idle | running NNN | paused | blocked (reason) | stopped
 mcp: connected | not connected (reason) | not needed

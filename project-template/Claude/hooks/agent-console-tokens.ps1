@@ -46,6 +46,14 @@ try {
     New-Item -ItemType Directory -Force -Path $logDir | Out-Null
     $stateFile = Join-Path $logDir "agent-console-tokens-state.json"
     $outFile = Join-Path $logDir "agent-console-tokens.json"
+    # T-1049: at most one rewrite a minute while the session stays active (the offsets lose nothing); the end of the
+    # turn (agent-console-session-stop.ps1, KIT_TOKENS_FLUSH=1) always counts everything.
+    $flush = $env:KIT_TOKENS_FLUSH -eq "1"
+    if (-not $flush -and (Test-Path $outFile) -and ((Get-Date) - (Get-Item -LiteralPath $outFile).LastWriteTime).TotalSeconds -lt 60) {
+        $active = $false
+        try { $active = [bool](Get-Content -LiteralPath (Join-Path $logDir "agent-console-session.json") -Raw | ConvertFrom-Json).active } catch { }
+        if ($active) { exit 0 }
+    }
 
     # Feeds the Agent Console's "YOU" node too, piggybacking on this hook rather than
     # registering a third always-fires PostToolUse command: ANY tool call (main session or a
@@ -56,8 +64,10 @@ try {
     # asserts "active" from this side.
     try {
         $sessionFile = Join-Path $logDir "agent-console-session.json"
-        [ordered]@{ active = $true; ts = (Get-Date).ToUniversalTime().ToString("o") } |
-            ConvertTo-Json -Compress | Set-Content -Path $sessionFile -Encoding utf8
+        if (-not $flush) {
+            [ordered]@{ active = $true; ts = (Get-Date).ToUniversalTime().ToString("o") } |
+                ConvertTo-Json -Compress | Set-Content -Path $sessionFile -Encoding utf8
+        }
     } catch { }
 
     # State: { offsets: { "<transcript path>": <bytes already processed> },

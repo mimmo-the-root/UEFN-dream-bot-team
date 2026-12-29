@@ -189,6 +189,12 @@ def cmd_build(project, outdir):
     for f, i in infos.items():
         if f in roles:
             i["summary"] = roles[f]
+    # T-1049: nothing is written again while the Verse code and the roles are the same
+    same = set(old) == set(infos) and all(old[f].get("sha") == i["sha"] and old[f].get("role") == roles.get(f) for f, i in infos.items())
+    wanted = ["INDEX.md", "WIRING.md", "symbols.tsv"] + ["cards/" + f.replace("/", "__")[:-6] + ".md" for f in infos]
+    if meta_old and same and all(os.path.isfile(os.path.join(outdir, w)) for w in wanted):
+        print("map up to date: %d files" % len(infos))
+        return
     defined, edges = build_graph(infos, texts)
     os.makedirs(os.path.join(outdir, "cards"), exist_ok=True)
     changed = 0

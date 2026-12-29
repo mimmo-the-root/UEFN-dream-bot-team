@@ -38,7 +38,7 @@ def lease(**kw):
 
 
 # 1. a sub-agent shows when it STARTS, through the real hook, with its tool calls attributed to it
-env = dict(os.environ, UEFN_LAB=cd, UEFN_PACKAGE_ID="pkg-872", UEFN_COD_SAY="0")
+env = dict(os.environ, UEFN_LAB=cd, UEFN_PACKAGE_ID="pkg-872", UEFN_COD_SAY="0", KIT_BATCH_SECONDS="0")
 
 
 def hook(payload_):

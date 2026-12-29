@@ -68,7 +68,17 @@ try {
         label  = $label
     } | ConvertTo-Json -Compress
 
-    Add-Content -Path $logFile -Value $entry -Encoding utf8
+    # T-1049: at most one rewrite a minute; rows wait in the user folder (the Stop hook writes what is left)
+    $key = [BitConverter]::ToString([Security.Cryptography.SHA1]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($logFile.ToLower()))).Replace("-", "").Substring(0, 16)
+    $waiting = Join-Path $env:USERPROFILE ".claude\kit-buffers\$key.jsonl"
+    if ((Test-Path $logFile) -and ((Get-Date) - (Get-Item -LiteralPath $logFile).LastWriteTime).TotalSeconds -lt 60) {
+        New-Item -ItemType Directory -Force -Path (Split-Path $waiting) | Out-Null
+        Add-Content -Path $waiting -Value $entry -Encoding utf8
+    } else {
+        $rows = @()
+        if (Test-Path $waiting) { $rows = @(Get-Content -LiteralPath $waiting -Encoding UTF8); Remove-Item -LiteralPath $waiting -Force }
+        Add-Content -Path $logFile -Value ($rows + $entry) -Encoding utf8
+    }
 } catch {
     # Swallow everything — see the header comment above.
 }

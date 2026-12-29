@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.6 — kit files in a project change much less often
+
+- [fix] Kit files inside a project are no longer rewritten at every step: the activity and editor call logs and the token counter change at most once a minute and at the end of each turn, and the Verse map only when your code changes, so revision control sees far fewer changes.
+
 ## v1.128.5 — the auto-mode block is added only when you run it
 
 - [other] The profile update no longer asks you to type GO for the optional auto-mode block, and the troubleshooting page in ten languages now says how to add it yourself.
