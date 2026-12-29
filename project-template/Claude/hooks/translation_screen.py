@@ -39,21 +39,30 @@ def read(path):
         return f.read().replace("\r\n", "\n")
 
 
+def _under(root, *parts):
+    """A path built from proposal fields must stay inside root (CodeQL py/path-injection)."""
+    base = os.path.abspath(root)
+    full = os.path.normpath(os.path.join(base, *parts))
+    if not full.startswith(base + os.sep):
+        raise ValueError("path outside the kit folder")
+    return full
+
+
 def catalog_dir(root, language):
-    return os.path.join(root, "i18n", language)
+    return _under(root, "i18n", language)
 
 
 def manual_dir(root, language):
     if language == "en":
-        return os.path.join(root, "docs", "manual")
-    return os.path.join(root, "i18n", language, "docs", "manual")
+        return _under(root, "docs", "manual")
+    return _under(root, "i18n", language, "docs", "manual")
 
 
 def source_path(root, doc):
     """The file the proposal is about (the target must already have passed the format check)."""
     if doc["target_type"] == "label":
-        return os.path.join(catalog_dir(root, doc["language"]), doc["target"].split("/")[0] + ".json")
-    return os.path.join(manual_dir(root, doc["language"]), doc["target"] + ".md")
+        return _under(catalog_dir(root, doc["language"]), doc["target"].split("/")[0] + ".json")
+    return _under(manual_dir(root, doc["language"]), doc["target"] + ".md")
 
 
 def labels(root, language):

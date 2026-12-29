@@ -112,5 +112,12 @@ try:
     put(T.rel_path(m, "ada"), json.dumps(m))
     ok(P.apply(d, T.rel_path(m, "ada"))["ok"] and get("docs/manual/faq.md") == MANUAL.replace("Press the button to start", "Press Start to begin"),
        "apply changes only that text of the manual page")
+    for bad in (lambda: T.catalog_dir(d, "../../.."), lambda: T.manual_dir(d, "../../.."),
+                lambda: T.source_path(d, {"target_type": "manual", "language": "en", "target": "../../../x"})):
+        try:
+            bad()
+            ok(False, "a path outside the folder is refused")
+        except ValueError:
+            ok(True, "a path outside the folder is refused")
 finally:
     shutil.rmtree(d, ignore_errors=True)

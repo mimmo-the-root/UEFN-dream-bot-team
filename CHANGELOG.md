@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.28 — Security: translation proposals cannot reach files outside the kit
+
+- [fix] The check of a translation proposal only reads files inside the kit folder (6 code-scanning alerts).
+
 ## v1.128.27 — Cod works without the router: it is never blocked
 
 - [fix] With the router off, after a restart of the computer or a crash, Cod connects straight to Claude: no more "Connection refused".
