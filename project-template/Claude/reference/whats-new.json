@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.2": {
+   "title": "a closed task gets its version by itself",
+   "features": 1,
+   "fixes": 0,
+   "other": 0,
+   "headlines": [
+    "Closing a task now gives it the next kit version and its line in the change notes, by itself"
+   ]
+  },
   "1.128.1": {
    "title": "exit stops this project's console",
    "features": 0,

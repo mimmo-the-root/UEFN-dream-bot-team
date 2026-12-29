@@ -247,11 +247,35 @@ def _kit_repo_refusal():
     return ""
 
 
+def _done_ids():
+    try:
+        with open(ROAD, encoding="utf-8-sig") as f:
+            rows = [[c.strip() for c in line.split("|")] for line in f]
+    except OSError:
+        return set()
+    return {c[1] for c in rows if len(c) > 3 and c[3].startswith("Done")}
+
+
 def main(a):
     why = _kit_repo_refusal()
     if why:
         print(why)
         return 2   # T-833: the package asks for exit 2
+    before = _done_ids()
+    rc = _run(a)
+    for tid in sorted(_done_ids() - before):   # T-1050: a task just closed gets its version by itself
+        try:
+            sys.path.insert(0, HERE)
+            import auto_version
+            note = auto_version.close(os.path.dirname(HERE), tid)
+        except Exception as e:
+            note = "version not given to %s: %s" % (tid, str(e)[:120])
+        if note:
+            print(note)
+    return rc
+
+
+def _run(a):
     # Batch mode
     if a and a[0] == "--batch":
         if len(a) != 2:

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.2 — a closed task gets its version by itself
+
+- [feature] Closing a task now gives it the next kit version and its line in the change notes, by itself. If that fails, the task still closes and the reason is shown.
+
 ## v1.128.1 — exit stops this project's console
 
 - [fix] Closing the last session of a project now stops its console, also when another project or opencode is open. The shared free-model router keeps running while other sessions are open.

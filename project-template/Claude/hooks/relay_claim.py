@@ -61,8 +61,8 @@ def _task_status(lab, tid, status, note, pct=None, gate=False):
     if gate:
         cmd.append("--gate-pass")
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-        lines = (r.stdout or r.stderr or "").strip().splitlines()
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=360 if status == "Done" else 60)   # Done also gives the version (T-1050)
+        lines =(r.stdout or r.stderr or "").strip().splitlines()
         return lines[-1] if lines else "ok"
     except (OSError, subprocess.SubprocessError) as e:
         return "task_status failed: %s" % e
