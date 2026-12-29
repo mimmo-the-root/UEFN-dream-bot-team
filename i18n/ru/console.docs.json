@@ -1,0 +1,10 @@
+{
+  "_i18n": {
+    "lang": "ru",
+    "source": "i18n/en/console.docs.json",
+    "reviewed": "no",
+    "srcsha": "24d2fec0d73f"
+  },
+  "docs.taskInProgress": "Задач в работе: {n}",
+  "docs.tasksInProgress": "Задач в работе: {n}"
+}

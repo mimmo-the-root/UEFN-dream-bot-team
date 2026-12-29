@@ -1,0 +1,10 @@
+{
+  "_i18n": {
+    "lang": "ko",
+    "source": "i18n/en/console.docs.json",
+    "reviewed": "no",
+    "srcsha": "24d2fec0d73f"
+  },
+  "docs.taskInProgress": "진행 중인 작업 {n}개",
+  "docs.tasksInProgress": "진행 중인 작업 {n}개"
+}

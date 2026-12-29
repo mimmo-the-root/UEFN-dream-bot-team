@@ -475,6 +475,7 @@ body .view-switch a,body .vs a,body .top nav a,body .view-switch a.on,body .vs a
         <div class="label" id="heroL3">Release status</div>
         <div style="font-size:13px;margin-top:4px;" id="releaseStatusOverall">loading…</div>
         <div class="relwrap" id="releaseStatusList"></div>
+        <span hidden id="wTaskInProgress" data-i18n="docs.taskInProgress">{n} task in progress</span><span hidden id="wTasksInProgress" data-i18n="docs.tasksInProgress">{n} tasks in progress</span>
       </div>
 <!-- LIVE RAIL: real per-agent activity — one block per currently-active agent (same `active`
      stack pattern as agent-console-flow.html), a real call-count sparkline (5s buckets of /log
@@ -1074,8 +1075,17 @@ function relOrder(groups){
   const nat = (a, b) => String(a.name).localeCompare(String(b.name), undefined, {numeric: true});
   // owner 2026-11-25: exactly ONE release is active = the first one (natural order) that still has open tasks; the rest wait in order, finished ones follow, Later last
   const body = groups.filter(g => !later(g));
-  const openG = body.filter(open).sort(nat), closedG = body.filter(g => !open(g)).sort(nat);
+  // T-1051 (owner 2026-12-29): the release with tasks In progress is the active one and goes on top
+  const busy = g => g.rows.filter(t => statusBucket(t.status) === "active").length;
+  const openG = body.filter(open).sort((a, b) => (busy(b) - busy(a)) || nat(a, b)), closedG = body.filter(g => !open(g)).sort(nat);
   return openG.concat(closedG, groups.filter(later));
+}
+// T-1051: the order of the releases, the active one and how many tasks are In progress
+function releaseState(groups){
+  const ordered = relOrder(groups);
+  const open = g => g.rows.some(t => { const b = statusBucket(t.status); return b === "todo" || b === "active" || b === "blocked"; });
+  const inProgress = groups.reduce((n, g) => n + g.rows.filter(t => statusBucket(t.status) === "active").length, 0);
+  return { groups: ordered, cur: ordered.find(open), inProgress: inProgress };
 }
 const SL = {};
 function slGo(id, d){
@@ -1182,14 +1192,14 @@ function renderHeroInner(roadmap, bugs, status){
   else if (!roadmap.exists){ ov.textContent = "ROADMAP.md has not been created yet."; listEl.innerHTML = ""; }
   else {
     const all = parseRoadmapTasks(roadmap.content).filter(t => statusBucket(t.status) !== "outOfScope" && !isBacklogRow(t));
-    const groups = relOrder(groupByRelease(all));
+    const state = releaseState(groupByRelease(all)), groups = state.groups, nProg = state.inProgress;
     const done = all.filter(t => statusBucket(t.status) === "done").length;
+    const progText = nProg ? document.getElementById(nProg === 1 ? 'wTaskInProgress' : 'wTasksInProgress').textContent.replace("{n}", nProg) : "";
     const isOpenG = g => g.rows.some(t => { const b = statusBucket(t.status); return b === "todo" || b === "active" || b === "blocked"; });
-    const nOpen = groups.filter(isOpenG).length;
     ov.textContent = all.length
-      ? (weightedPct(all) + "% · " + groups.length + " release" + (groups.length === 1 ? "" : "s") + " · " + done + "/" + all.length + " task Done" + (nOpen ? " · " + nOpen + " in progress" : ""))
+      ? (weightedPct(all) + "% · " + groups.length + " release" + (groups.length === 1 ? "" : "s") + " · " + done + "/" + all.length + " task Done" + (progText ? " · " + progText : ""))
       : "No tasks yet.";
-    const cur = groups.find(isOpenG);
+    const cur = state.cur;
     const line = g => { const pct = weightedPct(g.rows), tot = g.rows.length, dn = g.rows.filter(t => statusBucket(t.status) === "done").length, isCur = g === cur, wait = !isCur && isOpenG(g);
       return '<div class="relrow' + (isCur ? ' relcur' : '') + (wait ? ' relwait' : '') + '" title="' + dn + '/' + tot + ' task Done"><span class="name" title="' + inlineEsc(g.name) + '">' + inlineEsc(g.name) +
         (isCur ? ' <span class="jpill jlive" style="font-size:9px;">ACTIVE</span>' : (wait ? ' <span class="relq">next</span>' : ' <span class="reld">&#10003;</span>')) +
@@ -2568,7 +2578,7 @@ setInterval(refreshDocs, 5000);
   none(); load(); setInterval(load, 15000);
 })();
 </script>
-<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.128.2";})();</script>
+<script>(function(){var e=document.getElementById("kitVersion");if(e)e.textContent="v1.128.3";})();</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */

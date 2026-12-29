@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.3 — the release card shows the release being worked on
+
+- [fix] The release status card puts the active mark on the release that has tasks in progress, and counts the tasks in progress instead of the open releases, in all ten languages.
+
 ## v1.128.2 — a closed task gets its version by itself
 
 - [feature] Closing a task now gives it the next kit version and its line in the change notes, by itself. If that fails, the task still closes and the reason is shown.

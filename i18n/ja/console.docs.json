@@ -1,0 +1,10 @@
+{
+  "_i18n": {
+    "lang": "ja",
+    "source": "i18n/en/console.docs.json",
+    "reviewed": "no",
+    "srcsha": "24d2fec0d73f"
+  },
+  "docs.taskInProgress": "進行中のタスク {n} 件",
+  "docs.tasksInProgress": "進行中のタスク {n} 件"
+}
