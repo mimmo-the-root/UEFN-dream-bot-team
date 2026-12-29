@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.127.33"
+   "tag": "v1.128.26"
   },
   "state": {
    "genres": [],
@@ -24,21 +24,11 @@
  "release": {
   "date": "2026-12-29",
   "items": [
-   "[other] Laboratory game, one point per chicken in the egg: closed by the owner.",
-   "[other] Laboratory game, old round manager: closed by the owner.",
-   "[other] Laboratory game, round manager settings: closed by the owner.",
-   "[other] MCP tools that answered during normal work count as proven (owner decision).",
-   "[fix] After a UEFN update, recipes are updated by themselves when a tool is renamed; none is deleted.",
-   "[fix] An incomplete tool list (whole groups of tools missing) never changes the recipes.",
-   "[fix] A blocked community proposal now fails its check. A file refused by the screening or recipe check could still pass on GitHub. The language-line tool also gained a check-only mode.",
-   "[fix] Recipes follow renamed tools by themselves. After a UEFN change the background refresh renames moved recipes and rewrites the to-replay list, keeping a backup.",
-   "[fix] Translations up to date in 9 languages. Console messages, README and manual pages match the current English text.",
-   "[feature] Propose a fix for a translation. On the Skills page, Community, \"Fix a text\": pick a language and a label or manual text, see exactly what is sent, then open GitHub. The maintainer approves it before it ships.",
-   "[fix] Small model calls use the newest Haiku. The router's shadow check and the text classifier ask the model list for the latest Haiku instead of a fixed old name, and safety checks are marked in the router log.",
-   "[fix] The console reads only the new log lines at each refresh, so it stays fast when the logs grow."
+   "[fix] With the router off, after a restart of the computer or a crash, Cod connects straight to Claude: no more \"Connection refused\".",
+   "[fix] The router address is in the settings only while the router runs; with the router on, the kit rules apply as before. It arrives by itself with the automatic kit update."
   ],
-  "tag": "v1.128.26",
-  "title": "v1.128.26 \u2014 B-024: Score never awarded in the manager round"
+  "tag": "v1.128.27",
+  "title": "v1.128.27 \u2014 Cod works without the router: it is never blocked"
  },
  "schema": 1,
  "skills": [],
