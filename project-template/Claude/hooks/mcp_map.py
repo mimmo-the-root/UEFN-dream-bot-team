@@ -753,9 +753,11 @@ def clean_recipes(project, dirpath=None, run=None):
         tools = json.load(open(os.path.join(d, "latest.json"), encoding="utf-8"))["tools"]
         if len(tools) < MIN_TOOLS_FOR_CLEANUP:
             return
-        mark = hashlib.sha256(json.dumps(tools, sort_keys=True).encode("utf-8")).hexdigest()
+        def state():   # the tool list and the catalog: a kit update that brings old recipes back is cleaned again
+            with open(catalog, "rb") as f:
+                return hashlib.sha256(json.dumps(tools, sort_keys=True).encode("utf-8") + f.read()).hexdigest()
         done = os.path.join(d, "recipes-cleaned.txt")
-        if os.path.isfile(done) and open(done, encoding="utf-8").read() == mark:
+        if os.path.isfile(done) and open(done, encoding="utf-8").read() == state():
             return
         if run is None:
             import recipes_map
@@ -763,7 +765,7 @@ def clean_recipes(project, dirpath=None, run=None):
         with contextlib.redirect_stdout(io.StringIO()):
             code = run(["--apply", "--project", project, "--dir", d, "--recipes", catalog])
         if code == 0:
-            open(done, "w", encoding="utf-8").write(mark)
+            open(done, "w", encoding="utf-8").write(state())
     except Exception:  # noqa: BLE001
         pass
 

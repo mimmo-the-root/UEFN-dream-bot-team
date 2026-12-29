@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.22 — MCP autodiscovery keeps itself up to date: adds what is new, clears what is old
+
+- [fix] After a UEFN update, a tool that is no longer there leaves the recipes by itself (the backup keeps it); if it comes back it is new again.
+
 ## v1.128.21 — External proposals are refused when a check fails
 
 - [fix] **A blocked community proposal now fails its check.** A file refused by the screening or recipe check could still pass on GitHub. The language-line tool also gained a check-only mode.

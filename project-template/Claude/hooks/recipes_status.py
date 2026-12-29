@@ -439,7 +439,7 @@ def progress(ledger=None, recipes_path=None, history=None, tools=None):
         mapped = None
         try:   # MCP-1B: recipes_map.py listed the recipes that must be replayed (arguments changed, tool gone, ambiguous); it never ran or fixed them
             rj = json.load(open(os.path.join(os.path.dirname(os.path.abspath(led)), "recipes-replay.json"), encoding="utf-8"))
-            mapped = {k: (rj.get("counts") or {}).get(k) for k in ("unchanged", "renamed", "args_changed", "gone", "ambiguous", "not_read", "contrast", "to_replay")}
+            mapped = {k: (rj.get("counts") or {}).get(k) for k in ("unchanged", "renamed", "args_changed", "gone", "removed", "ambiguous", "not_read", "contrast", "to_replay")}
         except (OSError, ValueError, AttributeError):
             pass
         # cur is data only for this project's own proofs: they do not expire with the UEFN version (T-1009). Shared ones need the same build.
