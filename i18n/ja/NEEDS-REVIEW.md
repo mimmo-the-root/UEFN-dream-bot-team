@@ -51,3 +51,9 @@ Rewritten after the review: the router modes and provider table in free-models, 
 Every other page was NOT read. It was only checked by script: i18n_check (placeholders, code blocks, links, headings, keys), i18n_fresh and a search for code spans and numbers lost against the English.
 
 Not checked: the console layout at three widths (postponed by the owner), a native speaker. Fonts: checked on 2026-12-24 on one Windows PC, headless Edge, with sample strings of console.review.json in the Review page's font stack: every character shows. The manual pages and other systems were not looked at. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.
+
+## What was really compared (2026-12-29, update to the current English)
+
+The new or changed Japanese passages were translated back into English and compared with the English diff (facts, numbers, negations, warnings): README.md (badge label, tool states, recipe status row, v1.128.17 entry), install.md (new protection rules section), epic-ai-megajam.md, how-the-kit-thinks.md and fab-product-project.md (one sentence each), and the messages.json strings that were still in English. No wrong meaning was found. The review was by the same model that wrote the text, not an independent one.
+
+The other stale files (console.skills.json, mcp-engine.md, mcp-tool-reference.md, spending-fewer-tokens-with-mcp.md, the-console.md, the-second-brain.md, troubleshooting.md) already matched the changed English when checked against the diff and were only restamped; their other text was not re-read. Not checked: a native speaker, the console layout.

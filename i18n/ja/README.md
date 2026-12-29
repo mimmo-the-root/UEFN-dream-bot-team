@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=README.md reviewed=no srcsha=29957bda1ecc -->
+<!-- i18n: lang=ja source=README.md reviewed=no srcsha=f6bef650e0ef -->
 <!-- langs -->
 **Languages:** [English](../../README.md) &#183; [Italiano](../it/README.md) &#183; [Espa&#241;ol](../es-419/README.md) &#183; [Portugu&#234;s (BR)](../pt-BR/README.md) &#183; [Fran&#231;ais](../fr/README.md) &#183; [Deutsch](../de/README.md) &#183; [&#26085;&#26412;&#35486;](README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../ko/README.md)
 <!-- /langs -->
@@ -11,7 +11,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/mimmo-the-root/UEFN-dream-bot-team?style=flat-square)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/releases) [![Tests](https://img.shields.io/github/actions/workflow/status/mimmo-the-root/UEFN-dream-bot-team/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/actions/workflows/tests.yml) [![GitHub stars](https://img.shields.io/github/stars/mimmo-the-root/UEFN-dream-bot-team?style=flat-square)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/stargazers)
 ![UEFN: Unreal Editor for Fortnite](https://img.shields.io/badge/UEFN-Unreal_Editor_for_Fortnite-blueviolet?style=flat-square&logo=fortnite&logoColor=white) ![Verse code](https://img.shields.io/badge/Verse-code-informational?style=flat-square) ![format: Agent Skills](https://img.shields.io/badge/format-Agent_Skills-0A7BBF?style=flat-square) ![last commit](https://img.shields.io/github/last-commit/mimmo-the-root/UEFN-dream-bot-team?style=flat-square) ![Claude Code kit](https://img.shields.io/badge/Claude_Code-kit-orange?style=flat-square) ![Fortnite maps](https://img.shields.io/badge/Fortnite-maps-blue?style=flat-square) [![Sitemap](https://img.shields.io/badge/sitemap-xml-lightgrey?style=flat-square)](https://mimmo-the-root.github.io/UEFN-dream-bot-team/sitemap.xml) [![Downloads](https://img.shields.io/github/downloads/mimmo-the-root/UEFN-dream-bot-team/total?style=flat-square&label=kit%20downloads&color=success)](https://github.com/mimmo-the-root/UEFN-dream-bot-team/releases)
-![UEFN MCP tools mapped](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.mcp_tools&label=UEFN%20MCP%20tools%20known%20%2843.00%20list%29&color=informational&style=flat-square) ![proven UEFN MCP recipes](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.recipes_earlier_uefn&label=MCP%20recipes%20proven%20on%20an%20earlier%20UEFN&color=informational&style=flat-square) ![AI agents](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.agents&label=AI%20agents&color=success&style=flat-square) ![skills](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.skills&label=skills&color=informational&style=flat-square) ![lessons](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.lessons&label=genre%20lessons&color=success&style=flat-square)
+![UEFN MCP tools mapped](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.mcp_tools&label=UEFN%20MCP%20tools%20known%20%2843.00%20list%29&color=informational&style=flat-square) ![proven UEFN MCP recipes](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.recipes_earlier_uefn&label=MCP%20recipes%20proven%20in%20the%20lab&color=informational&style=flat-square) ![AI agents](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.agents&label=AI%20agents&color=success&style=flat-square) ![skills](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.skills&label=skills&color=informational&style=flat-square) ![lessons](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmimmo-the-root%2FUEFN-dream-bot-team%2Fmain%2Fdocs%2Fkit-stats.json&query=%24.lessons&label=genre%20lessons&color=success&style=flat-square)
 
 
 **Dream Bot Team** は、無料でオープンソースの Claude Code キットです。AI エージェントのチームで **UEFN**（Unreal Editor for Fortnite）のマップを作成、テスト、改善します。ゲームを説明すると、チームが計画を立て、**UEFN MCP** で作り、**Verse** のコードを書きます。そして2人の独立したレビュアーが自分たちの作業を確認し、あなたの判断が必要な手順では必ず止まって確認を求めます。何も黙って削除されず、あなたが指示するまで何も公開されません。
@@ -24,7 +24,7 @@ v1.114 は**最初のマイルストーン**であり、終わりではありま
 
 - **35 体のエージェント、それぞれが1つの役割を持ちます**（チームのエージェント20体、ラボ用の UEFN MCP サブエージェント5体、エディターのツールの一部をそれぞれ担当するエリアエージェント10体）。コードを書いたエージェントが、そのコードをレビューすることはありません。
 - **計画優先のループ。** アイデア、仕様、計画、タスク、環境、ビルド、監査、納品。タスクは2人の独立したレビュアーが同意したときだけ完了とみなされます。あなたの担当の手順は「あなたの番」と表示され、完了（緑）として表示されることはありません。
-- **UEFN MCP の全体を対応付けて追跡。** UEFN 6.0.0 で 109 のツールセットと 1676 のツール（サーバーが宣言するとおり、668 が読み取り、905 が書き込み、103 が実行。43.00 では 807、42.40 では 388）。キット自身が見つけて比較するので、静かなアップデートや名前の変わったツールにも気づけます。各ツールは次の5つの状態のどれかに入ります: この UEFN で実証済み、以前の UEFN で実証済みで、ここで再実行可能、回答済み、未試行、再実行待ち。既知のエディタークラッシュの原因は実行を拒否します。
+- **UEFN MCP の全体を対応付けて追跡。** UEFN 6.0.0 で 109 のツールセットと 1676 のツール（サーバーが宣言するとおり、668 が読み取り、905 が書き込み、103 が実行。43.00 では 807、42.40 では 388）。キット自身が見つけて比較するので、静かなアップデートや名前の変わったツールにも気づけます。各ツールは、動作する、動作しない、まだ試していない、のいずれかです。既知のエディタークラッシュの原因は実行を拒否します。
 - **無料モデルの監視役（既定でオン）。** 小さなバックグラウンドの補助が、無料モデルだけを確認します（10分ごとに1回、1日あたり最大100回の呼び出し。有料モデルは、どのルーターのモードでも確認しません）。オフにするには、コンソールのモデルページにある Model keeper（モデル監視）のスイッチを使うか、ファイル `Claude/KEEPER-STOP` を作成します。費用はかかりません。
 - **223 のゲームメカニクスのカタログ**（`/mechanic`）: 各メカニクスに必要なもの、エッジケース、よくあるバグ、UEFN での実装方法。
 - **Agent Console。** ローカルのダッシュボードです。誰が作業中か、ゲームがどこまで進んだか、何があなたを待っているか、何にいくらかかったかを表示します。計画に対してゲームを比べる Score ページもあります。
@@ -38,7 +38,7 @@ v1.114 は**最初のマイルストーン**であり、終わりではありま
 
 | Part | Status |
 |---|---|
-| UEFN MCP のレシピ（614 のうち 599） | それぞれが、以前の UEFN（43.00 以前）の実機エディターで実行され、読み戻し確認されました。現在の UEFN のビルド（6.0.0）ではまだ実証されていません。実証として数えるのは UEFN のビルドが記録されたときだけなので、以前の UEFN で実証済み、ここで再実行可能として示しています |
+| UEFN MCP のレシピ（614 のうち 599） | それぞれが、実機エディター（UEFN 43.00 以前）で実行され、読み戻し確認されました。更新後も有効なままです。後の呼び出しが失敗した場合は、動作しないと印を付けます |
 | Chicken Roundup のパイロットマップ（MCP で構築、Verse がコンパイルされ、参照が読み戻し確認済み） | 実機エディターで構築され、読み戻し確認済みです。プレイヤーと一緒の完全なラウンドは検証中です。この行は、実際にプレイされた時点で変わります |
 | コンソールのページ、設計ルール、キットのテスト | テストと `ui_lint.py` でオフライン確認済みです。`tools/shoot_consoles.py` は、すべてのページを実際のブラウザで開きます |
 | Fab のチェック、経済シミュレーター、ジャムのチェック、静的な Verse チェック | サンプルプロジェクトでオフライン確認済みです |
@@ -89,9 +89,10 @@ v1.114 は**最初のマイルストーン**であり、終わりではありま
 
 そのほか: **Stats**（時間とトークン）、**Score**（ゲームを計画と基準ごとに比較）、**News**（キットの変更点）、**Models**（無料ルーティングとキー）、**Fab**（製品のパッケージが準備できているか）。
 
-## 新着情報（v1.108 - v1.124.150）
+## 新着情報（v1.108 - v1.128.17）
 
-- **v1.124.108 から v1.124.150**: 自動パイプラインには、全体のオン／オフのスイッチが 1 つと、タスクまたはリリースごとのスイッチがあります。自分で掃除し、ログをローテーションします。問題ページには、まだ直っていないものだけが一覧になります。Flow ページは、パイプラインが何をしているかを常に表示します。コンソールとマニュアルは、より多くの言語で使えます（`i18n/`）。
+- **v1.128.17**: ラボで実証されたエディターツールが増え、誤った引数名はエディターに届く前に止まり、ツールごとの状態は 1 つになり、作業は main だけで行います。
+- **v1.124.108 から v1.124.162**: 自動パイプラインには、全体のオン／オフのスイッチが 1 つと、タスクまたはリリースごとのスイッチがあります。自分で掃除し、ログをローテーションします。問題ページには、まだ直っていないものだけが一覧になります。Flow ページは、パイプラインが何をしているかを常に表示します。コンソールとマニュアルは、より多くの言語で使えます（`i18n/`）。
 - **v1.124.107**: ウォッチドッグのテストは、Claude Code も OpenCode もインストールされていないマシン（GitHub のランナー）でも通ります。
 - **v1.124.95**: キットは UEFN のプロジェクトでだけ動き、自分が起動したコンソールだけを停止します。ポートを保持しているだけのプログラムは止めません。
 - **v1.124.94**: 自動パイプラインは、インストールされている作業者（Claude Code のヘッドレス実行、または OpenCode。設定 `pipeline.worker`）を自分で起動します。作業者のプログラムがないときは、そのことを明示します。

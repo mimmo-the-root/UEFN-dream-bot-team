@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/install.md reviewed=no srcsha=4990c5d70826 -->
+<!-- i18n: lang=ja source=docs/manual/install.md reviewed=no srcsha=cf5932ad5bb4 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -86,6 +86,15 @@
 **決してコピーで上書きしないもの:** `Claude/docs/`（SPEC、STATUS、ROADMAP、BUGS: プロジェクトの履歴全体）、あなたの `CLAUDE.md`、そして `Claude/logs/`。それらはプロジェクト自身のデータです。エージェントのプロジェクトごとの記憶はフォルダーの外にあり、どちらの方法でも触れられません。
 
 更新のあとは、コンソールのタブを強制的に再読み込みしてください。古いページがブラウザに残っていることがあります。
+
+### 更新で保護ルールが追加される
+
+v1.124.157 以降、キットの更新は、プロジェクトの `.claude/settings.json` の `permissions.deny` に保護ルールも追加します。deny ルールとは、Claude に許可されない操作のことです。一覧はテンプレートのキットのファイル `Claude/config/protection-rules.json` にあり、現在は 1 つのルール `Edit(tests/acceptance/**)` だけを含みます。そのため Claude は、`tests/acceptance/` 内のファイル（作業が完了したかどうかを判定するチェック）を編集できません。新規インストールにも同じルールが入ります。
+
+- 追加されるのは deny ルールだけです。更新が allow や ask のルールを追加することはなく、あなたのルールを削除したり並べ替えたりすることもありません。
+- 変更前のファイルは、先に `Claude/logs/kit-backup/` に保存されます。
+- セッション開始時のメッセージに、追加されたルールがそれぞれ表示されます。
+- ルールを削除した場合、再び追加されることはありません。プロジェクトはこれを `Claude/config/kit-protection-state.json` に記憶しています。このファイルは残しておいてください。
 
 ## 2台目のコンピューターのプロジェクト
 

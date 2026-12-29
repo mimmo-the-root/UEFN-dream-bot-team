@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/fab-product-project.md reviewed=no srcsha=a26631848833 -->
+<!-- i18n: lang=ja source=docs/manual/fab-product-project.md reviewed=no srcsha=f1874dbc0c69 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -100,7 +100,7 @@ Fab はプロジェクト全体を zip にした状態を求めるので、生�
 
 ### 掲載用の画像
 
-エディターでキャプチャを撮ります（スキルは、以前の UEFN で実証されたレシピとラボのガードを使います）。PNG として `FabListing/images/` に保存し、そのあと `grid` を実行してパノラマ画像を作ります。Epic は画像サイズを示していないので、`--size` を選ぶ前に、現在の Fab のページを確認してください。
+エディターでキャプチャを撮ります（スキルは、レシピとラボのガードを使います）。PNG として `FabListing/images/` に保存し、そのあと `grid` を実行してパノラマ画像を作ります。Epic は画像サイズを示していないので、`--size` を選ぶ前に、現在の Fab のページを確認してください。
 
 ### キットの対象外
 

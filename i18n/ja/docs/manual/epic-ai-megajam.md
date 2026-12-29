@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/epic-ai-megajam.md reviewed=no srcsha=38138f06b6ff -->
+<!-- i18n: lang=ja source=docs/manual/epic-ai-megajam.md reviewed=no srcsha=4627b4dd7660 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -27,7 +27,7 @@ AI は、ゲームを作るためにも、ゲームの中でも使えます。�
 ## キットが役立つこと
 
 - **エージェントのチーム。** 最初に計画し、Verse を書き、変更が完了とみなされる前に2回のレビューを通します。*Your team* を参照してください。
-- **UEFN MCP の対応付けと、以前の UEFN で実証されたレシピ**（現在のビルドではまだありません）。保存や削除をしすぎる呼び出しへのガードもあります。*The UEFN MCP engine* を参照してください。
+- **UEFN MCP の対応付けと、実証済みのレシピ**。保存や削除をしすぎる呼び出しへのガードもあります。*The UEFN MCP engine* を参照してください。
 - **`/verse-check`** はプロジェクトをコンパイルし、clean、errors、not analysed のいずれかを報告します。
 - **セッション間の記憶**は `Claude/docs/` にあり、新しいセッションのための `/handoff` があります。
 - **スキル**: Verse、デバイス、UI、Niagara、マテリアル、リテンションのためのもの。*Skill catalog* を参照してください。
