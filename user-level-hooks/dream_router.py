@@ -74,7 +74,7 @@ try:  # router v2 error classes and backoff (T-033): optional, a router without 
 except Exception:
     router_errors = None
 
-VERSION = "1.128.16"
+VERSION = "1.128.17"
 TRACE = threading.local()  # T-033: attempts made for the request being served by this thread (router_v2 trace header)
 PORT = int(os.environ.get("DREAM_ROUTER_PORT", "8787"))
 HOME = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
@@ -249,6 +249,8 @@ def record_call(req, headers, routed):
         row = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
                "event": "router_call", "track": _call_track(req, headers),
                "model": str(routed or "?")[:160], "agent": str(meta.get("agent") or os.environ.get("DREAM_AGENT") or "")[:80]}
+        if is_safety_check(req):   # T-1056: tells who asks for which model
+            row["kind"] = "safety"
         with _CALL_LOCK:
             _CALL_BUFFER.setdefault(p, []).append(json.dumps(row, separators=(",", ":"), sort_keys=True) + "\n")
         flush_calls()
@@ -1909,6 +1911,22 @@ SHADOW_JUDGE = None   # callable(req, out) -> loss 0..1 or None; None = the defa
 SHADOW_SYNC = False   # tests: judge in the calling thread
 
 
+HAIKU_FALLBACK = "claude-haiku-5-5"
+_HAIKU = {}
+
+
+def newest_haiku(key, opener=None):
+    """T-1056: the newest Haiku the account lists (the list is newest first), so no version number goes stale here."""
+    if not _HAIKU:
+        try:
+            rq = urllib.request.Request("https://api.anthropic.com/v1/models?limit=100", headers={"x-api-key": key, "anthropic-version": "2023-06-01"})
+            with (opener or urllib.request.urlopen)(rq, timeout=20) as r:
+                _HAIKU["id"] = next(m["id"] for m in json.loads(r.read().decode("utf-8"))["data"] if "haiku" in m["id"])
+        except Exception:
+            return HAIKU_FALLBACK
+    return _HAIKU["id"]
+
+
 def _default_shadow_judge(req, out):
     """Asks the paid model (ANTHROPIC_API_KEY in keys.env) whether the free answer is acceptable: 0 = yes, 1 = no. None = cannot judge."""
     key = keys().get("ANTHROPIC_API_KEY")
@@ -1916,7 +1934,7 @@ def _default_shadow_judge(req, out):
         return None
     task = json.dumps(req.get("messages") or [])[-6000:]
     ans = json.dumps(out.get("content") or [])[:6000]
-    body = {"model": os.environ.get("DREAM_SHADOW_MODEL", "claude-haiku-4-5"), "max_tokens": 5,
+    body = {"model": os.environ.get("DREAM_SHADOW_MODEL") or newest_haiku(key), "max_tokens": 5,
             "messages": [{"role": "user", "content": "TASK:\n%s\n\nANSWER:\n%s\n\nIs the answer acceptable? Reply only YES or NO." % (task, ans)}]}
     rq = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode("utf-8"), method="POST",
                                 headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})

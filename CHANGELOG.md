@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.17 — Small internal calls use the newest Haiku
+
+- [fix] **Small model calls use the newest Haiku.** The router's shadow check and the text classifier ask the model list for the latest Haiku instead of a fixed old name, and safety checks are marked in the router log.
+
 ## v1.128.16 — a faster console: only new log lines are read
 
 - [fix] The console reads only the new log lines at each refresh, so it stays fast when the logs grow.
