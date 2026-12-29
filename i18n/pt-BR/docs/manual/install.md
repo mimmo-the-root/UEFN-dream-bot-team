@@ -1,4 +1,4 @@
-<!-- i18n: lang=pt-BR source=docs/manual/install.md reviewed=no srcsha=4990c5d70826 -->
+<!-- i18n: lang=pt-BR source=docs/manual/install.md reviewed=no srcsha=cf5932ad5bb4 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -86,6 +86,15 @@ O jeito fácil está descrito em [Solução de problemas](ch:troubleshooting): c
 **Nunca copie por cima:** `Claude/docs/` (SPEC, STATUS, ROADMAP, BUGS: a história inteira do projeto), o seu `CLAUDE.md` e `Claude/logs/`. São dados do próprio projeto. A memória dos agentes por projeto fica totalmente fora da pasta e não é tocada em nenhum dos casos.
 
 Depois de uma atualização, faça um recarregamento forçado da aba do console. A página antiga pode ainda estar no navegador.
+
+### A atualização adiciona regras de proteção
+
+Desde a v1.124.157, a atualização do kit também adiciona regras de proteção ao `.claude/settings.json` do projeto, em `permissions.deny`. Uma regra deny é algo que o Claude não tem permissão de fazer. A lista fica no arquivo do kit `Claude/config/protection-rules.json` do template, e hoje contém uma regra: `Edit(tests/acceptance/**)`, para que o Claude não possa editar os arquivos em `tests/acceptance/` (as verificações que dizem se o trabalho está concluído). Uma instalação nova recebe a mesma regra.
+
+- Só regras deny são adicionadas. A atualização nunca adiciona uma regra allow ou ask e nunca remove nem reordena as suas.
+- Antes, o arquivo anterior é salvo em `Claude/logs/kit-backup/`.
+- A mensagem de início de sessão nomeia cada regra que foi adicionada.
+- Se você remover uma regra, ela não é adicionada de novo. O projeto lembra disso em `Claude/config/kit-protection-state.json`; mantenha esse arquivo.
 
 ## Um projeto em um segundo computador
 

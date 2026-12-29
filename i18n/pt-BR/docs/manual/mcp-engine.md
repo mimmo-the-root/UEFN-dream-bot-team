@@ -1,4 +1,4 @@
-<!-- i18n: lang=pt-BR source=docs/manual/mcp-engine.md reviewed=no srcsha=599c8cba683a -->
+<!-- i18n: lang=pt-BR source=docs/manual/mcp-engine.md reviewed=no srcsha=d8347adf4b2c -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -112,11 +112,11 @@ Você também pode pular completamente as baterias longas: se gente suficiente c
 
 ## Como uma chamada é feita e o que acontece quando falha
 
-**Os argumentos vêm do servidor.** Antes de uma chamada, o kit compara os nomes dos argumentos com o esquema publicado pelo servidor. Um nome ausente ou errado é respondido no seu computador com uma linha que diz como corrigir: nada é enviado.
+**Os argumentos vêm do servidor.** Antes de uma chamada, o kit compara os nomes dos argumentos com o esquema publicado pelo servidor. Um nome ausente ou errado é respondido no seu computador com uma linha que diz como corrigir, então nada é enviado e nenhum erro longo volta.
 
 **Uma chamada que falhou não é repetida do mesmo jeito.** Depois de uma recusa, a mesma chamada com os mesmos argumentos fica retida por 24 horas (o freio de repetição): mude os argumentos ou corrija a causa. Limite conhecido: uma ferramenta sem argumentos continua retida mesmo depois de corrigida a causa.
 
-**Uma coisa se resolve sozinha.** No laboratório, se uma leitura é recusada porque antes é preciso abrir algo (uma sequência, por exemplo), o kit abre, repete a leitura uma vez e guarda o passo. Escritas nunca são repetidas sozinhas.
+**Uma coisa se resolve sozinha.** No laboratório, se uma leitura é recusada porque antes é preciso abrir algo (uma sequência, por exemplo), o wrapper abre, repete a leitura uma vez e guarda o passo. Escritas nunca são repetidas sozinhas.
 
 **O que fica anotado.** Uma chamada do trabalho real que chega ao editor vai para um registro local como respondida ou rejeitada. O programa de laboratório anota também as que ele recusa e as sem resposta, com o motivo. Uma chamada barrada pela proteção antes de sair não é enviada: o motivo aparece na hora. `Claude/hooks/mcp_lessons.py` lista os erros que se repetem.
 

@@ -221,3 +221,9 @@ A second model (Claude Sonnet, read only) compared with the English, by sample: 
 Every other page was NOT read. It was only checked by script: i18n_check (placeholders, code blocks, links, headings, keys), i18n_fresh and a search for code spans and numbers lost against the English.
 
 Not checked: the console layout at three widths (postponed by the owner), the fonts on screen, a native speaker. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.
+
+## Update to the current English (2026-12-29, by the translator, not a human review)
+
+- Changed: `messages.json` (155 strings that were still in English), README.md (badge label, three tool states, recipes row, v1.128.17 line, v1.124.162), epic-ai-megajam, fab-product-project, how-the-kit-thinks (wording on proven recipes), install.md (new section on protection rules), mcp-engine (two small omissions). The other stale files already matched the changed English lines and were only restamped.
+- Checked: the newly written passages compared back into English (facts, numbers, negations, warnings); two mcp-engine gaps fixed ("no long error comes back", "the wrapper"). i18n_check and i18n_fresh report nothing for pt-BR.
+- Not checked: unchanged text, the parts that only needed restamping beyond the diffed lines, a native speaker.

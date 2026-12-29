@@ -1,4 +1,4 @@
-<!-- i18n: lang=pt-BR source=docs/manual/fab-product-project.md reviewed=no srcsha=a26631848833 -->
+<!-- i18n: lang=pt-BR source=docs/manual/fab-product-project.md reviewed=no srcsha=f1874dbc0c69 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -98,7 +98,7 @@ Documentos existentes nunca são sobrescritos. Nada é escrito sem `--apply`.
 
 ### Imagens para o anúncio
 
-Faça as capturas no editor (a skill usa as receitas (comprovadas em um UEFN anterior) e a proteção do laboratório), guarde-as como PNG em `FabListing/images/` e rode `grid` para fazer a imagem panorâmica. A Epic não informa tamanhos de imagem: confira as páginas atuais do Fab antes de escolher `--size`.
+Faça as capturas no editor (a skill usa as receitas e a proteção do laboratório), guarde-as como PNG em `FabListing/images/` e rode `grid` para fazer a imagem panorâmica. A Epic não informa tamanhos de imagem: confira as páginas atuais do Fab antes de escolher `--size`.
 
 ### Não faz parte do kit
 
