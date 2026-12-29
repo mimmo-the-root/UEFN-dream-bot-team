@@ -24,7 +24,9 @@ def load(lang):
 
 with open(os.path.join(HOOKS, "agent-console-skills.html"), encoding="utf-8") as fh:
     page = fh.read()
-block = json.loads(re.search(r'data-i18n-json id="mcpI18n">(.*?)</script>', page, re.S).group(1))
+block = {}   # the server translates every data-i18n-json block of the page (MCP screen, "Fix a text")
+for text in re.findall(r'<script[^>]*data-i18n-json[^>]*>(.*?)</script>', page, re.S):
+    block.update(json.loads(text))
 en = load("en")
 check("the English catalog is the text of the page", block == en)
 used = set(re.findall(r'mt\("([a-z.]+)"\)', page))

@@ -3,7 +3,7 @@
     "lang": "zh-Hans",
     "source": "i18n/en/console.skills.json",
     "reviewed": "no",
-    "srcsha": "03f3df7d4131"
+    "srcsha": "e0618691e3d7"
   },
   "mcp.working": "可用",
   "mcp.totry": "待尝试",
@@ -22,5 +22,20 @@
   "mcp.toolready": "+ {n} 个工具配方已就绪",
   "mcp.newrec": "待发布的新配方",
   "mcp.tried": "可用 / 不可用 / 从未尝试",
-  "mcp.history": "可用配方（按周）"
+  "mcp.history": "可用配方（按周）",
+ "tr.title": "修正文字",
+ "tr.intro": "为界面标签或手册文字提出更好的写法。不会自动发送任何内容：您先看到完整的文件，然后用自己的账号在 GitHub 上完成。发布前由 maintainer 审核通过。",
+ "tr.lang": "语言",
+ "tr.type": "类型",
+ "tr.label": "界面标签",
+ "tr.manual": "手册页面",
+ "tr.target": "标签的键（可选）或手册页面名称，例如 faq",
+ "tr.current": "当前文字，须完全一致（手册：与页面源文件一致）",
+ "tr.proposed": "建议的文字",
+ "tr.show": "查看将发送的内容",
+ "tr.leaves": "将离开这台电脑的内容",
+ "tr.open": "打开 GitHub",
+ "tr.copy": "复制",
+ "tr.copied": "已复制",
+ "tr.cancel": "取消"
 }

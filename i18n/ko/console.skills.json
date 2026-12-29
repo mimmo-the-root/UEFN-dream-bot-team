@@ -3,7 +3,7 @@
     "lang": "ko",
     "source": "i18n/en/console.skills.json",
     "reviewed": "no",
-    "srcsha": "03f3df7d4131"
+    "srcsha": "e0618691e3d7"
   },
   "mcp.working": "작동함",
   "mcp.totry": "시도 필요",
@@ -22,5 +22,20 @@
   "mcp.toolready": "+ 도구 레시피 {n}개 준비됨",
   "mcp.newrec": "배포할 새 레시피",
   "mcp.tried": "작동함 / 작동 안 함 / 시도 안 함",
-  "mcp.history": "작동하는 레시피, 주별"
+  "mcp.history": "작동하는 레시피, 주별",
+ "tr.title": "텍스트 고치기",
+ "tr.intro": "화면 라벨이나 매뉴얼 문구를 더 좋게 고치도록 제안하세요. 아무것도 자동으로 전송되지 않습니다. 먼저 정확한 파일을 확인한 다음 본인의 GitHub 계정으로 마무리합니다. 배포 전에 maintainer가 승인합니다.",
+ "tr.lang": "언어",
+ "tr.type": "대상",
+ "tr.label": "화면 라벨",
+ "tr.manual": "매뉴얼 페이지",
+ "tr.target": "라벨 키(선택) 또는 매뉴얼 페이지 이름, 예: faq",
+ "tr.current": "현재 문구를 그대로 입력 (매뉴얼: 페이지 원본과 동일하게)",
+ "tr.proposed": "제안하는 문구",
+ "tr.show": "전송 내용 보기",
+ "tr.leaves": "이 컴퓨터에서 나가는 내용",
+ "tr.open": "GitHub 열기",
+ "tr.copy": "복사",
+ "tr.copied": "복사됨",
+ "tr.cancel": "취소"
 }

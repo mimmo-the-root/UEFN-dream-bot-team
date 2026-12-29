@@ -33,3 +33,12 @@ Your handle is shown on your lessons. The score grows when your lessons are conf
 ## Reporting a wrong lesson
 
 Use *Submit an issue* on the What's new page (or the "Wrong community lesson" form on GitHub). A lesson that is wrong or unsafe is revoked and leaves everyone's skills at the next update.
+
+## Fix a label or a manual text (any language)
+
+1. Skills page, **Community** tab, box **Fix a text**: pick the language and "Interface label" or "Manual page", paste the current text exactly and write yours. For a label the key can stay empty when the text belongs to one label only. A manual text is the one in the page source (`docs/manual/<page>.md`, or `i18n/<language>/docs/manual/<page>.md`), Markdown marks included.
+2. **Show what is sent**, then **Open GitHub**: one file, `contributions/translations/<language>/<id>/<your-github-handle>.json`, with language, target, current and proposed text. Nothing is sent before you press *Propose new file*.
+
+The pull request check accepts it only if the label or page exists with that exact text, placeholders, links, code and headings are unchanged, it is short, holds no personal data and does not try to instruct an assistant. The English instruction phrases are what it recognises: the maintainer reads every proposal. If your project lacks the catalog or the manual source, the console checks the format only and the pull request check does the rest.
+
+Maintainer, after merging: `python tools/translation_proposals.py` lists the proposals and changes nothing; `python tools/translation_proposals.py apply <path>` applies one. Review the diff and commit; after an English manual change run `python tools/build_manual.py`.

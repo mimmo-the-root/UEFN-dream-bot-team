@@ -16,5 +16,20 @@
  "mcp.toolready": "+ {n} tool recipes ready",
  "mcp.newrec": "New recipes to release",
   "mcp.tried": "Working / Not working / never tried",
- "mcp.history": "Working recipes, week by week"
+ "mcp.history": "Working recipes, week by week",
+ "tr.title": "Fix a text",
+ "tr.intro": "Propose a better wording for an interface label or a manual text. Nothing is sent: you first see the exact file, then you finish on GitHub with your own account. The maintainer approves it before it ships.",
+ "tr.lang": "Language",
+ "tr.type": "What",
+ "tr.label": "Interface label",
+ "tr.manual": "Manual page",
+ "tr.target": "Label key (optional) or manual page name, for example faq",
+ "tr.current": "Current text, exactly as it is (manual: as in the page source)",
+ "tr.proposed": "Proposed text",
+ "tr.show": "Show what is sent",
+ "tr.leaves": "What would leave this computer",
+ "tr.open": "Open GitHub",
+ "tr.copy": "Copy",
+ "tr.copied": "Copied",
+ "tr.cancel": "Cancel"
 }

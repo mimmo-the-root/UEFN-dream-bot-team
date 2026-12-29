@@ -3,7 +3,7 @@
     "lang": "it",
     "source": "i18n/en/console.skills.json",
     "reviewed": "no",
-    "srcsha": "03f3df7d4131"
+    "srcsha": "e0618691e3d7"
   },
   "mcp.working": "Funzionanti",
   "mcp.totry": "Da provare",
@@ -22,5 +22,20 @@
   "mcp.toolready": "+ {n} ricette di strumenti pronte",
   "mcp.newrec": "Ricette nuove da rilasciare",
   "mcp.tried": "Funzionanti / Non funzionanti / mai provati",
-  "mcp.history": "Ricette funzionanti, settimana per settimana"
+  "mcp.history": "Ricette funzionanti, settimana per settimana",
+ "tr.title": "Correggi un testo",
+ "tr.intro": "Proponi parole migliori per un'etichetta dell'interfaccia o un testo del manuale. Niente viene inviato: prima vedi il file esatto, poi finisci su GitHub con il tuo account. Il maintainer lo approva prima che venga pubblicato.",
+ "tr.lang": "Lingua",
+ "tr.type": "Cosa",
+ "tr.label": "Etichetta dell'interfaccia",
+ "tr.manual": "Pagina del manuale",
+ "tr.target": "Chiave dell'etichetta (facoltativa) o nome della pagina del manuale, per esempio faq",
+ "tr.current": "Testo attuale, esattamente com'è (manuale: come nel sorgente della pagina)",
+ "tr.proposed": "Testo proposto",
+ "tr.show": "Mostra cosa viene inviato",
+ "tr.leaves": "Cosa uscirebbe da questo computer",
+ "tr.open": "Apri GitHub",
+ "tr.copy": "Copia",
+ "tr.copied": "Copiato",
+ "tr.cancel": "Annulla"
 }

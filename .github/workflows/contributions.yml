@@ -51,6 +51,7 @@ jobs:
           while IFS= read -r -d '' f; do
             [ -f "$f" ] && [ ! -L "$f" ] || continue
             case "$f" in
+              contributions/translations/*) python ../trusted/tools/contrib_translation.py "$f" || fail=1 ;;
               contributions/recipes/*) python ../trusted/tools/contrib_recipe.py "$f" | tee -a "$GITHUB_STEP_SUMMARY" || fail=1 ;;
               *) python ../trusted/tools/contrib_schema.py "$f" || fail=1
                  python ../trusted/tools/screen_contribution.py "$f" | tee -a "$GITHUB_STEP_SUMMARY" || fail=1 ;;

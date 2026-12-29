@@ -3,7 +3,7 @@
     "lang": "ja",
     "source": "i18n/en/console.skills.json",
     "reviewed": "no",
-    "srcsha": "03f3df7d4131"
+    "srcsha": "e0618691e3d7"
   },
   "mcp.working": "動作する",
   "mcp.totry": "未試行",
@@ -22,5 +22,20 @@
   "mcp.toolready": "+ ツールのレシピ {n} 件が準備完了",
   "mcp.newrec": "リリース待ちの新しいレシピ",
   "mcp.tried": "動作する / 動作しない / 未試行",
-  "mcp.history": "動作するレシピ（週ごと）"
+  "mcp.history": "動作するレシピ（週ごと）",
+ "tr.title": "文章を直す",
+ "tr.intro": "画面のラベルやマニュアルの文章について、よりよい表現を提案できます。自動では何も送信されません。まず送るファイルをそのまま確認し、その後ご自身の GitHub アカウントで完了します。公開前に maintainer が承認します。",
+ "tr.lang": "言語",
+ "tr.type": "対象",
+ "tr.label": "画面のラベル",
+ "tr.manual": "マニュアルのページ",
+ "tr.target": "ラベルのキー (省略可) またはマニュアルのページ名 (例: faq)",
+ "tr.current": "現在の文章 (そのまま入力。マニュアルはページのソースどおり)",
+ "tr.proposed": "提案する文章",
+ "tr.show": "送信内容を表示",
+ "tr.leaves": "このコンピューターから出る内容",
+ "tr.open": "GitHub を開く",
+ "tr.copy": "コピー",
+ "tr.copied": "コピーしました",
+ "tr.cancel": "キャンセル"
 }

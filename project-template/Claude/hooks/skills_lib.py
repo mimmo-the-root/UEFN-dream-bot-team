@@ -1578,7 +1578,7 @@ def community_info(project):
 
 
 def community_act(data, project=None):
-    """One entry point for the console servers (POST /community-act): {action: on|off|export|shared, genre, id}. Genre and id are looked up, never used as paths."""
+    """One entry point for the console servers (POST /community-act): {action: on|off|export|shared|export-translation..., genre, id}. Genre and id are looked up, never used as paths."""
     act_ = (data or {}).get("action")
     if act_ in ("on", "off"):
         return set_community(act_ == "on")
@@ -1590,6 +1590,8 @@ def community_act(data, project=None):
         return contribution_export(data.get("genre"), data.get("id"))
     if act_ == "shared":
         return mark_shared(data.get("genre"), data.get("id"))
+    if act_ == "export-translation":
+        return translation_export(data)
     if act_ == "export-recipes":
         return recipes_export(project)
     if act_ == "recipe-shared":
@@ -1675,6 +1677,33 @@ def contribution_export(slug, pattern_id):
     name = "contributions/%s/%s/<your-github-handle>.json" % (slug, p["id"])
     value = json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=1)
     url, pre, name = _gh_url(name, value, "Community lesson: %s (%s)" % (p["id"], slug))
+    return {"ok": True, "doc": doc, "json": value, "filename": name, "url": url, "note": _gh_note(pre)}
+
+
+def translation_export(data, root=None):
+    """The exact JSON that would leave this computer for ONE proposed fix of an interface label or a manual text, plus the GitHub
+    page that proposes it (T-885). Nothing is sent from here. An empty label key is looked up from the current text."""
+    if not community_state()["share"]:
+        return {"ok": False, "error": "sharing with the community is switched off"}
+    import translation_screen as T
+    if root is None:
+        claude = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # a project: Claude/
+        parent = os.path.dirname(claude)
+        root = os.path.dirname(parent) if os.path.basename(parent) == "project-template" else claude
+    get = lambda k: str((data or {}).get(k) or "").replace("\r\n", "\n")
+    doc = {"schema_version": 1, "kind": "translation", "language": get("language"), "target_type": get("target_type"),
+           "target": get("target").strip(), "current": get("current"), "proposed": get("proposed"), "kit_version": _kit_version()}
+    if doc["target_type"] == "label" and "/" not in doc["target"] and doc["language"] in T.LANGS:
+        found = [k for k, v in T.labels(root, doc["language"]).items()
+                 if (k.split("/", 1)[1] == doc["target"] if doc["target"] else v == doc["current"])]
+        if len(found) != 1:
+            return {"ok": False, "error": "%d labels match on this computer: write the key as <catalog>/<key>, for example console.skills/mcp.working" % len(found)}
+        doc["target"] = found[0]
+    errs = T.validate(doc, "<your-github-handle>", T.rel_path(doc, "<your-github-handle>"), root, require_source=False)
+    if errs:
+        return {"ok": False, "error": "; ".join(errs[:5])}
+    value = json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=1)
+    url, pre, name = _gh_url(T.rel_path(doc, "<your-github-handle>"), value, "Community: text fix (%s)" % doc["language"])
     return {"ok": True, "doc": doc, "json": value, "filename": name, "url": url, "note": _gh_note(pre)}
 
 

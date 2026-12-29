@@ -215,7 +215,7 @@ tr.kme td{background:rgba(255,180,84,.14);border-top:1px solid var(--amber);bord
   <div id="kThisRecipes"></div>
  </div>
  <div class="kpane" id="pn-mcp"><div id="kMcp"></div></div>
- <div class="kpane" id="pn-comm"><div id="kCommunity"></div></div>
+ <div class="kpane" id="pn-comm"><div id="kCommunity"></div><div id="kFix"></div></div>
  <div id="kWaiting" style="display:none"></div>
   <div id="classic" style="display:none"><div id="hero"></div><div id="body"></div></div>
 </div>
@@ -509,7 +509,7 @@ function load(){
 }
 load(); setInterval(load, 4000);
 </script>
-<script>document.getElementById("kitVersion").textContent = "v1.128.17";</script>
+<script>document.getElementById("kitVersion").textContent = "v1.128.18";</script>
 <script>
 /* Update notice — same snippet in all 4 consoles. Reads the latest PUBLISHED GitHub Release and shows a dismissible bar
    if it is newer than the version shown in this page's header. Checked at most every 6h; silent on any failure. */
@@ -727,6 +727,7 @@ function khSetMode(base,ui,fetchFn){var m=khModeToRouter(ui);if(!m)return Promis
 <!-- route-chips:end -->
 
 <script type="application/json" data-i18n-json id="mcpI18n">{"mcp.reference": "reference", "mcp.toolready": "+ {n} tool recipes ready", "mcp.newrec": "New recipes to release", "mcp.working": "Working", "mcp.totry": "To try", "mcp.broken": "Not working", "mcp.tip.working": "A real call succeeded. It stays valid after an update.", "mcp.tip.totry": "Never tried, or answered but not proven yet.", "mcp.tip.broken": "The latest call failed, or the tool stops the editor.", "mcp.of": "of", "mcp.tools": "tools", "mcp.recipes": "recipes", "mcp.brokenlist": "Not working tools", "mcp.why.editor": "It stops the editor, so the kit blocks it.", "mcp.why.failed": "The latest call failed.", "mcp.byarea": "By area", "mcp.tried": "Working / Not working / never tried", "mcp.history": "Working recipes, week by week"}</script>
+<script type="application/json" data-i18n-json id="ftI18n">{"tr.title": "Fix a text", "tr.intro": "Propose a better wording for an interface label or a manual text. Nothing is sent: you first see the exact file, then you finish on GitHub with your own account. The maintainer approves it before it ships.", "tr.lang": "Language", "tr.type": "What", "tr.label": "Interface label", "tr.manual": "Manual page", "tr.target": "Label key (optional) or manual page name, for example faq", "tr.current": "Current text, exactly as it is (manual: as in the page source)", "tr.proposed": "Proposed text", "tr.show": "Show what is sent", "tr.leaves": "What would leave this computer", "tr.open": "Open GitHub", "tr.copy": "Copy", "tr.copied": "Copied", "tr.cancel": "Cancel"}</script>
 <script>
 (function(){
 var SEL_TYPE = "all", SEL_MAP = 0, LD = null, SD = null, LAST = "";
@@ -1087,6 +1088,26 @@ function renderMaps(){
   bindCommon($("mpTbl"),draw);};
  draw();bindCommon($("mfbar"),renderMaps);$("mq").oninput=function(){MQ=this.value;MPG=0;draw();};
 }
+/* ---- Fix a text (T-885) ---- */
+function fixForm(){
+ var box=$("kFix");if(!box)return;var TX={};try{TX=JSON.parse($("ftI18n").textContent);}catch(e){}
+ var x=function(k){return esc(TX["tr."+k]||k);},R=null,area='<textarea class="edit" rows="3" maxlength="1500" id="';
+ var langs=[["en","English"],["it","Italiano"],["es-419","Español"],["pt-BR","Português"],["fr","Français"],["de","Deutsch"],["ja","日本語"],["ru","Русский"],["zh-Hans","简体中文"],["ko","한국어"]];
+ box.innerHTML='<div class="kcard"><div class="klabel">'+x("title")+'</div><div class="kcnote">'+x("intro")+'</div>'+
+  '<div style="margin:8px 0;font-size:12px">'+x("lang")+' <select id="ftLang" class="kq">'+langs.map(function(l){return '<option value="'+l[0]+'">'+l[1]+'</option>';}).join("")+'</select> '+x("type")+' <select id="ftType" class="kq"><option value="label">'+x("label")+'</option><option value="manual">'+x("manual")+'</option></select></div>'+
+  '<div class="ksub">'+x("target")+'</div><input id="ftTarget" class="kq" style="width:100%">'+
+  '<div class="ksub" style="margin-top:8px">'+x("current")+'</div>'+area+'ftCur"></textarea>'+
+  '<div class="ksub" style="margin-top:8px">'+x("proposed")+'</div>'+area+'ftNew"></textarea>'+
+  '<div style="margin-top:8px"><button class="kbtn" id="ftShow">'+x("show")+'</button></div><div id="ftOut"></div></div>';
+ var out=$("ftOut"),clear=function(){R=null;out.innerHTML="";};
+ ["ftLang","ftType","ftTarget","ftCur","ftNew"].forEach(function(id){$(id).oninput=clear;});
+ $("ftShow").onclick=function(){clear();post("/community-act",{action:"export-translation",language:$("ftLang").value,target_type:$("ftType").value,target:$("ftTarget").value,current:$("ftCur").value,proposed:$("ftNew").value}).then(function(r){
+  if(!r.ok){out.innerHTML='<div style="color:var(--amber);font-size:12px;margin-top:8px">'+esc(r.error||"")+'</div>';return;}
+  R=r;out.innerHTML='<div class="ksub" style="margin-top:10px">'+x("leaves")+': '+esc(r.filename)+'</div><div class="kcpre">'+esc(r.json)+'</div><div class="ksub">'+esc(r.note||"")+'</div><div style="margin-top:8px"><button class="kbtn" id="ftOpen">'+x("open")+'</button> <button class="kbtn" id="ftCopy">'+x("copy")+'</button> <button class="kbtn" id="ftCancel">'+x("cancel")+'</button></div>';
+  $("ftOpen").onclick=function(){window.open(R.url,"_blank","noopener");};
+  $("ftCopy").onclick=function(){var b=this;try{navigator.clipboard.writeText(R.json);b.textContent=TX["tr.copied"]||"Copied";}catch(e){}};
+  $("ftCancel").onclick=clear;});};
+}
 /* ---- Community (settings) ---- */
 function loadCommunity(){loadInbox();fetch("/community-state",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){CS=j;renderAll();}).catch(function(){CS={error:"The console server is older than this page. Restart it to enable sharing."};renderAll();});}
 function loadInbox(){fetch("/recipe-inbox",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){RI=j;renderAll();}).catch(function(){});}
@@ -1182,7 +1203,7 @@ function load(){
  Promise.all([fetch("/skills-data").then(function(r){return r.json();}).catch(function(){return null;}),fetch("/learning-data").then(function(r){return r.json();}).catch(function(){return null;})]).then(function(a){var sig=JSON.stringify(a);if(sig===LAST)return;LAST=sig;SD=a[0];LD=a[1];window.__sdTried=true;renderAll();loadFab();});
 }
 try{var _t=localStorage.getItem("kitTab");if(_t&&/^(approve|share|lessons|recipes|skills|catalog|maps|this|mcp|comm)$/.test(_t))TAB=_t;}catch(e){}
-load();setInterval(load,15000);
+fixForm();load();setInterval(load,15000);
 
 })();
 </script>

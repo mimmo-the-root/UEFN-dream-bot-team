@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.18 — Users can propose translation fixes
+
+- [feature] **Propose a fix for a translation.** On the Skills page, Community, "Fix a text": pick a language and a label or manual text, see exactly what is sent, then open GitHub. The maintainer approves it before it ships.
+
 ## v1.128.17 — Small internal calls use the newest Haiku
 
 - [fix] **Small model calls use the newest Haiku.** The router's shadow check and the text classifier ask the model list for the latest Haiku instead of a fixed old name, and safety checks are marked in the router log.

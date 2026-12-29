@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.18": {
+   "title": "Users can propose translation fixes",
+   "features": 1,
+   "fixes": 0,
+   "other": 0,
+   "headlines": [
+    "Propose a fix for a translation"
+   ]
+  },
   "1.128.17": {
    "title": "Small internal calls use the newest Haiku",
    "features": 0,
