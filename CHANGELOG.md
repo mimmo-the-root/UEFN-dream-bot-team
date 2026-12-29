@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.11 — the model call history is trimmed
+
+- [fix] The history of model checks keeps only the last two days, so its file stops growing.
+
 ## v1.128.10 — the router keeps its memory within limits
 
 - [fix] The model router no longer grows in memory during long sessions: its per-task choices and background checks now have a limit.

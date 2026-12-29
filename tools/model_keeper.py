@@ -287,6 +287,12 @@ def _day(now):
     return time.strftime("%Y-%m-%d", time.gmtime(now))
 
 
+def _trim_calls(state, now):
+    """T-1045: the daily limits and the spacing only need today's and yesterday's calls."""
+    keep = {_day(now), _day(max(0, now - 86400))}
+    state["calls"] = [c for c in state.get("calls", []) if c.get("day") in keep]
+
+
 def _call_state(state, provider, now):
     calls = state.setdefault("calls", [])
     day = _day(now)
@@ -328,6 +334,7 @@ def probe(store, state, catalog, caller, now=None, settings=None, lab=None, path
     if cap_limit is not None:   # KEEPER-1: the loop command may only LOWER the cap (a test run), never raise it
         cap = min(cap, max(0, int(cap_limit)))
     day = _day(now)
+    _trim_calls(state, now)
     day_calls = sum(1 for c in state.get("calls", []) if c.get("day") == day)
     stops = state.setdefault("provider_stops", {})
     for provider in list(stops):
@@ -410,6 +417,7 @@ def translate_probe(store, state, entries, caller, now, settings=None, providers
     if cap_limit is not None:
         cap = min(cap, max(0, int(cap_limit)))
     day = _day(now)
+    _trim_calls(state, now)
     day_calls = sum(1 for c in state.get("calls", []) if c.get("day") == day)
     stops = state.setdefault("provider_stops", {})
     pairs = []
