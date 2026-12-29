@@ -969,8 +969,7 @@ def loop(lab, interval_min=None, max_cycles=None, cap=None, caller=None, sleep=t
             while clock() < due:
                 if os.path.isfile(stop_path(lab)):
                     break
-                sleep(min(slice_s, max(0.0, due - clock())))
-                write_beat(lab, minutes, due, clock())
+                sleep(min(slice_s, max(0.0, due - clock())))   # no write here: once per cycle is enough (loop_running allows two)
     finally:
         release_lock(lab)
 

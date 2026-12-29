@@ -63,6 +63,14 @@ def run(lab, paths, router, calls, cycles=1, cap=None, interval=10, clock=None):
     return code, clock
 
 
+# 0. the heartbeat is written once per cycle, never every few seconds: a file in the project folder becomes a revision
+lab, paths, router = setup({"a": ["m1:free"]})
+beats, real_beat = [], mk.write_beat
+mk.write_beat = lambda *a: (beats.append(a), real_beat(*a))
+run(lab, paths, router, [], cycles=3)
+mk.write_beat = real_beat
+check("one heartbeat per waiting cycle", len(beats) == 2, "written %d times" % len(beats))
+
 # 1. only free models are ever called: paid providers and paid ids are refused before any call
 lab, paths, router = setup({"a": ["m1:free"], "zenmux": ["z-ai/glm-4.7-flash-free"], "deepseek": ["deepseek-flash"], "paidprov": ["gpt-4o"]})
 calls = []
