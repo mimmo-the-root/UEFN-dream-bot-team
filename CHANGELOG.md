@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.25 — B-022: Two competing round managers in custom_verse (includes B-037, runtime proof)
+
+- [other] Laboratory game, old round manager: closed by the owner.
+
 ## v1.128.24 — B-023: Manager's level-set properties may be ignored by Verse
 
 - [other] Laboratory game, round manager settings: closed by the owner.
