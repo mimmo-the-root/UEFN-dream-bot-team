@@ -511,9 +511,12 @@ def _now_stamp():
     """Timestamp for debug bundle filenames: YYYYMMDD-HHMMSS"""
     return datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
 
-def _read_jsonl(path):
+_JSONL_CACHE = {}  # path -> {"archives", "pos", "head", "entries"}
+
+
+def _parse_jsonl(text_lines):
     entries = []
-    for line in log_archive.lines(path):
+    for line in text_lines:
         line = line.strip()
         if not line:
             continue
@@ -522,6 +525,37 @@ def _read_jsonl(path):
         except json.JSONDecodeError:
             continue
     return entries
+
+
+def _read_jsonl(path):
+    """T-1042: a poll reads only the bytes added since the last one. A full read happens the first time, when a day is
+    archived, or when the file was rewritten (shorter, or another first line)."""
+    archives = list(log_archive.archives(path))
+    try:
+        with open(path, "rb") as f:
+            head = f.readline(200)
+            size = f.seek(0, os.SEEK_END)
+            c = _JSONL_CACHE.get(path)
+            if c and c["archives"] == archives and size >= c["pos"] and head.startswith(c["head"]):
+                f.seek(c["pos"])
+                data = f.read()
+                end = data.rfind(b"\n") + 1  # a half written last line waits for the next poll
+                if end:
+                    c["entries"] += _parse_jsonl(data[:end].decode("utf-8", "replace").splitlines())
+                    c["pos"] += end
+                return list(c["entries"])
+            entries = _parse_jsonl(log_archive.lines(path))
+            f.seek(0)
+            data = f.read()
+    except OSError:
+        _JSONL_CACHE.pop(path, None)
+        return _parse_jsonl(log_archive.lines(path))
+    end = data.rfind(b"\n") + 1
+    if end:
+        if data[end:].strip():
+            entries = entries[:-1] if _parse_jsonl([data[end:].decode("utf-8", "replace")]) else entries
+        _JSONL_CACHE[path] = {"archives": archives, "pos": end, "head": head[:end], "entries": entries}
+    return list(entries)
 
 
 def _console_runtime_settings():

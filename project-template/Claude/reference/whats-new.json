@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.16": {
+   "title": "a faster console: only new log lines are read",
+   "features": 0,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "The console reads only the new log lines at each refresh, so it stays fast when the logs grow"
+   ]
+  },
   "1.128.15": {
    "title": "closing Claude also stops the model checks",
    "features": 0,

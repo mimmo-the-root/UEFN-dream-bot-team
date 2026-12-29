@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.16 — a faster console: only new log lines are read
+
+- [fix] The console reads only the new log lines at each refresh, so it stays fast when the logs grow.
+
 ## v1.128.15 — closing Claude also stops the model checks
 
 - [fix] Closing the last session of a project now also stops its background model checks.
