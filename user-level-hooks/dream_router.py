@@ -3040,7 +3040,7 @@ class Handler(BaseHTTPRequestHandler):
             save_key(prov["key"], val)
             STATE["bad"].pop(body["provider"], None)
             STATE["checked"].pop(body["provider"], None)
-            threading.Thread(target=check_all, daemon=True).start()
+            check_in_background()
             STATE["cooldown"].pop(body["provider"], None)
             STATE["models"].pop(body["provider"], None)
             return self._json(200, {"ok": True})
@@ -3184,6 +3184,30 @@ def check_all():
         return STATE["last_check"]
     finally:
         _CHECKING.release()
+
+
+_BACKGROUND = threading.Lock()
+_CHECK_AGAIN = threading.Event()
+
+
+def check_in_background():
+    """T-1044: one background check at most. Keys saved while it runs are covered by one more run, not by a thread each."""
+    _CHECK_AGAIN.set()
+    if not _BACKGROUND.acquire(blocking=False):
+        return
+
+    def work():
+        try:
+            while _CHECK_AGAIN.is_set():
+                _CHECK_AGAIN.clear()
+                with _CHECKING:   # waits for a check already running, then asks again: its answer predates the new key
+                    STATE["last_check"] = _check_all()
+        finally:
+            _BACKGROUND.release()
+            if _CHECK_AGAIN.is_set():
+                check_in_background()
+
+    threading.Thread(target=work, daemon=True).start()
 
 
 def _check_all():

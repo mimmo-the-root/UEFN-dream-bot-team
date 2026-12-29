@@ -50,6 +50,7 @@ hashtable.
 """
 import http.server
 import socketserver
+import threading
 import json
 import os
 import re
@@ -512,6 +513,8 @@ def _now_stamp():
     return datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
 
 _JSONL_CACHE = {}  # path -> {"archives", "pos", "head", "entries"}
+_JSONL_LOCK = threading.Lock()
+JSONL_KEEP = 60000  # T-1046: rows kept per log, the newest ones
 
 
 def _parse_jsonl(text_lines):
@@ -528,6 +531,11 @@ def _parse_jsonl(text_lines):
 
 
 def _read_jsonl(path):
+    with _JSONL_LOCK:   # the server answers polls in parallel: one reader updates the cache at a time
+        return _read_jsonl_locked(path)
+
+
+def _read_jsonl_locked(path):
     """T-1042: a poll reads only the bytes added since the last one. A full read happens the first time, when a day is
     archived, or when the file was rewritten (shorter, or another first line)."""
     archives = list(log_archive.archives(path))
@@ -543,6 +551,7 @@ def _read_jsonl(path):
                 if end:
                     c["entries"] += _parse_jsonl(data[:end].decode("utf-8", "replace").splitlines())
                     c["pos"] += end
+                    del c["entries"][:-JSONL_KEEP]
                 return list(c["entries"])
             entries = _parse_jsonl(log_archive.lines(path))
             f.seek(0)
@@ -551,6 +560,7 @@ def _read_jsonl(path):
         _JSONL_CACHE.pop(path, None)
         return _parse_jsonl(log_archive.lines(path))
     end = data.rfind(b"\n") + 1
+    del entries[:-JSONL_KEEP]
     if end:
         if data[end:].strip():
             entries = entries[:-1] if _parse_jsonl([data[end:].decode("utf-8", "replace")]) else entries

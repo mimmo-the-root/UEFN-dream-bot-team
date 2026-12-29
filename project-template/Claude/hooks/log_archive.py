@@ -8,6 +8,7 @@ import gzip
 import os
 
 _CACHE = {}   # archive path -> ((mtime_ns, size), lines); the console asks every second
+CACHE_LINES = 100000   # T-1046: lines kept in memory over all archived days; the least recently read day goes first
 
 
 def archives(path):
@@ -28,10 +29,14 @@ def _archived(ap):
     try:
         st = os.stat(ap)
         key = (st.st_mtime_ns, st.st_size)
-        hit = _CACHE.get(ap)
+        hit = _CACHE.pop(ap, None)
         if not hit or hit[0] != key:
             with gzip.open(ap, "rb") as f:
-                hit = _CACHE[ap] = (key, _split(f.read()))
+                hit = (key, _split(f.read()))
+        if len(hit[1]) <= CACHE_LINES:
+            _CACHE[ap] = hit   # back at the end: most recently read
+            while sum(len(v[1]) for v in list(_CACHE.values())) > CACHE_LINES:
+                _CACHE.pop(next(iter(_CACHE)), None)
         return hit[1]
     except (OSError, EOFError):
         return []

@@ -131,10 +131,11 @@
   "1.128.12": {
    "title": "the console leaves no finished process behind",
    "features": 0,
-   "fixes": 1,
+   "fixes": 2,
    "other": 0,
    "headlines": [
-    "The console now waits in the background for every program it starts, so none is left behind"
+    "The console now waits in the background for every program it starts, so none is left behind",
+    "The console's log memory now has a size limit, archived days included"
    ]
   },
   "1.128.11": {
@@ -149,10 +150,11 @@
   "1.128.10": {
    "title": "the router keeps its memory within limits",
    "features": 0,
-   "fixes": 1,
+   "fixes": 2,
    "other": 0,
    "headlines": [
-    "The model router no longer grows in memory during long sessions: its per-task choices and background checks no"
+    "The model router no longer grows in memory during long sessions: its per-task choices and background checks no",
+    "Saving several keys in a row starts one background key check, not one each"
    ]
   },
   "1.128.9": {

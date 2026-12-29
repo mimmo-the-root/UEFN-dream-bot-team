@@ -60,6 +60,7 @@
 ## v1.128.12 — the console leaves no finished process behind
 
 - [fix] The console now waits in the background for every program it starts, so none is left behind.
+- [fix] The console's log memory now has a size limit, archived days included.
 
 ## v1.128.11 — the model call history is trimmed
 
@@ -68,6 +69,7 @@
 ## v1.128.10 — the router keeps its memory within limits
 
 - [fix] The model router no longer grows in memory during long sessions: its per-task choices and background checks now have a limit.
+- [fix] Saving several keys in a row starts one background key check, not one each.
 
 ## v1.128.9 — the Verse test reader reads the game log
 
