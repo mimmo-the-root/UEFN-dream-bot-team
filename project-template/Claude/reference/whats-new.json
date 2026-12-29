@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.21": {
+   "title": "External proposals are refused when a check fails",
+   "features": 0,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "A blocked community proposal now fails its check"
+   ]
+  },
   "1.128.20": {
    "title": "Moved tools are cleaned from recipes by themselves",
    "features": 0,

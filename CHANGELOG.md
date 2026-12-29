@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.21 — External proposals are refused when a check fails
+
+- [fix] **A blocked community proposal now fails its check.** A file refused by the screening or recipe check could still pass on GitHub. The language-line tool also gained a check-only mode.
+
 ## v1.128.20 — Moved tools are cleaned from recipes by themselves
 
 - [fix] **Recipes follow renamed tools by themselves.** After a UEFN change the background refresh renames moved recipes and rewrites the to-replay list, keeping a backup.

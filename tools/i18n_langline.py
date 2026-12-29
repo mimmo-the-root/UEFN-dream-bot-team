@@ -2,6 +2,7 @@
 """i18n_langline.py - the language line at the top of the README, of every translated README and of the manual (T-773).
 
   python tools/i18n_langline.py          write (or refresh) the line in every file; run again after a language is added
+  python tools/i18n_langline.py --check  write nothing; list the files whose line is missing or old, exit 1 if any
 
 The line is the same everywhere, wrapped in markers that the checkers skip:
   <!-- langs -->
@@ -63,7 +64,7 @@ def targets():
     return out
 
 
-def write_one(path):
+def write_one(path, write=True):
     text = open(path, encoding="utf-8").read().replace("\r\n", "\n")
     block = line_for(path, BLOCK.search(text))
     if BLOCK.search(text):
@@ -75,6 +76,8 @@ def write_one(path):
         else:
             new = block + "\n" + text.lstrip("\n")
     if new != text:
+        if not write:
+            return True
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(new)
         return True
@@ -82,6 +85,14 @@ def write_one(path):
 
 
 def main(argv):
+    if argv not in ([], ["--check"]):
+        print("usage: i18n_langline.py [--check]")
+        return 2
+    if argv:
+        stale = [p for p in targets() if write_one(p, write=False)]
+        for p in stale:
+            print(os.path.relpath(p, ROOT).replace("\\", "/"))
+        return 1 if stale else 0
     changed = 0
     files = targets()
     for p in files:
