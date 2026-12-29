@@ -41,18 +41,20 @@ def find_uefn_logs() -> list[Path]:
     if not localappdata:
         raise RuntimeError("LOCALAPPDATA not set")
 
-    log_root = Path(localappdata) / "UnrealEditorFortnite" / "Saved" / "Logs"
-    if not log_root.exists():
-        # Try alternate path
-        log_root = Path(localappdata) / "FortniteGame" / "Saved" / "Logs"
-
-    if not log_root.exists():
-        return []
-
-    # Find all log files, sort by modification time (newest first)
-    logs = list(log_root.glob("*.log"))
+    # T-1021 (B-029): the editor folder also holds the version-control logs (Lore*.log, urc*.log): read only the game and
+    # editor logs, of both folders; the newest one that has test lines comes first, else the newest.
+    logs = [p for folder, prefix in (("FortniteGame", "FortniteGame"), ("UnrealEditorFortnite", "UnrealEditorFortnite"))
+            for p in (Path(localappdata) / folder / "Saved" / "Logs").glob(prefix + "*.log")]
     logs.sort(key=lambda p: p.stat().st_mtime, reverse=True)
-    return logs
+
+    def has_tests(path):
+        try:
+            return "[KIT-TEST]" in path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            return False
+
+    first = next((p for p in logs if has_tests(p)), None)
+    return ([first] + [p for p in logs if p != first]) if first else logs
 
 
 def parse_test_log(log_content: str) -> dict:

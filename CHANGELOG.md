@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.9 — the Verse test reader reads the game log
+
+- [fix] The Verse test results are now read from the game and editor logs, not from the version-control log, so finished tests show up.
+
 ## v1.128.8 — a lighter session start
 
 - [fix] Starting a session is lighter: the start step only hands the console work to a hidden helper, so it no longer runs into its time limit.
