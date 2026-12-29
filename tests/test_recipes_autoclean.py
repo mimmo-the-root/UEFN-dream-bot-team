@@ -8,6 +8,11 @@ ok = lambda c, msg: (print(("PASS " if c else "FAIL ") + msg), c or sys.exit(1))
 
 d, proj = tempfile.mkdtemp(), tempfile.mkdtemp()
 calls, code = [], [0]
+catalog = os.path.join(proj, "recipes.json")
+open(catalog, "w").write("{}")
+installed = m.installed_recipes
+ok(os.path.expanduser("~") in installed() and not installed().startswith(ROOT + os.sep), "only the installed catalog is ever rewritten, never the kit's own")
+m.installed_recipes = lambda: catalog
 def run(argv):
     calls.append(argv)
     return code[0]
@@ -20,7 +25,7 @@ ok(not calls, "a short (partial) map never touches the recipes")
 save(m.MIN_TOOLS_FOR_CLEANUP)
 code[0] = 3
 m.clean_recipes(proj, d, run)
-ok(calls == [["--apply", "--project", proj, "--dir", d]], "a new map runs the cleanup with its backup (--apply)")
+ok(calls == [["--apply", "--project", proj, "--dir", d, "--recipes", catalog]], "a new map runs the cleanup with its backup (--apply)")
 code[0] = 0
 m.clean_recipes(proj, d, run)
 ok(len(calls) == 2, "a cleanup that did not finish is tried again")

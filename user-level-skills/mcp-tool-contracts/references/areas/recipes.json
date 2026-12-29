@@ -6402,7 +6402,7 @@
     },
     "tool43": "EditorToolset/ImportFile"
   },
-  "EditorToolset.StaticMeshToolset/ImportFile": {
+  "editor_toolset.toolsets.static_mesh.StaticMeshTools/import_file": {
     "args": {
       "folder_path": "{lab_mount}/Imp",
       "asset_name": "SM_I",

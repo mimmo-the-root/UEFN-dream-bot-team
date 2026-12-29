@@ -737,11 +737,17 @@ def check(project=None, url=None, dirpath=None, timeout=15.0):
 MIN_TOOLS_FOR_CLEANUP = 500   # T-894: a shorter list is a partial or test map, never a reason to rewrite recipes
 
 
+def installed_recipes():
+    """The user's own catalog (what update-my-profile installs). Never the kit repository's file, even when the hooks run from there."""
+    return os.path.join(os.path.expanduser("~"), ".claude", "skills", "mcp-tool-contracts", "references", "areas", "recipes.json")
+
+
 def clean_recipes(project, dirpath=None, run=None):
     """T-894: when the saved tool list changed, recipes_map --apply renames the moved recipes and rewrites the to-replay list
     (it keeps a backup and marks nothing proven). Once per tool list; a run that did not finish is tried again. Never raises."""
     try:
-        if not project:
+        catalog = installed_recipes()
+        if not project or not os.path.isfile(catalog):
             return
         d = dirpath or td.default_dir()
         tools = json.load(open(os.path.join(d, "latest.json"), encoding="utf-8"))["tools"]
@@ -755,7 +761,7 @@ def clean_recipes(project, dirpath=None, run=None):
             import recipes_map
             run = recipes_map.main
         with contextlib.redirect_stdout(io.StringIO()):
-            code = run(["--apply", "--project", project, "--dir", d])
+            code = run(["--apply", "--project", project, "--dir", d, "--recipes", catalog])
         if code == 0:
             open(done, "w", encoding="utf-8").write(mark)
     except Exception:  # noqa: BLE001
