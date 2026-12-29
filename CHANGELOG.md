@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.0 — a console left by another project is replaced
+
+- [fix] Opening a project now replaces the console left running by another project, instead of showing that project's pages. Programs that are not the kit's console are never stopped.
+
 ## v1.127.33 — release tests run on a clean copy
 
 - [fix] The release on GitHub is built again: two checks that need the maintainer's own files are skipped on a clean copy of the kit.

@@ -82,7 +82,8 @@ class ConsoleStability(unittest.TestCase):
         self.wait_up()
         with open(os.path.join(TEMPLATE, "hooks", "session-start-reminder.ps1"), encoding="utf-8-sig") as f:
             block = f.read().split("# T-849 begin")[1].split("# T-849 end")[0]
-        for project, expected in ((self.tmp, str(p.pid)), (self.tmp + "-other", "")):
+        # T-1036 (owner 2026-12-28): a console of another project is replaced too, not left holding the port.
+        for project, expected in ((self.tmp, str(p.pid)), (self.tmp + "-other", str(p.pid))):
             script = os.path.join(self.tmp, "block.ps1")
             with open(script, "w", encoding="utf-8-sig") as f:
                 f.write("$thisProject = '%s'\n$servers = @()\n" % project)

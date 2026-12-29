@@ -68,9 +68,9 @@ if [ "$already_correct" = false ]; then
     if command -v lsof >/dev/null 2>&1; then
         pids=$(lsof -ti tcp:"$port" -sTCP:LISTEN 2>/dev/null)
         for p in $pids; do
-            pname=$(ps -p "$p" -o comm= 2>/dev/null)
-            case "$pname" in
-                *python*) kill -9 "$p" 2>/dev/null ;;
+            # T-1036: only a kit console server (this project's or another's), recognised by its command line
+            case "$(ps -p "$p" -o args= 2>/dev/null)" in
+                *agent-console-server*) kill -9 "$p" 2>/dev/null ;;
             esac
         done
         [ -n "$pids" ] && sleep 0.4

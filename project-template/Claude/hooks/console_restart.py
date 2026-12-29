@@ -2,7 +2,8 @@
 """Restart the Agent Console server of THIS project and say which server came up.
 
 Usage (from the project folder, the one that contains Claude/):  python Claude/hooks/console_restart.py
-It stops this project's own console server only (never another program or another project's console, T-725), starts the full Python
+It stops the kit console server on the port, this project's or one left running by another project (T-1036), and never another
+program; it starts the full Python
 server (the PowerShell one only when Python's server file is missing) and prints one line with the answer of /whoami.
 Exit code 0 = a new server answers, 1 = it does not answer. No other side effect.
 """
@@ -29,13 +30,23 @@ def whoami():
         return None
 
 
+def stop_other_kit_console(guard, port):
+    """T-1036: a kit console left running by another project is replaced. Checked by /whoami kit_id and pid and by the command line."""
+    who = guard.whoami(port)
+    if not isinstance(who, dict) or not who.get("kit_id") or not str(who.get("pid")).isdigit():
+        return None, "the listener on port %d is not a kit console: left alone" % port
+    return guard.stop_own_console(who.get("project", ""), port)
+
+
 def stop_old(project=PROJECT, port=PORT):
-    """T-725: stop THIS project's own console server and nothing else (checked by /whoami project, kit id, pid and the command line).
-    A foreign process that holds the port, or another project's console, is never stopped. Returns (pid or None, note)."""
+    """Stop the kit console server on `port`, of this project or of another one (T-1036). A foreign process that holds the
+    port is never stopped (T-725). Returns (pid or None, note)."""
     try:
         sys.path.insert(0, HERE)
         import uefn_guard
         pid, note = uefn_guard.stop_own_console(project, port)
+        if pid is None:
+            pid, note = stop_other_kit_console(uefn_guard, port)
     except Exception as e:   # no guard, no kill
         return None, "console not stopped (%s)" % str(e)[:80]
     time.sleep(0.8)
@@ -62,7 +73,7 @@ def start_new():
 def main():
     before = whoami()
     _pid, note = stop_old()
-    if _pid is None and before is not None:   # something answers on the port and it is not ours: starting a second server would fail
+    if _pid is None and before is not None:   # something answers on the port and it is not a kit console: starting a second server would fail
         print(_msg("console_restart.console_not_restarted") % note)
         return 1
     kind = start_new()

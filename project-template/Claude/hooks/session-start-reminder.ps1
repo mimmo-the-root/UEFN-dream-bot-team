@@ -159,7 +159,8 @@ if (Test-Path $consolePath) {
             # of the port cannot be used to find it. Find the server by its command line instead (the .ps1 or the .py of any project).
             $servers = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'agent-console-server' -and $_.CommandLine -match ([regex]::Escape($projectDir.TrimEnd('\', '/')) + '(?=[\\/"''\s]|$)') -and $_.ProcessId -ne $PID })   # T-725/T-806: only THIS project's console, never another project's (the folder must end at a separator, a quote, a space or the end: a sibling folder that starts with the same name does not match)
             # T-849 begin: a console launched with a relative path has no folder in its command line. Its own /whoami says project and pid.
-            if ($who -and ([string]$who.project).TrimEnd('\', '/') -eq $thisProject -and "$($who.pid)" -match '^\d+$' -and @($servers | ForEach-Object { $_.ProcessId }) -notcontains [int]$who.pid) {
+            # T-1036: the console that answers is replaced also when it belongs to another project (kit id, pid and command line).
+            if ($who -and $who.kit_id -and "$($who.pid)" -match '^\d+$' -and @($servers | ForEach-Object { $_.ProcessId }) -notcontains [int]$who.pid) {
                 $own = Get-CimInstance Win32_Process -Filter ("ProcessId={0}" -f [int]$who.pid) -ErrorAction SilentlyContinue
                 if ($own -and $own.CommandLine -match 'agent-console-server') { $servers += $own }
             }
