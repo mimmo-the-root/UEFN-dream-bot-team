@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.128.26
-updated: kit-1.128.26
+created: kit-1.128.27
+updated: kit-1.128.27
 sources: [docs/manual/skills-and-lessons.md]
 type: kit
 status: current
@@ -98,4 +98,4 @@ A **lesson** is a short rule. A **recipe** is how to rebuild something, step by 
 - [[the-console|The console]]
 
 ## Sources
-- The kit manual, chapter "Skills and lessons" (docs/manual/skills-and-lessons.md), kit v1.128.26. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Skills and lessons" (docs/manual/skills-and-lessons.md), kit v1.128.27. Rebuilt on every kit release: do not edit this page, edit the manual.

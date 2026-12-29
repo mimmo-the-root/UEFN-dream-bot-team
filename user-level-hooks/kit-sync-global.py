@@ -132,11 +132,65 @@ def eligible_for_sync(folder):
     return is_uefn_project(folder) or has_marker(folder)
 
 
+def router_guard():
+    """T-1061: Cod must never be stuck on a router that is not there. If the user's settings point at this computer and
+    nothing answers (reboot, crash, killed router), start the router; if it cannot start, remove its address."""
+    import subprocess, time, urllib.request
+    try:
+        with open(os.path.join(os.path.expanduser("~"), ".claude", "settings.json"), encoding="utf-8-sig") as f:
+            base = str((json.load(f).get("env") or {}).get("ANTHROPIC_BASE_URL") or "")
+    except (OSError, ValueError, AttributeError):
+        return
+    port = os.environ.get("DREAM_ROUTER_PORT", "8787")
+    if base != "http://127.0.0.1:%s" % port:
+        return
+
+    def up():
+        try:
+            urllib.request.urlopen(base + "/health", timeout=1).close()
+            return True
+        except OSError:
+            return False
+    here = os.path.dirname(os.path.abspath(__file__))
+    script = os.path.join(here, "dream_router.py")
+    if up():
+        return
+    if os.path.isfile(script):
+        kw = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "close_fds": True}
+        if os.name == "nt":
+            kw["creationflags"] = 0x00000008 | 0x08000000  # DETACHED_PROCESS | CREATE_NO_WINDOW
+        else:
+            kw["start_new_session"] = True
+        subprocess.Popen([sys.executable, script, "serve"], **kw)
+        for _ in range(10):
+            time.sleep(0.5)
+            if up():
+                return
+        subprocess.run([sys.executable, script, "release"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+        return
+    # no router on this computer any more: remove the address it left
+    path = os.path.join(os.path.expanduser("~"), ".claude", "settings.json")
+    with open(path, encoding="utf-8-sig") as f:
+        data = json.load(f)
+    data["env"].pop("ANTHROPIC_BASE_URL", None)
+    if data["env"].get("ANTHROPIC_AUTH_TOKEN", "").startswith("dream-router"):
+        data["env"].pop("ANTHROPIC_AUTH_TOKEN")
+    if not data["env"]:
+        data.pop("env")
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    os.replace(path + ".tmp", path)
+
+
 def main():
     try:
         data = json.load(sys.stdin)
     except Exception:
         data = {}
+    try:
+        router_guard()
+    except Exception:
+        pass
     base = data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
     tpl = os.path.join(os.path.expanduser("~"), ".claude", "kit-template")
     sync = os.path.join(tpl, "Claude", "hooks", "kit_sync.py")

@@ -103,6 +103,10 @@ try {
     if ($others.Count -eq 0) {
         Stop-Matching "router-guardian" ($all | Where-Object { $_.CommandLine -match 'dream_router\.py' -and $_.CommandLine -match 'supervise' })
         Stop-Matching "router" ($all | Where-Object { $_.CommandLine -match 'dream_router\.py' -and $_.CommandLine -notmatch 'supervise' })
+        # T-1061: the router is gone, so its address must leave the settings (a Cod without it goes straight to Claude)
+        $router = Join-Path $env:USERPROFILE ".claude\hooks\dream_router.py"
+        if ($env:UEFN_SHUTDOWN_DRYRUN) { Log "router address would be released" }
+        elseif (Test-Path -LiteralPath $router) { & py -3 $router release 2>&1 | Out-Null; Log "router address released: exit=$LASTEXITCODE" }
     } else {
         Log "router left running: $($others.Count) other sessions"
     }

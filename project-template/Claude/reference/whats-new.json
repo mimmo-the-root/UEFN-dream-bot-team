@@ -1,6 +1,16 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.27": {
+   "title": "Cod works without the router: it is never blocked",
+   "features": 0,
+   "fixes": 2,
+   "other": 0,
+   "headlines": [
+    "With the router off, after a restart of the computer or a crash, Cod connects straight to Claude: no more \"Con",
+    "The router address is in the settings only while the router runs; with the router on, the kit rules apply as b"
+   ]
+  },
   "1.128.26": {
    "title": "B-024: Score never awarded in the manager round",
    "features": 0,

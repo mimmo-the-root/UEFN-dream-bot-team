@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.128.27 — Cod works without the router: it is never blocked
+
+- [fix] With the router off, after a restart of the computer or a crash, Cod connects straight to Claude: no more "Connection refused".
+- [fix] The router address is in the settings only while the router runs; with the router on, the kit rules apply as before. Run update-my-profile.cmd to get it.
+
 ## v1.128.26 — B-024: Score never awarded in the manager round
 
 - [other] Laboratory game, one point per chicken in the egg: closed by the owner.

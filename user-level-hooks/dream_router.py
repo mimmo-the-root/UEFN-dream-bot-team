@@ -74,7 +74,7 @@ try:  # router v2 error classes and backoff (T-033): optional, a router without 
 except Exception:
     router_errors = None
 
-VERSION = "1.128.26"
+VERSION = "1.128.27"
 TRACE = threading.local()  # T-033: attempts made for the request being served by this thread (router_v2 trace header)
 PORT = int(os.environ.get("DREAM_ROUTER_PORT", "8787"))
 HOME = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
@@ -2492,6 +2492,12 @@ def reconcile_claude_settings(why):
     return res
 
 
+def release_claude_settings():
+    """T-1061: no running router, no router address: a Cod started now connects straight to Claude.
+    Only the values the router wrote are removed; the next router start writes them again."""
+    return apply_mode_to_claude(settings()["mode"], enabled=False)
+
+
 def watch_routing_file(stop=None, every=3.0):
     """T-717: when routing.json changes (the Models page, a hand edit) re-check the Claude Code settings against the new mode."""
     last = None
@@ -3002,6 +3008,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 pass
             flush_calls(force=True)
+            release_claude_settings()  # T-1061: os._exit below skips serve()'s finally
             self._json(200, {"ok": True})
             threading.Timer(0.3, lambda: os._exit(0)).start()
             return
@@ -3169,6 +3176,7 @@ def serve(port=PORT):
         srv.serve_forever()
     finally:
         flush_calls(force=True)
+        release_claude_settings()  # T-1061
 
 
 _CHECKING = threading.Lock()
@@ -3356,6 +3364,10 @@ if __name__ == "__main__":
         # for cod.cmd: "free" when Cod must start on the free router, else "plan"
         st = settings()
         print(st["mode"] if st.get("enabled") else "plan")
+    elif a[0] == "release":
+        # T-1061: after a hard stop (exit hook, reboot, crash). Does nothing while a router answers.
+        if _health() is None:
+            print(release_claude_settings())
     elif a[0] == "session-settings":
         print(session_settings(a[1] if len(a) > 1 else settings()["mode"]))
     elif a[0] == "check":
