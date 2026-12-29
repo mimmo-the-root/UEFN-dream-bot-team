@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/mcp-engine.md reviewed=no srcsha=d8347adf4b2c -->
+<!-- i18n: lang=ja source=docs/manual/mcp-engine.md reviewed=no srcsha=5502e3249445 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -104,7 +104,7 @@ UEFN がツールを変えても、それを使うレシピは、実際の呼び
 
 **証明に期限はありますか？** ありません。ツールやレシピは 3 つの状態のいずれかです: **works**（動く）、**does not work**（動かない）、**not tried yet**（未試行）。UEFN やキットの更新は状態を変えず、再テストも求めません。後の実際の呼び出しが失敗すれば *does not work* になり、後で実際に成功すれば元に戻ります。各呼び出しの UEFN のビルドは、データとしてのみ、引き続き作業ログに書かれます。
 
-何もする必要はありません。実際の作業中の UEFN への呼び出しは、小さなフック（`Claude/hooks/mcp_work_log.py`）が `Claude/logs/explore-ledger.jsonl` に、あなたのコンピューターだけに記録します。証明はプロフィール（`~/.claude/mcp-evidence.json`、引数の項目名のみ）にも残るので、プロジェクトを削除しても失われません。`python Claude/hooks/recipes_status.py --report` は現状を表示し、何も書き込みません。Knowledge タブの UEFN MCP ツールのカードにも同じ内容が出ます。
+何もする必要はありません。実際の作業中の UEFN への呼び出しは、小さなフック（`Claude/hooks/mcp_work_log.py`）が `Claude/logs/explore-ledger.jsonl` に、あなたのコンピューターだけに記録します。証明はプロフィール（`~/.claude/mcp-evidence.json`、引数の項目名のみ）にも残るので、プロジェクトを削除しても失われません。`python Claude/hooks/recipes_status.py --report` は現状を表示し、何も書き込みません。Knowledge タブの UEFN MCP ツールのカードにも同じ内容が出ます。あるプロジェクトで得られた実証は、UEFN のビルドが同じであれば、同じコンピューター上のほかのすべてのプロジェクトでも有効です。
 
 証明したものを共有するには、Knowledge タブを開き（Contribute to the community は既定でオン）、*To share* の *UEFN MCP evidence* の隣にある **Contribute** を押します。*Editor tools* の *リリース待ちの新しいレシピ* の箱には、あなたの作業が証明したレシピが、その状態と **Keep private** / **Promote all** のボタンとともに一覧されます。正確な JSON が表示され、あなた自身のアカウントで GitHub で仕上げます。キットが自分で何かを送ることはありません。（ターミナルからは、`recipes_status.py --export out.json` が同じファイルを作ります。）このファイルには、レシピごとの数だけが入ります（何回動いたか、何回失敗したか、最後の短いエラー）。引数、パス、プロジェクト名は入らないので、あなたのアイランドを明かすことはありません。メンテナーは多くの人の数を合わせ、`--apply --write` を使って、次のリリースでレシピを証明済みとして印を付けます。次のバッテリーは、すでに証明されたレシピを飛ばします。そして、自分の引数で再生されて動いたレシピも、証明済みになります。
 

@@ -1,4 +1,4 @@
-<!-- i18n: lang=ko source=docs/manual/mcp-engine.md reviewed=no srcsha=d8347adf4b2c -->
+<!-- i18n: lang=ko source=docs/manual/mcp-engine.md reviewed=no srcsha=5502e3249445 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../README.md)
 <!-- /langs -->
@@ -104,7 +104,7 @@ UEFN이 도구를 변경해도, 그 도구를 사용하는 레시피는 실제 �
 
 **증명은 만료되나요?** 아니요. 도구나 레시피는 세 가지 상태 중 하나입니다: **작동함**, **작동 안 함**, **아직 시도하지 않음**. UEFN이나 키트를 업데이트해도 상태는 바뀌지 않으며 재테스트를 요구하지 않습니다. 이후의 실제 호출이 실패하면 *작동 안 함*이 되고, 이후에 실제로 성공하면 다시 되돌아갑니다. 각 호출의 UEFN 빌드는 데이터로서만 작업 로그에 계속 기록됩니다.
 
-따로 할 일은 없습니다. 실제 작업 중 UEFN으로 보내는 호출은 작은 후크(`Claude/hooks/mcp_work_log.py`)가 내 컴퓨터의 `Claude/logs/explore-ledger.jsonl`에만 기록합니다. 검증 기록은 프로필(`~/.claude/mcp-evidence.json`, 인수 항목 이름만)에도 남아 프로젝트를 지워도 사라지지 않습니다. `python Claude/hooks/recipes_status.py --report`는 현재 상태를 보여 주며 아무것도 쓰지 않습니다. Knowledge 탭의 UEFN MCP 도구 카드에도 같은 내용이 표시됩니다.
+따로 할 일은 없습니다. 실제 작업 중 UEFN으로 보내는 호출은 작은 후크(`Claude/hooks/mcp_work_log.py`)가 내 컴퓨터의 `Claude/logs/explore-ledger.jsonl`에만 기록합니다. 검증 기록은 프로필(`~/.claude/mcp-evidence.json`, 인수 항목 이름만)에도 남아 프로젝트를 지워도 사라지지 않습니다. `python Claude/hooks/recipes_status.py --report`는 현재 상태를 보여 주며 아무것도 쓰지 않습니다. Knowledge 탭의 UEFN MCP 도구 카드에도 같은 내용이 표시됩니다. 한 프로젝트에서 얻은 검증은 UEFN 빌드가 같으면 같은 컴퓨터의 다른 모든 프로젝트에서도 인정됩니다.
 
 입증한 내용을 공유하려면 지식 탭을 열고(커뮤니티에 기여하기는 기본적으로 켜져 있습니다), *공유할 항목*의 *UEFN MCP 증거* 옆에 있는 **기여하기**를 누르세요. *Editor tools*의 *배포할 새 레시피* 상자에는 작업으로 입증한 레시피가 상태, **비공개 유지** / **모두 게시** 버튼과 함께 표시됩니다. 정확한 JSON을 확인한 뒤 자신의 GitHub 계정으로 마무리합니다. 키트가 직접 보내는 것은 없습니다. (터미널에서는 `recipes_status.py --export out.json`이 같은 파일을 만듭니다.) 이 파일에는 레시피별 개수만 들어 있습니다(성공 횟수, 실패 횟수, 마지막 짧은 오류). 인수, 경로, 프로젝트 이름은 포함되지 않으므로 아일랜드가 드러나지 않습니다. 관리자가 많은 사람의 개수를 병합하고, `--apply --write`를 사용해 다음 릴리스에서 레시피를 입증됨으로 표시합니다. 다음 배터리 테스트는 이미 입증된 레시피를 건너뛰며, 자체 인수로 다시 실행해 성공한 레시피도 입증됨이 됩니다.
 
