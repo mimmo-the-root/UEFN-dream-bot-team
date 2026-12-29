@@ -77,6 +77,20 @@ def boom():
     raise OSError("down")
 assert srv.ledger_poll_once(path, boom, "T-1") is None
 assert srv.ledger_load(path)["total"]["paid"] == 70
+# the file is in the project folder, where each write becomes a revision: written only on a change, at most every 5 minutes
+quiet = os.path.join(tempfile.mkdtemp(), "logs", "token-ledger.json")
+srv.ledger_poll_once(quiet, lambda: state(100, 0, 0, 0), "T-1", min_gap=300)
+os.utime(quiet, (1000, 1000))
+srv.ledger_poll_once(quiet, lambda: state(100, 0, 0, 0), "T-1", min_gap=300)
+assert os.path.getmtime(quiet) == 1000, "written although nothing changed"
+srv.ledger_poll_once(quiet, lambda: state(150, 0, 0, 0), "T-1", min_gap=300)
+assert srv.ledger_load(quiet)["total"]["paid"] == 50
+srv.ledger_poll_once(quiet, lambda: state(170, 0, 0, 0), "T-1", min_gap=300)
+assert srv.ledger_load(quiet)["total"]["paid"] == 50, "written again inside the 5 minutes"
+os.utime(quiet, (1000, 1000))
+srv.ledger_poll_once(quiet, lambda: state(170, 0, 0, 0), "T-1", min_gap=300)
+assert srv.ledger_load(quiet)["total"]["paid"] == 70, "tokens of a skipped write were lost"
+
 kit = tempfile.mkdtemp()
 template = os.path.join(kit, "project-template")
 assert not srv.is_kit_template(template)  # no publish.ps1 beside it: a user folder with the same name

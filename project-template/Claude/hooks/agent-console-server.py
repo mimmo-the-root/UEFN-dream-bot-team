@@ -281,6 +281,7 @@ ACTIVE_TASK_FILE = os.path.join(DOCS_DIR, ".active-task")
 LEDGER_FILE = os.path.join(LOGS_DIR, "token-ledger.json")
 ROUTER_STATE_URL = "http://127.0.0.1:8787/router/state"
 LEDGER_POLL_SECONDS = 15
+LEDGER_SAVE_SECONDS = 300   # the ledger file is in the project folder, where every write becomes a revision
 # Whitelist of the real project docs the Docs & Status console (agent-console-docs.html) is
 # allowed to read via /doc?name=<key> — deliberately NOT an arbitrary-path read. Added v1.78.0:
 # that page used to show hardcoded sample markdown for every one of these regardless of what (if
@@ -975,15 +976,20 @@ def _active_release(path=None):
     return ""
 
 
-def ledger_poll_once(path=None, fetch=None, task_id=None, release_id=None):
+def ledger_poll_once(path=None, fetch=None, task_id=None, release_id=None, min_gap=0):
     """One poll: fetch router state, update and save the ledger. Returns the ledger or None on error."""
     path = path or LEDGER_FILE
     try:
         state = (fetch or (lambda: _http_get_json(ROUTER_STATE_URL, timeout=5)))()
-        ledger = ledger_apply(ledger_load(path), (state or {}).get("models"),
+        ledger = ledger_load(path)
+        before = json.dumps(dict(ledger, updated=None), sort_keys=True)
+        ledger = ledger_apply(ledger, (state or {}).get("models"),
                               _active_task_id() if task_id is None else task_id,
                               _active_release() if release_id is None else release_id)
-        ledger_save(path, ledger)
+        # a skipped write loses nothing: the next poll counts again from the saved baseline
+        changed = json.dumps(dict(ledger, updated=None), sort_keys=True) != before
+        if not os.path.isfile(path) or (changed and time.time() - os.path.getmtime(path) >= min_gap):
+            ledger_save(path, ledger)
         return ledger
     except Exception:
         return None  # router down or file locked: try again at the next poll
@@ -1000,7 +1006,7 @@ def _ledger_loop():
     if is_kit_template(PROJECT_DIR):
         return
     while True:
-        ledger_poll_once()
+        ledger_poll_once(min_gap=LEDGER_SAVE_SECONDS)
         time.sleep(LEDGER_POLL_SECONDS)
 
 
