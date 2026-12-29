@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.7 — the check after a playtest no longer blocks you
+
+- [fix] After a playtest you can keep working at once: the automatic check now runs in the background, and it starts only when a session is really stopped.
+
 ## v1.128.6 — kit files in a project change much less often
 
 - [fix] Kit files inside a project are no longer rewritten at every step: the activity and editor call logs and the token counter change at most once a minute and at the end of each turn, and the Verse map only when your code changes, so revision control sees far fewer changes.

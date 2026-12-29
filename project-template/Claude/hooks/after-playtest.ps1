@@ -11,22 +11,36 @@
 # uncomment the two $debug lines below to log the raw payload once, look at
 # Claude/logs/raw-hook-payloads.log, and adjust the $isStopSession regex accordingly.
 
+param([switch]$Worker)
+# T-1038: the hook returns at once; the three agents run in a hidden copy of this script (-Worker).
+
 $ErrorActionPreference = "Stop"
 $projectDir = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Get-Location).Path }
 Set-Location $projectDir
 
+if (-not $Worker) {
 $stdin = [Console]::In.ReadToEnd()
 
 # $debugLog = Join-Path $projectDir "Claude\logs\raw-hook-payloads.log"
 # New-Item -ItemType Directory -Force -Path (Split-Path $debugLog) | Out-Null
 # $stdin | Out-File -Append $debugLog
 
-# Filter: we treat "play-session ended" as any call whose payload explicitly mentions a
-# session/game stop, wherever that field is nested in the JSON.
-$isStopSession = $stdin -match '(?i)stopgame|stopsession|stop_session|stop_game'
+# Filter (T-1038): only a real stop call - the tool's own name, the tool a dispatcher is asked to call, or a script that
+# calls it. Words in a tool result or in other text start nothing.
+$stop = '(?i)(stopgame|stopsession|stop_session|stop_game)'
+$isStopSession = $false
+try {
+    $payload = $stdin | ConvertFrom-Json
+    $names = @($payload.tool_name, $payload.tool_input.tool_name, $payload.tool_input.tool, $payload.tool_input.action)
+    $isStopSession = [bool](@($names | Where-Object { $_ -and $_ -match ($stop + '$') }).Count)
+    if (-not $isStopSession -and $payload.tool_input.script) { $isStopSession = [string]$payload.tool_input.script -match ($stop + '["'']?\s*[\(,]') }
+} catch { }
 
-if (-not $isStopSession) {
-    exit 0
+if ($isStopSession) {
+    try { Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$PSCommandPath`"", "-Worker") -WindowStyle Hidden } catch {}
+    Write-Output "Automatic post-playtest check started in the background. Details in Claude/logs/auto-postplaytest-*.log"
+}
+exit 0
 }
 
 $logsDir = Join-Path $projectDir "Claude\logs"

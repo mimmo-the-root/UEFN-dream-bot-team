@@ -22,9 +22,17 @@ STDIN_PAYLOAD="$(cat)"
 mkdir -p Claude/logs
 # echo "$STDIN_PAYLOAD" >> Claude/logs/raw-hook-payloads.log
 
-if ! echo "$STDIN_PAYLOAD" | grep -qiE 'stopgame|stopsession|stop_session|stop_game'; then
+# T-1038: only a real stop call (the tool's name or the tool a dispatcher is asked to call), not words in a tool result
+if ! echo "$STDIN_PAYLOAD" | python3 -c '
+import json, re, sys
+p = json.load(sys.stdin); i = p.get("tool_input") or {}
+names = [p.get("tool_name"), i.get("tool_name"), i.get("tool"), i.get("action")]
+stop = r"(?i)(stopgame|stopsession|stop_session|stop_game)"
+sys.exit(0 if any(n and re.search(stop + "$", str(n)) for n in names) or re.search(stop + r"[\"\x27]?\s*[(,]", str(i.get("script") or "")) else 1)
+'; then
   exit 0
 fi
+(
 
 export UEFN_KIT_NO_NUDGE=1   # the headless runs below must not be asked to learn the map
 LOG="Claude/logs/auto-postplaytest-$(date +%Y%m%d-%H%M%S).log"
@@ -38,4 +46,5 @@ claude -p --model haiku "qa-regression just analyzed the last play-session (see 
 echo "=== skill-reflector (started $(date)) ===" >> "$LOG"
 claude -p --model haiku "planner-docs just finished the post-playtest update. Check whether this playtest taught something new about this map's genre (see Claude/docs/.genre) and queue at most 3 lessons for the owner's approval, exactly as your instructions say. Never edit skills yourself; if there is nothing real to learn, say so and stop." --agent skill-reflector >> "$LOG" 2>&1 || echo "skill-reflector returned an error, check the log." >> "$LOG"
 
-echo "Automatic post-playtest check complete. Details in $LOG"
+) >/dev/null 2>&1 &
+echo "Automatic post-playtest check started in the background. Details in $LOG"
