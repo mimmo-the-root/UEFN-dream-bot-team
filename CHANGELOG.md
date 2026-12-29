@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.14 — the playtest check reads the log that holds the signals
+
+- [fix] The automatic playtest check now looks for your game signals in the editor log, where they really are, instead of reporting zero.
+
 ## v1.128.13 — logs and pages keep a size limit
 
 - [fix] Background logs are now kept under about 1 MB and read from their end, and the live list in the console stops at 300 lines.
