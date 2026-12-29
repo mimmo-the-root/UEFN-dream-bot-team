@@ -74,7 +74,7 @@ try:  # router v2 error classes and backoff (T-033): optional, a router without 
 except Exception:
     router_errors = None
 
-VERSION = "1.128.9"
+VERSION = "1.128.10"
 TRACE = threading.local()  # T-033: attempts made for the request being served by this thread (router_v2 trace header)
 PORT = int(os.environ.get("DREAM_ROUTER_PORT", "8787"))
 HOME = os.environ.get("DREAM_ROUTER_HOME") or os.path.join(os.path.expanduser("~"), ".dream-router")
@@ -1439,10 +1439,32 @@ def _get_pinned_model(package_key):
     return None
 
 
+MAX_PINS = 200
+_JUDGES = threading.BoundedSemaphore(2)
+
+
+def _judge_in_background(job):
+    """T-1044: at most 2 shadow judges at once; a sample that finds no free slot is left out (it is only a sample)."""
+    if not _JUDGES.acquire(blocking=False):
+        return False
+
+    def run():
+        try:
+            job()
+        finally:
+            _JUDGES.release()
+    threading.Thread(target=run, daemon=True).start()
+    return True
+
+
 def _pin_model_for_package(package_key, provider, model):
     """Pin a model to a package key."""
     with LOCK:
-        STATE.setdefault("pinned", {})[package_key] = {"provider": provider, "model": model}
+        pins = STATE.setdefault("pinned", {})
+        pins.pop(package_key, None)
+        pins[package_key] = {"provider": provider, "model": model}
+        while len(pins) > MAX_PINS:   # T-1044: the oldest pins go first
+            pins.pop(next(iter(pins)))
 
 
 def _clear_package_pin(package_key):
@@ -1931,7 +1953,7 @@ def _shadow_note(req, out, s):
         if SHADOW_SYNC:
             judge()
         else:
-            threading.Thread(target=judge, daemon=True).start()
+            _judge_in_background(judge)
     except Exception:
         pass
 
@@ -3131,7 +3153,22 @@ def serve(port=PORT):
         flush_calls(force=True)
 
 
+_CHECKING = threading.Lock()
+
+
 def check_all():
+    """One key check at a time (T-1044): a second request waits for the running one and gets its result."""
+    if not _CHECKING.acquire(blocking=False):
+        with _CHECKING:
+            return STATE.get("last_check") or []
+    try:
+        STATE["last_check"] = _check_all()
+        return STATE["last_check"]
+    finally:
+        _CHECKING.release()
+
+
+def _check_all():
     """Ask every provider that has a key for its model list: tells which keys work, without spending tokens."""
     ks, out = keys(), []
     for name, p in providers().items():

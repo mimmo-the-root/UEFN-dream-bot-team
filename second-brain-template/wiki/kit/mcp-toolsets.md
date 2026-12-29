@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.128.9
-updated: kit-1.128.9
+created: kit-1.128.10
+updated: kit-1.128.10
 sources: [docs/manual/mcp-toolsets.md]
 type: kit
 status: current
@@ -143,4 +143,4 @@ Total: 109 toolsets, 1676 tools. See [[mcp-engine|The MCP engine]] for how the m
 - [[mcp-engine|The MCP engine]]
 
 ## Sources
-- The kit manual, chapter "UEFN MCP toolsets" (docs/manual/mcp-toolsets.md), kit v1.128.9. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "UEFN MCP toolsets" (docs/manual/mcp-toolsets.md), kit v1.128.10. Rebuilt on every kit release: do not edit this page, edit the manual.

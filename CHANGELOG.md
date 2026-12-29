@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.10 — the router keeps its memory within limits
+
+- [fix] The model router no longer grows in memory during long sessions: its per-task choices and background checks now have a limit.
+
 ## v1.128.9 — the Verse test reader reads the game log
 
 - [fix] The Verse test results are now read from the game and editor logs, not from the version-control log, so finished tests show up.
