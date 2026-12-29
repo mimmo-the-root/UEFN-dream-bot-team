@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/mcp-engine.md reviewed=no srcsha=599c8cba683a -->
+<!-- i18n: lang=fr source=docs/manual/mcp-engine.md reviewed=no srcsha=d8347adf4b2c -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -53,7 +53,7 @@ Le MCP appartient à UEFN, pas à un projet ; il y a donc **une seule carte pour
 
 Le kit teste aussi le MCP, en toute sécurité. Il n'appelle que les outils en lecture seule (le serveur l'indique, ou le nom commence par get, list, find, describe, query, search, count, is ou has) et qui n'ont besoin d'aucun argument. Les outils d'écriture ne sont jamais appelés. Chaque résultat est enregistré, et un outil qui fonctionnait la fois précédente et échoue maintenant est signalé comme **ayant cessé de fonctionner** : c'est ainsi que vous remarquez une mise à jour d'UEFN qui a cassé quelque chose avant que cela ne casse votre session.
 
-Vous pouvez voir les chiffres sur la page **Skills** de la console, dans la section UEFN MCP : combien d'outils ont une recette sur le total, et combien de ces recettes sont éprouvées (recalculé à chaque carte, pour que vous voyiez le nombre croître à mesure que des recettes sont ajoutées), ce que les tests ont trouvé, et les dernières nouvelles.
+Vous pouvez voir les chiffres sur la page **Knowledge** de la console, dans la section UEFN MCP : combien d'outils ont une recette sur le total, et combien de ces recettes sont éprouvées (recalculé à chaque carte, pour que vous voyiez le nombre croître à mesure que des recettes sont ajoutées), ce que les tests ont trouvé, et les dernières nouvelles.
 
 ## Comment les agents l'utilisent
 
@@ -112,7 +112,7 @@ Vous pouvez aussi vous passer complètement des longues batteries : si assez de 
 
 ## Comment un appel est fait, et ce qui se passe quand il échoue
 
-**Les arguments viennent du serveur.** Avant un appel, le kit compare les noms des arguments avec le schéma publié par le serveur. Un nom manquant ou erroné reçoit sur votre ordinateur une ligne qui dit comment corriger : rien n'est envoyé.
+**Les arguments viennent du serveur.** Avant un appel, le kit compare les noms des arguments avec le schéma publié par le serveur. Un nom manquant ou erroné reçoit sur votre ordinateur une ligne qui dit comment corriger : rien n'est envoyé et aucune longue erreur ne revient.
 
 **Un appel échoué n'est pas répété tel quel.** Après un rejet, le même appel avec les mêmes arguments est retenu 24 heures (le frein de répétition) : changez les arguments ou corrigez la cause. Limite connue : un outil sans argument reste retenu même après correction.
 

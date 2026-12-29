@@ -59,3 +59,11 @@ Rewritten: the Roadmap, Flow and Knowledge parts of the-console (older English p
 Every other page was NOT read. It was only checked by script: i18n_check (placeholders, code blocks, links, headings, keys), i18n_fresh and a search for code spans and numbers lost against the English.
 
 Not checked: the console layout at three widths (postponed by the owner), the fonts on screen, a native speaker. Known open: in README.md some relative links (LICENSE, docs/...) do not resolve from this folder.
+
+## Update to the current English (2026-12-29)
+
+Changed: README (badge label, MCP bullet, recipes table row, What's new up to v1.128.17), install (new section on protection rules), epic-ai-megajam, fab-product-project, how-the-kit-thinks, mcp-engine (two small points), messages.json (the strings still in English are now French). The other listed files were only restamped, after comparing the changed passages by sample.
+
+Second pass: the new French passages were translated back into English by the same model that wrote them (not an independent reader) and compared for facts, numbers, negations and warnings. Fixed: a missing "no long error comes back" and "Skills page" instead of "Knowledge page" in mcp-engine.
+
+Known open: in messages.json, some values passed in by the scripts stay in English (for example "would become" / "became" and "(dry run, nothing written)"). No native speaker has read the text.
