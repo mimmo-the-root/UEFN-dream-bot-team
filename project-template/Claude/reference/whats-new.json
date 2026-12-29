@@ -4,10 +4,10 @@
   "1.128.17": {
    "title": "Small internal calls use the newest Haiku",
    "features": 0,
-   "fixes": 0,
-   "other": 1,
+   "fixes": 1,
+   "other": 0,
    "headlines": [
-    "Notes to write"
+    "Small model calls use the newest Haiku"
    ]
   },
   "1.128.16": {
