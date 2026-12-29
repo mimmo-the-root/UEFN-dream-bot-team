@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.19 — Translations match the current English
+
+- [fix] **Translations up to date in 9 languages.** Console messages, README and manual pages match the current English text.
+
 ## v1.128.18 — Users can propose translation fixes
 
 - [feature] **Propose a fix for a translation.** On the Skills page, Community, "Fix a text": pick a language and a label or manual text, see exactly what is sent, then open GitHub. The maintainer approves it before it ships.
