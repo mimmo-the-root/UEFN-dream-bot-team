@@ -1,4 +1,4 @@
-<!-- i18n: lang=zh-Hans source=docs/manual/mcp-engine.md reviewed=no srcsha=5502e3249445 -->
+<!-- i18n: lang=zh-Hans source=docs/manual/mcp-engine.md reviewed=no srcsha=0f4902db6110 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -214,4 +214,4 @@ coder、QA 代理和 bootstrap 代理都被告知：在通过 UEFN 做任何事�
 
 ## 配方与网关（MCP-1B）
 
-`python Claude/hooks/recipes_map.py --report` 不执行任何内容，只把每个配方与已保存的地图对照：工具是否存在、声明的 accessMode、参数名是否一致。仅工具集改名的配方记为 *renamed*；不再匹配的配方列在 `Claude/logs/recipes-to-replay.md` 中并显示为 **does not work**。`--apply` 先把配方和已证明调用的登记复制到 `Claude/logs/recipes-backup-<time>/`，再改名。它从不把配方标记为已证明。无法读取架构时不写入任何内容。
+`python Claude/hooks/recipes_map.py --report` 不执行任何内容，只把每个配方与已保存的地图对照：工具是否存在、声明的 accessMode、参数名是否一致。仅工具集改名的配方记为 *renamed*；不再匹配的配方列在 `Claude/logs/recipes-to-replay.md` 中并显示为 **does not work**。`--apply` 先把配方和已证明调用的登记复制到 `Claude/logs/recipes-backup-<time>/`，再改名。它从不把配方标记为已证明。无法读取架构时不写入任何内容。当工具列表发生变化时，套件还会在会话启动时的后台刷新中自动运行 `--apply`。

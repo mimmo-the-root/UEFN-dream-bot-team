@@ -21,7 +21,7 @@ Modes
 States of --now: first_snapshot, unchanged, changed (exit 0/0/1), not_reachable (2), odd_reply (3).
 Never a guess: no answer or an odd reply means the saved map stays as it was.
 """
-import argparse, json, os, re, socket, subprocess, sys, time
+import argparse, json, os, re, socket, subprocess, sys, time, contextlib, hashlib, io
 import urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 import os as _os, sys as _sys
@@ -734,6 +734,34 @@ def check(project=None, url=None, dirpath=None, timeout=15.0):
     return res, code
 
 
+MIN_TOOLS_FOR_CLEANUP = 500   # T-894: a shorter list is a partial or test map, never a reason to rewrite recipes
+
+
+def clean_recipes(project, dirpath=None, run=None):
+    """T-894: when the saved tool list changed, recipes_map --apply renames the moved recipes and rewrites the to-replay list
+    (it keeps a backup and marks nothing proven). Once per tool list; a run that did not finish is tried again. Never raises."""
+    try:
+        if not project:
+            return
+        d = dirpath or td.default_dir()
+        tools = json.load(open(os.path.join(d, "latest.json"), encoding="utf-8"))["tools"]
+        if len(tools) < MIN_TOOLS_FOR_CLEANUP:
+            return
+        mark = hashlib.sha256(json.dumps(tools, sort_keys=True).encode("utf-8")).hexdigest()
+        done = os.path.join(d, "recipes-cleaned.txt")
+        if os.path.isfile(done) and open(done, encoding="utf-8").read() == mark:
+            return
+        if run is None:
+            import recipes_map
+            run = recipes_map.main
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = run(["--apply", "--project", project, "--dir", d])
+        if code == 0:
+            open(done, "w", encoding="utf-8").write(mark)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def session_check(project=None, dirpath=None, url=None, interval_hours=INTERVAL_HOURS):
     """Called at session start. Returns a message for the agent or None. Never raises, never waits for the MCP."""
     try:
@@ -770,6 +798,8 @@ def session_check(project=None, dirpath=None, url=None, interval_hours=INTERVAL_
                 kw["creationflags"] = 0x00000008 | 0x08000000
             else:
                 kw["start_new_session"] = True
+            if project:
+                cmd += ["--project", os.path.abspath(project)]
             subprocess.Popen(cmd, **kw)
         return msg
     except Exception:  # noqa: BLE001
@@ -1108,6 +1138,7 @@ def main():
         return 0
     if a.check:
         res, code = check(a.project, a.url, a.dir, a.timeout)
+        clean_recipes(a.project, a.dir)
         if not a.quiet:
             print(json.dumps(res, ensure_ascii=True))
         return code
@@ -1116,6 +1147,8 @@ def main():
         print(json.dumps(res, ensure_ascii=True))
         return code
     res, code = now(a.project, a.url, a.dir, a.timeout, not a.no_tests)
+    if code == 0:
+        clean_recipes(a.project, a.dir)
     if not a.quiet:
         print(json.dumps(res, ensure_ascii=True))
     return code

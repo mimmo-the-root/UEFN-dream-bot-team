@@ -1,4 +1,4 @@
-<!-- i18n: lang=ko source=docs/manual/mcp-engine.md reviewed=no srcsha=5502e3249445 -->
+<!-- i18n: lang=ko source=docs/manual/mcp-engine.md reviewed=no srcsha=0f4902db6110 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../README.md)
 <!-- /langs -->
@@ -214,4 +214,4 @@ UEFN이 도구를 변경해도, 그 도구를 사용하는 레시피는 실제 �
 
 ## 레시피와 게이트웨이 (MCP-1B)
 
-`python Claude/hooks/recipes_map.py --report`는 아무것도 실행하지 않고 저장된 맵과 각 레시피를 비교합니다(도구 존재, 선언된 accessMode, 인수 이름). 도구 세트 이름만 바뀐 레시피는 *renamed*이고, 더 이상 맞지 않는 레시피는 `Claude/logs/recipes-to-replay.md`에 적히고 **작동 안 함**으로 표시됩니다. `--apply`는 먼저 레시피와 검증 호출 장부를 `Claude/logs/recipes-backup-<time>/`에 복사한 뒤 이름을 바꿉니다. 레시피를 검증됨으로 표시하지 않습니다. 스키마를 읽을 수 없으면 아무것도 쓰지 않습니다.
+`python Claude/hooks/recipes_map.py --report`는 아무것도 실행하지 않고 저장된 맵과 각 레시피를 비교합니다(도구 존재, 선언된 accessMode, 인수 이름). 도구 세트 이름만 바뀐 레시피는 *renamed*이고, 더 이상 맞지 않는 레시피는 `Claude/logs/recipes-to-replay.md`에 적히고 **작동 안 함**으로 표시됩니다. `--apply`는 먼저 레시피와 검증 호출 장부를 `Claude/logs/recipes-backup-<time>/`에 복사한 뒤 이름을 바꿉니다. 레시피를 검증됨으로 표시하지 않습니다. 스키마를 읽을 수 없으면 아무것도 쓰지 않습니다. 도구 목록이 바뀌면 키트는 세션을 시작할 때의 백그라운드 갱신에서 `--apply`를 스스로 실행합니다.

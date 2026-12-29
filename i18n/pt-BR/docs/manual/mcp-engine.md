@@ -1,4 +1,4 @@
-<!-- i18n: lang=pt-BR source=docs/manual/mcp-engine.md reviewed=no srcsha=5502e3249445 -->
+<!-- i18n: lang=pt-BR source=docs/manual/mcp-engine.md reviewed=no srcsha=0f4902db6110 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -214,4 +214,4 @@ Leitura, escrita e execução vêm do `accessMode` do servidor; o nome da ferram
 
 ## Receitas e o gateway (MCP-1B)
 
-`python Claude/hooks/recipes_map.py --report` confere cada receita com o mapa salvo sem executar nada: ferramenta presente, accessMode declarado, nomes de argumentos iguais. Se só o nome do toolset mudou, a receita é *renamed*; se não bate mais, é listada em `Claude/logs/recipes-to-replay.md` e aparece como **does not work**. `--apply` primeiro copia receitas e registro de chamadas comprovadas em `Claude/logs/recipes-backup-<time>/` e depois renomeia. Nunca marca uma receita como comprovada. Se um esquema não puder ser lido, nada é gravado.
+`python Claude/hooks/recipes_map.py --report` confere cada receita com o mapa salvo sem executar nada: ferramenta presente, accessMode declarado, nomes de argumentos iguais. Se só o nome do toolset mudou, a receita é *renamed*; se não bate mais, é listada em `Claude/logs/recipes-to-replay.md` e aparece como **does not work**. `--apply` primeiro copia receitas e registro de chamadas comprovadas em `Claude/logs/recipes-backup-<time>/` e depois renomeia. Nunca marca uma receita como comprovada. Se um esquema não puder ser lido, nada é gravado. O kit também executa `--apply` sozinho quando a lista de ferramentas muda, na atualização em segundo plano no início de uma sessão.

@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.128.19
-updated: kit-1.128.19
+created: kit-1.128.20
+updated: kit-1.128.20
 sources: [docs/manual/mcp-engine.md]
 type: kit
 status: current
@@ -219,7 +219,7 @@ Read, write and execute come from the server's `accessMode`; the tool's name is 
 
 ## Recipes and the gateway (MCP-1B)
 
-`python Claude/hooks/recipes_map.py --report` checks every recipe against the saved map without running anything: tool present, declared accessMode, argument names still the same. A recipe whose tool only changed toolset name is *renamed*; one that no longer matches is listed in `Claude/logs/recipes-to-replay.md` and shows as **does not work**. `--apply` first copies the recipes and the registry of proven calls into `Claude/logs/recipes-backup-<time>/`, then renames the renamed ones. It never marks a recipe proven. If a schema cannot be read, nothing is written.
+`python Claude/hooks/recipes_map.py --report` checks every recipe against the saved map without running anything: tool present, declared accessMode, argument names still the same. A recipe whose tool only changed toolset name is *renamed*; one that no longer matches is listed in `Claude/logs/recipes-to-replay.md` and shows as **does not work**. `--apply` first copies the recipes and the registry of proven calls into `Claude/logs/recipes-backup-<time>/`, then renames the renamed ones. It never marks a recipe proven. If a schema cannot be read, nothing is written. The kit also runs `--apply` by itself when the tool list changes, at the background refresh of a session start.
 
 ## Sources
-- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.128.19. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.128.20. Rebuilt on every kit release: do not edit this page, edit the manual.

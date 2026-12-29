@@ -1,4 +1,4 @@
-<!-- i18n: lang=fr source=docs/manual/mcp-engine.md reviewed=no srcsha=5502e3249445 -->
+<!-- i18n: lang=fr source=docs/manual/mcp-engine.md reviewed=no srcsha=0f4902db6110 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -214,4 +214,4 @@ La lecture, l'écriture et l'exécution viennent de l'`accessMode` du serveur ; 
 
 ## Recettes et la passerelle (MCP-1B)
 
-`python Claude/hooks/recipes_map.py --report` contrôle chaque recette avec la carte enregistrée sans rien exécuter : outil présent, accessMode déclaré, noms d'arguments inchangés. Si seul le nom du toolset a changé, la recette est *renamed* ; si elle ne correspond plus, elle est listée dans `Claude/logs/recipes-to-replay.md` et apparaît comme **does not work**. `--apply` copie d'abord les recettes et le registre des appels éprouvés dans `Claude/logs/recipes-backup-<time>/`, puis renomme. Il ne marque jamais une recette comme éprouvée. Si un schéma est illisible, rien n'est écrit.
+`python Claude/hooks/recipes_map.py --report` contrôle chaque recette avec la carte enregistrée sans rien exécuter : outil présent, accessMode déclaré, noms d'arguments inchangés. Si seul le nom du toolset a changé, la recette est *renamed* ; si elle ne correspond plus, elle est listée dans `Claude/logs/recipes-to-replay.md` et apparaît comme **does not work**. `--apply` copie d'abord les recettes et le registre des appels éprouvés dans `Claude/logs/recipes-backup-<time>/`, puis renomme. Il ne marque jamais une recette comme éprouvée. Si un schéma est illisible, rien n'est écrit. Le kit lance aussi `--apply` de lui-même quand la liste des outils change, lors de l’actualisation en arrière-plan au démarrage d’une session.

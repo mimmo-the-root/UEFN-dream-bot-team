@@ -1,4 +1,4 @@
-<!-- i18n: lang=de source=docs/manual/mcp-engine.md reviewed=no srcsha=5502e3249445 -->
+<!-- i18n: lang=de source=docs/manual/mcp-engine.md reviewed=no srcsha=0f4902db6110 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -214,4 +214,4 @@ Lesen, Schreiben und Ausführen kommen vom `accessMode` des Servers; der Name de
 
 ## Rezepte und das Gateway (MCP-1B)
 
-`python Claude/hooks/recipes_map.py --report` prüft jedes Rezept gegen die gespeicherte Karte, ohne etwas auszuführen: Tool vorhanden, erklärter accessMode, Argumentnamen unverändert. Hat nur das Toolset seinen Namen geändert, gilt das Rezept als *renamed*; passt es nicht mehr, steht es in `Claude/logs/recipes-to-replay.md` und gilt als **does not work**. `--apply` sichert zuerst Rezepte und Nachweisregister in `Claude/logs/recipes-backup-<time>/` und benennt dann um. Es markiert nie ein Rezept als bewährt. Ist ein Schema nicht lesbar, wird nichts geschrieben.
+`python Claude/hooks/recipes_map.py --report` prüft jedes Rezept gegen die gespeicherte Karte, ohne etwas auszuführen: Tool vorhanden, erklärter accessMode, Argumentnamen unverändert. Hat nur das Toolset seinen Namen geändert, gilt das Rezept als *renamed*; passt es nicht mehr, steht es in `Claude/logs/recipes-to-replay.md` und gilt als **does not work**. `--apply` sichert zuerst Rezepte und Nachweisregister in `Claude/logs/recipes-backup-<time>/` und benennt dann um. Es markiert nie ein Rezept als bewährt. Ist ein Schema nicht lesbar, wird nichts geschrieben. Das Kit führt `--apply` auch selbst aus, wenn sich die Werkzeugliste ändert, bei der Hintergrundaktualisierung zum Sitzungsstart.

@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/mcp-engine.md reviewed=no srcsha=5502e3249445 -->
+<!-- i18n: lang=it source=docs/manual/mcp-engine.md reviewed=no srcsha=0f4902db6110 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -211,4 +211,4 @@ Lettura, scrittura ed esecuzione provengono dall'`accessMode` del server; il nom
 
 ## Ricette e gateway (MCP-1B)
 
-`python Claude/hooks/recipes_map.py --report` controlla ogni ricetta sulla mappa salvata senza eseguire nulla: strumento presente, accessMode dichiarato, nomi degli argomenti invariati. Una ricetta il cui strumento ha cambiato solo toolset è *rinominata*; una che non corrisponde più è elencata in `Claude/logs/recipes-to-replay.md` e risulta **does not work**. `--apply` prima copia ricette e registro delle chiamate provate in `Claude/logs/recipes-backup-<time>/`, poi rinomina quelle rinominate. Non segna mai una ricetta come provata. Se uno schema non si legge, non scrive nulla.
+`python Claude/hooks/recipes_map.py --report` controlla ogni ricetta sulla mappa salvata senza eseguire nulla: strumento presente, accessMode dichiarato, nomi degli argomenti invariati. Una ricetta il cui strumento ha cambiato solo toolset è *rinominata*; una che non corrisponde più è elencata in `Claude/logs/recipes-to-replay.md` e risulta **does not work**. `--apply` prima copia ricette e registro delle chiamate provate in `Claude/logs/recipes-backup-<time>/`, poi rinomina quelle rinominate. Non segna mai una ricetta come provata. Se uno schema non si legge, non scrive nulla. Il kit esegue `--apply` anche da solo quando l'elenco degli strumenti cambia, nell'aggiornamento in background all'avvio della sessione.

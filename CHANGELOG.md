@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.20 — Moved tools are cleaned from recipes by themselves
+
+- [fix] **Recipes follow renamed tools by themselves.** After a UEFN change the background refresh renames moved recipes and rewrites the to-replay list, keeping a backup.
+
 ## v1.128.19 — Translations match the current English
 
 - [fix] **Translations up to date in 9 languages.** Console messages, README and manual pages match the current English text.

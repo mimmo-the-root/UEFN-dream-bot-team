@@ -1,4 +1,4 @@
-<!-- i18n: lang=ja source=docs/manual/mcp-engine.md reviewed=no srcsha=5502e3249445 -->
+<!-- i18n: lang=ja source=docs/manual/mcp-engine.md reviewed=no srcsha=0f4902db6110 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -214,4 +214,4 @@ UEFN がツールを変えても、それを使うレシピは、実際の呼び
 
 ## レシピとゲートウェイ（MCP-1B）
 
-`python Claude/hooks/recipes_map.py --report` は何も実行せず、保存されたマップと各レシピを照合します（ツールの有無、宣言された accessMode、引数名）。ツールセット名だけが変わったレシピは *renamed*、一致しなくなったレシピは `Claude/logs/recipes-to-replay.md` に載り **does not work** になります。`--apply` はまずレシピと証明済み呼び出しの記録を `Claude/logs/recipes-backup-<time>/` にコピーしてから名前を変えます。レシピを証明済みにすることはありません。スキーマが読めない場合は何も書き込みません。
+`python Claude/hooks/recipes_map.py --report` は何も実行せず、保存されたマップと各レシピを照合します（ツールの有無、宣言された accessMode、引数名）。ツールセット名だけが変わったレシピは *renamed*、一致しなくなったレシピは `Claude/logs/recipes-to-replay.md` に載り **does not work** になります。`--apply` はまずレシピと証明済み呼び出しの記録を `Claude/logs/recipes-backup-<time>/` にコピーしてから名前を変えます。レシピを証明済みにすることはありません。スキーマが読めない場合は何も書き込みません。ツール一覧が変わると、キットはセッション開始時のバックグラウンド更新で `--apply` を自動的に実行します。
