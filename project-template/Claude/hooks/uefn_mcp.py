@@ -188,7 +188,7 @@ def main(argv):
         print("UEFN's MCP server answers (after %d s): go on. If the unreal-mcp tools still fail, use "
               "`python Claude/hooks/uefn_mcp.py call TOOL '{json}'`." % s if ok else
               "UEFN's MCP server still does not answer after %d s (editor: %s). Go on with the work that does not need the "
-              "editor, note it in HANDOFF.md, and run this again later." % (s, editor_state()))
+              "editor, note it in Claude/docs/HANDOFF.md, and run this again later." % (s, editor_state()))
         return 0 if ok else 2
     if cmd == "tools":
         if not answers():

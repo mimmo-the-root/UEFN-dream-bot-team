@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.4 — the kit writes only in its own folders
+
+- [fix] The kit no longer creates files beside the Claude folder of a project. Files it had placed there are moved inside at the next update; nothing is deleted or overwritten and your own files are not touched.
+
 ## v1.128.3 — the release card shows the release being worked on
 
 - [fix] The release status card puts the active mark on the release that has tasks in progress, and counts the tasks in progress instead of the open releases, in all ten languages.

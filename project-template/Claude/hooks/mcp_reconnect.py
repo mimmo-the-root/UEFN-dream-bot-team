@@ -61,7 +61,7 @@ def after_failure(p, wait=None):
                 "call). Do not stop to wait for the owner.")
     return ("UEFN's MCP server has not answered for %d s. Do not stop to wait for the owner: run "
             "`python Claude/hooks/uefn_mcp.py wait --max 3600` (it returns as soon as the server is back), and meanwhile do "
-            "the work that does not need the editor. Write in HANDOFF.md what waits for the editor." % s)
+            "the work that does not need the editor. Write in Claude/docs/HANDOFF.md what waits for the editor." % s)
 
 
 def last_text(transcript):
@@ -109,7 +109,7 @@ def at_stop(p, now=None):
     return ("Do not end the turn waiting for the owner because of the MCP connection: nobody may be there. Run "
             "`python Claude/hooks/uefn_mcp.py wait --max 3600`; when it says the server answers, go on with the task "
             "(use `python Claude/hooks/uefn_mcp.py call <tool> '<json>'` if the unreal-mcp tools are still missing). "
-            "If it is still down after the wait, do the work that does not need the editor and write in HANDOFF.md what waits.")
+            "If it is still down after the wait, do the work that does not need the editor and write in Claude/docs/HANDOFF.md what waits.")
 
 
 def main(argv):

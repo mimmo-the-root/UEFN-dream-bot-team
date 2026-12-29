@@ -62,6 +62,9 @@ Each line is a pointer; the full text of every rule is in `Claude/reference/rule
 <!-- KIT:BEGIN island-code -->
 - **Island code** lives ONLY in `Claude/docs/.island-code`; never write it elsewhere, never ask about it. Full: hard-rules.md.
 <!-- KIT:END island-code -->
+<!-- KIT:BEGIN kit-writes -->
+- **Writes stay in the kit folders**: you and every sub-agent create files only in `Claude/` and `.claude/` (notes, plans, data, reports, handoffs, mailbox), never elsewhere in `Content/`. Editor test assets only in `/McpScratch`, removed and read back at the end. Test packages say the same.
+<!-- KIT:END kit-writes -->
 <!-- KIT:BEGIN docs-format -->
 - **Docs format**: add rows to ROADMAP.md/BUGS.md, never sections; run `python Claude/hooks/docs_lint.py` after each edit. Full: `Claude/reference/rules/docs-format.md`.
 <!-- KIT:END docs-format -->

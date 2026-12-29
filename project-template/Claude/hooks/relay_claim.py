@@ -149,6 +149,9 @@ def main(argv=None):
     ap.add_argument("--worker", default="cod")
     a = ap.parse_args(argv)
     lab, p = a.lab, a.args
+    nested = os.path.join(lab, "Claude")   # T-1052: the project folder means its Claude/ folder
+    if os.path.basename(os.path.normpath(lab)).lower() != "claude" and os.path.isdir(nested):
+        lab = nested
     if not p:
         print("usage: relay_claim.py claim|step|finish|check PKG ...")
         return 2

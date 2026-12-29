@@ -1090,6 +1090,8 @@ def main(argv=None):
     ap.add_argument("--worker", default="opencode")
     ap.add_argument("--commit", default="")
     a = ap.parse_args(argv[1:])
+    import tidy_writes   # T-1052: a --lab given as the project folder means its Claude/ folder
+    a.lab = tidy_writes.claude_lab(a.lab)
     lease = renew(a.lab, a.pkg, a.worker, commit=a.commit or None)
     print(json.dumps({"pkg": os.path.splitext(os.path.basename(a.pkg))[0], "cursor": lease.get("cursor", {})}, ensure_ascii=False))
     return 0

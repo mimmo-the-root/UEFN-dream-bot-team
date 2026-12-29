@@ -27,6 +27,8 @@ kind: code | plan | test | docs | review | research   (optional; else taken from
 lab_permission: off   (only a command that would switch the Lab permission block off; needs the owner's approved: yes while agents.lab_permission_block is on)
 ```
 
+Writes (T-1052): a command, and a test command too, lets its worker and sub-agents create files only in `Claude/` and `.claude/`; editor test assets only in `/McpScratch`, removed and read back at the end.
+
 ## The worker starts by itself (1.121.6)
 
 **Three lanes (T-838).** Interactive Cod, the automatic pipeline (guardian + watchdog starting headless runs) and OpenCode are separate lanes and none blocks the others. The pipeline starts packages by itself, so an interactive Cod session takes a package only after it claims it first (`relay_claim.py claim`): a package in `running/` or with a live lease is never started or taken twice. Recent tool calls of an interactive session do not hold the pipeline; only packages in `running/` (their slots) and a recent limit or block do.

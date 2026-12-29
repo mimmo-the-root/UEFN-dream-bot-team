@@ -848,6 +848,13 @@ def _run(project, out):
             out["notes"].append("kit update skipped: %s" % e)
     if FAILED:
         out["notes"].append("%d file(s) were busy and will be updated at the next session start: %s" % (len(FAILED), ", ".join(FAILED[:3])))
+    try:   # T-1052: kit files written beside Claude/ move inside it
+        import tidy_writes
+        note = tidy_writes.tidy(project)
+        if note:
+            out["notes"].append(note)
+    except Exception:
+        pass
     out["notes"] += docs_align(project)
     out["notes"] += neutralize_backups(project)
     out["notes"] += history_align(project)

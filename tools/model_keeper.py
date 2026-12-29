@@ -61,7 +61,8 @@ def _paths(lab=None, paths=None):
     env_lab = os.environ.get("UEFN_LAB") or (os.path.join(os.environ["CLAUDE_PROJECT_DIR"], "Claude") if os.environ.get("CLAUDE_PROJECT_DIR") else "")
     lab = lab or env_lab or os.path.abspath(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Claude"))
     root = os.path.dirname(lab) if os.path.basename(os.path.normpath(lab)).lower() == "claude" else lab
-    data = os.path.join(root, "data")
+    # T-1052: in a project the data stays inside Claude/; only the kit repo's own run uses <kit>/data
+    data = os.path.join(root if os.path.isfile(os.path.join(root, "tools", "model_keeper.py")) else lab, "data")
     out = {
         "health": mh.health_path(),
         "state": os.path.join(data, "model-keeper.json"),
