@@ -814,7 +814,7 @@ def ensure_router():
             except OSError:
                 pass
         kw = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": True}
-        subprocess.Popen([sys.executable, dr, "supervise"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kw)
+        _spawn([sys.executable, dr, "supervise"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kw)
     except Exception:
         pass
 
@@ -1289,16 +1289,25 @@ def pipeline_control(action, lab=None, who="console", launcher=None, wait_s=None
     return 200, {"ok": True, "message": "Start requested.", "stop_removed": removed, "launched": True}
 
 
+def _spawn(cmd, **kw):
+    """T-1046: every process the console starts is waited for in the background, so no finished child stays behind."""
+    import subprocess
+    import threading
+    p = subprocess.Popen(cmd, **kw)
+    threading.Thread(target=p.wait, daemon=True).start()
+    return p
+
+
 def _launch_hidden(cmd, lab):
     import subprocess
     kw = {"cwd": lab, "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
     direct = isinstance(cmd, (list, tuple))  # the guardian command itself, or the path of a launcher file
     if os.name == "nt":
         kw["creationflags"] = 0x08000000 | 0x00000008  # CREATE_NO_WINDOW | DETACHED_PROCESS
-        subprocess.Popen(list(cmd) if direct else ["cmd", "/c", cmd], **kw)  # not waited for
+        _spawn(list(cmd) if direct else ["cmd", "/c", cmd], **kw)  # does not block
     else:
         kw["start_new_session"] = True
-        subprocess.Popen(list(cmd) if direct else ["sh", cmd], **kw)
+        _spawn(list(cmd) if direct else ["sh", cmd], **kw)
 
 
 def _config_leaves(kc, cfg):
@@ -2155,7 +2164,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             try:
                 ps1 = os.path.join(ROOT, "ensure-keeper.ps1")
                 flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-                subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1, "-ProjectDir", PROJECT_DIR],
+                _spawn(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1, "-ProjectDir", PROJECT_DIR],
                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags)
             except Exception:  # pragma: no cover - the switch is saved; the next session start launches it
                 pass

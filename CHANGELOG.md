@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.128.12 — the console leaves no finished process behind
+
+- [fix] The console now waits in the background for every program it starts, so none is left behind.
+
 ## v1.128.11 — the model call history is trimmed
 
 - [fix] The history of model checks keeps only the last two days, so its file stops growing.

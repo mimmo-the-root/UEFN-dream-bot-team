@@ -1,6 +1,15 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.12": {
+   "title": "the console leaves no finished process behind",
+   "features": 0,
+   "fixes": 1,
+   "other": 0,
+   "headlines": [
+    "The console now waits in the background for every program it starts, so none is left behind"
+   ]
+  },
   "1.128.11": {
    "title": "the model call history is trimmed",
    "features": 0,
