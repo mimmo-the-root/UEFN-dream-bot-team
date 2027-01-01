@@ -387,6 +387,23 @@ def tool_states(merged, tools, tests=None, ledger_ok=(), latest=None, tried=None
     return out
 
 
+def kit_tested(recipes, tools):
+    """T-1068: tools with a proven recipe that are not in this computer's map. The kit's proofs reach everybody, whatever the local map holds."""
+    have = {n for t in tools for n in (t, t.split(".")[-1])}
+    try:
+        import toolset_diff as td
+        table = td.names_43()
+    except Exception:
+        table = {}
+    out = set()
+    for key, v in recipes.items():
+        base = key.split("#")[0]
+        target = table.get(base, base)
+        if "/" in target and isinstance(v, dict) and v.get("status") == "proven" and target not in have:
+            out.add(target)
+    return sorted(out)
+
+
 def _history(path, proven, tool_ok):
     """One line per ISO week in Claude/logs/recipes-history.json, so the Console can draw the growth. Never raises."""
     import datetime

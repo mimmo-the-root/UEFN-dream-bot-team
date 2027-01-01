@@ -305,6 +305,11 @@ rm = dr.recent_models(); assert [m["model"] for m in rm] == ["new"] and rm[0]["i
 b64 = "Ab1+/x" * 25 + "=="
 post("/router/keys", {"provider": "ok", "key": b64}, {"X-Router-Action": "1"})
 assert dr.keys()["OK_KEY"] == b64 and not dr.KEY_OK.match("has space here") and not dr.KEY_OK.match('quo"te12345')
+# saving a key starts a background check that rewrites the model lists: wait for it, or it overwrites the lists set by the tests below
+deadline = time.time() + 120
+while dr._CHECK_AGAIN.is_set() or dr._BACKGROUND.locked():
+    assert time.time() < deadline, "the background key check never finished"
+    time.sleep(0.05)
 # 22. side requests (no tools: auto-mode safety check, titles) are measured apart from the work requests
 dr.STATE["sizes"] = []
 dr.note_size({"system": "x" * 4000, "tools": [{"name": "Read"}], "messages": [{"role": "user", "content": "y" * 400}]})

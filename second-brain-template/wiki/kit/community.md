@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.128.29
-updated: kit-1.128.29
+created: kit-1.128.30
+updated: kit-1.128.30
 sources: [docs/manual/community.md]
 type: kit
 status: current
@@ -59,4 +59,4 @@ Use **Submit an issue** on the What's new page, or the *Wrong community lesson* 
 On the Skills page, section **Community**, **Fix a text** proposes a better wording for an interface label or a manual text, in any kit language. You see exactly what is sent, then you open GitHub with your own account; nothing leaves by itself and the maintainer approves it before it ships.
 
 ## Sources
-- The kit manual, chapter "Community" (docs/manual/community.md), kit v1.128.29. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "Community" (docs/manual/community.md), kit v1.128.30. Rebuilt on every kit release: do not edit this page, edit the manual.

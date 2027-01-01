@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.128.30 — An incomplete tool list never empties the MCP map
+
+- [fix] When UEFN lists only part of its tools, the map and your test results stay as they were; they are no longer reported as removed.
+- [fix] One toolset that fails no longer hides the others.
+- [fix] The console shows the tools the kit has proven on every computer, together with the ones your own work proved.
+
 ## v1.128.29 — Old projects with the plugin layout are updated by the kit
 
 - [fix] Projects that keep the kit in `Plugins/<name>/Content`, with the project file two folders above the plugin, are recognised again: the automatic update starts at the next session, with no marker to write by hand.

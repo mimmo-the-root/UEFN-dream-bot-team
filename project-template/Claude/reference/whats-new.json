@@ -1,6 +1,17 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.30": {
+   "title": "An incomplete tool list never empties the MCP map",
+   "features": 0,
+   "fixes": 3,
+   "other": 0,
+   "headlines": [
+    "When UEFN lists only part of its tools, the map and your test results stay as they were; they are no longer re",
+    "One toolset that fails no longer hides the others",
+    "The console shows the tools the kit has proven on every computer, together with the ones your own work proved"
+   ]
+  },
   "1.128.29": {
    "title": "Old projects with the plugin layout are updated by the kit",
    "features": 0,

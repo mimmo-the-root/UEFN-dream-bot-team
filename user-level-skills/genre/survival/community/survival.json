@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "genre": "survival",
-  "pack_version": 141,
+  "pack_version": 148,
   "patterns": [
     {
       "id": "p-3eb67cc4dd2c",
@@ -163,6 +163,72 @@
       "statement": "A player who leaves early otherwise never sees any progression signal.",
       "condition": "The first time-based reward arrives at or after the first five minutes",
       "action": "Add a much earlier small tier (30-60s) before the first main one",
+      "tier": "hypothesis",
+      "status": "active",
+      "section": "progression",
+      "support": 1
+    },
+    {
+      "id": "p-eaa1bc59b611",
+      "variant": "zombie-waves",
+      "statement": "Pad count equal to max players and no respawn keep the co-op run consistent.",
+      "condition": "A co-op survival mode has one team and at most a handful of players",
+      "action": "Set one team, respawn None, join in progress spawn immediately and one hidden spawn pad per player slot",
+      "tier": "hypothesis",
+      "status": "active",
+      "section": "run-loop",
+      "support": 1
+    },
+    {
+      "id": "p-13ca0f70553e",
+      "variant": "zombie-waves",
+      "statement": "Native trackers and one timer can drive the whole day loop without Verse state.",
+      "condition": "A co-op horde map counts survived days or waves",
+      "action": "Chain a team kill Tracker fed by the Elimination Manager: on complete it resets, starts a short countdown timer and increments a day Tracker whose target ends the round",
+      "tier": "hypothesis",
+      "status": "active",
+      "section": "devices",
+      "support": 1
+    },
+    {
+      "id": "p-b59b6d8428a4",
+      "variant": "zombie-waves",
+      "statement": "Leftover debug wiring can grant rewards and progress without play.",
+      "condition": "A test shortcut advances progress through a switch and a repeating timer",
+      "action": "Remove or disable its bindings to progress trackers and reward triggers before publishing",
+      "tier": "hypothesis",
+      "status": "active",
+      "section": "devices",
+      "support": 1
+    },
+    {
+      "id": "p-1816674b19ce",
+      "variant": "zombie-waves",
+      "statement": "One elimination signal fanned out to native trackers gives day progress and milestones without Verse counters.",
+      "condition": "Kills must advance a day target and several kill milestones at once",
+      "action": "Wire the Elimination Manager elimination event to Increment Progress on one Tracker per goal, each with its own target, and let repeatable trackers reset and reassign themselves on completion",
+      "tier": "hypothesis",
+      "status": "active",
+      "section": "devices",
+      "support": 1
+    },
+    {
+      "id": "p-b056998c6ff7",
+      "variant": "zombie-waves",
+      "statement": "Reset method on every stateful manager",
+      "condition": "A match restarts in place without reloading the island",
+      "action": "Give each stateful manager a public ResetForNewLoop that clears its per-player state and displays, and call them all from one reset manager",
+      "tier": "hypothesis",
+      "status": "active",
+      "section": "architecture",
+      "support": 1
+    },
+    {
+      "id": "p-1a2e0a4edad1",
+      "variant": "zombie-waves",
+      "statement": "Automatic XP plus claimable gifts give a reason to stay and a reason to interact.",
+      "condition": "A survival run has no natural rewards between waves",
+      "action": "Run two time-based layers: automatic XP tiers at growing intervals and claimable currency gifts every few minutes with a value that rises by a fixed step",
       "tier": "hypothesis",
       "status": "active",
       "section": "progression",

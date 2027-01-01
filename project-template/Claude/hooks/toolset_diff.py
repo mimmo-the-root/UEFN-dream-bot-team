@@ -202,7 +202,10 @@ def write_news(d, res, now, version):
     json.dump(nj, open(os.path.join(d, "news.json"), "w", encoding="utf-8"))
 
 
-def apply_map(raw, d, version="", save=True, server="", schemas=None, modes=None):
+PARTIAL_LOST = 50   # tools of whole toolsets that vanished at once: more than any single plugin, so the reading is incomplete
+
+
+def apply_map(raw, d, version="", save=True, server="", schemas=None, modes=None, unread=None):
     """Compare a {tool: description} catalog with the saved map, save it when new or changed. Returns (result, exit code)."""
     now = {k: entry(k, v, (modes or {}).get(k)) for k, v in raw.items()}
     for k, sch in (schemas or {}).items():   # the signature (arguments) of each tool: a rename with the same signature is the same tool
@@ -240,6 +243,14 @@ def apply_map(raw, d, version="", save=True, server="", schemas=None, modes=None
         r_old, r_new = {p[0] for p in renamed}, {p[1] for p in renamed}
         added = [k for k in added if k not in r_new]
         removed = [k for k in removed if k not in r_old]
+        for k in [k for k in removed if k.split("/")[0] in (unread or ())]:   # T-1068: a toolset that did not answer keeps its tools
+            now[k] = dict(prev[k])
+            removed.remove(k)
+        gone = {k.split("/")[0] for k in removed} - {k.split("/")[0] for k in now}
+        lost = sum(1 for k in removed if k.split("/")[0] in gone)
+        if lost >= PARTIAL_LOST and len(now) <= 0.9 * len(prev):   # T-1068: whole groups missing = a partial reading, never a removal
+            return {"state": "partial", "count": len(prev), "read": len(now), "lost_total": lost,
+                    "message": "UEFN listed only %d of %d tools (%d toolsets missing): the saved map and the test results stay as they were." % (len(now), len(prev), len(gone))}, 0
         carry = {new: old for old, new in renamed}
         def differs(k, p):
             a, b = now[k], prev[p]

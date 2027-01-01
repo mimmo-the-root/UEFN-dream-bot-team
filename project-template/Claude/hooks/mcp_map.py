@@ -309,15 +309,22 @@ def fetch(client, deadline):
         if not sets:
             raise Odd("list_toolsets returned no toolsets")
         sets = list(dict.fromkeys(sets))
-        for i in range(0, len(sets), 12):
+        client.unread = set()
+        batches = [sets[i:i + 12] for i in range(0, len(sets), 12)]
+        while batches:
             if time.time() > deadline:
                 raise Odd("ran out of time before all toolsets were read")
-            batch = sets[i:i + 12]
+            batch = batches.pop(0)
             try:
                 got = (parse_text(client.call("describe_toolsets", {"toolset_names": batch, "include_schemas": True})) or {}).get("toolsets") or {}
             except ToolError as ex:
                 _debug("describe_toolsets failed for %d toolsets: %s" % (len(batch), ex))
+                if len(batch) > 1:   # T-1068: one broken toolset must not hide the others of its batch
+                    batches[:0] = [[ts] for ts in batch]
+                else:
+                    client.unread.add(batch[0])
                 continue
+            client.unread.update(ts for ts in batch if ts not in got)
             for ts, info in got.items():
                 for t in (info or {}).get("tools") or []:
                     if not isinstance(t, dict) or not isinstance(t.get("name"), str):
@@ -351,6 +358,7 @@ def fetch(client, deadline):
                 got = tool_entries(parse_text(dt)) if looks_json(dt) else tool_entries_from_text(dt)
             except ToolError:
                 got = []
+                client.unread = (getattr(client, "unread", None) or set()) | {ts}
             for t in got:
                 key = "%s/%s" % (ts, td.short(t["name"]))
                 catalog[key] = str(t.get("description", ""))
@@ -651,7 +659,7 @@ def now(project=None, url=None, dirpath=None, timeout=15.0, tests=True, budget=1
         except OSError:
             pass
         return {"state": "odd_reply", "message": "The MCP answered in a way this kit does not understand (%s). The saved map stays as it was; run --probe to see the raw replies." % e}, 3
-    res, code = td.apply_map(catalog, d, str(client.server.get("version", "")), True, str(client.server.get("name", "")), {k: e.get("schema") for k, e in entries.items()}, {k: e.get("mode") for k, e in entries.items()})
+    res, code = td.apply_map(catalog, d, str(client.server.get("version", "")), True, str(client.server.get("name", "")), {k: e.get("schema") for k, e in entries.items()}, {k: e.get("mode") for k, e in entries.items()}, getattr(client, "unread", None))
     res["mode"] = mode
     note = ""
     if tests:
@@ -669,8 +677,6 @@ def now(project=None, url=None, dirpath=None, timeout=15.0, tests=True, budget=1
             os.makedirs(d, exist_ok=True)
             merged = dict(before)
             merged.update(results)
-            for k in [k for k in merged if k not in catalog]:
-                del merged[k]
             json.dump({"date": time.strftime("%Y-%m-%d"), "results": merged}, open(tp + ".tmp", "w", encoding="utf-8"), indent=1)
             os.replace(tp + ".tmp", tp)
             if broke:
@@ -873,7 +879,8 @@ def summary(dirpath=None):
         out["last_full"] = 0
     try:
         import recipes_status
-        out["recipes"] = recipes_status.progress(tools=list(tools)) or None
+        shipped = recipes_status.kit_tested(recipes_status.load_recipes(), tools)   # T-1068: the kit's proofs show on every computer
+        out["recipes"] = recipes_status.progress(tools=list(tools) + shipped) or None
         out["pending"] = recipes_status.pending(tools=list(tools))
         try:   # the new tools split with the same names as everything else: answered in a test, or not tried
             tr = json.load(open(os.path.join(d, "tests.json"), encoding="utf-8")).get("results", {})

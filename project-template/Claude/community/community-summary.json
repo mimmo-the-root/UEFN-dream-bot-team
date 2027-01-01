@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.128.28"
+   "tag": "v1.128.29"
   },
   "state": {
    "genres": [],
@@ -22,13 +22,14 @@
   }
  },
  "release": {
-  "date": "2026-12-29",
+  "date": "2027-01-01",
   "items": [
-   "[fix] Projects that keep the kit in `Plugins/<name>/Content`, with the project file two folders above the plugin, are recognised again: the automatic update starts at the next session, with no marker to write by hand.",
-   "[fix] A first install from the root of such a project no longer creates a second, wrong `Content` folder."
+   "[fix] When UEFN lists only part of its tools, the map and your test results stay as they were; they are no longer reported as removed.",
+   "[fix] One toolset that fails no longer hides the others.",
+   "[fix] The console shows the tools the kit has proven on every computer, together with the ones your own work proved."
   ],
-  "tag": "v1.128.29",
-  "title": "v1.128.29 \u2014 Old projects with the plugin layout are updated by the kit"
+  "tag": "v1.128.30",
+  "title": "v1.128.30 \u2014 An incomplete tool list never empties the MCP map"
  },
  "schema": 1,
  "skills": [],

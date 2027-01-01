@@ -88,7 +88,8 @@ def test_session_start_syncs_a_plugin_layout_project():
     """The real global hook, from the three folders a session can be opened in."""
     want = open(os.path.join(TEMPLATE, "Claude", "KIT-VERSION"), encoding="utf-8").read().strip()
     for i in range(3):
-        with tempfile.TemporaryDirectory() as home:
+        home = tempfile.mkdtemp()
+        try:
             prof = os.path.join(home, ".claude")
             shutil.copytree(TEMPLATE, os.path.join(prof, "kit-template"), ignore=shutil.ignore_patterns("__pycache__"))
             shutil.copytree(HOOKS, os.path.join(prof, "hooks"), ignore=shutil.ignore_patterns("__pycache__"))
@@ -107,6 +108,8 @@ def test_session_start_syncs_a_plugin_layout_project():
             got = open(os.path.join(content, "Claude", "KIT-VERSION"), encoding="utf-8").read().strip()
             assert got == want, "start %d: version %s, output %s %s" % (i, got, r.stdout[-300:], r.stderr[-300:])
             assert not os.path.exists(os.path.join(proj, "Content")), "a second Content folder was created"
+        finally:   # Windows: a file still being closed in .claude makes the delete fail; that is not what this test checks
+            shutil.rmtree(home, ignore_errors=True)
 
 
 def main():
