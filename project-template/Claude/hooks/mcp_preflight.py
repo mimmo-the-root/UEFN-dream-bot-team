@@ -17,6 +17,9 @@ STATE_FILE = os.path.join(HERE, "..", "logs", "mcp-preflight-state.json")
 MAX_LINE = 200
 TTL = 24 * 3600
 MAX_KEYS = 4000
+BRAKE = "MCP retry brake"
+# T-1069: what a compile answers depends on the files on disk, not on its arguments: an identical call after a fix is the right one
+COMPILE_TOOLS = ("buildall", "compile", "recompile", "compilewidgetblueprint")
 MARK = 2  # marks written before "call again" answers stopped counting (no v) are ignored
 
 _req = None
@@ -292,6 +295,20 @@ def tool_key(call):
     return str(call.get("full") or (str(call.get("toolset", "")) + "/" + str(call.get("tool", ""))))
 
 
+def is_compile(call):
+    """True for a compile call, direct or inside a script."""
+    name = str(call.get("tool") or call.get("full") or "").rsplit(".", 1)[-1].rsplit("/", 1)[-1]
+    if N.norm(name) in COMPILE_TOOLS:
+        return True
+    script = N.script_text(call).lower()
+    return any(t in script for t in ("buildall", "recompile", "compilewidgetblueprint"))
+
+
+def is_brake(why):
+    """True for a refusal by the retry brake: it must not be recorded, or every try would restart its 24 hours."""
+    return str(why).startswith(BRAKE)
+
+
 def check(call):
     """Return '' to allow, or correction/refusal line (<=200 chars)."""
     if str(call.get("full") or "") in DISCOVERY:   # reading tool lists and schemas is how every refusal below gets fixed
@@ -310,6 +327,8 @@ def check(call):
         return correction_line(tool, missing, hints)
     if not known:
         note_no_schema(call)
+    if is_compile(call):
+        return ""
     state = _load_state()
     now = time.time()
     _prune(state, now)
@@ -317,7 +336,7 @@ def check(call):
     rej = state.get("rejected") or {}
     hit = rej.get(key)
     if isinstance(hit, dict) and hit.get("v") == MARK:
-        msg = "MCP retry brake: same call+args rejected before for %s; change args or fix cause before retry." % tool
+        msg = BRAKE + ": same call+args rejected before for %s; change args or fix cause before retry." % tool
         return msg[:MAX_LINE]
     tk = tool_key(call)
     trej = (state.get("tool_rejected") or {}).get(tk)
@@ -331,7 +350,7 @@ def check(call):
                 still = [k for k in prev_missing if k not in (call.get("args") if isinstance(call.get("args"), dict) else {})]
                 if not still:
                     return ""
-            msg = "MCP retry brake: %s just rejected; change args or fix cause before retry." % tool
+            msg = BRAKE + ": %s just rejected; change args or fix cause before retry." % tool
             return msg[:MAX_LINE]
     return ""
 
@@ -389,7 +408,8 @@ def main():
         c = N.read(p)
         why = check(c)
         if why:
-            mark_rejected(c)
+            if not is_brake(why):
+                mark_rejected(c)
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": why}}))
     except Exception:
         pass

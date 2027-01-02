@@ -118,7 +118,8 @@ def main():
         if why:
             try:
                 import mcp_preflight as PF
-                PF.mark_rejected(c)
+                if not PF.is_brake(why):
+                    PF.mark_rejected(c)
             except Exception:
                 pass
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": why}}))

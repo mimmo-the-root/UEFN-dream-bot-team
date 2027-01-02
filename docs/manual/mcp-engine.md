@@ -111,7 +111,7 @@ You can also skip the long batteries completely: if enough people share what the
 
 **Arguments come from the server.** Before a call the kit compares the argument names with the schema the server publishes. A missing or wrong name is answered on your computer with one line that says how to correct it, so nothing is sent and no long error comes back.
 
-**A failed call is not repeated as it is.** After a rejection the same call with the same arguments is held back for 24 hours (the retry brake): change the arguments or fix the cause. A known limit: a tool with no arguments stays held even after the cause is fixed.
+**A failed call is not repeated as it is.** After a rejection the same call with the same arguments is held back for 24 hours (the retry brake): change the arguments or fix the cause. Compiling is never held (its result depends on your files, not on the arguments), and trying a held call again does not restart the 24 hours.
 
 **One thing is fixed by itself.** In the lab, when a read is refused because something has to be opened first (a level sequence, for example), the wrapper opens it, repeats the read once and remembers the step. Writes are never repeated on their own.
 

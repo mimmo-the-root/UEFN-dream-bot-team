@@ -1,4 +1,4 @@
-<!-- i18n: lang=pt-BR source=docs/manual/mcp-engine.md reviewed=no srcsha=0f4902db6110 -->
+<!-- i18n: lang=pt-BR source=docs/manual/mcp-engine.md reviewed=no srcsha=59ec5c500414 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -114,7 +114,7 @@ Você também pode pular completamente as baterias longas: se gente suficiente c
 
 **Os argumentos vêm do servidor.** Antes de uma chamada, o kit compara os nomes dos argumentos com o esquema publicado pelo servidor. Um nome ausente ou errado é respondido no seu computador com uma linha que diz como corrigir, então nada é enviado e nenhum erro longo volta.
 
-**Uma chamada que falhou não é repetida do mesmo jeito.** Depois de uma recusa, a mesma chamada com os mesmos argumentos fica retida por 24 horas (o freio de repetição): mude os argumentos ou corrija a causa. Limite conhecido: uma ferramenta sem argumentos continua retida mesmo depois de corrigida a causa.
+**Uma chamada que falhou não é repetida do mesmo jeito.** Depois de uma recusa, a mesma chamada com os mesmos argumentos fica retida por 24 horas (o freio de repetição): mude os argumentos ou corrija a causa. Compilar nunca fica retido (o resultado depende dos seus arquivos, não dos argumentos), e tentar de novo uma chamada retida não reinicia as 24 horas.
 
 **Uma coisa se resolve sozinha.** No laboratório, se uma leitura é recusada porque antes é preciso abrir algo (uma sequência, por exemplo), o wrapper abre, repete a leitura uma vez e guarda o passo. Escritas nunca são repetidas sozinhas.
 

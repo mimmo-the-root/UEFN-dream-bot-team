@@ -1,7 +1,7 @@
 ---
 tags: [kit, manual]
-created: kit-1.128.30
-updated: kit-1.128.30
+created: kit-1.128.31
+updated: kit-1.128.31
 sources: [docs/manual/mcp-engine.md]
 type: kit
 status: current
@@ -119,7 +119,7 @@ You can also skip the long batteries completely: if enough people share what the
 
 **Arguments come from the server.** Before a call the kit compares the argument names with the schema the server publishes. A missing or wrong name is answered on your computer with one line that says how to correct it, so nothing is sent and no long error comes back.
 
-**A failed call is not repeated as it is.** After a rejection the same call with the same arguments is held back for 24 hours (the retry brake): change the arguments or fix the cause. A known limit: a tool with no arguments stays held even after the cause is fixed.
+**A failed call is not repeated as it is.** After a rejection the same call with the same arguments is held back for 24 hours (the retry brake): change the arguments or fix the cause. Compiling is never held (its result depends on your files, not on the arguments), and trying a held call again does not restart the 24 hours.
 
 **One thing is fixed by itself.** In the lab, when a read is refused because something has to be opened first (a level sequence, for example), the wrapper opens it, repeats the read once and remembers the step. Writes are never repeated on their own.
 
@@ -222,4 +222,4 @@ Read, write and execute come from the server's `accessMode`; the tool's name is 
 `python Claude/hooks/recipes_map.py --report` checks every recipe against the saved map without running anything: tool present, declared accessMode, argument names still the same. A recipe whose tool only changed toolset name is *renamed*; one that no longer matches is listed in `Claude/logs/recipes-to-replay.md` and shows as **does not work**. `--apply` first copies the recipes and the registry of proven calls into `Claude/logs/recipes-backup-<time>/`, then renames the renamed ones. It never marks a recipe proven. If a schema cannot be read, nothing is written. The kit also runs `--apply` by itself when the tool list changes, at the background refresh of a session start.
 
 ## Sources
-- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.128.30. Rebuilt on every kit release: do not edit this page, edit the manual.
+- The kit manual, chapter "The MCP engine" (docs/manual/mcp-engine.md), kit v1.128.31. Rebuilt on every kit release: do not edit this page, edit the manual.

@@ -1,4 +1,4 @@
-<!-- i18n: lang=it source=docs/manual/mcp-engine.md reviewed=no srcsha=0f4902db6110 -->
+<!-- i18n: lang=it source=docs/manual/mcp-engine.md reviewed=no srcsha=59ec5c500414 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../../de/README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -113,7 +113,7 @@ Puoi anche saltare completamente le long batteries: se abbastanza persone condiv
 
 **Gli argomenti vengono dal server.** Prima di una chiamata il kit confronta i nomi degli argomenti con lo schema pubblicato dal server. Un nome mancante o sbagliato riceve risposta sul tuo computer, con una riga che dice come correggerlo: non parte nulla e non torna un lungo errore.
 
-**Una chiamata fallita non viene ripetuta così com'è.** Dopo un rifiuto la stessa chiamata con gli stessi argomenti resta bloccata per 24 ore (il freno dei tentativi): cambia gli argomenti o risolvi la causa. Limite noto: uno strumento senza argomenti resta bloccato anche dopo aver risolto la causa.
+**Una chiamata fallita non viene ripetuta così com'è.** Dopo un rifiuto la stessa chiamata con gli stessi argomenti resta bloccata per 24 ore (il freno dei tentativi): cambia gli argomenti o risolvi la causa. Compilare non viene mai bloccato (il risultato dipende dai tuoi file, non dagli argomenti) e riprovare una chiamata bloccata non fa ripartire le 24 ore.
 
 **Una cosa si sistema da sola.** Nel laboratorio, se una lettura è rifiutata perché prima va aperto qualcosa (per esempio una sequenza), il wrapper la apre, ripete la lettura una volta e ricorda il passaggio. Le scritture non vengono mai ripetute da sole.
 

@@ -13,7 +13,7 @@
  "helpful": [],
  "previous_for_rebuild": {
   "release": {
-   "tag": "v1.128.29"
+   "tag": "v1.128.30"
   },
   "state": {
    "genres": [],
@@ -22,14 +22,13 @@
   }
  },
  "release": {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "items": [
-   "[fix] When UEFN lists only part of its tools, the map and your test results stay as they were; they are no longer reported as removed.",
-   "[fix] One toolset that fails no longer hides the others.",
-   "[fix] The console shows the tools the kit has proven on every computer, together with the ones your own work proved."
+   "[fix] After a failed compile, Claude can compile again once the code is fixed: the retry brake no longer refuses it for 24 hours.",
+   "[fix] A call held by the retry brake can be tried again without restarting the 24 hours."
   ],
-  "tag": "v1.128.30",
-  "title": "v1.128.30 \u2014 An incomplete tool list never empties the MCP map"
+  "tag": "v1.128.31",
+  "title": "v1.128.31 \u2014 The retry brake never holds a compile"
  },
  "schema": 1,
  "skills": [],

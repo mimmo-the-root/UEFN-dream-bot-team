@@ -1,6 +1,16 @@
 {
  "note": "Built by tools/build_whats_new.py from CHANGELOG.md; do not edit by hand.",
  "versions": {
+  "1.128.31": {
+   "title": "The retry brake never holds a compile",
+   "features": 0,
+   "fixes": 2,
+   "other": 0,
+   "headlines": [
+    "After a failed compile, Claude can compile again once the code is fixed: the retry brake no longer refuses it ",
+    "A call held by the retry brake can be tried again without restarting the 24 hours"
+   ]
+  },
   "1.128.30": {
    "title": "An incomplete tool list never empties the MCP map",
    "features": 0,

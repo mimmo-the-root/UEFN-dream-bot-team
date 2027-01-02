@@ -1,4 +1,4 @@
-<!-- i18n: lang=de source=docs/manual/mcp-engine.md reviewed=no srcsha=0f4902db6110 -->
+<!-- i18n: lang=de source=docs/manual/mcp-engine.md reviewed=no srcsha=59ec5c500414 -->
 <!-- langs -->
 **Languages:** [English](../../../../README.md) &#183; [Italiano](../../../it/README.md) &#183; [Espa&#241;ol](../../../es-419/README.md) &#183; [Portugu&#234;s (BR)](../../../pt-BR/README.md) &#183; [Fran&#231;ais](../../../fr/README.md) &#183; [Deutsch](../../README.md) &#183; [&#26085;&#26412;&#35486;](../../../ja/README.md) &#183; [&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;](../../../ru/README.md) &#183; [&#31616;&#20307;&#20013;&#25991;](../../../zh-Hans/README.md) &#183; [&#54620;&#44397;&#50612;](../../../ko/README.md)
 <!-- /langs -->
@@ -114,7 +114,7 @@ Du kannst die langen Testreihen auch komplett überspringen: Wenn genügend Leut
 
 **Die Argumente kommen vom Server.** Vor einem Aufruf vergleicht das Kit die Argumentnamen mit dem Schema, das der Server veröffentlicht. Ein fehlender oder falscher Name wird auf deinem Rechner mit einer Zeile beantwortet, die die Korrektur nennt: nichts wird gesendet.
 
-**Ein fehlgeschlagener Aufruf wird nicht unverändert wiederholt.** Nach einer Ablehnung ist derselbe Aufruf mit denselben Argumenten 24 Stunden gesperrt (Wiederholungsbremse): Ändere die Argumente oder behebe die Ursache. Bekannte Grenze: Ein Werkzeug ohne Argumente bleibt auch nach behobener Ursache gesperrt.
+**Ein fehlgeschlagener Aufruf wird nicht unverändert wiederholt.** Nach einer Ablehnung ist derselbe Aufruf mit denselben Argumenten 24 Stunden gesperrt (Wiederholungsbremse): Ändere die Argumente oder behebe die Ursache. Das Kompilieren wird nie gesperrt (das Ergebnis hängt von deinen Dateien ab, nicht von den Argumenten), und ein erneuter Versuch eines gesperrten Aufrufs startet die 24 Stunden nicht neu.
 
 **Eines wird von selbst behoben.** Im Labor öffnet der Wrapper bei einem abgelehnten Lesezugriff das, was zuerst geöffnet sein muss (etwa eine Sequenz), liest einmal erneut und merkt sich den Schritt. Schreibzugriffe werden nie von selbst wiederholt.
 

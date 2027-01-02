@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.128.31 — The retry brake never holds a compile
+
+- [fix] After a failed compile, Claude can compile again once the code is fixed: the retry brake no longer refuses it for 24 hours.
+- [fix] A call held by the retry brake can be tried again without restarting the 24 hours.
+
 ## v1.128.30 — An incomplete tool list never empties the MCP map
 
 - [fix] When UEFN lists only part of its tools, the map and your test results stay as they were; they are no longer reported as removed.

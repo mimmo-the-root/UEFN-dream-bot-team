@@ -62,6 +62,20 @@ def runner(directory):
     return '"%s" "%s" {do}' % (sys.executable.replace("\\", "/"), script.replace("\\", "/")), brief
 
 
+def wait_for_text(path, text, seconds=30):
+    """The runner is a new process: on a busy Windows PC it can take seconds to start and write."""
+    end = time.time() + seconds
+    while time.time() < end:
+        try:
+            with open(path, encoding="utf-8") as f:
+                if text in f.read():
+                    return True
+        except OSError:
+            pass
+        time.sleep(0.1)
+    return False
+
+
 def stop(pid):
     if pid and W.pid_is_alive(pid):
         W.kill_owned_pid(pid)
@@ -150,8 +164,7 @@ def test_frozen_cursor_replaces_once_despite_fresh_heartbeat():
     new = W.oc_registry(lab, st).get("pid")
     check("frozen cursor replaces once even with a fresh heartbeat",
           new != old and "replaced frozen wake" in second, second)
-    time.sleep(0.5)
-    check("frozen run got the brief", os.path.isfile(brief) and "frozen output line" in open(brief, encoding="utf-8").read())
+    check("frozen run got the brief", wait_for_text(brief, "frozen output line"))
     stop(old)
     stop(new)
 
